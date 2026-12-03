@@ -17,6 +17,8 @@ Requiere cuenta Cloudflare (plan gratuito para empezar). Ningún servicio pagado
 - `app/datos/nutrientes/_meta.json` + `00.json`…`63.json`: nutrientes extra; parte = hash(id) mod 64
   (h = h·31 + código, mod 2³², igual en Python y JS). La app descarga solo la parte del alimento abierto.
 - `app/datos/odepa.json`: precios ODEPA semanales.
+- `app/datos/supermercados.json`: catálogo online completo de Jumbo y Santa Isabel (precio, oferta, tarjeta,
+  precio por kilo/litro); se carga solo al abrir "Supermercado online". Workflow semanal `precios-supermercados.yml`.
 Todos tienen respaldo: si fallan, la app usa sus datos internos.
 
 ## Despliegue actual

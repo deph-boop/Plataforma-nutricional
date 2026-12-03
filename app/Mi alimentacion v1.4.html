@@ -1239,6 +1239,7 @@ const MICROS = [["ca","Calcio","mg"],["fe","Hierro","mg"],["mg","Magnesio","mg"]
 let ALIM_ABIERTO = null, BUSQUEDA = "", CAT_LISTA = "todos", CAT_SUB = "";
 
 function vistaAlimentos(){
+  if(SUBVISTA==="super") return vistaSuper();
   if(ALIM_ABIERTO) return vistaAlimentoDetalle();
   const q = BUSQUEDA.toLowerCase();
   const lista = S.alimentos.filter(a => !q || (a.nombre+" "+(a.variedad||"")+" "+(a.cat||"")).toLowerCase().includes(q))
@@ -1253,6 +1254,7 @@ function vistaAlimentos(){
     <button class="btn sec" id="carga-rapida">Precios rápido</button>
     <button class="btn gris" id="importar-precios">Pegar lista</button>
   </div>
+  <button class="btn sec" id="ver-super" style="width:100%;margin-bottom:.8rem">Supermercado online · Jumbo y Santa Isabel</button>
   <div class="tarjeta">
     ${lista.length ? lista.map(a=>{
       const c = costoElegido(a.id);
@@ -1267,6 +1269,110 @@ function vistaAlimentos(){
   </div>
   ${vistaCatalogo()}`;
 }
+/* ---------- supermercado online: datos/supermercados.json (Jumbo y Santa Isabel, catálogo completo) ---------- */
+let SW = null, SW_ESTADO = "sin cargar";
+const SWF = {q:"", tienda:"", cat:"", orden:"kilo", ofertas:false, max:60};
+function porMedida(x){            // precio por kilo/litro/unidad: el que informa la tienda o, si no, calculado del tamaño
+  if(x.pm > 0 && x.med) return x.pm;
+  if(!(x.tam > 0)) return null;
+  return x.u === "un" ? x.precio/x.tam : x.precio/x.tam*1000;
+}
+const etiquetaMedida = x => {
+  const m = x.pm > 0 && x.med ? x.med : (x.u==="g" ? "kg" : x.u==="ml" ? "l" : "un");
+  return m==="kg" ? "el kilo" : m==="l" ? "el litro" : "c/u";
+};
+const nomCat = s => s ? (s.charAt(0).toUpperCase() + s.slice(1)).replace(/-/g," ") : "";
+function cargaSuperWeb(){
+  if(SW_ESTADO !== "sin cargar") return;
+  SW_ESTADO = "cargando";
+  fetch("datos/supermercados.json", {cache:"no-cache"}).then(r=> r.ok ? r.json() : Promise.reject())
+    .then(d=>{
+      const k = Object.fromEntries(d.campos.map((c,i)=>[c,i]));
+      d.items = d.p.map((f,i)=>{
+        const x = {_i:i, tienda:f[k.tienda], url:((d.tiendas[f[k.tienda]]||{}).base||"") + f[k.ruta], nombre:f[k.nombre],
+          marca:f[k.marca]||"", cat:d.cats[f[k.cat]], precio:f[k.precio], normal:f[k.precio_normal],
+          tarjeta:f[k.precio_tarjeta], tam:f[k.tamano], u:f[k.unidad], disp:f[k.disponible],
+          pm: k.precio_medida != null ? f[k.precio_medida] : null, med: k.medida != null ? f[k.medida] : null};
+        x._n = normaliza(x.nombre + " " + x.marca); x.pk = porMedida(x); return x;
+      });
+      delete d.p; SW = d; SW_ESTADO = "listo"; if(SUBVISTA==="super") render();
+    })
+    .catch(()=>{ SW_ESTADO = "error"; if(SUBVISTA==="super") render(); });
+}
+function vistaSuper(){
+  cargaSuperWeb();
+  const volver = `<button class="btn gris chica" id="volver-super" style="margin-bottom:.6rem">‹ Volver a Alimentos</button>`;
+  if(SW_ESTADO !== "listo") return `${volver}<div class="tarjeta"><div class="vacio">${SW_ESTADO==="error"
+    ? "No pude cargar los productos. Se necesita internet y abrir la app desde su dirección web."
+    : "Cargando productos de supermercado…"}</div></div>`;
+  const toks = normaliza(SWF.q).split(/\s+/).filter(Boolean);
+  let l = SW.items.filter(x=> (!SWF.tienda || x.tienda===SWF.tienda) && (!SWF.cat || x.cat===SWF.cat)
+                         && (!SWF.ofertas || x.normal) && toks.every(t=> x._n.includes(t)));
+  const cmp = {kilo:(a,b)=> (a.pk ?? Infinity) - (b.pk ?? Infinity), precio:(a,b)=> a.precio - b.precio,
+               nombre:(a,b)=> a.nombre.localeCompare(b.nombre)}[SWF.orden];
+  l.sort(cmp);
+  const total = l.length; l = l.slice(0, SWF.max);
+  const fechas = Object.entries(SW.tiendas).map(([t,v])=>`${t} al ${v.fecha}`).join(" · ");
+  return `${volver}
+  <div class="tarjeta ajustada">
+    <input id="sw-q" placeholder="Buscar producto o marca…" value="${esc(SWF.q)}">
+    <div class="grid2" style="margin-top:.5rem">
+      <select id="sw-tienda"><option value="">Todas las tiendas</option>${Object.keys(SW.tiendas).map(t=>`<option ${t===SWF.tienda?"selected":""}>${esc(t)}</option>`).join("")}</select>
+      <select id="sw-cat"><option value="">Todas las categorías</option>${SW.cats.map(c=>`<option value="${esc(c)}" ${c===SWF.cat?"selected":""}>${esc(nomCat(c))}</option>`).join("")}</select>
+      <select id="sw-orden">${[["kilo","Más barato por kilo/litro"],["precio","Precio más bajo"],["nombre","Nombre"]].map(([v,tx])=>`<option value="${v}" ${v===SWF.orden?"selected":""}>${tx}</option>`).join("")}</select>
+      <label class="chico" style="display:flex;align-items:center;gap:.4rem;margin:0"><input type="checkbox" id="sw-ofertas" ${SWF.ofertas?"checked":""} style="width:auto"> Solo ofertas</label>
+    </div>
+    <div class="chico" style="margin-top:.5rem">${total.toLocaleString("es-CL")} productos. Precios de los sitios web (${esc(fechas)}); pueden no ser los de la tienda en Temuco.</div>
+  </div>
+  <div class="tarjeta">
+    ${l.length ? l.map(x=>`<div class="item" style="display:block">
+      <div class="tit">${esc(x.nombre)}</div>
+      <div class="chico">${esc(x.tienda)}${x.marca?` · ${esc(x.marca)}`:""} · ${esc(nomCat(x.cat))}${x.disp===0?' · <span class="pastilla aviso">agotado</span>':""}</div>
+      <div class="fila sep" style="margin-top:.3rem">
+        <span><strong>${clp(x.precio)}</strong>${x.normal?` <s class="chico">${clp(x.normal)}</s> <span class="pastilla">oferta</span>`:""}${x.tarjeta?` <span class="chico">· ${clp(x.tarjeta)} con tarjeta</span>`:""}</span>
+        <span class="chico" style="white-space:nowrap">${x.pk!=null ? `${clp(x.pk)} ${etiquetaMedida(x)}` : "tamaño no indicado"}</span>
+      </div>
+      <div class="fila sep" style="margin-top:.3rem">
+        <a class="chico" href="${esc(x.url)}" target="_blank" rel="noopener">Ver en ${esc(x.tienda)} ↗</a>
+        <button class="btn sec chica" data-sw-usar="${x._i}">Usar este precio</button>
+      </div>
+    </div>`).join("") : `<div class="vacio">Nada con esa búsqueda.</div>`}
+    ${total > l.length ? `<button class="btn gris" id="sw-mas" style="width:100%;margin-top:.6rem">Ver más (${(total-l.length).toLocaleString("es-CL")} restantes)</button>` : ""}
+  </div>`;
+}
+function modalUsarSuper(x){
+  if(!x) return;
+  const unidad = x.u==="g" ? "g" : x.u==="ml" ? "ml" : "un";
+  const fecha = (SW.tiendas[x.tienda]||{}).fecha || hoyISO();
+  abreModal(`
+    <h2>Usar este precio</h2>
+    <p class="chico"><strong>${esc(x.nombre)}</strong> · ${esc(x.tienda)} · ${clp(x.precio)}${x.normal?" (oferta)":""}</p>
+    <label>¿A cuál de tus alimentos corresponde?</label>
+    ${selectAlimentos("su-al", adivinaAlimento(x.nombre, S.alimentos, S.prefs.boletaAlias || {}))}
+    <div class="grid2">
+      <div><label>Precio $</label><input id="su-p" type="number" inputmode="numeric" value="${x.precio}"></div>
+      <div><label>Contenido</label><div style="display:flex;gap:.3rem">
+        <input id="su-c" type="number" inputmode="decimal" value="${x.tam || 1}">
+        <select id="su-u" style="width:4.5rem">${["g","kg","ml","l","un"].map(u=>`<option ${u===unidad?"selected":""}>${u}</option>`).join("")}</select></div></div>
+    </div>
+    ${x.tam ? "" : `<div class="chico">El nombre no dice el tamaño: revísalo en la ficha del sitio antes de guardar.</div>`}
+    <p class="chico">Se guarda como precio de <strong>referencia</strong> de ${esc(x.tienda)} (online, ${esc(fecha)}). Si el alimento no está en tu lista, agrégalo primero desde el catálogo.</p>
+    <div class="grid2" style="margin-top:.8rem"><button class="btn gris" id="su-cancelar">Cancelar</button><button class="btn" id="su-guardar">Guardar</button></div>
+    <div id="su-res" class="chico" style="margin-top:.4rem"></div>`);
+  $("#su-cancelar").addEventListener("click", cierraModal);
+  $("#su-guardar").addEventListener("click", ()=>{
+    const id = $("#su-al").value, precio = n($("#su-p").value), cant = n($("#su-c").value), u = $("#su-u").value;
+    const a = alimento(id);
+    if(!a){ $("#su-res").textContent = "Elige uno de tus alimentos."; return; }
+    if(!(precio > 0) || !(cant > 0)){ $("#su-res").textContent = "Revisa el precio y el contenido."; return; }
+    if(u==="un" && !(a.gramosPorUnidad > 0)){ $("#su-res").textContent = "Ese alimento no tiene gramos por unidad: indica el contenido en g o ml."; return; }
+    S.precios.push({id:uid(), alim:id, tienda:x.tienda, tipo:"ref", precio, cant, unidad:u, merma:0, mermaTipo:"pct",
+                    fecha, oferta:!!x.normal, origen:"super-web", nota:x.nombre, url:x.url});
+    S.prefs.boletaAlias = Object.assign({}, S.prefs.boletaAlias || {}, {[normaliza(x.nombre)]: id});
+    guardar("precios","prefs"); cierraModal(); avisa(`Guardé el precio de ${x.tienda} en ${a.nombre}.`);
+  });
+}
+
 function vistaCatalogo(){
   const q = BUSQUEDA.trim();
   const listo = CAT_ESTADO === "listo";
@@ -2046,7 +2152,7 @@ function vistaPerfil(){
 function render(){
   const v = $("#vista");
   const titulos = {hoy:"Hoy", semana:"Semana", recetas:"Recetas", alimentos:"Alimentos", perfil:"Perfil"};
-  $("#titulo").textContent = SUBVISTA==="compras" ? "Compras" : titulos[TAB];
+  $("#titulo").textContent = SUBVISTA==="compras" ? "Compras" : SUBVISTA==="super" ? "Supermercado" : titulos[TAB];
   const m = metas();
   $("#subtitulo").textContent = TAB==="hoy"
     ? `Meta: ${r0(m.kcal)} kcal · ${r0(m.prot)} g de proteína`
@@ -2118,6 +2224,13 @@ function conecta(){
   if($("#carga-rapida")) $("#carga-rapida").addEventListener("click", modalCargaRapida);
   if($("#importar-precios")) $("#importar-precios").addEventListener("click", modalImportarPrecios);
   if($("#boleta")) $("#boleta").addEventListener("click", modalBoleta);
+  if($("#ver-super")) $("#ver-super").addEventListener("click", ()=>{ SUBVISTA="super"; render(); window.scrollTo(0,0); });
+  if($("#volver-super")) $("#volver-super").addEventListener("click", ()=>{ SUBVISTA=null; render(); });
+  if($("#sw-q")) $("#sw-q").addEventListener("input", e=>{ SWF.q = e.target.value; SWF.max = 60; const pos = e.target.selectionStart; render(); const b = $("#sw-q"); if(b){ b.focus(); b.setSelectionRange(pos,pos); } });
+  ["tienda","cat","orden"].forEach(k=>{ const el = $("#sw-"+k); if(el) el.addEventListener("change", e=>{ SWF[k] = e.target.value; SWF.max = 60; render(); }); });
+  if($("#sw-ofertas")) $("#sw-ofertas").addEventListener("change", e=>{ SWF.ofertas = e.target.checked; SWF.max = 60; render(); });
+  if($("#sw-mas")) $("#sw-mas").addEventListener("click", ()=>{ SWF.max += 60; render(); });
+  on("[data-sw-usar]","click", e=>{ modalUsarSuper(SW.items[+e.currentTarget.dataset.swUsar]); });
   on("[data-abre-alim]","click", e=>{ ALIM_ABIERTO = e.currentTarget.dataset.abreAlim; render(); window.scrollTo(0,0); });
   if($("#volver-alimentos")) $("#volver-alimentos").addEventListener("click", ()=>{ ALIM_ABIERTO=null; render(); });
   const nc = $("#nut-completo");

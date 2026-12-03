@@ -259,3 +259,62 @@ console.log(JSON.stringify(r));"""
     assert r["items"][1]["n"] == 2 and r["items"][4]["n"] == 4 and r["items"][3]["descuento"] == 300
     assert r["sugeridos"] == ["leche", "pan", "tomate", "arroz", ""]      # sin parecido suficiente: no adivina
     assert r["conAlias"] == "leche"                                        # recuerda la elección anterior
+
+
+def test_supermarket_reader_parsing_and_export(built, tmp_path):
+    """Lector de catálogo online: datos schema.org, precios (oferta/tarjeta), tamaño, reglas y exportación."""
+    import import_supermercado as I
+    import export_app_supermercados as X
+    html = """<html><script type="application/ld+json">{"@type":"ItemList","itemListElement":[
+      {"@type":"ListItem","item":{"@type":"Product","name":"Leche Entera Marca 1 L","url":"https://www.jumbo.cl/leche-x/p",
+        "brand":{"@type":"Brand","name":"Marca"},"offers":{"@type":"Offer","price":980,
+        "availability":"https://schema.org/InStock","priceSpecification":[{"price":980},
+        {"price":1100,"priceType":"https://schema.org/StrikethroughPrice"},
+        {"price":825,"validForMemberTier":{"@id":"#tarjeta"}}]}}},
+      {"@type":"ListItem","item":{"@type":"Product","name":"Palta Hass Granel","url":"https://www.jumbo.cl/palta/p",
+        "offers":{"@type":"Offer","price":3490,"availability":"https://schema.org/OutOfStock"}}}]}</script></html>"""
+    items = I.productos_de(html)
+    assert [i["name"] for i in items] == ["Leche Entera Marca 1 L", "Palta Hass Granel"]
+    assert I.precios(items[0]["offers"]) == (980, 1100, 825, 1)
+    assert I.precios(items[1]["offers"]) == (3490, None, None, 0)
+    assert I.productos_de("<html>sin datos</html>") is None
+    assert I.tamano("Yoghurt Pack 6 x 120 g") == (720, "g")
+    assert I.tamano("Bebida 1,5 L") == (1500, "ml")
+    assert I.tamano("Huevos Blancos 12 unid") == (12, "un")
+    assert I.tamano("Palta Hass Granel") == (None, None)          # sin tamaño: no se inventa
+    for url in ["https://www.santaisabel.cl/api/x", "https://www.jumbo.cl/x?map=c", "https://www.jumbo.cl/x?PS=50",
+                "https://www.jumbo.cl/x?a=1?b=2"]:
+        assert I.PROHIBIDO.search(url)
+    assert not I.PROHIBIDO.search("https://www.jumbo.cl/lacteos?page=3")
+
+    _, _, extracted = built
+    db = tmp_path / "super.db"
+    build_db.build(str(extracted), str(db))
+    con = sqlite3.connect(db)
+    rid = con.execute("SELECT id FROM retailers WHERE name='Jumbo'").fetchone()[0]
+    con.execute("INSERT INTO retailer_products(id,retailer_id,url,name,brand,category,size_qty,size_unit,first_seen,last_seen) "
+                "VALUES (1,?,?,?,?,?,?,?,?,?)", (rid, "https://www.jumbo.cl/leche-x/p", "Leche Entera Marca 1 L", "Marca",
+                                                 "lacteos", 1000, "ml", "2026-12-01", "2026-12-03"))
+    con.execute("INSERT INTO retailer_products(id,retailer_id,url,name,category,first_seen,last_seen) "
+                "VALUES (2,?,?,?,?,?,?)", (rid, "https://www.jumbo.cl/vieja/p", "Producto retirado", "lacteos",
+                                           "2026-10-01", "2026-10-01"))
+    con.executemany("INSERT INTO retailer_prices(product_id,observed_date,price_clp,list_price_clp,card_price_clp,in_stock,"
+                    "unit_price_clp,unit_price_per) VALUES (?,?,?,?,?,?,?,?)",
+                    [(1, "2026-12-01", 1050, None, None, 1, 1050, "l"), (1, "2026-12-03", 980, 1100, 825, 1, 980, "l"),
+                     (2, "2026-10-01", 500, None, None, 1, None, None)])
+    con.commit()
+    out = tmp_path / "super.json"
+    st = X.run(str(db), str(out))
+    d = json.loads(out.read_text(encoding="utf-8"))
+    assert st["productos"] == 1                                     # el retirado (no visto hace >14 días) no sale
+    fila = dict(zip(d["campos"], d["p"][0]))
+    assert fila["precio"] == 980 and fila["precio_normal"] == 1100 and fila["precio_tarjeta"] == 825   # último precio
+    assert fila["ruta"] == "/leche-x/p" and d["tiendas"]["Jumbo"]["base"] == "https://www.jumbo.cl"
+    assert (fila["precio_medida"], fila["medida"]) == (980, "l")
+
+    # Porción de venta y precio por medida tomados de la ficha de la página (granel: "$1.025 x 500 g", "$2.050 x kg")
+    ficha = ('<a href="/tomate-granel/p">Tomate</a><span>$ 1.025 x 500 g</span><span>$2.050 x kg</span>'
+             '<a href="/ajo-3-unid/p">Ajo</a><span>$1.190</span><span>$397 x un</span>')
+    f = I.medidas_de(ficha)
+    assert I.paso_y_medida(f["/tomate-granel/p"], 1025) == ((500, "g"), (2050, "kg"))
+    assert I.paso_y_medida(f["/ajo-3-unid/p"], 1190) == (None, (397, "un"))   # el tamaño sale del nombre

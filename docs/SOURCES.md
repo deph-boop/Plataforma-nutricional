@@ -24,10 +24,18 @@ No se evaden bloqueos ni controles (MASTER_SPEC §7).
 Revisión de términos y condiciones: 2026-12-03 (páginas oficiales `…/informaciones-legales/terminos-y-condiciones`
 de Jumbo y Santa Isabel; `…/tottus-cl/content/terminos-y-condiciones`). No es asesoría legal.
 
-**Condiciones si el propietario autoriza Jumbo / Santa Isabel:** solo fichas de producto públicas (nunca búsqueda,
-filtros ni `/api/`); lista curada corta (~100 productos de la canasta), una vez por semana, ≥ 2 s entre visitas;
-programa identificado; guardar como precio **online** (no atribuido a Temuco), con fecha y URL; detenerse si el sitio
-bloquea, pide login/captcha o cambian sus términos. Alternativa más segura: escribir a Cencosud pidiendo permiso.
+**Jumbo / Santa Isabel — autorizado por el propietario (2026-12-03), catálogo completo.** Primero se propuso una
+lista corta (~100 productos); el propietario pidió "la mayor cantidad de productos posibles". Cómo se lee
+(`scripts/import_supermercado.py`):
+- Solo páginas públicas de **categoría** (`/despensa`, `/despensa?page=2`…) descubiertas desde el sitemap y el menú;
+  de cada una se toman los datos schema.org (JSON-LD `ItemList`) que el sitio publica para buscadores, más el texto de
+  la ficha "$1.025 x 500 g" / "$2.050 x kg". 40 productos por visita → pocas visitas (no se abre cada producto).
+- Nunca búsqueda (`busqueda?ft=`), filtros (`map=`, `ps=`, `sc=`) ni `/api/`; se verifica cada URL contra robots.txt.
+- ≥ 2 s entre visitas (o el Crawl-delay del sitio); una vez por semana, de madrugada; programa identificado
+  ("PlataformaNutricional-precios/1.0", sin datos personales).
+- Se detiene si el sitio responde 403/429/503 o deja de entregar los datos (captcha, login, cambio del sitio).
+- Precios **online** del sitio sin tienda elegida (no atribuidos a Temuco), con fecha y URL de cada producto.
+- Si cambian los términos o Cencosud lo pide, se detiene. Alternativa más formal: pedir permiso escrito a Cencosud.
 
 Mientras tanto, la referencia automatizada de precios para Temuco es ODEPA: supermercados (promedio por sector),
 ferias, carnicerías, panaderías y Vega. ODEPA no identifica la cadena del supermercado.

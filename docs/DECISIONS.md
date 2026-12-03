@@ -11,4 +11,6 @@
 | 2026-12-03 | No automatizar Líder ni Unimarc. | robots.txt de Líder prohíbe productos/categorías; Unimarc bloquea (403). §7. |
 | 2026-12-03 | No automatizar Tottus. | Sus T&C (§11) reservan las compilaciones de datos y prohíben reproducir/explotar productos sin permiso escrito. |
 | 2026-12-03 | Jumbo y Santa Isabel: no se construye lector automático sin autorización explícita del propietario. | robots.txt y T&C no lo prohíben, pero es una decisión con riesgo legal/comercial que corresponde al propietario. |
+| 2026-12-03 | El propietario autorizó leer Jumbo y Santa Isabel y pidió el catálogo completo. Se leen páginas de categoría (40 productos por visita, datos schema.org) en vez de cada ficha. | Cubre todo el catálogo con ~25 veces menos visitas; respeta robots.txt (sin búsqueda, filtros ni /api/). |
+| 2026-12-03 | Precio por kilo/litro: se usa el que muestra la tienda ("$2.050 x kg"); si no hay, se calcula del tamaño del nombre. | En granel el precio es por porción ("x 500 g"); deducirlo del nombre daba valores erróneos. |
 | 2026-12-03 | Precios por cadena vía boleta (texto pegado desde "Texto en vivo" del iPhone), sin OCR externo. | Funciona en cualquier cadena, sin servicios pagados ni datos fuera del teléfono; OCR propio queda pendiente. |

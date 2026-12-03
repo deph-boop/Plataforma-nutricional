@@ -171,3 +171,31 @@ JOIN odepa_products op ON op.id = p.product_id
 WHERE p.fecha_termino = (SELECT MAX(x.fecha_termino) FROM odepa_prices x
                          WHERE x.product_id = p.product_id AND x.region_id = p.region_id
                            AND x.sector = p.sector AND x.tipo_punto = p.tipo_punto);
+
+-- Catálogo online de supermercados con permiso del propietario (Jumbo, Santa Isabel; ver docs/SOURCES.md).
+-- Se leen las páginas públicas de categoría (datos schema.org que el sitio publica), respetando robots.txt.
+-- Precios ONLINE del sitio (sin tienda elegida): no se atribuyen a Temuco.
+CREATE TABLE retailer_products (
+  id INTEGER PRIMARY KEY,
+  retailer_id INTEGER NOT NULL REFERENCES retailers(id),
+  url TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  brand TEXT,
+  category TEXT,                     -- categoría principal del sitio (slug)
+  size_qty REAL, size_unit TEXT,     -- tamaño leído del nombre (g, ml, un); NULL si no se ve
+  food_id TEXT REFERENCES foods(id), -- enlace a un alimento; NULL = sin enlace (no se inventa)
+  first_seen TEXT NOT NULL,
+  last_seen TEXT NOT NULL
+);
+CREATE INDEX idx_retailer_products_store ON retailer_products(retailer_id, last_seen);
+CREATE TABLE retailer_prices (
+  product_id INTEGER NOT NULL REFERENCES retailer_products(id),
+  observed_date TEXT NOT NULL,
+  price_clp INTEGER NOT NULL CHECK (price_clp > 0),   -- precio de venta mostrado
+  list_price_clp INTEGER,            -- precio normal tachado (hay oferta) o NULL
+  card_price_clp INTEGER,            -- precio con tarjeta de la tienda o NULL
+  in_stock INTEGER,                  -- 1 disponible, 0 agotado, NULL desconocido
+  unit_price_clp INTEGER,            -- precio por medida que muestra la tienda ("$2.050 x kg") o NULL
+  unit_price_per TEXT,               -- 'kg', 'l' o 'un'
+  PRIMARY KEY (product_id, observed_date)
+) WITHOUT ROWID;
