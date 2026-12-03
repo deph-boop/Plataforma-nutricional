@@ -1,0 +1,45 @@
+# Actualiza cada semana los precios ODEPA (Temuco) que usa la app, sin intervención de Claude.
+# Flujo: descarga CSV ODEPA del año → base SQLite temporal → app/datos/odepa.json → commit → Cloudflare publica solo.
+name: Precios ODEPA semanales
+
+on:
+  schedule:
+    - cron: "17 15 * * 6"   # sábados 15:17 UTC (ODEPA publica la semana el viernes)
+  workflow_dispatch: {}      # botón "Run workflow" para ejecutarlo a mano
+
+permissions:
+  contents: write
+
+concurrency:
+  group: precios-odepa
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Construir base y descargar ODEPA
+        run: |
+          set -euo pipefail
+          YEAR=$(TZ=America/Santiago date +%Y)
+          python3 scripts/extract_html_data.py "app/Mi alimentacion v1.4.html" data/extracted
+          python3 scripts/build_db.py data/extracted data/nutricion.db
+          python3 scripts/import_odepa.py data/nutricion.db "data/raw/odepa/precio_consumidor_${YEAR}.csv" --descargar "$YEAR"
+          python3 scripts/export_app_odepa.py data/nutricion.db app/datos/odepa.json
+      - name: Pruebas
+        run: |
+          pip install pytest==9.1.1
+          python3 -m pytest -q tests
+      - name: Guardar si cambió
+        run: |
+          if git diff --quiet -- app/datos/odepa.json; then echo "Sin cambios en precios."; exit 0; fi
+          git config user.name "precios-odepa-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/datos/odepa.json
+          git commit -m "Precios ODEPA Temuco: $(python3 -c "import json;print(json.load(open('app/datos/odepa.json'))['version'])")"
+          git push

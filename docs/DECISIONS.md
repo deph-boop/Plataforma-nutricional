@@ -7,3 +7,5 @@
 | 2026-12-03 | Perfil por defecto del HTML cambiado a valores neutros (30 años, 165 cm, 65 kg, objetivo mantener). | Repo público con datos corporales; §10 prohíbe déficit por defecto. Los datos guardados en el dispositivo del usuario no cambian. El historial de git aún contiene la versión anterior. |
 | 2026-12-03 | Base de datos: SQLite con SQL compatible con Cloudflare D1. | Gratis, un archivo, sin servidor; migra directo a D1. |
 | 2026-12-03 | La base `data/nutricion.db` no se versiona; se regenera con scripts. Las fotos sí (data/images). | Evitar binarios grandes cambiantes en git. |
+| 2026-12-03 | Precios de la app desde ODEPA (CC BY), solo calidad primera, últimas 4 semanas; alimento sin datos recientes se omite. | Fuente oficial abierta y automatizable; no mostrar precios viejos como vigentes. |
+| 2026-12-03 | No automatizar Líder ni Unimarc. | robots.txt de Líder prohíbe productos/categorías; Unimarc bloquea (403). §7. |

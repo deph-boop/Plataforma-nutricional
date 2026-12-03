@@ -7,3 +7,4 @@
 - Fase 1: `db/schema.sql`, `scripts/build_db.py`, 38 fotos extraídas a `data/images/recetas/`, 13 pruebas.
 - App publicada en Cloudflare (Workers, despliegue automático desde GitHub).
 - Fase 2: importador USDA (scripts/import_usda.py): +1.107 alimentos, +534.184 valores, 461 nutrientes.
+- Precios ODEPA automatizados (importador, exportador a la app, workflow semanal). Revisión robots.txt de supermercados.

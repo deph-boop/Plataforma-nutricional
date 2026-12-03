@@ -140,3 +140,33 @@ CREATE TABLE import_jobs (
   foods_inserted INTEGER, nutrients_inserted INTEGER, portions_inserted INTEGER,
   records_rejected INTEGER, notes TEXT
 );
+
+-- ODEPA Precios al Consumidor (CC BY). Datos semanales tal como los publica ODEPA.
+CREATE TABLE odepa_products (
+  id INTEGER PRIMARY KEY,
+  producto TEXT NOT NULL,            -- nombre ODEPA original (puede venir "Producto|Variedad|Calidad")
+  grupo TEXT,
+  unidad TEXT NOT NULL,              -- p. ej. "$/kilo", "$/unidad"
+  food_id TEXT REFERENCES foods(id), -- NULL = sin enlace (no se inventan coincidencias)
+  map_method TEXT,
+  UNIQUE (producto, unidad)
+);
+CREATE TABLE odepa_prices (
+  product_id INTEGER NOT NULL REFERENCES odepa_products(id),
+  anio INTEGER NOT NULL, semana INTEGER NOT NULL,
+  fecha_inicio TEXT NOT NULL, fecha_termino TEXT NOT NULL,
+  region_id INTEGER NOT NULL, region TEXT NOT NULL,
+  sector TEXT NOT NULL, tipo_punto TEXT NOT NULL,
+  precio_min REAL, precio_max REAL, precio_prom REAL NOT NULL,
+  PRIMARY KEY (product_id, anio, semana, region_id, sector, tipo_punto)
+) WITHOUT ROWID;
+CREATE INDEX idx_odepa_region_fecha ON odepa_prices(region_id, fecha_termino);
+
+-- Último precio semanal disponible por producto, región, sector y tipo de punto.
+CREATE VIEW odepa_latest AS
+SELECT p.*, op.producto, op.unidad, op.food_id
+FROM odepa_prices p
+JOIN odepa_products op ON op.id = p.product_id
+WHERE p.fecha_termino = (SELECT MAX(x.fecha_termino) FROM odepa_prices x
+                         WHERE x.product_id = p.product_id AND x.region_id = p.region_id
+                           AND x.sector = p.sector AND x.tipo_punto = p.tipo_punto);

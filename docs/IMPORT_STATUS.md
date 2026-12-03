@@ -18,6 +18,12 @@ Datos heredados de la app v1.4 (importados antes de este repositorio; contados e
 |---|---|---|---|---|---|---|---|---|---|
 | 2026-12-03 | USDA SR Legacy (CSV) | 2018-04 | 7.793 | 990 | 515.871 | 14.431 | 0 | Completado (idempotente) | `scripts/import_usda.py … sr 2018-04` |
 | 2026-12-03 | USDA Foundation Foods (CSV) | 2026-10-29 | 424 | 117 | 18.313 | 123 | 0 | Completado | `scripts/import_usda.py … ff 2026-10-29` |
+| 2026-12-03 | ODEPA Precios al Consumidor (CSV) | 2026, hasta semana 48 (27-nov) | 299.156 filas, 9 regiones | 358 productos (237 enlazados a alimentos) | — | — | 0 | Completado (idempotente) | `scripts/import_odepa.py … --descargar 2026` |
 
 Descarga: https://fdc.nal.usda.gov/download-datasets (archivos en data/raw/, no versionados).
 Punto de recuperación: la importación es idempotente; volver a ejecutarla continúa sin duplicar.
+
+### Automatización
+- `.github/workflows/precios-odepa.yml`: cada sábado descarga ODEPA del año, regenera `app/datos/odepa.json`
+  (últimas 4 semanas, La Araucanía, calidad primera) y hace commit → Cloudflare publica solo. Botón manual: Actions → "Precios ODEPA semanales" → Run workflow.
+- Exportación actual: versión 2026-s48, 102 alimentos, 190 precios; 177/190 coinciden ±1% con los cargados a mano en la app v1.4.

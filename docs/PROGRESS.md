@@ -11,16 +11,19 @@
 - Alimentos/ítems: 13.146 (8.243 USDA · 26 INTA · 4.903 productos Open Food Facts). 1.107 nuevos pendientes de traducir.
 - Valores nutricionales: 700.312; nutrientes distintos: 461 (vitaminas B1–B12, E, K, colina, minerales, EPA/DHA/ALA, 19 aminoácidos).
 - Porciones domésticas: 15.942 (las de USDA en inglés, traducción pendiente).
-- Precios: 293 observaciones (ODEPA Temuco + Líder/Jumbo web de una consulta). Recetas: 66.
+- Precios ODEPA: 299.156 observaciones semanales 2026 (9 regiones; 50.981 de La Araucanía), 358 productos, 237 enlazados.
+- La app lee `app/datos/odepa.json` (actualizado semanalmente por GitHub Actions) con respaldo interno. Recetas: 66.
 
 ## Archivos modificados en esta sesión
 CLAUDE.md, README.md, .gitignore, docs/*, scripts/extract_html_data.py, app/ (subido por el propietario), backups/.
 
 ## Pruebas
-- tests/test_db.py: 14/14 OK (incluye importación USDA idempotente).
-- Prueba de humo Playwright de la app: 0 errores.
+- tests/test_db.py: 15/15 OK (importación USDA y ODEPA idempotentes; exportación solo calidad primera).
+- Navegador: la app servida por HTTP carga `datos/odepa.json` v2026-s48, 0 errores.
+  Abierta como archivo local, el navegador no permite leer datos/odepa.json y la app usa su copia interna (esperado).
 
 ## Próxima acción concreta
-1. Precios: importador ODEPA automatizado (datos.odepa.gob.cl, CC BY) + revisar condiciones de uso de cada supermercado.
-2. Traducir al español los 1.107 alimentos nuevos y las porciones USDA (diccionario + revisión).
-3. Corregir en la app el bug "nutriente desconocido = 0" (tarea 1.4).
+1. Verificar la primera ejecución del workflow "Precios ODEPA semanales" (o ejecutarlo a mano).
+2. Leer términos y condiciones de Jumbo, Santa Isabel y Tottus; Líder y Unimarc no se automatizan (ver SOURCES.md).
+3. Precio por cadena: pantalla de ingreso rápido / foto de boleta para Líder (vía permitida).
+4. Traducir los 1.107 alimentos USDA nuevos; corregir bug "nutriente desconocido = 0".

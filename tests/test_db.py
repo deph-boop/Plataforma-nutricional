@@ -127,3 +127,46 @@ def test_usda_import_adds_nutrients_and_is_idempotent(built, tmp_path):
     assert con.execute("SELECT COUNT(*) FROM food_nutrients WHERE nutrient_code='thiamin'").fetchone()[0] > 5000
     assert con.execute("PRAGMA foreign_key_check").fetchall() == []
     assert con.execute("SELECT status FROM import_jobs ORDER BY id DESC LIMIT 1").fetchone()[0] == "completado"
+
+
+ODEPA_HEADER = ('"Anio","Mes","Semana","Fecha inicio","Fecha termino","ID region","Region","Sector",'
+                '"Tipo de punto monitoreo","Grupo","Producto","Unidad","Precio minimo","Precio maximo","Precio promedio"\n')
+
+
+def _odepa_csv(path, rows):
+    path.write_text(ODEPA_HEADER + "".join(
+        ",".join(f'"{v}"' for v in r) + "\n" for r in rows), encoding="utf-8-sig")
+
+
+def test_odepa_import_is_idempotent_and_exports_first_quality(built, tmp_path):
+    import import_odepa
+    import export_app_odepa
+    _, _, extracted = built
+    db = tmp_path / "odepa.db"
+    build_db.build(str(extracted), str(db))
+    tpl = json.loads(export_app_odepa.TEMPLATE.read_text(encoding="utf-8"))
+    fid, entry = next((k, v[0]) for k, v in tpl["refs"].items()
+                      if v[0]["t"] == "Supermercado (prom. Temuco)" and v[0]["d"].endswith("· $/kilo")
+                      and " / " not in v[0]["d"])
+    name = entry["d"].split(" · ")[0]
+    product, variety = (name, "Sin especificar")
+    base = ["2026", "11", "48", "2026-11-23", "2026-11-27", "9", "Región de La Araucanía", "Centro-Estación",
+            "Supermercado", "Frutas"]
+    csv_path = tmp_path / "odepa.csv"
+    _odepa_csv(csv_path, [
+        base + [f"{product}|{variety}|Primera", "$/kilo", "1000", "3000", "2000,000000"],
+        base + [f"{product}|{variety}|Segunda", "$/kilo", "500", "900", "700,000000"],
+        base + [f"{product}|{variety}|Primera", "$/kilo", "", "", ""],          # rechazado: sin precio
+    ])
+    first = import_odepa.run(str(db), str(csv_path))
+    again = import_odepa.run(str(db), str(csv_path))
+    assert first["new_price_rows"] == 2 and first["records_rejected"] == 1
+    assert again["new_price_rows"] == 0
+    out = tmp_path / "app_odepa.json"
+    stats = export_app_odepa.run(str(db), str(out))
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert data["version"] == "2026-s48" and data["fecha"] == "2026-11-27"
+    got = next(e for e in data["refs"][fid] if e["t"] == entry["t"])
+    assert got["p"] == 2000            # solo calidad primera, no promedia la segunda
+    assert got["c"] == entry["c"] and got["u"] == entry["u"] and got["m"] == entry["m"]
+    assert stats["omitidos_sin_datos_recientes"] > 0   # los demás alimentos no tienen datos en este CSV: se omiten

@@ -1057,7 +1057,14 @@ const plano = t => String(t==null?"":t).toLowerCase().normalize("NFD").replace(/
 /* ---------- precios de referencia Odepa (Temuco) ---------- */
 let ODEPA = null;
 function cargaOdepa(){
-  return fetch("odepa.json").then(r=>r.ok ? r.json() : null).then(d=>{ ODEPA = d; return d; }).catch(()=>null);
+  /* Precios ODEPA: primero la versión publicada junto a la app (datos/odepa.json, se actualiza sola cada semana);
+     si no hay red o es más antigua, la copia incluida en este archivo. */
+  const json = (u, o) => fetch(u, o).then(r=>r.ok ? r.json() : null).catch(()=>null);
+  return Promise.all([json("datos/odepa.json", {cache:"no-cache"}), json("odepa.json")]).then(([red, local])=>{
+    const ok = d => d && d.refs && d.version;
+    const d = ok(red) && (!ok(local) || String(red.fecha) >= String(local.fecha)) ? red : local;
+    ODEPA = d; return d;
+  });
 }
 function refOdepaDe(a){
   if(!ODEPA || !a) return null;
