@@ -1,7 +1,7 @@
 # Progreso
 
 ## Estado actual (2026-12-03)
-- Publicación: app/index.html redirige a la app; plan de publicar con Cloudflare Pages conectado a GitHub (sin token).
+- **Publicada** en Cloudflare Workers (assets estáticos de app/, wrangler.jsonc), conectada a GitHub: cada push a main se despliega solo. Primer despliegue OK el 2026-12-03. URL *.workers.dev pendiente de registrar.
 - Fase 0 completa: memoria, MASTER_SPEC.md, respaldo, auditoría, perfil por defecto neutralizado.
 - Fase 1 iniciada: base SQLite normalizada (db/schema.sql + scripts/build_db.py), 13 pruebas OK.
 - App: `app/Mi alimentacion v1.4.html` (7 MB, funciona sin errores en las 5 pestañas).

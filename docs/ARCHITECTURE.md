@@ -11,3 +11,6 @@ Un HTML autónomo con todos los datos incrustados (`window.__DATOS`, 7 MB). Dato
 4. Importadores programados (GitHub Actions o Cron Triggers) que funcionan sin Claude.
 
 Requiere cuenta Cloudflare (plan gratuito para empezar). Ningún servicio pagado sin autorización.
+
+## Despliegue actual
+Cloudflare Workers Builds conectado a GitHub (deph-boop/Plataforma-nutricional, rama main). Deploy command: `npx wrangler deploy`; `wrangler.jsonc` sirve `app/` como assets estáticos. Sin token en el repositorio.
