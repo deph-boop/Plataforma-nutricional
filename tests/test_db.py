@@ -226,3 +226,36 @@ console.log(JSON.stringify({x, y, ok}));"""
     assert sorted(out["x"]["falta"]) == ["fib", "sod"]
     assert out["y"]["fib"] == 1 and sorted(out["y"]["falta"]) == ["fib", "sod"]   # la marca sobrevive a sumas y porciones
     assert out["ok"]["falta"] == []                                               # un 0 real sí es un dato
+
+
+@pytest.mark.skipif(__import__("shutil").which("node") is None, reason="node no instalado")
+def test_app_receipt_parser():
+    """Lector de boletas: cantidades, granel, descuentos, tamaño, total, tienda, fecha y sugerencia de alimento."""
+    html = HTML.read_text(encoding="utf-8")
+    lines = html.splitlines()
+    helpers = [next(l for l in lines if l.startswith(s)) for s in ("const n = v =>", "const normaliza =")]
+    block = html[html.index("// BOLETA-INICIO"):html.index("// BOLETA-FIN")]
+    receipt = "\\n".join([
+        "HIPER LIDER TEMUCO", "RUT 76.000.000-0", "FECHA 28/11/2026 18:42",
+        "7801234500011 LECHE ENTERA 1L    1.090",
+        "PAN MARRAQUETA", "2 X 1.290      2.580",
+        "TOMATE GRANEL", "0,734 KG X 1.990 /KG   1.461",
+        "ARROZ GRADO 2 1 KG   1.590", "DESCUENTO   -300",
+        "YOGHURT NATURAL 125 G   1.560", "4 X 390",
+        "SUBTOTAL   9.281", "TOTAL   8.981", "VUELTO   1.019"])
+    js = "\n".join(helpers) + "\n" + block + f"""
+const r = leeBoleta("{receipt}");
+const foods = [{{id:"leche",nombre:"Leche entera"}},{{id:"pan",nombre:"Pan marraqueta"}},{{id:"molde",nombre:"Pan de molde"}},
+               {{id:"arroz",nombre:"Arroz",variedad:"grado 2"}},{{id:"tomate",nombre:"Tomate"}}];
+r.sugeridos = r.items.map(i => adivinaAlimento(i.desc, foods, {{}}));
+r.conAlias = adivinaAlimento("YOGHURT NATURAL 125 G", foods, {{"yoghurt natural 125 g":"leche"}});
+console.log(JSON.stringify(r));"""
+    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    assert (r["tienda"], r["fecha"], r["total"]) == ("Líder", "2026-11-28", 8981)
+    got = [(i["desc"], i["precio"], i["cant"], i["unidad"]) for i in r["items"]]
+    assert got == [("LECHE ENTERA 1L", 1090, 1, "l"), ("PAN MARRAQUETA", 1290, 1, "un"),
+                   ("TOMATE GRANEL", 1461, 0.734, "kg"), ("ARROZ GRADO 2 1 KG", 1290, 1, "kg"),
+                   ("YOGHURT NATURAL 125 G", 390, 125, "g")]
+    assert r["items"][1]["n"] == 2 and r["items"][4]["n"] == 4 and r["items"][3]["descuento"] == 300
+    assert r["sugeridos"] == ["leche", "pan", "tomate", "arroz", ""]      # sin parecido suficiente: no adivina
+    assert r["conAlias"] == "leche"                                        # recuerda la elección anterior

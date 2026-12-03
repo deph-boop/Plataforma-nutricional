@@ -15,7 +15,7 @@ No se evaden bloqueos ni controles (MASTER_SPEC §7).
 
 | Supermercado | Resultado | Decisión |
 |---|---|---|
-| **Líder** (lider.cl) | `Disallow: /search*`, `/catalogo/product*`, `/catalogo/category*` → prohíbe recorrer productos y categorías con programas | **No se automatiza.** Vías permitidas: precios ingresados por el usuario, foto de boleta (OCR), importación CSV, solicitar acceso a Walmart Chile |
+| **Líder** (lider.cl) | `Disallow: /search*`, `/catalogo/product*`, `/catalogo/category*` → prohíbe recorrer productos y categorías con programas | **No se automatiza.** Vías permitidas: precios ingresados por el usuario, **boleta (implementado: texto de la boleta, 2026-12-03)**, importación CSV ("Pegar lista"), solicitar acceso a Walmart Chile |
 | **Unimarc** (unimarc.cl) | Responde 403 (bloquea acceso automatizado) | **No se automatiza.** Mismas vías alternativas |
 | **Jumbo** (jumbo.cl) | Bloquea parámetros de filtros/búsqueda; fichas de producto no bloqueadas | Pendiente: leer términos y condiciones antes de construir nada |
 | **Santa Isabel** (santaisabel.cl) | Bloquea `/api/`; `Crawl-delay: 1` | Pendiente: términos y condiciones |

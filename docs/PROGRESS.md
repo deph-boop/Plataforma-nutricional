@@ -19,19 +19,22 @@
   muestran como "≥ X" (o "sin dato"); las fichas muestran "sin dato" en vez de 0. En el catálogo faltan fibra en 3.241
   alimentos y sodio en 1.039; las 66 recetas del recetario tienen todos sus datos principales.
   Los registros diarios guardados antes de este cambio quedan como estaban (no se puede saber qué faltaba).
+- Pantalla **Boleta** (Alimentos → Boleta): se pega el texto de la boleta (iPhone: Fotos → Texto en vivo → Copiar todo),
+  la app detecta tienda, fecha, total, cantidades ("2 X 1.290"), granel ("0,734 KG X 1.990"), descuentos y tamaño del
+  envase; sugiere el alimento y recuerda las elecciones (prefs.boletaAlias). Guarda precios "lo que pagué" con
+  origen "boleta"; un descuento marca el precio como oferta. Sin servicios externos ni datos que salgan del teléfono.
 - La app lee `app/datos/odepa.json` (actualizado semanalmente por GitHub Actions) con respaldo interno. Recetas: 66.
 
 ## Archivos modificados en esta sesión
 CLAUDE.md, README.md, .gitignore, docs/*, scripts/extract_html_data.py, app/ (subido por el propietario), backups/.
 
 ## Pruebas
-- tests/test_db.py: 18/18 OK (incluye regla "sin dato ≠ 0" en los totales de la app, con Node) (incluye exportación del catálogo: 0 diferencias en valores principales, hash igual a la app) (incluye traductor) (importación USDA y ODEPA idempotentes; exportación solo calidad primera).
+- tests/test_db.py: 19/19 OK (incluye lector de boletas) (incluye regla "sin dato ≠ 0" en los totales de la app, con Node) (incluye exportación del catálogo: 0 diferencias en valores principales, hash igual a la app) (incluye traductor) (importación USDA y ODEPA idempotentes; exportación solo calidad primera).
 - Navegador: la app servida por HTTP carga `datos/odepa.json` v2026-s48 y `datos/catalogo.json` (13.097); "Todos los nutrientes" pide solo `_meta.json` + 1 parte; 0 errores.
   Abierta como archivo local, el navegador no permite leer datos/odepa.json y la app usa su copia interna (esperado).
 
 ## Próxima acción concreta
 1. Workflow "Precios ODEPA semanales" verificado: ejecución manual 2026-12-03 exitosa (todos los pasos OK). Próxima automática: sábado.
 2. Leer términos y condiciones de Jumbo, Santa Isabel y Tottus; Líder y Unimarc no se automatizan (ver SOURCES.md).
-3. Precio por cadena: pantalla de ingreso rápido / foto de boleta para Líder (vía permitida).
 4. El catálogo NO se regenera solo (necesita las descargas USDA): tras reimportar, correr `scripts/export_app_catalogo.py`.
 5. Revisar 214 traducciones parciales (comida rápida/infantil EE.UU.).
