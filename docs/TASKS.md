@@ -13,12 +13,15 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 0.5 | Auditoría: contar registros (docs/AUDITORIA.md) | Implementado y probado | 0.3 |
 | 0.6 | Clasificar datos reales / simulados / incompletos | Implementado y probado | 0.5 |
 | 0.7 | Matriz de cumplimiento app vs especificación | Implementado sin verificar | 0.5 |
-| 0.9 | Decidir perfil por defecto con datos personales en repo público | Requiere autorización | — |
+| 0.9 | Perfil por defecto con datos personales → valores neutros | Implementado y probado | — |
 | 0.8 | Instalar Claude GitHub App con permiso de escritura (para push) | Implementado y probado | — |
 
 ## Fase 1 — Arquitectura y base de datos
-| 1.1 | Extraer datos del HTML a JSON/SQLite con script | Pendiente | 0.5 |
-| 1.2 | Esquema inicial (docs/DATA_SCHEMA.md) | Pendiente | 0.5 |
+| 1.1 | Extraer datos del HTML a SQLite con script (scripts/build_db.py) | Implementado y probado | 0.5 |
+| 1.2 | Esquema inicial (db/schema.sql, docs/DATA_SCHEMA.md) | Implementado y probado | 0.5 |
+| 1.4 | Corregir bug: nutriente desconocido sumado como 0 en la app | Pendiente | — |
+| 1.5 | API de lectura (Worker + D1) con búsqueda paginada | Pendiente | 1.3 |
+| 1.6 | Pruebas automáticas en GitHub Actions | Pendiente | — |
 | 1.3 | Cuenta Cloudflare + D1 (requiere autorización del propietario) | Requiere autorización | 1.2 |
 
 ## Fase 2 — Recopilación de datos (piloto)

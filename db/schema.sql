@@ -1,0 +1,124 @@
+-- Esquema inicial (Fase 1). Compatible con SQLite y Cloudflare D1.
+-- Valores nutricionales por 100 g de parte comestible. Nutriente desconocido = fila ausente (NULL), nunca 0.
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE data_sources (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL, license TEXT, url TEXT
+);
+
+CREATE TABLE nutrients (
+  code TEXT PRIMARY KEY, name_es TEXT NOT NULL, unit TEXT NOT NULL
+);
+
+CREATE TABLE foods (
+  id TEXT PRIMARY KEY,               -- estable: fdc:123, off:780..., inta:slug
+  name TEXT NOT NULL,                -- nombre en español de Chile
+  name_original TEXT,
+  category TEXT NOT NULL,
+  subcategory TEXT,
+  list_kind TEXT NOT NULL CHECK (list_kind IN ('basico','supermercado')),
+  source_id TEXT NOT NULL REFERENCES data_sources(id),
+  source_ref TEXT,
+  is_product INTEGER NOT NULL DEFAULT 0,
+  us_product INTEGER NOT NULL DEFAULT 0,
+  label_incomplete INTEGER NOT NULL DEFAULT 0,
+  note TEXT,
+  review_status TEXT NOT NULL DEFAULT 'heredado',
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX idx_foods_category ON foods(category, subcategory);
+CREATE INDEX idx_foods_name ON foods(name);
+
+CREATE TABLE food_nutrients (
+  food_id TEXT NOT NULL REFERENCES foods(id),
+  nutrient_code TEXT NOT NULL REFERENCES nutrients(code),
+  amount REAL NOT NULL,
+  value_kind TEXT NOT NULL DEFAULT 'fuente',   -- fuente | calculado | estimado | trazas
+  PRIMARY KEY (food_id, nutrient_code)
+);
+
+CREATE TABLE products (
+  food_id TEXT PRIMARY KEY REFERENCES foods(id),
+  barcode TEXT,
+  barcode_valid INTEGER NOT NULL DEFAULT 0,
+  brand TEXT,
+  quantity_text TEXT
+);
+CREATE INDEX idx_products_barcode ON products(barcode);
+
+CREATE TABLE food_portions (
+  food_id TEXT NOT NULL REFERENCES foods(id),
+  unit_name TEXT NOT NULL,
+  grams REAL NOT NULL CHECK (grams > 0),
+  PRIMARY KEY (food_id, unit_name)
+);
+
+CREATE TABLE food_external_ids (
+  food_id TEXT NOT NULL, system TEXT NOT NULL, code TEXT NOT NULL,
+  PRIMARY KEY (system, code)
+);
+
+CREATE TABLE retailers (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE,
+  kind TEXT NOT NULL,
+  active INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE price_observations (
+  id INTEGER PRIMARY KEY,
+  food_id TEXT NOT NULL REFERENCES foods(id),
+  retailer_id INTEGER NOT NULL REFERENCES retailers(id),
+  price_clp INTEGER NOT NULL CHECK (price_clp > 0),
+  quantity REAL NOT NULL CHECK (quantity > 0),   -- precio corresponde a esta cantidad de `unit`
+  unit TEXT NOT NULL,
+  waste_pct REAL NOT NULL DEFAULT 0,
+  price_min INTEGER, price_max INTEGER,
+  description TEXT,
+  observed_date TEXT NOT NULL,
+  period TEXT,
+  channel TEXT NOT NULL CHECK (channel IN ('online','presencial')),
+  region TEXT, commune TEXT,
+  source_id TEXT NOT NULL REFERENCES data_sources(id)
+);
+CREATE INDEX idx_prices_food ON price_observations(food_id, observed_date);
+
+CREATE TABLE recipes (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  meal_type TEXT NOT NULL,
+  cuisine TEXT,
+  servings REAL NOT NULL CHECK (servings > 0),
+  prep_min INTEGER, cook_min INTEGER,
+  note TEXT,
+  image_path TEXT, image_author TEXT, image_license TEXT, image_url TEXT,
+  source_id TEXT REFERENCES data_sources(id),
+  review_status TEXT NOT NULL DEFAULT 'heredado'
+);
+
+CREATE TABLE recipe_ingredients (
+  recipe_id TEXT NOT NULL REFERENCES recipes(id),
+  position INTEGER NOT NULL,
+  food_id TEXT NOT NULL REFERENCES foods(id),
+  grams REAL NOT NULL CHECK (grams > 0),
+  PRIMARY KEY (recipe_id, position)
+);
+
+CREATE TABLE recipe_steps (
+  recipe_id TEXT NOT NULL REFERENCES recipes(id),
+  position INTEGER NOT NULL,
+  text TEXT NOT NULL,
+  PRIMARY KEY (recipe_id, position)
+);
+
+-- Nutrición de receta calculada desde ingredientes, con cobertura (cuántos ingredientes tienen el dato).
+CREATE VIEW recipe_nutrition AS
+SELECT ri.recipe_id, fn.nutrient_code,
+       SUM(fn.amount * ri.grams / 100.0) / r.servings AS amount_per_serving,
+       COUNT(fn.food_id) AS ingredients_with_value,
+       (SELECT COUNT(*) FROM recipe_ingredients x WHERE x.recipe_id = ri.recipe_id) AS ingredients_total
+FROM recipe_ingredients ri
+JOIN recipes r ON r.id = ri.recipe_id
+LEFT JOIN food_nutrients fn ON fn.food_id = ri.food_id
+WHERE fn.nutrient_code IS NOT NULL
+GROUP BY ri.recipe_id, fn.nutrient_code;

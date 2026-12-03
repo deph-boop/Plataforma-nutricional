@@ -4,3 +4,6 @@
 |-------|----------|--------|
 | 2026-12-03 | No se evaden bloqueos ni controles de acceso de sitios (p. ej. Líder), aunque se haya pedido en el chat. | La §7 de MASTER_SPEC lo prohíbe y es la regla correcta; se usan vías permitidas. |
 | 2026-12-03 | MASTER_SPEC.md transcrito desde el chat con listas compactadas. | El propietario no pudo subirlo; el original llegó cortado al final de §47. |
+| 2026-12-03 | Perfil por defecto del HTML cambiado a valores neutros (30 años, 165 cm, 65 kg, objetivo mantener). | Repo público con datos corporales; §10 prohíbe déficit por defecto. Los datos guardados en el dispositivo del usuario no cambian. El historial de git aún contiene la versión anterior. |
+| 2026-12-03 | Base de datos: SQLite con SQL compatible con Cloudflare D1. | Gratis, un archivo, sin servidor; migra directo a D1. |
+| 2026-12-03 | La base `data/nutricion.db` no se versiona; se regenera con scripts. Las fotos sí (data/images). | Evitar binarios grandes cambiantes en git. |
