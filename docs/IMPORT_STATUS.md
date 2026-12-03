@@ -23,6 +23,15 @@ Datos heredados de la app v1.4 (importados antes de este repositorio; contados e
 Descarga: https://fdc.nal.usda.gov/download-datasets (archivos en data/raw/, no versionados).
 Punto de recuperación: la importación es idempotente; volver a ejecutarla continúa sin duplicar.
 
+| 2026-12-03 | Jumbo, catálogo online (páginas de categoría, schema.org) | lectura del día | 23.335 productos, 20 categorías | — | — | — | 0 (0 sin precio) | Completado: 770 visitas, sin bloqueos | `scripts/import_supermercado.py … --tiendas jumbo` |
+| 2026-12-03 | Santa Isabel, catálogo online | lectura del día | 8.957 productos, 13 categorías | — | — | — | 0 | Completado: 237 visitas, sin bloqueos | `scripts/import_supermercado.py … --tiendas santaisabel` |
+
+Supermercados online (2026-12-03): con precio por kilo/litro/unidad de la tienda 21.002 (Jumbo) y 7.907 (Santa Isabel);
+en oferta 5.320 / 2.288; con precio tarjeta 772 / 131; agotados 1.565 / 53; sin tamaño 377 / 87.
+Exportación: `app/datos/supermercados.json` 32.292 productos, 4,7 MB (≈ 970 KB comprimido). Semanal: miércoles 04:41 UTC
+(`.github/workflows/precios-supermercados.yml`). Una primera lectura se detuvo a propósito para agregar el precio por
+medida (import_jobs: `interrumpido`) y se repitió completa.
+
 ### Exportación a la app (manual)
 `python3 scripts/export_app_catalogo.py data/nutricion.db data/extracted/catalogo.json app/datos` → 13.097 alimentos,
 441 nutrientes extra en 64 partes (8,8 MB en total; la app baja ~1 parte de ≤280 KB por alimento abierto).
