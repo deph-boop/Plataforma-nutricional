@@ -1118,7 +1118,8 @@ function cargaCatalogo(cb){
   if(CAT_ESTADO==="listo"){ CAT_ESPERAN.splice(0).forEach(f=>f()); return; }
   if(CAT_ESTADO==="cargando") return;
   CAT_ESTADO = "cargando";
-  fetch("catalogo.json").then(r=>{ if(!r.ok) throw new Error(String(r.status)); return r.json(); })
+  const traer = u => fetch(u).then(r=>{ if(!r.ok) throw new Error(String(r.status)); return r.json(); });
+  traer("datos/catalogo.json").then(l=> Array.isArray(l) && l.length ? l : traer("catalogo.json"), ()=>traer("catalogo.json"))
     .then(l=>{ l.forEach(x=>{ x._n = palabrasDe(x.n+" "+(x.b||"")); x._o = palabrasDe(x.o||""); x._crudo = /\b(crud|fresc)/.test(x._n.join(" ")); });
       CATALOGO = l; CAT_ESTADO = "listo"; })
     .catch(()=>{ CAT_ESTADO = "error"; })
@@ -1177,7 +1178,7 @@ function desdeCatalogo(x){
   if(aplicaOdepa(a)) guardar("precios");
   return a.id;
 }
-const lineaCat = x => `${x.x?"EE.UU. · ":""}${x.v?"⚠ revisar etiqueta · ":""}${ODEPA && ODEPA.refs[x.i]?"con precio Odepa · ":""}${x.b?esc(x.b)+" · ":""}${x.q?esc(x.q)+" · ":""}${x.k!=null?r0(x.k)+" kcal":"kcal sin dato"}${x.p!=null?" · "+r1(x.p)+" g prot":""} por 100 g · ${esc(x.c)}`;
+const lineaCat = x => `${x.tr===2?"traducción parcial · ":""}${x.x?"EE.UU. · ":""}${x.v?"⚠ revisar etiqueta · ":""}${ODEPA && ODEPA.refs[x.i]?"con precio Odepa · ":""}${x.b?esc(x.b)+" · ":""}${x.q?esc(x.q)+" · ":""}${x.k!=null?r0(x.k)+" kcal":"kcal sin dato"}${x.p!=null?" · "+r1(x.p)+" g prot":""} por 100 g · ${esc(x.c)}`;
 /* Buscador del catálogo dentro de un formulario: al elegir, deja el alimento elegido en el selector */
 function enlazaBuscadorCatalogo(inputSel, resSel, selectSel){
   const inp = $(inputSel), res = $(resSel); if(!inp || !res) return;
@@ -1281,6 +1282,30 @@ function vistaCatalogo(){
     ${filtros}${cuerpo}</div>`;
 }
 
+/* ---------- nutrientes completos (datos/nutrientes/NN.json, se descarga solo la parte necesaria) ---------- */
+let NUT_META = null; const NUT_PARTES = {};
+function parteDe(id, n){ let h = 0; for(const ch of id){ h = (Math.imul(h,31) + ch.codePointAt(0)) >>> 0; } return h % n; }
+const fmtNut = v => Number(Math.abs(v) >= 100 ? v.toFixed(0) : v.toPrecision(3)).toLocaleString("es-CL");
+async function cargaNutCompleto(el){
+  const caja = el.querySelector(".nc"), id = el.dataset.ref;
+  const GR = {energia:"Energía", macro:"Composición", vitamina:"Vitaminas", mineral:"Minerales",
+              acido_graso:"Ácidos grasos", aminoacido:"Aminoácidos", otro:"Otros compuestos"};
+  try{
+    if(!NUT_META) NUT_META = await fetch("datos/nutrientes/_meta.json").then(r=> r.ok ? r.json() : Promise.reject());
+    const p = String(parteDe(id, NUT_META.partes)).padStart(2,"0");
+    if(!NUT_PARTES[p]) NUT_PARTES[p] = await fetch(`datos/nutrientes/${p}.json`).then(r=> r.ok ? r.json() : Promise.reject());
+    const v = NUT_PARTES[p][id];
+    if(!v){ caja.textContent = "La fuente no informa más nutrientes para este alimento."; return; }
+    let html = "", g = null;
+    for(const [code,[nom,u,grp]] of Object.entries(NUT_META.nutrientes)){
+      if(v[code] == null) continue;
+      if(grp !== g){ if(g) html += "</table>"; html += `<div style="margin-top:.6rem"><b>${esc(GR[grp]||grp)}</b></div><table>`; g = grp; }
+      html += `<tr><td>${esc(nom)}</td><td class="num">${fmtNut(v[code])} ${esc(u)}</td></tr>`;
+    }
+    caja.innerHTML = (g ? html + "</table>" : "") + `<div class="chico" style="margin-top:.4rem">Por 100 g. Lo que no aparece no fue medido por la fuente: no es cero.</div>`;
+  }catch(e){ caja.textContent = "No se pudieron cargar: se necesita conexión a internet."; }
+}
+
 function vistaAlimentoDetalle(){
   const a = alimento(ALIM_ABIERTO);
   if(!a){ ALIM_ABIERTO=null; return vistaAlimentos(); }
@@ -1318,6 +1343,7 @@ function vistaAlimentoDetalle(){
     ${a.micro?`<details style="margin-top:.5rem"><summary class="chico">Micronutrientes y otros, por 100 g</summary><table>
       ${MICROS.filter(([k])=>a.micro[k]!=null).map(([k,et,u])=>`<tr><td>${et}</td><td class="num">${r1(a.micro[k])} ${u}</td></tr>`).join("")}
     </table><div class="chico">Lo que no aparece es porque USDA no lo midió: no es cero.</div></details>`:""}
+    ${a.ref?`<details id="nut-completo" data-ref="${esc(a.ref)}" style="margin-top:.5rem"><summary class="chico">Todos los nutrientes: vitaminas B, E y K, omega 3, aminoácidos…</summary><div class="nc chico">Cargando…</div></details>`:""}
   </div>
 
   <div class="tarjeta">
@@ -1909,6 +1935,8 @@ function conecta(){
   if($("#importar-precios")) $("#importar-precios").addEventListener("click", modalImportarPrecios);
   on("[data-abre-alim]","click", e=>{ ALIM_ABIERTO = e.currentTarget.dataset.abreAlim; render(); window.scrollTo(0,0); });
   if($("#volver-alimentos")) $("#volver-alimentos").addEventListener("click", ()=>{ ALIM_ABIERTO=null; render(); });
+  const nc = $("#nut-completo");
+  if(nc) nc.addEventListener("toggle", ()=>{ if(nc.open && !nc.dataset.ok){ nc.dataset.ok = "1"; cargaNutCompleto(nc); } });
   if($("#editar-alimento")) $("#editar-alimento").addEventListener("click", ()=>modalAlimento(ALIM_ABIERTO));
   if($("#nuevo-precio")) $("#nuevo-precio").addEventListener("click", ()=>modalPrecio(ALIM_ABIERTO));
   on("[data-borra-precio]","click", e=>{ const id=e.currentTarget.dataset.borraPrecio; S.precios=S.precios.filter(p=>p.id!==id); guardar("precios"); render(); });

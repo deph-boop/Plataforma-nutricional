@@ -12,5 +12,12 @@ Un HTML autónomo con todos los datos incrustados (`window.__DATOS`, 7 MB). Dato
 
 Requiere cuenta Cloudflare (plan gratuito para empezar). Ningún servicio pagado sin autorización.
 
+## Datos estáticos por partes (paso intermedio antes de D1)
+- `app/datos/catalogo.json`: índice de búsqueda con todos los alimentos (formato de la app v1.4).
+- `app/datos/nutrientes/_meta.json` + `00.json`…`63.json`: nutrientes extra; parte = hash(id) mod 64
+  (h = h·31 + código, mod 2³², igual en Python y JS). La app descarga solo la parte del alimento abierto.
+- `app/datos/odepa.json`: precios ODEPA semanales.
+Todos tienen respaldo: si fallan, la app usa sus datos internos.
+
 ## Despliegue actual
 Cloudflare Workers Builds conectado a GitHub (deph-boop/Plataforma-nutricional, rama main). Deploy command: `npx wrangler deploy`; `wrangler.jsonc` sirve `app/` como assets estáticos. Sin token en el repositorio.

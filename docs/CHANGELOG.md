@@ -9,3 +9,5 @@
 - Fase 2: importador USDA (scripts/import_usda.py): +1.107 alimentos, +534.184 valores, 461 nutrientes.
 - Precios ODEPA automatizados (importador, exportador a la app, workflow semanal). Revisión robots.txt de supermercados.
 - Traductor USDA→español (893 completos, 214 parciales) y 14.554 medidas caseras en español.
+- App conectada a la base: `app/datos/catalogo.json` (13.097 alimentos) y sección "Todos los nutrientes" que carga
+  por partes `app/datos/nutrientes/` (scripts/export_app_catalogo.py). Marca "traducción parcial" en el buscador.

@@ -27,6 +27,7 @@ Implementado y probado · Bloqueado · Requiere autorización
 ## Fase 2 — Recopilación de datos (piloto)
 | 2.1 | Importador USDA FoodData Central (SR Legacy + Foundation) | Implementado y probado | 1.2 |
 | 2.1b | Traducir 1.107 alimentos USDA nuevos y porciones (scripts/translate_usda.py) | Implementado y probado (214 parciales por revisar) | 2.1 |
+| 2.1c | Exportar base a la app por partes (catalogo.json + nutrientes/NN.json) y mostrar "Todos los nutrientes" | Implementado y probado | 2.1 |
 | 2.2 | Importador Open Food Facts filtrado a Chile | Pendiente | 1.2 |
 | 2.3 | Investigar fuentes chilenas (INTA, BDNAC) y licencias | Pendiente | — |
 | 2.4 | Líder: robots.txt prohíbe productos/categorías → no automatizar; vías alternativas | Bloqueado (fuente) | — |

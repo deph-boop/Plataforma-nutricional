@@ -23,6 +23,11 @@ Datos heredados de la app v1.4 (importados antes de este repositorio; contados e
 Descarga: https://fdc.nal.usda.gov/download-datasets (archivos en data/raw/, no versionados).
 Punto de recuperación: la importación es idempotente; volver a ejecutarla continúa sin duplicar.
 
+### Exportación a la app (manual)
+`python3 scripts/export_app_catalogo.py data/nutricion.db data/extracted/catalogo.json app/datos` → 13.097 alimentos,
+441 nutrientes extra en 64 partes (8,8 MB en total; la app baja ~1 parte de ≤280 KB por alimento abierto).
+No está en el workflow semanal porque requiere las descargas USDA (data/raw/, no versionadas).
+
 ### Automatización
 - `.github/workflows/precios-odepa.yml`: cada sábado descarga ODEPA del año, regenera `app/datos/odepa.json`
   (últimas 4 semanas, La Araucanía, calidad primera) y hace commit → Cloudflare publica solo. Botón manual: Actions → "Precios ODEPA semanales" → Run workflow.

@@ -185,3 +185,26 @@ def test_translator_rules(built, tmp_path):
     assert not ok and "xyzzy plain" in es             # lo desconocido no se inventa: queda en inglés y se marca parcial
     assert tr.portion("2 tbsp, chopped") == "2 cda., picado"
     assert tr.portion("1 can (12 fl oz)") == "1 lata (12 oz líq.)"
+
+
+def test_app_catalog_export_keeps_values_and_chunks(built, tmp_path):
+    """El catálogo exportado conserva los valores de la app y cada alimento queda en la parte que calcula la app."""
+    import export_app_catalogo as E
+    _, _, extracted = built
+    db = tmp_path / "cat.db"
+    build_db.build(str(extracted), str(db))
+    stats = E.run(str(db), str(extracted / "catalogo.json"), str(tmp_path / "datos"))
+    legacy = {r["i"]: r for r in catalog(extracted)}
+    out = json.loads((tmp_path / "datos" / "catalogo.json").read_text(encoding="utf-8"))
+    assert stats["alimentos_en_catalogo"] == len(out)
+    diffs = [x["i"] for x in out if x["i"] in legacy
+             for k in ("k", "p", "h", "g", "fi", "s") if x.get(k) != legacy[x["i"]].get(k)]
+    assert diffs == []
+    # Sin dato = ausente, nunca 0
+    sin_fibra = next(r for r in legacy.values() if r.get("fi") is None)
+    assert "fi" not in next(x for x in out if x["i"] == sin_fibra["i"])
+    for n in range(E.CHUNKS):
+        part = json.loads((tmp_path / "datos" / "nutrientes" / f"{n:02d}.json").read_text(encoding="utf-8"))
+        assert all(E.chunk_of(fid) == n for fid in part)
+    # Mismo hash que la app (valor calculado en JavaScript con parteDe)
+    assert E.chunk_of("fdc:169655") == 23 and E.chunk_of("off:7804300122959") == 47

@@ -12,18 +12,22 @@
 - Valores nutricionales: 700.312; nutrientes distintos: 461 (vitaminas B1–B12, E, K, colina, minerales, EPA/DHA/ALA, 19 aminoácidos).
 - Porciones domésticas: 15.942, todas con etiqueta en español (`unit_name_es`).
 - Precios ODEPA: 299.156 observaciones semanales 2026 (9 regiones; 50.981 de La Araucanía), 358 productos, 237 enlazados.
+- La app lee `app/datos/catalogo.json` (13.097 alimentos de la base; 49 sin energía omitidos) y, al abrir un alimento,
+  descarga solo su parte de `app/datos/nutrientes/NN.json` (64 partes, 441 nutrientes extra, parte mayor 280 KB).
+  Si no hay internet o se abre como archivo local, usa el catálogo interno (7.990).
 - La app lee `app/datos/odepa.json` (actualizado semanalmente por GitHub Actions) con respaldo interno. Recetas: 66.
 
 ## Archivos modificados en esta sesión
 CLAUDE.md, README.md, .gitignore, docs/*, scripts/extract_html_data.py, app/ (subido por el propietario), backups/.
 
 ## Pruebas
-- tests/test_db.py: 16/16 OK (incluye traductor) (importación USDA y ODEPA idempotentes; exportación solo calidad primera).
-- Navegador: la app servida por HTTP carga `datos/odepa.json` v2026-s48, 0 errores.
+- tests/test_db.py: 17/17 OK (incluye exportación del catálogo: 0 diferencias en valores principales, hash igual a la app) (incluye traductor) (importación USDA y ODEPA idempotentes; exportación solo calidad primera).
+- Navegador: la app servida por HTTP carga `datos/odepa.json` v2026-s48 y `datos/catalogo.json` (13.097); "Todos los nutrientes" pide solo `_meta.json` + 1 parte; 0 errores.
   Abierta como archivo local, el navegador no permite leer datos/odepa.json y la app usa su copia interna (esperado).
 
 ## Próxima acción concreta
 1. Workflow "Precios ODEPA semanales" verificado: ejecución manual 2026-12-03 exitosa (todos los pasos OK). Próxima automática: sábado.
 2. Leer términos y condiciones de Jumbo, Santa Isabel y Tottus; Líder y Unimarc no se automatizan (ver SOURCES.md).
 3. Precio por cadena: pantalla de ingreso rápido / foto de boleta para Líder (vía permitida).
-4. Corregir bug "nutriente desconocido = 0". Revisar 214 traducciones parciales (comida rápida/infantil EE.UU.).
+4. El catálogo NO se regenera solo (necesita las descargas USDA): tras reimportar, correr `scripts/export_app_catalogo.py`.
+5. Corregir bug "nutriente desconocido = 0". Revisar 214 traducciones parciales (comida rápida/infantil EE.UU.).
