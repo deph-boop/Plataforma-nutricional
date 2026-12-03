@@ -35,6 +35,6 @@ CLAUDE.md, README.md, .gitignore, docs/*, scripts/extract_html_data.py, app/ (su
 
 ## Próxima acción concreta
 1. Workflow "Precios ODEPA semanales" verificado: ejecución manual 2026-12-03 exitosa (todos los pasos OK). Próxima automática: sábado.
-2. Leer términos y condiciones de Jumbo, Santa Isabel y Tottus; Líder y Unimarc no se automatizan (ver SOURCES.md).
+2. Términos revisados (SOURCES.md): Tottus no se automatiza; Jumbo/Santa Isabel posibles con condiciones → esperando decisión del propietario.
 4. El catálogo NO se regenera solo (necesita las descargas USDA): tras reimportar, correr `scripts/export_app_catalogo.py`.
 5. Revisar 214 traducciones parciales (comida rápida/infantil EE.UU.).

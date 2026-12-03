@@ -9,3 +9,6 @@
 | 2026-12-03 | La base `data/nutricion.db` no se versiona; se regenera con scripts. Las fotos sí (data/images). | Evitar binarios grandes cambiantes en git. |
 | 2026-12-03 | Precios de la app desde ODEPA (CC BY), solo calidad primera, últimas 4 semanas; alimento sin datos recientes se omite. | Fuente oficial abierta y automatizable; no mostrar precios viejos como vigentes. |
 | 2026-12-03 | No automatizar Líder ni Unimarc. | robots.txt de Líder prohíbe productos/categorías; Unimarc bloquea (403). §7. |
+| 2026-12-03 | No automatizar Tottus. | Sus T&C (§11) reservan las compilaciones de datos y prohíben reproducir/explotar productos sin permiso escrito. |
+| 2026-12-03 | Jumbo y Santa Isabel: no se construye lector automático sin autorización explícita del propietario. | robots.txt y T&C no lo prohíben, pero es una decisión con riesgo legal/comercial que corresponde al propietario. |
+| 2026-12-03 | Precios por cadena vía boleta (texto pegado desde "Texto en vivo" del iPhone), sin OCR externo. | Funciona en cualquier cadena, sin servicios pagados ni datos fuera del teléfono; OCR propio queda pendiente. |
