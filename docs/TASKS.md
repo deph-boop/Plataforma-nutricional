@@ -30,6 +30,6 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 2.2 | Importador Open Food Facts filtrado a Chile | Pendiente | 1.2 |
 | 2.3 | Investigar fuentes chilenas (INTA, BDNAC) y licencias | Pendiente | — |
 | 2.4 | Líder: robots.txt prohíbe productos/categorías → no automatizar; vías alternativas | Bloqueado (fuente) | — |
-| 2.5 | Importador ODEPA + exportación a la app + GitHub Actions semanal | Implementado y probado (falta 1ª ejecución programada) | 1.2 |
+| 2.5 | Importador ODEPA + exportación a la app + GitHub Actions semanal | Implementado y probado (ejecución manual OK) | 1.2 |
 | 2.6 | Revisar términos de Jumbo, Santa Isabel, Tottus | Pendiente | — |
 | 2.7 | Ingreso de precios por boleta/CSV para cadenas sin acceso automatizado | Pendiente | — |

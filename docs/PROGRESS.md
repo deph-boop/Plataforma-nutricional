@@ -23,7 +23,7 @@ CLAUDE.md, README.md, .gitignore, docs/*, scripts/extract_html_data.py, app/ (su
   Abierta como archivo local, el navegador no permite leer datos/odepa.json y la app usa su copia interna (esperado).
 
 ## Próxima acción concreta
-1. Verificar la primera ejecución del workflow "Precios ODEPA semanales" (o ejecutarlo a mano).
+1. Workflow "Precios ODEPA semanales" verificado: ejecución manual 2026-12-03 exitosa (todos los pasos OK). Próxima automática: sábado.
 2. Leer términos y condiciones de Jumbo, Santa Isabel y Tottus; Líder y Unimarc no se automatizan (ver SOURCES.md).
 3. Precio por cadena: pantalla de ingreso rápido / foto de boleta para Líder (vía permitida).
 4. Traducir los 1.107 alimentos USDA nuevos; corregir bug "nutriente desconocido = 0".
