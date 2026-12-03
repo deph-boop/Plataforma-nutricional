@@ -53,8 +53,9 @@ CREATE INDEX idx_products_barcode ON products(barcode);
 
 CREATE TABLE food_portions (
   food_id TEXT NOT NULL REFERENCES foods(id),
-  unit_name TEXT NOT NULL,
+  unit_name TEXT NOT NULL,          -- etiqueta original de la fuente (USDA en inglés)
   grams REAL NOT NULL CHECK (grams > 0),
+  unit_name_es TEXT,                -- etiqueta en español para mostrar
   PRIMARY KEY (food_id, unit_name)
 );
 

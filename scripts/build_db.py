@@ -101,8 +101,8 @@ def build(src_dir: str, db_path: str) -> dict:
             cur.execute("INSERT INTO products(food_id,barcode,barcode_valid,brand,quantity_text) VALUES (?,?,?,?,?)",
                         (fid, code, int(ean_valid(code)), r.get("b"), r.get("q")))
         if r.get("u"):
-            cur.execute("INSERT INTO food_portions(food_id,unit_name,grams) VALUES (?,?,?)",
-                        (fid, r.get("ul") or "unidad", float(r["u"])))
+            cur.execute("INSERT INTO food_portions(food_id,unit_name,grams,unit_name_es) VALUES (?,?,?,?)",
+                        (fid, r.get("ul") or "unidad", float(r["u"]), r.get("ul") or "unidad"))
 
     # ---- precios
     def retailer_id(name: str, kind: str) -> int:

@@ -8,3 +8,4 @@
 - App publicada en Cloudflare (Workers, despliegue automático desde GitHub).
 - Fase 2: importador USDA (scripts/import_usda.py): +1.107 alimentos, +534.184 valores, 461 nutrientes.
 - Precios ODEPA automatizados (importador, exportador a la app, workflow semanal). Revisión robots.txt de supermercados.
+- Traductor USDA→español (893 completos, 214 parciales) y 14.554 medidas caseras en español.

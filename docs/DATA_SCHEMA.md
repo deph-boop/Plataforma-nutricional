@@ -10,7 +10,7 @@ Construcción: `scripts/extract_html_data.py` → `scripts/build_db.py` → `dat
 | foods | Alimentos genéricos y productos (IDs estables `fdc:`, `off:`, `inta:`) | 13.146 |
 | food_nutrients | Formato largo; **dato desconocido = fila ausente** | 700.312 |
 | products | Código de barras (validado), marca, contenido | 4.903 |
-| food_portions | Unidades domésticas en gramos | 15.942 |
+| food_portions | Unidades domésticas en gramos (etiqueta original + `unit_name_es`) | 15.942 |
 | food_external_ids | Códigos externos (ODEPA) | 26 |
 | retailers | Cadenas y comercios | 25 |
 | price_observations | Precio, cantidad, unidad, merma, fecha, canal, comuna, fuente | 293 |

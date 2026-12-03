@@ -8,9 +8,9 @@
 - Detalle completo y matriz de cumplimiento: docs/AUDITORIA.md.
 
 ## Cantidades reales de registros (verificadas por script, 2026-12-03)
-- Alimentos/ítems: 13.146 (8.243 USDA · 26 INTA · 4.903 productos Open Food Facts). 1.107 nuevos pendientes de traducir.
+- Alimentos/ítems: 13.146 (8.243 USDA · 26 INTA · 4.903 productos Open Food Facts). 1.107 nuevos traducidos automáticamente: 893 completos, 214 parciales (marcados `traduccion_parcial`).
 - Valores nutricionales: 700.312; nutrientes distintos: 461 (vitaminas B1–B12, E, K, colina, minerales, EPA/DHA/ALA, 19 aminoácidos).
-- Porciones domésticas: 15.942 (las de USDA en inglés, traducción pendiente).
+- Porciones domésticas: 15.942, todas con etiqueta en español (`unit_name_es`).
 - Precios ODEPA: 299.156 observaciones semanales 2026 (9 regiones; 50.981 de La Araucanía), 358 productos, 237 enlazados.
 - La app lee `app/datos/odepa.json` (actualizado semanalmente por GitHub Actions) con respaldo interno. Recetas: 66.
 
@@ -18,7 +18,7 @@
 CLAUDE.md, README.md, .gitignore, docs/*, scripts/extract_html_data.py, app/ (subido por el propietario), backups/.
 
 ## Pruebas
-- tests/test_db.py: 15/15 OK (importación USDA y ODEPA idempotentes; exportación solo calidad primera).
+- tests/test_db.py: 16/16 OK (incluye traductor) (importación USDA y ODEPA idempotentes; exportación solo calidad primera).
 - Navegador: la app servida por HTTP carga `datos/odepa.json` v2026-s48, 0 errores.
   Abierta como archivo local, el navegador no permite leer datos/odepa.json y la app usa su copia interna (esperado).
 
@@ -26,4 +26,4 @@ CLAUDE.md, README.md, .gitignore, docs/*, scripts/extract_html_data.py, app/ (su
 1. Workflow "Precios ODEPA semanales" verificado: ejecución manual 2026-12-03 exitosa (todos los pasos OK). Próxima automática: sábado.
 2. Leer términos y condiciones de Jumbo, Santa Isabel y Tottus; Líder y Unimarc no se automatizan (ver SOURCES.md).
 3. Precio por cadena: pantalla de ingreso rápido / foto de boleta para Líder (vía permitida).
-4. Traducir los 1.107 alimentos USDA nuevos; corregir bug "nutriente desconocido = 0".
+4. Corregir bug "nutriente desconocido = 0". Revisar 214 traducciones parciales (comida rápida/infantil EE.UU.).

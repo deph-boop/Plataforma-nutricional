@@ -170,3 +170,18 @@ def test_odepa_import_is_idempotent_and_exports_first_quality(built, tmp_path):
     assert got["p"] == 2000            # solo calidad primera, no promedia la segunda
     assert got["c"] == entry["c"] and got["u"] == entry["u"] and got["m"] == entry["m"]
     assert stats["omitidos_sin_datos_recientes"] > 0   # los demás alimentos no tienen datos en este CSV: se omiten
+
+
+def test_translator_rules(built, tmp_path):
+    import translate_usda
+    _, _, extracted = built
+    db = tmp_path / "tr.db"
+    build_db.build(str(extracted), str(db))
+    con = sqlite3.connect(db)
+    tr = translate_usda.Translator(con)
+    assert tr.name("Babyfood, meat, chicken, junior") == ("Alimento infantil, carne, pollo, etapa junior", True)
+    assert tr.name('PAPA JOHN\'S 14" Cheese Pizza, Original Crust')[0] == 'Pizza de queso de 14" (PAPA JOHN\'S), masa original'
+    es, ok = tr.name("Infant formula, Zzzunknownbrand, xyzzy plain")
+    assert not ok and "xyzzy plain" in es             # lo desconocido no se inventa: queda en inglés y se marca parcial
+    assert tr.portion("2 tbsp, chopped") == "2 cda., picado"
+    assert tr.portion("1 can (12 fl oz)") == "1 lata (12 oz líq.)"
