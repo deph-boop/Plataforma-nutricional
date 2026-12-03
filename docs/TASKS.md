@@ -25,7 +25,8 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 1.3 | Cuenta Cloudflare + D1 (requiere autorización del propietario) | Requiere autorización | 1.2 |
 
 ## Fase 2 — Recopilación de datos (piloto)
-| 2.1 | Importador USDA FoodData Central (descarga masiva) | Pendiente | 1.2 |
+| 2.1 | Importador USDA FoodData Central (SR Legacy + Foundation) | Implementado y probado | 1.2 |
+| 2.1b | Traducir 1.107 alimentos USDA nuevos y porciones al español | Pendiente | 2.1 |
 | 2.2 | Importador Open Food Facts filtrado a Chile | Pendiente | 1.2 |
 | 2.3 | Investigar fuentes chilenas (INTA, BDNAC) y licencias | Pendiente | — |
 | 2.4 | Líder: investigar vías permitidas (términos, alianzas, CSV/boletas) | Pendiente | — |

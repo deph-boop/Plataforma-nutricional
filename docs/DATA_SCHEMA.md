@@ -6,15 +6,16 @@ Construcción: `scripts/extract_html_data.py` → `scripts/build_db.py` → `dat
 | Tabla | Contenido | Registros (2026-12-03) |
 |---|---|---|
 | data_sources | Fuentes con licencia y URL | 7 |
-| nutrients | Código, nombre, unidad (por 100 g) | 20 |
-| foods | Alimentos genéricos y productos (IDs estables `fdc:`, `off:`, `inta:`) | 12.039 |
-| food_nutrients | Formato largo; **dato desconocido = fila ausente** | 166.128 |
+| nutrients | Código, nombre es/en, unidad, número USDA, grupo | 461 |
+| foods | Alimentos genéricos y productos (IDs estables `fdc:`, `off:`, `inta:`) | 13.146 |
+| food_nutrients | Formato largo; **dato desconocido = fila ausente** | 700.312 |
 | products | Código de barras (validado), marca, contenido | 4.903 |
-| food_portions | Unidades domésticas en gramos | 1.388 |
+| food_portions | Unidades domésticas en gramos | 15.942 |
 | food_external_ids | Códigos externos (ODEPA) | 26 |
 | retailers | Cadenas y comercios | 25 |
 | price_observations | Precio, cantidad, unidad, merma, fecha, canal, comuna, fuente | 293 |
 | recipes / recipe_ingredients / recipe_steps | Recetario | 66 / 415 / 293 |
+| import_jobs | Registro de cada importación (fuente, versión, conteos, estado) | 2 |
 | recipe_nutrition (vista) | Nutrientes por porción + cobertura de ingredientes | — |
 
 Pendiente (Fase 2+): estados de preparación (crudo/cocido), sucursales, historial de precios por producto,

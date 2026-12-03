@@ -7,7 +7,12 @@ CREATE TABLE data_sources (
 );
 
 CREATE TABLE nutrients (
-  code TEXT PRIMARY KEY, name_es TEXT NOT NULL, unit TEXT NOT NULL
+  code TEXT PRIMARY KEY,
+  name_es TEXT NOT NULL,
+  unit TEXT NOT NULL,
+  usda_number TEXT UNIQUE,         -- número de nutriente USDA (p. ej. 208 = energía kcal)
+  name_en TEXT,
+  grp TEXT                         -- energia | macro | vitamina | mineral | acido_graso | aminoacido | otro
 );
 
 CREATE TABLE foods (
@@ -122,3 +127,16 @@ JOIN recipes r ON r.id = ri.recipe_id
 LEFT JOIN food_nutrients fn ON fn.food_id = ri.food_id
 WHERE fn.nutrient_code IS NOT NULL
 GROUP BY ri.recipe_id, fn.nutrient_code;
+
+-- Registro de cada importación (trazabilidad y punto de recuperación).
+CREATE TABLE import_jobs (
+  id INTEGER PRIMARY KEY,
+  source_id TEXT NOT NULL REFERENCES data_sources(id),
+  dataset_version TEXT,
+  started_at TEXT NOT NULL DEFAULT (datetime('now')),
+  finished_at TEXT,
+  status TEXT NOT NULL DEFAULT 'en_ejecucion',
+  records_available INTEGER, records_processed INTEGER,
+  foods_inserted INTEGER, nutrients_inserted INTEGER, portions_inserted INTEGER,
+  records_rejected INTEGER, notes TEXT
+);

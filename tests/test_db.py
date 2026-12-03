@@ -106,3 +106,24 @@ def test_recipe_images_written(built):
     con, _, _ = built
     for (path,) in con.execute("SELECT image_path FROM recipes WHERE image_path IS NOT NULL"):
         assert (ROOT / path).stat().st_size > 1000
+
+
+USDA_SR = next((ROOT / "data" / "raw" / "usda_sr").glob("FoodData_Central_*"), None) if (ROOT / "data" / "raw" / "usda_sr").exists() else None
+
+
+@pytest.mark.skipif(USDA_SR is None, reason="Descarga USDA SR no disponible (ver docs/IMPORT_STATUS.md)")
+def test_usda_import_adds_nutrients_and_is_idempotent(built, tmp_path):
+    import shutil
+    import import_usda
+    _, _, extracted = built
+    db = tmp_path / "usda.db"
+    build_db.build(str(extracted), str(db))
+    first = import_usda.run(str(db), str(USDA_SR), "sr", "2018-04")
+    second = import_usda.run(str(db), str(USDA_SR), "sr", "2018-04")
+    assert first["nutrients_inserted"] > 100000
+    assert second["foods_inserted"] == 0 and second["nutrients_inserted"] == 0
+    con = sqlite3.connect(db)
+    # Un valor ya existente en la app no se sobrescribe; y se agregan vitaminas que antes no existían.
+    assert con.execute("SELECT COUNT(*) FROM food_nutrients WHERE nutrient_code='thiamin'").fetchone()[0] > 5000
+    assert con.execute("PRAGMA foreign_key_check").fetchall() == []
+    assert con.execute("SELECT status FROM import_jobs ORDER BY id DESC LIMIT 1").fetchone()[0] == "completado"

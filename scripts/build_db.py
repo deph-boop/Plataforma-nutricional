@@ -32,26 +32,26 @@ SOURCE_BY_FLAG = {"SR": "usda_sr", "FF": "usda_ff", "INTA": "inta", "OFF": "off"
 
 # código en la app -> (código estándar, nombre, unidad por 100 g)
 NUTRIENTS = {
-    "k": ("energy_kcal", "Energía", "kcal"),
-    "p": ("protein", "Proteínas", "g"),
-    "h": ("carbohydrate", "Carbohidratos totales", "g"),
-    "g": ("fat", "Grasas totales", "g"),
-    "fi": ("fiber", "Fibra alimentaria", "g"),
-    "s": ("sodium", "Sodio", "mg"),
-    "ca": ("calcium", "Calcio", "mg"),
-    "fe": ("iron", "Hierro", "mg"),
-    "mg": ("magnesium", "Magnesio", "mg"),
-    "po": ("potassium", "Potasio", "mg"),
-    "zn": ("zinc", "Zinc", "mg"),
-    "vc": ("vitamin_c", "Vitamina C", "mg"),
-    "va": ("vitamin_a_rae", "Vitamina A", "µg"),
-    "vd": ("vitamin_d", "Vitamina D", "µg"),
-    "b12": ("vitamin_b12", "Vitamina B12", "µg"),
-    "fol": ("folate", "Folato", "µg"),
-    "az": ("sugars_total", "Azúcares totales", "g"),
-    "sat": ("fat_saturated", "Grasas saturadas", "g"),
-    "col": ("cholesterol", "Colesterol", "mg"),
-    "ag": ("water", "Agua", "g"),
+    "k": ("energy_kcal", "Energía", "kcal", "208", "energia"),
+    "p": ("protein", "Proteínas", "g", "203", "macro"),
+    "h": ("carbohydrate", "Carbohidratos totales", "g", "205", "macro"),
+    "g": ("fat", "Grasas totales", "g", "204", "macro"),
+    "fi": ("fiber", "Fibra alimentaria", "g", "291", "macro"),
+    "s": ("sodium", "Sodio", "mg", "307", "mineral"),
+    "ca": ("calcium", "Calcio", "mg", "301", "mineral"),
+    "fe": ("iron", "Hierro", "mg", "303", "mineral"),
+    "mg": ("magnesium", "Magnesio", "mg", "304", "mineral"),
+    "po": ("potassium", "Potasio", "mg", "306", "mineral"),
+    "zn": ("zinc", "Zinc", "mg", "309", "mineral"),
+    "vc": ("vitamin_c", "Vitamina C", "mg", "401", "vitamina"),
+    "va": ("vitamin_a_rae", "Vitamina A", "µg", "320", "vitamina"),
+    "vd": ("vitamin_d", "Vitamina D", "µg", "328", "vitamina"),
+    "b12": ("vitamin_b12", "Vitamina B12", "µg", "418", "vitamina"),
+    "fol": ("folate", "Folato", "µg", "417", "vitamina"),
+    "az": ("sugars_total", "Azúcares totales", "g", "269", "macro"),
+    "sat": ("fat_saturated", "Grasas saturadas", "g", "606", "acido_graso"),
+    "col": ("cholesterol", "Colesterol", "mg", "601", "macro"),
+    "ag": ("water", "Agua", "g", "255", "macro"),
 }
 MEAL = {"desayuno": "desayuno", "almuerzo": "almuerzo", "cena": "cena", "colacion": "colacion", "postentreno": "post_entreno"}
 
@@ -79,7 +79,7 @@ def build(src_dir: str, db_path: str) -> dict:
 
     cur.executemany("INSERT INTO data_sources(id,name,license,url) VALUES (?,?,?,?)",
                     [(k, *v) for k, v in SOURCES.items()])
-    cur.executemany("INSERT INTO nutrients(code,name_es,unit) VALUES (?,?,?)", list(NUTRIENTS.values()))
+    cur.executemany("INSERT INTO nutrients(code,name_es,unit,usda_number,grp) VALUES (?,?,?,?,?)", list(NUTRIENTS.values()))
 
     # ---- catálogo: alimentos genéricos y productos
     catalog = load(src, "catalogo.json")
