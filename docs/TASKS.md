@@ -34,5 +34,5 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 2.5 | Importador ODEPA + exportación a la app + GitHub Actions semanal | Implementado y probado (ejecución manual OK) | 1.2 |
 | 2.6 | Revisar términos de Jumbo, Santa Isabel, Tottus | Implementado (Tottus: no; Jumbo/Santa Isabel: posible con condiciones) | — |
 | 2.6b | Lector semanal del catálogo completo Jumbo/Santa Isabel + vista "Supermercado online" | Implementado y probado (autorizado 2026-12-03; workflow semanal sin ejecutar aún en GitHub) | 2.6 |
-| 2.6c | Enlazar productos del supermercado con alimentos del catálogo (nutrición automática) | Pendiente | 2.6b |
+| 2.6c | Enlazar productos del supermercado con alimentos del catálogo (nutrición automática) | Implementado y probado (3.239 de 19.296 productos de alimentos; ampliar reglas en data/mappings/super_genericos.csv) | 2.6b |
 | 2.7 | Ingreso de precios por boleta/CSV para cadenas sin acceso automatizado | Implementado y probado (boleta: texto pegado vía "Texto en vivo"; OCR propio pendiente) | — |

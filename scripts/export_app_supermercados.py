@@ -12,7 +12,9 @@ Formato (listas en vez de objetos para que pese menos):
    "cats": [slug, ...],
    "campos": [...],  # nombres de las columnas de "p"
    "p": [[tienda, ruta, nombre, marca, cat, precio, precio_normal, precio_tarjeta, tamaño, unidad, disponible,
-          precio_medida, medida], ...]}   # precio_medida: el que muestra la tienda por kg, l o un
+          precio_medida, medida, alimento, enlace], ...]}   # precio_medida: el que muestra la tienda por kg, l o un
+  alimento: id del catálogo de la app (datos/catalogo.json) con la nutrición; enlace: "e" = misma etiqueta
+  (Open Food Facts), "g" = alimento genérico parecido (aprox.). Ambos null si no hay enlace.
 Sin dato = null (nunca 0).
 """
 import datetime
@@ -26,11 +28,14 @@ from import_supermercado import TIENDAS  # noqa: E402
 
 BASES = {c["retailer"]: c["base"] for c in TIENDAS.values()}
 CAMPOS = ["tienda", "ruta", "nombre", "marca", "cat", "precio", "precio_normal", "precio_tarjeta", "tamano", "unidad",
-          "disponible", "precio_medida", "medida"]
+          "disponible", "precio_medida", "medida", "alimento", "enlace"]
+ENLACE = {"etiqueta": "e", "generico": "g"}
 
 
 def run(db_path, out_path, dias=14, previo=None):
     con = sqlite3.connect(db_path)
+    cols = {r[1] for r in con.execute("PRAGMA table_info(retailer_products)")}
+    enlace = "p.food_id, p.food_match" if "food_match" in cols else "NULL, NULL"   # base sin enlazar aún
     tiendas, cats, filas = {}, [], []
     cat_idx = {}
     stores = con.execute("""SELECT r.id, r.name, MAX(rp.last_seen) FROM retailer_products rp
@@ -39,9 +44,10 @@ def run(db_path, out_path, dias=14, previo=None):
         base = BASES.get(nombre, "")
         desde = (datetime.date.fromisoformat(ultima) - datetime.timedelta(days=dias)).isoformat()
         tiendas[nombre] = {"base": base, "fecha": ultima}
-        for url, name, brand, cat, qty, unit, price, lst, card, stock, uprice, uper in con.execute("""
+        for url, name, brand, cat, qty, unit, price, lst, card, stock, uprice, uper, fid, match in con.execute(f"""
                 SELECT p.url, p.name, p.brand, p.category, p.size_qty, p.size_unit,
-                       x.price_clp, x.list_price_clp, x.card_price_clp, x.in_stock, x.unit_price_clp, x.unit_price_per
+                       x.price_clp, x.list_price_clp, x.card_price_clp, x.in_stock, x.unit_price_clp, x.unit_price_per,
+                       {enlace}
                 FROM retailer_products p
                 JOIN retailer_prices x ON x.product_id = p.id
                  AND x.observed_date = (SELECT MAX(observed_date) FROM retailer_prices WHERE product_id = p.id)
@@ -52,7 +58,8 @@ def run(db_path, out_path, dias=14, previo=None):
                 cats.append(cat)
             ruta = url[len(base):] if base and url.startswith(base) else url
             filas.append([nombre, ruta, name, brand, cat_idx[cat], price, lst, card,
-                          round(qty, 1) if qty is not None else None, unit, stock, uprice, uper])
+                          round(qty, 1) if qty is not None else None, unit, stock, uprice, uper,
+                          fid if match else None, ENLACE.get(match)])
     if previo and pathlib.Path(previo).exists():
         old = json.loads(pathlib.Path(previo).read_text(encoding="utf-8"))
         k = {c: i for i, c in enumerate(old["campos"])}
@@ -63,12 +70,12 @@ def run(db_path, out_path, dias=14, previo=None):
             for f in old["p"]:
                 if f[k["tienda"]] != tienda:
                     continue
-                f = list(f)
                 cat = old["cats"][f[k["cat"]]]
                 if cat not in cat_idx:
                     cat_idx[cat] = len(cats)
                     cats.append(cat)
-                f[k["cat"]] = cat_idx[cat]
+                f = [f[k[c]] if c in k else None for c in CAMPOS]   # el archivo anterior puede tener menos columnas
+                f[CAMPOS.index("cat")] = cat_idx[cat]
                 filas.append(f)
     data = {"version": "super-web-" + max((t["fecha"] for t in tiendas.values()), default=""),
             "generado": datetime.date.today().isoformat(), "tiendas": tiendas, "cats": cats, "campos": CAMPOS,
@@ -79,6 +86,7 @@ def run(db_path, out_path, dias=14, previo=None):
     con.close()
     por_tienda = {t: sum(1 for f in filas if f[0] == t) for t in tiendas}
     return {"productos": len(filas), "por_tienda": por_tienda, "categorias": len(cats),
+            "con_nutricion": sum(1 for f in filas if f[CAMPOS.index("alimento")]),
             "kb": round(out.stat().st_size / 1024)}
 
 

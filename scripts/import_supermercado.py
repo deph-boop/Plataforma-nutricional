@@ -124,16 +124,29 @@ TAMANO = re.compile(r"(?:(\d+)\s*[x×]\s*)?(\d+(?:[.,]\d+)?)\s*(kg|kilo|grs?|g|g
                     re.I)
 
 
+CUENTA = re.compile(r"(\d+)\s*(?:un|unid|unidades)\b\.?", re.I)
+SUMA = re.compile(r"(\d+(?:[.,]\d+)?)\s*\+\s*(\d+(?:[.,]\d+)?)\s*(kg|grs?|g|ml|cc)\b", re.I)
+
+
 def tamano(nombre):
-    """'Leche Entera 1 L' → (1000, 'ml'); 'Pack 6 x 200 g' → (1200, 'g'); sin tamaño → (None, None)."""
+    """'Leche Entera 1 L' → (1000, 'ml'); 'Pack 6 x 200 g' y 'Pack 6 un. Leche 200 ml' → contenido total;
+    'Nutella 750 + 75 g' → 825 g; sin tamaño → (None, None)."""
+    s = SUMA.search(nombre)
+    if s:                                      # "750 + 75 g" (envase con regalo): el contenido es la suma
+        nombre = nombre[:s.start()] + f"{float(s.group(1).replace(',', '.')) + float(s.group(2).replace(',', '.')):g} {s.group(3)}" + nombre[s.end():]
     m = None
     for m in TAMANO.finditer(nombre):
         pass                                   # el último tamaño del nombre suele ser el del envase
     if not m:
         return None, None
     mult = int(m.group(1)) if m.group(1) else 1
-    q = float(m.group(2).replace(",", ".")) * mult
     u = m.group(3).lower()
+    if not m.group(1) and u not in ("un", "unid", "unidades", "u"):
+        # "Pack 6 un. Leche 200 ml", "Yogurt 3 un. 115 g", "(8 un. x 18 g)": el tamaño es de cada unidad
+        cuentas = [c for c in CUENTA.finditer(nombre[:m.start()]) if not re.search(r"\ba\s*$", nombre[:c.start()])]
+        if cuentas and not re.search(r"aprox", nombre[cuentas[-1].end():cuentas[-1].end() + 8], re.I):
+            mult = int(cuentas[-1].group(1))
+    q = float(m.group(2).replace(",", ".")) * mult
     if u in ("kg", "kilo"):
         return q * 1000, "g"
     if u in ("g", "gr", "grs"):

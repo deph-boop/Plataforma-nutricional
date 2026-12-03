@@ -184,6 +184,8 @@ CREATE TABLE retailer_products (
   category TEXT,                     -- categoría principal del sitio (slug)
   size_qty REAL, size_unit TEXT,     -- tamaño leído del nombre (g, ml, un); NULL si no se ve
   food_id TEXT REFERENCES foods(id), -- enlace a un alimento; NULL = sin enlace (no se inventa)
+  food_match TEXT,                   -- cómo se enlazó: 'etiqueta' (mismo producto en Open Food Facts) o 'generico' (regla curada)
+  food_score REAL,                   -- similitud del enlace por etiqueta (0–1); NULL en los genéricos
   first_seen TEXT NOT NULL,
   last_seen TEXT NOT NULL
 );

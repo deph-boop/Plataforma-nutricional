@@ -318,3 +318,61 @@ def test_supermarket_reader_parsing_and_export(built, tmp_path):
     f = I.medidas_de(ficha)
     assert I.paso_y_medida(f["/tomate-granel/p"], 1025) == ((500, "g"), (2050, "kg"))
     assert I.paso_y_medida(f["/ajo-3-unid/p"], 1190) == (None, (397, "un"))   # el tamaño sale del nombre
+
+
+def test_supermarket_matching_links_without_guessing(built, tmp_path):
+    """Enlace producto de supermercado → alimento: por etiqueta (mismo producto) o regla genérica anclada al inicio."""
+    import import_supermercado as I
+    import match_supermercado as M
+    import export_app_supermercados as X
+    assert I.tamano("Pack 6 un. Leche Entera 200 ml") == (1200, "ml")          # el tamaño del nombre es por unidad
+    assert I.tamano("Jalea 4 un. de 110 g") == (440, "g")
+    assert I.tamano("Crema 750 + 75 g") == (825, "g")
+    assert I.tamano("Pechuga de Pollo kg (6 a 7 un. Aprox)") == (7, "un")    # "aprox" no multiplica
+
+    _, _, extracted = built
+    import shutil
+    ex = tmp_path / "ex"                                  # como el proceso semanal: base con el catálogo completo de la app
+    shutil.copytree(extracted, ex)
+    shutil.copy(ROOT / "app" / "datos" / "catalogo.json", ex / "catalogo.json")
+    db = tmp_path / "match.db"
+    build_db.build(str(ex), str(db))
+    con = sqlite3.connect(db)
+    rid = con.execute("SELECT id FROM retailers WHERE name='Jumbo'").fetchone()[0]
+    off = con.execute("""SELECT f.id, f.name, p.brand FROM foods f JOIN products p ON p.food_id=f.id
+                         JOIN food_nutrients n ON n.food_id=f.id AND n.nutrient_code='energy_kcal'
+                         WHERE p.brand IS NOT NULL AND p.brand <> '' LIMIT 1""").fetchone()
+    casos = [  # nombre, marca, categoría, alimento esperado, método esperado
+        ("Arroz Grado 2 Marca Uno 1 kg", "Marca Uno", "despensa", "fdc:168877", "generico"),
+        ("Pack 6 un. Leche Colun Entera 200 ml", "Colun", "lacteos-y-quesos", "fdc:171265", "generico"),
+        ("Leche Soprole Proteína Chocolate 1 L", "Soprole", "lacteos-y-quesos", None, None),   # saborizada: no
+        ("Galletas con Leche 120 g", "Otra", "chocolates-galletas-y-dulces", None, None),       # no empieza con "leche"
+        ("Tomate Granel", "", "frutas-y-verduras", "fdc:170457", "generico"),
+        ("Charquicán Congelado 750 g", "", "lacteos-y-quesos", None, None),
+        ("Shampoo Leche y Miel 400 ml", "X", "belleza-y-cuidado-personal", None, None),          # no es alimento
+        (off[1].split(" — ")[0] + " 500 g", off[2], "despensa", off[0], "etiqueta"),
+    ]
+    for i, (name, brand, cat, *_ ) in enumerate(casos, 1):
+        con.execute("INSERT INTO retailer_products(id,retailer_id,url,name,brand,category,first_seen,last_seen) "
+                    "VALUES (?,?,?,?,?,?,?,?)", (i, rid, f"https://www.jumbo.cl/p{i}/p", name, brand, cat,
+                                                 "2026-12-03", "2026-12-03"))
+        con.execute("INSERT INTO retailer_prices(product_id,observed_date,price_clp) VALUES (?,?,?)", (i, "2026-12-03", 1000))
+    con.commit()
+    con.close()
+    st = M.run(str(db))
+    assert st["no_alimento"] == 1
+    con = sqlite3.connect(db)
+    got = {r[0]: (r[1], r[2]) for r in con.execute("SELECT id, food_id, food_match FROM retailer_products")}
+    for i, (name, _, _, fid, how) in enumerate(casos, 1):
+        assert got[i] == (fid, how), name
+    assert M.run(str(db)) == st                                                # idempotente
+    con.close()
+    out = tmp_path / "s.json"
+    assert X.run(str(db), str(out))["con_nutricion"] == 4
+    d = json.loads(out.read_text(encoding="utf-8"))
+    filas = [dict(zip(d["campos"], f)) for f in d["p"]]
+    arroz = next(f for f in filas if f["nombre"].startswith("Arroz"))
+    assert (arroz["alimento"], arroz["enlace"]) == ("fdc:168877", "g")
+    assert all(f["alimento"] is None and f["enlace"] is None for f in filas if f["nombre"].startswith("Galletas"))
+    app = {x["i"] for x in json.loads((ROOT / "app" / "datos" / "catalogo.json").read_text(encoding="utf-8"))}
+    assert all(f["alimento"] in app for f in filas if f["alimento"])           # la app puede mostrar su nutrición

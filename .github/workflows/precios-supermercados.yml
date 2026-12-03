@@ -29,8 +29,10 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/extract_html_data.py "app/Mi alimentacion v1.4.html" data/extracted
+          cp app/datos/catalogo.json data/extracted/catalogo.json   # catálogo completo de la app (para enlazar productos)
           python3 scripts/build_db.py data/extracted data/nutricion.db
           python3 -u scripts/import_supermercado.py data/nutricion.db
+          python3 scripts/match_supermercado.py data/nutricion.db   # enlaza productos con alimentos (nutrición)
           cp app/datos/supermercados.json /tmp/supermercados_previo.json 2>/dev/null || true
           python3 scripts/export_app_supermercados.py data/nutricion.db app/datos/supermercados.json --previo /tmp/supermercados_previo.json
       - name: Pruebas

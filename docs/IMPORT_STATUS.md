@@ -32,6 +32,12 @@ Exportación: `app/datos/supermercados.json` 32.292 productos, 4,7 MB (≈ 970 K
 (`.github/workflows/precios-supermercados.yml`). Una primera lectura se detuvo a propósito para agregar el precio por
 medida (import_jobs: `interrumpido`) y se repitió completa.
 
+Enlace producto → alimento (2026-12-03, `scripts/match_supermercado.py data/nutricion.db`): 19.296 productos de alimentos
+(12.996 de limpieza, belleza, mascotas, etc. se omiten). 1.478 por etiqueta (Open Food Facts, similitud ≥ 0,75 y misma
+marca), 1.761 por reglas genéricas (`data/mappings/super_genericos.csv`, 202 reglas), 16.057 sin enlace (NULL).
+Solo se enlaza a alimentos con energía conocida (los que la app tiene). Tamaño de packs recalculado en 1.091 productos;
+308 con precio por kilo del sitio incoherente con el tamaño (la app no los usa para ordenar).
+
 ### Exportación a la app (manual)
 `python3 scripts/export_app_catalogo.py data/nutricion.db data/extracted/catalogo.json app/datos` → 13.097 alimentos,
 441 nutrientes extra en 64 partes (8,8 MB en total; la app baja ~1 parte de ≤280 KB por alimento abierto).
