@@ -15,13 +15,17 @@
 - La app lee `app/datos/catalogo.json` (13.097 alimentos de la base; 49 sin energía omitidos) y, al abrir un alimento,
   descarga solo su parte de `app/datos/nutrientes/NN.json` (64 partes, 441 nutrientes extra, parte mayor 280 KB).
   Si no hay internet o se abre como archivo local, usa el catálogo interno (7.990).
+- Corregido "nutriente desconocido = 0": los totales (día, semana, receta, registro) recuerdan qué dato faltó y se
+  muestran como "≥ X" (o "sin dato"); las fichas muestran "sin dato" en vez de 0. En el catálogo faltan fibra en 3.241
+  alimentos y sodio en 1.039; las 66 recetas del recetario tienen todos sus datos principales.
+  Los registros diarios guardados antes de este cambio quedan como estaban (no se puede saber qué faltaba).
 - La app lee `app/datos/odepa.json` (actualizado semanalmente por GitHub Actions) con respaldo interno. Recetas: 66.
 
 ## Archivos modificados en esta sesión
 CLAUDE.md, README.md, .gitignore, docs/*, scripts/extract_html_data.py, app/ (subido por el propietario), backups/.
 
 ## Pruebas
-- tests/test_db.py: 17/17 OK (incluye exportación del catálogo: 0 diferencias en valores principales, hash igual a la app) (incluye traductor) (importación USDA y ODEPA idempotentes; exportación solo calidad primera).
+- tests/test_db.py: 18/18 OK (incluye regla "sin dato ≠ 0" en los totales de la app, con Node) (incluye exportación del catálogo: 0 diferencias en valores principales, hash igual a la app) (incluye traductor) (importación USDA y ODEPA idempotentes; exportación solo calidad primera).
 - Navegador: la app servida por HTTP carga `datos/odepa.json` v2026-s48 y `datos/catalogo.json` (13.097); "Todos los nutrientes" pide solo `_meta.json` + 1 parte; 0 errores.
   Abierta como archivo local, el navegador no permite leer datos/odepa.json y la app usa su copia interna (esperado).
 
@@ -30,4 +34,4 @@ CLAUDE.md, README.md, .gitignore, docs/*, scripts/extract_html_data.py, app/ (su
 2. Leer términos y condiciones de Jumbo, Santa Isabel y Tottus; Líder y Unimarc no se automatizan (ver SOURCES.md).
 3. Precio por cadena: pantalla de ingreso rápido / foto de boleta para Líder (vía permitida).
 4. El catálogo NO se regenera solo (necesita las descargas USDA): tras reimportar, correr `scripts/export_app_catalogo.py`.
-5. Corregir bug "nutriente desconocido = 0". Revisar 214 traducciones parciales (comida rápida/infantil EE.UU.).
+5. Revisar 214 traducciones parciales (comida rápida/infantil EE.UU.).

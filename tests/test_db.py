@@ -208,3 +208,21 @@ def test_app_catalog_export_keeps_values_and_chunks(built, tmp_path):
         assert all(E.chunk_of(fid) == n for fid in part)
     # Mismo hash que la app (valor calculado en JavaScript con parteDe)
     assert E.chunk_of("fdc:169655") == 23 and E.chunk_of("off:7804300122959") == 47
+
+
+@pytest.mark.skipif(__import__("shutil").which("node") is None, reason="node no instalado")
+def test_app_unknown_nutrient_is_not_zero_in_totals():
+    """En la app, un nutriente sin dato no se suma como 0 completo: el total queda marcado como incompleto."""
+    html = HTML.read_text(encoding="utf-8")
+    helper = next(l for l in html.splitlines() if l.startswith("const n = v =>"))
+    block = html[html.index("const NUT_K"):html.index("const incompleto")]
+    js = helper + "\n" + block + """
+const x = nutrientesPorGramos({kcal:100, prot:"5,5", carb:20, gras:1, fib:null, sod:""}, 200);
+const y = escalaNut(sumaNut(x, nutrientesPorGramos({kcal:50,prot:1,carb:1,gras:1,fib:2,sod:10}, 100)), 0.5);
+const ok = sumaNut(nutCero(), nutrientesPorGramos({kcal:0,prot:0,carb:0,gras:0,fib:0,sod:0}, 100));
+console.log(JSON.stringify({x, y, ok}));"""
+    out = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    assert out["x"]["kcal"] == 200 and out["x"]["prot"] == 11
+    assert sorted(out["x"]["falta"]) == ["fib", "sod"]
+    assert out["y"]["fib"] == 1 and sorted(out["y"]["falta"]) == ["fib", "sod"]   # la marca sobrevive a sumas y porciones
+    assert out["ok"]["falta"] == []                                               # un 0 real sí es un dato

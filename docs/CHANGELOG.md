@@ -11,3 +11,4 @@
 - Traductor USDA→español (893 completos, 214 parciales) y 14.554 medidas caseras en español.
 - App conectada a la base: `app/datos/catalogo.json` (13.097 alimentos) y sección "Todos los nutrientes" que carga
   por partes `app/datos/nutrientes/` (scripts/export_app_catalogo.py). Marca "traducción parcial" en el buscador.
+- Corregido: un nutriente sin dato ya no se suma como 0. Totales marcados "≥" y fichas con "sin dato".

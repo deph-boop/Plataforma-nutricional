@@ -294,12 +294,36 @@ function opcionesCompra(id, gramos){
 }
 
 
+/* Nutrientes de una cantidad. Dato desconocido ≠ 0: no suma, pero queda anotado en "falta"
+   para que los totales se muestren como mínimo ("≥") y no como un valor completo. */
+const NUT_K = ["kcal","prot","carb","gras","fib","sod"];
+const sinDato = v => v == null || v === "" || !isFinite(parseFloat(String(v).replace(",",".")));
 function nutrientesPorGramos(a, gramos){
-  const f = gramos/100;
-  return {kcal:(a.kcal||0)*f, prot:(a.prot||0)*f, carb:(a.carb||0)*f, gras:(a.gras||0)*f, fib:(a.fib||0)*f, sod:(a.sod||0)*f};
+  const f = gramos/100, o = {falta:[]};
+  NUT_K.forEach(k=>{
+    if(sinDato(a[k])){ o[k] = 0; if(gramos > 0) o.falta.push(k); }
+    else o[k] = n(a[k])*f;
+  });
+  return o;
 }
-function sumaNut(a,b){ return {kcal:a.kcal+b.kcal, prot:a.prot+b.prot, carb:a.carb+b.carb, gras:a.gras+b.gras, fib:a.fib+b.fib, sod:a.sod+b.sod}; }
-const nutCero = () => ({kcal:0,prot:0,carb:0,gras:0,fib:0,sod:0});
+function sumaNut(a,b){
+  const o = {falta:[...new Set([...(a.falta||[]), ...(b.falta||[])])]};
+  NUT_K.forEach(k=>{ o[k] = (a[k]||0) + (b[k]||0); });
+  return o;
+}
+function escalaNut(a, factor){
+  const o = {falta:(a.falta||[]).slice()};
+  NUT_K.forEach(k=>{ o[k] = (a[k]||0)*factor; });
+  return o;
+}
+const nutCero = () => ({kcal:0,prot:0,carb:0,gras:0,fib:0,sod:0,falta:[]});
+const incompleto = (nut,k) => !!(nut && nut.falta && nut.falta.includes(k));
+const minimo = (nut,k) => incompleto(nut,k) ? "≥ " : "";
+// Total que puede estar incompleto: "≥ 12 g", o "sin dato" si ningún alimento lo informa.
+const total = (nut, k, fmt, u) => incompleto(nut,k) && !(nut[k] > 0) ? "sin dato" : `${minimo(nut,k)}${fmt(nut[k])} ${u}`;
+const dato = (v, fmt, u) => sinDato(v) ? `<span class="chico">sin dato</span>` : `${fmt(n(v))} ${u}`;
+const avisoIncompleto = nut => nut && nut.falta && nut.falta.length
+  ? `<div class="chico" style="margin-top:.3rem">≥ = falta el dato de algún alimento: el total real puede ser mayor.</div>` : "";
 
 function calculaReceta(rec, porcionesDestino){
   const factor = porcionesDestino ? porcionesDestino/(rec.porciones||1) : 1;
@@ -322,7 +346,7 @@ function calculaReceta(rec, porcionesDestino){
   return {nut, costo, faltan:[...new Set(faltan)], sinPrecio:[...new Set(sinPrecio)], porciones:porc,
           pesoEstimado:pesoEst, pesoFinal, pesado, pesoPorcion:pesoFinal/porc,
           costo100: pesoFinal>0 ? costo/pesoFinal*100 : null, kcal100: pesoFinal>0 ? nut.kcal/pesoFinal*100 : null,
-          porPorcion:{kcal:nut.kcal/porc, prot:nut.prot/porc, carb:nut.carb/porc, gras:nut.gras/porc, fib:nut.fib/porc, sod:nut.sod/porc},
+          porPorcion:escalaNut(nut, 1/porc),
           costoPorcion: costo/porc};
 }
 
@@ -352,8 +376,7 @@ function totalesDia(dia){
     const rec = receta(s.rec); if(!rec) return;
     const c = calculaReceta(rec, null);
     const por = n(s.porciones)||1;
-    nut = sumaNut(nut, {kcal:c.porPorcion.kcal*por, prot:c.porPorcion.prot*por, carb:c.porPorcion.carb*por,
-                        gras:c.porPorcion.gras*por, fib:c.porPorcion.fib*por, sod:c.porPorcion.sod*por});
+    nut = sumaNut(nut, escalaNut(c.porPorcion, por));
     costo += c.costoPorcion*por;
   });
   return {nut, costo};
@@ -438,13 +461,13 @@ function pideNumero(titulo, valor, ok){
 }
 
 /* ---------- componentes ---------- */
-function barraMeta(valor, meta, etiqueta, unidad){
+function barraMeta(valor, meta, etiqueta, unidad, falta){
   const pct = meta>0 ? Math.min(100, (valor/meta)*100) : 0;
   const exceso = meta>0 && valor > meta*1.05;
   const cerca = !exceso && pct > 85;
   return `<div style="margin-bottom:.5rem">
     <div class="fila sep"><span class="chico">${esc(etiqueta)}</span>
-    <span class="chico">${r0(valor)} / ${r0(meta)} ${esc(unidad)}</span></div>
+    <span class="chico">${falta && !(valor > 0) ? "sin dato" : `${falta?"≥ ":""}${r0(valor)}`} / ${r0(meta)} ${esc(unidad)}</span></div>
     <div class="barra"><i class="${exceso?"exceso":cerca?"cerca":""}" style="width:${pct}%"></i></div></div>`;
 }
 function selectAlimentos(idSel, valor){
@@ -493,14 +516,15 @@ function vistaHoy(){
       <strong>${esHoy ? "Hoy" : fechaCorta(FECHA)}</strong>
       <button class="btn gris chica" id="dia-sig">Siguiente ›</button>
     </div>
-    ${barraMeta(t.nut.kcal, m.kcal, "Calorías", "kcal")}
-    ${barraMeta(t.nut.prot, m.prot, "Proteínas", "g")}
-    ${barraMeta(t.nut.carb, m.carb, "Carbohidratos", "g")}
-    ${barraMeta(t.nut.gras, m.gras, "Grasas", "g")}
+    ${barraMeta(t.nut.kcal, m.kcal, "Calorías", "kcal", incompleto(t.nut,"kcal"))}
+    ${barraMeta(t.nut.prot, m.prot, "Proteínas", "g", incompleto(t.nut,"prot"))}
+    ${barraMeta(t.nut.carb, m.carb, "Carbohidratos", "g", incompleto(t.nut,"carb"))}
+    ${barraMeta(t.nut.gras, m.gras, "Grasas", "g", incompleto(t.nut,"gras"))}
     <div class="fila sep chico" style="margin-top:.4rem">
-      <span>Fibra ${r0(t.nut.fib)} g · Sodio ${r0(t.nut.sod)} mg</span>
+      <span>Fibra ${total(t.nut,"fib",r0,"g")} · Sodio ${total(t.nut,"sod",r0,"mg")}</span>
       <span>Costo del día: <strong>${clp(t.costo)}</strong></span>
     </div>
+    ${avisoIncompleto(t.nut)}
   </div>
 
   ${faltantes.length ? `<div class="tarjeta ajustada"><strong>Qué te está faltando</strong>
@@ -516,7 +540,7 @@ function vistaHoy(){
       <div class="item">
         <div class="crece">
           <div class="tit">${esc(r.nombre)}</div>
-          <div class="chico">${esc(r.franja)} · ${r.cantidad ? esc(r.cantidad) : ""} · ${r0(r.nut.kcal)} kcal · ${r1(r.nut.prot)} g prot · ${clp(r.costo||0)}</div>
+          <div class="chico">${esc(r.franja)} · ${r.cantidad ? esc(r.cantidad) : ""} · ${minimo(r.nut,"kcal")}${r0(r.nut.kcal)} kcal · ${minimo(r.nut,"prot")}${r1(r.nut.prot)} g prot · ${clp(r.costo||0)}</div>
         </div>
         <button class="btn peligro chica" data-borra-reg="${r.id}">Quitar</button>
       </div>`).join("")
@@ -540,7 +564,7 @@ function nutItem(x){
   if(x.tipo==="alim"){ const a = alimento(x.id); return a ? nutrientesPorGramos(a, gramosItem(x)) : nutCero(); }
   const rec = receta(x.id); if(!rec) return nutCero();
   const c = calculaReceta(rec,null), p = porcionesItem(x), q = c.porPorcion;
-  return {kcal:q.kcal*p, prot:q.prot*p, carb:q.carb*p, gras:q.gras*p, fib:q.fib*p, sod:q.sod*p};
+  return escalaNut(q, p);
 }
 function costoItem(x){
   if(x.tipo==="alim"){ const c = costoElegido(x.id); return c!=null ? c*gramosItem(x) : 0; }
@@ -663,7 +687,7 @@ function vistaSemana(){
     return `<div class="tarjeta ajustada">
       <div class="fila sep">
         <strong>${esc(d)}</strong>
-        <span class="chico">${r0(t.nut.kcal)} / ${r0(m.kcal)} kcal · ${clp(t.costo)}</span>
+        <span class="chico">${minimo(t.nut,"kcal")}${r0(t.nut.kcal)} / ${r0(m.kcal)} kcal · ${clp(t.costo)}</span>
       </div>
       ${S.prefs.franjas.map(f=>{
         const s = slot(i,f); const rec = s ? receta(s.rec) : null;
@@ -674,7 +698,7 @@ function vistaSemana(){
           <div class="crece">
             <div class="chico">${esc(f)}</div>
             <div class="tit">${esc(rec.nombre)}</div>
-            <div class="chico">${por} porción(es) · ${r0(rec.minPrep||0)+r0(rec.minCoc||0)} min · ${r0(c.porPorcion.kcal*por)} kcal · ${clp(c.costoPorcion*por)}</div>
+            <div class="chico">${por} porción(es) · ${r0(rec.minPrep||0)+r0(rec.minCoc||0)} min · ${minimo(c.porPorcion,"kcal")}${r0(c.porPorcion.kcal*por)} kcal · ${clp(c.costoPorcion*por)}</div>
           </div>
           <button class="btn gris chica" data-slot="${i}|${f}">Cambiar</button>
         </div>`;
@@ -797,7 +821,7 @@ function vistaRecetas(){
         ${fotoReceta(r)}
         <div class="crece">
           <div class="tit">${esc(r.nombre)}</div>
-          <div class="chico">${r0(c.porPorcion.kcal)} kcal · ${r1(c.porPorcion.prot)} g prot · ${clp(c.costoPorcion)} por porción${c.faltan.length?' · <span class="pastilla aviso">incompleta</span>':(c.sinPrecio.length?' · <span class="pastilla">sin precio</span>':"")}</div>
+          <div class="chico">${minimo(c.porPorcion,"kcal")}${r0(c.porPorcion.kcal)} kcal · ${minimo(c.porPorcion,"prot")}${r1(c.porPorcion.prot)} g prot · ${clp(c.costoPorcion)} por porción${c.faltan.length?' · <span class="pastilla aviso">incompleta</span>':(c.sinPrecio.length?' · <span class="pastilla">sin precio</span>':"")}</div>
         </div>
       </div>`;
     }).join("") : `<div class="vacio">Aún no tienes recetas. Crea la primera eligiendo alimentos y sus gramos.</div>`}
@@ -830,12 +854,12 @@ function vistaRecetaDetalle(){
         <button id="por-menos">−</button><span>${r1(por)}</span><button id="por-mas">+</button>
       </div>
     </div>
-    ${c.pesoFinal>0?`<div class="chico" style="margin-top:.4rem">El plato ${c.pesado?"pesa":"rinde cerca de"} <strong>${r0(c.pesoFinal)} g</strong>${c.pesado?" (pesado)":" (estimado con el rendimiento al cocer)"}: <strong>${r0(c.pesoPorcion)} g por porción</strong>${c.costo100!=null&&c.costo>0?` · ${clp(c.costo100)} y ${r0(c.kcal100)} kcal cada 100 g`:""}.</div>`:""}
+    ${c.pesoFinal>0?`<div class="chico" style="margin-top:.4rem">El plato ${c.pesado?"pesa":"rinde cerca de"} <strong>${r0(c.pesoFinal)} g</strong>${c.pesado?" (pesado)":" (estimado con el rendimiento al cocer)"}: <strong>${r0(c.pesoPorcion)} g por porción</strong>${c.costo100!=null&&c.costo>0?` · ${clp(c.costo100)} y ${minimo(c.porPorcion,"kcal")}${r0(c.kcal100)} kcal cada 100 g`:""}.</div>`:""}
     <hr>
     <div class="grid2">
       <div><div class="chico">Por porción · ${r0(c.pesoPorcion)} g</div>
-        <div><strong>${r0(c.porPorcion.kcal)}</strong> kcal</div>
-        <div class="chico">${r1(c.porPorcion.prot)} g prot · ${r1(c.porPorcion.carb)} g carb · ${r1(c.porPorcion.gras)} g grasa</div>
+        <div><strong>${minimo(c.porPorcion,"kcal")}${r0(c.porPorcion.kcal)}</strong> kcal</div>
+        <div class="chico">${minimo(c.porPorcion,"prot")}${r1(c.porPorcion.prot)} g prot · ${minimo(c.porPorcion,"carb")}${r1(c.porPorcion.carb)} g carb · ${minimo(c.porPorcion,"gras")}${r1(c.porPorcion.gras)} g grasa</div>${avisoIncompleto(c.porPorcion)}
         <div class="chico">${r0(c.porPorcion.kcal/m.kcal*100)}% de tus calorías del día</div>
       </div>
       <div><div class="chico">Costo</div>
@@ -1235,7 +1259,7 @@ function vistaAlimentos(){
         ${foto(a)}
         <div class="crece">
           <div class="tit">${esc(a.nombre)}${a.variedad?` <span class="chico">${esc(a.variedad)}</span>`:""}</div>
-          <div class="chico">${r0(a.kcal)} kcal · ${r1(a.prot)} g prot por 100 g${c!=null?` · ${clp(c*1000)} el kilo`:' · <span class="pastilla">sin precio</span>'}</div>
+          <div class="chico">${dato(a.kcal,r0,"kcal")} · ${dato(a.prot,r1,"g")} prot por 100 g${c!=null?` · ${clp(c*1000)} el kilo`:' · <span class="pastilla">sin precio</span>'}</div>
         </div>
       </div>`;
     }).join("") : `<div class="vacio">No hay alimentos tuyos${BUSQUEDA?" para esa búsqueda":" todavía"}.</div>`}
@@ -1331,12 +1355,12 @@ function vistaAlimentoDetalle(){
     <hr>
     <table>
       <tr><th>Por 100 ${esc(a.unidadMedida||"g")}</th><th class="num"></th></tr>
-      <tr><td>Calorías</td><td class="num">${r0(a.kcal)} kcal</td></tr>
-      <tr><td>Proteínas</td><td class="num">${r1(a.prot)} g</td></tr>
-      <tr><td>Carbohidratos</td><td class="num">${r1(a.carb)} g</td></tr>
-      <tr><td>Grasas</td><td class="num">${r1(a.gras)} g</td></tr>
-      <tr><td>Fibra</td><td class="num">${r1(a.fib)} g</td></tr>
-      <tr><td>Sodio</td><td class="num">${r0(a.sod)} mg</td></tr>
+      <tr><td>Calorías</td><td class="num">${dato(a.kcal,r0,"kcal")}</td></tr>
+      <tr><td>Proteínas</td><td class="num">${dato(a.prot,r1,"g")}</td></tr>
+      <tr><td>Carbohidratos</td><td class="num">${dato(a.carb,r1,"g")}</td></tr>
+      <tr><td>Grasas</td><td class="num">${dato(a.gras,r1,"g")}</td></tr>
+      <tr><td>Fibra</td><td class="num">${dato(a.fib,r1,"g")}</td></tr>
+      <tr><td>Sodio</td><td class="num">${dato(a.sod,r0,"mg")}</td></tr>
     </table>
     <div class="chico" style="margin-top:.5rem">Parte comestible ${r0(a.comestible||100)}%${a.gramosPorUnidad?` · 1 unidad ≈ ${r0(a.gramosPorUnidad)} g`:""}${a.factorCocido?` · rinde ${a.factorCocido}× cocido`:""}</div>
     ${a.nombreOriginal?`<div class="chico">Nombre original: ${esc(a.nombreOriginal)}</div>`:""}
