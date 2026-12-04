@@ -158,6 +158,7 @@ header.top h1{font-size:1.5rem;font-weight:800;letter-spacing:-.01em}
 .rcard .rmeta{font-size:.74rem;color:var(--gris)}
 .rcard .rbadge{position:absolute;top:.5rem;left:.5rem;background:rgba(255,255,255,.93);color:#16211a;font-weight:700;font-size:.74rem;border-radius:99px;padding:.15rem .5rem;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .rcard .rpie{margin-top:auto;padding-top:.35rem}
+.rcard .rfav{position:absolute;top:.4rem;right:.4rem;border:0;background:rgba(255,255,255,.93);border-radius:99px;width:2rem;height:2rem;font-size:1rem;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .fotoplato{height:auto;aspect-ratio:16/10;max-height:320px;border-radius:16px}
 .modal.quieto,.modal.quieto .hoja{animation:none}
 @media (prefers-reduced-motion: reduce){#vista.entra,.modal,.modal .hoja{animation:none}.btn,.rcard{transition:none}}
@@ -964,7 +965,7 @@ function vistaCompras(){
 }
 
 /* ---------- vista: RECETAS ---------- */
-let RECETA_ABIERTA = null, PORCIONES_VISTA = null, REC_BUSCA = "", REC_ORDEN = "az", REC_COMPAT = false;
+let RECETA_ABIERTA = null, PORCIONES_VISTA = null, REC_BUSCA = "", REC_ORDEN = "az", REC_COMPAT = false, REC_FAV = false;
 
 function vistaRecetas(){
   if(RECETA_ABIERTA) return vistaRecetaDetalle();
@@ -976,10 +977,11 @@ function vistaRecetas(){
   ${S.recetas.length ? `
   <div class="buscador"><span>🔎</span><input id="rec-busca" type="search" placeholder="Buscar en tus ${S.recetas.length} recetas" value="${esc(REC_BUSCA)}" aria-label="Buscar receta"></div>
   <div class="chips" style="margin:-.1rem 0 .7rem">${[["az","A-Z"],["barata","Más barata"],["proteina","Más proteína"],["rapida","Más rápida"]].map(([k,t])=>
-    `<button data-rec-orden="${k}" class="${REC_ORDEN===k?"on":""}">${t}</button>`).join("")}<button id="rec-compat" class="${REC_COMPAT?"on":""}">✓ Compatibles conmigo</button></div>
+    `<button data-rec-orden="${k}" class="${REC_ORDEN===k?"on":""}">${t}</button>`).join("")}<button id="rec-compat" class="${REC_COMPAT?"on":""}">✓ Compatibles conmigo</button><button id="rec-fav" class="${REC_FAV?"on":""}">❤️ Favoritas (${S.recetas.filter(r=>r.fav).length})</button></div>
   <div class="recetas-grid" id="rec-grid">${ordenaRecetas(S.recetas).map(({r,c})=>{
       const min = minutosReceta(r), cp = compatibilidad(r);
       if(REC_COMPAT && !cp.ok) return "";
+      if(REC_FAV && !r.fav) return "";
       return tarjetaReceta(r, `data-abre-receta="${esc(r.id)}" role="button" tabindex="0"`,
         `${minimo(c.porPorcion,"kcal")}${r0(c.porPorcion.kcal)} kcal · ${minimo(c.porPorcion,"prot")}${r1(c.porPorcion.prot)} g prot${min?` · ${min} min`:""}`,
         (cp.ok ? "" : `<span class="pastilla mal">⚠ ${esc(cp.motivos[0])}</span> `) + (c.faltan.length ? '<span class="pastilla aviso">incompleta</span> ' : "") + (c.sinPrecio.length ? '<span class="pastilla">sin precio</span>' : ""),
@@ -1176,6 +1178,7 @@ function tarjetaReceta(r, attrs, meta, pie, badge){
   return `<div class="rcard" ${attrs} data-nombre="${esc(sinTildes(r.nombre))}">
     ${src ? `<img class="rfoto" src="${esc(src)}" alt="" loading="lazy">` : `<div class="rfoto" aria-hidden="true">${ic}</div>`}
     ${badge ? `<span class="rbadge">${badge}</span>` : ""}
+    ${S.recetas.includes(r) ? `<button class="rfav ${r.fav?"on":""}" data-fav="${esc(r.id)}" aria-label="${r.fav?"Quitar de":"Agregar a"} favoritas" aria-pressed="${r.fav?"true":"false"}">${r.fav?"❤️":"🤍"}</button>` : ""}
     <div class="rtxt"><div class="rtit">${esc(r.nombre)}</div><div class="rmeta">${meta}</div>${pie ? `<div class="rpie">${pie}</div>` : ""}</div>
   </div>`;
 }
@@ -2451,6 +2454,30 @@ function vistaInicio(){
   return html + vistaHoy();
 }
 
+/* §29 ¿Qué puedo cocinar? — recetas compatibles ordenadas por cuántos ingredientes ya tienes */
+const BASICOS = ["sal","agua","aceite","pimienta","oregano","especias","comino","ajo en polvo","merken","aji de color","vinagre"];
+function quePuedoCocinar(max){
+  const tengo = new Set((S.despensa||[]).filter(x=>x.alim).map(x=>x.alim));
+  // lo anotado sin enlazar se compara por la primera palabra, sin plural ("huevos" → "huevo", "tomates" → "tomat")
+  const nombres = (S.despensa||[]).filter(x=>!x.alim).map(x=>sinTildes(x.nombre).split(/[ ,]/)[0].replace(/e?s$/,"")).filter(w=>w.length>=3);
+  if(!tengo.size && !nombres.length) return [];
+  return S.recetas.map(r=>{
+    const ing = (r.ing||[]).map(i=>alimento(i.alim)).filter(Boolean)
+      .filter(a=>!BASICOS.some(b=>sinTildes(a.nombre).startsWith(b)));
+    if(!ing.length) return null;
+    const si = ing.filter(a=> tengo.has(a.id) || nombres.some(nm=> sinTildes(a.nombre).startsWith(nm)));
+    const faltan = ing.filter(a=>!si.includes(a));
+    return {r, si: si.length, total: ing.length, faltan, ok: compatibilidad(r).ok};
+  }).filter(x=>x && x.si>0 && x.ok).sort((a,b)=> (b.si/b.total - a.si/a.total) || (a.faltan.length - b.faltan.length)).slice(0, max||6);
+}
+function vistaQuePuedo(){
+  const xs = quePuedoCocinar(6);
+  if(!xs.length) return "";
+  return `<div class="franja-tit">🍳 ¿Qué puedo cocinar con lo que tengo?</div>
+  <div class="recetas-grid">${xs.map(x=>tarjetaReceta(x.r, `data-ver-receta="${esc(x.r.id)}" role="button" tabindex="0"`,
+    `tienes ${x.si} de ${x.total} ingredientes${x.faltan.length ? ` · falta: ${esc(x.faltan.slice(0,2).map(a=>a.nombre.split(",")[0]).join(", "))}${x.faltan.length>2?"…":""}` : ""}`,
+    x.faltan.length ? "" : '<span class="pastilla ok">¡tienes todo!</span>', "")).join("")}</div>`;
+}
 /* ---------- vista: DESPENSA ---------- */
 const UNIDADES = ["un","g","kg","ml","l","paquete"];
 function diasHasta(iso){
@@ -2490,6 +2517,7 @@ function vistaDespensa(){
       <button class="btn peligro chica" data-quita-desp="${esc(x.id)}" aria-label="Quitar ${esc(x.nombre)}">Quitar</button>
     </div>`).join("")}</div>`
   : `<div class="tarjeta"><div class="vacio">Tu despensa está vacía.<br>Anota lo que ya tienes en casa para no comprarlo dos veces y aprovecharlo antes de que venza.</div></div>`}
+  ${vistaQuePuedo()}
   <p class="chico">Lo que marques como comprado en Compras entra aquí solo. Al cocinar una receta puedes descontar lo usado, y la lista de compras no te pide lo que ya tienes.</p>`;
 }
 function modalDespensa(id){
@@ -2818,7 +2846,7 @@ function datosReceta(rec){
   const ids = (rec.ing||[]).map(i=>i.alim);
   return {rec, id:rec.id, kcal:p.kcal||0, prot:p.prot||0, carb:p.carb||0, fib:p.fib||0,
     costo:c.costoPorcion||0, sinPrecio:c.sinPrecio.length, nIng:(rec.ing||[]).length,
-    min: minutosReceta(rec), minCoc: n(rec.minCoc)||0, momento: rec.momento||"",
+    min: minutosReceta(rec), minCoc: n(rec.minCoc)||0, momento: rec.momento||"", fav: !!rec.fav,
     desp: ids.filter(i=>enDesp.has(i)).length, vence: ids.filter(i=>vence.has(i)).length};
 }
 function calzaFranja(d, f){
@@ -2878,6 +2906,7 @@ function planificaSemana(modo){
           if(x.min!=null) p += W.tiempo * 0.15 * x.min/30;
           p -= W.desp * (0.6*x.desp + 1.5*x.vence);
           p += (1 - calzaFranja(x,f)) * 1.5;
+          if(x.fav) p -= 0.6;
           if(!(pr.diasCocina||[]).includes(d) && (pr.diasCocina||[]).length && !PLATO_FUERTE.includes(f) && x.minCoc>10) p += 1;
         }
       });
@@ -3192,6 +3221,8 @@ function conecta(){
   on("[data-slot]","click", e=>{ const [d,f] = e.currentTarget.dataset.slot.split("|"); modalCambiar(parseInt(d,10), f); });
   if($("#armar-semana")) $("#armar-semana").addEventListener("click", modalPlanificar);
   if($("#rec-compat")) $("#rec-compat").addEventListener("click", ()=>{ REC_COMPAT = !REC_COMPAT; render(); });
+  if($("#rec-fav")) $("#rec-fav").addEventListener("click", ()=>{ REC_FAV = !REC_FAV; render(); });
+  on("[data-fav]","click", e=>{ e.stopPropagation(); const r = receta(e.currentTarget.dataset.fav); if(!r) return; r.fav = !r.fav; guardar("recetas"); render(); });
   on("[data-marca]","click", e=>{
     const id = e.currentTarget.dataset.marca;
     S.compras.marcados = S.compras.marcados || [];

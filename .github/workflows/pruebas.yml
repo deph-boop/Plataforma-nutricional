@@ -1,0 +1,29 @@
+# Corre las pruebas automáticas en cada cambio (MASTER_SPEC §42). No necesita claves ni secretos.
+name: Pruebas
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["data/supermercados/fichas.jsonl", "docs/**"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Pruebas (Python + lógica de la app en Node)
+        run: |
+          pip install pytest==9.1.1
+          python3 -m pytest -q tests

@@ -30,3 +30,5 @@
 - Corregido: la nutrición del día en Mi semana se calcula por persona (antes sumaba todo el hogar).
 - Compras por pasillo con total vs presupuesto; no pide lo que ya está en la despensa; "Comprado" lo pasa a la despensa;
   en la receta, "Descontar los ingredientes de mi despensa".
+- ❤️ Favoritas (filtro y preferencia leve en el planificador) y "¿Qué puedo cocinar con lo que tengo?" en Despensa.
+- Pruebas automáticas en GitHub en cada cambio (workflow "Pruebas").

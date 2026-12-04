@@ -21,7 +21,7 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 1.2 | Esquema inicial (db/schema.sql, docs/DATA_SCHEMA.md) | Implementado y probado | 0.5 |
 | 1.4 | Corregir bug: nutriente desconocido sumado como 0 en la app | Implementado y probado | — |
 | 1.5 | API de lectura (Worker + D1) con búsqueda paginada | Pendiente | 1.3 |
-| 1.6 | Pruebas automáticas en GitHub Actions | Pendiente | — |
+| 1.6 | Pruebas automáticas en GitHub Actions | Implementado (2026-12-04, workflow "Pruebas" en cada push) | — |
 | 1.3 | Cuenta Cloudflare + D1 (requiere autorización del propietario) | Requiere autorización | 1.2 |
 
 ## Fase 2 — Recopilación de datos (piloto)
