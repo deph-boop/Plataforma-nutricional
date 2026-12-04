@@ -41,8 +41,8 @@ Implementado y probado · Bloqueado · Requiere autorización
 ## Fase 3 — Experiencia estilo NeatEat (diseño original; MASTER_SPEC §19, §20, §34)
 | # | Tarea | Estado | Depende de |
 |---|-------|--------|-----------|
-| 3.1 | Navegación del spec: Inicio · Mi semana · Recetas · Compras · Despensa · Mi perfil (Alimentos y Supermercado pasan a menú secundario, sin perder funciones) | Pendiente | — |
-| 3.2 | Bienvenida "una pregunta por pantalla" (8 pasos §20: supermercado, personas, comidas, días, días de cocina, equipamiento, estilo, tiempo) con barra de progreso, autoguardado y omitir | Pendiente | 3.1 |
+| 3.1 | Navegación del spec: Inicio · Mi semana · Recetas · Compras · Despensa · Mi perfil (Alimentos y Supermercado pasan a menú secundario, sin perder funciones) | Hecho 2026-12-04 (Despensa manual: nombre, cantidad, unidad, vencimiento) | — |
+| 3.2 | Bienvenida "una pregunta por pantalla" (8 pasos §20: supermercado, personas, comidas, días, días de cocina, equipamiento, estilo, tiempo) con barra de progreso, autoguardado y omitir | Hecho 2026-12-04 (11 pantallas: + alergias, presupuesto/reserva y resumen editable; las respuestas aún no filtran recetas → 4.x) | 3.1 |
 | 3.3 | Estilo visual: tarjetas de receta con foto, iconos, tipografía, modo claro/oscuro, transiciones suaves | Pendiente | 3.1 |
 | 3.4 | Mi semana: plan por día y comida con costo y nutrición, "cambiar esta receta" | Pendiente | 3.2, 4.x |
 | 3.5 | Compras: lista automática desde el plan, agrupada por pasillo, con precio Jumbo/Santa Isabel/ODEPA y total vs presupuesto | Pendiente | 3.4, 2.6c |

@@ -84,6 +84,45 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .lista-ok{opacity:.45;text-decoration:line-through}
 hr{border:0;border-top:1px solid var(--linea);margin:.8rem 0}
 a{color:var(--verde)}
+
+/* ---------- bienvenida: una pregunta por pantalla ---------- */
+#bienv{position:fixed;inset:0;z-index:60;background:var(--blanco);display:flex;flex-direction:column}
+#bienv .bv-top{display:flex;align-items:center;gap:.6rem;padding:calc(.7rem + env(safe-area-inset-top)) 1rem .5rem;max-width:620px;width:100%;margin:0 auto}
+#bienv .bv-top button{border:0;background:none;color:var(--gris);font-size:.95rem;padding:.35rem .2rem}
+#bienv .bv-prog{flex:1;height:6px;background:#eef1ef;border-radius:99px;overflow:hidden}
+#bienv .bv-prog i{display:block;height:100%;background:var(--verde);border-radius:99px;transition:width .3s ease}
+#bienv .bv-cuerpo{flex:1;overflow:auto;padding:.4rem 1rem 1rem;max-width:620px;width:100%;margin:0 auto;animation:bvEntra .25s ease}
+#bienv .bv-ilus{font-size:2.6rem;line-height:1;margin:.6rem 0 .6rem}
+#bienv h2{font-size:1.45rem;margin-bottom:.3rem}
+#bienv .bv-sub{color:var(--gris);font-size:.92rem;margin-bottom:1rem}
+#bienv .bv-pie{padding:.7rem 1rem calc(.8rem + env(safe-area-inset-bottom));border-top:1px solid var(--linea);max-width:620px;width:100%;margin:0 auto}
+@keyframes bvEntra{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.opciones{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.6rem}
+.opciones.lista{grid-template-columns:1fr}
+.opcion{position:relative;border:1.5px solid var(--linea);background:var(--blanco);border-radius:14px;padding:.8rem .7rem;text-align:left;display:flex;flex-direction:column;gap:.3rem;min-height:84px;color:var(--tinta);transition:border-color .15s,background .15s}
+.opciones.lista .opcion{display:grid;grid-template-columns:auto 1fr;column-gap:.75rem;row-gap:.1rem;align-items:center;min-height:0;padding-right:2.2rem}
+.opciones.lista .opcion .oi{grid-row:span 2}
+.opcion .oi{font-size:1.6rem;line-height:1}
+.opcion .ot{font-weight:600;font-size:.92rem}
+.opcion .od{font-size:.75rem;color:var(--gris)}
+.opciones.lista .opcion .od{display:block}
+.opcion.on{border-color:var(--verde);background:var(--verde-cl)}
+.opcion.on::after{content:"✓";position:absolute;top:.45rem;right:.55rem;width:1.3rem;height:1.3rem;border-radius:99px;background:var(--verde);color:#fff;font-size:.75rem;display:flex;align-items:center;justify-content:center}
+.btn.grande{padding:.95rem 1rem;font-size:1.02rem;border-radius:14px}
+/* inicio, menú secundario y despensa */
+.saludo{font-size:1.3rem;font-weight:700;margin:.2rem 0 .7rem}
+.tarjeta.destacada{background:var(--verde-cl);border-color:var(--verde-b)}
+.comida-hoy{display:flex;gap:.7rem;align-items:center;padding:.55rem 0;border-bottom:1px solid var(--linea);cursor:pointer}
+.comida-hoy:last-child{border-bottom:0}
+.menu2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem;margin-bottom:.8rem}
+.menu2 button{border:1px solid var(--linea);background:var(--blanco);border-radius:var(--radio);padding:.8rem;text-align:left;display:flex;flex-direction:column;gap:.2rem;color:var(--tinta)}
+.menu2 button .oi{font-size:1.4rem}
+.menu2 button small{color:var(--gris);font-size:.75rem}
+.pastilla.mal{background:#fdeeeb;color:var(--rojo)}
+nav.tabs button{font-size:.62rem;padding-left:0;padding-right:0}
+nav.tabs button span.ic{filter:grayscale(1);opacity:.65}
+nav.tabs button.on span.ic{filter:none;opacity:1}
+@media (prefers-reduced-motion: reduce){#bienv .bv-cuerpo{animation:none}#bienv .bv-prog i{transition:none}}
 </style>
 </head>
 <body>
@@ -117,10 +156,14 @@ const clp = v => "$" + r0(v).toLocaleString("es-CL");
 const hoyISO = () => new Date().toLocaleDateString("sv-SE");
 const fechaCorta = iso => { const [a,m,d] = iso.split("-"); return d+"/"+m; };
 const CATS = ["Verduras","Frutas","Legumbres","Cereales","Carnes","Pescados","Lácteos","Huevos","Aceites","Frutos secos","Condimentos","Abarrotes","Bebidas","Otros"];
-const FRANJAS = ["Desayuno","Colación","Almuerzo","Snack","Cena"];
+const FRANJAS = ["Desayuno","Colación","Almuerzo","Once","Snack","Cena"];
 const DIAS = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
 const DIAS_C = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
-const EQUIPOS = ["Horno","Microondas","Air fryer","Olla a presión","Arrocera","Licuadora","Juguera","Sandwichera","Parrilla","Hervidor","Batidora"];
+const EQ_IC = {"Cocina a gas":"🔥","Cocina eléctrica":"♨️","Inducción":"⚡","Horno":"🍞","Air fryer":"🍟","Microondas":"📻","Tostadora":"🍞",
+  "Sandwichera":"🥪","Hervidor":"🫖","Licuadora":"🥤","Juguera":"🍊","Batidora":"🥣","Minipimer":"🥄","Procesadora":"🔪","Robot de cocina":"🤖",
+  "Arrocera":"🍚","Olla a presión":"🍲","Olla eléctrica":"🍲","Cocción lenta":"🐢","Sartén":"🍳","Wok":"🥘","Parrilla":"🔥","Vaporera":"♨️",
+  "Plancha eléctrica":"🥓","Cafetera":"☕","Refrigerador":"🧊","Congelador":"❄️","Balanza":"⚖️"};
+const EQUIPOS = Object.keys(EQ_IC);
 
 const TIENDAS_BASE = [
   ["Líder","Supermercado",true],["Jumbo","Supermercado",true],["Santa Isabel","Supermercado",true],
@@ -135,12 +178,12 @@ const TIENDAS_BASE = [
 ].map(([nombre,grupo,ok]) => ({nombre,grupo,ok}));
 
 /* ---------- estado ---------- */
-const CLAVES = ["perfil","prefs","tiendas","alimentos","precios","recetas","plan","registro","compras"];
+const CLAVES = ["perfil","prefs","tiendas","alimentos","precios","recetas","plan","registro","compras","despensa"];
 const S = {
   perfil:{edad:30,sexo:"M",estatura:165,peso:65,actividad:1.375,objetivo:"mantener",pesoObjetivo:null,kcalManual:null,protManual:null},
   prefs:{personas:1,franjas:["Desayuno","Almuerzo","Cena"],presupuesto:40000,diasCocina:[0,1,2,3,4,5,6],minSemana:30,minFinde:60,equipos:["Horno","Microondas","Hervidor"],alergias:[],disgustos:[],capa:"auto"},
   tiendas:TIENDAS_BASE,
-  alimentos:[], precios:[], recetas:[], plan:{}, registro:[], compras:{marcados:[],tienda:""}
+  alimentos:[], precios:[], recetas:[], plan:{}, registro:[], compras:{marcados:[],tienda:""}, despensa:[]
 };
 
 let DB = null, sucio = {}, guardando = false;
@@ -416,15 +459,18 @@ let FECHA = hoyISO();
 let SUBVISTA = null;
 
 const TABS = [
-  {id:"hoy", ic:"◉", t:"Hoy"},
-  {id:"semana", ic:"▦", t:"Semana"},
-  {id:"recetas", ic:"✎", t:"Recetas"},
-  {id:"alimentos", ic:"◍", t:"Alimentos"},
-  {id:"perfil", ic:"☗", t:"Perfil"}
+  {id:"hoy", ic:"🏠", t:"Inicio"},
+  {id:"semana", ic:"📅", t:"Mi semana"},
+  {id:"recetas", ic:"🍲", t:"Recetas"},
+  {id:"compras", ic:"🛒", t:"Compras"},
+  {id:"despensa", ic:"🥫", t:"Despensa"},
+  {id:"perfil", ic:"👤", t:"Mi perfil"}
 ];
+/* Vistas secundarias (sin pestaña propia): se abren desde Mi perfil */
+const SECUNDARIAS = {alimentos:"perfil"};
 function pintaTabs(){
   $("#tabs").innerHTML = TABS.map(t =>
-    `<button data-tab="${t.id}" class="${TAB===t.id?"on":""}"><span class="ic">${t.ic}</span>${esc(t.t)}</button>`).join("");
+    `<button data-tab="${t.id}" class="${(TAB===t.id||SECUNDARIAS[TAB]===t.id)?"on":""}" ${TAB===t.id?'aria-current="page"':""}><span class="ic" aria-hidden="true">${t.ic}</span>${esc(t.t)}</button>`).join("");
 }
 function ir(tab){ TAB = tab; SUBVISTA = null; pintaTabs(); render(); window.scrollTo(0,0); }
 
@@ -667,6 +713,7 @@ function vistaSemana(){
   const pres = n(S.prefs.presupuesto);
   const pct = pres>0 ? Math.min(100,(tot.costo/pres)*100) : 0;
   const sobra = pres - tot.costo;
+  const res = S.prefs.reserva==null ? 10 : n(S.prefs.reserva), obj = pres*(1-res/100);
 
   return `
   <div class="tarjeta">
@@ -675,8 +722,8 @@ function vistaSemana(){
     <div style="font-size:1.6rem;font-weight:700;margin:.2rem 0">${clp(tot.costo)} <span class="chico" style="font-weight:400">de ${clp(pres)}</span></div>
     <div class="barra"><i class="${tot.costo>pres?"exceso":tot.costo>pres*0.9?"cerca":""}" style="width:${pct}%"></i></div>
     <div class="chico">${sobra>=0 ? "Te sobran "+clp(sobra) : "Te pasaste por "+clp(-sobra)} · ${S.prefs.personas} persona(s) · ${S.prefs.franjas.length} comidas al día</div>
-    <div class="chico" style="margin-top:.3rem">Objetivo con 10% de ahorro: <strong>${clp(pres*0.9)}</strong> ·
-      ${tot.costo<=pres*0.9 ? '<span class="pastilla ok">dentro del objetivo</span>'
+    <div class="chico" style="margin-top:.3rem">Objetivo con ${res}% de reserva: <strong>${clp(obj)}</strong> ·
+      ${tot.costo<=obj ? '<span class="pastilla ok">dentro del objetivo</span>'
         : tot.costo<=pres ? '<span class="pastilla aviso">te comes el ahorro</span>'
         : '<span class="pastilla aviso">sobre el presupuesto</span>'}</div>
     <button class="btn sec bloque" id="ver-compras" style="margin-top:.6rem">Ver lista de compras</button>
@@ -732,7 +779,7 @@ function vistaCompras(){
   const mapa = ingredientesSemana();
   const ids = Object.keys(mapa);
   if(!ids.length) return `<div class="tarjeta"><div class="vacio">Arma primero la semana y aquí aparece la lista de compras.</div>
-    <button class="btn sec bloque" id="volver-semana">Volver a la semana</button></div>`;
+    <button class="btn sec bloque" id="volver-semana">Ir a Mi semana</button></div>`;
 
   // agrupar por categoría
   const porCat = {};
@@ -768,7 +815,7 @@ function vistaCompras(){
   return `
   <div class="tarjeta">
     <div class="fila sep"><strong>Lista de compras</strong>
-      <button class="btn gris chica" id="volver-semana">Volver</button></div>
+      <button class="btn gris chica" id="volver-semana">Mi semana</button></div>
     <div class="chico">${ids.length} productos · comprando cada cosa donde sale más barato: <strong>${clp(totalLista)}</strong></div>
     ${ahorroTotal > 0 ? `<div class="chico" style="margin-top:.3rem">Frente a la opción más cara de cada producto, ahorras <strong>${clp(ahorroTotal)}</strong>.</div>`:""}
     ${sinPrecio ? `<div class="aviso" style="margin-top:.6rem">${sinPrecio} producto(s) sin precio registrado. El total todavía está incompleto.</div>`:""}
@@ -1963,6 +2010,11 @@ TOMATE                  1.461"></textarea>
 function vistaPerfil(){
   const p = S.perfil, pr = S.prefs, m = metas();
   return `
+  <div class="menu2">
+    <button data-ir="alimentos"><span class="oi">🥕</span><strong>Mis alimentos</strong><small>Precios, nutrición y catálogo</small></button>
+    <button data-ir-super="1"><span class="oi">🛍</span><strong>Supermercados</strong><small>Productos de Jumbo y Santa Isabel</small></button>
+    <button id="repite-bienv"><span class="oi">✨</span><strong>Mis preferencias</strong><small>Responder la bienvenida otra vez</small></button>
+  </div>
   <div class="tarjeta">
     <h2>Tus datos</h2>
     <div class="grid3">
@@ -2214,25 +2266,319 @@ function vistaPerfil(){
 }
 
 /* ---------- render ---------- */
+/* ---------- vista: INICIO ---------- */
+function indiceHoy(){ return (new Date().getDay()+6)%7; }
+function vistaInicio(){
+  const hoyIdx = indiceHoy();
+  const bv = S.prefs.bienvenida || {};
+  const hora = new Date().getHours();
+  const saludo = hora<12 ? "Buenos días" : hora<20 ? "Buenas tardes" : "Buenas noches";
+  const comidas = S.prefs.franjas.map(f=>{ const s = slot(hoyIdx,f); return {f, rec: s ? receta(s.rec) : null, por: s ? (n(s.porciones)||1) : null}; });
+  const conPlan = comidas.filter(c=>c.rec).length;
+  const tot = totalesSemana();
+  const pres = n(S.prefs.presupuesto);
+  const pct = pres>0 ? Math.min(100,(tot.costo/pres)*100) : 0;
+  const vence = despensaPorVencer(3);
+  let html = `<div class="saludo">${saludo} 👋</div>`;
+  if(!bv.hecho) html += `<div class="tarjeta destacada">
+      <strong>Personaliza tu plan en 2 minutos</strong>
+      <p class="chico" style="margin:.2rem 0 .6rem">Una pregunta por pantalla: dónde compras, para cuántos cocinas, qué comidas haces, tu cocina y tu presupuesto.</p>
+      <button class="btn" id="abre-bienv">${bv.paso ? "Continuar donde quedaste" : "Empezar"}</button></div>`;
+  html += `<div class="tarjeta">
+    <div class="fila sep"><strong>Hoy en tu plan · ${esc(DIAS[hoyIdx])}</strong>
+      <button class="btn sec chica" data-ir="semana">Ver semana</button></div>
+    ${conPlan ? comidas.map(c=> c.rec
+        ? `<div class="comida-hoy" data-ver-receta="${esc(c.rec.id)}">${fotoReceta(c.rec)}<div class="crece"><div class="chico">${esc(c.f)}</div><div class="tit">${esc(c.rec.nombre)}</div></div><span class="chico">${c.por} porc. ›</span></div>`
+        : `<div class="comida-hoy"><div class="miniatura">＋</div><div class="crece"><div class="chico">${esc(c.f)}</div><div class="chico">Sin receta</div></div></div>`).join("")
+      : `<div class="vacio" style="padding:.8rem">Todavía no hay recetas para hoy. Arma tu semana y aquí verás qué cocinar.</div>`}
+  </div>
+  <div class="grid2">
+    <div class="tarjeta ajustada" data-ir="semana" style="cursor:pointer">
+      <div class="chico">Gasto de la semana</div>
+      <div style="font-size:1.15rem;font-weight:700">${clp(tot.costo)}</div>
+      <div class="barra"><i class="${tot.costo>pres?"exceso":tot.costo>pres*0.9?"cerca":""}" style="width:${pct}%"></i></div>
+      <div class="chico">de ${clp(pres)}</div>
+    </div>
+    <div class="tarjeta ajustada" data-ir="despensa" style="cursor:pointer">
+      <div class="chico">Despensa</div>
+      <div style="font-size:1.15rem;font-weight:700">${(S.despensa||[]).length} productos</div>
+      <div class="chico" style="margin-top:.35rem">${vence.length ? `<span class="pastilla aviso">${vence.length} por vencer</span>` : "Nada por vencer"}</div>
+    </div>
+  </div>
+  <div class="franja-tit">Lo que comiste</div>`;
+  return html + vistaHoy();
+}
+
+/* ---------- vista: DESPENSA ---------- */
+const UNIDADES = ["un","g","kg","ml","l","paquete"];
+function diasHasta(iso){
+  if(!iso) return null;
+  const a = new Date(iso+"T12:00:00"), b = new Date(hoyISO()+"T12:00:00");
+  return isFinite(a) ? Math.round((a-b)/864e5) : null;
+}
+function despensaPorVencer(d){ return (S.despensa||[]).filter(x=>{ const k = diasHasta(x.vence); return k!==null && k<=d; }); }
+function etiquetaVence(iso){
+  const k = diasHasta(iso);
+  if(k===null) return "";
+  if(k<0) return `<span class="pastilla mal">venció hace ${-k} día${k===-1?"":"s"}</span>`;
+  if(k===0) return `<span class="pastilla mal">vence hoy</span>`;
+  if(k<=3) return `<span class="pastilla aviso">vence en ${k} día${k===1?"":"s"}</span>`;
+  return `<span class="pastilla">vence ${fechaCorta(iso)}</span>`;
+}
+function vistaDespensa(){
+  const lista = (S.despensa||[]).slice().sort((a,b)=>{
+    const x = diasHasta(a.vence), y = diasHasta(b.vence);
+    if(x===null && y===null) return a.nombre.localeCompare(b.nombre,"es");
+    if(x===null) return 1; if(y===null) return -1; return x-y;
+  });
+  const pronto = despensaPorVencer(3).length;
+  return `
+  <div class="tarjeta">
+    <div class="fila sep"><div><strong>Lo que tienes en casa</strong>
+      <div class="chico">${lista.length} producto${lista.length===1?"":"s"}${pronto ? ` · ${pronto} por vencer` : ""}</div></div>
+      <button class="btn chica" id="add-desp">+ Agregar</button></div>
+  </div>
+  ${lista.length ? `<div class="tarjeta ajustada">${lista.map(x=>`
+    <div class="item">
+      <div class="miniatura">🥫</div>
+      <div class="crece" data-edita-desp="${esc(x.id)}" style="cursor:pointer">
+        <div class="tit">${esc(x.nombre)}</div>
+        <div class="chico">${x.cantidad==null ? "cantidad sin anotar" : esc(String(x.cantidad).replace(".",","))+" "+esc(x.unidad||"")} ${etiquetaVence(x.vence)}</div>
+      </div>
+      <button class="btn peligro chica" data-quita-desp="${esc(x.id)}" aria-label="Quitar ${esc(x.nombre)}">Quitar</button>
+    </div>`).join("")}</div>`
+  : `<div class="tarjeta"><div class="vacio">Tu despensa está vacía.<br>Anota lo que ya tienes en casa para no comprarlo dos veces y aprovecharlo antes de que venza.</div></div>`}
+  <p class="chico">Próximamente: lo que marques como comprado en Compras pasará aquí solo, y al cocinar se descontará lo usado.</p>`;
+}
+function modalDespensa(id){
+  const it = (S.despensa||[]).find(x=>x.id===id) || {id:null, nombre:"", cantidad:null, unidad:"un", vence:""};
+  const nombres = [...new Set(S.alimentos.map(a=>a.nombre))].slice(0,1500);
+  abreModal(`<h2>${it.id ? "Editar" : "Agregar a la despensa"}</h2>
+    <label>Qué tienes</label><input id="de-nombre" list="de-lista" value="${esc(it.nombre)}" placeholder="Ej.: arroz, huevos, leche">
+    <datalist id="de-lista">${nombres.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
+    <div class="grid2">
+      <div><label>Cantidad (opcional)</label><input id="de-cant" type="text" inputmode="decimal" placeholder="Ej.: 1,5" value="${it.cantidad==null?"":esc(it.cantidad)}"></div>
+      <div><label>Unidad</label><select id="de-uni">${UNIDADES.map(u=>`<option ${u===it.unidad?"selected":""}>${u}</option>`).join("")}</select></div>
+    </div>
+    <label>Vence (opcional)</label><input id="de-vence" type="date" value="${esc(it.vence||"")}">
+    <div class="fila" style="margin-top:1rem"><button class="btn gris" id="de-cancela">Cancelar</button><button class="btn" id="de-guarda" style="flex:1">Guardar</button></div>`);
+  $("#de-cancela").addEventListener("click", cierraModal);
+  $("#de-guarda").addEventListener("click", ()=>{
+    const nombre = $("#de-nombre").value.trim();
+    if(!nombre){ avisa("Escribe qué producto es."); return; }
+    const t = $("#de-cant").value.trim().replace(",",".");
+    const cant = t==="" ? null : parseFloat(t);
+    const a = S.alimentos.find(a=>a.nombre.toLowerCase()===nombre.toLowerCase());
+    const d = {id: it.id || uid(), nombre, alim: a ? a.id : null,
+      cantidad: isFinite(cant) ? cant : null, unidad: $("#de-uni").value, vence: $("#de-vence").value || null};
+    S.despensa = (S.despensa||[]).filter(x=>x.id!==d.id).concat(d);
+    guardar("despensa"); cierraModal(); render();
+  });
+}
+
+/* ---------- bienvenida: una pregunta por pantalla ---------- */
+const BV_TIENDAS = [
+  ["Jumbo","🛒","Precios online cada semana",true],
+  ["Santa Isabel","🛒","Precios online cada semana",true],
+  ["Feria","🥬","Precios de referencia ODEPA (Temuco)",true],
+  ["Líder","🛒","Sin precios: su sitio no permite leerlos",false],
+  ["Unimarc","🛒","Sin precios: su sitio no permite leerlos",false],
+  ["Tottus","🛒","Sin precios: falta su permiso",false],
+  ["Mayoristas","📦","Sin precios todavía",false]
+];
+const FRANJA_IC = {"Desayuno":"☕","Colación":"🍎","Almuerzo":"🍲","Once":"🫖","Snack":"🥜","Cena":"🌙"};
+const PERIODOS = [["diaria","☀️","Día a día"],["semanal","📅","Semana"],["quincenal","🗓","Quincena"],["mensual","📆","Mes"]];
+const ESTILOS = [["sin restricciones","🍽","Sin restricciones"],["omnívora","🍗","Omnívora"],["vegetariana","🥚","Vegetariana"],["vegana","🌱","Vegana"],
+  ["pescetariana","🐟","Pescetariana"],["mediterránea","🫒","Mediterránea"],["alta en proteínas","💪","Alta en proteínas"],["baja en carbohidratos","🥑","Baja en carbohidratos"]];
+const TIEMPOS = [[10,"10 min"],[15,"15 min"],[20,"20 min"],[30,"30 min"],[45,"45 min"],[60,"1 hora"],[90,"1 h 30"],[null,"Sin límite"]];
+const ALERGENOS = ["leche","huevo","trigo","gluten","maní","frutos secos","soya","pescado","crustáceos","moluscos","sésamo"];
+const BV_PASOS = [
+  {id:"super", ilus:"🛒", t:"¿Dónde compras?", s:"Elige uno o varios. Te mostramos cuáles ya tienen precios en la app."},
+  {id:"personas", ilus:"👨‍👩‍👧", t:"¿Para cuántas personas cocinas?", s:"Las porciones y la lista de compras se calculan para todos."},
+  {id:"comidas", ilus:"🍽", t:"¿Qué comidas quieres planificar?", s:"Elige las que haces normalmente. Puedes cambiarlo cuando quieras."},
+  {id:"periodo", ilus:"📅", t:"¿Cada cuánto quieres planificar?", s:"Lo normal es una semana: así haces una sola compra grande."},
+  {id:"cocina", ilus:"👩‍🍳", t:"¿Qué días puedes cocinar?", s:"Si cocinas pocos días, la idea es preparar porciones para los días siguientes."},
+  {id:"equipos", ilus:"🔌", t:"¿Qué tienes en tu cocina?", s:"Así te sugerimos recetas que de verdad puedes hacer."},
+  {id:"estilo", ilus:"🥗", t:"¿Cómo te gusta comer?", s:"Es una preferencia. Las alergias van en una pregunta aparte."},
+  {id:"tiempo", ilus:"⏱", t:"¿Cuánto tiempo tienes para cocinar?", s:"Tiempo total por comida."},
+  {id:"alergias", ilus:"⚠️", t:"¿Alguna alergia o intolerancia?", s:"Se guardan como restricción obligatoria."},
+  {id:"presupuesto", ilus:"💰", t:"¿Cuánto quieres gastar en comida?", s:"Monto máximo a la semana para todo el hogar."},
+  {id:"resumen", ilus:"✅", t:"Revisa tus respuestas", s:"Toca «Cambiar» en cualquiera para corregirla."}
+];
+let BV = -1;
+function hogar(){ return S.prefs.hogar || {adultos: Math.max(1, S.prefs.personas||1), adolescentes:0, ninos:0}; }
+function opc(k, v, ic, t, d, on, multi){
+  return `<button class="opcion ${on?"on":""}" data-bvk="${esc(k)}" data-bvv="${esc(JSON.stringify(v))}" ${multi?'data-multi="1"':""} aria-pressed="${on?"true":"false"}">
+    <span class="oi">${ic}</span><span class="ot">${esc(t)}</span>${d?`<span class="od">${esc(d)}</span>`:""}</button>`;
+}
+function textoMin(v){ return v==null ? "sin límite" : v>=60 ? (v===60?"1 hora":"1 h "+(v-60)+" min") : v+" min"; }
+function resumenBV(){
+  const pr = S.prefs, h = hogar();
+  const lista = (a, vacio) => a && a.length ? a.join(", ") : vacio;
+  const per = (PERIODOS.find(p=>p[0]===pr.periodo)||[])[2];
+  const res = pr.reserva==null ? 10 : pr.reserva;
+  return [
+    ["super", "Dónde compras", lista(pr.superTiendas, "sin elegir") + (pr.comuna ? " · "+pr.comuna : "")],
+    ["personas", "Personas", `${h.adultos} adulto(s)${h.adolescentes?`, ${h.adolescentes} adolescente(s)`:""}${h.ninos?`, ${h.ninos} niño(s)`:""}`],
+    ["comidas", "Comidas", lista(pr.franjas, "ninguna")],
+    ["periodo", "Planificas", per || "sin elegir"],
+    ["cocina", "Días de cocina", pr.diasCocina.length===7 ? "todos los días" : lista(pr.diasCocina.slice().sort().map(i=>DIAS_C[i]), "ninguno")],
+    ["equipos", "Equipamiento", pr.equipos.length ? pr.equipos.length+" artefactos" : "ninguno"],
+    ["estilo", "Estilo", pr.estilo || "sin elegir"],
+    ["tiempo", "Tiempo", `semana ${textoMin(pr.minSemana)} · fin de semana ${textoMin(pr.minFinde)}`],
+    ["alergias", "Alergias", lista(pr.alergias, "ninguna")],
+    ["presupuesto", "Presupuesto", `${clp(pr.presupuesto)} a la semana · reserva ${res}%`]
+  ];
+}
+function pasoBV(id){
+  const pr = S.prefs;
+  if(id==="super") return `<div class="opciones lista">${BV_TIENDAS.map(([t,ic,d,ok])=>
+      opc("superTiendas", t, ic, t, d, (pr.superTiendas||[]).includes(t), true).replace('class="ot">', `class="ot">${ok?'<span class="pastilla ok" style="float:right;margin:0 0 0 .4rem">con precios</span>':""}`)).join("")}</div>
+    <label>Tu comuna</label><input id="bv-comuna" value="${esc(pr.comuna||"Temuco")}" autocomplete="address-level2">
+    <div class="franja-tit">¿Cómo prefieres comprar?</div>
+    <div class="opciones">${opc("superModo","uno","🏪","En un solo lugar","Más simple",pr.superModo==="uno")}${opc("superModo","comparar","⚖️","Comparar precios","Donde salga más barato",pr.superModo==="comparar")}</div>`;
+  if(id==="personas"){
+    const h = hogar();
+    const fila = (k, t, d) => `<div class="item"><div class="crece"><div class="tit">${t}</div><div class="chico">${d}</div></div>
+      <div class="stepper"><button data-bv-menos="${k}" aria-label="Menos ${t}">−</button><span id="bv-n-${k}">${h[k]}</span><button data-bv-mas="${k}" aria-label="Más ${t}">+</button></div></div>`;
+    return `<div class="tarjeta">${fila("adultos","Adultos","18 años o más")}${fila("adolescentes","Adolescentes","12 a 17 años")}${fila("ninos","Niños","menores de 12")}</div>`;
+  }
+  if(id==="comidas") return `<div class="opciones">${FRANJAS.map(f=>opc("franjas", f, FRANJA_IC[f]||"🍽", f, "", pr.franjas.includes(f), true)).join("")}</div>`;
+  if(id==="periodo") return `<div class="opciones">${PERIODOS.map(([v,ic,t])=>opc("periodo", v, ic, t, "", pr.periodo===v)).join("")}</div>`;
+  if(id==="cocina") return `<div class="opciones">${DIAS.map((d,i)=>opc("diasCocina", i, ["🌤","🌤","🌤","🌤","🌤","🎉","🎉"][i], d, "", pr.diasCocina.includes(i), true)).join("")}</div>`;
+  if(id==="equipos") return `<div class="opciones">${EQUIPOS.map(e=>opc("equipos", e, EQ_IC[e]||"🍳", e, "", pr.equipos.includes(e), true)).join("")}</div>`;
+  if(id==="estilo") return `<div class="opciones">${ESTILOS.map(([v,ic,t])=>opc("estilo", v, ic, t, "", pr.estilo===v)).join("")}</div>`;
+  if(id==="tiempo") return `<div class="franja-tit">De lunes a viernes</div>
+    <div class="opciones">${TIEMPOS.map(([v,t])=>opc("minSemana", v, "⏱", t, "", pr.minSemana===v)).join("")}</div>
+    <div class="franja-tit">Sábado y domingo</div>
+    <div class="opciones">${TIEMPOS.map(([v,t])=>opc("minFinde", v, "⏱", t, "", pr.minFinde===v)).join("")}</div>`;
+  if(id==="alergias"){
+    const propias = (pr.alergias||[]).filter(a=>!ALERGENOS.includes(a));
+    return `<div class="opciones">${ALERGENOS.concat(propias).map(a=>opc("alergias", a, "⚠️", a.charAt(0).toUpperCase()+a.slice(1), "", (pr.alergias||[]).includes(a), true)).join("")}</div>
+    <label>¿Otra? Escríbela</label><div class="fila"><input id="bv-alergia" placeholder="Ej.: kiwi"><button class="btn sec" id="bv-add-alergia">Agregar</button></div>
+    <p class="chico" style="margin-top:.8rem">Por ahora quedan guardadas; el filtro automático de recetas llega con el planificador. Si un producto no tiene la información, no se marcará como seguro.</p>`;
+  }
+  if(id==="presupuesto"){
+    const res = pr.reserva==null ? 10 : pr.reserva;
+    return `<label>Máximo a la semana</label><input id="bv-pres" type="number" inputmode="numeric" value="${esc(pr.presupuesto)}">
+    <div class="chips">${[30000,40000,60000,80000,100000,150000].map(v=>`<button data-bv-pres="${v}">${clp(v)}</button>`).join("")}</div>
+    <div class="franja-tit">Reserva para imprevistos</div>
+    <div class="opciones">${[0,5,10,15,20].map(v=>opc("reserva", v, v?"🐷":"—", v+"%", v===10?"sugerida":"", res===v)).join("")}</div>
+    <p class="chico" id="bv-obj" style="margin-top:.7rem"></p>`;
+  }
+  if(id==="resumen") return `<div class="tarjeta ajustada">${resumenBV().map(([p,t,v])=>`<div class="item"><div class="crece"><div class="chico">${esc(t)}</div><div style="font-weight:600">${esc(v)}</div></div>
+      <button class="btn sec chica" data-bv-ir="${BV_PASOS.findIndex(x=>x.id===p)}">Cambiar</button></div>`).join("")}</div>`;
+  return "";
+}
+function objetivoBV(){
+  const el = $("#bv-obj"); if(!el) return;
+  const pres = n(S.prefs.presupuesto), res = S.prefs.reserva==null ? 10 : S.prefs.reserva;
+  el.innerHTML = `Objetivo de gasto: <strong>${clp(pres*(1-res/100))}</strong> · reserva ${clp(pres*res/100)}`;
+}
+function guardaBV(){ S.prefs.bienvenida = Object.assign({}, S.prefs.bienvenida, {paso: BV}); guardar("prefs"); }
+function abreBienvenida(paso){
+  BV = Math.max(0, Math.min(BV_PASOS.length-1, paso||0));
+  let caja = $("#bienv");
+  if(!caja){ caja = document.createElement("div"); caja.id = "bienv"; caja.setAttribute("role","dialog"); caja.setAttribute("aria-modal","true"); document.body.appendChild(caja); }
+  document.body.style.overflow = "hidden";
+  const p = BV_PASOS[BV], ultimo = BV===BV_PASOS.length-1;
+  caja.innerHTML = `
+    <div class="bv-top">
+      <button id="bv-atras" ${BV===0?'style="visibility:hidden"':""} aria-label="Pregunta anterior">‹ Atrás</button>
+      <div class="bv-prog" role="progressbar" aria-valuemin="1" aria-valuemax="${BV_PASOS.length}" aria-valuenow="${BV+1}"><i style="width:${((BV+1)/BV_PASOS.length)*100}%"></i></div>
+      <span class="chico">${BV+1}/${BV_PASOS.length}</span>
+      <button id="bv-cierra" aria-label="Terminar después">✕</button>
+    </div>
+    <div class="bv-cuerpo">
+      <div class="bv-ilus" aria-hidden="true">${p.ilus}</div>
+      <h2>${esc(p.t)}</h2><p class="bv-sub">${esc(p.s)}</p>
+      ${pasoBV(p.id)}
+    </div>
+    <div class="bv-pie">
+      <button class="btn bloque grande" id="bv-sigue">${ultimo ? "Listo, ver mi semana" : "Continuar"}</button>
+      ${ultimo ? "" : `<button class="btn gris bloque" id="bv-omite" style="margin-top:.4rem;background:none">Omitir esta pregunta</button>`}
+    </div>`;
+  guardaBV();
+  objetivoBV();
+  caja.querySelectorAll(".opcion").forEach(b=>b.addEventListener("click", ()=>{
+    const k = b.dataset.bvk, v = JSON.parse(b.dataset.bvv);
+    if(b.dataset.multi){
+      const a = Array.isArray(S.prefs[k]) ? S.prefs[k] : [];
+      if(k==="franjas" && a.length===1 && a.includes(v)) return; // al menos una comida
+      S.prefs[k] = a.includes(v) ? a.filter(x=>x!==v) : a.concat(v);
+      if(k==="franjas") S.prefs.franjas = FRANJAS.filter(f=>S.prefs.franjas.includes(f));
+      b.classList.toggle("on"); b.setAttribute("aria-pressed", b.classList.contains("on"));
+    }else{
+      S.prefs[k] = v;
+      caja.querySelectorAll(`.opcion[data-bvk="${k}"]`).forEach(x=>{ x.classList.toggle("on", x===b); x.setAttribute("aria-pressed", x===b); });
+    }
+    guardar("prefs"); objetivoBV();
+  }));
+  caja.querySelectorAll("[data-bv-mas],[data-bv-menos]").forEach(b=>b.addEventListener("click", ()=>{
+    const k = b.dataset.bvMas || b.dataset.bvMenos, h = hogar();
+    h[k] = Math.max(0, Math.min(20, h[k] + (b.dataset.bvMas ? 1 : -1)));
+    if(h.adultos + h.adolescentes + h.ninos < 1) h[k] = 1;
+    S.prefs.hogar = h; S.prefs.personas = h.adultos + h.adolescentes + h.ninos;
+    $("#bv-n-"+k).textContent = h[k]; guardar("prefs");
+  }));
+  if($("#bv-comuna")) $("#bv-comuna").addEventListener("change", e=>{ S.prefs.comuna = e.target.value.trim(); guardar("prefs"); });
+  if($("#bv-pres")) $("#bv-pres").addEventListener("input", e=>{ const v = n(e.target.value); if(v>0){ S.prefs.presupuesto = v; guardar("prefs"); objetivoBV(); } });
+  caja.querySelectorAll("[data-bv-pres]").forEach(b=>b.addEventListener("click", ()=>{ S.prefs.presupuesto = n(b.dataset.bvPres); $("#bv-pres").value = S.prefs.presupuesto; guardar("prefs"); objetivoBV(); }));
+  if($("#bv-add-alergia")) $("#bv-add-alergia").addEventListener("click", ()=>{
+    const v = $("#bv-alergia").value.trim().toLowerCase(); if(!v) return;
+    if(!(S.prefs.alergias||[]).includes(v)) S.prefs.alergias = (S.prefs.alergias||[]).concat(v);
+    guardar("prefs"); abreBienvenida(BV);
+  });
+  caja.querySelectorAll("[data-bv-ir]").forEach(b=>b.addEventListener("click", ()=>abreBienvenida(+b.dataset.bvIr)));
+  $("#bv-atras").addEventListener("click", ()=>abreBienvenida(BV-1));
+  $("#bv-cierra").addEventListener("click", ()=>{ S.prefs.bienvenida = Object.assign({}, S.prefs.bienvenida, {cerrada:true}); cierraBienvenida(); });
+  if($("#bv-omite")) $("#bv-omite").addEventListener("click", ()=>abreBienvenida(BV+1));
+  $("#bv-sigue").addEventListener("click", ()=>{
+    if(!ultimo) return abreBienvenida(BV+1);
+    S.prefs.bienvenida = {hecho:true, paso:0, fecha:hoyISO()};
+    cierraBienvenida(); ir("semana");
+  });
+  caja.querySelector(".bv-cuerpo").scrollTop = 0;
+}
+function cierraBienvenida(){
+  guardar("prefs");
+  const c = $("#bienv"); if(c) c.remove();
+  document.body.style.overflow = ""; BV = -1; render();
+}
+
 function render(){
   const v = $("#vista");
-  const titulos = {hoy:"Hoy", semana:"Semana", recetas:"Recetas", alimentos:"Alimentos", perfil:"Perfil"};
-  $("#titulo").textContent = SUBVISTA==="compras" ? "Compras" : SUBVISTA==="super" ? "Supermercado" : titulos[TAB];
+  const titulos = {hoy:"Inicio", semana:"Mi semana", recetas:"Recetas", compras:"Compras", despensa:"Despensa", alimentos:"Mis alimentos", perfil:"Mi perfil"};
+  $("#titulo").textContent = SUBVISTA==="super" ? "Supermercado" : titulos[TAB];
   const m = metas();
   $("#subtitulo").textContent = TAB==="hoy"
     ? `Meta: ${r0(m.kcal)} kcal · ${r0(m.prot)} g de proteína`
     : TAB==="semana" ? `Presupuesto ${clp(S.prefs.presupuesto)} a la semana` : "";
 
-  if(TAB==="hoy") v.innerHTML = vistaHoy();
+  if(TAB==="hoy") v.innerHTML = vistaInicio();
   else if(TAB==="semana") v.innerHTML = vistaSemana();
   else if(TAB==="recetas") v.innerHTML = vistaRecetas();
-  else if(TAB==="alimentos") v.innerHTML = vistaAlimentos();
+  else if(TAB==="compras") v.innerHTML = vistaCompras() +
+    `<button class="btn gris bloque" data-ir-super="1">🛍 Buscar productos de Jumbo y Santa Isabel</button>`;
+  else if(TAB==="despensa") v.innerHTML = vistaDespensa();
+  else if(TAB==="alimentos") v.innerHTML = (SUBVISTA==="super" ? "" :
+    `<button class="btn gris chica" data-ir="perfil" style="margin-bottom:.6rem">‹ Mi perfil</button>`) + vistaAlimentos();
   else v.innerHTML = vistaPerfil();
   conecta();
 }
 
 function conecta(){
   const on = (sel, ev, fn) => document.querySelectorAll(sel).forEach(e=>e.addEventListener(ev,fn));
+
+  // Navegación nueva (Inicio, Despensa, menú secundario, bienvenida)
+  on("[data-ir]","click", e=>ir(e.currentTarget.dataset.ir));
+  on("[data-ir-super]","click", ()=>{ TAB="alimentos"; SUBVISTA="super"; pintaTabs(); render(); window.scrollTo(0,0); });
+  on("[data-ver-receta]","click", e=>{ RECETA_ABIERTA = e.currentTarget.dataset.verReceta; PORCIONES_VISTA=null; ir("recetas"); });
+  if($("#abre-bienv")) $("#abre-bienv").addEventListener("click", ()=>abreBienvenida((S.prefs.bienvenida||{}).paso||0));
+  if($("#repite-bienv")) $("#repite-bienv").addEventListener("click", ()=>abreBienvenida(0));
+  if($("#add-desp")) $("#add-desp").addEventListener("click", ()=>modalDespensa(null));
+  on("[data-edita-desp]","click", e=>modalDespensa(e.currentTarget.dataset.editaDesp));
+  on("[data-quita-desp]","click", e=>{ const id=e.currentTarget.dataset.quitaDesp; S.despensa=(S.despensa||[]).filter(x=>x.id!==id); guardar("despensa"); render(); });
 
   // Hoy
   if($("#dia-ant")) $("#dia-ant").addEventListener("click", ()=>{ const d=new Date(FECHA+"T12:00:00"); d.setDate(d.getDate()-1); FECHA=d.toLocaleDateString("sv-SE"); render(); });
@@ -2250,8 +2596,8 @@ function conecta(){
   if($("#edit-pres")) $("#edit-pres").addEventListener("click", ()=>{
     pideNumero("Presupuesto semanal en pesos", S.prefs.presupuesto, v=>{ S.prefs.presupuesto = v; guardar("prefs"); render(); });
   });
-  if($("#ver-compras")) $("#ver-compras").addEventListener("click", ()=>{ SUBVISTA="compras"; render(); window.scrollTo(0,0); });
-  if($("#volver-semana")) $("#volver-semana").addEventListener("click", ()=>{ SUBVISTA=null; render(); });
+  if($("#ver-compras")) $("#ver-compras").addEventListener("click", ()=>ir("compras"));
+  if($("#volver-semana")) $("#volver-semana").addEventListener("click", ()=>ir("semana"));
   on("[data-slot]","click", e=>{ const [d,f] = e.currentTarget.dataset.slot.split("|"); modalSlot(parseInt(d,10), f); });
   on("[data-marca]","click", e=>{
     const id = e.currentTarget.dataset.marca;
@@ -2398,7 +2744,10 @@ async function iniciar(){
     }
   }
   if(!S.tiendas || !S.tiendas.length) S.tiendas = TIENDAS_BASE;
+  if(!Array.isArray(S.despensa)) S.despensa = [];
   render();
+  const bv = S.prefs.bienvenida || {};
+  if(!bv.hecho && !bv.cerrada) abreBienvenida(bv.paso||0);
   await Promise.all([cargaOdepa(), cargaSuper()]);
   if(ODEPA && S.prefs.odepaVersion !== ODEPA.version) aplicaOdepaATodos();
   if(SUPER && S.prefs.superVersion !== SUPER.version) aplicaSuperATodos();

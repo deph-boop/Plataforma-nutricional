@@ -19,3 +19,8 @@
 - Supermercado: 3.239 productos enlazados con su nutrición (etiqueta o alimento genérico aprox.); filtro "Solo con
   nutrición", orden "Más proteína por $", "Agregar a mis alimentos". Tamaño de packs corregido; precio por kilo dudoso marcado.
 - Corregido: un nutriente sin dato ya no se suma como 0. Totales marcados "≥" y fichas con "sin dato".
+
+## 2026-12-04 (Fase 3)
+- Navegación del spec: Inicio · Mi semana · Recetas · Compras · Despensa · Mi perfil; menú secundario en Mi perfil.
+- Bienvenida "una pregunta por pantalla" con progreso, Atrás, Omitir, ✕ (terminar después) y resumen editable.
+- Despensa (manual) y pantalla de Inicio. Comida "Once" y 28 artefactos de cocina. Reserva del presupuesto configurable.
