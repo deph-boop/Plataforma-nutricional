@@ -77,6 +77,7 @@ main{padding:1rem;max-width:760px;margin:0 auto}
 .evol i.alto{background:var(--ambar)} .evol i.bajo{background:var(--verde-b)}
 .evol b{position:absolute;left:0;right:0;border-top:2px dashed var(--tinta);opacity:.45}
 .desglose{background:var(--suave);border-radius:12px;padding:.5rem .7rem}
+.consejo{border:1px solid var(--linea);border-left:4px solid var(--verde);border-radius:11px;padding:.55rem .7rem;font-size:.82rem;line-height:1.4}
 .barra > i.exceso{background:var(--rojo)}
 .barra > i.cerca{background:var(--ambar)}
 .pastilla{display:inline-block;font-size:.72rem;padding:.12rem .45rem;border-radius:99px;background:var(--suave);color:var(--gris);margin-right:.25rem}
@@ -1040,8 +1041,18 @@ function vistaCompras(){
       <div class="fila sep"><span>Pagas hoy (envases completos)</span><strong>${clp(totalLista)}</strong></div>
       <div class="fila sep"><span>Se usa esta semana</span><span>≈ ${clp(usoSemana)}</span></div>
       <div class="fila sep"><span>Queda en tu despensa para otras semanas</span><span>≈ ${clp(totalLista - usoSemana)}</span></div>
-      ${quedan.length ? `<div class="chico" style="margin-top:.25rem">Sobre todo: ${esc(quedan.sort((x,y)=>y[1]-x[1]).slice(0,4).map(q=>q[0]).join(", "))}. Si ya los tienes, anótalos en Despensa y salen de la lista.</div>` : ""}
-    </div>` : ""}
+      ${quedan.length ? `<div class="chico" style="margin-top:.25rem">Sobre todo: ${esc([...new Set(quedan.sort((x,y)=>y[1]-x[1]).map(q=>q[0]))].slice(0,4).join(", "))}. Si ya los tienes, anótalos en Despensa y salen de la lista.</div>` : ""}
+    </div>
+    ${(()=>{ const pres = n(S.prefs.presupuesto), sobra = totalLista - usoSemana;
+      if(sobra < 2000) return "";
+      const pasa = pres > 0 && totalLista > pres, planOk = pres > 0 && usoSemana <= pres;
+      const vacia = !(S.despensa||[]).some(x=>n(x.cantidad)>0 || x.hay);
+      return `<div class="consejo" style="margin-top:.5rem">💡 ${pasa && planOk
+          ? `Lo que comes esta semana (≈ ${clp(usoSemana)}) está dentro de tu presupuesto. El total lo superan los envases completos: en el supermercado varios productos no vienen en un formato más chico.`
+          : `Parte de esta compra (≈ ${clp(sobra)}) son envases completos que no alcanzas a usar esta semana: en el supermercado no vienen en un formato más chico.`}
+        ${vacia ? " Como tu despensa está vacía, la primera compra es la más cara." : ""}
+        <br>Lo que sobre no se pierde: queda en tu Despensa y las próximas semanas el plan lo usa primero, así las siguientes compras salen más baratas.
+        Si prefieres gastar menos hoy, algunos productos se compran sueltos o a granel en la feria, la verdulería o el almacén.</div>`; })()}` : ""}
     ${ahorroTotal > 0 ? `<div class="chico" style="margin-top:.3rem">Frente a la opción más cara de cada producto, ahorras <strong>${clp(ahorroTotal)}</strong>.</div>`:""}
     ${sinPrecio ? `<div class="aviso" style="margin-top:.6rem">${sinPrecio} producto(s) sin precio registrado. El total todavía está incompleto.</div>`:""}
     <div class="grid2 no-imprimir" style="margin-top:.6rem">

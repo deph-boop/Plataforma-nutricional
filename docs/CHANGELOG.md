@@ -86,3 +86,5 @@
   manzana, puré/passata de tomate, pan pita integral, aceitunas negras/Azapa, jamón de pierna, mostaza, harina de maíz/polenta,
   huesillos). Ingredientes de recetas sin precio: 12 → 1 (betarraga: se vende por unidad y el alimento no tiene peso por unidad).
   Productos enlazados con nutrición: 3.271 → 4.319 (incluye códigos de barras de las fichas nocturnas).
+- Compras: mensaje cuando la compra supera el presupuesto por envases completos (despensa vacía / primera compra):
+  lo que sobra queda en Despensa y el plan lo usa primero; opción de comprar suelto en feria, verdulería o almacén.
