@@ -69,10 +69,11 @@ ferias, carnicerías, panaderías y Vega. ODEPA no identifica la cadena del supe
   Office of Dietary Supplements (vitamina A con grasa, vitamina C y hierro no hemo, té/café y hierro, vitamina D y sol).
   "Alta en" ≥ 20 % y "buena fuente" 10–19 % del Valor Diario: definiciones de etiquetado de la FDA (21 CFR 101.54).
   No se dan horarios para comer cada alimento: no hay evidencia sólida general.
-- **USDA FoodKeeper / Cold Food Storage Chart (tiempos por alimento en refrigerador y congelador): BLOQUEADO.**
-  2026-12-04: www.fsis.usda.gov y www.foodsafety.gov responden "Access Denied" (Akamai) a herramientas automáticas,
-  aun con el dominio permitido en el entorno. No se evade. Alternativas: que el propietario descargue el PDF oficial y lo
-  suba al repositorio, u otra fuente oficial con acceso permitido.
+- **Conservación por alimento: "Refrigerator & Freezer Storage Chart", FDA (marzo 2018), dominio público.**
+  https://www.fda.gov/media/74435/download — copia y transcripción en data/conservacion/ (46 filas, texto original en
+  inglés + traducción). Descargado el 2026-12-04 (dominio www.fda.gov permitido por el propietario). Es la misma tabla
+  del USDA/FoodSafety.gov, cuyo sitio rechaza herramientas automáticas ("Access Denied"; no se evade).
+  No incluye lácteos, frutas ni verduras: la app no muestra tiempos para ellos.
 - **Gas licuado:** poder calorífico inferior ≈ 46 MJ/kg = 12,8 kWh/kg (valor físico estándar). Tarifas y potencias: las
   ingresa la persona.
 

@@ -3532,6 +3532,94 @@ function etiquetaVence(iso){
 /* §28 dónde se guarda cada cosa */
 const LUGARES = [["despensa","🥫","Despensa"],["refri","🧊","Refrigerador"],["congelador","❄️","Congelador"]];
 let DESP_LUGAR = "";
+
+// CONSERVA-INICIO
+/* ---------- conservación por alimento (§28/§31) ----------
+   Tabla oficial "Refrigerator & Freezer Storage Chart" de la FDA (marzo 2018; data/conservacion/). Refrigerador a 4 °C o
+   menos; el congelador mantiene seguro el alimento indefinidamente: sus tiempos son solo de calidad.
+   La tabla no trae lácteos, frutas ni verduras: para esos no se muestra nada (no se inventa). */
+const CONSERVA = {"huevo_cascara":["Huevos frescos, con cáscara","3 - 5 weeks","Don't freeze"],"huevo_yema_clara":["Yemas o claras crudas","2 - 4 days","1 year"],"huevo_duro":["Huevo duro","1 week","Don't freeze"],"huevo_liquido_abierto":["Huevo líquido pasteurizado o sustituto, abierto","3 days","Don't freeze"],"huevo_liquido_cerrado":["Huevo líquido pasteurizado o sustituto, cerrado","10 days","1 year"],"comida_congelada":["Comidas congeladas listas (mantener congeladas hasta calentar)","","3 - 4 months"],"ensalada_preparada":["Ensaladas de huevo, pollo, atún, jamón o fideos (compradas o caseras)","3 - 5 days","Don't freeze"],"relleno_crudo":["Chuletas o pechugas rellenas, crudas","1 day","Don't freeze"],"comida_tienda":["Comidas preparadas compradas","3 - 4 days","Don't freeze"],"comida_vacio":["Comidas envasadas al vacío con sello USDA, cerradas","2 weeks","Don't freeze"],"hamburguesa_guiso":["Hamburguesas y carne para guisar","1 - 2 days","3 - 4 months"],"molida":["Carne molida de pavo, ternera, cerdo o cordero","1 - 2 days","3 - 4 months"],"corned_beef":["Carne en salmuera en bolsa con su líquido","5 - 7 days","Drained, 1 month"],"jamon_lata_cerrado":["Jamón en lata \"mantener refrigerado\", cerrado","6 - 9 months","Don't freeze"],"jamon_lata_abierto":["Jamón en lata \"mantener refrigerado\", abierto","3 - 5 days","1 - 2 months"],"jamon_entero":["Jamón cocido, pieza entera","7 days","1 - 2 months"],"jamon_mitad":["Jamón cocido, media pieza","3 - 5 days","1 - 2 months"],"jamon_laminas":["Jamón cocido, en láminas","3 - 4 days","1 - 2 months"],"vienesas_abierto":["Vienesas, envase abierto","1 week","1 - 2 months"],"vienesas_cerrado":["Vienesas, envase cerrado","2 weeks","1 - 2 months"],"fiambre_abierto":["Fiambres, envase abierto","3 - 5 days","1 - 2 months"],"fiambre_cerrado":["Fiambres, envase cerrado","2 weeks","1 - 2 months"],"sopa_guiso":["Sopas y guisos con verduras o carne","3 - 4 days","2 - 3 months"],"tocino":["Tocino","7 days","1 month"],"longaniza_cruda":["Longaniza o salchicha cruda de cerdo, vacuno, pollo o pavo","1 - 2 days","1 - 2 months"],"salchicha_ahumada":["Salchichas ahumadas de desayuno o hamburguesitas","7 days","1 - 2 months"],"bistec":["Bistecs y filetes","3 - 5 days","6 - 12 months"],"chuletas":["Chuletas","3 - 5 days","4 - 6 months"],"asado":["Piezas para asar","3 - 5 days","4 - 12 months"],"visceras":["Vísceras (lengua, riñón, hígado, corazón, chunchules)","1 - 2 days","3 - 4 months"],"carne_cocinada":["Carne cocinada y platos con carne","3 - 4 days","2 - 3 months"],"caldo_carne":["Salsas de carne y caldo","1 - 2 days","2 - 3 months"],"ave_entera":["Pollo o pavo entero","1 - 2 days","1 year"],"ave_presas":["Pollo o pavo en presas","1 - 2 days","9 months"],"menudencias":["Menudencias","1 - 2 days","3 - 4 months"],"pollo_frito":["Pollo frito","3 - 4 days","4 months"],"ave_platos":["Platos con ave cocinada","3 - 4 days","4 - 6 months"],"ave_presas_cocidas":["Presas cocidas solas","3 - 4 days","4 months"],"ave_en_caldo":["Presas en caldo o salsa","3 - 4 days","6 months"],"nuggets":["Nuggets o hamburguesas de pollo","3 - 4 days","1 - 3 months"],"pescado_magro":["Pescado magro","1 - 2 days","6 - 8 months"],"pescado_graso":["Pescado graso","1 - 2 days","2 - 3 months"],"pescado_cocido":["Pescado cocinado","3 - 4 days","4 - 6 months"],"pescado_ahumado":["Pescado ahumado","14 days","2 months"],"mariscos_frescos":["Camarones, ostiones, cangrejos de río y calamares frescos","1 - 2 days","3 - 6 months"],"conserva_mar_abierta":["Pescados y mariscos en conserva, abiertos (cerrados: 5 años en la despensa)","3 - 4 days","2 months, out of can"]};
+function tiempoES(t){
+  if(!t) return "";
+  return t.replace(/Don.t freeze/i, "no congelar").replace(/Drained,?/i, "escurrida,").replace(/out of can/i, "fuera de la lata")
+    .replace(/(\d+)\s*-\s*(\d+)/g, "$1 a $2").replace(/\byears?\b/g, m=>m.length>4 ? "años" : "año")
+    .replace(/\bmonths\b/g, "meses").replace(/\bmonth\b/g, "mes").replace(/\bweeks\b/g, "semanas").replace(/\bweek\b/g, "semana")
+    .replace(/\bdays\b/g, "días").replace(/\bday\b/g, "día");
+}
+/* plazo máximo: {n, u} con u = "d" (días) o "m" (meses); null si no aplica */
+function plazoMax(t){
+  const m = String(t||"").match(/(\d+)(?:\s*-\s*(\d+))?\s*(day|week|month|year)/i);
+  if(!m) return null;
+  const k = n(m[2]||m[1]), u = m[3].toLowerCase();
+  return u==="day" ? {n:k, u:"d"} : u==="week" ? {n:k*7, u:"d"} : u==="month" ? {n:k, u:"m"} : {n:k*12, u:"m"};
+}
+function sumaPlazo(iso, p){
+  const d = new Date(iso+"T12:00:00"); if(!isFinite(d)) return null;
+  if(p.u==="d") d.setDate(d.getDate()+p.n); else d.setMonth(d.getMonth()+p.n);
+  return d.toLocaleDateString("sv-SE");
+}
+const MARINO = "atun|jurel|sardinas?|salmon|caballa|choritos?|almejas?|machas?|mariscos?|navajuelas?|camarones?";
+function claveConserva(nombre, abierto){
+  const t = " " + plano(nombre).replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ") + " ";
+  const r = re => new RegExp(re).test(t);
+  if(r("soya|vegetal|veggie|vegan|sabor a |galleta|snack|sopa en sobre|en polvo|deshidrat|caldo en cubo|fruta|jugo|nectar|mermelada|mango|frutilla|durazno|pina|maracuya")) return null;
+  if(r(" huevos? ") || r(" huevo,")){
+    if(r("duro|cocid")) return "huevo_duro";
+    if(r("liquid|pasteuriz|sustitut")) return abierto ? "huevo_liquido_abierto" : "huevo_liquido_cerrado";
+    if(r("yema|clara")) return "huevo_yema_clara";
+    return "huevo_cascara";
+  }
+  if(r("conserva|en lata|enlatad|tarro") && r(MARINO)) return abierto ? "conserva_mar_abierta" : null;
+  if(r("conserva|en lata|enlatad")) return null;
+  if(r("ahumad") && r("salmon|pescado|trucha|jurel|caballa")) return "pescado_ahumado";
+  if(r("vienesa|hot dog")) return abierto ? "vienesas_abierto" : "vienesas_cerrado";
+  if(r(" jamon ")) return r("entero|pieza") ? "jamon_entero" : "jamon_laminas";
+  if(r("fiambre|mortadela|salame|arrollado|queso de cabeza|lomito ahumado") || (r("pavo|pollo|cerdo") && r("lamina|rebanad|feteado|sandwich"))) return abierto ? "fiambre_abierto" : "fiambre_cerrado";
+  if(r("tocino|bacon|panceta")) return "tocino";
+  if(r("longaniza|chorizo|salchicha|prieta")) return "longaniza_cruda";
+  if(r("nugget")) return "nuggets";
+  if(r("hamburguesa")) return "hamburguesa_guiso";
+  if(r("molid")) return "molida";
+  if(r("higado|rinon|corazon|lengua|guatita|chunchul|visceras?")) return "visceras";
+  if(r("menudencia|contre|molleja")) return "menudencias";
+  if(r("sopa|cazuela|guiso|estofado|charquican|carbonada|porotos con")) return "sopa_guiso";
+  if(r(" caldo ")) return "caldo_carne";
+  if(r(" pollo | pavo |gallina")) return r("entero") ? "ave_entera" : r("cocid|asad|horno|frito") ? "ave_presas_cocidas" : "ave_presas";
+  if(r("camaron|calamar|ostion|marisco|chorito|almeja|pulpo|jaiba|macha|cholga")) return "mariscos_frescos";
+  if(r("salmon|jurel|sardina|caballa|trucha|anchoveta|atun|pescado")) return "pescado_graso";
+  if(r("merluza|reineta|congrio|corvina|tilapia|bacalao|lenguado|pejerrey|blanquillo|lenguado")) return "pescado_magro";
+  if(r("chuleta")) return "chuletas";
+  if(r("asado|plateada|punta de|pulpa|pierna|paleta|malaya|osobuco|costillar|asiento|lomo vetado")) return "asado";
+  if(r("vacuno|carne de res| res |bistec|filete|lomo|posta|cerdo|cordero|ternera|abastero|choclillo|carne")) return "bistec";
+  return null;
+}
+function textoCong(c){
+  const t = tiempoES(c);
+  if(!t) return "congelador: sin dato";
+  if(/^no congelar/.test(t)) return "no congelar";
+  const m = t.match(/^(escurrida), (.+)$/) || t.match(/^(.+), (fuera de la lata)$/);
+  if(m) return /escurrida/.test(m[1]) ? `${m[2]} en congelador (${m[1]})` : `${m[1]} en congelador (${m[2]})`;
+  return t + " en congelador";
+}
+function lineaConserva(x){
+  const al = x.alim ? alimento(x.alim) : null;
+  const k = claveConserva((x.nombre||"") + " " + (al ? al.nombre : ""), !!x.abierto) || (al ? claveConserva(al.nombre, !!x.abierto) : null);
+  if(!k || !CONSERVA[k]) return "";
+  const [, ref, cong] = CONSERVA[k], lugar = x.lugar || "despensa", base = x.abierto || x.compra;
+  let extra = "";
+  if(lugar==="refri" && ref && base){
+    const p = plazoMax(ref), hasta = p && sumaPlazo(base, p);
+    if(hasta){ const d = diasHasta(hasta);
+      extra = d < 0 ? ` <span class="pastilla aviso">pasó el plazo recomendado (${fechaCorta(hasta)})</span>` : ` · consumir antes del ${fechaCorta(hasta)}`; }
+  } else if(lugar==="congelador" && base && !/don.t/i.test(cong)){
+    const p = plazoMax(cong), hasta = p && sumaPlazo(base, p);
+    if(hasta) extra = ` · mejor calidad hasta el ${fechaCorta(hasta)}`;
+  } else if(lugar==="despensa" && ref){
+    extra = ` <span class="pastilla aviso">guárdalo en el refrigerador</span>`;
+  }
+  return `<div class="chico conserva">🧊 ${esc(tiempoES(ref) || "—")} en refrigerador · ❄️ ${esc(textoCong(cong))}${extra}</div>`;
+}
+// CONSERVA-FIN
 function vistaDespensa(){
   const lista = (S.despensa||[]).filter(x=>!DESP_LUGAR || (x.lugar||"despensa")===DESP_LUGAR).slice().sort((a,b)=>{
     const x = diasHasta(a.vence), y = diasHasta(b.vence);
@@ -3553,11 +3641,13 @@ function vistaDespensa(){
       <div class="crece" data-edita-desp="${esc(x.id)}" style="cursor:pointer">
         <div class="tit">${esc(x.nombre)}</div>
         <div class="chico">${x.cantidad==null ? "cantidad sin anotar" : esc(String(x.cantidad).replace(".",","))+" "+esc(x.unidad||"")} ${etiquetaVence(x.vence)}${x.abierto ? ` <span class="pastilla">abierto ${fechaCorta(x.abierto)}</span>` : ""}${x.precio ? ` · ${clp(x.precio)}${x.tienda ? " en "+esc(x.tienda) : ""}` : ""}</div>
+        ${lineaConserva(x)}
       </div>
       <button class="btn peligro chica" data-quita-desp="${esc(x.id)}" aria-label="Quitar ${esc(x.nombre)}">Quitar</button>
     </div>`).join("")}</div>`
   : `<div class="tarjeta"><div class="vacio">Tu despensa está vacía.<br>Anota lo que ya tienes en casa para no comprarlo dos veces y aprovecharlo antes de que venza.</div></div>`}
   ${vistaQuePuedo()}
+  ${lista.some(x=>lineaConserva(x)) ? `<p class="chico">🧊/❄️ Tiempos máximos de la tabla oficial de la FDA (refrigerador a 4 °C o menos). Congelado se mantiene seguro; el tiempo indicado es solo de calidad. Se cuentan desde la fecha de apertura o de compra.</p>` : ""}
   <p class="chico">Lo que marques como comprado en Compras entra aquí solo. Al cocinar una receta puedes descontar lo usado, y la lista de compras no te pide lo que ya tienes.</p>`;
 }
 function modalDespensa(id){

@@ -90,3 +90,5 @@
   lo que sobra queda en Despensa y el plan lo usa primero; opción de comprar suelto en feria, verdulería o almacén.
 - "Lo bueno de hoy" (Inicio) y "Lo bueno de esta receta": qué vitaminas y minerales aporta cada alimento (% del Valor
   Diario FDA), para qué sirven (NIH) y consejos de combinación. Sin dato no se muestra. Prueba nueva (27 pruebas).
+- Despensa: cuánto dura cada alimento en refrigerador y congelador (tabla oficial FDA, 46 filas), "consumir antes del"
+  desde la fecha de apertura o compra, aviso si pasó el plazo o si un perecible está fuera del refrigerador. Prueba nueva (28).

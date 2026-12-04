@@ -575,3 +575,32 @@ console.log(JSON.stringify(ap.map(x => [x.k, Math.round(x.pct), x.a.id, x.donde]
     d = {k: (p, a) for k, p, a, _ in r}
     assert d["va"] == (93, "z") and d["fe"] == (37, "l") and d["vc"] == (7, "z") and d["ca"] == (3, "z")
     assert "b12" not in d and "zn" not in d          # nadie tiene dato: no aparece (no se muestra 0)
+
+
+def test_app_conservacion():
+    """Conservación por alimento (tabla FDA): clasificación, traducción de tiempos y plazo máximo; sin dato = nada."""
+    html = HTML.read_text(encoding="utf-8")
+    bloque = html[html.index("// CONSERVA-INICIO"):html.index("// CONSERVA-FIN")]
+    js = """
+const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };
+const plano = t => String(t==null?"":t).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+""" + bloque + """
+const casos = ["Huevos", "Huevo, entero, crudo", "Huevo duro", "Pollo, pechuga, carne sola, crudo", "Pollo entero",
+  "Carne de res, molida, 80% magra", "Jurel en conserva en aceite", "Jurel en conserva en aceite|abierto", "Salmón",
+  "Merluza", "Jamón de pierna laminado", "Vienesas|abierto", "Chuleta de cerdo", "Posta negra", "Leche, entera",
+  "Pulpa de mango", "Pechuga de pavo", "Pechuga de pavo laminada", "Lentejas, cocidas", "Tocino", "Cazuela de vacuno"];
+console.log(JSON.stringify({
+  c: casos.map(x => { const [nom, ab] = x.split("|"); return claveConserva(nom, !!ab); }),
+  t: [tiempoES("3 - 5 weeks"), tiempoES("Don't freeze"), tiempoES("1 year"), tiempoES("Drained, 1 month"), tiempoES("9 months"), tiempoES("1 day")],
+  p: [plazoMax("3 - 5 weeks"), plazoMax("1 - 2 days"), plazoMax("6 - 12 months"), plazoMax("Don't freeze")],
+  s: [sumaPlazo("2026-12-04", {n:5, u:"d"}), sumaPlazo("2026-12-04", {n:2, u:"m"})],
+  filas: Object.keys(CONSERVA).length}));
+"""
+    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    assert r["c"] == ["huevo_cascara", "huevo_cascara", "huevo_duro", "ave_presas", "ave_entera", "molida",
+                      None, "conserva_mar_abierta", "pescado_graso", "pescado_magro", "jamon_laminas", "vienesas_abierto",
+                      "chuletas", "bistec", None, None, "ave_presas", "fiambre_cerrado", None, "tocino", "sopa_guiso"]
+    assert r["t"] == ["3 a 5 semanas", "no congelar", "1 año", "escurrida, 1 mes", "9 meses", "1 día"]
+    assert r["p"] == [{"n": 35, "u": "d"}, {"n": 2, "u": "d"}, {"n": 12, "u": "m"}, None]
+    assert r["s"] == ["2026-12-09", "2027-02-04"]
+    assert r["filas"] == 46

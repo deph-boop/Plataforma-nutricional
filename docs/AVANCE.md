@@ -32,7 +32,7 @@ Es una **estimación por clasificación**, no una medición: cada fila pesa lo m
 | §25 Lista de compras inteligente | 🟡 | por pasillo, envases, despensa, comparación, compartir e imprimir, tienda por producto, agregar y quitar productos, desglose pagas hoy/se usa/queda, productos con marca, formato y enlace de Jumbo/Santa Isabel por ítem (22 de 38 ítems de una lista de prueba); faltan código de barras en la lista y foto |
 | §26 Comparación de supermercados | 🟡 | "dónde conviene" con total por tienda; pocas cadenas |
 | §27 Presupuesto y ahorro | 🟡 | vista Presupuesto: máximo, reserva, objetivo, costo del plan, gasto real (boletas y anotados), 8 semanas y equivalencias; faltan energía, transporte, despacho y vista anual |
-| §28 Despensa | 🟡 | lo comprado entra y cocinar descuenta; lugar (despensa/refri/congelador), abierto, fecha y precio de compra, tienda; falta escanear códigos y etiquetas |
+| §28 Despensa | 🟡 | lo comprado entra y cocinar descuenta; lugar (despensa/refri/congelador), abierto, fecha y precio de compra, tienda, tiempos de conservación FDA con fecha límite; falta escanear códigos y etiquetas |
 | §29 ¿Qué puedo cocinar? | ✅ | grupos por lo que falta, orden por costo extra, vencimiento, tiempo, proteína; excluye incompatibles |
 | §30 Costos de artefactos | 🟡 | luz y gas por receta y semana con datos de la persona; falta agua |
 | §31 Ficha completa de receta | 🟡 | foto, tiempo, dificultad, equipamiento, alérgenos, porciones, costo, nutrición, paso a paso con temporizador, compartir, sustituciones, valoración 1–5, conservación; faltan productos y marcas compatibles |
