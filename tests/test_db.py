@@ -618,3 +618,17 @@ def test_recetas_fitness():
     assert all(r[6] == "fitness" and r[8] for r in R)
     html = (raiz / "app" / "Mi alimentacion v1.4.html").read_text(encoding="utf-8")
     assert html.count('"id":"casa:fit-') == 500
+
+
+def test_recetas_fitness2():
+    """Segunda tanda fitness: 500 más, sin nombres repetidos con la primera."""
+    import importlib, json, pathlib, sys
+    raiz = pathlib.Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(raiz / "data" / "recetas"))
+    R1 = importlib.import_module("fitness").R
+    R2 = importlib.import_module("fitness2").R
+    ing = json.loads((raiz / "data" / "recetas" / "ingredientes.json").read_text(encoding="utf-8"))
+    assert len(R2) == 500 and len({r[1] for r in R1 + R2}) == 1000 and len({r[0] for r in R1 + R2}) == 1000
+    assert all(p.split(":")[0].strip() in ing for r in R2 for p in r[7].split(","))
+    html = (raiz / "app" / "Mi alimentacion v1.4.html").read_text(encoding="utf-8")
+    assert html.count('"id":"casa:fit2-') == 500

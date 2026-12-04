@@ -24,7 +24,7 @@ def main(html, salida, solo_fitness):
     cat = {x["i"]: x for x in datos["catalogo.json"]}
     filas, incompletas = [], 0
     for r in datos["recetario.json"]["recetas"]:
-        if solo_fitness and not r["id"].startswith("casa:fit-"):
+        if solo_fitness and not r["id"].startswith(("casa:fit-", "casa:fit2-")):
             continue
         tot = {}
         for campo, _ in CAMPOS:
@@ -37,7 +37,7 @@ def main(html, salida, solo_fitness):
         pct_prot = round(prot * 4 / kcal * 100) if kcal and prot is not None else None
         filas.append([r["nombre"], MOMENTO.get(r["momento"], r["momento"]), r["porciones"]]
                      + [None if tot[c] is None else (round(tot[c]) if c in ("k", "s") else round(tot[c], 1)) for c, _ in CAMPOS]
-                     + [pct_prot, "sí" if r["id"].startswith("casa:fit-") else "", "propuesta pendiente de revisión" if not r.get("revisada", True) else ""])
+                     + [pct_prot, "sí" if r["id"].startswith(("casa:fit-", "casa:fit2-")) else "", "propuesta pendiente de revisión" if not r.get("revisada", True) else ""])
     filas.sort(key=lambda f: (f[1], f[0]))
     with open(salida, "w", encoding="utf-8-sig", newline="") as fh:
         w = csv.writer(fh, delimiter=";")

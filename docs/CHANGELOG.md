@@ -104,4 +104,10 @@
 - Nuevo scripts/tabla_nutricional_recetas.py: tabla nutricional por porción (kcal, proteína, carbohidratos, grasa, fibra,
   sodio y % de calorías desde proteína) calculada desde el catálogo; genera data/recetas/tabla_nutricional_fitness.csv
   y data/recetas/tabla_nutricional_recetas.csv. Nutriente desconocido = celda vacía, nunca 0.
+- Recetario 4.1: +500 recetas fitness (data/recetas/fitness2.py) → 1.000 fitness y 1.500 en total. Piezas nuevas: 25
+  preparaciones (pollo a la naranja, cerdo saltado, posta a la jardinera, camarones a la criolla, huevos a la ranchera…),
+  10 acompañamientos, salteados al wok, pastas/cuscús/quínoa, ceviches peruanos, guisos fit (lentejas, porotos, garbanzos,
+  estofados, tomaticán, rellenos), bandejas al horno, frittatas, brochetas, desayunos (revueltos, smoothie bowls, avena
+  nocturna, wraps, crepes de avena y claras), colaciones y post-entreno. Verificado en navegador: las 1.000 fitness tienen
+  precio y calorías.
   Se descartaron 16 borradores por repetir platos que ya estaban (charquicán, cazuela, pollo arvejado, etc.).
