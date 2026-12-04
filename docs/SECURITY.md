@@ -16,8 +16,8 @@
   `localStorage` (`ma_respaldo_antes_sync`); no se borra nada.
 - **Límites del servidor:** solo 10 secciones conocidas, partes de hasta 900.000 caracteres en base64, 12 partes por
   sección y 30 MB por cuenta. El token debe ser hexadecimal de 64 caracteres.
-- **Sin secretos en el repositorio:** el `database_id` de D1 en `wrangler.jsonc` no es secreto (solo identifica la base;
-  sin acceso a la cuenta de Cloudflare no sirve de nada). No se usa ningún token de API.
+- **Sin secretos en el repositorio:** `wrangler.jsonc` solo nombra la base (`mialimentacion-datos`); wrangler 4 la crea
+  o la reutiliza al publicar desde Cloudflare (Workers Builds). No se usa ningún token de API propio.
 
 ## Pendiente
 - Límite de pedidos por minuto (hoy depende de la protección estándar de Cloudflare).

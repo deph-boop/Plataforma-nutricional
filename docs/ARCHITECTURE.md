@@ -19,6 +19,8 @@ Requiere cuenta Cloudflare (plan gratuito para empezar). Ningún servicio pagado
 - D1 (binding `DB`): tablas `sync_seccion` (cuenta, clave, t, partes, tam) y `sync_parte` (cuenta, clave, n, datos);
   el Worker las crea si no existen. Detalle de seguridad en SECURITY.md.
 - Sin la base enlazada, `/api/estado` responde `{activa:false}` y la app lo explica.
+- `package.json` fija wrangler 4.171.0 para Workers Builds (sin él usa wrangler 3). La base D1 no lleva `database_id`:
+  wrangler 4 la crea al publicar (primer despliegue con base: 2026-12-04, build exitoso).
 
 ## Datos estáticos por partes (paso intermedio antes de D1)
 - `app/datos/catalogo.json`: índice de búsqueda con todos los alimentos (formato de la app v1.4).
