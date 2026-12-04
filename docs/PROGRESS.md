@@ -46,6 +46,9 @@
   Despensa nueva (cantidad desconocida = sin anotar, no 0; avisa lo que vence en ≤3 días). Bienvenida de una pregunta
   por pantalla (11 pantallas, se abre sola la primera vez, autoguarda y se puede retomar). Se agregó "Once" a las
   comidas y 28 artefactos de cocina. La reserva del presupuesto ya no es fija en 10%. Diseño propio (no copia NeatEat).
+  3.3: Recetas en tarjetas con foto (buscador sin tildes; orden A-Z, más barata, más proteína, más rápida; costo "≥ $X"
+  si falta algún precio, nunca $0), recetario en tarjetas, modo claro/oscuro (automático o elegido en Mi perfil) y
+  transiciones suaves (se desactivan si el teléfono pide menos movimiento).
 - La app lee `app/datos/odepa.json` (actualizado semanalmente por GitHub Actions) con respaldo interno. Recetas: 66.
 
 ## Archivos modificados en esta sesión
@@ -60,7 +63,7 @@ CLAUDE.md, README.md, .gitignore, docs/*, scripts/extract_html_data.py, app/ (su
 1. Workflow "Precios ODEPA semanales" verificado: ejecución manual 2026-12-03 exitosa (todos los pasos OK). Próxima automática: sábado.
 2. Verificar la primera ejecución del workflow "Precios supermercados semanales" (miércoles) o lanzarlo a mano; GitHub podría ser bloqueado por los sitios.
 3. Revisar las tandas nocturnas de fichas (workflow "Fichas supermercados", diario 06:13 UTC) hasta completar.
-4. Fase 3: siguiente es 3.3 (estilo visual: fotos grandes en recetas, modo oscuro) y 3.4 (Mi semana por día con "cambiar receta").
+4. Fase 3: siguiente es 3.4 (Mi semana por día con "cambiar esta receta"); depende en parte del motor 4.x.
 5. Ampliar reglas genéricas (rúcula, carne molida sin %, café/té…) si el propietario lo pide.
 4. El catálogo NO se regenera solo (necesita las descargas USDA): tras reimportar, correr `scripts/export_app_catalogo.py`.
 5. Revisar 214 traducciones parciales (comida rápida/infantil EE.UU.).

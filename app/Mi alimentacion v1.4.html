@@ -9,7 +9,18 @@
   --verde:#2f7a3e; --verde-cl:#eaf4ec; --verde-b:#cfe6d5;
   --tinta:#16211a; --gris:#5d6b61; --linea:#e2e7e3; --fondo:#f7f9f7; --blanco:#fff;
   --rojo:#b3402f; --ambar:#a9741a; --radio:14px;
+  --suave:#eef1ef; --aviso-bg:#fdf3e2; --aviso-borde:#f0e0c0; --aviso-tx:#7a5512; --mal-bg:#fdeeeb;
+  --sobre-verde:#fff; --velo:rgba(14,22,17,.45); color-scheme:light;
 }
+/* Modo oscuro: sigue al teléfono, salvo que la persona elija Claro u Oscuro en Mi perfil */
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --verde:#6fcf86; --verde-cl:#1c3123; --verde-b:#2f5c3c;
+  --tinta:#e7eee9; --gris:#9eada4; --linea:#2a342e; --fondo:#0e1310; --blanco:#161d18;
+  --rojo:#f08f7d; --ambar:#e6b65e; --suave:#232c26; --aviso-bg:#2d2514; --aviso-borde:#4b3d1e;
+  --aviso-tx:#efcb80; --mal-bg:#3b201b; --sobre-verde:#0c1a10; --velo:rgba(0,0,0,.6); color-scheme:dark; } }
+:root[data-theme="dark"]{ --verde:#6fcf86; --verde-cl:#1c3123; --verde-b:#2f5c3c;
+  --tinta:#e7eee9; --gris:#9eada4; --linea:#2a342e; --fondo:#0e1310; --blanco:#161d18;
+  --rojo:#f08f7d; --ambar:#e6b65e; --suave:#232c26; --aviso-bg:#2d2514; --aviso-borde:#4b3d1e;
+  --aviso-tx:#efcb80; --mal-bg:#3b201b; --sobre-verde:#0c1a10; --velo:rgba(0,0,0,.6); color-scheme:dark; }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{
@@ -29,7 +40,7 @@ label{display:block;font-size:.8rem;color:var(--gris);margin:.5rem 0 .2rem}
 header.top{position:sticky;top:0;z-index:20;background:var(--blanco);border-bottom:1px solid var(--linea);padding:.7rem 1rem calc(.7rem) ;padding-top:calc(.7rem + env(safe-area-inset-top))}
 header.top .fila{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .estado{font-size:.7rem;padding:.15rem .45rem;border-radius:99px;background:var(--verde-cl);color:var(--verde);white-space:nowrap}
-.estado.local{background:#fdf3e2;color:var(--ambar)}
+.estado.local{background:var(--aviso-bg);color:var(--ambar)}
 main{padding:1rem;max-width:760px;margin:0 auto}
 .tarjeta{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--radio);padding:.9rem;margin-bottom:.8rem}
 .tarjeta.ajustada{padding:.7rem .9rem}
@@ -38,19 +49,19 @@ main{padding:1rem;max-width:760px;margin:0 auto}
 .col{display:flex;flex-direction:column;gap:.5rem}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem}
-.btn{background:var(--verde);color:#fff;border:0;border-radius:11px;padding:.7rem 1rem;font-weight:600}
+.btn{background:var(--verde);color:var(--sobre-verde);border:0;border-radius:11px;padding:.7rem 1rem;font-weight:600}
 .btn.sec{background:var(--verde-cl);color:var(--verde)}
-.btn.gris{background:#eef1ef;color:var(--tinta)}
-.btn.peligro{background:#fdeeeb;color:var(--rojo)}
+.btn.gris{background:var(--suave);color:var(--tinta)}
+.btn.peligro{background:var(--mal-bg);color:var(--rojo)}
 .btn.bloque{width:100%}
 .btn.chica{padding:.4rem .65rem;font-size:.82rem;border-radius:9px}
-.barra{height:9px;background:#eef1ef;border-radius:99px;overflow:hidden;margin:.35rem 0}
+.barra{height:9px;background:var(--suave);border-radius:99px;overflow:hidden;margin:.35rem 0}
 .barra > i{display:block;height:100%;background:var(--verde);border-radius:99px}
 .barra > i.exceso{background:var(--rojo)}
 .barra > i.cerca{background:var(--ambar)}
-.pastilla{display:inline-block;font-size:.72rem;padding:.12rem .45rem;border-radius:99px;background:#eef1ef;color:var(--gris);margin-right:.25rem}
+.pastilla{display:inline-block;font-size:.72rem;padding:.12rem .45rem;border-radius:99px;background:var(--suave);color:var(--gris);margin-right:.25rem}
 .pastilla.ok{background:var(--verde-cl);color:var(--verde)}
-.pastilla.aviso{background:#fdf3e2;color:var(--ambar)}
+.pastilla.aviso{background:var(--aviso-bg);color:var(--ambar)}
 .item{display:flex;gap:.7rem;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--linea)}
 .item:last-child{border-bottom:0}
 .item .crece{flex:1;min-width:0}
@@ -61,7 +72,7 @@ nav.tabs button{flex:1;border:0;background:none;padding:.55rem .2rem .7rem;color
 nav.tabs button span.ic{font-size:1.15rem;line-height:1}
 nav.tabs button.on{color:var(--verde);font-weight:600}
 .vacio{text-align:center;color:var(--gris);padding:1.6rem .8rem}
-.modal{position:fixed;inset:0;z-index:50;background:rgba(14,22,17,.45);display:flex;align-items:flex-end;justify-content:center}
+.modal{position:fixed;inset:0;z-index:50;background:var(--velo);display:flex;align-items:flex-end;justify-content:center}
 .modal .hoja{background:var(--blanco);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:1rem 1rem calc(1.4rem + env(safe-area-inset-bottom))}
 .modal .agarre{width:38px;height:4px;background:var(--linea);border-radius:99px;margin:0 auto .7rem}
 .fotoplato{width:100%;height:200px;object-fit:cover;border-radius:12px;margin-top:.7rem;display:block;background:var(--verde-cl)}
@@ -70,11 +81,11 @@ table{width:100%;border-collapse:collapse;font-size:.85rem}
 th,td{text-align:left;padding:.4rem .3rem;border-bottom:1px solid var(--linea)}
 th{color:var(--gris);font-weight:600;font-size:.75rem}
 td.num,th.num{text-align:right;white-space:nowrap}
-.aviso{background:#fdf3e2;border:1px solid #f0e0c0;color:#7a5512;border-radius:11px;padding:.6rem .7rem;font-size:.82rem;margin-bottom:.8rem}
+.aviso{background:var(--aviso-bg);border:1px solid var(--aviso-borde);color:var(--aviso-tx);border-radius:11px;padding:.6rem .7rem;font-size:.82rem;margin-bottom:.8rem}
 .franja-tit{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--gris);margin:.8rem 0 .2rem}
 .sel-dias{display:flex;gap:.3rem;overflow-x:auto;padding-bottom:.2rem}
 .sel-dias button{border:1px solid var(--linea);background:var(--blanco);border-radius:10px;padding:.45rem .6rem;font-size:.8rem;white-space:nowrap}
-.sel-dias button.on{background:var(--verde);color:#fff;border-color:var(--verde)}
+.sel-dias button.on{background:var(--verde);color:var(--sobre-verde);border-color:var(--verde)}
 .chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.3rem}
 .chips button{border:1px solid var(--linea);background:var(--blanco);border-radius:99px;padding:.3rem .6rem;font-size:.8rem}
 .chips button.on{background:var(--verde-cl);border-color:var(--verde-b);color:var(--verde);font-weight:600}
@@ -89,7 +100,7 @@ a{color:var(--verde)}
 #bienv{position:fixed;inset:0;z-index:60;background:var(--blanco);display:flex;flex-direction:column}
 #bienv .bv-top{display:flex;align-items:center;gap:.6rem;padding:calc(.7rem + env(safe-area-inset-top)) 1rem .5rem;max-width:620px;width:100%;margin:0 auto}
 #bienv .bv-top button{border:0;background:none;color:var(--gris);font-size:.95rem;padding:.35rem .2rem}
-#bienv .bv-prog{flex:1;height:6px;background:#eef1ef;border-radius:99px;overflow:hidden}
+#bienv .bv-prog{flex:1;height:6px;background:var(--suave);border-radius:99px;overflow:hidden}
 #bienv .bv-prog i{display:block;height:100%;background:var(--verde);border-radius:99px;transition:width .3s ease}
 #bienv .bv-cuerpo{flex:1;overflow:auto;padding:.4rem 1rem 1rem;max-width:620px;width:100%;margin:0 auto;animation:bvEntra .25s ease}
 #bienv .bv-ilus{font-size:2.6rem;line-height:1;margin:.6rem 0 .6rem}
@@ -107,7 +118,7 @@ a{color:var(--verde)}
 .opcion .od{font-size:.75rem;color:var(--gris)}
 .opciones.lista .opcion .od{display:block}
 .opcion.on{border-color:var(--verde);background:var(--verde-cl)}
-.opcion.on::after{content:"✓";position:absolute;top:.45rem;right:.55rem;width:1.3rem;height:1.3rem;border-radius:99px;background:var(--verde);color:#fff;font-size:.75rem;display:flex;align-items:center;justify-content:center}
+.opcion.on::after{content:"✓";position:absolute;top:.45rem;right:.55rem;width:1.3rem;height:1.3rem;border-radius:99px;background:var(--verde);color:var(--sobre-verde);font-size:.75rem;display:flex;align-items:center;justify-content:center}
 .btn.grande{padding:.95rem 1rem;font-size:1.02rem;border-radius:14px}
 /* inicio, menú secundario y despensa */
 .saludo{font-size:1.3rem;font-weight:700;margin:.2rem 0 .7rem}
@@ -118,11 +129,38 @@ a{color:var(--verde)}
 .menu2 button{border:1px solid var(--linea);background:var(--blanco);border-radius:var(--radio);padding:.8rem;text-align:left;display:flex;flex-direction:column;gap:.2rem;color:var(--tinta)}
 .menu2 button .oi{font-size:1.4rem}
 .menu2 button small{color:var(--gris);font-size:.75rem}
-.pastilla.mal{background:#fdeeeb;color:var(--rojo)}
+.pastilla.mal{background:var(--mal-bg);color:var(--rojo)}
 nav.tabs button{font-size:.62rem;padding-left:0;padding-right:0}
 nav.tabs button span.ic{filter:grayscale(1);opacity:.65}
 nav.tabs button.on span.ic{filter:none;opacity:1}
 @media (prefers-reduced-motion: reduce){#bienv .bv-cuerpo{animation:none}#bienv .bv-prog i{transition:none}}
+
+/* ---------- estilo visual (fase 3.3) ---------- */
+header.top h1{font-size:1.5rem;font-weight:800;letter-spacing:-.01em}
+.tarjeta{box-shadow:0 1px 2px rgba(0,0,0,.04)}
+#vista.entra{animation:vistaEntra .22s ease}
+@keyframes vistaEntra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.modal{animation:veloEntra .18s ease}
+.modal .hoja{animation:hojaSube .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes veloEntra{from{opacity:0}to{opacity:1}}
+@keyframes hojaSube{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+.btn{transition:transform .1s ease,filter .15s ease}
+.btn:active{transform:scale(.97)}
+.buscador{position:relative;margin-bottom:.6rem}
+.buscador input{padding-left:2.2rem;border-radius:12px}
+.buscador span{position:absolute;left:.75rem;top:50%;transform:translateY(-50%);color:var(--gris);pointer-events:none}
+.recetas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:.7rem;margin-bottom:.8rem}
+.rcard{position:relative;background:var(--blanco);border:1px solid var(--linea);border-radius:16px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;padding:0;color:var(--tinta);box-shadow:0 1px 3px rgba(0,0,0,.06);transition:transform .15s ease}
+.rcard:active{transform:scale(.98)}
+.rcard .rfoto{width:100%;aspect-ratio:4/3;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:2.6rem;background:linear-gradient(135deg,var(--verde-cl),var(--suave))}
+.rcard .rtxt{padding:.55rem .65rem .7rem;display:flex;flex-direction:column;gap:.2rem;flex:1}
+.rcard .rtit{font-weight:650;font-size:.9rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rcard .rmeta{font-size:.74rem;color:var(--gris)}
+.rcard .rbadge{position:absolute;top:.5rem;left:.5rem;background:rgba(255,255,255,.93);color:#16211a;font-weight:700;font-size:.74rem;border-radius:99px;padding:.15rem .5rem;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.rcard .rpie{margin-top:auto;padding-top:.35rem}
+.fotoplato{height:auto;aspect-ratio:16/10;max-height:320px;border-radius:16px}
+.modal.quieto,.modal.quieto .hoja{animation:none}
+@media (prefers-reduced-motion: reduce){#vista.entra,.modal,.modal .hoja{animation:none}.btn,.rcard{transition:none}}
 </style>
 </head>
 <body>
@@ -472,11 +510,15 @@ function pintaTabs(){
   $("#tabs").innerHTML = TABS.map(t =>
     `<button data-tab="${t.id}" class="${(TAB===t.id||SECUNDARIAS[TAB]===t.id)?"on":""}" ${TAB===t.id?'aria-current="page"':""}><span class="ic" aria-hidden="true">${t.ic}</span>${esc(t.t)}</button>`).join("");
 }
-function ir(tab){ TAB = tab; SUBVISTA = null; pintaTabs(); render(); window.scrollTo(0,0); }
+function ir(tab){
+  TAB = tab; SUBVISTA = null; pintaTabs(); render(); window.scrollTo(0,0);
+  const v = $("#vista"); v.classList.remove("entra"); void v.offsetWidth; v.classList.add("entra");
+}
 
 /* ---------- modal ---------- */
 function abreModal(html){
-  $("#capa").innerHTML = `<div class="modal" id="modal"><div class="hoja"><div class="agarre"></div>${html}</div></div>`;
+  const yaAbierto = !!$("#modal"); // al refrescar un modal abierto no se repite la animación
+  $("#capa").innerHTML = `<div class="modal${yaAbierto?" quieto":""}" id="modal"><div class="hoja"><div class="agarre"></div>${html}</div></div>`;
   $("#modal").addEventListener("click", e => { if(e.target.id==="modal") cierraModal(); });
 }
 function cierraModal(){ $("#capa").innerHTML = ""; }
@@ -852,7 +894,7 @@ function vistaCompras(){
 }
 
 /* ---------- vista: RECETAS ---------- */
-let RECETA_ABIERTA = null, PORCIONES_VISTA = null;
+let RECETA_ABIERTA = null, PORCIONES_VISTA = null, REC_BUSCA = "", REC_ORDEN = "az";
 
 function vistaRecetas(){
   if(RECETA_ABIERTA) return vistaRecetaDetalle();
@@ -861,18 +903,28 @@ function vistaRecetas(){
     <button class="btn" id="nueva-receta">+ Nueva receta</button>
     <button class="btn sec" id="abre-recetario">Recetario chileno</button>
   </div>
-  <div class="tarjeta">
-    ${S.recetas.length ? S.recetas.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre)).map(r=>{
-      const c = calculaReceta(r,null);
-      return `<div class="item" data-abre-receta="${r.id}">
-        ${fotoReceta(r)}
-        <div class="crece">
-          <div class="tit">${esc(r.nombre)}</div>
-          <div class="chico">${minimo(c.porPorcion,"kcal")}${r0(c.porPorcion.kcal)} kcal · ${minimo(c.porPorcion,"prot")}${r1(c.porPorcion.prot)} g prot · ${clp(c.costoPorcion)} por porción${c.faltan.length?' · <span class="pastilla aviso">incompleta</span>':(c.sinPrecio.length?' · <span class="pastilla">sin precio</span>':"")}</div>
-        </div>
-      </div>`;
-    }).join("") : `<div class="vacio">Aún no tienes recetas. Crea la primera eligiendo alimentos y sus gramos.</div>`}
-  </div>`;
+  ${S.recetas.length ? `
+  <div class="buscador"><span>🔎</span><input id="rec-busca" type="search" placeholder="Buscar en tus ${S.recetas.length} recetas" value="${esc(REC_BUSCA)}" aria-label="Buscar receta"></div>
+  <div class="chips" style="margin:-.1rem 0 .7rem">${[["az","A-Z"],["barata","Más barata"],["proteina","Más proteína"],["rapida","Más rápida"]].map(([k,t])=>
+    `<button data-rec-orden="${k}" class="${REC_ORDEN===k?"on":""}">${t}</button>`).join("")}</div>
+  <div class="recetas-grid" id="rec-grid">${ordenaRecetas(S.recetas).map(({r,c})=>{
+      const min = minutosReceta(r);
+      return tarjetaReceta(r, `data-abre-receta="${esc(r.id)}" role="button" tabindex="0"`,
+        `${minimo(c.porPorcion,"kcal")}${r0(c.porPorcion.kcal)} kcal · ${minimo(c.porPorcion,"prot")}${r1(c.porPorcion.prot)} g prot${min?` · ${min} min`:""}`,
+        (c.faltan.length ? '<span class="pastilla aviso">incompleta</span> ' : "") + (c.sinPrecio.length ? '<span class="pastilla">sin precio</span>' : ""),
+        c.sinPrecio.length ? (c.costo>0 ? "≥ "+clp(c.costoPorcion)+" /porción" : "") : clp(c.costoPorcion)+" /porción");
+    }).join("")}</div>
+  <div class="vacio" id="rec-nada" style="display:none">Ninguna receta coincide con la búsqueda.</div>`
+  : `<div class="tarjeta"><div class="vacio">Aún no tienes recetas. Agrega las del recetario chileno o crea la primera eligiendo alimentos y sus gramos.</div></div>`}`;
+}
+function ordenaRecetas(lista){
+  const xs = lista.map(r=>({r, c: calculaReceta(r,null)}));
+  const k = {
+    barata: x => x.c.sinPrecio.length ? Infinity : x.c.costoPorcion,
+    proteina: x => -(x.c.porPorcion.prot||0),
+    rapida: x => minutosReceta(x.r) ?? Infinity
+  }[REC_ORDEN];
+  return xs.sort((a,b)=> k ? (k(a)-k(b) || a.r.nombre.localeCompare(b.r.nombre,"es")) : a.r.nombre.localeCompare(b.r.nombre,"es"));
 }
 
 function vistaRecetaDetalle(){
@@ -1039,6 +1091,18 @@ function fuenteFoto(url){
   try { return new URL(u).hostname.replace(/^www\./,""); } catch(e){ return "la fuente original"; }
 }
 
+const MOMENTO_IC = {desayuno:"☕", almuerzo:"🍲", cena:"🌙", colacion:"🍎", postentreno:"💪"};
+function minutosReceta(r){ const m = (n(r.minPrep)||0) + (n(r.minCoc)||0); return m>0 ? m : null; }
+function sinTildes(t){ return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
+function tarjetaReceta(r, attrs, meta, pie, badge){
+  const src = r.foto || r.img;
+  const ic = MOMENTO_IC[r.momento] || (r.cocina==="chilena" ? "🍲" : "🥗");
+  return `<div class="rcard" ${attrs} data-nombre="${esc(sinTildes(r.nombre))}">
+    ${src ? `<img class="rfoto" src="${esc(src)}" alt="" loading="lazy">` : `<div class="rfoto" aria-hidden="true">${ic}</div>`}
+    ${badge ? `<span class="rbadge">${badge}</span>` : ""}
+    <div class="rtxt"><div class="rtit">${esc(r.nombre)}</div><div class="rmeta">${meta}</div>${pie ? `<div class="rpie">${pie}</div>` : ""}</div>
+  </div>`;
+}
 function fotoReceta(r){
   const src = r.foto || r.img;
   return src ? `<img class="miniatura" src="${esc(src)}" alt="">` : `<div class="miniatura">🍲</div>`;
@@ -1053,12 +1117,10 @@ function modalRecetario(){
     ? `<div class="chico">${REC_ESTADO==="error" ? "No pude cargar el recetario. Revisa la conexión y vuelve a abrirlo." : "Cargando el recetario…"}</div>`
     : `<div class="chips" style="margin-bottom:.6rem">${MOMENTOS.map(([k,et])=>
         `<button data-rec-filtro="${k}" class="${REC_FILTRO===k?"on":""}">${esc(et)}</button>`).join("")}</div>`
-      + lista.map(r=>`<div class="item">
-        ${r.img?`<img class="miniatura" src="${esc(r.img)}" alt="">`:`<div class="miniatura">${r.cocina==="chilena"?"🍲":"🥗"}</div>`}
-        <div class="crece"><div class="tit">${esc(r.nombre)}</div>
-          <div class="chico">${r0(r.porciones)} porciones · ${r0((r.minPrep||0)+(r.minCoc||0))} min · ${r.ing.length} ingredientes${r.cocina==="chilena"?" · chilena":""}</div></div>
-        ${yaTengo(r) ? '<span class="pastilla ok">ya está</span>' : `<button class="btn sec chica" data-trae-rec="${esc(r.id)}">Agregar</button>`}
-      </div>`).join("");
+      + `<div class="recetas-grid">${lista.map(r=>{ const min = minutosReceta(r); return tarjetaReceta(r, "",
+          `${r0(r.porciones)} porc.${min?` · ${min} min`:""} · ${r.ing.length} ingredientes`,
+          yaTengo(r) ? '<span class="pastilla ok">✓ ya está</span>' : `<button class="btn sec chica bloque" data-trae-rec="${esc(r.id)}">+ Agregar</button>`,
+          r.cocina==="chilena" ? "🇨🇱 chilena" : ""); }).join("")}</div>`;
   abreModal(`
     <h2>Recetario chileno</h2>
     <p class="chico">Doce clásicos chilenos aligerados y treinta recetas fitness repartidas por momento del día. Al agregar una, sus ingredientes pasan solos a tus alimentos desde el catálogo, con los gramos listos para que la app calcule calorías y costo.</p>
@@ -2015,6 +2077,9 @@ function vistaPerfil(){
     <button data-ir-super="1"><span class="oi">🛍</span><strong>Supermercados</strong><small>Productos de Jumbo y Santa Isabel</small></button>
     <button id="repite-bienv"><span class="oi">✨</span><strong>Mis preferencias</strong><small>Responder la bienvenida otra vez</small></button>
   </div>
+  <div class="tarjeta ajustada"><div class="fila sep"><strong>Apariencia</strong>
+    <div class="chips" style="margin:0">${[["auto","Automática"],["claro","Clara"],["oscuro","Oscura"]].map(([k,t])=>
+      `<button data-tema="${k}" class="${(pr.tema||"auto")===k?"on":""}">${t}</button>`).join("")}</div></div></div>
   <div class="tarjeta">
     <h2>Tus datos</h2>
     <div class="grid3">
@@ -2540,6 +2605,11 @@ function abreBienvenida(paso){
   });
   caja.querySelector(".bv-cuerpo").scrollTop = 0;
 }
+function aplicaTema(){
+  const t = S.prefs.tema || "auto";
+  if(t==="auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", t==="oscuro" ? "dark" : "light");
+}
 function cierraBienvenida(){
   guardar("prefs");
   const c = $("#bienv"); if(c) c.remove();
@@ -2569,6 +2639,17 @@ function render(){
 
 function conecta(){
   const on = (sel, ev, fn) => document.querySelectorAll(sel).forEach(e=>e.addEventListener(ev,fn));
+
+  // Recetas: buscar sin perder el foco, ordenar, abrir con teclado
+  if($("#rec-busca")) $("#rec-busca").addEventListener("input", e=>{
+    REC_BUSCA = e.target.value; const q = sinTildes(REC_BUSCA.trim()); let vis = 0;
+    document.querySelectorAll("#rec-grid .rcard").forEach(c=>{ const ok = !q || c.dataset.nombre.includes(q); c.style.display = ok ? "" : "none"; if(ok) vis++; });
+    $("#rec-nada").style.display = vis ? "none" : "";
+  });
+  if($("#rec-busca") && REC_BUSCA) $("#rec-busca").dispatchEvent(new Event("input"));
+  on("[data-rec-orden]","click", e=>{ REC_ORDEN = e.currentTarget.dataset.recOrden; render(); });
+  on(".rcard[data-abre-receta]","keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); e.currentTarget.click(); } });
+  on("[data-tema]","click", e=>{ S.prefs.tema = e.currentTarget.dataset.tema; aplicaTema(); guardar("prefs"); render(); });
 
   // Navegación nueva (Inicio, Despensa, menú secundario, bienvenida)
   on("[data-ir]","click", e=>ir(e.currentTarget.dataset.ir));
@@ -2745,6 +2826,7 @@ async function iniciar(){
   }
   if(!S.tiendas || !S.tiendas.length) S.tiendas = TIENDAS_BASE;
   if(!Array.isArray(S.despensa)) S.despensa = [];
+  aplicaTema();
   render();
   const bv = S.prefs.bienvenida || {};
   if(!bv.hecho && !bv.cerrada) abreBienvenida(bv.paso||0);

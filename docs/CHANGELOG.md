@@ -24,3 +24,4 @@
 - Navegación del spec: Inicio · Mi semana · Recetas · Compras · Despensa · Mi perfil; menú secundario en Mi perfil.
 - Bienvenida "una pregunta por pantalla" con progreso, Atrás, Omitir, ✕ (terminar después) y resumen editable.
 - Despensa (manual) y pantalla de Inicio. Comida "Once" y 28 artefactos de cocina. Reserva del presupuesto configurable.
+- Estilo visual: tarjetas de receta con foto, buscador y orden; recetario en tarjetas; modo claro/oscuro; transiciones.

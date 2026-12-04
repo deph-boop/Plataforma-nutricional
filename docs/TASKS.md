@@ -43,7 +43,7 @@ Implementado y probado · Bloqueado · Requiere autorización
 |---|-------|--------|-----------|
 | 3.1 | Navegación del spec: Inicio · Mi semana · Recetas · Compras · Despensa · Mi perfil (Alimentos y Supermercado pasan a menú secundario, sin perder funciones) | Hecho 2026-12-04 (Despensa manual: nombre, cantidad, unidad, vencimiento) | — |
 | 3.2 | Bienvenida "una pregunta por pantalla" (8 pasos §20: supermercado, personas, comidas, días, días de cocina, equipamiento, estilo, tiempo) con barra de progreso, autoguardado y omitir | Hecho 2026-12-04 (11 pantallas: + alergias, presupuesto/reserva y resumen editable; las respuestas aún no filtran recetas → 4.x) | 3.1 |
-| 3.3 | Estilo visual: tarjetas de receta con foto, iconos, tipografía, modo claro/oscuro, transiciones suaves | Pendiente | 3.1 |
+| 3.3 | Estilo visual: tarjetas de receta con foto, iconos, tipografía, modo claro/oscuro, transiciones suaves | Hecho 2026-12-04 (fotos solo las ya autorizadas del recetario; 28 de 66 recetas sin foto muestran ícono) | 3.1 |
 | 3.4 | Mi semana: plan por día y comida con costo y nutrición, "cambiar esta receta" | Pendiente | 3.2, 4.x |
 | 3.5 | Compras: lista automática desde el plan, agrupada por pasillo, con precio Jumbo/Santa Isabel/ODEPA y total vs presupuesto | Pendiente | 3.4, 2.6c |
 | 3.6 | Despensa: lo comprado pasa al inventario; cocinar descuenta lo usado | Pendiente | 3.5 |
