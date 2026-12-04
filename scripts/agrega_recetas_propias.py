@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Agrega las recetas propias (data/recetas/propias.py) al recetario incluido en la app.
+
+Uso: python3 scripts/agrega_recetas_propias.py "app/Mi alimentacion v1.4.html"
+
+- Cada ingrediente se traduce con data/recetas/ingredientes.json (clave -> id del catálogo) y se verifica
+  que el alimento exista en el catálogo con kcal. Si falta alguno, el script se detiene sin escribir nada.
+- Las recetas quedan con origen "propuesta-ia" y revisada=false (MASTER_SPEC §16): la app las marca
+  "Propuesta, pendiente de revisión".
+- Es idempotente: reemplaza las recetas "casa:*" de una ejecución anterior y deja intactas las demás.
+- No escribe valores nutricionales: la app los calcula desde el catálogo.
+"""
+import json
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "data" / "recetas"))
+from propias import R  # noqa: E402
+
+MOMENTOS = {"desayuno", "almuerzo", "cena", "colacion", "postentreno"}
+MARCA = "window.__DATOS="
+
+
+def construye(ingredientes, catalogo):
+    vistos, salida, errores = set(), [], []
+    for (rid, nombre, momento, porciones, prep, coc, cocina, ing, pasos, nota) in R:
+        if rid in vistos:
+            errores.append(f"id repetido: {rid}")
+        vistos.add(rid)
+        if momento not in MOMENTOS:
+            errores.append(f"{rid}: momento {momento}")
+        lista = []
+        for parte in ing.split(","):
+            clave, g = (x.strip() for x in parte.split(":"))
+            ref = ingredientes.get(clave)
+            if not ref or ref not in catalogo:
+                errores.append(f"{rid}: ingrediente {clave} sin alimento en el catálogo")
+                continue
+            if catalogo[ref].get("k") is None:
+                errores.append(f"{rid}: {clave} ({ref}) sin kcal")
+            lista.append({"ref": ref, "g": float(g) if "." in g else int(g)})
+        if not pasos:
+            errores.append(f"{rid}: sin pasos")
+        salida.append({"id": "casa:" + rid, "momento": momento, "nombre": nombre, "porciones": porciones,
+                       "minPrep": prep, "minCoc": coc, "nota": nota, "ing": lista, "pasos": pasos,
+                       "cocina": cocina, "origen": "propuesta-ia", "revisada": False})
+    return salida, errores
+
+
+def main(html_path):
+    p = pathlib.Path(html_path)
+    s = p.read_text(encoding="utf-8")
+    i = s.index(MARCA) + len(MARCA)
+    datos, fin = json.JSONDecoder().raw_decode(s, i)
+    catalogo = {x["i"]: x for x in datos["catalogo.json"]}
+    ingredientes = json.loads((ROOT / "data" / "recetas" / "ingredientes.json").read_text(encoding="utf-8"))
+    nuevas, errores = construye(ingredientes, catalogo)
+    rc = datos["recetario.json"]
+    previas = [r for r in rc["recetas"] if not r["id"].startswith("casa:")]
+    nombres = {re.sub(r"\W+", " ", r["nombre"].lower()).strip() for r in previas}
+    for r in nuevas:
+        if re.sub(r"\W+", " ", r["nombre"].lower()).strip() in nombres:
+            errores.append(f"nombre ya existe en el recetario: {r['nombre']}")
+    if errores:
+        print("\n".join(errores))
+        sys.exit(1)
+    rc["recetas"] = previas + nuevas
+    rc["version"] = "3.1"
+    rc["propias"] = {"cantidad": len(nuevas), "estado": "propuesta pendiente de revisión",
+                     "nota": "Recetas originales redactadas con ayuda de IA; sin fotos."}
+    nuevo = json.dumps(datos, ensure_ascii=False, separators=(",", ":"))
+    p.write_text(s[:i] + nuevo + s[fin:], encoding="utf-8")
+    from collections import Counter
+    print(f"recetario {rc['version']}: {len(previas)} anteriores + {len(nuevas)} propias = {len(rc['recetas'])}")
+    print(dict(Counter(r["momento"] for r in nuevas)))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else str(ROOT / "app" / "Mi alimentacion v1.4.html"))

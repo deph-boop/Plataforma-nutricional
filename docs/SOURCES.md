@@ -50,3 +50,10 @@ el propietario pidió leer la ficha de cada producto (robots.txt permite `/…/p
 
 Mientras tanto, la referencia automatizada de precios para Temuco es ODEPA: supermercados (promedio por sector),
 ferias, carnicerías, panaderías y Vega. ODEPA no identifica la cadena del supermercado.
+
+## Recetas propias (2026-12-04)
+- Fuente: texto original del proyecto, redactado con ayuda de IA (`data/recetas/propias.py`). Licencia: propia.
+- Método: `python3 scripts/agrega_recetas_propias.py` las agrega al recetario incluido en la app (ids `casa:*`).
+- Estado: propuesta pendiente de revisión humana (origen `propuesta-ia`, `revisada: false`). Sin fotos.
+- Nutrición y costo: no se escriben; la app los calcula con el catálogo (USDA/INTA) y los precios (Odepa/supermercado).
+

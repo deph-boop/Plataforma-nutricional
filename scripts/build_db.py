@@ -27,6 +27,7 @@ SOURCES = {
     "odepa": ("ODEPA — Precios al Consumidor", "CC BY", "https://datos.odepa.gob.cl/"),
     "web_retail": ("Precios publicados en sitios web de supermercados (consulta manual)", "Referencia puntual", None),
     "app_v14": ("App Mi alimentación v1.4 (recetario propio)", "Propio", None),
+    "propias_ia": ("Recetas propias del proyecto redactadas con ayuda de IA (data/recetas/propias.py)", "Propio", None),
 }
 SOURCE_BY_FLAG = {"SR": "usda_sr", "FF": "usda_ff", "INTA": "inta", "OFF": "off"}
 
@@ -162,7 +163,7 @@ def build(src_dir: str, db_path: str) -> dict:
             "image_license,image_url,source_id,review_status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (r["id"], r["nombre"], MEAL.get(r["momento"], r["momento"]), r.get("cocina"), r.get("porciones"),
              r.get("minPrep"), r.get("minCoc"), r.get("nota"), img_path, cred.get("autor"), cred.get("licencia"),
-             cred.get("url"), "app_v14", "heredado"))
+             cred.get("url"), *(("propias_ia", "propuesta_ia") if r.get("origen") == "propuesta-ia" else ("app_v14", "heredado"))))
         cur.executemany("INSERT INTO recipe_ingredients(recipe_id,position,food_id,grams) VALUES (?,?,?,?)",
                         [(r["id"], i, x["ref"], x["g"]) for i, x in enumerate(r["ing"], 1)])
         cur.executemany("INSERT INTO recipe_steps(recipe_id,position,text) VALUES (?,?,?)",

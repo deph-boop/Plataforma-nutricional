@@ -23,3 +23,4 @@
 | 2026-12-04 | Planificador en el navegador con búsqueda local y semilla fija (no programación lineal ni IA). | Con < 1.000 recetas tarda < 0,1 s, es reproducible y explicable; con miles se moverá al servidor (4.4). |
 | 2026-12-04 | Alérgenos y equipamiento se deducen de nombres de ingredientes y pasos, descartando de más ante la duda. | Las recetas aún no los declaran; §20.11 exige no recomendar como seguro sin información. |
 | 2026-12-04 | Porciones por día ajustadas en cuartos (0,75–1,5) hacia la meta de calorías. | §20.10: sin déficit por defecto; recetas fitness traen porciones chicas. |
+| 2026-12-04 | Recetas nuevas escritas por el proyecto (no copiadas de sitios), sin fotos, sin nutrición a mano; ingredientes por clave → id del catálogo. Si un ingrediente no tiene precio, se cambia solo por un alimento equivalente que sí lo tenga; si no hay equivalente, queda "sin precio". | §16 y §19: originalidad y licencias; "no inventar datos". |

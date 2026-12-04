@@ -32,3 +32,8 @@
   en la receta, "Descontar los ingredientes de mi despensa".
 - ❤️ Favoritas (filtro y preferencia leve en el planificador) y "¿Qué puedo cocinar con lo que tengo?" en Despensa.
 - Pruebas automáticas en GitHub en cada cambio (workflow "Pruebas").
+- Recetario 3.1: 94 recetas propias nuevas (32 almuerzos, 27 cenas, 15 desayunos, 14 colaciones, 6 post-entreno;
+  chilenas y caseras), redactadas con ayuda de IA y marcadas "📝 Propuesta, pendiente de revisión" (§16), con botón
+  "La cociné y está bien" y filtro "Propuestas". Total: 160 recetas. Script `scripts/agrega_recetas_propias.py`.
+- Corregido: la berenjena estaba en la categoría "Huevos" (el filtro vegano la descartaba); ahora es "Verduras".
+

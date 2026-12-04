@@ -489,3 +489,23 @@ console.log(JSON.stringify({a, igual: JSON.stringify(a.plan)===JSON.stringify(b.
     assert res["descartes"] == {"contiene maní": 2, "necesita horno": 1}
     assert all(x.startswith(("desayuno", "plato")) and "pollo" not in x for x in r["veg"]) and \
         not set(r["veg"]) & {"plato0", "plato3", "plato6"}                         # vegetariana: sin recetas con pollo
+
+
+def test_own_recipes_are_marked_and_complete(built):
+    """§16: las recetas propias quedan como propuesta pendiente de revisión, con ingredientes que existen
+    en el catálogo (con kcal), pasos, nombres e ids únicos, y sin valores nutricionales escritos a mano."""
+    _, _, extracted = built
+    rec = json.loads((extracted / "recetario.json").read_text(encoding="utf-8"))["recetas"]
+    cat = {r["i"]: r for r in catalog(extracted)}
+    propias = [r for r in rec if r["id"].startswith("casa:")]
+    assert len(propias) >= 90
+    assert len({r["id"] for r in rec}) == len(rec)
+    assert len({r["nombre"].lower() for r in rec}) == len(rec)
+    for r in propias:
+        assert r["origen"] == "propuesta-ia" and r["revisada"] is False, r["id"]
+        assert r["pasos"] and r["ing"] and r["porciones"] > 0, r["id"]
+        assert all(i["ref"] in cat and cat[i["ref"]].get("k") is not None and i["g"] > 0 for i in r["ing"]), r["id"]
+        assert not ({"kcal", "prot", "nutricion"} & set(r)), r["id"]
+        assert "img" not in r, r["id"]                                             # §19: sin fotos de licencia dudosa
+    berenjena = next(r for r in cat.values() if r["n"] == "Berenjena, crudo")
+    assert berenjena["c"] == "Verduras"                                            # no es huevo
