@@ -61,6 +61,10 @@ main{padding:1rem;max-width:760px;margin:0 auto}
 .reparto i{display:block;height:100%}
 .rp{background:var(--verde)}.rc{background:var(--ambar)}.rg{background:#6f86c9}
 .leyenda{display:flex;flex-wrap:wrap;gap:.3rem .8rem}.leyenda b{display:inline-block;width:.7rem;height:.7rem;border-radius:3px;margin-right:.3rem;vertical-align:-1px}
+.logros{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:.3rem;margin-top:.45rem}
+.logro{display:flex;flex-direction:column;align-items:center;gap:.1rem;font-size:1.1rem;padding:.3rem .15rem;border-radius:12px;background:var(--suave);filter:grayscale(1);opacity:.55;text-align:center}
+.logro.on{filter:none;opacity:1;background:var(--verde-cl)}
+.logro small{font-size:.58rem;line-height:1.15;color:var(--tinta)}
 .barra > i.exceso{background:var(--rojo)}
 .barra > i.cerca{background:var(--ambar)}
 .pastilla{display:inline-block;font-size:.72rem;padding:.12rem .45rem;border-radius:99px;background:var(--suave);color:var(--gris);margin-right:.25rem}
@@ -517,7 +521,7 @@ const TABS = [
   {id:"perfil", ic:"👤", t:"Mi perfil"}
 ];
 /* Vistas secundarias (sin pestaña propia): se abren desde Mi perfil */
-const SECUNDARIAS = {alimentos:"perfil", estadisticas:"semana"};
+const SECUNDARIAS = {alimentos:"perfil", estadisticas:"semana", datos:"perfil"};
 function pintaTabs(){
   $("#tabs").innerHTML = TABS.map(t =>
     `<button data-tab="${t.id}" class="${(TAB===t.id||SECUNDARIAS[TAB]===t.id)?"on":""}" ${TAB===t.id?'aria-current="page"':""}><span class="ic" aria-hidden="true">${t.ic}</span>${esc(t.t)}</button>`).join("");
@@ -2357,6 +2361,89 @@ function tarjetaEnergia(){
     ${ENERGIA_ART.map(fila).join("")}
     <p class="chico" style="margin-top:.5rem">Gas: se usa 12,8 kWh por kg de gas licuado (46 MJ/kg). Todo es estimado.</p></div>`;
 }
+/* ---------- vista: ESTADO DE LOS DATOS (§39, solo lectura) ---------- */
+let DATOS_PEDIDOS = false;
+function pideDatosPanel(){
+  if(DATOS_PEDIDOS) return; DATOS_PEDIDOS = true;
+  const refresca = () => { if(TAB==="datos" && !$("#modal")) render(); };
+  cargaCatalogo(refresca);
+  Promise.all([ODEPA || cargaOdepa(), SUPER || cargaSuper(),
+    RECETARIO ? RECETARIO : fetch("recetario.json").then(r=>r.ok ? r.json() : null).then(j=>{ if(j){ RECETARIO = j; REC_ESTADO = "listo"; } }).catch(()=>{})]).then(refresca);
+  cargaSuperWeb();
+  const t = setInterval(()=>{ if(SW_ESTADO==="listo" || SW_ESTADO==="error"){ clearInterval(t); refresca(); } }, 300);
+}
+function vistaDatos(){
+  pideDatosPanel();
+  const fila = (t, v, d) => `<div class="item"><div class="crece"><div class="tit">${t}</div>${d ? `<div class="chico">${d}</div>` : ""}</div><strong>${v}</strong></div>`;
+  const cargando = '<span class="chico">cargando…</span>';
+  const num = x => Number(x).toLocaleString("es-CL");
+  // catálogo
+  let cat = fila("Alimentos en el catálogo", CAT_ESTADO==="listo" ? num(CATALOGO.length) : cargando);
+  if(CAT_ESTADO==="listo"){
+    const porF = {}; CATALOGO.forEach(x=>{ porF[x.f] = (porF[x.f]||0)+1; });
+    const nombres = {SR:"USDA SR Legacy", FF:"USDA Foundation", INTA:"INTA Chile", OFF:"Open Food Facts (etiquetas)"};
+    cat += Object.entries(porF).sort((a,b)=>b[1]-a[1]).map(([f,v])=>fila("· "+(nombres[f]||f), num(v))).join("");
+    const parcial = CATALOGO.filter(x=>x.tr===2).length, sinKcal = CATALOGO.filter(x=>x.k==null).length;
+    cat += fila("Con traducción parcial", num(parcial), "nombre aún con palabras en inglés");
+    cat += fila("Sin dato de calorías", num(sinKcal), "se muestran como «sin dato», nunca como 0");
+  }
+  // precios
+  const sw = SW_ESTADO==="listo" ? SW : null;
+  const enl = sw ? sw.items.filter(x=>x.al).length : null;
+  const precios = [
+    fila("Odepa (Temuco)", ODEPA ? num(Object.keys(ODEPA.refs).length)+" alimentos" : cargando, ODEPA ? `actualizado ${esc(fechaCorta(ODEPA.fecha))}${ODEPA.periodo?" · "+esc(ODEPA.periodo):""} · semanal` : ""),
+    fila("Referencias de supermercado incluidas", SUPER ? num(Object.keys(SUPER.refs).length)+" alimentos" : cargando, SUPER ? "fecha "+esc(fechaCorta(SUPER.fecha)) : ""),
+    fila("Productos online (Jumbo y Santa Isabel)", sw ? num(sw.items.length) : (SW_ESTADO==="error" ? "sin conexión" : cargando),
+      sw ? `${num(enl)} enlazados con su nutrición · generado ${esc(fechaCorta(sw.generado))}` : ""),
+    fila("Líder, Unimarc, Tottus", "sin datos", "sitios con acceso restringido: no se evaden bloqueos; puedes cargar tu boleta")
+  ].join("");
+  // recetario
+  const rs = RECETARIO ? RECETARIO.recetas||[] : null;
+  const recet = rs ? [
+    fila("Recetas en el recetario", num(rs.length), "versión "+esc(RECETARIO.version||"")),
+    fila("· Propuestas pendientes de revisión", num(rs.filter(esPropuesta).length), "redactadas con ayuda de IA"),
+    fila("· Con foto de licencia registrada", num(rs.filter(r=>r.img && r.credito).length))
+  ].join("") : fila("Recetario", cargando);
+  // tus datos
+  const sinPrecio = S.alimentos.filter(a=>!preciosDe(a.id).length).length;
+  const incompletas = S.recetas.filter(r=>calculaReceta(r,null).faltan.length).length;
+  const tuyas = [
+    fila("Tus alimentos", num(S.alimentos.length), sinPrecio ? `${num(sinPrecio)} sin ningún precio` : (S.alimentos.length ? "todos con precio" : "")),
+    fila("Tus recetas", num(S.recetas.length), `${num(S.recetas.filter(esPropuesta).length)} propuestas sin revisar · ${num(incompletas)} con algún nutriente sin dato`),
+    fila("Precios guardados", num(S.precios.length)),
+    fila("Registros de comidas", num(S.registro.length))
+  ].join("");
+  return `<button class="btn gris chica" data-ir="perfil" style="margin-bottom:.6rem">‹ Mi perfil</button>
+  <div class="tarjeta"><h2>🥕 Catálogo de alimentos</h2>${cat}</div>
+  <div class="tarjeta"><h2>💲 Precios</h2>${precios}</div>
+  <div class="tarjeta"><h2>📖 Recetario</h2>${recet}</div>
+  <div class="tarjeta"><h2>📱 En este equipo</h2>${tuyas}</div>
+  <p class="chico">Fuentes y licencias: USDA (dominio público), INTA, Open Food Facts (ODbL), Odepa (CC BY) y precios publicados por los supermercados como referencia. Los números se calculan al abrir esta pantalla.</p>`;
+}
+/* ---------- §34 logros: racha y metas alcanzadas (solo con lo que la persona hizo) ---------- */
+function racha(){
+  let k = 0;
+  for(let i=0; i<366; i++){ const f = fechaMenos(FECHA, i); if(registroDe(f).length) k++; else if(i>0 || k>0) break; }
+  return k;
+}
+function logros(){
+  const revisadas = S.recetas.filter(r=>r.origen==="propuesta-ia" && r.revisada).length;
+  const diasReg = new Set(S.registro.map(r=>r.fecha)).size;
+  return [
+    ["✨","Primera semana armada", Object.values(S.plan||{}).some(x=>x && x.auto) || !!S.prefs.ultimoPlan],
+    ["📝","7 días registrados", diasReg>=7],
+    ["🔥","Racha de 3 días", racha()>=3],
+    ["❤️","5 recetas favoritas", S.recetas.filter(r=>r.fav).length>=5],
+    ["👩‍🍳","3 recetas revisadas", revisadas>=3],
+    ["🥫","Despensa al día", (S.despensa||[]).length>=10],
+    ["📚","Primer libro de recetas", (S.prefs.libros||[]).length>0]
+  ];
+}
+function tarjetaLogros(){
+  const r = racha(), ls = logros(), hechos = ls.filter(l=>l[2]).length;
+  return `<div class="tarjeta ajustada"><div class="fila sep"><strong>${r ? `🔥 ${r} día${r>1?"s":""} seguido${r>1?"s":""} registrando` : "🏅 Tus logros"}</strong><span class="chico">${hechos} de ${ls.length}</span></div>
+    <div class="logros">${ls.map(([ic,t,ok])=>`<span class="logro ${ok?"on":""}" title="${esc(t)}">${ic}<small>${esc(t)}</small></span>`).join("")}</div></div>`;
+}
 /* ---------- vista: PERFIL ---------- */
 function vistaPerfil(){
   const p = S.perfil, pr = S.prefs, m = metas();
@@ -2365,6 +2452,7 @@ function vistaPerfil(){
     <button data-ir="alimentos"><span class="oi">🥕</span><strong>Mis alimentos</strong><small>Precios, nutrición y catálogo</small></button>
     <button data-ir-super="1"><span class="oi">🛍</span><strong>Supermercados</strong><small>Productos de Jumbo y Santa Isabel</small></button>
     <button data-ir="estadisticas"><span class="oi">📊</span><strong>Estadísticas</strong><small>Tu semana en nutrientes y costo</small></button>
+    <button data-ir="datos"><span class="oi">🗂</span><strong>Estado de los datos</strong><small>Fuentes, fechas y lo que falta</small></button>
     <button id="repite-bienv"><span class="oi">✨</span><strong>Mis preferencias</strong><small>Responder la bienvenida otra vez</small></button>
   </div>
   <div class="tarjeta ajustada"><div class="fila sep"><strong>Apariencia</strong>
@@ -2662,6 +2750,7 @@ function vistaInicio(){
       <div class="chico" style="margin-top:.35rem">${vence.length ? `<span class="pastilla aviso">${vence.length} por vencer</span>` : "Nada por vencer"}</div>
     </div>
   </div>
+  ${tarjetaLogros()}
   <div class="franja-tit">Lo que comiste</div>`;
   return html + vistaHoy();
 }
@@ -3522,7 +3611,7 @@ function modalCambiar(dia, franja){
 }
 function render(){
   const v = $("#vista");
-  const titulos = {hoy:"Inicio", semana:"Mi semana", recetas:"Recetas", compras:"Compras", despensa:"Despensa", alimentos:"Mis alimentos", perfil:"Mi perfil", estadisticas:"Estadísticas"};
+  const titulos = {hoy:"Inicio", semana:"Mi semana", recetas:"Recetas", compras:"Compras", despensa:"Despensa", alimentos:"Mis alimentos", perfil:"Mi perfil", estadisticas:"Estadísticas", datos:"Estado de los datos"};
   $("#titulo").textContent = SUBVISTA==="super" ? "Supermercado" : titulos[TAB];
   const m = metas();
   $("#subtitulo").textContent = TAB==="hoy"
@@ -3536,6 +3625,7 @@ function render(){
     `<button class="btn gris bloque" data-ir-super="1">🛍 Buscar productos de Jumbo y Santa Isabel</button>`;
   else if(TAB==="despensa") v.innerHTML = vistaDespensa();
   else if(TAB==="estadisticas") v.innerHTML = vistaEstadisticas();
+  else if(TAB==="datos") v.innerHTML = vistaDatos();
   else if(TAB==="alimentos") v.innerHTML = (SUBVISTA==="super" ? "" :
     `<button class="btn gris chica" data-ir="perfil" style="margin-bottom:.6rem">‹ Mi perfil</button>`) + vistaAlimentos();
   else v.innerHTML = vistaPerfil();
