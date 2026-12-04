@@ -69,6 +69,11 @@ main{padding:1rem;max-width:760px;margin:0 auto}
 .timer-caja strong{font-size:1.4rem;font-variant-numeric:tabular-nums}
 @media print{ header.top, nav.tabs, .no-imprimir, [data-marca], #volver-semana{display:none !important}
   body{background:#fff !important} .tarjeta{box-shadow:none;border:1px solid #ccc;break-inside:avoid} main{padding-bottom:0 !important} }
+.estrellas button{background:none;border:0;font-size:1.35rem;line-height:1;padding:.1rem;color:var(--ambar);cursor:pointer}
+.evol{position:relative;display:flex;align-items:flex-end;gap:2px;height:110px;margin:.4rem 0;border-bottom:1px solid var(--linea)}
+.evol i{flex:1;background:var(--verde);border-radius:3px 3px 0 0;min-width:0}
+.evol i.alto{background:var(--ambar)} .evol i.bajo{background:var(--verde-b)}
+.evol b{position:absolute;left:0;right:0;border-top:2px dashed var(--tinta);opacity:.45}
 .barra > i.exceso{background:var(--rojo)}
 .barra > i.cerca{background:var(--ambar)}
 .pastilla{display:inline-block;font-size:.72rem;padding:.12rem .45rem;border-radius:99px;background:var(--suave);color:var(--gris);margin-right:.25rem}
@@ -996,7 +1001,7 @@ let RECETA_ABIERTA = null, PORCIONES_VISTA = null, REC_BUSCA = "", REC_ORDEN = "
 /* §17 categorías del recetario */
 const REC_CATS = [["","Todas"],["chilena","🇨🇱 Chilenas"],["rapida","⏱ 30 min o menos"],["veg","🥬 Vegetarianas"],["proteina","💪 25 g+ proteína"],
   ["economica","💲 Económicas"],["sopas","🥣 Sopas y cremas"],["ensaladas","🥗 Ensaladas"],["pescado","🐟 Pescados y mariscos"],["legumbres","🫘 Legumbres"],
-  ["pocos","5 ingredientes o menos"],["sincoccion","❄️ Sin cocción"],["internacional","🌎 Internacionales"],
+  ["valoradas","⭐ 4 o más"],["pocos","5 ingredientes o menos"],["sincoccion","❄️ Sin cocción"],["internacional","🌎 Internacionales"],
   ["desayuno","☕ Desayunos"],["almuerzo","🍲 Almuerzos"],["cena","🌙 Cenas"],["colacion","🍎 Colaciones"]];
 /* "Económicas" = el tercio más barato por porción entre tus recetas con todos los precios (se recalcula si cambian recetas o precios) */
 let REC_UMBRAL = {k:"", v:null};
@@ -1020,6 +1025,7 @@ function enCategoria(r, c){
     case "veg": return !!infoReceta(r).estilo;
     case "proteina": return (c.porPorcion.prot||0) >= 25;
     case "economica": { const u = umbralEconomico(); return u!=null && !c.sinPrecio.length && c.costoPorcion>0 && c.costoPorcion <= u; }
+    case "valoradas": return n(r.valor)>=4;
     case "internacional": return COCINAS_INTER.includes(cocinaDe(r));
     case "sopas": return /\b(sopa|crema|cazuela|caldo|carbonada|consome|charquican)/.test(sinTildes(r.nombre));
     case "ensaladas": return /\bensalada/.test(sinTildes(r.nombre));
@@ -1094,6 +1100,9 @@ function vistaRecetaDetalle2(rec){
       <span class="pastilla">🍳 ${inf.equipos.length ? esc(inf.equipos.join(", ")) : "cocina básica (olla o sartén)"}</span>
       ${inf.alerg.length ? `<span class="pastilla aviso">⚠ puede contener: ${esc(inf.alerg.join(", "))}</span>` : `<span class="pastilla">sin alérgenos comunes detectados</span>`}
       <div class="chico" style="margin-top:.2rem">Dificultad, equipamiento y alérgenos se deducen de los ingredientes y pasos: revisa las etiquetas si tienes alergias.</div></div>`; })()}
+    ${S.recetas.includes(rec) ? `<div class="fila estrellas" style="margin-top:.5rem;gap:.15rem" role="group" aria-label="Tu valoración">
+      <span class="chico" style="margin-right:.3rem">Tu valoración:</span>${[1,2,3,4,5].map(k=>`<button data-valor="${k}" class="${n(rec.valor)>=k?"on":""}" aria-label="${k} estrella${k>1?"s":""}">${n(rec.valor)>=k?"★":"☆"}</button>`).join("")}
+      ${rec.valor ? `<span class="chico" style="margin-left:.3rem">${n(rec.valor)<=2 ? "el plan la propondrá menos" : n(rec.valor)>=4 ? "el plan la propondrá más" : ""}</span>` : ""}</div>` : ""}
     ${esPropuesta(rec) ? `<div class="aviso" style="margin-top:.6rem">📝 <strong>Propuesta, pendiente de revisión.</strong> Esta receta la redactamos con ayuda de IA y todavía no la revisa una persona: revisa cantidades, tiempos y pasos antes de seguirla al pie de la letra.
       <button class="btn sec chica" id="rec-revisada" style="margin-top:.4rem">✓ La cociné y está bien: marcar como revisada</button></div>` : ""}
     ${(!rec.foto && rec.img && rec.credito)?`<div class="chico" style="margin-top:.25rem">Foto: ${esc(rec.credito.autor)}, ${esc(rec.credito.licencia)}, vía <a href="${esc(rec.credito.url)}" target="_blank" rel="noopener">${esc(fuenteFoto(rec.credito.url))}</a>. Cámbiala por la tuya al editar la receta.</div>`:""}
@@ -2374,9 +2383,19 @@ function vistaEstadisticas(){
         return x.n ? filaMeta(et, x.t.nut.kcal, m.kcal, `${minimo(x.t.nut,"kcal")}${r0(x.t.nut.kcal)} kcal · ${r0(x.t.nut.prot)} g prot`)
           : `<div class="fila sep" style="margin:.45rem 0"><span>${et}</span><span class="chico">sin registro</span></div>`; }).join("")
       + `<div class="chico" style="margin-top:.4rem">Registraste ${conReg.length} de 7 días · promedio ${r0(conReg.reduce((a,x)=>a+x.t.nut.kcal,0)/conReg.length)} kcal en los días registrados.</div>`;
+  // evolución: últimos 30 días registrados (barras por día)
+  const mes = Array.from({length:30}, (_,k)=>{ const f = fechaMenos(FECHA, 29-k); return {f, n: registroDe(f).length, kcal: registroDe(f).length ? totalesRegistro(f).nut.kcal : 0}; });
+  const conMes = mes.filter(x=>x.n), maxK = Math.max(m.kcal*1.3, ...mes.map(x=>x.kcal));
+  const evol = conMes.length < 2 ? "" : `<div class="tarjeta"><h2>📈 Últimos 30 días</h2>
+    <div class="evol" role="img" aria-label="Calorías registradas por día en los últimos 30 días">
+      ${mes.map(x=>`<i style="height:${x.n ? Math.max(4, x.kcal/maxK*100) : 0}%" class="${x.n ? (x.kcal>m.kcal*1.1 ? "alto" : x.kcal<m.kcal*0.8 ? "bajo" : "") : ""}" title="${fechaCorta(x.f)}: ${x.n ? r0(x.kcal)+" kcal" : "sin registro"}"></i>`).join("")}
+      <b style="bottom:${m.kcal/maxK*100}%"></b></div>
+    <div class="fila sep chico"><span>${fechaCorta(mes[0].f)}</span><span>meta ${r0(m.kcal)} kcal (línea)</span><span>hoy</span></div>
+    <div class="chico" style="margin-top:.3rem">Registraste ${conMes.length} de 30 días · promedio ${r0(conMes.reduce((a,x)=>a+x.kcal,0)/conMes.length)} kcal.</div></div>`;
   return `<button class="btn gris chica" data-ir="semana" style="margin-bottom:.6rem">‹ Mi semana</button>
   <div class="tarjeta"><h2>📅 Semana planificada</h2>${semana}</div>
   <div class="tarjeta"><h2>📝 Lo que registraste</h2>${registro}</div>
+  ${evol}
   <p class="chico">Los totales con "≥" tienen algún alimento sin ese dato: el valor real es igual o mayor.</p>`;
 }
 /* ---------- §30 costo de cocinar (gas y electricidad) ----------
@@ -2480,8 +2499,49 @@ function vistaDatos(){
   <div class="tarjeta"><h2>🥕 Catálogo de alimentos</h2>${cat}</div>
   <div class="tarjeta"><h2>💲 Precios</h2>${precios}</div>
   <div class="tarjeta"><h2>📖 Recetario</h2>${recet}</div>
-  <div class="tarjeta"><h2>📱 En este equipo</h2>${tuyas}</div>
+  <div class="tarjeta"><h2>📱 En este equipo</h2>${tuyas}
+    <div class="chico" style="margin-top:.6rem">Exportar a planilla (CSV para Excel o Google Sheets):</div>
+    <div class="chips" style="margin-top:.3rem">${[["precios","Precios"],["registro","Registro"],["despensa","Despensa"],["alimentos","Alimentos"],["recetas","Recetas"]].map(([k,t])=>`<button data-csv="${k}">⬇ ${t}</button>`).join("")}</div></div>
   <p class="chico">Fuentes y licencias: USDA (dominio público), INTA, Open Food Facts (ODbL), Odepa (CC BY) y precios publicados por los supermercados como referencia. Los números se calculan al abrir esta pantalla.</p>`;
+}
+/* ---------- §39 exportar CSV (abre en Excel/Sheets con configuración de Chile: separador ";" y coma decimal) ---------- */
+function celdaCSV(v){
+  if(v==null) return "";
+  if(typeof v === "number") return String(Math.round(v*10)/10).replace(".",",");
+  const t = String(v);
+  return /[";\n\r]/.test(t) ? '"'+t.replace(/"/g,'""')+'"' : t;
+}
+function tablaCSV(tipo){
+  const nom = id => (alimento(id)||{}).nombre || "";
+  switch(tipo){
+    case "precios": return [["fecha","alimento","tienda","precio","cantidad","unidad","tipo","oferta","origen"],
+      ...S.precios.map(p=>[p.fecha, nom(p.alim), p.tienda, n(p.precio), n(p.cant), p.unidad, ({ref:"referencia",pag:"pagado"})[p.tipo]||p.tipo||"", p.oferta?"sí":"", p.origen||""])];
+    case "registro": return [["fecha","comida","alimento o receta","cantidad","kcal","proteína g","carbohidratos g","grasa g"],
+      ...S.registro.map(r=>[r.fecha, r.franja, r.nombre||"", r.cantidad||"", r.nut?r.nut.kcal:null, r.nut?r.nut.prot:null, r.nut?r.nut.carb:null, r.nut?r.nut.gras:null])];
+    case "despensa": return [["producto","cantidad","unidad","vence","alimento enlazado"],
+      ...(S.despensa||[]).map(x=>[x.nombre, x.cant, x.unidad, x.vence||"", x.alim ? nom(x.alim) : ""])];
+    case "alimentos": return [["alimento","categoría","kcal/100 g","proteína","carbohidratos","grasa","fibra","sodio mg","fuente"],
+      ...S.alimentos.map(a=>[a.nombre, a.cat, a.kcal, a.prot, a.carb, a.gras, a.fib, a.sod, a.fuente||""])];
+    case "recetas": return [["receta","momento","porciones","minutos","kcal por porción","proteína por porción","costo por porción","valoración","favorita","propuesta sin revisar"],
+      ...S.recetas.map(r=>{ const c = calculaReceta(r,null); return [r.nombre, r.momento, r.porciones, minutosReceta(r), c.porPorcion.kcal, c.porPorcion.prot,
+        c.sinPrecio.length ? null : c.costoPorcion, r.valor||null, r.fav?"sí":"", esPropuesta(r)?"sí":""]; })];
+  }
+  return [];
+}
+async function exportaCSV(tipo){
+  const filas = tablaCSV(tipo);
+  if(filas.length<=1){ avisa("No hay datos para exportar todavía."); return; }
+  const texto = "﻿" + filas.map(f=>f.map(celdaCSV).join(";")).join("\r\n");
+  const nombre = `${tipo}-${hoyISO()}.csv`;
+  let dl = null;
+  try{ dl = (window.claude && claude.use) ? await claude.use("downloads") : null; }catch(e){ dl = null; }
+  if(dl && dl.save){ try{ await dl.save({filename:nombre, data:texto}); return; }catch(e){} }
+  try {
+    const url = URL.createObjectURL(new Blob([texto], {type:"text/csv;charset=utf-8"}));
+    const a = document.createElement("a"); a.href = url; a.download = nombre; document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 1000);
+    avisa(`Descargado: ${nombre} (${filas.length-1} fila${filas.length>2?"s":""}).`);
+  } catch(e){ compartirTexto(nombre, texto.slice(1)); }
 }
 /* ---------- §34 logros: racha y metas alcanzadas (solo con lo que la persona hizo) ---------- */
 function racha(){
@@ -3366,7 +3426,7 @@ function datosReceta(rec){
   const ids = (rec.ing||[]).map(i=>i.alim);
   return {rec, id:rec.id, kcal:p.kcal||0, prot:p.prot||0, carb:p.carb||0, fib:p.fib||0,
     costo:c.costoPorcion||0, sinPrecio:c.sinPrecio.length, nIng:(rec.ing||[]).length,
-    min: minutosReceta(rec), minCoc: n(rec.minCoc)||0, momento: rec.momento||"", fav: !!rec.fav, vibe: puntajeVibe(rec, p),
+    min: minutosReceta(rec), minCoc: n(rec.minCoc)||0, momento: rec.momento||"", fav: !!rec.fav, valor: n(rec.valor)||0, vibe: puntajeVibe(rec, p),
     desp: ids.filter(i=>enDesp.has(i)).length, vence: ids.filter(i=>vence.has(i)).length,
     // §22: lo que habría que comprar (sin sal, especias ni aceite, ni lo que ya está en la despensa)
     ings: [...new Set(ids)].filter(i=>{ const a = alimento(i)||{};
@@ -3443,6 +3503,7 @@ function planificaSemana(modo){
           p -= W.desp * (0.6*x.desp + 1.5*x.vence);
           p += (1 - calzaFranja(x,f)) * 1.5;
           if(x.fav) p -= 0.6;
+          if(x.valor) p += x.valor<=2 ? 1.2 : x.valor>=4 ? -0.3*(x.valor-3) : 0;   // tu valoración (1–5 estrellas)
           p -= 0.25 * (x.vibe||0);
           if(!(pr.diasCocina||[]).includes(d) && (pr.diasCocina||[]).length && !PLATO_FUERTE.includes(f) && x.minCoc>10) p += 1;
         }
@@ -3901,6 +3962,9 @@ function conecta(){
   on("[data-borra-precio]","click", e=>{ const id=e.currentTarget.dataset.borraPrecio; S.precios=S.precios.filter(p=>p.id!==id); guardar("precios"); render(); });
 
   // Perfil
+  on("[data-valor]","click", e=>{ const r = receta(RECETA_ABIERTA); if(!r) return; const k = n(e.currentTarget.dataset.valor);
+    r.valor = n(r.valor)===k ? null : k; guardar("recetas"); render(); });
+  on("[data-csv]","click", e=>exportaCSV(e.currentTarget.dataset.csv));
   on("[data-qp-orden]","click", e=>{ QP_ORDEN = e.currentTarget.dataset.qpOrden; render(); });
   if($("#qp-mas")) $("#qp-mas").addEventListener("click", ()=>{ QP_MAS = !QP_MAS; render(); });
   on("[data-energia]","change", e=>{
