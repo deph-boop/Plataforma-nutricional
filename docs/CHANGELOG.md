@@ -77,5 +77,7 @@
 - Compras: agregar productos a mano ("Otros productos", también sin plan) y quitar un producto de la lista
   (se puede volver a poner); salen en el texto para compartir.
 - Ficha de receta: "Cómo guardar las sobras" (regla general del USDA).
+- Compras → "¿Dónde comprar?": productos de Jumbo y Santa Isabel enlazados al alimento, con marca, precio,
+  precio por kilo/litro y enlace (en una lista de prueba: 22 de 38 ítems tienen productos enlazados).
 - Pruebas: 25 (nueva: lector de recetas pegadas y temporizador).
 

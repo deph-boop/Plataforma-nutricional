@@ -926,14 +926,34 @@ function descuentaReceta(rec, factor){
   return hechos;
 }
 /* §25 elegir dónde comprar un producto */
+/* Productos de los sitios de Jumbo y Santa Isabel enlazados a un alimento del catálogo (más barato por kilo/litro primero) */
+function productosEnlazados(a){
+  if(!SW || !a || !a.ref) return [];
+  if(!SW._porAl){ SW._porAl = {}; SW.items.forEach(x=>{ if(x.al && x.pk>0 && x.disp!==0) (SW._porAl[x.al] = SW._porAl[x.al] || []).push(x); }); }
+  const un = x => medidaDe(x)==="un" ? 1 : 0;
+  return (SW._porAl[a.ref] || []).slice().sort((p,q)=>un(p)-un(q) || p.pk-q.pk);
+}
+function htmlProductosEnlazados(a){
+  if(!a.ref) return "";
+  if(SW_ESTADO!=="listo") return `<div class="chico" style="margin-top:.6rem">${SW_ESTADO==="error" ? "No se pudo cargar el catálogo de supermercados." : "Cargando productos del supermercado…"}</div>`;
+  const xs = productosEnlazados(a);
+  if(!xs.length) return `<div class="chico" style="margin-top:.6rem">No hay productos de Jumbo o Santa Isabel enlazados a este alimento.</div>`;
+  return `<hr><div class="franja-tit" style="margin:.2rem 0">🏷 Productos en el sitio web (${xs.length})</div>
+    ${xs.slice(0,6).map(x=>`<div class="item" style="display:block"><div class="tit" style="font-size:.95rem">${esc(x.nombre)}</div>
+      <div class="chico">${esc(x.tienda)}${x.marca?` · ${esc(x.marca)}`:""} · <strong>${clp(x.precio)}</strong>${x.normal?" (oferta)":""} · ${clp(x.pk)} ${etiquetaMedida(x)}
+        · <a href="${esc(x.url)}" target="_blank" rel="noopener">ver ↗</a></div></div>`).join("")}
+    <div class="chico">Primero por precio por kilo o litro; después los que se venden por unidad. Precios de los sitios web (${esc(Object.values(SW.tiendas||{}).map(t=>t.fecha).filter(Boolean).join(", ")||"sin fecha")}); en tu tienda pueden ser otros.</div>`;
+}
 function modalTiendaItem(id, g){
   const a = alimento(id), ops = opcionesCompra(id, g); if(!a) return;
+  if(a.ref && SW_ESTADO!=="listo" && SW_ESTADO!=="error"){ cargaSuperWeb(); const t = setInterval(()=>{ if(SW_ESTADO==="listo"||SW_ESTADO==="error"){ clearInterval(t); if($("#ti-cancela")) modalTiendaItem(id, g); } }, 300); }
   const elegida = (S.compras.tiendaItem||{})[id];
   abreModal(`<h2>¿Dónde comprar ${esc(a.nombre.split(",")[0])}?</h2>
-    <div class="chico">${r0(g)} g por comprar. Precio por envase completo.</div>
+    <div class="chico">${r0(g)} g por comprar.${ops.length ? " Precio por envase completo." : " Sin precio registrado en tus tiendas."}</div>
     ${ops.map((o,k)=>`<div class="item"><div class="crece"><div class="tit">${esc(o.tienda)}${k===0?' <span class="pastilla ok">más barata</span>':""}${elegida===o.tienda?' <span class="pastilla">elegida</span>':""}</div>
       <div class="chico">${o.envases} envase(s) · sobran ${r0(o.sobrante)} g${o.precio && o.precio.oferta ? " · oferta" : ""}</div></div>
       <strong style="margin-right:.4rem">${clp(o.costo)}</strong><button class="btn sec chica" data-ti-elige="${k}">Elegir</button></div>`).join("")}
+    ${htmlProductosEnlazados(a)}
     <div class="grid2" style="margin-top:.6rem"><button class="btn gris" id="ti-cancela">Cancelar</button><button class="btn gris" id="ti-auto">La más barata</button></div>`);
   $("#ti-cancela").addEventListener("click", cierraModal);
   $("#ti-auto").addEventListener("click", ()=>{ if(S.compras.tiendaItem) delete S.compras.tiendaItem[id]; guardar("compras"); cierraModal(); render(); });
@@ -1044,7 +1064,7 @@ function vistaCompras(){
         return `<div class="item ${ok?"lista-ok":""}">
           <div class="crece">
             <div class="tit">${esc(x.a.nombre)}</div>
-            <div class="chico" ${x.envases!=null ? `data-tienda-item="${esc(x.a.id)}" data-tienda-g="${r0(x.g)}" style="cursor:pointer" role="button"` : ""}>${x.tengo && x.tengo.g ? `tienes ${r0(x.tengo.g)} g · ` : x.tengo && x.tengo.hay ? "tienes algo en casa (sin cantidad) · " : ""}${r0(x.g)} g por comprar${x.envases!=null
+            <div class="chico" ${x.envases!=null || x.a.ref ? `data-tienda-item="${esc(x.a.id)}" data-tienda-g="${r0(x.g)}" style="cursor:pointer" role="button"` : ""}>${x.tengo && x.tengo.g ? `tienes ${r0(x.tengo.g)} g · ` : x.tengo && x.tengo.hay ? "tienes algo en casa (sin cantidad) · " : ""}${r0(x.g)} g por comprar${x.envases!=null
               ? ` · ${x.envases} envase(s) en <u>${esc(x.tienda)}</u>${(S.compras.tiendaItem||{})[x.a.id] ? " (elegida)" : ""} · sobran ${r0(x.sobrante)} g${x.ahorro > 0 ? ` · ahorras ${clp(x.ahorro)} frente a ${esc(x.caro.tienda)}` : ""}`
               : " · sin precio registrado"}</div>
           </div>

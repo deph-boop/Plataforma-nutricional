@@ -29,7 +29,7 @@ Es una **estimación por clasificación**, no una medición: cada fila pesa lo m
 | §22 Aprovechamiento de ingredientes | 🟡 | puntaje por ingredientes compartidos y despensa; penaliza comprar envases que no se usan (lista "pagas hoy" medida: $123.561 → $95.604 en equilibrado); faltan sobrantes y reutilización segura |
 | §23 Motor de costos | 🟡 | costo por gramo, mejor tienda, envases |
 | §24 Calendario alimenticio | 🟡 | semana generada y editable; semanas guardadas para repetir; falta vista quincenal/mensual |
-| §25 Lista de compras inteligente | 🟡 | por pasillo, envases, despensa, comparación, compartir e imprimir, tienda por producto, agregar y quitar productos, desglose pagas hoy/se usa/queda; faltan marca y código por ítem |
+| §25 Lista de compras inteligente | 🟡 | por pasillo, envases, despensa, comparación, compartir e imprimir, tienda por producto, agregar y quitar productos, desglose pagas hoy/se usa/queda, productos con marca, formato y enlace de Jumbo/Santa Isabel por ítem (22 de 38 ítems de una lista de prueba); faltan código de barras en la lista y foto |
 | §26 Comparación de supermercados | 🟡 | "dónde conviene" con total por tienda; pocas cadenas |
 | §27 Presupuesto y ahorro | 🟡 | vista Presupuesto: máximo, reserva, objetivo, costo del plan, gasto real (boletas y anotados), 8 semanas y equivalencias; faltan energía, transporte, despacho y vista anual |
 | §28 Despensa | 🟡 | lo comprado entra y cocinar descuenta; lugar (despensa/refri/congelador), abierto, fecha y precio de compra, tienda; falta escanear códigos y etiquetas |
