@@ -1040,10 +1040,11 @@ function enCategoria(r, c){
 function vistaRecetas(){
   if(RECETA_ABIERTA) return vistaRecetaDetalle();
   return `
-  <div class="grid2" style="margin-bottom:.8rem">
+  <div class="grid2" style="margin-bottom:.5rem">
     <button class="btn" id="nueva-receta">+ Nueva receta</button>
     <button class="btn sec" id="abre-recetario">Recetario</button>
   </div>
+  <button class="btn gris chica bloque" id="pegar-receta" style="margin-bottom:.8rem">📋 Pegar una receta (texto)</button>
   ${S.recetas.length ? `
   <div class="buscador"><span>🔎</span><input id="rec-busca" type="search" placeholder="Buscar en tus ${S.recetas.length} recetas" value="${esc(REC_BUSCA)}" aria-label="Buscar receta"></div>
   <div class="chips" style="margin:-.1rem 0 .7rem">${[["az","A-Z"],["barata","Más barata"],["proteina","Más proteína"],["rapida","Más rápida"]].map(([k,t])=>
@@ -1157,8 +1158,8 @@ function vistaRecetaDetalle2(rec){
   </div>`;
 }
 
-function modalReceta(id){
-  const rec = id ? receta(id) : {id:null, nombre:"", porciones:2, minPrep:10, minCoc:20, pesoFinal:null, ing:[], pasos:[], foto:"", img:"", credito:null, nota:""};
+function modalReceta(id, base){
+  const rec = id ? receta(id) : base || {id:null, nombre:"", porciones:2, minPrep:10, minCoc:20, pesoFinal:null, ing:[], pasos:[], foto:"", img:"", credito:null, nota:""};
   const borrador = JSON.parse(JSON.stringify(rec));
   const pinta = () => {
     abreModal(`
@@ -2629,6 +2630,100 @@ function iniciaTimer(min, txt){
     }
   }, 1000);
 }
+/* ---------- §32 importar receta desde texto ----------
+   Lee nombre, porciones, ingredientes ("200 g de arroz", "2 huevos", "1 taza de leche") y pasos.
+   Gramos: g/kg/ml/l directos; taza, cucharada y cucharadita con equivalencias aproximadas (se marcan "aprox.");
+   unidades ("2 huevos") con el peso por unidad del alimento si lo tiene; si no, queda sin gramos para que la persona lo complete. */
+const IMP_UNID = [[/^(kg|kilos?|kilogramos?)$/,1000,false],[/^(g|gr|grs|gramos?)$/,1,false],[/^(ml|cc|mililitros?)$/,1,true],[/^(l|lt|litros?)$/,1000,true],
+  [/^(tazas?)$/,200,true],[/^(cucharadas?|cdas?)$/,15,true],[/^(cucharaditas?|cdtas?)$/,5,true],[/^(dientes?)$/,5,true],[/^(pizcas?)$/,1,true]];
+const IMP_RUIDO = new Set(["de","del","la","el","los","las","en","y","a","al","con","para","gusto","picado","picada","picados","picadas","cubos","rodajas","trozos",
+  "fresco","fresca","frescos","frescas","grande","grandes","mediano","mediana","medianos","medianas","chico","chica","chicos","chicas","finamente","rallado","rallada",
+  "pelado","pelada","pelados","peladas","cocido","cocida","cocidos","cocidas","opcional","aprox","aproximadamente","unidad","unidades","un","una","uno","juliana","pluma"]);
+function numImp(t){
+  t = String(t).trim().replace(",",".");
+  const fr = {"½":0.5,"¼":0.25,"¾":0.75,"un":1,"una":1,"uno":1,"medio":0.5,"media":0.5};
+  if(fr[t]!=null) return fr[t];
+  let m = t.match(/^(\d+)\s+(\d+)\/(\d+)$/); if(m) return n(m[1]) + n(m[2])/n(m[3]);
+  m = t.match(/^(\d+)\/(\d+)$/); if(m) return n(m[1])/n(m[2]);
+  return parseFloat(t);
+}
+function buscaAlimImp(nombre){
+  const pal = palabrasDe(nombre.split(/[,(]/)[0]).filter(w=>!IMP_RUIDO.has(w) && w.length>1).map(raizDe);
+  if(!pal.length) return null;
+  // primero en mis alimentos (todas las palabras), después en el catálogo (todas; si no, la primera)
+  let mejor = null, pm = 0;
+  S.alimentos.forEach(a=>{ const ws = palabrasDe(a.nombre.split(",")[0]).map(raizDe); const k = pal.filter(p=>ws.includes(p)).length;
+    if(k===pal.length && ws[0]===pal[0] && (k>pm || (k===pm && a.nombre.length < mejor.a.nombre.length))){ pm = k; mejor = {a}; } });
+  if(mejor) return mejor;
+  // en el catálogo se prefiere el alimento cuyo nombre empieza con la palabra buscada ("aceite" → Aceite…, no "Jurel en aceite")
+  const raro = x => /\b(seco|seca|polvo|deshidratad|congelad|conserva|enlatad|instantane|frito|frita)/.test(plano(x.n)) && !pal.some(p=>/^(sec|polv|deshidrat|congel|conserv|enlat|instant|frit)/.test(p));
+  const elige = l => { const c = l.filter(x=>raizDe(palabrasDe(x.n)[0]||"")===pal[0]);
+    return c.filter(x=>!raro(x))[0] || c[0] || l[0]; };
+  const x = elige(buscaCatalogo(pal.join(" "), 40)) || (pal.length>1 ? elige(buscaCatalogo(pal[0], 40)) : null);
+  return x ? {x} : null;
+}
+function leeRecetaTexto(texto){
+  const lineas = String(texto||"").split(/\r?\n/).map(l=>l.replace(/^[\s\-•*·–—]+/,"").trim()).filter(Boolean);
+  const r = {nombre:"", porciones:null, minPrep:null, minCoc:null, ing:[], pasos:[], ignoradas:[]};
+  let modo = "", i0 = 0;
+  if(lineas.length && !/^ingredientes/i.test(lineas[0])){ r.nombre = lineas[0].replace(/^receta\s*:?\s*/i,"").slice(0,80); i0 = 1; }
+  const hayCab = lineas.some(l=>/^ingredientes\b/i.test(l));
+  const reCant = /^(\d+(?:[.,]\d+)?(?:\s+\d+\/\d+)?|\d+\/\d+|½|¼|¾|un|una|uno|medio|media)\s*([a-záéíóúñ]+\.?)?\s+(?:de\s+)?(.+)$/i;
+  for(let k=i0; k<lineas.length; k++){
+    const l = lineas[k], pl = plano(l);
+    let m = pl.match(/(\d+)\s*(porciones|personas|raciones|porcion)/); if(m && !r.porciones) r.porciones = n(m[1]);
+    if(/^ingredientes\b/i.test(l)){ modo = "ing"; continue; }
+    if(/^(preparacion|pasos|instrucciones|procedimiento|elaboracion|modo de preparacion)\b/.test(pl)){ modo = "pasos"; continue; }
+    if(/^(rinde|porciones|tiempo|dificultad)\b/.test(pl)){ m = pl.match(/(\d+)\s*min/); if(m) r.minCoc = n(m[1]); continue; }
+    const c = l.match(reCant);
+    const esIng = modo==="ing" || (!hayCab && modo!=="pasos" && c && l.length<70);
+    if(esIng){
+      let cant = null, unid = "", nom = l;
+      if(c){ cant = numImp(c[1]); unid = plano(c[2]||"").replace(/\.$/,""); nom = c[3];
+        if(c[2] && !IMP_UNID.some(([re])=>re.test(unid))){ nom = c[2]+" "+c[3]; unid = ""; } }
+      const u = IMP_UNID.find(([re])=>re.test(unid));
+      const enc = buscaAlimImp(nom);
+      let g = null, aprox = false;
+      if(cant!=null && isFinite(cant)){
+        if(u){ g = cant*u[1]; aprox = u[2]; }
+        else { const pu = enc ? (enc.a ? n(enc.a.gramosPorUnidad) : n(enc.x.u)) : 0; if(pu>0){ g = cant*pu; aprox = true; } }
+      }
+      r.ing.push({linea: l, nombre: nom, g: g!=null ? Math.round(g) : null, aprox, enc});
+    } else if(modo==="pasos" || l.length>=25){
+      r.pasos.push(l.replace(/^(\d+|paso\s*\d+)\s*[.)\-:]\s*/i,""));
+    } else r.ignoradas.push(l);
+  }
+  return r;
+}
+function modalImportaReceta(texto){
+  const r = texto ? leeRecetaTexto(texto) : null;
+  const nomAl = e => e ? (e.a ? e.a.nombre : e.x.n) : null;
+  abreModal(`<h2>📋 Pegar una receta</h2>
+    <p class="chico">Copia la receta (de un mensaje, una nota o una página) y pégala aquí. La app reconoce el nombre, los ingredientes con su cantidad y los pasos. Después la revisas en el editor antes de guardarla.</p>
+    <textarea id="imp-texto" rows="8" style="width:100%" placeholder="Porotos con riendas&#10;4 porciones&#10;Ingredientes&#10;250 g de porotos&#10;150 g de tallarines&#10;1 zapallo chico…&#10;Preparación&#10;1. Remoja los porotos…">${esc(texto||"")}</textarea>
+    <button class="btn sec bloque" id="imp-leer" style="margin-top:.5rem">Leer receta</button>
+    ${!r ? "" : `<hr><h3>${esc(r.nombre||"(sin nombre)")}</h3>
+      <div class="chico">${r.porciones ? r.porciones+" porciones · " : ""}${r.ing.length} ingrediente(s) · ${r.pasos.length} paso(s)${CAT_ESTADO!=="listo" ? " · cargando el catálogo, vuelve a leer en unos segundos" : ""}</div>
+      ${r.ing.map(x=>`<div class="item"><div class="crece"><div class="tit">${esc(x.linea)}</div>
+        <div class="chico">${x.enc ? "→ "+esc(nomAl(x.enc)) : "⚠ sin alimento: complétalo en el editor"}${x.g!=null ? ` · ${x.g} g${x.aprox?" (aprox.)":""}` : x.enc ? " · ⚠ sin gramos" : ""}</div></div></div>`).join("")}
+      ${r.ing.length ? `<button class="btn bloque" id="imp-ok" style="margin-top:.6rem">Abrir en el editor</button>` : `<div class="aviso" style="margin-top:.5rem">No encontré ingredientes. Escribe una línea "Ingredientes" antes de la lista.</div>`}`}
+    <button class="btn gris bloque" id="imp-cancela" style="margin-top:.5rem">Cancelar</button>`);
+  $("#imp-cancela").addEventListener("click", cierraModal);
+  $("#imp-leer").addEventListener("click", ()=>{ const t = $("#imp-texto").value; if(CAT_ESTADO!=="listo") cargaCatalogo(()=>modalImportaReceta(t)); modalImportaReceta(t); });
+  if($("#imp-ok")) $("#imp-ok").addEventListener("click", ()=>{
+    const ing = [], sinEnlace = [], sinGramos = [];
+    r.ing.forEach(x=>{
+      if(!x.enc){ sinEnlace.push(x.linea); return; }
+      const id = x.enc.a ? x.enc.a.id : desdeCatalogo(x.enc.x);
+      if(x.g==null){ sinGramos.push(x.linea); return; }
+      ing.push({alim:id, g:x.g});
+    });
+    const nota = ["Importada desde texto pegado."].concat(sinEnlace.length ? ["Sin alimento: "+sinEnlace.join("; ")+"."] : [], sinGramos.length ? ["Sin gramos: "+sinGramos.join("; ")+"."] : []).join(" ");
+    modalReceta(null, {id:null, nombre:r.nombre||"Receta importada", porciones:r.porciones||2, minPrep:r.minPrep||10, minCoc:r.minCoc||0, pesoFinal:null,
+      ing, pasos:r.pasos, foto:"", img:"", credito:null, nota, origen:"importada"});
+    if(sinEnlace.length || sinGramos.length) avisa(`Revisa antes de guardar: ${sinEnlace.length + sinGramos.length} ingrediente(s) quedaron fuera (están anotados en la nota de la receta). Agrégalos con "+ Ingrediente".`);
+  });
+}
 /* ---------- vista: PERFIL ---------- */
 function vistaPerfil(){
   const p = S.perfil, pr = S.prefs, m = metas();
@@ -3907,6 +4002,7 @@ function conecta(){
 
   // Recetas
   if($("#nueva-receta")) $("#nueva-receta").addEventListener("click", ()=>modalReceta(null));
+  if($("#pegar-receta")) $("#pegar-receta").addEventListener("click", ()=>{ cargaCatalogo(); modalImportaReceta(""); });
   if($("#abre-recetario")) $("#abre-recetario").addEventListener("click", abreRecetario);
   on("[data-abre-receta]","click", e=>{ RECETA_ABIERTA = e.currentTarget.dataset.abreReceta; PORCIONES_VISTA=null; render(); window.scrollTo(0,0); });
   if($("#volver-recetas")) $("#volver-recetas").addEventListener("click", ()=>{ RECETA_ABIERTA=null; render(); });
