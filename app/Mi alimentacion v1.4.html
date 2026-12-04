@@ -74,6 +74,7 @@ main{padding:1rem;max-width:760px;margin:0 auto}
 .evol i{flex:1;background:var(--verde);border-radius:3px 3px 0 0;min-width:0}
 .evol i.alto{background:var(--ambar)} .evol i.bajo{background:var(--verde-b)}
 .evol b{position:absolute;left:0;right:0;border-top:2px dashed var(--tinta);opacity:.45}
+.desglose{background:var(--suave);border-radius:12px;padding:.5rem .7rem}
 .barra > i.exceso{background:var(--rojo)}
 .barra > i.cerca{background:var(--ambar)}
 .pastilla{display:inline-block;font-size:.72rem;padding:.12rem .45rem;border-radius:99px;background:var(--suave);color:var(--gris);margin-right:.25rem}
@@ -924,6 +925,21 @@ function descuentaReceta(rec, factor){
   });
   return hechos;
 }
+/* §25 elegir dónde comprar un producto */
+function modalTiendaItem(id, g){
+  const a = alimento(id), ops = opcionesCompra(id, g); if(!a) return;
+  const elegida = (S.compras.tiendaItem||{})[id];
+  abreModal(`<h2>¿Dónde comprar ${esc(a.nombre.split(",")[0])}?</h2>
+    <div class="chico">${r0(g)} g por comprar. Precio por envase completo.</div>
+    ${ops.map((o,k)=>`<div class="item"><div class="crece"><div class="tit">${esc(o.tienda)}${k===0?' <span class="pastilla ok">más barata</span>':""}${elegida===o.tienda?' <span class="pastilla">elegida</span>':""}</div>
+      <div class="chico">${o.envases} envase(s) · sobran ${r0(o.sobrante)} g${o.precio && o.precio.oferta ? " · oferta" : ""}</div></div>
+      <strong style="margin-right:.4rem">${clp(o.costo)}</strong><button class="btn sec chica" data-ti-elige="${k}">Elegir</button></div>`).join("")}
+    <div class="grid2" style="margin-top:.6rem"><button class="btn gris" id="ti-cancela">Cancelar</button><button class="btn gris" id="ti-auto">La más barata</button></div>`);
+  $("#ti-cancela").addEventListener("click", cierraModal);
+  $("#ti-auto").addEventListener("click", ()=>{ if(S.compras.tiendaItem) delete S.compras.tiendaItem[id]; guardar("compras"); cierraModal(); render(); });
+  document.querySelectorAll("[data-ti-elige]").forEach(b=>b.addEventListener("click", ()=>{
+    (S.compras.tiendaItem = S.compras.tiendaItem || {})[id] = ops[n(b.dataset.tiElige)].tienda; guardar("compras"); cierraModal(); render(); }));
+}
 /* ---------- vista: COMPRAS ---------- */
 function vistaCompras(){
   const mapa = ingredientesSemana();
@@ -934,7 +950,8 @@ function vistaCompras(){
   // descontar lo que ya tienes en casa y agrupar por pasillo
   const porCat = {}, enCasa = [], necesita = {};
   const marcados0 = S.compras.marcados || [];
-  let totalLista = 0, sinPrecio = 0, ahorroTotal = 0;
+  let totalLista = 0, sinPrecio = 0, ahorroTotal = 0, usoSemana = 0;
+  const quedan = [];
   ids.forEach(id=>{
     const a = alimento(id); if(!a) return;
     // lo marcado como comprado ya está en la despensa: no se descuenta de su propia línea
@@ -943,12 +960,18 @@ function vistaCompras(){
     if(t.g!=null && g <= 0){ enCasa.push({a, g: mapa[id], tengo: t.g}); return; }
     necesita[id] = g;
     const ops = opcionesCompra(id, g);
-    const mejor = ops[0];
+    // tienda elegida para este producto, o "todo en una tienda"; si no tiene precio ahí, la más barata
+    const elegida = (S.compras.tiendaItem||{})[id] || S.compras.tiendaTodo;
+    const mejor = (elegida && ops.find(o=>o.tienda===elegida)) || ops[0];
     let envases = null, costo = null, sobrante = null, tienda = null, ahorro = 0, caro = null;
     if(mejor){
       ({envases, costo, sobrante, tienda} = mejor);
       totalLista += costo;
-      if(ops.length > 1){ caro = ops[ops.length-1]; ahorro = caro.costo - costo; ahorroTotal += ahorro; }
+      // parte del envase que se usa esta semana (el resto queda en la despensa para las próximas)
+      const usa = (g + sobrante) > 0 ? costo * g/(g + sobrante) : costo;
+      usoSemana += usa;
+      if(costo - usa > 1500) quedan.push([a.nombre.split(",")[0], costo - usa]);
+      if(ops.length > 1){ caro = ops[ops.length-1]; ahorro = Math.max(0, caro.costo - costo); ahorroTotal += ahorro; }
     } else sinPrecio++;
     (porCat[pasilloDe(a.cat)] = porCat[pasilloDe(a.cat)] || []).push({a,g,envases,costo,sobrante,tienda,ahorro,caro, tengo:t});
   });
@@ -967,16 +990,22 @@ function vistaCompras(){
   }).filter(x=>x.cubre>0).sort((a,b)=>a.total-b.total);
 
   const marcados = S.compras.marcados || [];
-  LISTA_ULT = {cats: Object.keys(porCat).sort((x,y)=>ordenPas.indexOf(x)-ordenPas.indexOf(y)).map(c=>[c, porCat[c]]), total: totalLista, sinPrecio};
+  LISTA_ULT = {uso: usoSemana, cats: Object.keys(porCat).sort((x,y)=>ordenPas.indexOf(x)-ordenPas.indexOf(y)).map(c=>[c, porCat[c]]), total: totalLista, sinPrecio};
 
   return `
   <div class="tarjeta">
     <div class="fila sep"><strong>Lista de compras</strong>
       <button class="btn gris chica" id="volver-semana">Mi semana</button></div>
-    <div class="chico">${Object.keys(necesita).length} productos por comprar${enCasa.length?` · ${enCasa.length} ya en casa`:""} · comprando cada cosa donde sale más barato:</div>
+    <div class="chico">${Object.keys(necesita).length} productos por comprar${enCasa.length?` · ${enCasa.length} ya en casa`:""} · ${S.compras.tiendaTodo ? `todo en <strong>${esc(S.compras.tiendaTodo)}</strong> (lo que no tiene precio ahí, donde sale más barato) <a href="#" id="tienda-todo-quita">quitar</a>` : "comprando cada cosa donde sale más barato"}:</div>
     <div style="font-size:1.5rem;font-weight:700;margin:.2rem 0">${sinPrecio?"≥ ":""}${clp(totalLista)} <span class="chico" style="font-weight:400">de ${clp(S.prefs.presupuesto)}</span></div>
     <div class="barra"><i class="${totalLista>n(S.prefs.presupuesto)?"exceso":totalLista>n(S.prefs.presupuesto)*0.9?"cerca":""}" style="width:${Math.min(100, n(S.prefs.presupuesto)>0 ? totalLista/n(S.prefs.presupuesto)*100 : 0)}%"></i></div>
     <div class="chico">Comprado: ${(S.compras.marcados||[]).filter(i=>necesita[i]!=null).length} de ${Object.keys(necesita).length}. Lo que marques pasa a tu Despensa.</div>
+    ${totalLista > 0 && totalLista - usoSemana > 1000 ? `<div class="desglose" style="margin-top:.5rem">
+      <div class="fila sep"><span>Pagas hoy (envases completos)</span><strong>${clp(totalLista)}</strong></div>
+      <div class="fila sep"><span>Se usa esta semana</span><span>≈ ${clp(usoSemana)}</span></div>
+      <div class="fila sep"><span>Queda en tu despensa para otras semanas</span><span>≈ ${clp(totalLista - usoSemana)}</span></div>
+      ${quedan.length ? `<div class="chico" style="margin-top:.25rem">Sobre todo: ${esc(quedan.sort((x,y)=>y[1]-x[1]).slice(0,4).map(q=>q[0]).join(", "))}. Si ya los tienes, anótalos en Despensa y salen de la lista.</div>` : ""}
+    </div>` : ""}
     ${ahorroTotal > 0 ? `<div class="chico" style="margin-top:.3rem">Frente a la opción más cara de cada producto, ahorras <strong>${clp(ahorroTotal)}</strong>.</div>`:""}
     ${sinPrecio ? `<div class="aviso" style="margin-top:.6rem">${sinPrecio} producto(s) sin precio registrado. El total todavía está incompleto.</div>`:""}
     <div class="grid2 no-imprimir" style="margin-top:.6rem">
@@ -988,10 +1017,10 @@ function vistaCompras(){
   ${comp.length>1 ? `<div class="tarjeta">
     <h2>Dónde conviene comprar</h2>
     <table><thead><tr><th>Tienda</th><th class="num">Cubre</th><th class="num">Total</th></tr></thead><tbody>
-    ${comp.slice(0,6).map((c,i)=>`<tr><td>${esc(c.tienda)}${i===0?' <span class="pastilla ok">más barata</span>':""}</td>
+    ${comp.slice(0,6).map((c,i)=>`<tr data-tienda-todo="${esc(c.tienda)}" style="cursor:pointer"><td>${esc(c.tienda)}${i===0?' <span class="pastilla ok">más barata</span>':""}${S.compras.tiendaTodo===c.tienda?' <span class="pastilla">elegida</span>':""}</td>
       <td class="num">${c.cubre}/${Object.keys(necesita).length}</td><td class="num">${clp(c.total)}</td></tr>`).join("")}
     </tbody></table>
-    <div class="chico" style="margin-top:.4rem">Compara solo los productos que tienen precio en cada tienda.</div>
+    <div class="chico" style="margin-top:.4rem">Compara solo los productos que tienen precio en cada tienda. Toca una tienda para comprar todo ahí.</div>
   </div>`:""}
 
   ${Object.keys(porCat).sort((x,y)=>ordenPas.indexOf(x)-ordenPas.indexOf(y)).map(cat=>`
@@ -1002,8 +1031,8 @@ function vistaCompras(){
         return `<div class="item ${ok?"lista-ok":""}">
           <div class="crece">
             <div class="tit">${esc(x.a.nombre)}</div>
-            <div class="chico">${x.tengo && x.tengo.g ? `tienes ${r0(x.tengo.g)} g · ` : x.tengo && x.tengo.hay ? "tienes algo en casa (sin cantidad) · " : ""}${r0(x.g)} g por comprar${x.envases!=null
-              ? ` · ${x.envases} envase(s) en ${esc(x.tienda)} · sobran ${r0(x.sobrante)} g${x.ahorro > 0 ? ` · ahorras ${clp(x.ahorro)} frente a ${esc(x.caro.tienda)}` : ""}`
+            <div class="chico" ${x.envases!=null ? `data-tienda-item="${esc(x.a.id)}" data-tienda-g="${r0(x.g)}" style="cursor:pointer" role="button"` : ""}>${x.tengo && x.tengo.g ? `tienes ${r0(x.tengo.g)} g · ` : x.tengo && x.tengo.hay ? "tienes algo en casa (sin cantidad) · " : ""}${r0(x.g)} g por comprar${x.envases!=null
+              ? ` · ${x.envases} envase(s) en <u>${esc(x.tienda)}</u>${(S.compras.tiendaItem||{})[x.a.id] ? " (elegida)" : ""} · sobran ${r0(x.sobrante)} g${x.ahorro > 0 ? ` · ahorras ${clp(x.ahorro)} frente a ${esc(x.caro.tienda)}` : ""}`
               : " · sin precio registrado"}</div>
           </div>
           <div style="text-align:right">
@@ -3649,12 +3678,25 @@ function fuenteCocina(){
   return fuente;
 }
 const NO_COMPRA = /^(sal|agua|pimienta|oregano|comino|aji de color|aji, color|merken|vinagre|aceite)\b/;
+/* §21 paso 12 envases completos: precio del envase más barato de un alimento (lo mínimo que hay que pagar para tenerlo) */
+let ENVASE_CACHE = {k:"", m:{}};
+function envaseMinDe(id){
+  if(typeof vigentesPorTienda !== "function" || typeof gramosDePrecio !== "function") return 0;
+  const k = S.precios.length+"|"+(S.precios[S.precios.length-1]||{}).id;
+  if(ENVASE_CACHE.k !== k) ENVASE_CACHE = {k, m:{}};
+  if(ENVASE_CACHE.m[id] == null){
+    let m = 0; Object.values(vigentesPorTienda(id)).forEach(t=>Object.values(t).forEach(p=>{
+      if(gramosDePrecio(p).utiles > 0 && n(p.precio) > 0 && (!m || n(p.precio) < m)) m = n(p.precio); }));
+    ENVASE_CACHE.m[id] = m;
+  }
+  return ENVASE_CACHE.m[id];
+}
 function datosReceta(rec){
   const c = calculaReceta(rec, null), p = c.porPorcion;
   const enDesp = new Set((S.despensa||[]).filter(x=>x.alim).map(x=>x.alim));
   const vence = new Set(despensaPorVencer(3).filter(x=>x.alim).map(x=>x.alim));
   const ids = (rec.ing||[]).map(i=>i.alim);
-  return {rec, id:rec.id, kcal:p.kcal||0, prot:p.prot||0, carb:p.carb||0, fib:p.fib||0,
+  const d = {rec, id:rec.id, kcal:p.kcal||0, prot:p.prot||0, carb:p.carb||0, fib:p.fib||0,
     costo:c.costoPorcion||0, sinPrecio:c.sinPrecio.length, nIng:(rec.ing||[]).length,
     min: minutosReceta(rec), minCoc: n(rec.minCoc)||0, momento: rec.momento||"", fav: !!rec.fav, valor: n(rec.valor)||0, vibe: puntajeVibe(rec, p),
     desp: ids.filter(i=>enDesp.has(i)).length, vence: ids.filter(i=>vence.has(i)).length,
@@ -3662,6 +3704,8 @@ function datosReceta(rec){
     ings: [...new Set(ids)].filter(i=>{ const a = alimento(i)||{};
       const nom = String(a.nombre||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
       return a.cat!=="Condimentos" && a.cat!=="Aceites" && !NO_COMPRA.test(nom) && !enDesp.has(i); })};
+  d.env = Object.fromEntries(d.ings.map(i=>[i, envaseMinDe(i)]));
+  return d;
 }
 /* Cuántas de las preferencias de "tipo de comida" cumple la receta (0 a 3); solo ordena, nunca descarta */
 function puntajeVibe(rec, p){
@@ -3715,7 +3759,7 @@ function planificaSemana(modo){
   const factorDia = kcal => kcal>0 ? Math.min(1.5, Math.max(0.75, Math.round(m.kcal/kcal*4)/4)) : 1;
   function puntaje(){
     let p = 0, costo = 0, sinPrecio = 0;
-    const usos = {}, porDia = [], comido = [], compra = new Set();
+    const usos = {}, porDia = [], comido = [], compra = new Set(), envs = {};
     for(let d=0; d<7; d++){
       let kcal=0, prot=0, fib=0, carb=0, hay=0, costoDia=0;
       comido.push(pr.franjas.map(f=>{ const x = recDe(d,f); return x ? x.id : null; }).filter(Boolean));
@@ -3726,7 +3770,7 @@ function planificaSemana(modo){
         const propio = elegido[d+"|"+f] === x;
         if(propio){
           usos[x.id] = (usos[x.id]||0) + 1;
-          (x.ings||[]).forEach(i=>compra.add(i));
+          (x.ings||[]).forEach(i=>{ compra.add(i); envs[i] = (x.env||{})[i] || 0; });
           const lim = limite(d);
           if(lim!=null && x.min!=null && x.min>lim) p += W.tiempo * 3 * (x.min-lim)/lim;
           if(x.min!=null) p += W.tiempo * 0.15 * x.min/30;
@@ -3763,6 +3807,9 @@ function planificaSemana(modo){
     // §22: semana como conjunto: cada ingrediente distinto a comprar suma (menos envases, menos desperdicio).
     // Pesa poco frente a nutrición y presupuesto: nunca se sacrifica la meta por terminar un envase.
     p += (W.aprov==null ? 0.08 : W.aprov) * compra.size;
+    // §21.12 envases completos: lo que se paga de más por envases que no se terminan esta semana (aprox.)
+    if(objetivo>0){ const desembolso = Object.values(envs).reduce((a,v)=>a+v, 0);
+      if(desembolso > costo) p += W.costo * 0.5 * (desembolso - costo)/objetivo; }
     return p;
   }
   function recetasDelDia(d){ return pr.franjas.map(f=>{ const k = d+"|"+f; return elegido[k] ? elegido[k].id : null; }).filter(Boolean); }
@@ -4213,6 +4260,9 @@ function conecta(){
       if(faltan) avisa(`${faltan} comida(s) quedaron vacías porque esa receta ya no está en tus recetas.`); }, "Reemplazar"); });
   on("[data-sem-borra]","click", e=>{ const id = e.currentTarget.dataset.semBorra;
     confirma("¿Borrar esta semana guardada? Tu semana actual no cambia.", ()=>{ S.prefs.semanas = semanasG().filter(x=>x.id!==id); guardar("prefs"); render(); }, "Borrar"); });
+  on("[data-tienda-item]","click", e=>modalTiendaItem(e.currentTarget.dataset.tiendaItem, n(e.currentTarget.dataset.tiendaG)));
+  on("[data-tienda-todo]","click", e=>{ const t = e.currentTarget.dataset.tiendaTodo; S.compras.tiendaTodo = S.compras.tiendaTodo===t ? null : t; guardar("compras"); render(); });
+  if($("#tienda-todo-quita")) $("#tienda-todo-quita").addEventListener("click", e=>{ e.preventDefault(); S.compras.tiendaTodo = null; guardar("compras"); render(); });
   on("[data-valor]","click", e=>{ const r = receta(RECETA_ABIERTA); if(!r) return; const k = n(e.currentTarget.dataset.valor);
     r.valor = n(r.valor)===k ? null : k; guardar("recetas"); render(); });
   on("[data-csv]","click", e=>exportaCSV(e.currentTarget.dataset.csv));
