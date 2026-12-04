@@ -10,7 +10,7 @@ Es una **estimación por clasificación**, no una medición: cada fila pesa lo m
 | Sección | Estado | Nota |
 |---|---|---|
 | §4–5 Visión y configuración Chile (CLP, es-CL, Temuco) | ✅ | |
-| §6 Volumen | 🟡 | alimentos 13.097 (meta 10.000 ✓) · productos 32.292 (meta 25.000 ✓) · recetas 327 (meta 500 ✗) |
+| §6 Volumen | 🟡 | alimentos 13.097 (meta 10.000 ✓) · productos 32.292 (meta 25.000 ✓) · recetas 500 (meta 500 ✓) |
 | §7 Recopilación exhaustiva | 🟡 | USDA, INTA, Open Food Facts, ODEPA, Jumbo, Santa Isabel; faltan otras fuentes |
 | §8 Fuentes nutricionales prioritarias | 🟡 | USDA completo; INTA 26 alimentos; Open Food Facts 4.903 con etiqueta |
 | §9 Base maestra de alimentos genéricos | 🟡 | 13.097 alimentos; 195 con traducción parcial |
@@ -20,10 +20,10 @@ Es una **estimación por clasificación**, no una medición: cada fila pesa lo m
 | §13 Supermercados chilenos | 🟡 | Jumbo, Santa Isabel, ODEPA; Unimarc/Tottus sin acceso |
 | §14 Líder | ❌ | bloqueado por el sitio; no se evade (solo boleta manual) |
 | §15 Actualización automática de precios | 🟡 | ODEPA semanal verificado; supermercados semanal y fichas nocturnas |
-| §16 Recetario masivo | 🟡 | 327 recetas (261 propuestas pendientes de revisión); meta inicial 500 |
+| §16 Recetario masivo | 🟡 | 500 recetas: meta inicial alcanzada; 434 propuestas pendientes de revisión |
 | §17 Categorías del recetario | 🟡 | 16 categorías (momento, chilenas, rápidas, vegetarianas, proteína, económicas, sopas, ensaladas, pescados, legumbres, pocos ingredientes, sin cocción, internacionales) y libros; 7 estilos internacionales con pocas recetas cada uno |
 | §18 Gastronomía chilena | 🟡 | 96 recetas chilenas (varias propuestas por revisar) |
-| §19 Fotografías | 🟡 | 38 de 327 con licencia registrada; el resto con ícono |
+| §19 Fotografías | 🟡 | 38 de 500 con licencia registrada; el resto con ícono |
 | §20 Experiencia inicial | 🟡 | 16 pantallas + arma la semana al terminar; falta pantalla de progreso detallado y perfiles por persona |
 | §21 Motor automático de planificación | 🟡 | arma la semana sola (presupuesto, alergias, estilo, rechazos, equipamiento, tiempo, vibe, objetivo, despensa, aprovechamiento, valoración, desembolso por envase); falta micronutrientes y varias personas con metas distintas |
 | §22 Aprovechamiento de ingredientes | 🟡 | puntaje por ingredientes compartidos y despensa; penaliza comprar envases que no se usan (lista "pagas hoy" medida: $123.561 → $95.604 en equilibrado); faltan sobrantes y reutilización segura |
@@ -60,7 +60,7 @@ Es una **estimación por clasificación**, no una medición: cada fila pesa lo m
 | Plan semanal generado automáticamente | ✅ | 5 modos |
 | "Cambiar esta receta" con alternativas compatibles | ✅ | |
 | Recetas filtradas por alergias, estilo, tiempo y equipamiento | ✅ | "Compatibles conmigo" |
-| Biblioteca grande de recetas con fotos | 🟡 | 327 recetas, 38 con foto |
+| Biblioteca grande de recetas con fotos | 🟡 | 500 recetas, 38 con foto |
 | Lista de compras automática desde el plan | ✅ | por pasillo, envases, compartir |
 | Precios reales del supermercado en la lista | 🟡 | Jumbo, Santa Isabel y ODEPA |
 | Despensa que se llena al comprar y descuenta al cocinar | ✅ | |

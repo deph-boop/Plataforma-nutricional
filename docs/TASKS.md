@@ -61,6 +61,6 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.7 | Costo de cocinar con gas y luz (§30) | Hecho 2026-12-04 (falta agua) | — |
 | 4.8 | Estadísticas (§33): semana, registro, micronutrientes, más usados, indicadores por $ | Hecho 2026-12-04 (evolución de 30 días hecha; faltan vista anual y omega 3/6, que requieren exportar esos nutrientes al catálogo de la app) | 4.1 |
 | 4.9 | Libros de recetas (§32) y panel "Estado de los datos" (§39, solo lectura) | Hecho 2026-12-04 (importar desde texto pegado y exportar CSV hechos; falta importar desde enlace y acciones en el panel) | — |
-| 4.10 | Recetario hacia 500 recetas (§16) | En curso: 327 (261 propuestas pendientes de revisión) | — |
+| 4.10 | Recetario hacia 500 recetas (§16) | Meta alcanzada: 500 (434 propuestas pendientes de revisión) | — |
 | 4.11 | Cuentas y sincronización (§41), base D1 (§35) | Hecho 2026-12-04: código de sincronización + cifrado + Worker + D1 (autorizado; base creada al publicar). Falta borrar cuenta desde la app | 1.3 |
 

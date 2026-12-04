@@ -93,4 +93,8 @@
 - Despensa: cuánto dura cada alimento en refrigerador y congelador (tabla oficial FDA, 46 filas), "consumir antes del"
   desde la fecha de apertura o compra, aviso si pasó el plazo o si un perecible está fuera del refrigerador. Prueba nueva (28).
 - Recetario 3.5: +14 recetas propias (data/recetas/propias5.py; propuestas pendientes de revisión) → 327 en total.
+- Recetario 3.6: +173 recetas propias (data/recetas/propias6.py y propias7.py; propuestas pendientes de revisión) → 500 en total
+  (76 desayunos, 76 colaciones, 34 post-entrenamiento, 127 almuerzos, 121 cenas). Se descartaron 13 borradores con nombre igual
+  o muy parecido a recetas existentes. "esparrago" ahora apunta a fdc:168389 (Espárragos, crudo), el mismo alimento que usan
+  los productos de supermercado, para que tenga precio. Solo las 2 recetas con betarraga quedan sin precio (se vende por unidad).
   Se descartaron 16 borradores por repetir platos que ya estaban (charquicán, cazuela, pollo arvejado, etc.).

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Agrega las recetas propias (data/recetas/propias.py) al recetario incluido en la app.
 
-Fuentes: data/recetas/propias.py, propias2.py, propias3.py, propias4.py y propias5.py.
+Fuentes: data/recetas/propias.py, propias2.py, propias3.py, propias4.py … propias7.py.
 Uso: python3 scripts/agrega_recetas_propias.py "app/Mi alimentacion v1.4.html"
 
 - Cada ingrediente se traduce con data/recetas/ingredientes.json (clave -> id del catálogo) y se verifica
@@ -23,8 +23,10 @@ from propias2 import R as R2  # noqa: E402
 from propias3 import R as R3  # noqa: E402
 from propias4 import R as R4  # noqa: E402
 from propias5 import R as R5  # noqa: E402
+from propias6 import R as R6  # noqa: E402
+from propias7 import R as R7  # noqa: E402
 
-R = R1 + R2 + R3 + R4 + R5
+R = R1 + R2 + R3 + R4 + R5 + R6 + R7
 
 MOMENTOS = {"desayuno", "almuerzo", "cena", "colacion", "postentreno"}
 MARCA = "window.__DATOS="
@@ -76,7 +78,7 @@ def main(html_path):
         print("\n".join(errores))
         sys.exit(1)
     rc["recetas"] = previas + nuevas
-    rc["version"] = "3.5"
+    rc["version"] = "3.6"
     rc["propias"] = {"cantidad": len(nuevas), "estado": "propuesta pendiente de revisión",
                      "nota": "Recetas originales redactadas con ayuda de IA; sin fotos."}
     nuevo = json.dumps(datos, ensure_ascii=False, separators=(",", ":"))
