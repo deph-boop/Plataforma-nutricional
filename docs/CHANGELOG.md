@@ -82,3 +82,7 @@
 - Pruebas: 25 (nueva: lector de recetas pegadas y temporizador).
 - Sincronizar entre equipos (Mi perfil → Sincronizar): código de sincronización sin correo, datos cifrados en el
   teléfono, Worker de Cloudflare + D1 (plan gratuito). Probado con dos navegadores y una base local. Prueba nueva del Worker (26 pruebas).
+- Precios: 11 reglas nuevas en data/mappings/super_genericos.csv (canela molida, marraqueta, tortilla de trigo, vinagre de
+  manzana, puré/passata de tomate, pan pita integral, aceitunas negras/Azapa, jamón de pierna, mostaza, harina de maíz/polenta,
+  huesillos). Ingredientes de recetas sin precio: 12 → 1 (betarraga: se vende por unidad y el alimento no tiene peso por unidad).
+  Productos enlazados con nutrición: 3.271 → 4.319 (incluye códigos de barras de las fichas nocturnas).
