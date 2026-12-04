@@ -28,3 +28,5 @@
 - Planificador automático de la semana (5 modos), "cambiar esta receta" con sugerencias, 📌 fijar, ♻ sobras,
   filtro "Compatibles conmigo" en Recetas y precio online de referencia (mediana Jumbo/Santa Isabel).
 - Corregido: la nutrición del día en Mi semana se calcula por persona (antes sumaba todo el hogar).
+- Compras por pasillo con total vs presupuesto; no pide lo que ya está en la despensa; "Comprado" lo pasa a la despensa;
+  en la receta, "Descontar los ingredientes de mi despensa".
