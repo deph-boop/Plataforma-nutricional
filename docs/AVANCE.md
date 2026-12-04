@@ -39,12 +39,12 @@ Es una **estimación por clasificación**, no una medición: cada fila pesa lo m
 | §32 Libros y favoritos | 🟡 | favoritas y libros propios; importar receta desde texto pegado; falta importar desde enlace |
 | §33 Estadísticas nutricionales | 🟡 | semana, registro, micronutrientes, más usados, indicadores por $1.000, evolución de 30 días; faltan vista anual y omega 3/6 |
 | §34 Experiencia visual y navegación | 🟡 | pestañas del spec, tarjetas, modo oscuro, logros y racha, vistas secundarias; faltan Presupuesto y Equipamiento como vistas propias |
-| §35 Base de datos e infraestructura | 🟡 | SQLite local + archivos JSON; sin D1/API (requiere autorización) |
+| §35 Base de datos e infraestructura | 🟡 | SQLite local + archivos JSON + D1 activa para sincronizar (Worker /api); falta API de lectura del catálogo en D1 |
 | §36 Modelo de datos | 🟡 | db/schema.sql |
 | §37 Automatización sin Claude | ✅ | GitHub Actions: ODEPA, supermercados, fichas, pruebas |
 | §39 Panel de administración | 🟡 | "Estado de los datos" de solo lectura con exportación CSV (precios, registro, despensa, alimentos, recetas); sin acciones de administración |
 | §40 Calidad y trazabilidad | 🟡 | fuente y fecha por dato; SOURCES.md |
-| §41 Seguridad y privacidad / cuentas | ❌ | sin cuentas ni sincronización entre equipos (requiere autorización) |
+| §41 Seguridad y privacidad / cuentas | 🟡 | sincronización con código y datos cifrados en el teléfono (D1 activa 2026-12-04); faltan borrar la cuenta desde la app, límite de pedidos y varias personas por hogar |
 | §42 Pruebas | 🟡 | 25 pruebas automáticas en cada cambio + pruebas de navegador por función |
 
 ## B. Experiencia tipo NeatEat (lo que ve la persona; tomado de §16, §19–21, §24–25, §28, §34)
@@ -68,4 +68,4 @@ Es una **estimación por clasificación**, no una medición: cada fila pesa lo m
 | Favoritos | ✅ | y libros |
 | Estadísticas de la semana | ✅ | |
 | Logros y racha | ✅ | |
-| Cuenta y sincronización entre teléfono y computador | ❌ | requiere infraestructura autorizada |
+| Cuenta y sincronización entre teléfono y computador | ✅ | código de sincronización (sin correo), cifrado; servidor activo confirmado por el propietario |
