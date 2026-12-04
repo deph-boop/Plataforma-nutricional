@@ -995,7 +995,20 @@ function vistaCompras(){
 let RECETA_ABIERTA = null, PORCIONES_VISTA = null, REC_BUSCA = "", REC_ORDEN = "az", REC_COMPAT = false, REC_FAV = false, REC_CAT = "", REC_LIBRO = "";
 /* §17 categorías del recetario */
 const REC_CATS = [["","Todas"],["chilena","🇨🇱 Chilenas"],["rapida","⏱ 30 min o menos"],["veg","🥬 Vegetarianas"],["proteina","💪 25 g+ proteína"],
+  ["economica","💲 Económicas"],["sopas","🥣 Sopas y cremas"],["ensaladas","🥗 Ensaladas"],["pescado","🐟 Pescados y mariscos"],["legumbres","🫘 Legumbres"],
+  ["pocos","5 ingredientes o menos"],["sincoccion","❄️ Sin cocción"],
   ["desayuno","☕ Desayunos"],["almuerzo","🍲 Almuerzos"],["cena","🌙 Cenas"],["colacion","🍎 Colaciones"]];
+/* "Económicas" = el tercio más barato por porción entre tus recetas con todos los precios (se recalcula si cambian recetas o precios) */
+let REC_UMBRAL = {k:"", v:null};
+function umbralEconomico(){
+  const k = S.recetas.length+"|"+S.precios.length;
+  if(REC_UMBRAL.k !== k){
+    const cs = S.recetas.map(r=>calculaReceta(r,null)).filter(c=>!c.sinPrecio.length && c.costoPorcion>0).map(c=>c.costoPorcion).sort((a,b)=>a-b);
+    REC_UMBRAL = {k, v: cs.length ? cs[Math.floor((cs.length-1)/3)] : null};
+  }
+  return REC_UMBRAL.v;
+}
+const ingCats = r => (r.ing||[]).map(i=>(alimento(i.alim)||{}).cat);
 function enCategoria(r, c){
   switch(REC_CAT){
     case "": return true;
@@ -1003,6 +1016,13 @@ function enCategoria(r, c){
     case "rapida": { const m = minutosReceta(r); return m!=null && m<=30; }
     case "veg": return !!infoReceta(r).estilo;
     case "proteina": return (c.porPorcion.prot||0) >= 25;
+    case "economica": { const u = umbralEconomico(); return u!=null && !c.sinPrecio.length && c.costoPorcion>0 && c.costoPorcion <= u; }
+    case "sopas": return /\b(sopa|crema|cazuela|caldo|carbonada|consome|charquican)/.test(sinTildes(r.nombre));
+    case "ensaladas": return /\bensalada/.test(sinTildes(r.nombre));
+    case "pescado": return ingCats(r).includes("Pescados");
+    case "legumbres": return ingCats(r).includes("Legumbres");
+    case "pocos": { const k = (r.ing||[]).map(i=>alimento(i.alim)).filter(a=>a && !BASICOS.some(b=>sinTildes(a.nombre).startsWith(b))).length; return k>0 && k<=5; }
+    case "sincoccion": return (r.pasos||[]).length>0 && !(n(r.minCoc)>0) && !/cocin|hierv|horn|sofr|tuest|salte|frie|calient|microond/.test(sinTildes((r.pasos||[]).join(" ")));
     default: return r.momento===REC_CAT;
   }
 }
