@@ -875,7 +875,8 @@ function tengoEnCasa(id){
 function compraADespensa(id, gramos){
   const a = alimento(id); if(!a) return;
   S.compras.aDespensa = S.compras.aDespensa || {};
-  const d = {id: uid(), nombre: a.nombre, alim: id, cantidad: gramos>0 ? Math.round(gramos) : null, unidad: "g", vence: null, origen: "compra", fecha: hoyISO()};
+  const d = {id: uid(), nombre: a.nombre, alim: id, cantidad: gramos>0 ? Math.round(gramos) : null, unidad: "g", vence: null, origen: "compra", fecha: hoyISO(), compra: hoyISO(),
+    lugar: ["Carnes","Pescados","Lácteos","Huevos","Verduras"].includes(a.cat) ? "refri" : "despensa"};   // sugerido; se puede cambiar
   S.despensa = (S.despensa||[]).concat(d);
   S.compras.aDespensa[id] = d.id;
 }
@@ -2527,7 +2528,7 @@ function tablaCSV(tipo){
     case "registro": return [["fecha","comida","alimento o receta","cantidad","kcal","proteína g","carbohidratos g","grasa g"],
       ...S.registro.map(r=>[r.fecha, r.franja, r.nombre||"", r.cantidad||"", r.nut?r.nut.kcal:null, r.nut?r.nut.prot:null, r.nut?r.nut.carb:null, r.nut?r.nut.gras:null])];
     case "despensa": return [["producto","cantidad","unidad","vence","alimento enlazado"],
-      ...(S.despensa||[]).map(x=>[x.nombre, x.cant, x.unidad, x.vence||"", x.alim ? nom(x.alim) : ""])];
+      ...(S.despensa||[]).map(x=>[x.nombre, x.cantidad, x.unidad, x.vence||"", x.alim ? nom(x.alim) : ""])];
     case "alimentos": return [["alimento","categoría","kcal/100 g","proteína","carbohidratos","grasa","fibra","sodio mg","fuente"],
       ...S.alimentos.map(a=>[a.nombre, a.cat, a.kcal, a.prot, a.carb, a.gras, a.fib, a.sod, a.fuente||""])];
     case "recetas": return [["receta","momento","porciones","minutos","kcal por porción","proteína por porción","costo por porción","valoración","favorita","propuesta sin revisar"],
@@ -3192,8 +3193,11 @@ function etiquetaVence(iso){
   if(k<=3) return `<span class="pastilla aviso">vence en ${k} día${k===1?"":"s"}</span>`;
   return `<span class="pastilla">vence ${fechaCorta(iso)}</span>`;
 }
+/* §28 dónde se guarda cada cosa */
+const LUGARES = [["despensa","🥫","Despensa"],["refri","🧊","Refrigerador"],["congelador","❄️","Congelador"]];
+let DESP_LUGAR = "";
 function vistaDespensa(){
-  const lista = (S.despensa||[]).slice().sort((a,b)=>{
+  const lista = (S.despensa||[]).filter(x=>!DESP_LUGAR || (x.lugar||"despensa")===DESP_LUGAR).slice().sort((a,b)=>{
     const x = diasHasta(a.vence), y = diasHasta(b.vence);
     if(x===null && y===null) return a.nombre.localeCompare(b.nombre,"es");
     if(x===null) return 1; if(y===null) return -1; return x-y;
@@ -3204,13 +3208,15 @@ function vistaDespensa(){
     <div class="fila sep"><div><strong>Lo que tienes en casa</strong>
       <div class="chico">${lista.length} producto${lista.length===1?"":"s"}${pronto ? ` · ${pronto} por vencer` : ""}</div></div>
       <button class="btn chica" id="add-desp">+ Agregar</button></div>
+    ${(S.despensa||[]).length ? `<div class="chips" style="margin-top:.5rem"><button data-desp-lugar="" class="${!DESP_LUGAR?"on":""}">Todo</button>${LUGARES.map(([k,ic,t])=>{ const c = (S.despensa||[]).filter(x=>(x.lugar||"despensa")===k).length;
+      return c ? `<button data-desp-lugar="${k}" class="${DESP_LUGAR===k?"on":""}">${ic} ${t} (${c})</button>` : ""; }).join("")}</div>` : ""}
   </div>
   ${lista.length ? `<div class="tarjeta ajustada">${lista.map(x=>`
     <div class="item">
-      <div class="miniatura">🥫</div>
+      <div class="miniatura">${(LUGARES.find(l=>l[0]===(x.lugar||"despensa"))||LUGARES[0])[1]}</div>
       <div class="crece" data-edita-desp="${esc(x.id)}" style="cursor:pointer">
         <div class="tit">${esc(x.nombre)}</div>
-        <div class="chico">${x.cantidad==null ? "cantidad sin anotar" : esc(String(x.cantidad).replace(".",","))+" "+esc(x.unidad||"")} ${etiquetaVence(x.vence)}</div>
+        <div class="chico">${x.cantidad==null ? "cantidad sin anotar" : esc(String(x.cantidad).replace(".",","))+" "+esc(x.unidad||"")} ${etiquetaVence(x.vence)}${x.abierto ? ` <span class="pastilla">abierto ${fechaCorta(x.abierto)}</span>` : ""}${x.precio ? ` · ${clp(x.precio)}${x.tienda ? " en "+esc(x.tienda) : ""}` : ""}</div>
       </div>
       <button class="btn peligro chica" data-quita-desp="${esc(x.id)}" aria-label="Quitar ${esc(x.nombre)}">Quitar</button>
     </div>`).join("")}</div>`
@@ -3219,7 +3225,7 @@ function vistaDespensa(){
   <p class="chico">Lo que marques como comprado en Compras entra aquí solo. Al cocinar una receta puedes descontar lo usado, y la lista de compras no te pide lo que ya tienes.</p>`;
 }
 function modalDespensa(id){
-  const it = (S.despensa||[]).find(x=>x.id===id) || {id:null, nombre:"", cantidad:null, unidad:"un", vence:""};
+  const it = (S.despensa||[]).find(x=>x.id===id) || {id:null, nombre:"", cantidad:null, unidad:"un", vence:"", lugar: DESP_LUGAR || "despensa"};
   const nombres = [...new Set(S.alimentos.map(a=>a.nombre))].slice(0,1500);
   abreModal(`<h2>${it.id ? "Editar" : "Agregar a la despensa"}</h2>
     <label>Qué tienes</label><input id="de-nombre" list="de-lista" value="${esc(it.nombre)}" placeholder="Ej.: arroz, huevos, leche">
@@ -3229,16 +3235,31 @@ function modalDespensa(id){
       <div><label>Unidad</label><select id="de-uni">${UNIDADES.map(u=>`<option ${u===it.unidad?"selected":""}>${u}</option>`).join("")}</select></div>
     </div>
     <label>Vence (opcional)</label><input id="de-vence" type="date" value="${esc(it.vence||"")}">
+    <label>Dónde lo guardas</label>
+    <div class="chips" id="de-lugar">${LUGARES.map(([k,ic,t])=>`<button type="button" data-l="${k}" class="${(it.lugar||"despensa")===k?"on":""}">${ic} ${t}</button>`).join("")}</div>
+    <details style="margin-top:.5rem"><summary class="chico">Más datos (opcional): apertura, compra y precio</summary>
+      <div class="grid2">
+        <div><label>Abierto el</label><input id="de-abierto" type="date" value="${esc(it.abierto||"")}"></div>
+        <div><label>Comprado el</label><input id="de-compra" type="date" value="${esc(it.compra||"")}"></div>
+        <div><label>Precio pagado ($)</label><input id="de-precio" type="text" inputmode="numeric" value="${it.precio!=null?esc(it.precio):""}"></div>
+        <div><label>Dónde lo compraste</label><input id="de-tienda" value="${esc(it.tienda||"")}"></div>
+      </div></details>
     <div class="fila" style="margin-top:1rem"><button class="btn gris" id="de-cancela">Cancelar</button><button class="btn" id="de-guarda" style="flex:1">Guardar</button></div>`);
   $("#de-cancela").addEventListener("click", cierraModal);
+  let lugar = it.lugar || "despensa";
+  document.querySelectorAll("#de-lugar [data-l]").forEach(b=>b.addEventListener("click", ()=>{ lugar = b.dataset.l;
+    document.querySelectorAll("#de-lugar [data-l]").forEach(x=>x.classList.toggle("on", x===b)); }));
   $("#de-guarda").addEventListener("click", ()=>{
     const nombre = $("#de-nombre").value.trim();
     if(!nombre){ avisa("Escribe qué producto es."); return; }
     const t = $("#de-cant").value.trim().replace(",",".");
     const cant = t==="" ? null : parseFloat(t);
     const a = S.alimentos.find(a=>a.nombre.toLowerCase()===nombre.toLowerCase());
-    const d = {id: it.id || uid(), nombre, alim: a ? a.id : null,
-      cantidad: isFinite(cant) ? cant : null, unidad: $("#de-uni").value, vence: $("#de-vence").value || null};
+    const pr = n(String($("#de-precio").value).replace(/[.$\s]/g,""));
+    const d = Object.assign({}, it, {id: it.id || uid(), nombre, alim: a ? a.id : (it.nombre===nombre ? it.alim : null),
+      cantidad: isFinite(cant) ? cant : null, unidad: $("#de-uni").value, vence: $("#de-vence").value || null,
+      lugar, abierto: $("#de-abierto").value || null, compra: $("#de-compra").value || null,
+      precio: pr>0 ? pr : null, tienda: $("#de-tienda").value.trim() || null});
     S.despensa = (S.despensa||[]).filter(x=>x.id!==d.id).concat(d);
     guardar("despensa"); cierraModal(); render();
   });
@@ -4157,6 +4178,7 @@ function conecta(){
   on("[data-gasto-borra]","click", e=>{ const id = e.currentTarget.dataset.gastoBorra;
     confirma("¿Borrar este gasto?", ()=>{ S.prefs.gastos = gastos().filter(g=>g.id!==id); guardar("prefs"); render(); }, "Borrar"); });
   on("[data-sust]","click", e=>{ const r = receta(RECETA_ABIERTA); if(r) modalSustituir(r, n(e.currentTarget.dataset.sust)); });
+  on("[data-desp-lugar]","click", e=>{ DESP_LUGAR = e.currentTarget.dataset.despLugar; render(); });
   on("[data-valor]","click", e=>{ const r = receta(RECETA_ABIERTA); if(!r) return; const k = n(e.currentTarget.dataset.valor);
     r.valor = n(r.valor)===k ? null : k; guardar("recetas"); render(); });
   on("[data-csv]","click", e=>exportaCSV(e.currentTarget.dataset.csv));
