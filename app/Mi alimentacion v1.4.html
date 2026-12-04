@@ -2281,6 +2281,22 @@ function gruposSemana(){
   }));
   return {g, comidas};
 }
+/* Vitaminas y minerales de la semana planificada (por persona) y alimentos más usados.
+   Referencia: Valores Diarios de etiquetado de la FDA (EE.UU., 2016), para adultos; orientativos, no individuales. */
+const VD_MICROS = {ca:1300, fe:18, mg:420, po:4700, zn:11, vc:90, va:900, vd:20, b12:2.4, fol:400};
+function microsSemana(){
+  const t = {}, falta = {}, usos = {}, ph = porcionesHogar();
+  DIAS.forEach((_,d)=> S.prefs.franjas.forEach(f=>{
+    const sl = slot(d,f); if(!sl) return;
+    const rec = receta(sl.rec); if(!rec) return;
+    const factor = (n(sl.porciones)||1)/(rec.porciones||1)/ph;
+    (rec.ing||[]).forEach(i=>{ const a = alimento(i.alim); if(!a) return; const g = n(i.g)*factor;
+      if(sl.sobraDe==null) usos[a.id] = (usos[a.id]||0) + n(i.g)*(n(sl.porciones)||1)/(rec.porciones||1);
+      Object.keys(VD_MICROS).forEach(k=>{ const v = a.micro ? a.micro[k] : null;
+        if(v==null){ if(g>0) falta[k] = true; return; } t[k] = (t[k]||0) + v*g/100; }); });
+  }));
+  return {t, falta, usos};
+}
 function fechaMenos(iso, k){ const d = new Date(iso+"T12:00:00"); d.setDate(d.getDate()-k); return d.toISOString().slice(0,10); }
 function filaMeta(et, valor, meta, txt, sentido){
   // sentido "max": pasarse es malo (sodio); si no, llegar a la meta es lo bueno
@@ -2323,9 +2339,22 @@ function vistaEstadisticas(){
     <div class="item"><div class="crece">Pescados y mariscos</div><span class="pastilla ${(comidas["Pescados"]||0)>=2?"ok":"aviso"}">${comidas["Pescados"]||0} comida${(comidas["Pescados"]||0)===1?"":"s"} a la semana</span></div>
     <div class="chico" style="margin-top:.3rem">Las Guías Alimentarias de Chile recomiendan legumbres y pescado al menos 2 veces por semana.</div>
     <hr>
+    ${(()=>{ const ms = microsSemana();
+      const filas = MICROS.filter(([k])=>VD_MICROS[k]).map(([k,et,u])=>{ const v = (ms.t[k]||0)/nd;
+        return filaMeta(et, v, VD_MICROS[k], `${ms.falta[k]?"≥ ":""}${(v<10 ? r1(v) : Math.round(v)).toLocaleString("es-CL")} ${u} · ${Math.round(v/VD_MICROS[k]*100)}%`); }).join("");
+      const top = Object.entries(ms.usos).sort((a,b)=>b[1]-a[1]).slice(0,5);
+      return `<h3>Vitaminas y minerales</h3>
+      <div class="chico">Promedio al día por persona frente al Valor Diario de referencia (FDA, adultos). Es orientativo: tus necesidades pueden ser distintas.</div>
+      ${filas}
+      <div class="chico" style="margin-top:.3rem">"≥" = algún alimento no tiene ese dato.</div>
+      ${top.length ? `<hr><h3>Lo que más usas esta semana</h3>${top.map(([id,g])=>{ const a = alimento(id);
+        return `<div class="fila sep" style="margin:.3rem 0"><span>${esc(a.nombre.split(",")[0])}</span><span class="chico">${g>=1000 ? r1(g/1000).toString().replace(".",",")+" kg" : r0(g)+" g"}</span></div>`; }).join("")}` : ""}
+      <hr>`; })()}
     <h3>Costo</h3>
     <div class="fila sep"><span>Semana completa (todo el hogar)</span><strong>${clp(costo)}</strong></div>
     <div class="fila sep"><span>Por persona al día</span><strong>${clp(costo/nd/ph)}</strong></div>
+    ${costo>0 ? `<div class="fila sep"><span>Proteína por cada $1.000</span><strong>${minimo(prom,"prot")}${r1(prom.prot*nd*ph/costo*1000).toString().replace(".",",")} g</strong></div>
+    <div class="fila sep"><span>Calorías por cada $1.000</span><strong>${minimo(prom,"kcal")}${r0(prom.kcal*nd*ph/costo*1000)} kcal</strong></div>` : ""}
     <div class="chico">Presupuesto semanal: ${clp(S.prefs.presupuesto)}.</div>
     ${(()=>{ let tot = 0, falta = 0, k = 0;
       DIAS.forEach((_,d)=>S.prefs.franjas.forEach(f=>{ const sl = slot(d,f); if(!sl || sl.sobraDe!=null) return; const r = receta(sl.rec); if(!r) return;
