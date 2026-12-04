@@ -1,0 +1,58 @@
+# Lee cada noche, por tandas, la ficha de los productos de alimentos de Jumbo y Santa Isabel (código de barras,
+# tabla nutricional, porción, ingredientes) y la agrega a data/supermercados/fichas.jsonl (autorizado por el
+# propietario el 2026-12-04; condiciones en docs/SOURCES.md). Cada ficha se lee una vez y se relee cada 180 días.
+# Respeta robots.txt, pausa ≥ 2 s entre visitas y se detiene si el sitio bloquea. Comparte turno con el lector
+# semanal de precios: nunca leen los sitios al mismo tiempo.
+name: Fichas supermercados (por tandas)
+
+on:
+  schedule:
+    - cron: "13 6 * * *"    # todos los días 06:13 UTC (madrugada en Chile)
+  workflow_dispatch:
+    inputs:
+      horas:
+        description: "Horas de lectura en esta tanda"
+        default: "4"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lectura-supermercados
+  cancel-in-progress: false
+
+jobs:
+  tanda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Leer fichas
+        run: |
+          set -euo pipefail
+          python3 -u scripts/fichas_supermercado.py leer app/datos/supermercados.json data/supermercados/fichas.jsonl --horas "${{ github.event.inputs.horas || '4' }}"
+          python3 scripts/export_app_supermercados.py --solo-etiquetas app/datos/supermercados.json
+      - name: Pruebas
+        run: |
+          pip install pytest==9.1.1
+          python3 -m pytest -q tests
+      - name: Guardar
+        run: |
+          if git diff --quiet -- data/supermercados/fichas.jsonl app/datos/supermercados.json; then echo "Sin cambios."; exit 0; fi
+          git config user.name "fichas-supermercados-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp data/supermercados/fichas.jsonl /tmp/fichas_tanda.jsonl
+          for intento in 1 2 3; do
+            git add data/supermercados/fichas.jsonl app/datos/supermercados.json
+            git commit -q -m "Fichas supermercados: $(wc -l < data/supermercados/fichas.jsonl) productos leídos" || true
+            if git pull --rebase origin main && git push; then exit 0; fi
+            # Si otro proceso cambió los mismos archivos: partir de lo publicado y unir las fichas
+            git rebase --abort 2>/dev/null || true
+            git fetch origin main && git reset --hard origin/main
+            python3 scripts/fichas_supermercado.py fusionar data/supermercados/fichas.jsonl /tmp/fichas_tanda.jsonl
+            python3 scripts/export_app_supermercados.py --solo-etiquetas app/datos/supermercados.json
+          done
+          exit 1

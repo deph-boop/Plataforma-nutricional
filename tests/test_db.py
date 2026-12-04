@@ -376,3 +376,63 @@ def test_supermarket_matching_links_without_guessing(built, tmp_path):
     assert all(f["alimento"] is None and f["enlace"] is None for f in filas if f["nombre"].startswith("Galletas"))
     app = {x["i"] for x in json.loads((ROOT / "app" / "datos" / "catalogo.json").read_text(encoding="utf-8"))}
     assert all(f["alimento"] in app for f in filas if f["alimento"])           # la app puede mostrar su nutrición
+
+
+def test_supermarket_product_page_label(built, tmp_path):
+    """Ficha de producto: código de barras, tabla nutricional (por 100 g y porción), porción; sin dato = None."""
+    import fichas_supermercado as F
+    import export_app_supermercados as X
+    esc = lambda s: s.replace('"', '\\"')
+    tabla = esc(json.dumps([{"key": "Energía (kCal)", "gramsMilliliters": "363", "onePortion": "181,5"},
+                            {"key": "Proteínas (g)", "gramsMilliliters": "6,40", "onePortion": "3,20"},
+                            {"key": "Hidratos de Carbono disponibles (g)", "gramsMilliliters": "79,7", "onePortion": "39,85"},
+                            {"key": "Fibra (g)", "gramsMilliliters": "trazas", "onePortion": ""},
+                            {"key": "Sodio (mg)", "gramsMilliliters": "1.250", "onePortion": "625"},
+                            {"key": "portionsByContainer", "gramsMilliliters": "20"}], ensure_ascii=False, separators=(",", ":")))
+    html = ('<script type="application/ld+json">{"@type":"Product","name":"Arroz G2 1 kg","sku":"16773",'
+            '"gtin":"7807910006596"}</script><script>self.__next_f.push([1,"'
+            + esc('{"key":"ingredients","value":["arroz grado 2"]},{"key":"portion","value":["1/4 taza (50 g)"]},'
+                  '{"key":"portionsByContainer","value":["20"]},{"key":"País de Origen","value":["Argentina"]}')
+            + ',\\"nutritionalTableList\\":' + tabla + '"])</script>')
+    d = F.leer_ficha(html)
+    assert d["gtin"] == "7807910006596" and d["sku"] == "16773"
+    assert (d["ingredientes"], d["porcion"], d["porcion_g"], d["porciones"], d["origen"]) == \
+        ("arroz grado 2", "1/4 taza (50 g)", 50, 20, "Argentina")
+    assert "portionsByContainer" not in d["nut"]
+    n = F.nutrientes_de(d["nut"])
+    assert n["energy_kcal"] == (363, 181.5) and n["protein"] == (6.4, 3.2) and n["sodium"] == (1250, 625)
+    assert n["carbohydrate_available"] == (79.7, 39.85) and n["fiber"] == (None, None)   # "trazas" no es 0
+    assert F.leer_ficha("<html>sin ficha</html>") is None
+    assert F.numero("<0,5") is None and F.numero("1.250,5") == 1250.5 and F.numero("0") == 0
+
+    # archivo de fichas: unir lecturas (queda la más reciente) y anexarlas a la exportación de la app
+    a, b = tmp_path / "a.jsonl", tmp_path / "b.jsonl"
+    F.guardar_ordenado(a, {"/arroz/p": {"ruta": "/arroz/p", "tienda": "Jumbo", "fecha": "2026-12-01", "sin_ficha": True}})
+    F.guardar_ordenado(b, {"/arroz/p": dict(d, ruta="/arroz/p", tienda="Jumbo", fecha="2026-12-04"),
+                           "/otro/p": {"ruta": "/otro/p", "tienda": "Jumbo", "fecha": "2026-12-04"}})
+    assert F.fusionar(a, b) == {"fichas": 2}
+    data = {"campos": ["tienda", "ruta", "nombre"], "p": [["Jumbo", "/arroz/p", "Arroz"], ["Jumbo", "/otro/p", "Otro"],
+                                                          ["Jumbo", "/nunca/p", "X"]]}
+    assert X.anexar_etiquetas(data, a) == 1
+    fila = dict(zip(data["campos"], data["p"][0]))
+    assert fila["ean"] == "7807910006596"
+    assert fila["etiqueta"] == [363, 6.4, 79.7, None, None, None, None, 1250, 50, 20]
+    assert data["p"][1][-1] is None and data["p"][2][-2:] == [None, None]
+
+    # carga a la base
+    _, _, extracted = built
+    db = tmp_path / "fichas.db"
+    build_db.build(str(extracted), str(db))
+    con = sqlite3.connect(db)
+    rid = con.execute("SELECT id FROM retailers WHERE name='Jumbo'").fetchone()[0]
+    con.execute("INSERT INTO retailer_products(id,retailer_id,url,name,first_seen,last_seen) VALUES (1,?,?,?,?,?)",
+                (rid, "https://www.jumbo.cl/arroz/p", "Arroz", "2026-12-04", "2026-12-04"))
+    con.commit()
+    con.close()
+    st = F.cargar(str(db), a)
+    assert st["productos_con_ficha"] == 1 and st["con_energia_por_100"] == 1
+    assert F.cargar(str(db), a) == st                                          # idempotente
+    con = sqlite3.connect(db)
+    assert con.execute("SELECT gtin, portion_g FROM retailer_labels").fetchone() == ("7807910006596", 50)
+    assert con.execute("SELECT per_100 FROM retailer_label_nutrients WHERE nutrient_code='fiber'").fetchone() is None
+    con.close()

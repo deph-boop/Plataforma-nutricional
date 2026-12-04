@@ -1277,17 +1277,43 @@ const SWF = {q:"", tienda:"", cat:"", orden:"kilo", ofertas:false, nut:false, ma
 let CAT_ID = null;
 const catPorId = i => { if(!CATALOGO || !i) return null; if(!CAT_ID) CAT_ID = new Map(CATALOGO.map(c=>[c.i,c])); return CAT_ID.get(i) || null; };
 const medidaDe = x => x.pm > 0 && x.med ? x.med : (x.u==="g" ? "kg" : x.u==="ml" ? "l" : "un");
+/* Nutrición por 100 g/ml de un producto: 1) tabla de su propia ficha en el sitio (x.et);
+   2) enlace al catálogo (etiqueta Open Food Facts o alimento genérico aprox.). null si no hay. */
+const ET = ["k","p","h","g","sat","az","fi","s","porcion","porciones"];
+function nutSuper(x){
+  if(x.et){ const o = Object.fromEntries(ET.map((c,i)=>[c, x.et[i]])); o.tipo = "ficha"; return o; }
+  const c = catPorId(x.al); if(!c) return null;
+  return {k:c.k, p:c.p, h:c.h, g:c.g, fi:c.fi, s:c.s, tipo: x.en==="e" ? "off" : "generico", nombre:c.n};
+}
 function protPorMil(x){           // gramos de proteína por cada $1.000 (solo productos por kilo o litro con nutrición)
-  const c = catPorId(x.al);
+  const c = nutSuper(x);
   if(!c || c.p == null || !(x.pk > 0) || medidaDe(x) === "un") return null;
   return c.p * 10 / x.pk * 1000;
 }
 function lineaNutSuper(x){
-  if(!x.al) return "";
-  if(CAT_ESTADO !== "listo") return `<div class="chico">${CAT_ESTADO==="error" ? "" : "Nutrición: cargando…"}</div>`;
-  const c = catPorId(x.al); if(!c) return "";
+  if(!x.et && !x.al) return "";
+  if(!x.et && CAT_ESTADO !== "listo") return `<div class="chico">${CAT_ESTADO==="error" ? "" : "Nutrición: cargando…"}</div>`;
+  const c = nutSuper(x); if(!c) return "";
   const pr = protPorMil(x);
-  return `<div class="chico">🥗 ${x.en==="e" ? "Etiqueta del producto" : `Como «${esc(c.n)}» (aprox.)`}: ${c.k!=null ? r0(c.k)+" kcal" : "kcal sin dato"}${c.p!=null ? " · "+r1(c.p)+" g prot" : ""} por 100 g${pr!=null ? ` · ${r1(pr)} g prot por $1.000` : ""}</div>`;
+  const origen = c.tipo==="ficha" ? "🏷 Etiqueta (ficha del supermercado)" : c.tipo==="off" ? "🥗 Etiqueta del producto" : `🥗 Como «${esc(c.nombre)}» (aprox.)`;
+  return `<div class="chico">${origen}: ${c.k!=null ? r0(c.k)+" kcal" : "kcal sin dato"}${c.p!=null ? " · "+r1(c.p)+" g prot" : ""} por 100 g${c.porcion ? ` · porción ${r0(c.porcion)} g` : ""}${pr ? ` · ${r1(pr)} g prot por $1.000` : ""}</div>`;
+}
+const CAT_SUPER = {"despensa":"Abarrotes","lacteos-y-quesos":"Lácteos","lacteos-huevos-y-congelados":"Lácteos","quesos-y-fiambres":"Lácteos",
+  "carniceria":"Carnes","carnes-y-pescados":"Carnes","fiambreria-y-encurtidos":"Carnes","frutas-y-verduras":"Verduras",
+  "bebidas-aguas-y-jugos":"Bebidas","botilleria":"Bebidas","panaderia-y-pasteleria":"Cereales"};
+/* Crea "mi alimento" con la tabla nutricional de la ficha del producto (para recetas y el registro diario) */
+function desdeEtiqueta(x){
+  const ref = x.ean ? "ean:"+x.ean : "sw:"+x.url;
+  const ya = S.alimentos.find(a=>a.ref===ref); if(ya) return ya.id;
+  const c = nutSuper(x), cat = (catPorId(x.al)||{}).c || CAT_SUPER[x.cat] || "Otros";
+  const micro = {}; if(c.sat!=null) micro.sat = c.sat; if(c.az!=null) micro.az = c.az;
+  const a = {id:uid(), ref, nombre:x.nombre, nombreOriginal:null, cat, variedad:[x.marca, c.porcion ? `porción ${r0(c.porcion)} g` : ""].filter(Boolean).join(" · "),
+    subcategoria:null, unidadMedida: x.u==="ml" ? "ml" : "g", kcal:c.k, prot:c.p, carb:c.h, gras:c.g, fib:c.fi, sod:c.s,
+    micro: Object.keys(micro).length ? micro : null,
+    fuente:`Etiqueta del producto publicada en su ficha web (Jumbo / Santa Isabel)${x.ean?` · código ${x.ean}`:""} · hidratos de carbono "disponibles" (norma chilena)`,
+    comestible:100, gramosPorUnidad: (x.u==="g"||x.u==="ml") && x.tam > 0 ? x.tam : null, factorCocido:null, foto:""};
+  S.alimentos.push(a); guardar("alimentos");
+  return a.id;
 }
 function porMedida(x){            // precio por kilo/litro/unidad: el que informa la tienda o, si no, calculado del tamaño
   const calc = x.tam > 0 ? (x.u === "un" ? x.precio/x.tam : x.precio/x.tam*1000) : null;
@@ -1314,7 +1340,8 @@ function cargaSuperWeb(){
           marca:f[k.marca]||"", cat:d.cats[f[k.cat]], precio:f[k.precio], normal:f[k.precio_normal],
           tarjeta:f[k.precio_tarjeta], tam:f[k.tamano], u:f[k.unidad], disp:f[k.disponible],
           pm: k.precio_medida != null ? f[k.precio_medida] : null, med: k.medida != null ? f[k.medida] : null,
-          al: k.alimento != null ? f[k.alimento] : null, en: k.enlace != null ? f[k.enlace] : null};
+          al: k.alimento != null ? f[k.alimento] : null, en: k.enlace != null ? f[k.enlace] : null,
+          ean: k.ean != null ? f[k.ean] : null, et: k.etiqueta != null ? f[k.etiqueta] : null};
         x._n = normaliza(x.nombre + " " + x.marca); x.pk = porMedida(x); return x;
       });
       delete d.p; SW = d; SW_ESTADO = "listo"; if(SUBVISTA==="super") render();
@@ -1330,7 +1357,7 @@ function vistaSuper(){
     : "Cargando productos de supermercado…"}</div></div>`;
   const toks = normaliza(SWF.q).split(/\s+/).filter(Boolean);
   let l = SW.items.filter(x=> (!SWF.tienda || x.tienda===SWF.tienda) && (!SWF.cat || x.cat===SWF.cat)
-                         && (!SWF.ofertas || x.normal) && (!SWF.nut || x.al) && toks.every(t=> x._n.includes(t)));
+                         && (!SWF.ofertas || x.normal) && (!SWF.nut || x.al || x.et) && toks.every(t=> x._n.includes(t)));
   const cmp = {kilo:(a,b)=> (a.pk ?? Infinity) - (b.pk ?? Infinity), precio:(a,b)=> a.precio - b.precio,
                prot:(a,b)=> (protPorMil(b) ?? -1) - (protPorMil(a) ?? -1),
                nombre:(a,b)=> a.nombre.localeCompare(b.nombre)}[SWF.orden];
@@ -1374,8 +1401,11 @@ function modalUsarSuper(x){
     <h2>Usar este precio</h2>
     <p class="chico"><strong>${esc(x.nombre)}</strong> · ${esc(x.tienda)} · ${clp(x.precio)}${x.normal?" (oferta)":""}</p>
     <label>¿A cuál de tus alimentos corresponde?</label>
-    ${selectAlimentos("su-al", (S.alimentos.find(a=>x.al && a.ref===x.al)||{}).id || adivinaAlimento(x.nombre, S.alimentos, S.prefs.boletaAlias || {}))}
-    ${(()=>{ const c = catPorId(x.al); return c && !S.alimentos.some(a=>a.ref===c.i)
+    ${selectAlimentos("su-al", (S.alimentos.find(a=>(x.ean && a.ref==="ean:"+x.ean) || (x.al && a.ref===x.al))||{}).id || adivinaAlimento(x.nombre, S.alimentos, S.prefs.boletaAlias || {}))}
+    ${(()=>{
+      if(x.et) return S.alimentos.some(a=>a.ref===(x.ean ? "ean:"+x.ean : "sw:"+x.url)) ? ""
+        : `<button class="btn sec chica" id="su-agrega" style="margin:.2rem 0 .5rem">+ Agregar este producto a mis alimentos (con su etiqueta)</button>`;
+      const c = catPorId(x.al); return c && !S.alimentos.some(a=>a.ref===c.i)
       ? `<button class="btn sec chica" id="su-agrega" style="margin:.2rem 0 .5rem">+ Agregar «${esc(c.n)}» a mis alimentos${x.en==="e"?"":" (aprox.)"}</button>` : ""; })()}
     <div class="grid2">
       <div><label>Precio $</label><input id="su-p" type="number" inputmode="numeric" value="${x.precio}"></div>
@@ -1390,8 +1420,8 @@ function modalUsarSuper(x){
     <div id="su-res" class="chico" style="margin-top:.4rem"></div>`);
   $("#su-cancelar").addEventListener("click", cierraModal);
   if($("#su-agrega")) $("#su-agrega").addEventListener("click", e=>{
-    const c = catPorId(x.al); if(!c) return;
-    const id = desdeCatalogo(c), sel = $("#su-al");
+    const c = x.et ? null : catPorId(x.al); if(!x.et && !c) return;
+    const id = x.et ? desdeEtiqueta(x) : desdeCatalogo(c), sel = $("#su-al");
     if(![...sel.options].some(o=>o.value===id)) sel.insertAdjacentHTML("beforeend", `<option value="${id}">${esc(alimento(id).nombre)}</option>`);
     sel.value = id; e.currentTarget.remove();
   });

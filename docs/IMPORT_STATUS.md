@@ -38,6 +38,11 @@ marca), 1.761 por reglas genéricas (`data/mappings/super_genericos.csv`, 202 re
 Solo se enlaza a alimentos con energía conocida (los que la app tiene). Tamaño de packs recalculado en 1.091 productos;
 308 con precio por kilo del sitio incoherente con el tamaño (la app no los usa para ordenar).
 
+Fichas de producto (desde 2026-12-04, `scripts/fichas_supermercado.py`): 15.543 fichas distintas por leer
+(Jumbo y Santa Isabel comparten). Muestra de 40: 37 con tabla nutricional, 40 con código de barras, 36 con
+ingredientes, 35 con porción en gramos, 0 con sellos en la ficha. Ritmo ≈ 14 fichas por minuto. Avance real:
+contar líneas de `data/supermercados/fichas.jsonl`. Tandas: `.github/workflows/fichas-supermercados.yml`.
+
 ### Exportación a la app (manual)
 `python3 scripts/export_app_catalogo.py data/nutricion.db data/extracted/catalogo.json app/datos` → 13.097 alimentos,
 441 nutrientes extra en 64 partes (8,8 MB en total; la app baja ~1 parte de ≤280 KB por alimento abierto).

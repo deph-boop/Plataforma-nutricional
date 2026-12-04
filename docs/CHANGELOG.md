@@ -14,6 +14,8 @@
 - Supermercado online: catálogo completo de Jumbo y Santa Isabel (32.292 productos), actualización semanal.
 - Revisión de términos de Jumbo, Santa Isabel y Tottus (docs/SOURCES.md).
 - Nueva pantalla "Boleta": precios pagados desde el texto de la boleta, con revisión antes de guardar.
+- Fichas de producto Jumbo/Santa Isabel: código de barras y tabla nutricional de la etiqueta (lectura nocturna por
+  tandas); la app las muestra y permite agregar el producto con su etiqueta a "mis alimentos". Enlace exacto por código.
 - Supermercado: 3.239 productos enlazados con su nutrición (etiqueta o alimento genérico aprox.); filtro "Solo con
   nutrición", orden "Más proteína por $", "Agregar a mis alimentos". Tamaño de packs corregido; precio por kilo dudoso marcado.
 - Corregido: un nutriente sin dato ya no se suma como 0. Totales marcados "≥" y fichas con "sin dato".

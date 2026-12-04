@@ -34,6 +34,11 @@
   verduras 60 %, carnes ~40 %, despensa 24 %, lácteos ~21 %. Galletas, yogures, salsas, etc. quedan sin enlace (no se
   adivina). Muestras revisadas a mano (190 productos): errores encontrados corregidos con exclusiones.
   En la app: filtro "Solo con nutrición", orden "Más proteína por $" y botón "Agregar … a mis alimentos" al usar un precio.
+- **Fichas de producto (2026-12-04, en curso):** se lee la ficha de cada producto de alimentos (15.543 fichas
+  distintas, ~18 h en tandas nocturnas): código de barras, tabla nutricional por 100 g y por porción, porción,
+  ingredientes, origen (`data/supermercados/fichas.jsonl`, en git). La app muestra "🏷 Etiqueta (ficha del
+  supermercado)" y "Agregar este producto a mis alimentos (con su etiqueta)" → sirve en recetas y registro diario.
+  El código de barras también enlaza exacto con Open Food Facts (96 productos con las primeras fichas).
 - Corregido el tamaño de packs ("Pack 6 un. Leche 200 ml" = 1.200 ml; antes 200 ml) en 1.091 productos. Si el precio por
   kilo del sitio y el tamaño no cuadran (308 productos, a veces error del propio sitio) se muestra "precio por kilo dudoso".
 - La app lee `app/datos/odepa.json` (actualizado semanalmente por GitHub Actions) con respaldo interno. Recetas: 66.
@@ -42,13 +47,15 @@
 CLAUDE.md, README.md, .gitignore, docs/*, scripts/extract_html_data.py, app/ (subido por el propietario), backups/.
 
 ## Pruebas
-- tests/test_db.py: 21/21 OK (incluye enlace producto→alimento) (incluye lector de boletas y lector de supermercados) (incluye regla "sin dato ≠ 0" en los totales de la app, con Node) (incluye exportación del catálogo: 0 diferencias en valores principales, hash igual a la app) (incluye traductor) (importación USDA y ODEPA idempotentes; exportación solo calidad primera).
+- tests/test_db.py: 22/22 OK (incluye fichas de producto) (incluye enlace producto→alimento) (incluye lector de boletas y lector de supermercados) (incluye regla "sin dato ≠ 0" en los totales de la app, con Node) (incluye exportación del catálogo: 0 diferencias en valores principales, hash igual a la app) (incluye traductor) (importación USDA y ODEPA idempotentes; exportación solo calidad primera).
 - Navegador: la app servida por HTTP carga `datos/odepa.json` v2026-s48 y `datos/catalogo.json` (13.097); "Todos los nutrientes" pide solo `_meta.json` + 1 parte; 0 errores.
   Abierta como archivo local, el navegador no permite leer datos/odepa.json y la app usa su copia interna (esperado).
 
 ## Próxima acción concreta
 1. Workflow "Precios ODEPA semanales" verificado: ejecución manual 2026-12-03 exitosa (todos los pasos OK). Próxima automática: sábado.
 2. Verificar la primera ejecución del workflow "Precios supermercados semanales" (miércoles) o lanzarlo a mano; GitHub podría ser bloqueado por los sitios.
-3. Ampliar reglas genéricas (rúcula, carne molida sin %, café/té…) si el propietario lo pide.
+3. Revisar las tandas nocturnas de fichas (workflow "Fichas supermercados", diario 06:13 UTC) hasta completar.
+4. Empezar Fase 3 (estilo NeatEat): navegación + bienvenida de una pregunta por pantalla.
+5. Ampliar reglas genéricas (rúcula, carne molida sin %, café/té…) si el propietario lo pide.
 4. El catálogo NO se regenera solo (necesita las descargas USDA): tras reimportar, correr `scripts/export_app_catalogo.py`.
 5. Revisar 214 traducciones parciales (comida rápida/infantil EE.UU.).

@@ -37,5 +37,16 @@ lista corta (~100 productos); el propietario pidió "la mayor cantidad de produc
 - Precios **online** del sitio sin tienda elegida (no atribuidos a Temuco), con fecha y URL de cada producto.
 - Si cambian los términos o Cencosud lo pide, se detiene. Alternativa más formal: pedir permiso escrito a Cencosud.
 
+**Fichas de producto — pedido del propietario (2026-12-04).** Para aprovechar las tablas nutricionales en recetas,
+el propietario pidió leer la ficha de cada producto (robots.txt permite `/…/p`). `scripts/fichas_supermercado.py`:
+- Solo productos de alimentos (no limpieza, belleza, mascotas…); una visita por ficha y relectura cada 180 días.
+  Jumbo y Santa Isabel comparten fichas (misma dirección): 15.543 fichas distintas, ~4,3 s cada una (~18 h en total),
+  repartidas en tandas nocturnas de 4 h (`.github/workflows/fichas-supermercados.yml`), nunca al mismo tiempo que el
+  lector de precios. Mismas reglas: robots.txt, ≥ 2 s, identificación, se detiene ante 403/429/503.
+- Se guarda: código de barras (EAN), código interno, tabla nutricional por 100 g/ml y por porción, porción, porciones
+  por envase, ingredientes, contenido neto, país de origen, almacenamiento. No se guardan fotos ni textos de marketing.
+- Hidratos de carbono: la etiqueta chilena declara "disponibles" (sin fibra); USDA da "totales". Se guardan aparte
+  (`carbohydrate_available`) y la app lo indica en la fuente del alimento.
+
 Mientras tanto, la referencia automatizada de precios para Temuco es ODEPA: supermercados (promedio por sector),
 ferias, carnicerías, panaderías y Vega. ODEPA no identifica la cadena del supermercado.

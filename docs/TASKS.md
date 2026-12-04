@@ -35,4 +35,17 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 2.6 | Revisar términos de Jumbo, Santa Isabel, Tottus | Implementado (Tottus: no; Jumbo/Santa Isabel: posible con condiciones) | — |
 | 2.6b | Lector semanal del catálogo completo Jumbo/Santa Isabel + vista "Supermercado online" | Implementado y probado (autorizado 2026-12-03; workflow semanal sin ejecutar aún en GitHub) | 2.6 |
 | 2.6c | Enlazar productos del supermercado con alimentos del catálogo (nutrición automática) | Implementado y probado (3.239 de 19.296 productos de alimentos; ampliar reglas en data/mappings/super_genericos.csv) | 2.6b |
+| 2.6d | Fichas de producto: código de barras + tabla nutricional de la etiqueta (lectura por tandas nocturnas) | En ejecución (pedido 2026-12-04; ~18 h de lectura en total) | 2.6b |
 | 2.7 | Ingreso de precios por boleta/CSV para cadenas sin acceso automatizado | Implementado y probado (boleta: texto pegado vía "Texto en vivo"; OCR propio pendiente) | — |
+
+## Fase 3 — Experiencia estilo NeatEat (diseño original; MASTER_SPEC §19, §20, §34)
+| # | Tarea | Estado | Depende de |
+|---|-------|--------|-----------|
+| 3.1 | Navegación del spec: Inicio · Mi semana · Recetas · Compras · Despensa · Mi perfil (Alimentos y Supermercado pasan a menú secundario, sin perder funciones) | Pendiente | — |
+| 3.2 | Bienvenida "una pregunta por pantalla" (8 pasos §20: supermercado, personas, comidas, días, días de cocina, equipamiento, estilo, tiempo) con barra de progreso, autoguardado y omitir | Pendiente | 3.1 |
+| 3.3 | Estilo visual: tarjetas de receta con foto, iconos, tipografía, modo claro/oscuro, transiciones suaves | Pendiente | 3.1 |
+| 3.4 | Mi semana: plan por día y comida con costo y nutrición, "cambiar esta receta" | Pendiente | 3.2, 4.x |
+| 3.5 | Compras: lista automática desde el plan, agrupada por pasillo, con precio Jumbo/Santa Isabel/ODEPA y total vs presupuesto | Pendiente | 3.4, 2.6c |
+| 3.6 | Despensa: lo comprado pasa al inventario; cocinar descuenta lo usado | Pendiente | 3.5 |
+| 3.7 | Indicadores: proteína, fibra y calorías por $1.000; costo por porción | Pendiente | 2.6d |
+

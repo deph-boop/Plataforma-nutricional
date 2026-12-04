@@ -13,7 +13,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: precios-supermercados
+  group: lectura-supermercados          # mismo turno que el lector de fichas: nunca leen los sitios a la vez
   cancel-in-progress: false
 
 jobs:
@@ -41,7 +41,7 @@ jobs:
           python3 -m pytest -q tests
       - name: Guardar si cambió
         run: |
-          if git diff --quiet -- app/datos/supermercados.json; then echo "Sin cambios."; exit 0; fi
+          if git diff --quiet -- app/datos/supermercados.json; then echo "Sin cambios."; exit 0; fi   # incluye etiquetas de data/supermercados/fichas.jsonl
           git config user.name "precios-supermercados-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add app/datos/supermercados.json

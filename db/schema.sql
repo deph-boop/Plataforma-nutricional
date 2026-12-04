@@ -190,6 +190,19 @@ CREATE TABLE retailer_products (
   last_seen TEXT NOT NULL
 );
 CREATE INDEX idx_retailer_products_store ON retailer_products(retailer_id, last_seen);
+-- Ficha de cada producto (scripts/fichas_supermercado.py): código de barras y etiqueta nutricional publicada por el sitio
+CREATE TABLE IF NOT EXISTS retailer_labels (
+  product_id INTEGER PRIMARY KEY REFERENCES retailer_products(id),
+  gtin TEXT, sku TEXT,               -- código de barras (EAN) y código interno del sitio
+  ingredients TEXT, portion_text TEXT, portion_g REAL, portions_per_pack REAL,
+  net_content TEXT, origin_country TEXT, warnings TEXT,   -- warnings: sellos "ALTO EN …" si la ficha los trae
+  label_date TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS retailer_label_nutrients (
+  product_id INTEGER NOT NULL REFERENCES retailer_products(id),
+  nutrient_code TEXT NOT NULL,       -- carbohydrate_available = hidratos "disponibles" de la etiqueta chilena
+  per_100 REAL, per_portion REAL,    -- por 100 g/ml y por porción, tal como la etiqueta; NULL = sin dato
+  PRIMARY KEY (product_id, nutrient_code)) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS idx_retailer_labels_gtin ON retailer_labels(gtin);
 CREATE TABLE retailer_prices (
   product_id INTEGER NOT NULL REFERENCES retailer_products(id),
   observed_date TEXT NOT NULL,

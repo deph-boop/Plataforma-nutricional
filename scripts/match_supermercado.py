@@ -4,7 +4,8 @@
 Uso: python3 scripts/match_supermercado.py data/nutricion.db [--muestra N]
 
 Dos métodos, en orden:
- 1. "etiqueta": mismo producto en Open Food Facts (catálogo off:…): misma marca y nombre casi igual
+ 1. "etiqueta": mismo producto en Open Food Facts (catálogo off:…): primero por código de barras exacto (leído de la
+    ficha del sitio, data/supermercados/fichas.jsonl); si no, misma marca y nombre casi igual
     (similitud ponderada ≥ UMBRAL, sin palabras de sabor/variedad distintas). Da la nutrición de la etiqueta.
  2. "generico": reglas curadas en data/mappings/super_genericos.csv para alimentos cuyo tipo define la nutrición
     (fruta, verdura, carne cruda, leche, arroz, harina, legumbres, huevos…). Da un alimento genérico (USDA/INTA).
@@ -24,6 +25,7 @@ import unicodedata
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 REGLAS = ROOT / "data" / "mappings" / "super_genericos.csv"
+FICHAS = ROOT / "data" / "supermercados" / "fichas.jsonl"
 NO_ALIMENTO = {"belleza-y-cuidado-personal", "cuidado-personal-y-bebe", "limpieza", "mascotas", "farmacia",
                "jugueteria", "electro-y-tecnologia", "hogar", "hogar-jugueteria-y-libreria"}
 UMBRAL = 0.75
@@ -67,7 +69,20 @@ def cargar_reglas():
     return reglas
 
 
-def run(db_path, muestra=0):
+def codigos_de_fichas(path=FICHAS):
+    """{ruta: código de barras} de las fichas ya leídas."""
+    out = {}
+    p = pathlib.Path(path)
+    if p.exists():
+        for linea in p.read_text(encoding="utf-8").splitlines():
+            if linea.strip():
+                d = json.loads(linea)
+                if d.get("gtin"):
+                    out[d["ruta"]] = d["gtin"]
+    return out
+
+
+def run(db_path, muestra=0, fichas=FICHAS):
     con = sqlite3.connect(db_path)
     con.execute("PRAGMA foreign_keys = ON")
     cols = {r[1] for r in con.execute("PRAGMA table_info(retailer_products)")}
@@ -85,9 +100,10 @@ def run(db_path, muestra=0):
         b = norm(brand).strip()
         if b and fid in con_energia:
             off[b].append((fid, name.split(" — ")[0]))
-    prods = con.execute("SELECT id, name, brand, category FROM retailer_products").fetchall()
+    prods = con.execute("SELECT id, name, brand, category, url FROM retailer_products").fetchall()
+    codigos = codigos_de_fichas(fichas)
     df = collections.Counter()
-    for _, name, brand, _ in prods:
+    for _, name, brand, _, _ in prods:
         df.update(set(tokens(name)))
     n_docs = len(prods)
     idf = lambda t: math.log((n_docs + 1) / (df[t] + 1)) + 1
@@ -110,15 +126,20 @@ def run(db_path, muestra=0):
     stats = collections.Counter()
     ejemplos = collections.defaultdict(list)
     cambios = []
-    for pid, name, brand, cat in prods:
+    for pid, name, brand, cat, url in prods:
         if cat in NO_ALIMENTO:
             cambios.append((None, None, None, pid))
             stats["no_alimento"] += 1
             continue
         stats["alimentos"] += 1
         enlace = None
+        ruta = re.sub(r"^https?://[^/]+", "", url or "")
+        cod = codigos.get(ruta)
+        if cod and f"off:{cod}" in con_energia:               # mismo código de barras: el mismo producto
+            enlace = (f"off:{cod}", "etiqueta", 1.0)
+            stats["por_codigo"] += 1
         b = norm(brand or "").strip()
-        if b and b in off:
+        if not enlace and b and b in off:
             quitar = set(b.split())
             a = tokens(name, quitar)
             mejor = max(((similitud(a, tokens(n, quitar)), fid, n) for fid, n in off[b]), default=(0, None, None))
