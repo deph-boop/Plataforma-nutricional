@@ -40,7 +40,8 @@ Solo se enlaza a alimentos con energía conocida (los que la app tiene). Tamaño
 
 Fichas de producto (desde 2026-12-04, `scripts/fichas_supermercado.py`): 15.543 fichas distintas por leer
 (Jumbo y Santa Isabel comparten). Muestra de 40: 37 con tabla nutricional, 40 con código de barras, 36 con
-ingredientes, 35 con porción en gramos, 0 con sellos en la ficha. Ritmo ≈ 14 fichas por minuto. Avance real:
+ingredientes, 35 con porción en gramos, 0 con sellos en la ficha. Ritmo ≈ 14 fichas por minuto. Primera tanda local (2026-12-04, 1,9 h): 1.613 fichas
+(1.534 con tabla nutricional, 1 sin ficha); 2.202 productos de la app ya muestran su etiqueta; quedan ≈ 13.930. Avance real:
 contar líneas de `data/supermercados/fichas.jsonl`. Tandas: `.github/workflows/fichas-supermercados.yml`.
 
 ### Exportación a la app (manual)
