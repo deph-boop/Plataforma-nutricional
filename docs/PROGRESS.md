@@ -1,7 +1,11 @@
 # Progreso
 
-## Estado actual (2026-12-04, mañana)
-- Trabajo autónomo autorizado por el propietario hasta las 10:00. Hecho (cada parte probada en navegador iPhone 13 y con
+## Estado actual (2026-12-04, mediodía)
+- Trabajo autónomo autorizado por el propietario hasta las 12:00 (Chile). Desde las 10:00: valoración y sustituciones en
+  recetas, pegar una receta desde texto, Presupuesto con gastos reales, despensa con lugar/apertura/compra, semanas
+  guardadas, tienda por producto, agregar/quitar productos en Compras, CSV, evolución 30 días, conservación de sobras,
+  y el planificador considera envases completos. 25 pruebas automáticas.
+- Antes de las 10:00: Hecho (cada parte probada en navegador iPhone 13 y con
   `pytest`, subida a main): ficha de receta completa y modo cocina con temporizador; estadísticas con vitaminas y
   minerales; libros de recetas; bienvenida de 16 pantallas; costo de gas y luz; aprovechamiento de ingredientes;
   313 recetas (247 propuestas por revisar, 43 internacionales); panel "Estado de los datos"; logros y racha; compartir/imprimir la lista;

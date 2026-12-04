@@ -25,27 +25,27 @@ Es una **estimación por clasificación**, no una medición: cada fila pesa lo m
 | §18 Gastronomía chilena | 🟡 | 96 recetas chilenas (varias propuestas por revisar) |
 | §19 Fotografías | 🟡 | 38 de 313 con licencia registrada; el resto con ícono |
 | §20 Experiencia inicial | 🟡 | 16 pantallas + arma la semana al terminar; falta pantalla de progreso detallado y perfiles por persona |
-| §21 Motor automático de planificación | 🟡 | arma la semana sola (presupuesto, alergias, estilo, rechazos, equipamiento, tiempo, vibe, objetivo, despensa, aprovechamiento); falta micronutrientes y varias personas con metas distintas |
-| §22 Aprovechamiento de ingredientes | 🟡 | puntaje por ingredientes compartidos y despensa; falta optimizar por envase completo |
+| §21 Motor automático de planificación | 🟡 | arma la semana sola (presupuesto, alergias, estilo, rechazos, equipamiento, tiempo, vibe, objetivo, despensa, aprovechamiento, valoración, desembolso por envase); falta micronutrientes y varias personas con metas distintas |
+| §22 Aprovechamiento de ingredientes | 🟡 | puntaje por ingredientes compartidos y despensa; penaliza comprar envases que no se usan (lista "pagas hoy" medida: $123.561 → $95.604 en equilibrado); faltan sobrantes y reutilización segura |
 | §23 Motor de costos | 🟡 | costo por gramo, mejor tienda, envases |
-| §24 Calendario alimenticio | 🟡 | semana generada y editable; falta vista quincenal/mensual |
-| §25 Lista de compras inteligente | 🟡 | por pasillo, envases, despensa, comparación, compartir e imprimir; faltan cambiar marca/formato por ítem |
+| §24 Calendario alimenticio | 🟡 | semana generada y editable; semanas guardadas para repetir; falta vista quincenal/mensual |
+| §25 Lista de compras inteligente | 🟡 | por pasillo, envases, despensa, comparación, compartir e imprimir, tienda por producto, agregar y quitar productos, desglose pagas hoy/se usa/queda; faltan marca y código por ítem |
 | §26 Comparación de supermercados | 🟡 | "dónde conviene" con total por tienda; pocas cadenas |
-| §27 Presupuesto y ahorro | 🟡 | máximo semanal, reserva y ahorro frente a la opción cara |
-| §28 Despensa | 🟡 | lo comprado entra y cocinar descuenta; falta escanear |
+| §27 Presupuesto y ahorro | 🟡 | vista Presupuesto: máximo, reserva, objetivo, costo del plan, gasto real (boletas y anotados), 8 semanas y equivalencias; faltan energía, transporte, despacho y vista anual |
+| §28 Despensa | 🟡 | lo comprado entra y cocinar descuenta; lugar (despensa/refri/congelador), abierto, fecha y precio de compra, tienda; falta escanear códigos y etiquetas |
 | §29 ¿Qué puedo cocinar? | ✅ | grupos por lo que falta, orden por costo extra, vencimiento, tiempo, proteína; excluye incompatibles |
 | §30 Costos de artefactos | 🟡 | luz y gas por receta y semana con datos de la persona; falta agua |
-| §31 Ficha completa de receta | 🟡 | foto, tiempo, dificultad, equipamiento, alérgenos, porciones, costo, nutrición, paso a paso con temporizador, compartir; faltan sustituciones y valoración |
-| §32 Libros y favoritos | 🟡 | favoritas y libros propios; falta importar desde texto o enlace |
-| §33 Estadísticas nutricionales | 🟡 | semana, registro, micronutrientes, más usados, indicadores por $1.000; faltan vistas mensual/anual y omega 3/6 |
+| §31 Ficha completa de receta | 🟡 | foto, tiempo, dificultad, equipamiento, alérgenos, porciones, costo, nutrición, paso a paso con temporizador, compartir, sustituciones, valoración 1–5, conservación; faltan productos y marcas compatibles |
+| §32 Libros y favoritos | 🟡 | favoritas y libros propios; importar receta desde texto pegado; falta importar desde enlace |
+| §33 Estadísticas nutricionales | 🟡 | semana, registro, micronutrientes, más usados, indicadores por $1.000, evolución de 30 días; faltan vista anual y omega 3/6 |
 | §34 Experiencia visual y navegación | 🟡 | pestañas del spec, tarjetas, modo oscuro, logros y racha, vistas secundarias; faltan Presupuesto y Equipamiento como vistas propias |
 | §35 Base de datos e infraestructura | 🟡 | SQLite local + archivos JSON; sin D1/API (requiere autorización) |
 | §36 Modelo de datos | 🟡 | db/schema.sql |
 | §37 Automatización sin Claude | ✅ | GitHub Actions: ODEPA, supermercados, fichas, pruebas |
-| §39 Panel de administración | 🟡 | "Estado de los datos" de solo lectura; sin acciones ni exportación CSV |
+| §39 Panel de administración | 🟡 | "Estado de los datos" de solo lectura con exportación CSV (precios, registro, despensa, alimentos, recetas); sin acciones de administración |
 | §40 Calidad y trazabilidad | 🟡 | fuente y fecha por dato; SOURCES.md |
 | §41 Seguridad y privacidad / cuentas | ❌ | sin cuentas ni sincronización entre equipos (requiere autorización) |
-| §42 Pruebas | 🟡 | 24 pruebas automáticas en cada cambio + pruebas de navegador manuales |
+| §42 Pruebas | 🟡 | 25 pruebas automáticas en cada cambio + pruebas de navegador por función |
 
 ## B. Experiencia tipo NeatEat (lo que ve la persona; tomado de §16, §19–21, §24–25, §28, §34)
 

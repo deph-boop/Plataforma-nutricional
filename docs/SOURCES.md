@@ -63,6 +63,8 @@ ferias, carnicerías, panaderías y Vega. ODEPA no identifica la cadena del supe
   zinc 11 mg, vitamina C 90 mg, A 900 µg, D 20 µg, B12 2,4 µg, folato 400 µg. Uso: comparación orientativa en Estadísticas.
 - **OMS:** sodio menos de 2.000 mg/día; verduras y frutas 400 g o más al día.
 - **Guías Alimentarias para Chile (MINSAL):** legumbres y pescado al menos 2 veces por semana.
+- **Conservación de sobras (USDA FSIS, "Leftovers and Food Safety"):** refrigerar antes de 2 h (1 h con mucho calor),
+  consumir en 3–4 días, congelado seguro (mejor calidad 2–3 meses), recalentar a 74 °C. Regla general, no por receta.
 - **Gas licuado:** poder calorífico inferior ≈ 46 MJ/kg = 12,8 kWh/kg (valor físico estándar). Tarifas y potencias: las
   ingresa la persona.
 

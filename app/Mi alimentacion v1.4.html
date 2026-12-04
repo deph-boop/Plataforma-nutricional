@@ -1168,6 +1168,8 @@ function vistaRecetaDetalle2(rec){
       <span class="pastilla">🍳 ${inf.equipos.length ? esc(inf.equipos.join(", ")) : "cocina básica (olla o sartén)"}</span>
       ${inf.alerg.length ? `<span class="pastilla aviso">⚠ puede contener: ${esc(inf.alerg.join(", "))}</span>` : `<span class="pastilla">sin alérgenos comunes detectados</span>`}
       <div class="chico" style="margin-top:.2rem">Dificultad, equipamiento y alérgenos se deducen de los ingredientes y pasos: revisa las etiquetas si tienes alergias.</div></div>`; })()}
+    <details style="margin-top:.4rem"><summary class="chico">🧊 Cómo guardar las sobras</summary>
+      <div class="chico" style="margin-top:.2rem">Refrigera antes de 2 horas después de cocinar (1 hora si hace mucho calor), en envases cerrados y poco profundos. En el refrigerador (4 °C o menos): consumir en 3 a 4 días. En el congelador se mantiene segura; para mejor sabor, dentro de 2 a 3 meses. Recalienta hasta que esté bien caliente (74 °C). Regla general del USDA (FSIS), no específica de esta receta.</div></details>
     ${S.recetas.includes(rec) ? `<div class="fila estrellas" style="margin-top:.5rem;gap:.15rem" role="group" aria-label="Tu valoración">
       <span class="chico" style="margin-right:.3rem">Tu valoración:</span>${[1,2,3,4,5].map(k=>`<button data-valor="${k}" class="${n(rec.valor)>=k?"on":""}" aria-label="${k} estrella${k>1?"s":""}">${n(rec.valor)>=k?"★":"☆"}</button>`).join("")}
       ${rec.valor ? `<span class="chico" style="margin-left:.3rem">${n(rec.valor)<=2 ? "el plan la propondrá menos" : n(rec.valor)>=4 ? "el plan la propondrá más" : ""}</span>` : ""}</div>` : ""}

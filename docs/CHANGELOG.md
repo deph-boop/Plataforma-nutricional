@@ -74,5 +74,8 @@
   $123.561 a $95.604 (equilibrado) y de $118.024 a $83.152 (económico), con la misma proteína y dentro del presupuesto.
 - Estado de los datos: exportar precios, registro, despensa, alimentos y recetas a CSV (Excel/Sheets, separador ";").
 - Estadísticas: evolución de los últimos 30 días registrados.
+- Compras: agregar productos a mano ("Otros productos", también sin plan) y quitar un producto de la lista
+  (se puede volver a poner); salen en el texto para compartir.
+- Ficha de receta: "Cómo guardar las sobras" (regla general del USDA).
 - Pruebas: 25 (nueva: lector de recetas pegadas y temporizador).
 
