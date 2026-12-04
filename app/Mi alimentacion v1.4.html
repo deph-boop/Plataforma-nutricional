@@ -2718,6 +2718,17 @@ const FRANJA_IC = {"Desayuno":"☕","Colación":"🍎","Almuerzo":"🍲","Once":
 const PERIODOS = [["diaria","☀️","Día a día"],["semanal","📅","Semana"],["quincenal","🗓","Quincena"],["mensual","📆","Mes"]];
 const ESTILOS = [["sin restricciones","🍽","Sin restricciones"],["omnívora","🍗","Omnívora"],["vegetariana","🥚","Vegetariana"],["vegana","🌱","Vegana"],
   ["pescetariana","🐟","Pescetariana"],["mediterránea","🫒","Mediterránea"],["alta en proteínas","💪","Alta en proteínas"],["baja en carbohidratos","🥑","Baja en carbohidratos"]];
+const VIBES = [["casera","🏠","Casera"],["chilena","🇨🇱","Chilena"],["economica","💸","Económica"],["rapida","⚡","Rápida"],
+  ["saludable","🥦","Saludable"],["familiar","👨‍👩‍👧","Familiar"],["contundente","🍲","Contundente"],["gourmet","🍷","Gourmet"],
+  ["internacional","🌎","Internacional"],["ensaladas","🥗","Ensaladas"],["bowls","🥣","Bowls"],["pocos","🔢","Pocos ingredientes"],
+  ["unaolla","🫕","Una sola olla"],["proteina","💪","Alta en proteínas"],["llevar","🥡","Para llevar"],["sincoccion","🧊","Sin cocción"],["mealprep","📦","Meal prep"]];
+const OBJETIVOS = [["mantener","⚖️","Mantener mi peso","Sin déficit"],["mejorar","🥗","Comer mejor","Mantener, con más variedad"],
+  ["bajar","📉","Bajar de peso","Déficit moderado (−20%)"],["subir","💪","Aumentar masa muscular","Superávit moderado (+10%)"]];
+const DISGUSTOS_COMUNES = ["cilantro","cebolla","pimentón","champiñón","betarraga","coliflor","brócoli","berenjena","apio","aceitunas","palta","porotos","lentejas","pescado","mariscos","hígado","merluza","jurel","tofu","quínoa"];
+const BASICOS_CASA = ["Sal","Aceite","Azúcar","Arroz","Fideos","Harina","Ajo","Cebolla","Orégano","Ají de color"];
+const CASA = [["nada","🫙","No tengo nada","Compro todo"],["basicos","🧂","Lo básico","Sal, aceite, arroz, fideos, ajo…"],["manual","📝","Lo anoto en Despensa","Con cantidad y vencimiento"]];
+const PREP = [["cada","🍳","Cocino cada comida",""],["dia","☀️","Una vez al día",""],["dos","📆","Para dos días","Cocino y como de lo mismo al día siguiente"],
+  ["lotes","📦","Por lotes","Cocino mucho un día"],["congelar","❄️","Cocino y congelo",""],["repetir","🔁","Repetir recetas","Menos compras distintas"],["variar","🌈","Variar cada día","Sin repetir"]];
 const TIEMPOS = [[10,"10 min"],[15,"15 min"],[20,"20 min"],[30,"30 min"],[45,"45 min"],[60,"1 hora"],[90,"1 h 30"],[null,"Sin límite"]];
 const ALERGENOS = ["leche","huevo","trigo","gluten","maní","frutos secos","soya","pescado","crustáceos","moluscos","sésamo"];
 const BV_PASOS = [
@@ -2729,8 +2740,13 @@ const BV_PASOS = [
   {id:"equipos", ilus:"🔌", t:"¿Qué tienes en tu cocina?", s:"Así te sugerimos recetas que de verdad puedes hacer."},
   {id:"estilo", ilus:"🥗", t:"¿Cómo te gusta comer?", s:"Es una preferencia. Las alergias van en una pregunta aparte."},
   {id:"tiempo", ilus:"⏱", t:"¿Cuánto tiempo tienes para cocinar?", s:"Tiempo total por comida."},
+  {id:"vibe", ilus:"✨", t:"¿Qué tipo de comida te tinca?", s:"Elige todas las que quieras: el plan les da prioridad, sin dejar fuera lo demás."},
+  {id:"objetivo", ilus:"🎯", t:"¿Cuál es tu objetivo?", s:"Con tus datos calculamos calorías y proteína. Nunca un déficit si no lo pides."},
   {id:"alergias", ilus:"⚠️", t:"¿Alguna alergia o intolerancia?", s:"Se guardan como restricción obligatoria."},
+  {id:"disgustos", ilus:"🙅", t:"¿Hay algo que no te guste?", s:"Las recetas con esos ingredientes no se te sugerirán."},
+  {id:"casa", ilus:"🏠", t:"¿Qué tienes en casa?", s:"Lo que ya tienes no se compra otra vez y el plan lo aprovecha."},
   {id:"presupuesto", ilus:"💰", t:"¿Cuánto quieres gastar en comida?", s:"Monto máximo a la semana para todo el hogar."},
+  {id:"prep", ilus:"🍱", t:"¿Cómo prefieres organizar la cocina?", s:"Así sabemos si repetir recetas o variar cada día."},
   {id:"resumen", ilus:"✅", t:"Revisa tus respuestas", s:"Toca «Cambiar» en cualquiera para corregirla."}
 ];
 let BV = -1;
@@ -2754,9 +2770,26 @@ function resumenBV(){
     ["equipos", "Equipamiento", pr.equipos.length ? pr.equipos.length+" artefactos" : "ninguno"],
     ["estilo", "Estilo", pr.estilo || "sin elegir"],
     ["tiempo", "Tiempo", `semana ${textoMin(pr.minSemana)} · fin de semana ${textoMin(pr.minFinde)}`],
+    ["vibe", "Tipo de comida", lista((pr.vibe||[]).map(v=>(VIBES.find(x=>x[0]===v)||[])[2]).filter(Boolean), "sin preferencia")],
+    ["objetivo", "Objetivo", (OBJETIVOS.find(o=>o[0]===(pr.objetivoTxt==="mejorar" && S.perfil.objetivo==="mantener" ? "mejorar" : S.perfil.objetivo))||[])[2] || "mantener"],
     ["alergias", "Alergias", lista(pr.alergias, "ninguna")],
-    ["presupuesto", "Presupuesto", `${clp(pr.presupuesto)} a la semana · reserva ${res}%`]
+    ["disgustos", "No te gusta", lista(pr.disgustos, "nada en especial")],
+    ["casa", "En casa", (CASA.find(c=>c[0]===pr.casa)||[])[2] || "sin responder"],
+    ["presupuesto", "Presupuesto", `${clp(pr.presupuesto)} a la semana · reserva ${res}%`],
+    ["prep", "Organización", (PREP.find(c=>c[0]===pr.prep)||[])[2] || "sin responder"]
   ];
+}
+/* §20.16: incompatibilidades evidentes entre respuestas */
+function avisosBV(){
+  const pr = S.prefs, h = hogar(), av = [];
+  const personas = Math.max(1, h.adultos + h.adolescentes + h.ninos);
+  const diario = n(pr.presupuesto)/7/personas;
+  if(diario>0 && diario<1500) av.push(`Tu presupuesto es de ${clp(diario)} por persona al día: es muy ajustado y el plan podría quedar bajo tus calorías.`);
+  if(!(pr.equipos||[]).length) av.push("No elegiste equipamiento: solo podremos sugerir recetas sin cocción.");
+  if(!(pr.diasCocina||[]).length) av.push("No elegiste días para cocinar: el plan necesita al menos uno.");
+  if(pr.estilo==="vegana" && (pr.alergias||[]).some(a=>["soya","frutos secos","maní"].includes(a))) av.push("Vegana y con alergia a soya, maní o frutos secos: habrá pocas recetas compatibles.");
+  if(pr.minSemana!=null && pr.minSemana<=10 && (pr.diasCocina||[]).length>=5) av.push("Con 10 minutos o menos y casi todos los días de cocina, conviene cocinar menos días y aprovechar lo preparado.");
+  return av;
 }
 function pasoBV(id){
   const pr = S.prefs;
@@ -2780,11 +2813,30 @@ function pasoBV(id){
     <div class="opciones">${TIEMPOS.map(([v,t])=>opc("minSemana", v, "⏱", t, "", pr.minSemana===v)).join("")}</div>
     <div class="franja-tit">Sábado y domingo</div>
     <div class="opciones">${TIEMPOS.map(([v,t])=>opc("minFinde", v, "⏱", t, "", pr.minFinde===v)).join("")}</div>`;
+  if(id==="vibe") return `<div class="opciones">${VIBES.map(([v,ic,t])=>opc("vibe", v, ic, t, "", (pr.vibe||[]).includes(v), true)).join("")}</div>`;
+  if(id==="objetivo"){
+    const p = S.perfil;
+    return `<div class="opciones lista">${OBJETIVOS.map(([v,ic,t,d])=>opc("perfil.objetivo", v, ic, t, d, (p.objetivo==="mantener" && pr.objetivoTxt==="mejorar" ? "mejorar" : p.objetivo)===v)).join("")}</div>
+    <div class="grid3" style="margin-top:.6rem">
+      <div><label>Edad</label><input data-bv-perfil="edad" type="number" inputmode="numeric" value="${esc(p.edad)}"></div>
+      <div><label>Estatura (cm)</label><input data-bv-perfil="estatura" type="number" inputmode="numeric" value="${esc(p.estatura)}"></div>
+      <div><label>Peso (kg)</label><input data-bv-perfil="peso" type="number" inputmode="decimal" value="${esc(p.peso)}"></div>
+    </div>
+    <p class="chico" style="margin-top:.7rem">Usamos la fórmula de Mifflin-St Jeor. No es una indicación médica: si estás embarazada, amamantando, eres menor de 18 años o tienes una condición de salud, pide tus metas a un profesional y anótalas en Mi perfil.</p>`;
+  }
+  if(id==="disgustos"){
+    const propios = (pr.disgustos||[]).filter(d=>!DISGUSTOS_COMUNES.includes(d));
+    return `<div class="opciones">${DISGUSTOS_COMUNES.concat(propios).map(d=>opc("disgustos", d, "🙅", d.charAt(0).toUpperCase()+d.slice(1), "", (pr.disgustos||[]).includes(d), true)).join("")}</div>
+    <label>¿Otro? Escríbelo</label><div class="fila"><input id="bv-disgusto" placeholder="Ej.: coliflor"><button class="btn sec" id="bv-add-disgusto">Agregar</button></div>`;
+  }
+  if(id==="casa") return `<div class="opciones lista">${CASA.map(([v,ic,t,d])=>opc("casa", v, ic, t, d, pr.casa===v)).join("")}</div>
+    <p class="chico" style="margin-top:.7rem">"Lo básico" anota en tu despensa ${esc(BASICOS_CASA.join(", ").toLowerCase())}, sin cantidad. Puedes corregirlo cuando quieras en Despensa.</p>`;
+  if(id==="prep") return `<div class="opciones lista">${PREP.map(([v,ic,t,d])=>opc("prep", v, ic, t, d, pr.prep===v)).join("")}</div>`;
   if(id==="alergias"){
     const propias = (pr.alergias||[]).filter(a=>!ALERGENOS.includes(a));
     return `<div class="opciones">${ALERGENOS.concat(propias).map(a=>opc("alergias", a, "⚠️", a.charAt(0).toUpperCase()+a.slice(1), "", (pr.alergias||[]).includes(a), true)).join("")}</div>
     <label>¿Otra? Escríbela</label><div class="fila"><input id="bv-alergia" placeholder="Ej.: kiwi"><button class="btn sec" id="bv-add-alergia">Agregar</button></div>
-    <p class="chico" style="margin-top:.8rem">Por ahora quedan guardadas; el filtro automático de recetas llega con el planificador. Si un producto no tiene la información, no se marcará como seguro.</p>`;
+    <p class="chico" style="margin-top:.8rem">El plan nunca te sugiere recetas con estos ingredientes. Si a un ingrediente le falta información, no se marca como seguro.</p>`;
   }
   if(id==="presupuesto"){
     const res = pr.reserva==null ? 10 : pr.reserva;
@@ -2794,7 +2846,7 @@ function pasoBV(id){
     <div class="opciones">${[0,5,10,15,20].map(v=>opc("reserva", v, v?"🐷":"—", v+"%", v===10?"sugerida":"", res===v)).join("")}</div>
     <p class="chico" id="bv-obj" style="margin-top:.7rem"></p>`;
   }
-  if(id==="resumen") return `<div class="tarjeta ajustada">${resumenBV().map(([p,t,v])=>`<div class="item"><div class="crece"><div class="chico">${esc(t)}</div><div style="font-weight:600">${esc(v)}</div></div>
+  if(id==="resumen") return avisosBV().map(a=>`<div class="aviso">⚠ ${esc(a)}</div>`).join("") + `<div class="tarjeta ajustada">${resumenBV().map(([p,t,v])=>`<div class="item"><div class="crece"><div class="chico">${esc(t)}</div><div style="font-weight:600">${esc(v)}</div></div>
       <button class="btn sec chica" data-bv-ir="${BV_PASOS.findIndex(x=>x.id===p)}">Cambiar</button></div>`).join("")}</div>`;
   return "";
 }
@@ -2802,6 +2854,12 @@ function objetivoBV(){
   const el = $("#bv-obj"); if(!el) return;
   const pres = n(S.prefs.presupuesto), res = S.prefs.reserva==null ? 10 : S.prefs.reserva;
   el.innerHTML = `Objetivo de gasto: <strong>${clp(pres*(1-res/100))}</strong> · reserva ${clp(pres*res/100)}`;
+}
+/* "Lo básico": se anota en la despensa sin cantidad (no se inventan gramos) y sin duplicar */
+function anotaBasicos(){
+  const ya = new Set((S.despensa||[]).map(x=>sinTildes(x.nombre)));
+  const nuevos = BASICOS_CASA.filter(b=>!ya.has(sinTildes(b))).map(b=>({id:uid(), nombre:b, alim:null, cantidad:null, unidad:"un", vence:null, origen:"bienvenida", fecha:hoyISO()}));
+  if(nuevos.length){ S.despensa = (S.despensa||[]).concat(nuevos); guardar("despensa"); }
 }
 function guardaBV(){ S.prefs.bienvenida = Object.assign({}, S.prefs.bienvenida, {paso: BV}); guardar("prefs"); }
 function abreBienvenida(paso){
@@ -2823,7 +2881,7 @@ function abreBienvenida(paso){
       ${pasoBV(p.id)}
     </div>
     <div class="bv-pie">
-      <button class="btn bloque grande" id="bv-sigue">${ultimo ? "Listo, ver mi semana" : "Continuar"}</button>
+      <button class="btn bloque grande" id="bv-sigue">${ultimo ? "✨ Listo, armar mi semana" : "Continuar"}</button>
       ${ultimo ? "" : `<button class="btn gris bloque" id="bv-omite" style="margin-top:.4rem;background:none">Omitir esta pregunta</button>`}
     </div>`;
   guardaBV();
@@ -2836,8 +2894,12 @@ function abreBienvenida(paso){
       S.prefs[k] = a.includes(v) ? a.filter(x=>x!==v) : a.concat(v);
       if(k==="franjas") S.prefs.franjas = FRANJAS.filter(f=>S.prefs.franjas.includes(f));
       b.classList.toggle("on"); b.setAttribute("aria-pressed", b.classList.contains("on"));
+    }else if(k==="perfil.objetivo"){
+      S.perfil.objetivo = v==="mejorar" ? "mantener" : v; S.prefs.objetivoTxt = v; guardar("perfil");
+      caja.querySelectorAll(`.opcion[data-bvk="${k}"]`).forEach(x=>{ x.classList.toggle("on", x===b); x.setAttribute("aria-pressed", x===b); });
     }else{
       S.prefs[k] = v;
+      if(k==="casa" && v==="basicos") anotaBasicos();
       caja.querySelectorAll(`.opcion[data-bvk="${k}"]`).forEach(x=>{ x.classList.toggle("on", x===b); x.setAttribute("aria-pressed", x===b); });
     }
     guardar("prefs"); objetivoBV();
@@ -2852,6 +2914,14 @@ function abreBienvenida(paso){
   if($("#bv-comuna")) $("#bv-comuna").addEventListener("change", e=>{ S.prefs.comuna = e.target.value.trim(); guardar("prefs"); });
   if($("#bv-pres")) $("#bv-pres").addEventListener("input", e=>{ const v = n(e.target.value); if(v>0){ S.prefs.presupuesto = v; guardar("prefs"); objetivoBV(); } });
   caja.querySelectorAll("[data-bv-pres]").forEach(b=>b.addEventListener("click", ()=>{ S.prefs.presupuesto = n(b.dataset.bvPres); $("#bv-pres").value = S.prefs.presupuesto; guardar("prefs"); objetivoBV(); }));
+  caja.querySelectorAll("[data-bv-perfil]").forEach(i=>i.addEventListener("change", ()=>{
+    const v = n(i.value); if(v>0){ S.perfil[i.dataset.bvPerfil] = v; guardar("perfil"); }
+  }));
+  if($("#bv-add-disgusto")) $("#bv-add-disgusto").addEventListener("click", ()=>{
+    const v = $("#bv-disgusto").value.trim().toLowerCase(); if(!v) return;
+    if(!(S.prefs.disgustos||[]).includes(v)) S.prefs.disgustos = (S.prefs.disgustos||[]).concat(v);
+    guardar("prefs"); abreBienvenida(BV);
+  });
   if($("#bv-add-alergia")) $("#bv-add-alergia").addEventListener("click", ()=>{
     const v = $("#bv-alergia").value.trim().toLowerCase(); if(!v) return;
     if(!(S.prefs.alergias||[]).includes(v)) S.prefs.alergias = (S.prefs.alergias||[]).concat(v);
@@ -2864,7 +2934,7 @@ function abreBienvenida(paso){
   $("#bv-sigue").addEventListener("click", ()=>{
     if(!ultimo) return abreBienvenida(BV+1);
     S.prefs.bienvenida = {hecho:true, paso:0, fecha:hoyISO()};
-    cierraBienvenida(); ir("semana");
+    cierraBienvenida(); ir("semana"); modalPlanificar();
   });
   caja.querySelector(".bv-cuerpo").scrollTop = 0;
 }
@@ -3004,8 +3074,19 @@ function datosReceta(rec){
   const ids = (rec.ing||[]).map(i=>i.alim);
   return {rec, id:rec.id, kcal:p.kcal||0, prot:p.prot||0, carb:p.carb||0, fib:p.fib||0,
     costo:c.costoPorcion||0, sinPrecio:c.sinPrecio.length, nIng:(rec.ing||[]).length,
-    min: minutosReceta(rec), minCoc: n(rec.minCoc)||0, momento: rec.momento||"", fav: !!rec.fav,
+    min: minutosReceta(rec), minCoc: n(rec.minCoc)||0, momento: rec.momento||"", fav: !!rec.fav, vibe: puntajeVibe(rec, p),
     desp: ids.filter(i=>enDesp.has(i)).length, vence: ids.filter(i=>vence.has(i)).length};
+}
+/* Cuántas de las preferencias de "tipo de comida" cumple la receta (0 a 3); solo ordena, nunca descarta */
+function puntajeVibe(rec, p){
+  const vs = (S.prefs && S.prefs.vibe) || []; if(!vs.length) return 0;
+  const coc = rec.cocina || ({rec:"chilena", fit:"fitness"})[String(rec.ref||"").split(":")[0]] || "";
+  const nom = sinTildes(rec.nombre||""), m = minutosReceta(rec) || 0, nI = (rec.ing||[]).length;
+  const prueba = {casera: coc==="casera"||coc==="chilena", chilena: coc==="chilena", rapida: m>0 && m<=30,
+    contundente: (p.kcal||0)>=550, ensaladas: /ensalada/.test(nom), bowls: /bowl/.test(nom), pocos: nI>0 && nI<=6,
+    unaolla: /cazuela|guiso|estofado|sopa|crema|carbonada|charquican|ajiaco|olla/.test(nom), proteina: (p.prot||0)>=30,
+    llevar: /wrap|sandwich|ensalada|bowl|tostada/.test(nom), sincoccion: !(n(rec.minCoc)>0), familiar: (rec.porciones||1)>=4};
+  return Math.min(3, vs.filter(v=>prueba[v]).length);
 }
 function calzaFranja(d, f){
   const ms = FRANJA_MOMENTOS[f] || [];
@@ -3065,6 +3146,7 @@ function planificaSemana(modo){
           p -= W.desp * (0.6*x.desp + 1.5*x.vence);
           p += (1 - calzaFranja(x,f)) * 1.5;
           if(x.fav) p -= 0.6;
+          p -= 0.25 * (x.vibe||0);
           if(!(pr.diasCocina||[]).includes(d) && (pr.diasCocina||[]).length && !PLATO_FUERTE.includes(f) && x.minCoc>10) p += 1;
         }
       });
@@ -3280,7 +3362,8 @@ function modalPlanificar(){
       `<button class="opcion ${ (ult.modo||"equilibrado")===k ? "on":""}" data-plan-modo="${k}"><span class="oi">${ic}</span><span class="ot">${t}</span><span class="od">${d}</span></button>`).join("")}</div>
     <div id="pl-estado" class="chico"></div>
     <div class="grid2" style="margin-top:.6rem"><button class="btn gris" id="pl-no">Cancelar</button><button class="btn" id="pl-si">Armar semana</button></div>`);
-  let modo = ult.modo || "equilibrado";
+  let modo = ult.modo || ({variar:"variedad", repetir:"economico"})[pr.prep] || ({economica:"economico", rapida:"rapido"})[(pr.vibe||[])[0]] || "equilibrado";
+  document.querySelectorAll("[data-plan-modo]").forEach(x=>x.classList.toggle("on", x.dataset.planModo===modo));
   document.querySelectorAll("[data-plan-modo]").forEach(b=>b.addEventListener("click", ()=>{
     modo = b.dataset.planModo;
     document.querySelectorAll("[data-plan-modo]").forEach(x=>x.classList.toggle("on", x===b));
