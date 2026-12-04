@@ -1097,6 +1097,7 @@ function vistaRecetaDetalle2(rec){
     <h2 style="margin-top:.6rem">${esc(rec.nombre)}</h2>
     <div class="chico">Preparación ${r0(rec.minPrep||0)} min · cocción ${r0(rec.minCoc||0)} min${rec.momento?" · "+esc({desayuno:"desayuno",almuerzo:"almuerzo",cena:"cena",colacion:"colación",postentreno:"post-entreno"}[rec.momento]||rec.momento):""}</div>
     ${rec.nota?`<div class="chico" style="margin-top:.35rem">${esc(rec.nota)}</div>`:""}
+    ${(rec.sustituciones||[]).length ? `<div class="chico" style="margin-top:.25rem">↔ Cambiaste: ${esc(rec.sustituciones.slice(-3).map(x=>x.de.split(",")[0]+" → "+x.a.split(",")[0]).join("; "))}</div>` : ""}
     ${(()=>{ const inf = infoReceta(rec); return `<div style="margin-top:.5rem">
       <span class="pastilla">📶 ${inf.dificultad}</span>${COCINAS[cocinaDe(rec)] ? `<span class="pastilla">${COCINAS[cocinaDe(rec)]}</span>` : ""}${inf.estilo ? `<span class="pastilla ok">🥬 ${inf.estilo}</span>` : ""}
       <span class="pastilla">🍳 ${inf.equipos.length ? esc(inf.equipos.join(", ")) : "cocina básica (olla o sartén)"}</span>
@@ -1138,13 +1139,14 @@ function vistaRecetaDetalle2(rec){
 
   <div class="tarjeta">
     <h3>Ingredientes</h3>
-    ${(rec.ing||[]).map(i=>{
+    ${(rec.ing||[]).map((i,ix)=>{
       const a = alimento(i.alim);
       if(!a) return "";
       const g = n(i.g)*factor;
       const cst = costoElegido(a.id);
       return `<div class="item"><div class="crece"><div class="tit">${esc(a.nombre)}</div>
-        <div class="chico">${r0(g)} g${a.factorCocido?` · rinde ${r0(g*a.factorCocido)} g cocido`:""} · ${cst!=null?`<strong>${clp(cst*g)}</strong> ${baseTexto(a.id, cst)}`:"sin precio"}</div></div></div>`;
+        <div class="chico">${r0(g)} g${a.factorCocido?` · rinde ${r0(g*a.factorCocido)} g cocido`:""} · ${cst!=null?`<strong>${clp(cst*g)}</strong> ${baseTexto(a.id, cst)}`:"sin precio"}</div></div>
+        ${S.recetas.includes(rec) ? `<button class="btn gris chica" data-sust="${ix}" aria-label="Sustituir ${esc(a.nombre)}">↔</button>` : ""}</div>`;
     }).join("") || `<div class="vacio">Sin ingredientes.</div>`}
   </div>
 
@@ -2634,6 +2636,34 @@ function iniciaTimer(min, txt){
       avisa(`⏰ Terminó el temporizador${t ? ": "+t : ""}.`);
     }
   }, 1000);
+}
+/* ---------- §31 sustituciones: alimentos del mismo tipo, compatibles con tus restricciones, con diferencia de costo y proteína ---------- */
+function sustitutos(alimId, g){
+  const a = alimento(alimId); if(!a) return [];
+  const c0 = costoElegido(a.id);
+  return S.alimentos.filter(b=> b.id!==a.id && b.cat===a.cat && b.kcal!=null && compatibilidad({ing:[{alim:b.id, g:1}], pasos:[]}).ok)
+    .map(b=>{ const c = costoElegido(b.id);
+      return {b, misma: !!(a.subcategoria && b.subcategoria===a.subcategoria), dc: (c!=null && c0!=null) ? (c-c0)*g : null,
+        dp: (b.prot!=null && a.prot!=null) ? (b.prot-a.prot)*g/100 : null, dk: (b.kcal-(a.kcal||0))*g/100, conPrecio: c!=null}; })
+    .sort((x,y)=> (y.misma-x.misma) || (y.conPrecio-x.conPrecio) || ((x.dc==null?1e9:x.dc) - (y.dc==null?1e9:y.dc))).slice(0, 8);
+}
+function modalSustituir(rec, ix){
+  const i = rec.ing[ix], a = alimento(i.alim); if(!a) return;
+  const ops = sustitutos(a.id, n(i.g)), sg = v => (v>0?"+":"") ;
+  abreModal(`<h2>↔ Sustituir ${esc(a.nombre.split(",")[0])}</h2>
+    <div class="chico">${r0(i.g)} g en la receta. Opciones del mismo tipo (${esc(a.cat)}) que respetan tus alergias, estilo y lo que no te gusta. Se mantienen los gramos.</div>
+    ${ops.length ? ops.map((o,k)=>`<div class="item"><div class="crece"><div class="tit">${esc(o.b.nombre)}</div>
+      <div class="chico">${o.dc!=null ? `${sg(o.dc)}${clp(o.dc)}` : "sin precio"} · ${o.dp!=null ? `${sg(o.dp)}${r1(o.dp).toString().replace(".",",")} g proteína` : "proteína sin dato"} · ${sg(o.dk)}${r0(o.dk)} kcal</div></div>
+      <button class="btn sec chica" data-sust-elige="${k}">Usar</button></div>`).join("")
+      : `<div class="vacio">No hay otro alimento de la misma categoría en tus alimentos. Agrega uno desde Mi perfil → Mis alimentos.</div>`}
+    <button class="btn gris bloque" id="sust-cancela" style="margin-top:.6rem">Cancelar</button>`);
+  $("#sust-cancela").addEventListener("click", cierraModal);
+  document.querySelectorAll("[data-sust-elige]").forEach(btn=>btn.addEventListener("click", ()=>{
+    const o = ops[n(btn.dataset.sustElige)];
+    (rec.sustituciones = rec.sustituciones || []).push({fecha: hoyISO(), de: a.nombre, a: o.b.nombre});
+    i.alim = o.b.id; guardar("recetas"); cierraModal(); render();
+    avisa(`Listo: ${o.b.nombre.split(",")[0]} en vez de ${a.nombre.split(",")[0]}. La nutrición y el costo se recalcularon.`);
+  }));
 }
 /* ---------- §32 importar receta desde texto ----------
    Lee nombre, porciones, ingredientes ("200 g de arroz", "2 huevos", "1 taza de leche") y pasos.
@@ -4126,6 +4156,7 @@ function conecta(){
   if($("#gasto-nuevo")) $("#gasto-nuevo").addEventListener("click", modalGasto);
   on("[data-gasto-borra]","click", e=>{ const id = e.currentTarget.dataset.gastoBorra;
     confirma("¿Borrar este gasto?", ()=>{ S.prefs.gastos = gastos().filter(g=>g.id!==id); guardar("prefs"); render(); }, "Borrar"); });
+  on("[data-sust]","click", e=>{ const r = receta(RECETA_ABIERTA); if(r) modalSustituir(r, n(e.currentTarget.dataset.sust)); });
   on("[data-valor]","click", e=>{ const r = receta(RECETA_ABIERTA); if(!r) return; const k = n(e.currentTarget.dataset.valor);
     r.valor = n(r.valor)===k ? null : k; guardar("recetas"); render(); });
   on("[data-csv]","click", e=>exportaCSV(e.currentTarget.dataset.csv));
