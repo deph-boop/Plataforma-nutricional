@@ -13,8 +13,9 @@ Un HTML autónomo con todos los datos incrustados (`window.__DATOS`, 7 MB). Dato
 Requiere cuenta Cloudflare (plan gratuito para empezar). Ningún servicio pagado sin autorización.
 
 ## Worker y sincronización (2026-12-04)
-- `wrangler.jsonc`: `main: worker/index.js` + `assets: app/` con `run_worker_first: ["/api/*"]`. Los archivos de la app
-  se sirven igual que antes (sin pasar por el Worker); solo `/api/*` ejecuta código.
+- `wrangler.jsonc`: `main: worker/index.js` + `assets: app/`. Los archivos de la app se sirven igual que antes (sin pasar
+  por el Worker); lo que no es un archivo (`/api/*`) ejecuta el Worker. No usar `run_worker_first` como lista: el
+  constructor de Cloudflare usa wrangler 3, que solo acepta true/false (falló el despliegue del 2026-12-04).
 - D1 (binding `DB`): tablas `sync_seccion` (cuenta, clave, t, partes, tam) y `sync_parte` (cuenta, clave, n, datos);
   el Worker las crea si no existen. Detalle de seguridad en SECURITY.md.
 - Sin la base enlazada, `/api/estado` responde `{activa:false}` y la app lo explica.
