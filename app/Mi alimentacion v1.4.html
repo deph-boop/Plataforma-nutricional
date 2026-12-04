@@ -2834,22 +2834,45 @@ function quePuedoCocinar(max){
   // lo anotado sin enlazar se compara por la primera palabra, sin plural ("huevos" → "huevo", "tomates" → "tomat")
   const nombres = (S.despensa||[]).filter(x=>!x.alim).map(x=>sinTildes(x.nombre).split(/[ ,]/)[0].replace(/e?s$/,"")).filter(w=>w.length>=3);
   if(!tengo.size && !nombres.length) return [];
-  return S.recetas.map(r=>{
-    const ing = (r.ing||[]).map(i=>alimento(i.alim)).filter(Boolean)
-      .filter(a=>!BASICOS.some(b=>sinTildes(a.nombre).startsWith(b)));
+  const vence = new Set(despensaPorVencer(3).filter(x=>x.alim).map(x=>x.alim));
+  const lista = S.recetas.map(r=>{
+    const ing = (r.ing||[]).map(i=>({a: alimento(i.alim), g: n(i.g)})).filter(x=>x.a)
+      .filter(x=>!BASICOS.some(b=>sinTildes(x.a.nombre).startsWith(b)));
     if(!ing.length) return null;
-    const si = ing.filter(a=> tengo.has(a.id) || nombres.some(nm=> sinTildes(a.nombre).startsWith(nm)));
-    const faltan = ing.filter(a=>!si.includes(a));
-    return {r, si: si.length, total: ing.length, faltan, ok: compatibilidad(r).ok};
-  }).filter(x=>x && x.si>0 && x.ok).sort((a,b)=> (b.si/b.total - a.si/a.total) || (a.faltan.length - b.faltan.length)).slice(0, max||6);
+    const siI = ing.filter(x=> tengo.has(x.a.id) || nombres.some(nm=> sinTildes(x.a.nombre).startsWith(nm)));
+    const faltaI = ing.filter(x=>!siI.includes(x));
+    // costo adicional = lo que falta, a tu precio elegido; null si algún faltante no tiene precio
+    let extra = 0;
+    faltaI.forEach(x=>{ const c = costoElegido(x.a.id); extra = (extra==null || c==null) ? null : extra + c*x.g; });
+    const p = calculaReceta(r, null).porPorcion || {};
+    return {r, si: siI.length, total: ing.length, faltan: faltaI.map(x=>x.a), extra,
+      vence: siI.filter(x=>vence.has(x.a.id)).length, min: minutosReceta(r), prot: p.prot, ok: compatibilidad(r).ok};
+  }).filter(x=>x && x.si>0 && x.ok);
+  const porAprov = (a,b)=> (a.faltan.length - b.faltan.length) || (b.si/b.total - a.si/a.total);
+  const orden = {
+    aprov: porAprov,
+    costo: (a,b)=> ((a.extra==null?1e12:a.extra) - (b.extra==null?1e12:b.extra)) || porAprov(a,b),
+    tiempo: (a,b)=> ((a.min==null?1e9:a.min) - (b.min==null?1e9:b.min)) || porAprov(a,b),
+    vence: (a,b)=> (b.vence - a.vence) || porAprov(a,b),
+    prot: (a,b)=> ((b.prot==null?-1:b.prot) - (a.prot==null?-1:a.prot)) || porAprov(a,b)
+  }[QP_ORDEN] || porAprov;
+  // primero el grupo (tengo todo · faltan 1 a 3 · compra adicional), después el orden elegido
+  const grupo = x => x.faltan.length===0 ? 0 : x.faltan.length<=3 ? 1 : 2;
+  return lista.sort((a,b)=> (grupo(a)-grupo(b)) || orden(a,b)).slice(0, max||6);
 }
+let QP_ORDEN = "aprov", QP_MAS = false;
+const QP_ORDENES = [["aprov","Lo que más tengo"],["costo","Menor costo extra"],["vence","Usa lo que vence"],["tiempo","Más rápidas"],["prot","Más proteína"]];
+function grupoQP(x){ const k = x.faltan.length; return k===0 ? ["ok","tengo todo"] : k<=3 ? ["aviso", k===1 ? "falta 1" : `faltan ${k}`] : ["", "compra adicional"]; }
 function vistaQuePuedo(){
-  const xs = quePuedoCocinar(6);
+  const xs = quePuedoCocinar(QP_MAS ? 18 : 6);
   if(!xs.length) return "";
   return `<div class="franja-tit">🍳 ¿Qué puedo cocinar con lo que tengo?</div>
-  <div class="recetas-grid">${xs.map(x=>tarjetaReceta(x.r, `data-ver-receta="${esc(x.r.id)}" role="button" tabindex="0"`,
-    `tienes ${x.si} de ${x.total} ingredientes${x.faltan.length ? ` · falta: ${esc(x.faltan.slice(0,2).map(a=>a.nombre.split(",")[0]).join(", "))}${x.faltan.length>2?"…":""}` : ""}`,
-    x.faltan.length ? "" : '<span class="pastilla ok">¡tienes todo!</span>', "")).join("")}</div>`;
+  <div class="chips desliza" style="margin-bottom:.5rem">${QP_ORDENES.map(([k,t])=>`<button data-qp-orden="${k}" class="${QP_ORDEN===k?"on":""}">${t}</button>`).join("")}</div>
+  <div class="recetas-grid">${xs.map(x=>{ const [cl, gr] = grupoQP(x);
+    return tarjetaReceta(x.r, `data-ver-receta="${esc(x.r.id)}" role="button" tabindex="0"`,
+    `tienes ${x.si} de ${x.total}${x.faltan.length ? ` · falta: ${esc(x.faltan.slice(0,2).map(a=>a.nombre.split(",")[0]).join(", "))}${x.faltan.length>2?"…":""}` : ""}${x.faltan.length ? (x.extra!=null ? ` · +${clp(x.extra)}` : " · costo extra sin dato") : ""}${x.vence ? ` · usa ${x.vence} por vencer` : ""}`,
+    `<span class="pastilla ${cl}">${x.faltan.length ? gr : "¡tienes todo!"}</span>`, ""); }).join("")}</div>
+  ${xs.length>=6 ? `<button class="btn gris chica bloque" id="qp-mas" style="margin-top:.5rem">${QP_MAS ? "Ver menos" : "Ver más"}</button>` : ""}`;
 }
 /* ---------- vista: DESPENSA ---------- */
 const UNIDADES = ["un","g","kg","ml","l","paquete"];
@@ -3825,6 +3848,8 @@ function conecta(){
   on("[data-borra-precio]","click", e=>{ const id=e.currentTarget.dataset.borraPrecio; S.precios=S.precios.filter(p=>p.id!==id); guardar("precios"); render(); });
 
   // Perfil
+  on("[data-qp-orden]","click", e=>{ QP_ORDEN = e.currentTarget.dataset.qpOrden; render(); });
+  if($("#qp-mas")) $("#qp-mas").addEventListener("click", ()=>{ QP_MAS = !QP_MAS; render(); });
   on("[data-energia]","change", e=>{
     let v = String(e.currentTarget.value).trim().replace(/\s|\$/g,"");
     if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(v)) v = v.replace(/\./g,"");   // 2.000 → 2000 (miles con punto)
