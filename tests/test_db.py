@@ -475,7 +475,9 @@ const calculaReceta = r => ({porPorcion:{kcal:r._k, prot:r._p, carb:50, fib:8}, 
 const a = planificaSemana("equilibrado"), b = planificaSemana("equilibrado"), e = planificaSemana("economico");
 S.prefs.estilo = "vegetariana"; const v = planificaSemana("equilibrado");
 console.log(JSON.stringify({a, igual: JSON.stringify(a.plan)===JSON.stringify(b.plan), eco: e.resumen.costo,
-  veg: Object.values(v.plan).map(s=>s.rec), compBerenjena: compatibilidad(receta("plato-berenjena"))}));"""
+  veg: Object.values(v.plan).map(s=>s.rec), compBerenjena: compatibilidad(receta("plato-berenjena")),
+  aprov: (()=>{ S.prefs.estilo = ""; const con = planificaSemana("economico").resumen.nCompra;
+    PLAN_PESOS.economico.aprov = 0; const sin = planificaSemana("economico").resumen.nCompra; return [con, sin]; })()}));"""
     r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
     plan, res = r["a"]["plan"], r["a"]["resumen"]
     elegidas = {s["rec"] for s in plan.values()}
@@ -487,6 +489,7 @@ console.log(JSON.stringify({a, igual: JSON.stringify(a.plan)===JSON.stringify(b.
     assert {k.split("|")[0] for k in sobras} == {"1", "3", "5"}                    # martes, jueves y sábado comen sobras
     assert all(plan[f'{s["sobraDe"]}|{k.split("|")[1]}']["rec"] == s["rec"] for k, s in sobras.items())
     assert res["descartes"] == {"contiene maní": 2, "necesita horno": 1}
+    assert r["aprov"][0] <= r["aprov"][1]                                          # §22: menos ingredientes distintos
     assert all(x.startswith(("desayuno", "plato")) and "pollo" not in x for x in r["veg"]) and \
         not set(r["veg"]) & {"plato0", "plato3", "plato6"}                         # vegetariana: sin recetas con pollo
 

@@ -3018,11 +3018,11 @@ const PLAN_MODOS = [
   ["despensa","🥫","Usar despensa","Primero lo que tienes en casa"]
 ];
 const PLAN_PESOS = {
-  equilibrado:{costo:1,   nut:1,   varie:1,   tiempo:1,   desp:1},
-  economico:  {costo:3,   nut:0.6, varie:0.6, tiempo:0.6, desp:1},
-  variedad:   {costo:0.7, nut:0.8, varie:4,   tiempo:0.6, desp:0.6},
-  rapido:     {costo:0.7, nut:0.8, varie:0.8, tiempo:4,   desp:0.6},
-  despensa:   {costo:0.8, nut:0.8, varie:0.8, tiempo:0.6, desp:4}
+  equilibrado:{costo:1,   nut:1,   varie:1,   tiempo:1,   desp:1,   aprov:0.08},
+  economico:  {costo:3,   nut:0.6, varie:0.6, tiempo:0.6, desp:1,   aprov:0.15},
+  variedad:   {costo:0.7, nut:0.8, varie:4,   tiempo:0.6, desp:0.6, aprov:0.03},
+  rapido:     {costo:0.7, nut:0.8, varie:0.8, tiempo:4,   desp:0.6, aprov:0.06},
+  despensa:   {costo:0.8, nut:0.8, varie:0.8, tiempo:0.6, desp:4,   aprov:0.1}
 };
 /* Momento del recetario → comidas donde calza (la primera es la natural) */
 const FRANJA_MOMENTOS = {
@@ -3121,6 +3121,7 @@ function fuenteCocina(){
   }
   return fuente;
 }
+const NO_COMPRA = /^(sal|agua|pimienta|oregano|comino|aji de color|aji, color|merken|vinagre|aceite)\b/;
 function datosReceta(rec){
   const c = calculaReceta(rec, null), p = c.porPorcion;
   const enDesp = new Set((S.despensa||[]).filter(x=>x.alim).map(x=>x.alim));
@@ -3129,7 +3130,11 @@ function datosReceta(rec){
   return {rec, id:rec.id, kcal:p.kcal||0, prot:p.prot||0, carb:p.carb||0, fib:p.fib||0,
     costo:c.costoPorcion||0, sinPrecio:c.sinPrecio.length, nIng:(rec.ing||[]).length,
     min: minutosReceta(rec), minCoc: n(rec.minCoc)||0, momento: rec.momento||"", fav: !!rec.fav, vibe: puntajeVibe(rec, p),
-    desp: ids.filter(i=>enDesp.has(i)).length, vence: ids.filter(i=>vence.has(i)).length};
+    desp: ids.filter(i=>enDesp.has(i)).length, vence: ids.filter(i=>vence.has(i)).length,
+    // §22: lo que habría que comprar (sin sal, especias ni aceite, ni lo que ya está en la despensa)
+    ings: [...new Set(ids)].filter(i=>{ const a = alimento(i)||{};
+      const nom = String(a.nombre||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+      return a.cat!=="Condimentos" && a.cat!=="Aceites" && !NO_COMPRA.test(nom) && !enDesp.has(i); })};
 }
 /* Cuántas de las preferencias de "tipo de comida" cumple la receta (0 a 3); solo ordena, nunca descarta */
 function puntajeVibe(rec, p){
@@ -3183,7 +3188,7 @@ function planificaSemana(modo){
   const factorDia = kcal => kcal>0 ? Math.min(1.5, Math.max(0.75, Math.round(m.kcal/kcal*4)/4)) : 1;
   function puntaje(){
     let p = 0, costo = 0, sinPrecio = 0;
-    const usos = {}, porDia = [], comido = [];
+    const usos = {}, porDia = [], comido = [], compra = new Set();
     for(let d=0; d<7; d++){
       let kcal=0, prot=0, fib=0, carb=0, hay=0, costoDia=0;
       comido.push(pr.franjas.map(f=>{ const x = recDe(d,f); return x ? x.id : null; }).filter(Boolean));
@@ -3194,6 +3199,7 @@ function planificaSemana(modo){
         const propio = elegido[d+"|"+f] === x;
         if(propio){
           usos[x.id] = (usos[x.id]||0) + 1;
+          (x.ings||[]).forEach(i=>compra.add(i));
           const lim = limite(d);
           if(lim!=null && x.min!=null && x.min>lim) p += W.tiempo * 3 * (x.min-lim)/lim;
           if(x.min!=null) p += W.tiempo * 0.15 * x.min/30;
@@ -3226,6 +3232,9 @@ function planificaSemana(modo){
       if(costo > n(pr.presupuesto)) p += 50 + 600 * (costo-n(pr.presupuesto))/n(pr.presupuesto);
     }
     p += 0.25 * sinPrecio;   // preferir recetas con todos sus precios conocidos
+    // §22: semana como conjunto: cada ingrediente distinto a comprar suma (menos envases, menos desperdicio).
+    // Pesa poco frente a nutrición y presupuesto: nunca se sacrifica la meta por terminar un envase.
+    p += (W.aprov==null ? 0.08 : W.aprov) * compra.size;
     return p;
   }
   function recetasDelDia(d){ return pr.franjas.map(f=>{ const k = d+"|"+f; return elegido[k] ? elegido[k].id : null; }).filter(Boolean); }
@@ -3265,6 +3274,10 @@ function planificaSemana(modo){
   });
   });
   let costo = 0, kcal = 0, prot = 0, dias = 0; const distintas = new Set(), sinPrecio = new Set();
+  const usoIng = {};
+  Object.values(elegido).forEach(x=>(x.ings||[]).forEach(i=>{ usoIng[i] = (usoIng[i]||0) + 1; }));
+  const comparte = Object.entries(usoIng).filter(([,v])=>v>1).sort((a,b)=>b[1]-a[1]).slice(0,5)
+    .map(([i,v])=>[String((alimento(i)||{}).nombre||i).split(",")[0], v]);
   for(let d=0; d<7; d++){
     let kd = 0, pd = 0, hay = 0;
     pr.franjas.forEach(f=>{ const s = plan[d+"|"+f]; if(!s) return; const x = datoDe(s.rec); const pp = n(s.porciones)/porc; hay++; kd += x.kcal*pp; pd += x.prot*pp; costo += x.costo*n(s.porciones);
@@ -3274,6 +3287,7 @@ function planificaSemana(modo){
   return {plan, resumen:{modo, fecha:hoyISO(), costo, objetivo, maximo:n(pr.presupuesto), porc,
     kcalDia: dias ? kcal/dias : null, protDia: dias ? prot/dias : null, metaKcal:m.kcal, metaProt:m.prot,
     distintas: distintas.size, compatibles: comp.length, total: S.recetas.length, descartes,
+    nCompra: Object.keys(usoIng).length, comparte,
     sinCocina: Object.keys(fuente).length, vacios: [...new Set(vacios.map(e=>e.f))], sinPrecio: [...sinPrecio].slice(0,8), nSinPrecio: sinPrecio.size}};
 }
 // PLANIFICADOR-FIN
@@ -3453,6 +3467,7 @@ function textoResumenPlan(u){
     </div>
     ${u.kcalDia!=null ? `<div class="chico">Por persona y día: ${r0(u.kcalDia)} kcal (meta ${r0(u.metaKcal)}) · ${r0(u.protDia)} g proteína (meta ${r0(u.metaProt)})</div>` : ""}
     <div class="chico">${u.compatibles} de ${u.total} recetas compatibles contigo${desc ? ` · descartadas: ${desc}` : ""}.</div>
+    ${u.comparte && u.comparte.length ? `<div class="chico">♻ Aprovecha ingredientes entre recetas: ${esc(u.comparte.map(([nm,v])=>`${nm.toLowerCase()} en ${v}`).join(", "))} · ${u.nCompra} ingredientes distintos por comprar.</div>` : ""}
     ${u.sinCocina ? `<div class="chico">En los días sin cocina se come lo preparado el día de cocina anterior (♻).</div>` : ""}
     ${u.vacios && u.vacios.length ? `<div class="aviso" style="margin:.4rem 0 0">Sin recetas compatibles para: ${esc(u.vacios.join(", "))}. Agrega recetas de ese tipo o revisa tus restricciones.</div>` : ""}
     ${u.nSinPrecio ? `<div class="chico">Falta el precio de ${u.nSinPrecio} ingrediente${u.nSinPrecio>1?"s":""} (${esc(u.sinPrecio.join(", "))}${u.nSinPrecio>u.sinPrecio.length?"…":""}); el costo real será algo mayor.</div>` : ""}
