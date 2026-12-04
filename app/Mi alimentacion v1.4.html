@@ -57,6 +57,10 @@ main{padding:1rem;max-width:760px;margin:0 auto}
 .btn.chica{padding:.4rem .65rem;font-size:.82rem;border-radius:9px}
 .barra{height:9px;background:var(--suave);border-radius:99px;overflow:hidden;margin:.35rem 0}
 .barra > i{display:block;height:100%;background:var(--verde);border-radius:99px}
+.reparto{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--suave);margin:.3rem 0;gap:2px}
+.reparto i{display:block;height:100%}
+.rp{background:var(--verde)}.rc{background:var(--ambar)}.rg{background:#6f86c9}
+.leyenda{display:flex;flex-wrap:wrap;gap:.3rem .8rem}.leyenda b{display:inline-block;width:.7rem;height:.7rem;border-radius:3px;margin-right:.3rem;vertical-align:-1px}
 .barra > i.exceso{background:var(--rojo)}
 .barra > i.cerca{background:var(--ambar)}
 .pastilla{display:inline-block;font-size:.72rem;padding:.12rem .45rem;border-radius:99px;background:var(--suave);color:var(--gris);margin-right:.25rem}
@@ -513,7 +517,7 @@ const TABS = [
   {id:"perfil", ic:"👤", t:"Mi perfil"}
 ];
 /* Vistas secundarias (sin pestaña propia): se abren desde Mi perfil */
-const SECUNDARIAS = {alimentos:"perfil"};
+const SECUNDARIAS = {alimentos:"perfil", estadisticas:"semana"};
 function pintaTabs(){
   $("#tabs").innerHTML = TABS.map(t =>
     `<button data-tab="${t.id}" class="${(TAB===t.id||SECUNDARIAS[TAB]===t.id)?"on":""}" ${TAB===t.id?'aria-current="page"':""}><span class="ic" aria-hidden="true">${t.ic}</span>${esc(t.t)}</button>`).join("");
@@ -776,7 +780,10 @@ function vistaSemana(){
       ${tot.costo<=obj ? '<span class="pastilla ok">dentro del objetivo</span>'
         : tot.costo<=pres ? '<span class="pastilla aviso">te comes el ahorro</span>'
         : '<span class="pastilla aviso">sobre el presupuesto</span>'}</div>
-    <button class="btn sec bloque" id="ver-compras" style="margin-top:.6rem">Ver lista de compras</button>
+    <div class="grid2" style="margin-top:.6rem">
+      <button class="btn sec" id="ver-compras">Ver lista de compras</button>
+      <button class="btn sec" data-ir="estadisticas">📊 Estadísticas</button>
+    </div>
   </div>
   <button class="btn bloque grande" id="armar-semana" style="margin-bottom:.8rem">✨ ${Object.keys(S.plan||{}).length ? "Volver a armar mi semana" : "Armar mi semana automáticamente"}</button>
   ${Object.values(S.plan||{}).some(x=>x && x.auto) ? textoResumenPlan(S.prefs.ultimoPlan) : ""}
@@ -2186,6 +2193,82 @@ TOMATE                  1.461"></textarea>
   });
 }
 
+/* ---------- vista: ESTADÍSTICAS (§33) ---------- */
+/* Gramos por persona de cada categoría de alimento en la semana planificada, y cuántas comidas la incluyen */
+function gruposSemana(){
+  const g = {}, comidas = {}, ph = porcionesHogar();
+  DIAS.forEach((_,d)=> S.prefs.franjas.forEach(f=>{
+    const sl = slot(d,f); if(!sl) return;
+    const rec = receta(sl.rec); if(!rec) return;
+    const factor = (n(sl.porciones)||1)/(rec.porciones||1)/ph;
+    const vistas = new Set();
+    (rec.ing||[]).forEach(i=>{ const a = alimento(i.alim); if(!a) return;
+      g[a.cat] = (g[a.cat]||0) + n(i.g)*factor; vistas.add(a.cat); });
+    vistas.forEach(c=>{ comidas[c] = (comidas[c]||0) + 1; });
+  }));
+  return {g, comidas};
+}
+function fechaMenos(iso, k){ const d = new Date(iso+"T12:00:00"); d.setDate(d.getDate()-k); return d.toISOString().slice(0,10); }
+function filaMeta(et, valor, meta, txt, sentido){
+  // sentido "max": pasarse es malo (sodio); si no, llegar a la meta es lo bueno
+  const pct = meta>0 ? valor/meta*100 : 0;
+  const cls = sentido==="max" ? (pct>100 ? "exceso" : pct>85 ? "cerca" : "") : (pct>115 ? "cerca" : "");
+  return `<div style="margin:.45rem 0"><div class="fila sep"><span>${et}</span><span class="chico">${txt}</span></div>
+    <div class="barra"><i class="${cls}" style="width:${Math.min(100,pct)}%"></i></div></div>`;
+}
+function vistaEstadisticas(){
+  const m = metas(), ph = porcionesHogar();
+  const dias = DIAS.map((d,i)=>({d, i, t: totalesDia(i), n: S.prefs.franjas.filter(f=>slot(i,f)).length})).filter(x=>x.n);
+  let semana = `<div class="vacio">Todavía no tienes una semana planificada.</div>
+    <button class="btn bloque" id="armar-semana">✨ Armar mi semana automáticamente</button>`;
+  if(dias.length){
+    const tot = dias.reduce((a,x)=>sumaNut(a,x.t.nut), nutCero()), nd = dias.length;
+    const prom = escalaNut(tot, 1/nd);
+    const costo = dias.reduce((a,x)=>a+x.t.costo,0);
+    const kM = prom.prot*4 + prom.carb*4 + prom.gras*9;
+    const pc = k => kM>0 ? Math.round(k/kM*100) : 0;
+    const {g, comidas} = gruposSemana();
+    const fyv = ((g["Verduras"]||0) + (g["Frutas"]||0))/nd;
+    semana = `
+    <div class="chico" style="margin-bottom:.4rem">Por persona, promedio de ${nd} día${nd>1?"s":""} con comidas planificadas.</div>
+    ${dias.map(x=>filaMeta(`<strong>${esc(x.d)}</strong>`, x.t.nut.kcal, m.kcal,
+      `${minimo(x.t.nut,"kcal")}${r0(x.t.nut.kcal)} de ${r0(m.kcal)} kcal · ${minimo(x.t.nut,"prot")}${r0(x.t.nut.prot)} g prot`)).join("")}
+    <hr>
+    <h3>Promedio al día</h3>
+    ${filaMeta("Calorías", prom.kcal, m.kcal, `${minimo(prom,"kcal")}${r0(prom.kcal)} / ${r0(m.kcal)} kcal`)}
+    ${filaMeta("Proteína", prom.prot, m.prot, `${minimo(prom,"prot")}${r0(prom.prot)} / ${r0(m.prot)} g`)}
+    ${filaMeta("Fibra", prom.fib, m.fib, `${total(prom,"fib",r0,"g")} / ${r0(m.fib)} g`)}
+    ${filaMeta("Sodio", prom.sod, 2000, `${total(prom,"sod",r0,"mg")} · límite OMS: menos de 2.000 mg`, "max")}
+    <div class="chico" style="margin-top:.6rem">De dónde vienen las calorías</div>
+    <div class="reparto" role="img" aria-label="Proteína ${pc(prom.prot*4)}%, carbohidratos ${pc(prom.carb*4)}%, grasa ${pc(prom.gras*9)}%">
+      <i class="rp" style="width:${pc(prom.prot*4)}%"></i><i class="rc" style="width:${pc(prom.carb*4)}%"></i><i class="rg" style="width:${pc(prom.gras*9)}%"></i></div>
+    <div class="chico leyenda"><span><b class="rp"></b>Proteína ${pc(prom.prot*4)}%</span><span><b class="rc"></b>Carbohidratos ${pc(prom.carb*4)}%</span><span><b class="rg"></b>Grasa ${pc(prom.gras*9)}%</span></div>
+    <hr>
+    <h3>Grupos de alimentos</h3>
+    ${filaMeta("Verduras y frutas", fyv, 400, `${r0(fyv)} g al día · OMS: 400 g o más`)}
+    <div class="item"><div class="crece">Legumbres</div><span class="pastilla ${(comidas["Legumbres"]||0)>=2?"ok":"aviso"}">${comidas["Legumbres"]||0} comida${(comidas["Legumbres"]||0)===1?"":"s"} a la semana</span></div>
+    <div class="item"><div class="crece">Pescados y mariscos</div><span class="pastilla ${(comidas["Pescados"]||0)>=2?"ok":"aviso"}">${comidas["Pescados"]||0} comida${(comidas["Pescados"]||0)===1?"":"s"} a la semana</span></div>
+    <div class="chico" style="margin-top:.3rem">Las Guías Alimentarias de Chile recomiendan legumbres y pescado al menos 2 veces por semana.</div>
+    <hr>
+    <h3>Costo</h3>
+    <div class="fila sep"><span>Semana completa (todo el hogar)</span><strong>${clp(costo)}</strong></div>
+    <div class="fila sep"><span>Por persona al día</span><strong>${clp(costo/nd/ph)}</strong></div>
+    <div class="chico">Presupuesto semanal: ${clp(S.prefs.presupuesto)}.</div>`;
+  }
+  // lo registrado en Inicio, últimos 7 días
+  const reg = [6,5,4,3,2,1,0].map(k=>{ const f = fechaMenos(FECHA,k); return {f, t: totalesRegistro(f), n: registroDe(f).length}; });
+  const conReg = reg.filter(x=>x.n);
+  const registro = !conReg.length ? `<div class="vacio">Aún no registras lo que comes. Hazlo desde Inicio y aquí verás tu semana real.</div>`
+    : reg.map(x=>{ const d = new Date(x.f+"T12:00:00");
+        const et = `${DIAS[(d.getDay()+6)%7].slice(0,3)} ${d.getDate()}`;
+        return x.n ? filaMeta(et, x.t.nut.kcal, m.kcal, `${minimo(x.t.nut,"kcal")}${r0(x.t.nut.kcal)} kcal · ${r0(x.t.nut.prot)} g prot`)
+          : `<div class="fila sep" style="margin:.45rem 0"><span>${et}</span><span class="chico">sin registro</span></div>`; }).join("")
+      + `<div class="chico" style="margin-top:.4rem">Registraste ${conReg.length} de 7 días · promedio ${r0(conReg.reduce((a,x)=>a+x.t.nut.kcal,0)/conReg.length)} kcal en los días registrados.</div>`;
+  return `<button class="btn gris chica" data-ir="semana" style="margin-bottom:.6rem">‹ Mi semana</button>
+  <div class="tarjeta"><h2>📅 Semana planificada</h2>${semana}</div>
+  <div class="tarjeta"><h2>📝 Lo que registraste</h2>${registro}</div>
+  <p class="chico">Los totales con "≥" tienen algún alimento sin ese dato: el valor real es igual o mayor.</p>`;
+}
 /* ---------- vista: PERFIL ---------- */
 function vistaPerfil(){
   const p = S.perfil, pr = S.prefs, m = metas();
@@ -2193,6 +2276,7 @@ function vistaPerfil(){
   <div class="menu2">
     <button data-ir="alimentos"><span class="oi">🥕</span><strong>Mis alimentos</strong><small>Precios, nutrición y catálogo</small></button>
     <button data-ir-super="1"><span class="oi">🛍</span><strong>Supermercados</strong><small>Productos de Jumbo y Santa Isabel</small></button>
+    <button data-ir="estadisticas"><span class="oi">📊</span><strong>Estadísticas</strong><small>Tu semana en nutrientes y costo</small></button>
     <button id="repite-bienv"><span class="oi">✨</span><strong>Mis preferencias</strong><small>Responder la bienvenida otra vez</small></button>
   </div>
   <div class="tarjeta ajustada"><div class="fila sep"><strong>Apariencia</strong>
@@ -3236,7 +3320,7 @@ function modalCambiar(dia, franja){
 }
 function render(){
   const v = $("#vista");
-  const titulos = {hoy:"Inicio", semana:"Mi semana", recetas:"Recetas", compras:"Compras", despensa:"Despensa", alimentos:"Mis alimentos", perfil:"Mi perfil"};
+  const titulos = {hoy:"Inicio", semana:"Mi semana", recetas:"Recetas", compras:"Compras", despensa:"Despensa", alimentos:"Mis alimentos", perfil:"Mi perfil", estadisticas:"Estadísticas"};
   $("#titulo").textContent = SUBVISTA==="super" ? "Supermercado" : titulos[TAB];
   const m = metas();
   $("#subtitulo").textContent = TAB==="hoy"
@@ -3249,6 +3333,7 @@ function render(){
   else if(TAB==="compras") v.innerHTML = vistaCompras() +
     `<button class="btn gris bloque" data-ir-super="1">🛍 Buscar productos de Jumbo y Santa Isabel</button>`;
   else if(TAB==="despensa") v.innerHTML = vistaDespensa();
+  else if(TAB==="estadisticas") v.innerHTML = vistaEstadisticas();
   else if(TAB==="alimentos") v.innerHTML = (SUBVISTA==="super" ? "" :
     `<button class="btn gris chica" data-ir="perfil" style="margin-bottom:.6rem">‹ Mi perfil</button>`) + vistaAlimentos();
   else v.innerHTML = vistaPerfil();
