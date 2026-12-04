@@ -6,5 +6,7 @@
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
   "preview_urls": true,
-  "assets": { "directory": "./app", "binding": "ASSETS" }
+  "assets": { "directory": "./app", "binding": "ASSETS" },
+  // Base D1 para sincronizar entre equipos. Sin "database_id": wrangler 4 la crea (o la reutiliza por nombre) al publicar.
+  "d1_databases": [{ "binding": "DB", "database_name": "mialimentacion-datos" }]
 }
