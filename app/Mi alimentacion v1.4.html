@@ -979,7 +979,7 @@ function vistaCompras(){
 }
 
 /* ---------- vista: RECETAS ---------- */
-let RECETA_ABIERTA = null, PORCIONES_VISTA = null, REC_BUSCA = "", REC_ORDEN = "az", REC_COMPAT = false, REC_FAV = false, REC_CAT = "";
+let RECETA_ABIERTA = null, PORCIONES_VISTA = null, REC_BUSCA = "", REC_ORDEN = "az", REC_COMPAT = false, REC_FAV = false, REC_CAT = "", REC_LIBRO = "";
 /* §17 categorías del recetario */
 const REC_CATS = [["","Todas"],["chilena","🇨🇱 Chilenas"],["rapida","⏱ 30 min o menos"],["veg","🥬 Vegetarianas"],["proteina","💪 25 g+ proteína"],
   ["desayuno","☕ Desayunos"],["almuerzo","🍲 Almuerzos"],["cena","🌙 Cenas"],["colacion","🍎 Colaciones"]];
@@ -1006,11 +1006,13 @@ function vistaRecetas(){
   <div class="chips" style="margin:-.1rem 0 .7rem">${[["az","A-Z"],["barata","Más barata"],["proteina","Más proteína"],["rapida","Más rápida"]].map(([k,t])=>
     `<button data-rec-orden="${k}" class="${REC_ORDEN===k?"on":""}">${t}</button>`).join("")}<button id="rec-compat" class="${REC_COMPAT?"on":""}">✓ Compatibles conmigo</button><button id="rec-fav" class="${REC_FAV?"on":""}">❤️ Favoritas (${S.recetas.filter(r=>r.fav).length})</button></div>
   <div class="chips desliza" style="margin:-.3rem 0 .7rem">${REC_CATS.map(([k,t])=>`<button data-rec-cat="${k}" class="${REC_CAT===k?"on":""}">${t}</button>`).join("")}</div>
+  <div class="chips desliza" style="margin:-.3rem 0 .7rem">${libros().map(l=>`<button data-rec-libro="${esc(l.id)}" class="${REC_LIBRO===l.id?"on":""}">📚 ${esc(l.nombre)} (${l.recetas.filter(id=>receta(id)).length})</button>`).join("")}<button id="rec-libros">📚 ${libros().length ? "Mis libros" : "Crear un libro"}</button></div>
   <div class="recetas-grid" id="rec-grid">${ordenaRecetas(S.recetas).map(({r,c})=>{
       const min = minutosReceta(r), cp = compatibilidad(r);
       if(REC_COMPAT && !cp.ok) return "";
       if(REC_FAV && !r.fav) return "";
       if(!enCategoria(r, c)) return "";
+      if(REC_LIBRO){ const l = libros().find(x=>x.id===REC_LIBRO); if(l && !l.recetas.includes(r.id)) return ""; }
       return tarjetaReceta(r, `data-abre-receta="${esc(r.id)}" role="button" tabindex="0"`,
         `${minimo(c.porPorcion,"kcal")}${r0(c.porPorcion.kcal)} kcal · ${minimo(c.porPorcion,"prot")}${r1(c.porPorcion.prot)} g prot${min?` · ${min} min`:""}`,
         (cp.ok ? "" : `<span class="pastilla mal">⚠ ${esc(cp.motivos[0])}</span> `) + (c.faltan.length ? '<span class="pastilla aviso">incompleta</span> ' : "") + (c.sinPrecio.length ? '<span class="pastilla">sin precio</span>' : ""),
@@ -1044,7 +1046,7 @@ function vistaRecetaDetalle2(rec){
   <div class="tarjeta">
     <div class="fila sep">
       <button class="btn gris chica" id="volver-recetas">‹ Recetas</button>
-      <button class="btn sec chica" id="editar-receta">Editar</button>
+      <div class="fila" style="gap:.4rem"><button class="btn sec chica" id="rec-a-libro" aria-label="Guardar en un libro">📚</button><button class="btn sec chica" id="editar-receta">Editar</button></div>
     </div>
     ${(rec.foto||rec.img)?`<img class="fotoplato" src="${esc(rec.foto||rec.img)}" alt="">`:""}
     <h2 style="margin-top:.6rem">${esc(rec.nombre)}</h2>
@@ -1301,6 +1303,7 @@ function traeRecetas(lista){
   });
   guardar("recetas","alimentos","precios");
   render();
+  if(nuevas) precioOnlineLuego();
   const partes = [];
   if(nuevas) partes.push(`Agregué ${nuevas} receta${nuevas>1?"s":""} y sus ingredientes a tus alimentos.`);
   if(repetidas) partes.push(`${repetidas} ya ${repetidas>1?"estaban":"estaba"} en tus recetas.`);
@@ -2193,6 +2196,38 @@ TOMATE                  1.461"></textarea>
   });
 }
 
+/* §32 Libros: colecciones de recetas que arma la persona (se guardan en sus preferencias) */
+function libros(){ return S.prefs.libros = S.prefs.libros || []; }
+function modalLibros(recId){
+  const rec = recId ? receta(recId) : null;
+  const ls = libros();
+  abreModal(`<h2>📚 ${rec ? "Guardar en un libro" : "Mis libros de recetas"}</h2>
+    ${rec ? `<div class="chico" style="margin-bottom:.5rem">${esc(rec.nombre)}</div>` : `<p class="chico">Agrupa tus recetas como quieras: "Para la semana", "Invitados", "Recetas de la abuela"…</p>`}
+    ${ls.length ? ls.map(l=>`<div class="item">
+        ${rec ? `<label class="crece" style="display:flex;gap:.5rem;align-items:center;margin:0"><input type="checkbox" data-libro-tog="${esc(l.id)}" style="width:auto" ${l.recetas.includes(recId)?"checked":""}> ${esc(l.nombre)}</label>`
+              : `<div class="crece"><div class="tit">${esc(l.nombre)}</div>`}
+        <span class="chico">${l.recetas.filter(id=>receta(id)).length} receta(s)</span>${rec ? "" : "</div>"}
+        <button class="btn gris chica" data-libro-borra="${esc(l.id)}" aria-label="Borrar el libro ${esc(l.nombre)}">🗑</button></div>`).join("")
+      : `<div class="vacio">Aún no tienes libros.</div>`}
+    <label>Nuevo libro</label>
+    <div class="fila"><input id="libro-nombre" type="text" maxlength="40" placeholder="Ej.: Para la semana"><button class="btn chica" id="libro-crea">Crear</button></div>
+    <button class="btn gris bloque" id="libro-cerrar" style="margin-top:.9rem">Listo</button>`);
+  $("#libro-cerrar").addEventListener("click", ()=>{ cierraModal(); render(); });
+  $("#libro-crea").addEventListener("click", ()=>{
+    const nm = $("#libro-nombre").value.trim(); if(!nm) return;
+    if(ls.some(l=>l.nombre.toLowerCase()===nm.toLowerCase())){ avisa("Ya tienes un libro con ese nombre."); return; }
+    ls.push({id: uid(), nombre: nm, recetas: recId ? [recId] : []}); guardar("prefs"); modalLibros(recId);
+  });
+  document.querySelectorAll("[data-libro-tog]").forEach(c=>c.addEventListener("change", ()=>{
+    const l = ls.find(x=>x.id===c.dataset.libroTog); if(!l) return;
+    l.recetas = c.checked ? l.recetas.concat(recId) : l.recetas.filter(id=>id!==recId); guardar("prefs");
+  }));
+  document.querySelectorAll("[data-libro-borra]").forEach(b=>b.addEventListener("click", ()=>{
+    const l = ls.find(x=>x.id===b.dataset.libroBorra); if(!l) return;
+    confirma(`¿Borrar el libro "${l.nombre}"? Las recetas no se borran.`, ()=>{
+      S.prefs.libros = ls.filter(x=>x.id!==l.id); if(REC_LIBRO===l.id) REC_LIBRO = ""; guardar("prefs"); modalLibros(recId); });
+  }));
+}
 /* ---------- vista: ESTADÍSTICAS (§33) ---------- */
 /* Gramos por persona de cada categoría de alimento en la semana planificada, y cuántas comidas la incluyen */
 function gruposSemana(){
@@ -3212,6 +3247,21 @@ function aplicaSuperWeb(a){
   });
   return hechos ? 1 : 0;
 }
+/* Pone el precio online de referencia a los alimentos nuevos en cuanto termina de cargar el archivo de supermercados */
+function precioOnlineLuego(){
+  // primero los precios de referencia incluidos (Odepa y supermercado) para lo que aún no tiene ninguno
+  Promise.all([SUPER || cargaSuper(), ODEPA || cargaOdepa()]).then(()=>{
+    let k = 0;
+    S.alimentos.forEach(a=>{ if(!preciosDe(a.id).length){ k += aplicaOdepa(a) + (SUPER ? aplicaSuper(a) : 0); } });
+    if(k){ guardar("precios"); if(!$("#modal")) render(); }
+  });
+  cargaSuperWeb();
+  const t = setInterval(()=>{
+    if(SW_ESTADO!=="listo" && SW_ESTADO!=="error") return;
+    clearInterval(t);
+    if(SW_ESTADO==="listo" && aplicaSuperWebATodos() && !$("#modal")) render();
+  }, 200);
+}
 function aplicaSuperWebATodos(){
   if(!SW) return 0;
   let k = 0; S.alimentos.forEach(a=>{ k += aplicaSuperWeb(a); });
@@ -3387,6 +3437,9 @@ function conecta(){
   if($("#rec-compat")) $("#rec-compat").addEventListener("click", ()=>{ REC_COMPAT = !REC_COMPAT; render(); });
   if($("#rec-fav")) $("#rec-fav").addEventListener("click", ()=>{ REC_FAV = !REC_FAV; render(); });
   on("[data-rec-cat]","click", e=>{ REC_CAT = e.currentTarget.dataset.recCat; render(); });
+  on("[data-rec-libro]","click", e=>{ const id = e.currentTarget.dataset.recLibro; REC_LIBRO = REC_LIBRO===id ? "" : id; render(); });
+  if($("#rec-libros")) $("#rec-libros").addEventListener("click", ()=>modalLibros(null));
+  if($("#rec-a-libro")) $("#rec-a-libro").addEventListener("click", ()=>modalLibros(RECETA_ABIERTA));
   on("[data-fav]","click", e=>{ e.stopPropagation(); const r = receta(e.currentTarget.dataset.fav); if(!r) return; r.fav = !r.fav; guardar("recetas"); render(); });
   on("[data-marca]","click", e=>{
     const id = e.currentTarget.dataset.marca;
