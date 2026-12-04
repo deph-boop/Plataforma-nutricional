@@ -65,6 +65,10 @@ main{padding:1rem;max-width:760px;margin:0 auto}
 .logro{display:flex;flex-direction:column;align-items:center;gap:.1rem;font-size:1.1rem;padding:.3rem .15rem;border-radius:12px;background:var(--suave);filter:grayscale(1);opacity:.55;text-align:center}
 .logro.on{filter:none;opacity:1;background:var(--verde-cl)}
 .logro small{font-size:.58rem;line-height:1.15;color:var(--tinta)}
+.timer-caja{background:var(--verde-cl);border-radius:12px;padding:.5rem .7rem;margin-bottom:.6rem}
+.timer-caja strong{font-size:1.4rem;font-variant-numeric:tabular-nums}
+@media print{ header.top, nav.tabs, .no-imprimir, [data-marca], #volver-semana{display:none !important}
+  body{background:#fff !important} .tarjeta{box-shadow:none;border:1px solid #ccc;break-inside:avoid} main{padding-bottom:0 !important} }
 .barra > i.exceso{background:var(--rojo)}
 .barra > i.cerca{background:var(--ambar)}
 .pastilla{display:inline-block;font-size:.72rem;padding:.12rem .45rem;border-radius:99px;background:var(--suave);color:var(--gris);margin-right:.25rem}
@@ -936,6 +940,7 @@ function vistaCompras(){
   }).filter(x=>x.cubre>0).sort((a,b)=>a.total-b.total);
 
   const marcados = S.compras.marcados || [];
+  LISTA_ULT = {cats: Object.keys(porCat).sort((x,y)=>ordenPas.indexOf(x)-ordenPas.indexOf(y)).map(c=>[c, porCat[c]]), total: totalLista, sinPrecio};
 
   return `
   <div class="tarjeta">
@@ -947,6 +952,10 @@ function vistaCompras(){
     <div class="chico">Comprado: ${(S.compras.marcados||[]).filter(i=>necesita[i]!=null).length} de ${Object.keys(necesita).length}. Lo que marques pasa a tu Despensa.</div>
     ${ahorroTotal > 0 ? `<div class="chico" style="margin-top:.3rem">Frente a la opción más cara de cada producto, ahorras <strong>${clp(ahorroTotal)}</strong>.</div>`:""}
     ${sinPrecio ? `<div class="aviso" style="margin-top:.6rem">${sinPrecio} producto(s) sin precio registrado. El total todavía está incompleto.</div>`:""}
+    <div class="grid2 no-imprimir" style="margin-top:.6rem">
+      <button class="btn sec chica" id="lista-compartir">📤 Compartir lista</button>
+      <button class="btn gris chica" id="lista-imprimir">🖨 Imprimir</button>
+    </div>
   </div>
 
   ${comp.length>1 ? `<div class="tarjeta">
@@ -1110,6 +1119,7 @@ function vistaRecetaDetalle2(rec){
       : `<div class="vacio">Sin pasos escritos.</div>`}
     ${(rec.pasos||[]).length ? `<button class="btn sec bloque" id="modo-cocina" style="margin-top:.8rem">👩‍🍳 Cocinar paso a paso</button>` : ""}
     <button class="btn bloque" id="cocinada" style="margin-top:.5rem">Marcar como cocinada y anotar en Hoy</button>
+    <button class="btn gris bloque" id="rec-compartir" style="margin-top:.5rem">📤 Compartir receta</button>
     ${(rec.ing||[]).some(i=>(S.despensa||[]).some(x=>x.alim===i.alim)) ? `<button class="btn sec bloque" id="descuenta-desp" style="margin-top:.5rem">🥫 Descontar los ingredientes de mi despensa</button>` : ""}
   </div>`;
 }
@@ -2444,6 +2454,68 @@ function tarjetaLogros(){
   return `<div class="tarjeta ajustada"><div class="fila sep"><strong>${r ? `🔥 ${r} día${r>1?"s":""} seguido${r>1?"s":""} registrando` : "🏅 Tus logros"}</strong><span class="chico">${hechos} de ${ls.length}</span></div>
     <div class="logros">${ls.map(([ic,t,ok])=>`<span class="logro ${ok?"on":""}" title="${esc(t)}">${ic}<small>${esc(t)}</small></span>`).join("")}</div></div>`;
 }
+/* ---------- compartir texto (§25 lista, §31 receta) ----------
+   1) menú de compartir del teléfono; 2) copiar al portapapeles; 3) si nada funciona, el texto en pantalla para copiarlo a mano. */
+function compartirTexto(titulo, texto){
+  const muestra = () => { abreModal(`<h2>${esc(titulo)}</h2><p class="chico">Mantén presionado para copiar:</p>
+    <textarea readonly style="width:100%;min-height:16rem;font-size:.85rem">${esc(texto)}</textarea>
+    <button class="btn gris bloque" id="ct-cierra" style="margin-top:.5rem">Cerrar</button>`);
+    $("#ct-cierra").addEventListener("click", cierraModal); };
+  const copia = () => (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(texto) : Promise.reject())
+    .then(()=>avisa("Copiado. Pégalo donde quieras (WhatsApp, notas…)."), muestra);
+  try {
+    if(navigator.share) return navigator.share({title: titulo, text: texto}).catch(e=>{ if(!e || e.name!=="AbortError") copia(); });
+  } catch(e){}
+  copia();
+}
+let LISTA_ULT = null;   // última lista calculada en Compras, para compartirla
+function textoLista(){
+  const L = LISTA_ULT; if(!L) return "";
+  const lin = [`🛒 Lista de compras — ${fechaCorta(hoyISO())}`, ""];
+  L.cats.forEach(([cat, items])=>{
+    lin.push(cat.toUpperCase());
+    items.forEach(x=>lin.push(`☐ ${x.a.nombre.split(",")[0]} — ${r0(x.g)} g${x.envases!=null ? ` (${x.envases} envase${x.envases>1?"s":""}, ${x.tienda}, ${clp(x.costo)})` : " (sin precio)"}`));
+    lin.push("");
+  });
+  lin.push(`Total estimado: ${L.sinPrecio ? "≥ " : ""}${clp(L.total)}${L.sinPrecio ? ` · ${L.sinPrecio} sin precio` : ""}`);
+  lin.push("Precios de referencia: pueden cambiar en tienda.");
+  return lin.join("\n");
+}
+function textoReceta(rec){
+  const c = calculaReceta(rec, null), p = c.porPorcion || {};
+  const lin = [`🍽 ${rec.nombre}`, `${rec.porciones||1} porción(es)${minutosReceta(rec)!=null ? " · "+minutosReceta(rec)+" min" : ""}${p.kcal!=null ? " · "+r0(p.kcal)+" kcal y "+r0(p.prot||0)+" g de proteína por porción" : ""}`, "", "Ingredientes:"];
+  (rec.ing||[]).forEach(i=>{ const a = alimento(i.alim); if(a) lin.push(`• ${r0(n(i.g))} g ${a.nombre.split(",")[0]}`); });
+  if((rec.pasos||[]).length){ lin.push("", "Preparación:"); rec.pasos.forEach((x,k)=>lin.push(`${k+1}. ${x}`)); }
+  if(esPropuesta(rec)) lin.push("", "(Receta propuesta, aún sin revisar.)");
+  return lin.join("\n");
+}
+/* ---------- temporizador del modo cocina (§31) ---------- */
+let TIMER = null;   // {fin, total, txt}
+function minutosEnPaso(t){
+  const m = sinTildes(String(t)).match(/(\d+)\s*(?:a|-|o)?\s*(\d+)?\s*min/);
+  if(!m) return null;
+  const v = Math.max(n(m[1]), n(m[2]||0));
+  return v>0 && v<=240 ? v : null;
+}
+function textoTimer(){
+  if(!TIMER) return "";
+  const r = Math.max(0, Math.round((TIMER.fin - Date.now())/1000));
+  return `⏱ ${Math.floor(r/60)}:${String(r%60).padStart(2,"0")}`;
+}
+function iniciaTimer(min, txt){
+  if(TIMER && TIMER.id) clearInterval(TIMER.id);
+  TIMER = {fin: Date.now()+min*60000, total:min, txt};
+  TIMER.id = setInterval(()=>{
+    const el = $("#mc-timer"); if(el) el.textContent = textoTimer();
+    if(Date.now() >= TIMER.fin){
+      clearInterval(TIMER.id); const t = TIMER.txt; TIMER = null;
+      try { navigator.vibrate && navigator.vibrate([300,150,300]); } catch(e){}
+      try { const ac = new (window.AudioContext||window.webkitAudioContext)(), o = ac.createOscillator(); o.frequency.value = 880; o.connect(ac.destination); o.start(); o.stop(ac.currentTime+0.6); } catch(e){}
+      if($("#modal") && $("#mc-sig")) modoCocina();
+      avisa(`⏰ Terminó el temporizador${t ? ": "+t : ""}.`);
+    }
+  }, 1000);
+}
 /* ---------- vista: PERFIL ---------- */
 function vistaPerfil(){
   const p = S.perfil, pr = S.prefs, m = metas();
@@ -3404,9 +3476,12 @@ function modoCocina(){
   const cuerpo = i===0
     ? `<div class="chico">Antes de empezar, ten a mano:</div>
        <ul class="lista-cocina">${(rec.ing||[]).map(x=>{ const a = alimento(x.alim); return a ? `<li><label><input type="checkbox"> ${r0(n(x.g)*factor)} g · ${esc(a.nombre.split(",")[0])}</label></li>` : ""; }).join("")}</ul>`
-    : `<div class="chico">Paso ${i} de ${tot}</div><div class="paso-grande">${esc(pasos[i-1])}</div>`;
+    : `<div class="chico">Paso ${i} de ${tot}</div><div class="paso-grande">${esc(pasos[i-1])}</div>
+       ${(()=>{ const m = minutosEnPaso(pasos[i-1]);
+         return m && !TIMER ? `<button class="btn sec bloque" id="mc-timer-ini" data-min="${m}" style="margin-top:.6rem">⏱ Temporizador de ${m} min</button>` : ""; })()}`;
   abreModal(`<h2>👩‍🍳 ${esc(rec.nombre)}</h2>
     <div class="barra" style="margin:.3rem 0 .8rem"><i style="width:${tot ? i/tot*100 : 0}%"></i></div>
+    ${TIMER ? `<div class="fila sep timer-caja"><strong id="mc-timer">${textoTimer()}</strong><span class="chico">${esc(TIMER.txt||"")}</span><button class="btn gris chica" id="mc-timer-fin">Detener</button></div>` : ""}
     ${cuerpo}
     <div class="grid2" style="margin-top:1rem">
       <button class="btn gris" id="mc-atras">${i===0 ? "Salir" : "‹ Anterior"}</button>
@@ -3415,6 +3490,8 @@ function modoCocina(){
   try { if(!WAKE && navigator.wakeLock) navigator.wakeLock.request("screen").then(w=>{ WAKE = w; }).catch(()=>{}); } catch(e){}
   const sale = () => { try { if(WAKE) WAKE.release(); } catch(e){} WAKE = null; COCINA_PASO = 0; cierraModal(); };
   $("#mc-atras").addEventListener("click", ()=>{ if(i===0) sale(); else { COCINA_PASO = i-1; modoCocina(); } });
+  if($("#mc-timer-ini")) $("#mc-timer-ini").addEventListener("click", e=>{ iniciaTimer(n(e.currentTarget.dataset.min), "paso "+i); modoCocina(); });
+  if($("#mc-timer-fin")) $("#mc-timer-fin").addEventListener("click", ()=>{ if(TIMER){ clearInterval(TIMER.id); TIMER = null; } modoCocina(); });
   $("#mc-sig").addEventListener("click", ()=>{
     if(i<tot){ COCINA_PASO = i+1; modoCocina(); return; }
     sale(); avisa("¡Listo! Si quieres, márcala como cocinada para anotarla en Hoy.");
@@ -3698,6 +3775,9 @@ function conecta(){
   if($("#volver-recetas")) $("#volver-recetas").addEventListener("click", ()=>{ RECETA_ABIERTA=null; render(); });
   if($("#editar-receta")) $("#editar-receta").addEventListener("click", ()=>modalReceta(RECETA_ABIERTA));
   if($("#modo-cocina")) $("#modo-cocina").addEventListener("click", ()=>{ COCINA_PASO = 0; modoCocina(); });
+  if($("#rec-compartir")) $("#rec-compartir").addEventListener("click", ()=>{ const r = receta(RECETA_ABIERTA); if(r) compartirTexto(r.nombre, textoReceta(r)); });
+  if($("#lista-compartir")) $("#lista-compartir").addEventListener("click", ()=>compartirTexto("Lista de compras", textoLista()));
+  if($("#lista-imprimir")) $("#lista-imprimir").addEventListener("click", ()=>{ try { window.print(); } catch(e){ avisa("Este visor no permite imprimir. Usa «Compartir lista»."); } });
   if($("#rec-revisada")) $("#rec-revisada").addEventListener("click", ()=>{ const r = receta(RECETA_ABIERTA); if(!r) return; r.revisada = true; guardar("recetas"); render(); avisa("Listo: la marcaste como revisada en tus recetas."); });
   if($("#por-menos")) $("#por-menos").addEventListener("click", ()=>{ const r=receta(RECETA_ABIERTA); PORCIONES_VISTA = Math.max(0.5,(PORCIONES_VISTA||r.porciones||1)-0.5); render(); });
   if($("#por-mas")) $("#por-mas").addEventListener("click", ()=>{ const r=receta(RECETA_ABIERTA); PORCIONES_VISTA = (PORCIONES_VISTA||r.porciones||1)+0.5; render(); });
