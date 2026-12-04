@@ -59,8 +59,8 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.5 | Aprovechamiento de ingredientes entre recetas (§22) | Hecho 2026-12-04 (puntaje por ingredientes compartidos; condimentos y despensa no cuentan) | 4.1 |
 | 4.6 | Bienvenida completa (§20: vibe, objetivo, no me gusta, en casa, organización) que termina armando la semana | Hecho 2026-12-04 (16 pantallas; falta pantalla de progreso detallado) | 3.2 |
 | 4.7 | Costo de cocinar con gas y luz (§30) | Hecho 2026-12-04 (falta agua) | — |
-| 4.8 | Estadísticas (§33): semana, registro, micronutrientes, más usados, indicadores por $ | Hecho 2026-12-04 (faltan vistas mensual/anual y omega 3/6) | 4.1 |
-| 4.9 | Libros de recetas (§32) y panel "Estado de los datos" (§39, solo lectura) | Hecho 2026-12-04 (falta importar recetas desde texto/enlace y acciones/exportación en el panel) | — |
+| 4.8 | Estadísticas (§33): semana, registro, micronutrientes, más usados, indicadores por $ | Hecho 2026-12-04 (evolución de 30 días hecha; faltan vista anual y omega 3/6, que requieren exportar esos nutrientes al catálogo de la app) | 4.1 |
+| 4.9 | Libros de recetas (§32) y panel "Estado de los datos" (§39, solo lectura) | Hecho 2026-12-04 (importar desde texto pegado y exportar CSV hechos; falta importar desde enlace y acciones en el panel) | — |
 | 4.10 | Recetario hacia 500 recetas (§16) | En curso: 313 (247 propuestas pendientes de revisión) | — |
 | 4.11 | Cuentas y sincronización (§41), base D1 (§35) | Requiere autorización y credenciales del propietario | 1.3 |
 
