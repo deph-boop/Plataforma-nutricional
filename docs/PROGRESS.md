@@ -4,7 +4,7 @@
 - Trabajo autónomo autorizado por el propietario hasta las 10:00. Hecho (cada parte probada en navegador iPhone 13 y con
   `pytest`, subida a main): ficha de receta completa y modo cocina con temporizador; estadísticas con vitaminas y
   minerales; libros de recetas; bienvenida de 16 pantallas; costo de gas y luz; aprovechamiento de ingredientes;
-  280 recetas (214 propuestas por revisar, 28 internacionales); panel "Estado de los datos"; logros y racha; compartir/imprimir la lista;
+  313 recetas (247 propuestas por revisar, 43 internacionales); panel "Estado de los datos"; logros y racha; compartir/imprimir la lista;
   ¿Qué puedo cocinar? por grupos; más categorías en el recetario. Detalle en CHANGELOG.md y AVANCE.md.
 - Próxima acción: revisar las recetas propuestas (botón "La cociné y está bien"), seguir hacia 500 recetas, y decidir
   (propietario) si se autoriza D1 + cuentas para sincronizar entre equipos.

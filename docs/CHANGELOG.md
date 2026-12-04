@@ -57,4 +57,22 @@
   5 ingredientes o menos, sin cocción e internacionales; la ficha muestra el estilo de cocina.
 - Recetario 3.3: 51 recetas propias más (peruanas, mexicanas, árabes, italianas, asiáticas, indias, mediterráneas y
   chilenas): 280 recetas, 214 propuestas pendientes de revisión. Se descartaron 20 borradores por parecerse a recetas existentes.
+- Recetario 3.4: 33 recetas propias más (legumbres, pescados, sopas, onces e internacionales): 313 recetas, 247
+  propuestas pendientes de revisión. Se descartaron 12 borradores por parecerse a recetas existentes.
+- Pegar una receta desde texto (§32): reconoce nombre, porciones, ingredientes (g, kg, ml, taza, cucharada, unidades)
+  y pasos; lo dudoso queda marcado "aprox." o "sin gramos" y se revisa en el editor antes de guardar.
+- Valoración con estrellas (el plan propone menos las de 1–2 y más las de 4–5) y categoría "⭐ 4 o más".
+- Sustituir un ingrediente (§31): opciones del mismo tipo compatibles con alergias, estilo y rechazos, con diferencia
+  de costo y proteína; queda registro del cambio.
+- Presupuesto (Mi semana → Presupuesto): máximo, reserva, costo del plan, gastos reales (totales de boletas o
+  anotados a mano), gasto por semana y equivalencias diaria/quincenal/mensual.
+- Despensa: lugar (despensa, refrigerador, congelador), fecha de apertura y compra, precio y tienda.
+- Semanas guardadas: guardar la semana con nombre y volver a usarla.
+- Compras: elegir tienda por producto o "todo en una tienda"; desglose "pagas hoy (envases completos) / se usa esta
+  semana / queda en tu despensa".
+- Planificador: considera el costo de envases completos. Medido con 280 recetas: lo que se paga en caja bajó de
+  $123.561 a $95.604 (equilibrado) y de $118.024 a $83.152 (económico), con la misma proteína y dentro del presupuesto.
+- Estado de los datos: exportar precios, registro, despensa, alimentos y recetas a CSV (Excel/Sheets, separador ";").
+- Estadísticas: evolución de los últimos 30 días registrados.
+- Pruebas: 25 (nueva: lector de recetas pegadas y temporizador).
 

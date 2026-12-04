@@ -61,6 +61,6 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.7 | Costo de cocinar con gas y luz (§30) | Hecho 2026-12-04 (falta agua) | — |
 | 4.8 | Estadísticas (§33): semana, registro, micronutrientes, más usados, indicadores por $ | Hecho 2026-12-04 (faltan vistas mensual/anual y omega 3/6) | 4.1 |
 | 4.9 | Libros de recetas (§32) y panel "Estado de los datos" (§39, solo lectura) | Hecho 2026-12-04 (falta importar recetas desde texto/enlace y acciones/exportación en el panel) | — |
-| 4.10 | Recetario hacia 500 recetas (§16) | En curso: 280 (214 propuestas pendientes de revisión) | — |
+| 4.10 | Recetario hacia 500 recetas (§16) | En curso: 313 (247 propuestas pendientes de revisión) | — |
 | 4.11 | Cuentas y sincronización (§41), base D1 (§35) | Requiere autorización y credenciales del propietario | 1.3 |
 
