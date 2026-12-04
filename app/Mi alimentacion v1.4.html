@@ -941,11 +941,24 @@ function modalTiendaItem(id, g){
     (S.compras.tiendaItem = S.compras.tiendaItem || {})[id] = ops[n(b.dataset.tiElige)].tienda; guardar("compras"); cierraModal(); render(); }));
 }
 /* ---------- vista: COMPRAS ---------- */
+/* §25 productos agregados a mano (texto libre) y productos quitados de la lista */
+function tarjetaExtras(quitados){
+  const ex = S.compras.extras || [];
+  return `<div class="tarjeta"><div class="fila sep"><div class="franja-tit" style="margin:0">📝 Otros productos</div>
+      <button class="btn sec chica" id="extra-nuevo">+ Agregar</button></div>
+    ${ex.length ? ex.map(x=>`<div class="item ${x.hecho?"lista-ok":""}"><div class="crece"><div class="tit">${esc(x.nombre)}</div></div>
+      <button class="btn ${x.hecho?"gris":"sec"} chica" data-extra-ok="${esc(x.id)}">${x.hecho?"Deshacer":"Comprado"}</button>
+      <button class="btn gris chica" data-extra-borra="${esc(x.id)}" aria-label="Quitar">✕</button></div>`).join("")
+      : `<div class="chico">Lo que necesites fuera del plan (detergente, pan para la once…). No suma al presupuesto porque no tiene precio.</div>`}
+    ${quitados.length ? `<hr><div class="chico">Quitaste de la lista: ${quitados.map(a=>`${esc(a.nombre.split(",")[0])} <a href="#" data-devuelve="${esc(a.id)}">volver a poner</a>`).join(" · ")}</div>` : ""}</div>`;
+}
 function vistaCompras(){
   const mapa = ingredientesSemana();
-  const ids = Object.keys(mapa);
+  const quit = S.compras.quitados || [];
+  const quitados = Object.keys(mapa).filter(id=>quit.includes(id)).map(alimento).filter(Boolean);
+  const ids = Object.keys(mapa).filter(id=>!quit.includes(id));
   if(!ids.length) return `<div class="tarjeta"><div class="vacio">Arma primero la semana y aquí aparece la lista de compras.</div>
-    <button class="btn sec bloque" id="volver-semana">Ir a Mi semana</button></div>`;
+    <button class="btn sec bloque" id="volver-semana">Ir a Mi semana</button></div>${tarjetaExtras(quitados)}`;
 
   // descontar lo que ya tienes en casa y agrupar por pasillo
   const porCat = {}, enCasa = [], necesita = {};
@@ -1038,13 +1051,15 @@ function vistaCompras(){
           <div style="text-align:right">
             <div><strong>${x.costo!=null?clp(x.costo):"—"}</strong></div>
             <button class="btn ${ok?"gris":"sec"} chica" data-marca="${x.a.id}" data-marca-g="${r0(x.envases!=null ? x.g + (x.sobrante||0) : x.g)}">${ok?"Deshacer":"Comprado"}</button>
+            ${ok ? "" : `<button class="btn gris chica no-imprimir" data-quita-lista="${x.a.id}" aria-label="Quitar ${esc(x.a.nombre)} de la lista" style="margin-left:.2rem">✕</button>`}
           </div>
         </div>`;
       }).join("")}
     </div>`).join("")}
   ${enCasa.length ? `<div class="tarjeta"><div class="franja-tit" style="margin-top:0">🏠 Ya lo tienes en casa</div>
     ${enCasa.map(x=>`<div class="item"><div class="crece"><div class="tit">${esc(x.a.nombre)}</div>
-      <div class="chico">necesitas ${r0(x.g)} g · tienes ${r0(x.tengo)} g</div></div><span class="pastilla ok">no comprar</span></div>`).join("")}</div>` : ""}`;
+      <div class="chico">necesitas ${r0(x.g)} g · tienes ${r0(x.tengo)} g</div></div><span class="pastilla ok">no comprar</span></div>`).join("")}</div>` : ""}
+  ${tarjetaExtras(quitados)}`;
 }
 
 /* ---------- vista: RECETAS ---------- */
@@ -2648,6 +2663,8 @@ function textoLista(){
     items.forEach(x=>lin.push(`☐ ${x.a.nombre.split(",")[0]} — ${r0(x.g)} g${x.envases!=null ? ` (${x.envases} envase${x.envases>1?"s":""}, ${x.tienda}, ${clp(x.costo)})` : " (sin precio)"}`));
     lin.push("");
   });
+  const ex = (S.compras.extras||[]).filter(x=>!x.hecho);
+  if(ex.length){ lin.push("OTROS"); ex.forEach(x=>lin.push("☐ "+x.nombre)); lin.push(""); }
   lin.push(`Total estimado: ${L.sinPrecio ? "≥ " : ""}${clp(L.total)}${L.sinPrecio ? ` · ${L.sinPrecio} sin precio` : ""}`);
   lin.push("Precios de referencia: pueden cambiar en tienda.");
   return lin.join("\n");
@@ -4267,6 +4284,18 @@ function conecta(){
   on("[data-tienda-item]","click", e=>modalTiendaItem(e.currentTarget.dataset.tiendaItem, n(e.currentTarget.dataset.tiendaG)));
   on("[data-tienda-todo]","click", e=>{ const t = e.currentTarget.dataset.tiendaTodo; S.compras.tiendaTodo = S.compras.tiendaTodo===t ? null : t; guardar("compras"); render(); });
   if($("#tienda-todo-quita")) $("#tienda-todo-quita").addEventListener("click", e=>{ e.preventDefault(); S.compras.tiendaTodo = null; guardar("compras"); render(); });
+  on("[data-quita-lista]","click", e=>{ const id = e.currentTarget.dataset.quitaLista;
+    S.compras.quitados = (S.compras.quitados||[]).concat(id); guardar("compras"); render(); });
+  on("[data-devuelve]","click", e=>{ e.preventDefault(); const id = e.currentTarget.dataset.devuelve;
+    S.compras.quitados = (S.compras.quitados||[]).filter(x=>x!==id); guardar("compras"); render(); });
+  if($("#extra-nuevo")) $("#extra-nuevo").addEventListener("click", ()=>{
+    abreModal(`<h2>Agregar a la lista</h2><input id="ex-n" placeholder="Ej.: detergente, pan para la once" maxlength="80">
+      <div class="grid2" style="margin-top:.8rem"><button class="btn gris" id="ex-c">Cancelar</button><button class="btn" id="ex-ok">Agregar</button></div>`);
+    $("#ex-c").addEventListener("click", cierraModal);
+    $("#ex-ok").addEventListener("click", ()=>{ const v = $("#ex-n").value.trim(); if(!v) return;
+      S.compras.extras = (S.compras.extras||[]).concat({id:uid(), nombre:v, hecho:false}); guardar("compras"); cierraModal(); render(); }); });
+  on("[data-extra-ok]","click", e=>{ const x = (S.compras.extras||[]).find(z=>z.id===e.currentTarget.dataset.extraOk); if(x){ x.hecho = !x.hecho; guardar("compras"); render(); } });
+  on("[data-extra-borra]","click", e=>{ const id = e.currentTarget.dataset.extraBorra; S.compras.extras = (S.compras.extras||[]).filter(z=>z.id!==id); guardar("compras"); render(); });
   on("[data-valor]","click", e=>{ const r = receta(RECETA_ABIERTA); if(!r) return; const k = n(e.currentTarget.dataset.valor);
     r.valor = n(r.valor)===k ? null : k; guardar("recetas"); render(); });
   on("[data-csv]","click", e=>exportaCSV(e.currentTarget.dataset.csv));
