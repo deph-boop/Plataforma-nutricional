@@ -604,3 +604,17 @@ console.log(JSON.stringify({
     assert r["p"] == [{"n": 35, "u": "d"}, {"n": 2, "u": "d"}, {"n": 12, "u": "m"}, None]
     assert r["s"] == ["2026-12-09", "2027-02-04"]
     assert r["filas"] == 46
+
+
+def test_recetas_fitness():
+    """Las 500 recetas fitness: nombres únicos, ingredientes conocidos y presentes en la app."""
+    import importlib, json, pathlib, sys
+    raiz = pathlib.Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(raiz / "data" / "recetas"))
+    R = importlib.import_module("fitness").R
+    ing = json.loads((raiz / "data" / "recetas" / "ingredientes.json").read_text(encoding="utf-8"))
+    assert len(R) == 500 and len({r[1] for r in R}) == 500 and len({r[0] for r in R}) == 500
+    assert all(p.split(":")[0].strip() in ing for r in R for p in r[7].split(","))
+    assert all(r[6] == "fitness" and r[8] for r in R)
+    html = (raiz / "app" / "Mi alimentacion v1.4.html").read_text(encoding="utf-8")
+    assert html.count('"id":"casa:fit-') == 500

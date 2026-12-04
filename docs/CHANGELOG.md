@@ -97,4 +97,11 @@
   (76 desayunos, 76 colaciones, 34 post-entrenamiento, 127 almuerzos, 121 cenas). Se descartaron 13 borradores con nombre igual
   o muy parecido a recetas existentes. "esparrago" ahora apunta a fdc:168389 (Espárragos, crudo), el mismo alimento que usan
   los productos de supermercado, para que tenga precio. Solo las 2 recetas con betarraga quedan sin precio (se vende por unidad).
+- Recetario 4.0: +500 recetas fitness (data/recetas/fitness.py, cocina "fitness") → 1.000 en total. Se arman combinando piezas
+  escritas a mano: 37 preparaciones de proteína magra (estilos chileno, peruano, mexicano, argentino) × acompañamientos,
+  bowls latinos, ensaladas proteicas, wraps/tacos, sopas con proteína, desayunos (omelettes de claras, panqueques y avena
+  proteica, batidos sin suplementos), colaciones y post-entreno. Propuestas pendientes de revisión.
+- Nuevo scripts/tabla_nutricional_recetas.py: tabla nutricional por porción (kcal, proteína, carbohidratos, grasa, fibra,
+  sodio y % de calorías desde proteína) calculada desde el catálogo; genera data/recetas/tabla_nutricional_fitness.csv
+  y data/recetas/tabla_nutricional_recetas.csv. Nutriente desconocido = celda vacía, nunca 0.
   Se descartaron 16 borradores por repetir platos que ya estaban (charquicán, cazuela, pollo arvejado, etc.).
