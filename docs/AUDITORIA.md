@@ -36,6 +36,7 @@ Lo que el prompt llamaba "~5.000 registros" son en realidad ~4.900 productos OFF
 - Precios: muy baja cobertura (≈180 de 12.039 ítems) y son referencias puntuales, sin historial ni actualización automática.
 
 ## Matriz de cumplimiento (resumen) — ✅ hecho · 🟡 parcial · ❌ falta
+> Foto del 2026-12-03. La versión al día está en docs/AVANCE.md.
 | Módulo de MASTER_SPEC | Estado | Nota |
 |---|---|---|
 | §3 Memoria del proyecto | ✅ | CLAUDE.md + docs/ (esta sesión) |

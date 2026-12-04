@@ -5,7 +5,8 @@
 - Fase 0 completa: memoria, MASTER_SPEC.md, respaldo, auditoría, perfil por defecto neutralizado.
 - Fase 1 iniciada: base SQLite normalizada (db/schema.sql + scripts/build_db.py), 13 pruebas OK.
 - App: `app/Mi alimentacion v1.4.html` (7 MB, funciona sin errores en las 5 pestañas).
-- Detalle completo y matriz de cumplimiento: docs/AUDITORIA.md.
+- Detalle completo y matriz de cumplimiento: docs/AUDITORIA.md (2026-12-03). Avance actualizado: docs/AVANCE.md
+  (`python3 scripts/avance.py`: 41% del prompt y 50% de la experiencia tipo NeatEat al 2026-12-04).
 
 ## Cantidades reales de registros (verificadas por script, 2026-12-03)
 - Alimentos/ítems: 13.146 (8.243 USDA · 26 INTA · 4.903 productos Open Food Facts). 1.107 nuevos traducidos automáticamente: 893 completos, 214 parciales (marcados `traduccion_parcial`).
