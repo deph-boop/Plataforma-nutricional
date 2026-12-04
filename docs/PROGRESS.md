@@ -50,6 +50,10 @@
   3.3: Recetas en tarjetas con foto (buscador sin tildes; orden A-Z, más barata, más proteína, más rápida; costo "≥ $X"
   si falta algún precio, nunca $0), recetario en tarjetas, modo claro/oscuro (automático o elegido en Mi perfil) y
   transiciones suaves (se desactivan si el teléfono pide menos movimiento).
+- **Planificador (2026-12-04):** "✨ Armar mi semana" en Mi semana e Inicio. Respeta alergias, estilo, rechazos y
+  equipamiento (deducidos de ingredientes y pasos), presupuesto con reserva, tiempo, días de cocina (♻ sobras ≤ 2 días),
+  despensa y variedad; ajusta porciones a la meta (sin déficit por defecto). "Cambiar" ofrece alternativas compatibles.
+  Prueba real: 66 recetas, alergia a maní, sin horno, $40.000 → $35.913, 1.813/1.884 kcal, 104/104 g proteína, 0,09 s.
 - La app lee `app/datos/odepa.json` (actualizado semanalmente por GitHub Actions) con respaldo interno. Recetas: 66.
 
 ## Archivos modificados en esta sesión

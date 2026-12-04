@@ -436,3 +436,56 @@ def test_supermarket_product_page_label(built, tmp_path):
     assert con.execute("SELECT gtin, portion_g FROM retailer_labels").fetchone() == ("7807910006596", 50)
     assert con.execute("SELECT per_100 FROM retailer_label_nutrients WHERE nutrient_code='fiber'").fetchone() is None
     con.close()
+
+
+@pytest.mark.skipif(__import__("shutil").which("node") is None, reason="node no instalado")
+def test_app_planner_respects_constraints():
+    """Planificador: nunca elige recetas con alérgenos, estilo o equipamiento incompatibles, respeta el presupuesto,
+    usa sobras en días sin cocina y da siempre el mismo resultado con los mismos datos."""
+    html = HTML.read_text(encoding="utf-8")
+    block = html[html.index("// PLANIFICADOR-INICIO"):html.index("// PLANIFICADOR-FIN")]
+    js = """
+const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };
+const sinTildes = t => String(t||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+const DIAS = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+const hoyISO = () => "2026-12-04";
+const A = {pollo:{id:"pollo",nombre:"Pollo",cat:"Carnes"}, mani:{id:"mani",nombre:"Mantequilla de maní",cat:"Frutos secos"},
+  lenteja:{id:"lenteja",nombre:"Lentejas",cat:"Legumbres"}, avena:{id:"avena",nombre:"Avena",cat:"Cereales"},
+  berenjena:{id:"berenjena",nombre:"Berenjena",nombreOriginal:"Eggplant, raw",cat:"Verduras"}, arroz:{id:"arroz",nombre:"Arroz",cat:"Cereales"}};
+const R = [];
+const mk = (id, momento, ing, kcal, prot, costo, pasos, min) => R.push({id, nombre:id, momento, ing:ing.map(a=>({alim:a,g:100})),
+  pasos:pasos||["Mezcla."], minPrep:min||10, minCoc:0, _k:kcal, _p:prot, _c:costo});
+for(let i=0;i<6;i++) mk("desayuno"+i, "desayuno", ["avena"], 450, 20, 600+i*50);
+mk("desayuno-mani", "desayuno", ["avena","mani"], 600, 25, 300);
+for(let i=0;i<8;i++) mk("plato"+i, i%2?"cena":"almuerzo", [i%3?"lenteja":"pollo","arroz"], 700, 40, 1500+i*120);
+mk("plato-horno", "almuerzo", ["pollo"], 750, 55, 900, ["Hornea 40 minutos."]);
+mk("plato-mani", "cena", ["pollo","mani"], 800, 50, 800);
+mk("plato-berenjena", "almuerzo", ["berenjena","arroz"], 650, 15, 1400);
+const S = {recetas:R, plan:{}, despensa:[],
+  prefs:{franjas:["Desayuno","Almuerzo","Cena"], alergias:["maní","huevo"], estilo:"", disgustos:[], equipos:["Microondas"],
+    diasCocina:[0,2,4,6], presupuesto:40000, reserva:10, minSemana:30, minFinde:60}};
+const alimento = id => A[id];
+const receta = id => R.find(r=>r.id===id);
+const hogar = () => ({adultos:1, adolescentes:0, ninos:0});
+const minutosReceta = r => (n(r.minPrep)||0)+(n(r.minCoc)||0) || null;
+const despensaPorVencer = () => [];
+const metas = () => ({kcal:2000, prot:110, fib:25});
+const calculaReceta = r => ({porPorcion:{kcal:r._k, prot:r._p, carb:50, fib:8}, costoPorcion:r._c, sinPrecio:[], faltan:[]});
+""" + block + """
+const a = planificaSemana("equilibrado"), b = planificaSemana("equilibrado"), e = planificaSemana("economico");
+S.prefs.estilo = "vegetariana"; const v = planificaSemana("equilibrado");
+console.log(JSON.stringify({a, igual: JSON.stringify(a.plan)===JSON.stringify(b.plan), eco: e.resumen.costo,
+  veg: Object.values(v.plan).map(s=>s.rec), compBerenjena: compatibilidad(receta("plato-berenjena"))}));"""
+    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    plan, res = r["a"]["plan"], r["a"]["resumen"]
+    elegidas = {s["rec"] for s in plan.values()}
+    assert not elegidas & {"desayuno-mani", "plato-mani", "plato-horno"}          # alergia y horno: nunca
+    assert r["compBerenjena"]["ok"] is True                                        # "eggplant" no es huevo
+    assert len(plan) == 21 and r["igual"] is True                                  # semana completa y reproducible
+    assert res["costo"] <= res["maximo"] and r["eco"] <= res["costo"] + 1          # económico no sale más caro
+    sobras = {k: s for k, s in plan.items() if s.get("sobraDe") is not None}
+    assert {k.split("|")[0] for k in sobras} == {"1", "3", "5"}                    # martes, jueves y sábado comen sobras
+    assert all(plan[f'{s["sobraDe"]}|{k.split("|")[1]}']["rec"] == s["rec"] for k, s in sobras.items())
+    assert res["descartes"] == {"contiene maní": 2, "necesita horno": 1}
+    assert all(x.startswith(("desayuno", "plato")) and "pollo" not in x for x in r["veg"]) and \
+        not set(r["veg"]) & {"plato0", "plato3", "plato6"}                         # vegetariana: sin recetas con pollo

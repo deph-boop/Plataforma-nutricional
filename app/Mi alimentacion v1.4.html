@@ -457,7 +457,7 @@ function totalesDia(dia){
     const rec = receta(s.rec); if(!rec) return;
     const c = calculaReceta(rec, null);
     const por = n(s.porciones)||1;
-    nut = sumaNut(nut, escalaNut(c.porPorcion, por));
+    nut = sumaNut(nut, escalaNut(c.porPorcion, por/porcionesHogar()));
     costo += c.costoPorcion*por;
   });
   return {nut, costo};
@@ -770,6 +770,8 @@ function vistaSemana(){
         : '<span class="pastilla aviso">sobre el presupuesto</span>'}</div>
     <button class="btn sec bloque" id="ver-compras" style="margin-top:.6rem">Ver lista de compras</button>
   </div>
+  <button class="btn bloque grande" id="armar-semana" style="margin-bottom:.8rem">✨ ${Object.keys(S.plan||{}).length ? "Volver a armar mi semana" : "Armar mi semana automáticamente"}</button>
+  ${Object.values(S.plan||{}).some(x=>x && x.auto) ? textoResumenPlan(S.prefs.ultimoPlan) : ""}
 
   ${DIAS.map((d,i)=>{
     const t = totalesDia(i);
@@ -786,8 +788,9 @@ function vistaSemana(){
         return `<div class="item">
           <div class="crece">
             <div class="chico">${esc(f)}</div>
-            <div class="tit">${esc(rec.nombre)}</div>
-            <div class="chico">${por} porción(es) · ${r0(rec.minPrep||0)+r0(rec.minCoc||0)} min · ${minimo(c.porPorcion,"kcal")}${r0(c.porPorcion.kcal*por)} kcal · ${clp(c.costoPorcion*por)}</div>
+            <div class="tit">${s.fijo?"📌 ":""}${esc(rec.nombre)}</div>
+            ${s.sobraDe!=null ? `<div class="chico">♻ preparado el ${esc(DIAS[s.sobraDe])}</div>` : ""}
+            <div class="chico">${String(por).replace(".",",")} porción(es) · ${r0(rec.minPrep||0)+r0(rec.minCoc||0)} min · ${minimo(c.porPorcion,"kcal")}${r0(c.porPorcion.kcal*por)} kcal · ${clp(c.costoPorcion*por)}</div>
           </div>
           <button class="btn gris chica" data-slot="${i}|${f}">Cambiar</button>
         </div>`;
@@ -894,7 +897,7 @@ function vistaCompras(){
 }
 
 /* ---------- vista: RECETAS ---------- */
-let RECETA_ABIERTA = null, PORCIONES_VISTA = null, REC_BUSCA = "", REC_ORDEN = "az";
+let RECETA_ABIERTA = null, PORCIONES_VISTA = null, REC_BUSCA = "", REC_ORDEN = "az", REC_COMPAT = false;
 
 function vistaRecetas(){
   if(RECETA_ABIERTA) return vistaRecetaDetalle();
@@ -906,12 +909,13 @@ function vistaRecetas(){
   ${S.recetas.length ? `
   <div class="buscador"><span>🔎</span><input id="rec-busca" type="search" placeholder="Buscar en tus ${S.recetas.length} recetas" value="${esc(REC_BUSCA)}" aria-label="Buscar receta"></div>
   <div class="chips" style="margin:-.1rem 0 .7rem">${[["az","A-Z"],["barata","Más barata"],["proteina","Más proteína"],["rapida","Más rápida"]].map(([k,t])=>
-    `<button data-rec-orden="${k}" class="${REC_ORDEN===k?"on":""}">${t}</button>`).join("")}</div>
+    `<button data-rec-orden="${k}" class="${REC_ORDEN===k?"on":""}">${t}</button>`).join("")}<button id="rec-compat" class="${REC_COMPAT?"on":""}">✓ Compatibles conmigo</button></div>
   <div class="recetas-grid" id="rec-grid">${ordenaRecetas(S.recetas).map(({r,c})=>{
-      const min = minutosReceta(r);
+      const min = minutosReceta(r), cp = compatibilidad(r);
+      if(REC_COMPAT && !cp.ok) return "";
       return tarjetaReceta(r, `data-abre-receta="${esc(r.id)}" role="button" tabindex="0"`,
         `${minimo(c.porPorcion,"kcal")}${r0(c.porPorcion.kcal)} kcal · ${minimo(c.porPorcion,"prot")}${r1(c.porPorcion.prot)} g prot${min?` · ${min} min`:""}`,
-        (c.faltan.length ? '<span class="pastilla aviso">incompleta</span> ' : "") + (c.sinPrecio.length ? '<span class="pastilla">sin precio</span>' : ""),
+        (cp.ok ? "" : `<span class="pastilla mal">⚠ ${esc(cp.motivos[0])}</span> `) + (c.faltan.length ? '<span class="pastilla aviso">incompleta</span> ' : "") + (c.sinPrecio.length ? '<span class="pastilla">sin precio</span>' : ""),
         c.sinPrecio.length ? (c.costo>0 ? "≥ "+clp(c.costoPorcion)+" /porción" : "") : clp(c.costoPorcion)+" /porción");
     }).join("")}</div>
   <div class="vacio" id="rec-nada" style="display:none">Ninguna receta coincide con la búsqueda.</div>`
@@ -930,6 +934,10 @@ function ordenaRecetas(lista){
 function vistaRecetaDetalle(){
   const rec = receta(RECETA_ABIERTA);
   if(!rec){ RECETA_ABIERTA=null; return vistaRecetas(); }
+  const cpt = compatibilidad(rec);
+  return (cpt.ok ? "" : `<div class="aviso">⚠ Según tus preferencias: ${esc(cpt.motivos.join(" · "))}. Revisa los ingredientes antes de prepararla.</div>`) + vistaRecetaDetalle2(rec);
+}
+function vistaRecetaDetalle2(rec){
   const por = PORCIONES_VISTA || rec.porciones || 1;
   const c = calculaReceta(rec, por);
   const m = metas();
@@ -2355,7 +2363,8 @@ function vistaInicio(){
     ${conPlan ? comidas.map(c=> c.rec
         ? `<div class="comida-hoy" data-ver-receta="${esc(c.rec.id)}">${fotoReceta(c.rec)}<div class="crece"><div class="chico">${esc(c.f)}</div><div class="tit">${esc(c.rec.nombre)}</div></div><span class="chico">${c.por} porc. ›</span></div>`
         : `<div class="comida-hoy"><div class="miniatura">＋</div><div class="crece"><div class="chico">${esc(c.f)}</div><div class="chico">Sin receta</div></div></div>`).join("")
-      : `<div class="vacio" style="padding:.8rem">Todavía no hay recetas para hoy. Arma tu semana y aquí verás qué cocinar.</div>`}
+      : `<div class="vacio" style="padding:.8rem">Todavía no hay recetas para hoy.</div>
+         <button class="btn bloque" id="armar-semana">✨ Armar mi semana automáticamente</button>`}
   </div>
   <div class="grid2">
     <div class="tarjeta ajustada" data-ir="semana" style="cursor:pointer">
@@ -2616,6 +2625,439 @@ function cierraBienvenida(){
   document.body.style.overflow = ""; BV = -1; render();
 }
 
+// PLANIFICADOR-INICIO
+/* ---------- planificador automático (MASTER_SPEC §21) ----------
+   Algoritmo convencional y reproducible (no un modelo de lenguaje):
+   1) filtra recetas incompatibles (alergias, estilo, rechazos, equipamiento) → restricciones obligatorias;
+   2) arma la semana por búsqueda local con semilla fija, minimizando un puntaje que mezcla
+      presupuesto, calorías, proteína, fibra, tiempo, variedad y aprovechamiento de despensa;
+   3) en días sin cocina, almuerzo y cena se cubren con lo preparado el día de cocina anterior (≤ 2 días). */
+const PLAN_MODOS = [
+  ["equilibrado","⚖️","Equilibrado","Nutrición, precio y variedad"],
+  ["economico","💸","Económico","Lo más barato que cumpla"],
+  ["variedad","🌈","Más variedad","Sin repetir recetas"],
+  ["rapido","⚡","Rápido","Menos minutos en la cocina"],
+  ["despensa","🥫","Usar despensa","Primero lo que tienes en casa"]
+];
+const PLAN_PESOS = {
+  equilibrado:{costo:1,   nut:1,   varie:1,   tiempo:1,   desp:1},
+  economico:  {costo:3,   nut:0.6, varie:0.6, tiempo:0.6, desp:1},
+  variedad:   {costo:0.7, nut:0.8, varie:4,   tiempo:0.6, desp:0.6},
+  rapido:     {costo:0.7, nut:0.8, varie:0.8, tiempo:4,   desp:0.6},
+  despensa:   {costo:0.8, nut:0.8, varie:0.8, tiempo:0.6, desp:4}
+};
+/* Momento del recetario → comidas donde calza (la primera es la natural) */
+const FRANJA_MOMENTOS = {
+  "Desayuno":["desayuno"], "Once":["desayuno","colacion"], "Colación":["colacion","postentreno"],
+  "Snack":["colacion","postentreno"], "Almuerzo":["almuerzo","cena"], "Cena":["cena","almuerzo"]
+};
+const PLATO_FUERTE = ["Almuerzo","Cena"];
+/* Palabras que delatan un alérgeno en el nombre del ingrediente (español e inglés de USDA).
+   Preferimos equivocarnos descartando de más. */
+const ALERGENO_PAL = {
+  "leche":["leche","queso","quesillo","yogur","yoghurt","mantequilla","crema","manjar","cottage","ricotta","kefir","suero de leche","milk","cheese","butter","cream","yogurt","whey"],
+  "huevo":["huevo","clara","yema","mayonesa","egg"],
+  "trigo":["trigo","harina","pan","fideo","pasta","tallarin","cuscus","semola","galleta","masa","wheat","flour","bread","noodle","spaghetti","macaroni","couscous"],
+  "gluten":["trigo","harina","pan","fideo","pasta","tallarin","cuscus","semola","galleta","masa","cebada","centeno","avena","seitan","wheat","flour","bread","noodle","spaghetti","macaroni","couscous","barley","rye","oat"],
+  "maní":["mani","cacahuate","peanut"],
+  "frutos secos":["nuez","nueces","almendra","avellana","castana de caju","caju","pistacho","pecana","macadamia","walnut","almond","hazelnut","cashew","pistachio","pecan","nuts"],
+  "soya":["soya","soja","tofu","tempeh","miso","edamame","soy","soybean"],
+  "pescado":["pescado","jurel","atun","salmon","merluza","congrio","reineta","corvina","sardina","anchoa","bacalao","tilapia","trucha","fish","tuna","salmon","hake","sardine","anchov","cod","trout"],
+  "crustáceos":["camaron","langostino","jaiba","centolla","langosta","cangrejo","shrimp","prawn","crab","lobster"],
+  "moluscos":["chorito","almeja","macha","calamar","pulpo","ostion","ostra","loco","clam","mussel","squid","octopus","oyster","scallop"],
+  "sésamo":["sesamo","tahini","tahina","sesame"]
+};
+const CARNE_PAL = ["pollo","carne","vacuno","cerdo","jamon","tocino","pavo","cordero","chorizo","longaniza","salchicha","vienesa","lomo","posta","pechuga","trutro","charqui","chicken","beef","pork","ham","hamburg","bacon","turkey","lamb","sausage"];
+const ESTILO_EXCLUYE = {
+  "vegetariana": {cats:["Carnes","Pescados"], pal: CARNE_PAL.concat(ALERGENO_PAL["pescado"], ALERGENO_PAL["crustáceos"], ALERGENO_PAL["moluscos"])},
+  "vegana": {cats:["Carnes","Pescados","Lácteos","Huevos"], pal: CARNE_PAL.concat(ALERGENO_PAL["pescado"], ALERGENO_PAL["crustáceos"], ALERGENO_PAL["moluscos"], ALERGENO_PAL["huevo"], ["miel","honey","queso","yogur","mantequilla","crema","cheese","butter","yogurt"])},
+  "pescetariana": {cats:["Carnes"], pal: CARNE_PAL}
+};
+/* Equipamiento que la receta pide en sus pasos; cualquiera del grupo sirve */
+const EQUIPO_PASOS = [
+  [["horno","hornea","gratina","al horno"], ["Horno","Air fryer"]],
+  [["air fryer","freidora de aire"], ["Air fryer","Horno"]],
+  [["licua","licuadora","procesa","procesadora","minipimer","tritura"], ["Licuadora","Minipimer","Procesadora","Robot de cocina"]],
+  [["olla a presion"], ["Olla a presión","Olla eléctrica"]],
+  [["microondas"], ["Microondas"]],
+  [["parrilla"], ["Parrilla","Plancha eléctrica","Sartén"]],
+  [["batidora","bate a maquina"], ["Batidora","Robot de cocina"]],
+  [["sandwichera"], ["Sandwichera","Sartén"]],
+  [["arrocera"], ["Arrocera","Olla a presión","Olla eléctrica"]]
+];
+/* Palabras cortas (≤ 4 letras) se buscan completas (con plural): así "egg" no calza con "eggplant".
+   Las largas, como comienzo de palabra: "almendra" calza con "almendras". */
+function contienePalabra(texto, pal){
+  return pal.some(p=>{
+    const e = p.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+    const re = p.length<=4 ? "(^|[^a-z])"+e+"(s|es)?([^a-z]|$)" : "(^|[^a-z])"+e;
+    return new RegExp(re).test(texto);
+  });
+}
+function textoIngredientes(rec){
+  const t = [rec.nombre].concat((rec.ing||[]).map(i=>{ const a = alimento(i.alim); return a ? a.nombre+" "+(a.nombreOriginal||"") : ""; })).join(" | ");
+  return sinTildes(t).replace(/pasta de (tomate|aji|curry|pimenton)/g, "salsa de $1").replace(/tomato paste/g, "tomato puree");
+}
+/* Devuelve {ok, motivos:[...], equipoFalta:[...]} para una receta según tus preferencias */
+function compatibilidad(rec){
+  const pr = S.prefs, motivos = [];
+  const txt = textoIngredientes(rec);
+  const faltaIng = (rec.ing||[]).some(i=>!alimento(i.alim));
+  (pr.alergias||[]).forEach(al=>{
+    const k = sinTildes(al);
+    const pal = ALERGENO_PAL[al] || ALERGENO_PAL[k] || [k];
+    if(contienePalabra(txt, pal.map(sinTildes))) motivos.push("contiene "+al);
+  });
+  if((pr.alergias||[]).length && faltaIng) motivos.push("ingrediente desconocido (no se puede asegurar que no tenga alérgenos)");
+  const est = ESTILO_EXCLUYE[pr.estilo];
+  if(est){
+    const cats = (rec.ing||[]).map(i=>(alimento(i.alim)||{}).cat);
+    if(cats.some(c=>est.cats.includes(c)) || contienePalabra(txt, est.pal.map(sinTildes))) motivos.push("no es "+pr.estilo);
+  }
+  (pr.disgustos||[]).forEach(d=>{ if(d && contienePalabra(txt, [sinTildes(d)])) motivos.push("tiene "+d+" (no te gusta)"); });
+  const pasos = sinTildes((rec.pasos||[]).join(" "));
+  const equipoFalta = [];
+  EQUIPO_PASOS.forEach(([pal, grupo])=>{
+    if(contienePalabra(pasos, pal) && !grupo.some(g=>(pr.equipos||[]).includes(g))) equipoFalta.push(grupo[0]);
+  });
+  if(equipoFalta.length) motivos.push("necesita "+[...new Set(equipoFalta)].join(", ").toLowerCase());
+  return {ok: !motivos.length, motivos};
+}
+function porcionesHogar(){
+  const h = hogar();
+  return Math.max(1, Math.round((h.adultos + h.adolescentes + h.ninos*0.6)*2)/2);
+}
+function semillaRNG(txt){
+  let h = 1779033703 ^ txt.length;
+  for(let i=0;i<txt.length;i++){ h = Math.imul(h ^ txt.charCodeAt(i), 3432918353); h = h<<13 | h>>>19; }
+  return function(){ h = Math.imul(h ^ h>>>16, 2246822507); h = Math.imul(h ^ h>>>13, 3266489909); h ^= h>>>16; return (h>>>0)/4294967296; };
+}
+/* Días de cocina: para cada día sin cocina, el día de cocina anterior más cercano (≤ 2 días, en ciclo) */
+function fuenteCocina(){
+  const dc = S.prefs.diasCocina||[];
+  const fuente = {};
+  if(!dc.length || dc.length===7) return fuente;
+  for(let d=0; d<7; d++){
+    if(dc.includes(d)) continue;
+    for(let k=1;k<=2;k++){ const c = (d-k+7)%7; if(dc.includes(c)){ fuente[d] = c; break; } }
+  }
+  return fuente;
+}
+function datosReceta(rec){
+  const c = calculaReceta(rec, null), p = c.porPorcion;
+  const enDesp = new Set((S.despensa||[]).filter(x=>x.alim).map(x=>x.alim));
+  const vence = new Set(despensaPorVencer(3).filter(x=>x.alim).map(x=>x.alim));
+  const ids = (rec.ing||[]).map(i=>i.alim);
+  return {rec, id:rec.id, kcal:p.kcal||0, prot:p.prot||0, carb:p.carb||0, fib:p.fib||0,
+    costo:c.costoPorcion||0, sinPrecio:c.sinPrecio.length, nIng:(rec.ing||[]).length,
+    min: minutosReceta(rec), minCoc: n(rec.minCoc)||0, momento: rec.momento||"",
+    desp: ids.filter(i=>enDesp.has(i)).length, vence: ids.filter(i=>vence.has(i)).length};
+}
+function calzaFranja(d, f){
+  const ms = FRANJA_MOMENTOS[f] || [];
+  if(!d.momento) return PLATO_FUERTE.includes(f) ? 1 : 0;   // recetas tuyas sin momento: almuerzo o cena
+  const i = ms.indexOf(d.momento);
+  return i<0 ? 0 : (i===0 ? 1 : 0.6);
+}
+/* Arma la semana. Devuelve {plan, resumen} sin tocar S.plan. */
+function planificaSemana(modo){
+  const pr = S.prefs, W = PLAN_PESOS[modo] || PLAN_PESOS.equilibrado, m = metas();
+  const porc = porcionesHogar();
+  const res = pr.reserva==null ? 10 : n(pr.reserva);
+  const objetivo = n(pr.presupuesto)*(1-res/100);
+  const fuente = fuenteCocina();
+  const descartes = {};
+  const comp = S.recetas.map(r=>{ const c = compatibilidad(r); if(!c.ok) c.motivos.forEach(x=>{ descartes[x]=(descartes[x]||0)+1; }); return c.ok ? datosReceta(r) : null; }).filter(Boolean);
+  const fijos = {};
+  Object.entries(S.plan||{}).forEach(([k,s])=>{ if(s && s.fijo && receta(s.rec)) fijos[k] = s; });
+  // espacios a decidir (los de días sin cocina se copian de su día de cocina)
+  const espacios = [];
+  DIAS.forEach((_,d)=> pr.franjas.forEach(f=>{
+    const k = d+"|"+f;
+    if(fijos[k]) return;
+    if(PLATO_FUERTE.includes(f) && fuente[d]!=null) return;
+    espacios.push({d, f, k, cands: comp.filter(x=>calzaFranja(x,f)>0)});
+  }));
+  const vacios = espacios.filter(e=>!e.cands.length);
+  const elegido = {};   // k → datos de receta
+  const datoDe = id => comp.find(x=>x.id===id) || datosReceta(receta(id));
+  Object.entries(fijos).forEach(([k,s])=>{ elegido[k] = datoDe(s.rec); });
+  const recDe = (d,f) => {
+    const k = d+"|"+f;
+    if(elegido[k]) return elegido[k];
+    if(PLATO_FUERTE.includes(f) && fuente[d]!=null) return elegido[fuente[d]+"|"+f] || null;
+    return null;
+  };
+  const limite = d => (d>=5 ? pr.minFinde : pr.minSemana);
+  /* Porción por persona del día: se ajusta en cuartos (0,75 a 1,5) para acercarse a la meta de calorías.
+     Así no queda déficit por defecto (§20.10) ni se come de más. */
+  const factorDia = kcal => kcal>0 ? Math.min(1.5, Math.max(0.75, Math.round(m.kcal/kcal*4)/4)) : 1;
+  function puntaje(){
+    let p = 0, costo = 0, sinPrecio = 0;
+    const usos = {}, porDia = [], comido = [];
+    for(let d=0; d<7; d++){
+      let kcal=0, prot=0, fib=0, carb=0, hay=0, costoDia=0;
+      comido.push(pr.franjas.map(f=>{ const x = recDe(d,f); return x ? x.id : null; }).filter(Boolean));
+      pr.franjas.forEach(f=>{
+        const x = recDe(d,f); if(!x) return;
+        hay++; kcal += x.kcal; prot += x.prot; fib += x.fib; carb += x.carb;
+        costoDia += x.costo*porc; sinPrecio += x.sinPrecio;
+        const propio = elegido[d+"|"+f] === x;
+        if(propio){
+          usos[x.id] = (usos[x.id]||0) + 1;
+          const lim = limite(d);
+          if(lim!=null && x.min!=null && x.min>lim) p += W.tiempo * 3 * (x.min-lim)/lim;
+          if(x.min!=null) p += W.tiempo * 0.15 * x.min/30;
+          p -= W.desp * (0.6*x.desp + 1.5*x.vence);
+          p += (1 - calzaFranja(x,f)) * 1.5;
+          if(!(pr.diasCocina||[]).includes(d) && (pr.diasCocina||[]).length && !PLATO_FUERTE.includes(f) && x.minCoc>10) p += 1;
+        }
+      });
+      porDia.push(recetasDelDia(d));   // solo lo cocinado ese día (las sobras planificadas no cuentan como repetición)
+      if(!hay) continue;
+      const fd = factorDia(kcal);
+      kcal *= fd; prot *= fd; fib *= fd; carb *= fd; costo += costoDia*fd;
+      p += W.nut * 8 * Math.pow((kcal - m.kcal)/m.kcal, 2);
+      p += W.nut * 6 * Math.pow(Math.max(0, m.prot - prot)/m.prot, 2);
+      p += W.nut * 2 * Math.pow(Math.max(0, m.fib - fib)/m.fib, 2);
+      if(pr.estilo==="alta en proteínas") p -= W.nut * 2 * Math.min(1, prot/m.prot);
+      if(pr.estilo==="baja en carbohidratos" && kcal>0) p += W.nut * 6 * Math.max(0, (carb*4/kcal) - 0.30);
+    }
+    // variedad: repetir una receta (fuera de las sobras planificadas) cuesta; más si es en días seguidos
+    Object.values(usos).forEach(u=>{ if(u>1) p += W.varie * 1.2 * (u-1)*(u-1); });
+    // comer lo mismo dos días seguidos solo vale si es la sobra planificada
+    for(let d=1; d<7; d++){ porDia[d].forEach(id=>{ if(comido[d-1].includes(id)) p += W.varie * 1.5; }); }
+    // presupuesto: lo conocido; pasarse del objetivo pesa mucho, del máximo muchísimo
+    if(objetivo>0){
+      p += W.costo * 2 * costo/objetivo;
+      // pasarse pesa en proporción a lo que se pasa (así la búsqueda sabe hacia dónde ahorrar)
+      if(costo > objetivo) p += 4 + 60 * (costo-objetivo)/objetivo;
+      if(costo > n(pr.presupuesto)) p += 50 + 600 * (costo-n(pr.presupuesto))/n(pr.presupuesto);
+    }
+    p += 0.25 * sinPrecio;   // preferir recetas con todos sus precios conocidos
+    return p;
+  }
+  function recetasDelDia(d){ return pr.franjas.map(f=>{ const k = d+"|"+f; return elegido[k] ? elegido[k].id : null; }).filter(Boolean); }
+  // 1) inicio voraz en orden aleatorio reproducible
+  const rnd = semillaRNG(modo + "|" + S.recetas.length + "|" + pr.franjas.join(","));
+  const orden = espacios.slice().sort(()=>rnd()-0.5);
+  orden.forEach(e=>{
+    let mejor = null, mp = Infinity;
+    e.cands.forEach(x=>{ elegido[e.k] = x; const v = puntaje(); if(v<mp){ mp=v; mejor=x; } });
+    if(mejor) elegido[e.k] = mejor; else delete elegido[e.k];
+  });
+  // 2) búsqueda local: cambiar un espacio a la vez mientras mejore
+  let actual = puntaje();
+  for(let vuelta=0; vuelta<6; vuelta++){
+    let mejoro = false;
+    orden.forEach(e=>{
+      const antes = elegido[e.k];
+      let mejor = antes, mp = actual;
+      e.cands.forEach(x=>{ if(x===antes) return; elegido[e.k] = x; const v = puntaje(); if(v < mp - 1e-9){ mp=v; mejor=x; } });
+      elegido[e.k] = mejor;
+      if(mejor!==antes){ actual = mp; mejoro = true; }
+    });
+    if(!mejoro) break;
+  }
+  // 3) resultado
+  const plan = {};
+  DIAS.forEach((_,d)=>{
+   const fd = factorDia(pr.franjas.reduce((t,f)=>{ const x = recDe(d,f); return t + (x ? x.kcal : 0); }, 0));
+   pr.franjas.forEach(f=>{
+    const k = d+"|"+f;
+    if(fijos[k]){ plan[k] = fijos[k]; return; }
+    const x = recDe(d,f); if(!x) return;
+    const s = {rec:x.id, porciones:Math.round(porc*fd*4)/4, auto:modo};
+    if(fd!==1) s.ajuste = fd;
+    if(!elegido[k]) s.sobraDe = fuente[d];
+    plan[k] = s;
+  });
+  });
+  let costo = 0, kcal = 0, prot = 0, dias = 0; const distintas = new Set(), sinPrecio = new Set();
+  for(let d=0; d<7; d++){
+    let kd = 0, pd = 0, hay = 0;
+    pr.franjas.forEach(f=>{ const s = plan[d+"|"+f]; if(!s) return; const x = datoDe(s.rec); const pp = n(s.porciones)/porc; hay++; kd += x.kcal*pp; pd += x.prot*pp; costo += x.costo*n(s.porciones);
+      distintas.add(s.rec); calculaReceta(receta(s.rec),null).sinPrecio.forEach(z=>sinPrecio.add(z)); });
+    if(hay){ dias++; kcal += kd; prot += pd; }
+  }
+  return {plan, resumen:{modo, fecha:hoyISO(), costo, objetivo, maximo:n(pr.presupuesto), porc,
+    kcalDia: dias ? kcal/dias : null, protDia: dias ? prot/dias : null, metaKcal:m.kcal, metaProt:m.prot,
+    distintas: distintas.size, compatibles: comp.length, total: S.recetas.length, descartes,
+    sinCocina: Object.keys(fuente).length, vacios: [...new Set(vacios.map(e=>e.f))], sinPrecio: [...sinPrecio].slice(0,8), nSinPrecio: sinPrecio.size}};
+}
+// PLANIFICADOR-FIN
+/* Alternativas para "Cambiar esta receta": compatibles, de la misma comida, ordenadas por cómo dejan la semana */
+function alternativas(dia, franja, max){
+  const k = dia+"|"+franja, actual = slot(dia,franja);
+  const lista = S.recetas.filter(r=> (!actual || r.id!==actual.rec) && compatibilidad(r).ok)
+    .map(r=>datosReceta(r)).filter(x=>calzaFranja(x,franja)>0);
+  const m = metas();
+  const resto = {kcal:0, prot:0};
+  S.prefs.franjas.forEach(f=>{ if(f===franja) return; const s = slot(dia,f); const r = s ? receta(s.rec) : null; if(!r) return; const p = calculaReceta(r,null).porPorcion; resto.kcal += p.kcal||0; resto.prot += p.prot||0; });
+  const enSemana = new Set(Object.values(S.plan||{}).map(s=>s && s.rec));
+  return lista.map(x=>{
+    let p = 8*Math.pow((resto.kcal + x.kcal - m.kcal)/m.kcal,2) + 6*Math.pow(Math.max(0, m.prot-resto.prot-x.prot)/m.prot,2);
+    p += x.costo*porcionesHogar()/Math.max(1, n(S.prefs.presupuesto))*14 + (enSemana.has(x.id)?1:0) + (1-calzaFranja(x,franja))*1.5 + 0.25*x.sinPrecio - 0.6*x.desp - 1.5*x.vence;
+    const lim = dia>=5 ? S.prefs.minFinde : S.prefs.minSemana;
+    if(lim!=null && x.min!=null && x.min>lim) p += 3*(x.min-lim)/lim;
+    return {x, p};
+  }).sort((a,b)=>a.p-b.p).slice(0, max||8).map(o=>o.x);
+}
+/* Prepara recetas y precios antes de planificar: trae el recetario si hace falta y pone precios online */
+function preparaPlanificador(listo){
+  const pasos = [];
+  const fin = msg => listo(msg);
+  cargaCatalogo(()=>{
+    if(CAT_ESTADO !== "listo") return fin("No pude cargar el catálogo de alimentos. Revisa la conexión.");
+    const sigue = ()=>{
+      cargaSuperWeb();
+      const espera = setInterval(()=>{
+        if(SW_ESTADO==="listo" || SW_ESTADO==="error"){
+          clearInterval(espera);
+          if(SW_ESTADO==="listo"){ const nP = aplicaSuperWebATodos(); if(nP) pasos.push(`Puse precio online a ${nP} alimento${nP>1?"s":""}.`); }
+          fin(pasos.join(" "));
+        }
+      }, 120);
+    };
+    const faltan = !RECETARIO ? null : RECETARIO.recetas.filter(r=>!S.recetas.some(x=>x.ref===r.id));
+    if(RECETARIO && !faltan.length) return sigue();
+    const usar = j => { RECETARIO = RECETARIO || j; REC_ESTADO = "listo";
+      const nuevas = RECETARIO.recetas.filter(r=>!S.recetas.some(x=>x.ref===r.id));
+      if(nuevas.length){ const t = traeRecetas(nuevas); if(t.ok) pasos.push(t.msg); }
+      S.alimentos.forEach(a=>{ if(!preciosDe(a.id).length) aplicaSuper(a); });
+      sigue(); };
+    if(RECETARIO) usar(RECETARIO);
+    else fetch("recetario.json").then(r=>{ if(!r.ok) throw new Error(); return r.json(); }).then(usar).catch(()=>sigue());
+  });
+}
+/* Precio online de referencia: mediana del precio por kilo/litro de los productos de Jumbo y Santa Isabel
+   enlazados a ese alimento (sin los de precio por kilo dudoso). Un registro por tienda. */
+function aplicaSuperWeb(a){
+  if(!SW || !a || !a.ref) return 0;
+  if(!SW._porAl){ SW._porAl = {}; SW.items.forEach(x=>{ if(x.al && x.pk>0 && x.disp!==0) (SW._porAl[x.al] = SW._porAl[x.al] || []).push(x); }); }
+  const xs = SW._porAl[a.ref]; if(!xs) return 0;
+  S.precios = S.precios.filter(p=> !(p.alim===a.id && p.origen==="superweb"));
+  let hechos = 0;
+  ["Jumbo","Santa Isabel"].forEach(t=>{
+    const ys = xs.filter(x=>x.tienda===t);
+    const kilo = ys.filter(x=>medidaDe(x)!=="un").map(x=>x.pk).sort((p,q)=>p-q);
+    const uni = a.gramosPorUnidad ? ys.filter(x=>medidaDe(x)==="un").map(x=>x.pk).sort((p,q)=>p-q) : [];
+    const usa = kilo.length ? kilo : uni; if(!usa.length) return;
+    const med = usa[Math.floor((usa.length-1)/2)];
+    const unidad = kilo.length ? (ys.some(x=>medidaDe(x)==="l") && !ys.some(x=>medidaDe(x)==="kg") ? "l" : "kg") : "un";
+    S.precios.push({id:uid(), alim:a.id, tienda:t, tipo:"ref", precio:Math.round(med), cant:1, unidad,
+      merma:0, mermaTipo:"pct", fecha:(SW.tiendas[t]||{}).fecha || hoyISO(), oferta:false, origen:"superweb",
+      nota:`mediana de ${usa.length} producto${usa.length>1?"s":""} online enlazado${usa.length>1?"s":""} a este alimento`});
+    hechos++;
+  });
+  return hechos ? 1 : 0;
+}
+function aplicaSuperWebATodos(){
+  if(!SW) return 0;
+  let k = 0; S.alimentos.forEach(a=>{ k += aplicaSuperWeb(a); });
+  S.prefs.superWebVersion = SW.generado || SW.version || hoyISO();
+  guardar("precios","prefs");
+  return k;
+}
+function modalPlanificar(){
+  const pr = S.prefs, ult = pr.ultimoPlan || {};
+  const hayPlan = Object.keys(S.plan||{}).length > 0;
+  const fijos = Object.values(S.plan||{}).filter(s=>s && s.fijo).length;
+  abreModal(`<h2>Armar mi semana</h2>
+    <p class="chico">Elijo recetas que respeten tus alergias, estilo, equipamiento y presupuesto, y que se acerquen a tus calorías y proteínas.
+    ${hayPlan ? `Reemplaza las comidas actuales${fijos?` (menos ${fijos} fijada${fijos>1?"s":""} con 📌)`:""}.` : ""}</p>
+    <div class="opciones lista" style="margin:.6rem 0">${PLAN_MODOS.map(([k,ic,t,d])=>
+      `<button class="opcion ${ (ult.modo||"equilibrado")===k ? "on":""}" data-plan-modo="${k}"><span class="oi">${ic}</span><span class="ot">${t}</span><span class="od">${d}</span></button>`).join("")}</div>
+    <div id="pl-estado" class="chico"></div>
+    <div class="grid2" style="margin-top:.6rem"><button class="btn gris" id="pl-no">Cancelar</button><button class="btn" id="pl-si">Armar semana</button></div>`);
+  let modo = ult.modo || "equilibrado";
+  document.querySelectorAll("[data-plan-modo]").forEach(b=>b.addEventListener("click", ()=>{
+    modo = b.dataset.planModo;
+    document.querySelectorAll("[data-plan-modo]").forEach(x=>x.classList.toggle("on", x===b));
+  }));
+  $("#pl-no").addEventListener("click", cierraModal);
+  $("#pl-si").addEventListener("click", ()=>{
+    $("#pl-si").disabled = true; $("#pl-estado").textContent = "Preparando recetas y precios…";
+    preparaPlanificador(msgPrep=>{
+      if(!$("#pl-estado")) return;
+      $("#pl-estado").textContent = "Buscando la mejor combinación…";
+      setTimeout(()=>{
+        const t0 = performance.now();
+        const r = planificaSemana(modo);
+        r.resumen.ms = Math.round(performance.now()-t0);
+        r.resumen.prep = msgPrep || "";
+        S.plan = r.plan; S.prefs.ultimoPlan = r.resumen;
+        guardar("plan","prefs"); cierraModal(); ir("semana");
+      }, 30);
+    });
+  });
+}
+function textoResumenPlan(u){
+  if(!u) return "";
+  const modo = (PLAN_MODOS.find(x=>x[0]===u.modo)||[])[2] || "";
+  const desc = Object.entries(u.descartes||{}).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>`${esc(k)} (${v})`).join(" · ");
+  const ok = u.costo <= u.objetivo, enMax = u.costo <= u.maximo;
+  return `<div class="tarjeta destacada">
+    <div class="fila sep"><strong>✨ Semana armada · ${esc(modo)}</strong><span class="chico">${fechaCorta(u.fecha)}</span></div>
+    <div class="chico" style="margin-top:.3rem">
+      ${u.nSinPrecio ? "≥ " : ""}${clp(u.costo)} de ${clp(u.objetivo)} objetivo
+      ${ok ? '<span class="pastilla ok">dentro</span>' : enMax ? '<span class="pastilla aviso">usa la reserva</span>' : '<span class="pastilla mal">sobre el máximo</span>'}
+      · ${u.distintas} recetas distintas · porciones ajustadas cada día a tu meta${u.porc!==1?` (hogar = ${String(u.porc).replace(".",",")} porciones)`:""}
+    </div>
+    ${u.kcalDia!=null ? `<div class="chico">Por persona y día: ${r0(u.kcalDia)} kcal (meta ${r0(u.metaKcal)}) · ${r0(u.protDia)} g proteína (meta ${r0(u.metaProt)})</div>` : ""}
+    <div class="chico">${u.compatibles} de ${u.total} recetas compatibles contigo${desc ? ` · descartadas: ${desc}` : ""}.</div>
+    ${u.sinCocina ? `<div class="chico">En los días sin cocina se come lo preparado el día de cocina anterior (♻).</div>` : ""}
+    ${u.vacios && u.vacios.length ? `<div class="aviso" style="margin:.4rem 0 0">Sin recetas compatibles para: ${esc(u.vacios.join(", "))}. Agrega recetas de ese tipo o revisa tus restricciones.</div>` : ""}
+    ${u.nSinPrecio ? `<div class="chico">Falta el precio de ${u.nSinPrecio} ingrediente${u.nSinPrecio>1?"s":""} (${esc(u.sinPrecio.join(", "))}${u.nSinPrecio>u.sinPrecio.length?"…":""}); el costo real será algo mayor.</div>` : ""}
+    ${!enMax ? `<div class="aviso" style="margin:.4rem 0 0">Con estas recetas no se logra entrar en el presupuesto. Prueba el modo Económico, sube el presupuesto o agrega recetas más baratas.</div>` : ""}
+  </div>`;
+}
+
+function modalCambiar(dia, franja){
+  const k = dia+"|"+franja, s = slot(dia,franja), rec = s ? receta(s.rec) : null;
+  const alts = alternativas(dia, franja, 8);
+  const porc = s ? n(s.porciones) : porcionesHogar();
+  abreModal(`<h2>${esc(DIAS[dia])} · ${esc(franja)}</h2>
+    ${rec ? `<div class="chico">Ahora: <strong>${esc(rec.nombre)}</strong>${s.sobraDe!=null?` · ♻ preparado el ${esc(DIAS[s.sobraDe])}`:""}</div>` : ""}
+    ${s && s.sobraDe!=null ? `<div class="aviso" style="margin:.5rem 0">Es lo que sobra del ${esc(DIAS[s.sobraDe])}. Si lo cambias, ese día cocinas también este plato.</div>` : ""}
+    <div class="franja-tit">Sugerencias compatibles contigo</div>
+    ${alts.length ? `<div class="recetas-grid">${alts.map(x=>tarjetaReceta(x.rec, `data-elige-rec="${esc(x.id)}" role="button" tabindex="0"`,
+        `${r0(x.kcal)} kcal · ${r1(x.prot)} g prot${x.min?` · ${x.min} min`:""}`,
+        (x.vence ? '<span class="pastilla aviso">usa lo que vence</span>' : x.desp ? '<span class="pastilla ok">usa tu despensa</span>' : ""),
+        x.sinPrecio ? (x.costo>0 ? "≥ "+clp(x.costo)+" /porción" : "") : clp(x.costo)+" /porción")).join("")}</div>`
+      : `<div class="vacio">No hay otras recetas compatibles para esta comida. Agrega recetas desde el Recetario o revisa tus restricciones en Mi perfil.</div>`}
+    <details style="margin-top:.4rem"><summary class="chico" style="cursor:pointer">Elegir cualquier receta a mano</summary>
+      <label>Receta</label>${selectRecetas("sl-rec", s?s.rec:"")}
+    </details>
+    <label>Porciones (todo el hogar)</label><input id="sl-por" type="text" inputmode="decimal" value="${esc(String(porc).replace(".",","))}">
+    <div class="grid3" style="margin-top:.9rem">
+      <button class="btn gris" id="sl-cancelar">Cancelar</button>
+      <button class="btn peligro" id="sl-quitar" ${s?"":"disabled"}>Quitar</button>
+      <button class="btn" id="sl-guardar">Guardar</button>
+    </div>
+    ${s ? `<button class="btn sec bloque" id="sl-fijar" style="margin-top:.5rem">${s.fijo ? "📌 Fijada: soltar" : "📌 Fijar (el planificador no la cambia)"}</button>` : ""}`);
+  const por = () => { const v = parseFloat(String($("#sl-por").value).replace(",",".")); return v>0 ? v : porcionesHogar(); };
+  const pone = id => {
+    const nuevo = {rec:id, porciones:por()};
+    if(s && s.fijo) nuevo.fijo = true;
+    S.plan[k] = nuevo;
+    // los días sin cocina que comían de este plato lo siguen comiendo
+    DIAS.forEach((_,d)=>{ const o = S.plan[d+"|"+franja]; if(o && o.sobraDe===dia) S.plan[d+"|"+franja] = Object.assign({}, o, {rec:id}); });
+    guardar("plan"); cierraModal(); render();
+  };
+  document.querySelectorAll("[data-elige-rec]").forEach(b=>{
+    b.addEventListener("click", ()=>pone(b.dataset.eligeRec));
+    b.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pone(b.dataset.eligeRec); } });
+  });
+  $("#sl-cancelar").addEventListener("click", cierraModal);
+  $("#sl-quitar").addEventListener("click", ()=>{ delete S.plan[k]; guardar("plan"); cierraModal(); render(); });
+  $("#sl-guardar").addEventListener("click", ()=>{
+    const id = $("#sl-rec").value;
+    if(!id){ if(s){ S.plan[k] = Object.assign({}, s, {porciones:por()}); guardar("plan"); } cierraModal(); render(); return; }
+    pone(id);
+  });
+  if($("#sl-fijar")) $("#sl-fijar").addEventListener("click", ()=>{ S.plan[k] = Object.assign({}, s, {fijo: !s.fijo}); guardar("plan"); cierraModal(); render(); });
+}
 function render(){
   const v = $("#vista");
   const titulos = {hoy:"Inicio", semana:"Mi semana", recetas:"Recetas", compras:"Compras", despensa:"Despensa", alimentos:"Mis alimentos", perfil:"Mi perfil"};
@@ -2679,7 +3121,9 @@ function conecta(){
   });
   if($("#ver-compras")) $("#ver-compras").addEventListener("click", ()=>ir("compras"));
   if($("#volver-semana")) $("#volver-semana").addEventListener("click", ()=>ir("semana"));
-  on("[data-slot]","click", e=>{ const [d,f] = e.currentTarget.dataset.slot.split("|"); modalSlot(parseInt(d,10), f); });
+  on("[data-slot]","click", e=>{ const [d,f] = e.currentTarget.dataset.slot.split("|"); modalCambiar(parseInt(d,10), f); });
+  if($("#armar-semana")) $("#armar-semana").addEventListener("click", modalPlanificar);
+  if($("#rec-compat")) $("#rec-compat").addEventListener("click", ()=>{ REC_COMPAT = !REC_COMPAT; render(); });
   on("[data-marca]","click", e=>{
     const id = e.currentTarget.dataset.marca;
     S.compras.marcados = S.compras.marcados || [];

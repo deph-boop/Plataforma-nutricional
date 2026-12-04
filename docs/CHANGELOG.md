@@ -25,3 +25,6 @@
 - Bienvenida "una pregunta por pantalla" con progreso, Atrás, Omitir, ✕ (terminar después) y resumen editable.
 - Despensa (manual) y pantalla de Inicio. Comida "Once" y 28 artefactos de cocina. Reserva del presupuesto configurable.
 - Estilo visual: tarjetas de receta con foto, buscador y orden; recetario en tarjetas; modo claro/oscuro; transiciones.
+- Planificador automático de la semana (5 modos), "cambiar esta receta" con sugerencias, 📌 fijar, ♻ sobras,
+  filtro "Compatibles conmigo" en Recetas y precio online de referencia (mediana Jumbo/Santa Isabel).
+- Corregido: la nutrición del día en Mi semana se calcula por persona (antes sumaba todo el hogar).
