@@ -24,3 +24,9 @@
 | 2026-12-04 | Alérgenos y equipamiento se deducen de nombres de ingredientes y pasos, descartando de más ante la duda. | Las recetas aún no los declaran; §20.11 exige no recomendar como seguro sin información. |
 | 2026-12-04 | Porciones por día ajustadas en cuartos (0,75–1,5) hacia la meta de calorías. | §20.10: sin déficit por defecto; recetas fitness traen porciones chicas. |
 | 2026-12-04 | Recetas nuevas escritas por el proyecto (no copiadas de sitios), sin fotos, sin nutrición a mano; ingredientes por clave → id del catálogo. Si un ingrediente no tiene precio, se cambia solo por un alimento equivalente que sí lo tenga; si no hay equivalente, queda "sin precio". | §16 y §19: originalidad y licencias; "no inventar datos". |
+| 2026-12-04 | Vitaminas y minerales se comparan con los Valores Diarios de etiquetado de la FDA (2016, adultos), marcados como orientativos. | Referencia pública y fija; no son necesidades individuales (§20.10: no prescribir). |
+| 2026-12-04 | "Económicas" = tercio más barato por porción entre las recetas con todos los precios, recalculado al cambiar recetas o precios. | Evita fijar un monto inventado; cambia con los precios reales. |
+| 2026-12-04 | Logros y racha solo cuentan acciones reales (registro, favoritas, recetas revisadas, despensa, libros). | Sin puntos ni premios ficticios. |
+| 2026-12-04 | Compartir usa el menú del teléfono; si no existe, copia al portapapeles; si tampoco, muestra el texto para copiar. | El visor de la app puede bloquear diálogos del navegador. |
+| 2026-12-04 | Costo de gas/luz: solo con tarifa, precio del gas y potencias que escribe la persona; única constante 12,8 kWh/kg de gas licuado. | §30: no inventar consumos; todo editable y marcado "estimado". |
+

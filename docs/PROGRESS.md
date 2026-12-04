@@ -1,12 +1,21 @@
 # Progreso
 
-## Estado actual (2026-12-03)
+## Estado actual (2026-12-04, mañana)
+- Trabajo autónomo autorizado por el propietario hasta las 10:00. Hecho (cada parte probada en navegador iPhone 13 y con
+  `pytest`, subida a main): ficha de receta completa y modo cocina con temporizador; estadísticas con vitaminas y
+  minerales; libros de recetas; bienvenida de 16 pantallas; costo de gas y luz; aprovechamiento de ingredientes;
+  229 recetas (163 propuestas por revisar); panel "Estado de los datos"; logros y racha; compartir/imprimir la lista;
+  ¿Qué puedo cocinar? por grupos; más categorías en el recetario. Detalle en CHANGELOG.md y AVANCE.md.
+- Próxima acción: revisar las recetas propuestas (botón "La cociné y está bien"), seguir hacia 500 recetas, y decidir
+  (propietario) si se autoriza D1 + cuentas para sincronizar entre equipos.
+
+## Estado anterior (2026-12-03)
 - **Publicada** en Cloudflare Workers (assets estáticos de app/, wrangler.jsonc), conectada a GitHub: cada push a main se despliega solo. Primer despliegue OK el 2026-12-03. URL: https://plataforma-nutricional.mialimentacion.workers.dev
 - Fase 0 completa: memoria, MASTER_SPEC.md, respaldo, auditoría, perfil por defecto neutralizado.
 - Fase 1 iniciada: base SQLite normalizada (db/schema.sql + scripts/build_db.py), 13 pruebas OK.
 - App: `app/Mi alimentacion v1.4.html` (7 MB, funciona sin errores en las 5 pestañas).
 - Detalle completo y matriz de cumplimiento: docs/AUDITORIA.md (2026-12-03). Avance actualizado: docs/AVANCE.md
-  (`python3 scripts/avance.py`: 41% del prompt y 50% de la experiencia tipo NeatEat al 2026-12-04).
+  (`python3 scripts/avance.py`: 51% del prompt y 89% de la experiencia tipo NeatEat al 2026-12-04, mañana).
 
 ## Cantidades reales de registros (verificadas por script, 2026-12-03)
 - Alimentos/ítems: 13.146 (8.243 USDA · 26 INTA · 4.903 productos Open Food Facts). 1.107 nuevos traducidos automáticamente: 893 completos, 214 parciales (marcados `traduccion_parcial`).

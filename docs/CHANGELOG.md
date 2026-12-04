@@ -36,4 +36,23 @@
   chilenas y caseras), redactadas con ayuda de IA y marcadas "📝 Propuesta, pendiente de revisión" (§16), con botón
   "La cociné y está bien" y filtro "Propuestas". Total: 160 recetas. Script `scripts/agrega_recetas_propias.py`.
 - Corregido: la berenjena estaba en la categoría "Huevos" (el filtro vegano la descartaba); ahora es "Verduras".
+- Ficha de receta completa: dificultad, equipamiento y alérgenos deducidos; categorías en el recetario; modo cocina
+  paso a paso (pantalla encendida) con temporizador cuando un paso dice "N minutos"; compartir receta.
+- Estadísticas (Mi semana → Estadísticas): calorías por día vs meta, promedios, fibra, sodio (OMS), reparto de macros,
+  verduras y frutas (OMS 400 g), legumbres y pescado (Guías Alimentarias de Chile), vitaminas y minerales vs Valor
+  Diario (FDA, orientativo), alimentos más usados, costo, proteína y calorías por cada $1.000, gas y luz estimados.
+- Libros de recetas propios (crear, renombrar, borrar, agregar recetas) y filtro por libro.
+- Bienvenida completa (16 pantallas): tipo de comida (vibe), objetivo, no me gusta, qué hay en casa y organización;
+  avisa incompatibilidades y al terminar arma la semana.
+- Costo de cocinar con gas y luz (§30): tarifa, precio del gas y potencias los escribe la persona; estimación por receta
+  y por semana. Nada inventado: si falta un dato, no se calcula.
+- Planificador: aprovecha ingredientes entre recetas (menos productos distintos que comprar).
+- Recetario 3.2: 69 recetas propias más (163 propuestas en total, 229 recetas). Marcadas pendientes de revisión.
+- Panel "Estado de los datos" (Mi perfil): catálogo por fuente, fechas de precios, recetario y datos del equipo.
+- Logros y racha en Inicio (solo con acciones reales de la persona).
+- Compras: compartir la lista (menú del teléfono o copiar) e imprimir.
+- ¿Qué puedo cocinar?: grupos "tengo todo / falta 1 / faltan 2–3 / compra adicional" y orden por costo extra,
+  vencimiento, tiempo o proteína.
+- Recetario: categorías económicas (tercio más barato por porción), sopas y cremas, ensaladas, pescados, legumbres,
+  5 ingredientes o menos y sin cocción.
 

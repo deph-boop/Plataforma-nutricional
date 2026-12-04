@@ -57,3 +57,11 @@ ferias, carnicerías, panaderías y Vega. ODEPA no identifica la cadena del supe
 - Estado: propuesta pendiente de revisión humana (origen `propuesta-ia`, `revisada: false`). Sin fotos.
 - Nutrición y costo: no se escriben; la app los calcula con el catálogo (USDA/INTA) y los precios (Odepa/supermercado).
 
+## Referencias usadas en la app (2026-12-04)
+- **Valores Diarios (FDA, 21 CFR 101.9, 2016):** calcio 1.300 mg, hierro 18 mg, magnesio 420 mg, potasio 4.700 mg,
+  zinc 11 mg, vitamina C 90 mg, A 900 µg, D 20 µg, B12 2,4 µg, folato 400 µg. Uso: comparación orientativa en Estadísticas.
+- **OMS:** sodio menos de 2.000 mg/día; verduras y frutas 400 g o más al día.
+- **Guías Alimentarias para Chile (MINSAL):** legumbres y pescado al menos 2 veces por semana.
+- **Gas licuado:** poder calorífico inferior ≈ 46 MJ/kg = 12,8 kWh/kg (valor físico estándar). Tarifas y potencias: las
+  ingresa la persona.
+

@@ -10,60 +10,62 @@ Es una **estimación por clasificación**, no una medición: cada fila pesa lo m
 | Sección | Estado | Nota |
 |---|---|---|
 | §4–5 Visión y configuración Chile (CLP, es-CL, Temuco) | ✅ | |
-| §6 Volumen | 🟡 | alimentos 13.097 (meta 10.000 ✓) · productos 32.292 (meta 25.000 ✓) · recetas 66 (meta 500 ✗) |
-| §7 Recopilación exhaustiva | 🟡 | USDA, ODEPA, Jumbo, Santa Isabel; faltan otras fuentes |
-| §8 Fuentes nutricionales prioritarias | 🟡 | USDA sí; INTA/BDNAC y Open Food Facts Chile pendientes |
-| §9 Base maestra de alimentos genéricos | 🟡 | 13.097 alimentos; 214 traducciones parciales |
+| §6 Volumen | 🟡 | alimentos 13.097 (meta 10.000 ✓) · productos 32.292 (meta 25.000 ✓) · recetas 229 (meta 500 ✗) |
+| §7 Recopilación exhaustiva | 🟡 | USDA, INTA, Open Food Facts, ODEPA, Jumbo, Santa Isabel; faltan otras fuentes |
+| §8 Fuentes nutricionales prioritarias | 🟡 | USDA completo; INTA 26 alimentos; Open Food Facts 4.903 con etiqueta |
+| §9 Base maestra de alimentos genéricos | 🟡 | 13.097 alimentos; 195 con traducción parcial |
 | §10 Información nutricional completa | 🟡 | hasta 461 nutrientes USDA; vacíos sin rellenar (NULL) |
 | §11 Pesos y medidas | 🟡 | 14.554 medidas caseras en español |
 | §12 Productos comerciales | 🟡 | 32.292 productos; fichas con etiqueta en lectura nocturna |
 | §13 Supermercados chilenos | 🟡 | Jumbo, Santa Isabel, ODEPA; Unimarc/Tottus sin acceso |
 | §14 Líder | ❌ | bloqueado por el sitio; no se evade (solo boleta manual) |
-| §15 Actualización automática de precios | 🟡 | ODEPA semanal verificado; supermercados semanal aún sin primera ejecución |
-| §16 Recetario masivo | ❌ | 66 recetas; meta inicial 500, meta final 10.000+ |
-| §17 Categorías del recetario | 🟡 | solo momento del día |
-| §18 Gastronomía chilena | 🟡 | 12 clásicos |
-| §19 Fotografías | 🟡 | 38 de 66 con licencia registrada |
-| §20 Experiencia inicial | 🟡 | 11 de 18 pasos (faltan estilo "vibe", disgustos, alimentos en casa, preparación anticipada, generación y resultado) |
-| §21 Motor automático de planificación | ❌ | el plan se arma a mano |
-| §22 Aprovechamiento de ingredientes | ❌ | |
+| §15 Actualización automática de precios | 🟡 | ODEPA semanal verificado; supermercados semanal y fichas nocturnas |
+| §16 Recetario masivo | 🟡 | 229 recetas (163 propuestas pendientes de revisión); meta inicial 500 |
+| §17 Categorías del recetario | 🟡 | 16 categorías (momento, chilenas, rápidas, vegetarianas, proteína, económicas, sopas, ensaladas, pescados, legumbres, pocos ingredientes, sin cocción) y libros; faltan estilos internacionales y más etiquetas |
+| §18 Gastronomía chilena | 🟡 | 78 recetas chilenas (varias propuestas por revisar) |
+| §19 Fotografías | 🟡 | 38 de 229 con licencia registrada; el resto con ícono |
+| §20 Experiencia inicial | 🟡 | 16 pantallas + arma la semana al terminar; falta pantalla de progreso detallado y perfiles por persona |
+| §21 Motor automático de planificación | 🟡 | arma la semana sola (presupuesto, alergias, estilo, rechazos, equipamiento, tiempo, vibe, objetivo, despensa, aprovechamiento); falta micronutrientes y varias personas con metas distintas |
+| §22 Aprovechamiento de ingredientes | 🟡 | puntaje por ingredientes compartidos y despensa; falta optimizar por envase completo |
 | §23 Motor de costos | 🟡 | costo por gramo, mejor tienda, envases |
-| §24 Calendario alimenticio | 🟡 | semana manual por comida |
-| §25 Lista de compras inteligente | 🟡 | desde el plan, por categoría; falta por pasillo y envases óptimos |
-| §26 Comparación de supermercados | 🟡 | "dónde conviene"; pocas cadenas |
-| §27 Presupuesto y ahorro | 🟡 | máximo semanal y reserva elegible |
-| §28 Despensa | 🟡 | manual con vencimientos; no se llena ni descuenta sola |
-| §29 ¿Qué puedo cocinar? | ❌ | |
-| §30 Costos de artefactos | ❌ | |
-| §31 Ficha completa de receta | 🟡 | nutrición, costo, porciones, foto; faltan dificultad, equipamiento, alérgenos |
-| §32 Libros y favoritos | ❌ | |
-| §33 Estadísticas nutricionales | 🟡 | metas y totales del día/semana |
-| §34 Experiencia visual y navegación | 🟡 | pestañas del spec, tarjetas con foto, modo oscuro; falta gamificación y vistas secundarias |
+| §24 Calendario alimenticio | 🟡 | semana generada y editable; falta vista quincenal/mensual |
+| §25 Lista de compras inteligente | 🟡 | por pasillo, envases, despensa, comparación, compartir e imprimir; faltan cambiar marca/formato por ítem |
+| §26 Comparación de supermercados | 🟡 | "dónde conviene" con total por tienda; pocas cadenas |
+| §27 Presupuesto y ahorro | 🟡 | máximo semanal, reserva y ahorro frente a la opción cara |
+| §28 Despensa | 🟡 | lo comprado entra y cocinar descuenta; falta escanear |
+| §29 ¿Qué puedo cocinar? | ✅ | grupos por lo que falta, orden por costo extra, vencimiento, tiempo, proteína; excluye incompatibles |
+| §30 Costos de artefactos | 🟡 | luz y gas por receta y semana con datos de la persona; falta agua |
+| §31 Ficha completa de receta | 🟡 | foto, tiempo, dificultad, equipamiento, alérgenos, porciones, costo, nutrición, paso a paso con temporizador, compartir; faltan sustituciones y valoración |
+| §32 Libros y favoritos | 🟡 | favoritas y libros propios; falta importar desde texto o enlace |
+| §33 Estadísticas nutricionales | 🟡 | semana, registro, micronutrientes, más usados, indicadores por $1.000; faltan vistas mensual/anual y omega 3/6 |
+| §34 Experiencia visual y navegación | 🟡 | pestañas del spec, tarjetas, modo oscuro, logros y racha, vistas secundarias; faltan Presupuesto y Equipamiento como vistas propias |
 | §35 Base de datos e infraestructura | 🟡 | SQLite local + archivos JSON; sin D1/API (requiere autorización) |
 | §36 Modelo de datos | 🟡 | db/schema.sql |
-| §37 Automatización sin Claude | ✅ | GitHub Actions: ODEPA, supermercados, fichas |
-| §39 Panel de administración | ❌ | |
+| §37 Automatización sin Claude | ✅ | GitHub Actions: ODEPA, supermercados, fichas, pruebas |
+| §39 Panel de administración | 🟡 | "Estado de los datos" de solo lectura; sin acciones ni exportación CSV |
 | §40 Calidad y trazabilidad | 🟡 | fuente y fecha por dato; SOURCES.md |
-| §41 Seguridad y privacidad / cuentas | ❌ | sin cuentas ni sincronización entre equipos |
-| §42 Pruebas | 🟡 | 22 pruebas + navegador; no corren en cada cambio |
+| §41 Seguridad y privacidad / cuentas | ❌ | sin cuentas ni sincronización entre equipos (requiere autorización) |
+| §42 Pruebas | 🟡 | 24 pruebas automáticas en cada cambio + pruebas de navegador manuales |
 
 ## B. Experiencia tipo NeatEat (lo que ve la persona; tomado de §16, §19–21, §24–25, §28, §34)
 
 | Función | Estado | Nota |
 |---|---|---|
-| Bienvenida de una pregunta por pantalla | ✅ | |
+| Bienvenida de una pregunta por pantalla | ✅ | 16 pantallas, termina armando la semana |
 | Pestañas Inicio · Mi semana · Recetas · Compras · Despensa · Mi perfil | ✅ | |
 | Tarjetas de receta con foto, buscador y orden | ✅ | |
 | Modo claro/oscuro y transiciones | ✅ | |
 | Escalar porciones de una receta | ✅ | |
 | Metas y totales nutricionales del día y la semana | ✅ | |
-| Plan semanal generado automáticamente | ❌ | requiere motor (§21) |
-| "Cambiar esta receta" con alternativas compatibles | ❌ | requiere motor |
-| Recetas filtradas por alergias, estilo, tiempo y equipamiento | ❌ | respuestas guardadas, aún sin filtro |
-| Biblioteca grande de recetas con fotos | ❌ | 66 recetas |
-| Lista de compras automática desde el plan | 🟡 | existe; falta por pasillo y envases |
+| Plan semanal generado automáticamente | ✅ | 5 modos |
+| "Cambiar esta receta" con alternativas compatibles | ✅ | |
+| Recetas filtradas por alergias, estilo, tiempo y equipamiento | ✅ | "Compatibles conmigo" |
+| Biblioteca grande de recetas con fotos | 🟡 | 229 recetas, 38 con foto |
+| Lista de compras automática desde el plan | ✅ | por pasillo, envases, compartir |
 | Precios reales del supermercado en la lista | 🟡 | Jumbo, Santa Isabel y ODEPA |
-| Despensa que se llena al comprar y descuenta al cocinar | 🟡 | solo manual |
-| Modo cocinar paso a paso | 🟡 | los pasos se muestran en la ficha |
-| Favoritos | ❌ | |
+| Despensa que se llena al comprar y descuenta al cocinar | ✅ | |
+| Modo cocinar paso a paso | ✅ | con temporizador |
+| Favoritos | ✅ | y libros |
+| Estadísticas de la semana | ✅ | |
+| Logros y racha | ✅ | |
 | Cuenta y sincronización entre teléfono y computador | ❌ | requiere infraestructura autorizada |

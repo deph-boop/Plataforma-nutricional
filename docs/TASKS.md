@@ -47,12 +47,20 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 3.4 | Mi semana: plan por día y comida con costo y nutrición, "cambiar esta receta" | Hecho 2026-12-04 (sugerencias compatibles, 📌 fijar, ♻ sobras) | 3.2, 4.1 |
 | 3.5 | Compras: lista automática desde el plan, agrupada por pasillo, con precio Jumbo/Santa Isabel/ODEPA y total vs presupuesto | Hecho 2026-12-04 (descuenta lo que hay en casa) | 3.4, 2.6c |
 | 3.6 | Despensa: lo comprado pasa al inventario; cocinar descuenta lo usado | Hecho 2026-12-04 (descuenta primero lo que vence antes) | 3.5 |
-| 3.7 | Indicadores: proteína, fibra y calorías por $1.000; costo por porción | Pendiente | 2.6d |
+| 3.7 | Indicadores: proteína, fibra y calorías por $1.000; costo por porción | Hecho 2026-12-04 (Estadísticas: proteína y calorías por $1.000; costo por persona al día; costo por porción en cada receta) | 2.6d |
 
 ## Fase 4 — Motor de planificación (MASTER_SPEC §21)
 | # | Tarea | Estado | Depende de |
 |---|-------|--------|-----------|
 | 4.1 | Planificador en la app: filtra alergias/estilo/rechazos/equipamiento, búsqueda local con semilla fija (presupuesto, calorías, proteína, fibra, tiempo, variedad, despensa), 5 modos, sobras en días sin cocina, porciones ajustadas a la meta | Implementado y probado (prueba Node + navegador; < 0,1 s con 66 recetas) | 3.2 |
 | 4.2 | Precio online de referencia por alimento (mediana Jumbo/Santa Isabel de productos enlazados) | Implementado y probado | 2.6c |
-| 4.3 | Equipamiento y alérgenos declarados en cada receta (hoy se deducen de nombres y pasos) | Pendiente | recetario |
+| 4.3 | Equipamiento y alérgenos declarados en cada receta (hoy se deducen de nombres y pasos) | Parcial: se deducen y se muestran en la ficha; falta declararlos y revisarlos receta por receta | recetario |
 | 4.4 | Motor en servidor para miles de recetas (D1) | Requiere autorización | 1.3 |
+| 4.5 | Aprovechamiento de ingredientes entre recetas (§22) | Hecho 2026-12-04 (puntaje por ingredientes compartidos; condimentos y despensa no cuentan) | 4.1 |
+| 4.6 | Bienvenida completa (§20: vibe, objetivo, no me gusta, en casa, organización) que termina armando la semana | Hecho 2026-12-04 (16 pantallas; falta pantalla de progreso detallado) | 3.2 |
+| 4.7 | Costo de cocinar con gas y luz (§30) | Hecho 2026-12-04 (falta agua) | — |
+| 4.8 | Estadísticas (§33): semana, registro, micronutrientes, más usados, indicadores por $ | Hecho 2026-12-04 (faltan vistas mensual/anual y omega 3/6) | 4.1 |
+| 4.9 | Libros de recetas (§32) y panel "Estado de los datos" (§39, solo lectura) | Hecho 2026-12-04 (falta importar recetas desde texto/enlace y acciones/exportación en el panel) | — |
+| 4.10 | Recetario hacia 500 recetas (§16) | En curso: 229 (163 propuestas pendientes de revisión) | — |
+| 4.11 | Cuentas y sincronización (§41), base D1 (§35) | Requiere autorización y credenciales del propietario | 1.3 |
+
