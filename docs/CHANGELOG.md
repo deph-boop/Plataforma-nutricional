@@ -54,5 +54,7 @@
 - ¿Qué puedo cocinar?: grupos "tengo todo / falta 1 / faltan 2–3 / compra adicional" y orden por costo extra,
   vencimiento, tiempo o proteína.
 - Recetario: categorías económicas (tercio más barato por porción), sopas y cremas, ensaladas, pescados, legumbres,
-  5 ingredientes o menos y sin cocción.
+  5 ingredientes o menos, sin cocción e internacionales; la ficha muestra el estilo de cocina.
+- Recetario 3.3: 51 recetas propias más (peruanas, mexicanas, árabes, italianas, asiáticas, indias, mediterráneas y
+  chilenas): 280 recetas, 214 propuestas pendientes de revisión. Se descartaron 20 borradores por parecerse a recetas existentes.
 
