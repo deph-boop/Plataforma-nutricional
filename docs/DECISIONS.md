@@ -29,4 +29,5 @@
 | 2026-12-04 | Logros y racha solo cuentan acciones reales (registro, favoritas, recetas revisadas, despensa, libros). | Sin puntos ni premios ficticios. |
 | 2026-12-04 | Compartir usa el menú del teléfono; si no existe, copia al portapapeles; si tampoco, muestra el texto para copiar. | El visor de la app puede bloquear diálogos del navegador. |
 | 2026-12-04 | Costo de gas/luz: solo con tarifa, precio del gas y potencias que escribe la persona; única constante 12,8 kWh/kg de gas licuado. | §30: no inventar consumos; todo editable y marcado "estimado". |
-
+| 2026-12-04 | Cuentas con código de sincronización (sin correo) y datos cifrados en el navegador; Worker + D1 gratis. | Enviar correos requiere un servicio externo; el código es gratis y el servidor no puede leer datos de salud. |
+| 2026-12-04 | Sincronización por sección: gana la versión más nueva; al conectar un equipo se respalda lo que tenía. | Simple y sin borrar datos; el riesgo (dos cambios a la vez en la misma sección) queda documentado. |

@@ -80,4 +80,5 @@
 - Compras → "¿Dónde comprar?": productos de Jumbo y Santa Isabel enlazados al alimento, con marca, precio,
   precio por kilo/litro y enlace (en una lista de prueba: 22 de 38 ítems tienen productos enlazados).
 - Pruebas: 25 (nueva: lector de recetas pegadas y temporizador).
-
+- Sincronizar entre equipos (Mi perfil → Sincronizar): código de sincronización sin correo, datos cifrados en el
+  teléfono, Worker de Cloudflare + D1 (plan gratuito). Probado con dos navegadores y una base local. Prueba nueva del Worker (26 pruebas).

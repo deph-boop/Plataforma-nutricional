@@ -12,6 +12,13 @@ Un HTML autónomo con todos los datos incrustados (`window.__DATOS`, 7 MB). Dato
 
 Requiere cuenta Cloudflare (plan gratuito para empezar). Ningún servicio pagado sin autorización.
 
+## Worker y sincronización (2026-12-04)
+- `wrangler.jsonc`: `main: worker/index.js` + `assets: app/` con `run_worker_first: ["/api/*"]`. Los archivos de la app
+  se sirven igual que antes (sin pasar por el Worker); solo `/api/*` ejecuta código.
+- D1 (binding `DB`): tablas `sync_seccion` (cuenta, clave, t, partes, tam) y `sync_parte` (cuenta, clave, n, datos);
+  el Worker las crea si no existen. Detalle de seguridad en SECURITY.md.
+- Sin la base enlazada, `/api/estado` responde `{activa:false}` y la app lo explica.
+
 ## Datos estáticos por partes (paso intermedio antes de D1)
 - `app/datos/catalogo.json`: índice de búsqueda con todos los alimentos (formato de la app v1.4).
 - `app/datos/nutrientes/_meta.json` + `00.json`…`63.json`: nutrientes extra; parte = hash(id) mod 64
