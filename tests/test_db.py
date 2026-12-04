@@ -512,3 +512,45 @@ def test_own_recipes_are_marked_and_complete(built):
         assert "img" not in r, r["id"]                                             # §19: sin fotos de licencia dudosa
     berenjena = next(r for r in cat.values() if r["n"] == "Berenjena, crudo")
     assert berenjena["c"] == "Verduras"                                            # no es huevo
+
+
+@pytest.mark.skipif(__import__("shutil").which("node") is None, reason="node no instalado")
+def test_app_recipe_import_and_timer():
+    """§32 pegar receta: reconoce nombre, porciones, ingredientes con unidades (g, kg, taza, cucharada, unidades)
+    y pasos; lo que no tiene gramos queda sin gramos (no se inventa). §31: minutos del paso para el temporizador."""
+    html = HTML.read_text(encoding="utf-8")
+    bloque = html[html.index("// IMPORTA-INICIO"):html.index("// IMPORTA-FIN")]
+    timer = html[html.index("// TIMER-INICIO"):html.index("// TIMER-FIN")]
+    js = """
+const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };
+const plano = t => String(t==null?"":t).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+const sinTildes = plano;
+const palabrasDe = t => plano(t).match(/[a-z0-9]+/g) || [];
+const raizDe = w => w.length > 4 ? w.replace(/(es|s)$/,"").replace(/[ao]$/,"") : w;
+const S = {alimentos:[{id:"h", nombre:"Huevo, entero, crudo", gramosPorUnidad:50}, {id:"a", nombre:"Arroz, blanco, crudo"},
+  {id:"j", nombre:"Jurel en conserva en aceite"}, {id:"l", nombre:"Leche, entera"}, {id:"z", nombre:"Zapallo, crudo"}]};
+const CAT = [{i:"c1", n:"Aceite, canola"}, {i:"c2", n:"Sal de mesa"}];
+const buscaCatalogo = (q, max) => CAT.filter(x => palabrasDe(x.n).map(raizDe).includes(raizDe(palabrasDe(q)[0]||"")));
+""" + bloque + timer + """
+const r = leeRecetaTexto(`Arroz con huevo
+Rinde 3 porciones
+Ingredientes
+- 200 g de arroz
+- 3 huevos
+- 1 cucharada de aceite
+- 1/2 taza de leche
+- 1 zapallo chico
+- Sal a gusto
+Preparación
+1. Cuece el arroz 18 minutos.
+2. Fríe los huevos.`);
+console.log(JSON.stringify({nombre:r.nombre, porciones:r.porciones, pasos:r.pasos,
+  ing:r.ing.map(x=>[x.enc ? (x.enc.a ? x.enc.a.id : x.enc.x.i) : null, x.g, x.aprox]),
+  min:[minutosEnPaso("Cocina 8 minutos destapado."), minutosEnPaso("Hornea 25 a 30 min."), minutosEnPaso("Sirve."), minutosEnPaso("Deja 600 minutos")]}));
+"""
+    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    assert r["nombre"] == "Arroz con huevo" and r["porciones"] == 3
+    assert r["pasos"] == ["Cuece el arroz 18 minutos.", "Fríe los huevos."]
+    assert r["ing"] == [["a", 200, False], ["h", 150, True], ["c1", 15, True], ["l", 100, True],
+                        ["z", None, False], ["c2", None, False]]                   # aceite ≠ "jurel en aceite"
+    assert r["min"] == [8, 30, None, None]
