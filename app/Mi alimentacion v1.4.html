@@ -77,6 +77,8 @@ main{padding:1rem;max-width:760px;margin:0 auto}
 .evol i.alto{background:var(--ambar)} .evol i.bajo{background:var(--verde-b)}
 .evol b{position:absolute;left:0;right:0;border-top:2px dashed var(--tinta);opacity:.45}
 .desglose{background:var(--suave);border-radius:12px;padding:.5rem .7rem}
+.aporte{padding:.3rem 0;border-bottom:1px solid var(--linea);font-size:.9rem;line-height:1.35}
+.aporte:last-of-type{border-bottom:0}
 .consejo{border:1px solid var(--linea);border-left:4px solid var(--verde);border-radius:11px;padding:.55rem .7rem;font-size:.82rem;line-height:1.4}
 .barra > i.exceso{background:var(--rojo)}
 .barra > i.cerca{background:var(--ambar)}
@@ -1204,6 +1206,7 @@ function vistaRecetaDetalle2(rec){
       <div class="chico" style="margin-top:.2rem">Dificultad, equipamiento y alérgenos se deducen de los ingredientes y pasos: revisa las etiquetas si tienes alergias.</div></div>`; })()}
     <details style="margin-top:.4rem"><summary class="chico">🧊 Cómo guardar las sobras</summary>
       <div class="chico" style="margin-top:.2rem">Refrigera antes de 2 horas después de cocinar (1 hora si hace mucho calor), en envases cerrados y poco profundos. En el refrigerador (4 °C o menos): consumir en 3 a 4 días. En el congelador se mantiene segura; para mejor sabor, dentro de 2 a 3 meses. Recalienta hasta que esté bien caliente (74 °C). Regla general del USDA (FSIS), no específica de esta receta.</div></details>
+    ${htmlLoBuenoReceta(rec)}
     ${S.recetas.includes(rec) ? `<div class="fila estrellas" style="margin-top:.5rem;gap:.15rem" role="group" aria-label="Tu valoración">
       <span class="chico" style="margin-right:.3rem">Tu valoración:</span>${[1,2,3,4,5].map(k=>`<button data-valor="${k}" class="${n(rec.valor)>=k?"on":""}" aria-label="${k} estrella${k>1?"s":""}">${n(rec.valor)>=k?"★":"☆"}</button>`).join("")}
       ${rec.valor ? `<span class="chico" style="margin-left:.3rem">${n(rec.valor)<=2 ? "el plan la propondrá menos" : n(rec.valor)>=4 ? "el plan la propondrá más" : ""}</span>` : ""}</div>` : ""}
@@ -3085,6 +3088,70 @@ function modalSync(msg){
     catch(e){ modalSync("⚠ "+e.message); }
   });
 }
+
+// APORTES-INICIO
+/* ---------- §33 lo bueno de lo que comes ----------
+   % del Valor Diario (FDA, adultos) que aporta cada alimento en la cantidad que comes. Sin dato = no se muestra (nunca 0).
+   "Alto en" ≥ 20 % y "buena fuente" 10–19 %, como en el etiquetado de la FDA.
+   Funciones y consejos: resumen simple de las hojas del NIH (Office of Dietary Supplements). */
+const MICRO_INFO = {
+  va:{n:"vitamina A", f:"ayuda a la vista y a las defensas", tip:"La vitamina A de las verduras se absorbe mejor con un poco de grasa, por ejemplo unas gotas de aceite."},
+  vc:{n:"vitamina C", f:"ayuda a las defensas y a cicatrizar", tip:"Comer vitamina C en la misma comida ayuda a aprovechar el hierro de legumbres y verduras."},
+  vd:{n:"vitamina D", f:"ayuda a absorber el calcio para los huesos", tip:"El cuerpo también produce vitamina D con la luz del sol."},
+  b12:{n:"vitamina B12", f:"ayuda a formar glóbulos rojos y cuida los nervios", tip:""},
+  fol:{n:"folato", f:"ayuda a formar células nuevas; es clave en el embarazo", tip:""},
+  ca:{n:"calcio", f:"forma y mantiene huesos y dientes", tip:""},
+  fe:{n:"hierro", f:"lleva el oxígeno en la sangre", tip:"El té o el café junto a la comida disminuyen la absorción del hierro: mejor tomarlos aparte."},
+  mg:{n:"magnesio", f:"ayuda a los músculos y los nervios", tip:""},
+  po:{n:"potasio", f:"ayuda a la presión arterial y a los músculos", tip:""},
+  zn:{n:"zinc", f:"ayuda a las defensas y a cicatrizar", tip:""}
+};
+/* items: [{a, g, donde}] → aportes ordenados: [{k, pct, a, donde, total}] (uno por nutriente, el alimento que más aporta) */
+function aportesMicros(items){
+  const porK = {};
+  items.forEach(({a, g, donde})=>{
+    if(!a || !a.micro || !(g>0)) return;
+    Object.keys(VD_MICROS).forEach(k=>{
+      const v = a.micro[k]; if(v==null || !isFinite(v)) return;
+      const pct = v*g/100/VD_MICROS[k]*100;
+      const x = porK[k] = porK[k] || {k, total:0, mejor:null};
+      x.total += pct;
+      if(!x.mejor || pct > x.mejor.pct) x.mejor = {pct, a, donde};
+    });
+  });
+  return Object.values(porK).filter(x=>x.mejor).map(x=>({k:x.k, total:x.total, pct:x.mejor.pct, a:x.mejor.a, donde:x.mejor.donde}))
+    .sort((p,q)=>q.pct-p.pct);
+}
+const nomCorto = a => a.nombre.split(",")[0];
+function tarjetaLoBueno(){
+  const hoy = indiceHoy(), ph = porcionesHogar(), items = [];
+  S.prefs.franjas.forEach(f=>{ const sl = slot(hoy,f); if(!sl) return; const rec = receta(sl.rec); if(!rec) return;
+    const factor = (n(sl.porciones)||1)/(rec.porciones||1)/ph;
+    (rec.ing||[]).forEach(i=>items.push({a:alimento(i.alim), g:n(i.g)*factor, donde:f.toLowerCase()})); });
+  if(!items.length) return "";
+  const ap = aportesMicros(items), usados = new Set(), msgs = [];
+  for(const x of ap){ if(x.pct < 10 || usados.has(x.a.id)) continue; usados.add(x.a.id); msgs.push(x); if(msgs.length===3) break; }
+  if(!msgs.length) return "";
+  const cubre = ap.filter(x=>x.total>=100).map(x=>MICRO_INFO[x.k].n);
+  const tip = msgs.map(x=>MICRO_INFO[x.k].tip).find(Boolean);
+  return `<div class="tarjeta"><div class="franja-tit" style="margin:0 0 .3rem">🌱 Lo bueno de hoy</div>
+    ${msgs.map(x=>`<div class="aporte"><strong>${esc(nomCorto(x.a))}</strong> en tu ${esc(x.donde)}: <strong>${r0(x.pct)} %</strong> ${MICRO_INFO[x.k].n.startsWith("vitamina") ? "de la" : "del"} ${esc(MICRO_INFO[x.k].n)} del día.
+      <span class="chico">${esc(MICRO_INFO[x.k].f[0].toUpperCase()+MICRO_INFO[x.k].f.slice(1))}.</span></div>`).join("")}
+    ${cubre.length ? `<div class="chico" style="margin-top:.3rem">Con el plan de hoy cubres el 100 % de: ${esc(cubre.join(", "))}.</div>` : ""}
+    ${tip ? `<div class="chico" style="margin-top:.3rem">💡 ${esc(tip)}</div>` : ""}
+    <div class="chico" style="margin-top:.3rem;opacity:.75">Por persona, frente al Valor Diario de referencia para adultos (FDA).</div></div>`;
+}
+function htmlLoBuenoReceta(rec){
+  const p = rec.porciones||1;
+  const ap = aportesMicros((rec.ing||[]).map(i=>({a:alimento(i.alim), g:n(i.g)/p})))
+    .map(x=>({...x, pct:x.total})).filter(x=>x.pct>=10).sort((a,b)=>b.pct-a.pct);
+  if(!ap.length) return "";
+  return `<details style="margin-top:.4rem" open><summary class="chico">🌱 Lo bueno de esta receta (por porción)</summary>
+    <div style="margin-top:.3rem">${ap.slice(0,5).map(x=>`<span class="pastilla ${x.pct>=20?"ok":""}" title="${esc(MICRO_INFO[x.k].f)}">${x.pct>=20?"alta en":"buena fuente de"} ${esc(MICRO_INFO[x.k].n)} · ${r0(x.pct)} %</span>`).join("")}</div>
+    <div class="chico" style="margin-top:.25rem">${ap.slice(0,3).map(x=>`${esc(MICRO_INFO[x.k].n[0].toUpperCase()+MICRO_INFO[x.k].n.slice(1))}: ${esc(MICRO_INFO[x.k].f)} (sobre todo por ${esc(nomCorto(x.a).toLowerCase())}).`).join(" ")}</div>
+    <div class="chico" style="opacity:.75;margin-top:.2rem">% del Valor Diario (FDA): 20 % o más = alta en; 10–19 % = buena fuente. Ingredientes sin dato no se cuentan.</div></details>`;
+}
+// APORTES-FIN
 /* ---------- vista: PERFIL ---------- */
 function vistaPerfil(){
   const p = S.perfil, pr = S.prefs, m = metas();
@@ -3393,6 +3460,7 @@ function vistaInicio(){
       <div class="chico" style="margin-top:.35rem">${vence.length ? `<span class="pastilla aviso">${vence.length} por vencer</span>` : "Nada por vencer"}</div>
     </div>
   </div>
+  ${tarjetaLoBueno()}
   ${tarjetaLogros()}
   <div class="franja-tit">Lo que comiste</div>`;
   return html + vistaHoy();

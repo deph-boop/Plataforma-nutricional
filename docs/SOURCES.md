@@ -65,6 +65,14 @@ ferias, carnicerías, panaderías y Vega. ODEPA no identifica la cadena del supe
 - **Guías Alimentarias para Chile (MINSAL):** legumbres y pescado al menos 2 veces por semana.
 - **Conservación de sobras (USDA FSIS, "Leftovers and Food Safety"):** refrigerar antes de 2 h (1 h con mucho calor),
   consumir en 3–4 días, congelado seguro (mejor calidad 2–3 meses), recalentar a 74 °C. Regla general, no por receta.
+- **Funciones de vitaminas y minerales ("Lo bueno de lo que comes"):** resumen en lenguaje simple de las hojas del NIH
+  Office of Dietary Supplements (vitamina A con grasa, vitamina C y hierro no hemo, té/café y hierro, vitamina D y sol).
+  "Alta en" ≥ 20 % y "buena fuente" 10–19 % del Valor Diario: definiciones de etiquetado de la FDA (21 CFR 101.54).
+  No se dan horarios para comer cada alimento: no hay evidencia sólida general.
+- **USDA FoodKeeper / Cold Food Storage Chart (tiempos por alimento en refrigerador y congelador): BLOQUEADO.**
+  2026-12-04: www.fsis.usda.gov y www.foodsafety.gov responden "Access Denied" (Akamai) a herramientas automáticas,
+  aun con el dominio permitido en el entorno. No se evade. Alternativas: que el propietario descargue el PDF oficial y lo
+  suba al repositorio, u otra fuente oficial con acceso permitido.
 - **Gas licuado:** poder calorífico inferior ≈ 46 MJ/kg = 12,8 kWh/kg (valor físico estándar). Tarifas y potencias: las
   ingresa la persona.
 

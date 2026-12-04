@@ -88,3 +88,5 @@
   Productos enlazados con nutrición: 3.271 → 4.319 (incluye códigos de barras de las fichas nocturnas).
 - Compras: mensaje cuando la compra supera el presupuesto por envases completos (despensa vacía / primera compra):
   lo que sobra queda en Despensa y el plan lo usa primero; opción de comprar suelto en feria, verdulería o almacén.
+- "Lo bueno de hoy" (Inicio) y "Lo bueno de esta receta": qué vitaminas y minerales aporta cada alimento (% del Valor
+  Diario FDA), para qué sirven (NIH) y consejos de combinación. Sin dato no se muestra. Prueba nueva (27 pruebas).

@@ -554,3 +554,24 @@ console.log(JSON.stringify({nombre:r.nombre, porciones:r.porciones, pasos:r.paso
     assert r["ing"] == [["a", 200, False], ["h", 150, True], ["c1", 15, True], ["l", 100, True],
                         ["z", None, False], ["c2", None, False]]                   # aceite ≠ "jurel en aceite"
     assert r["min"] == [8, 30, None, None]
+
+
+def test_app_aportes_micros():
+    """§33 lo bueno de lo que comes: % del Valor Diario por alimento; sin dato no cuenta (nunca 0)."""
+    html = HTML.read_text(encoding="utf-8")
+    bloque = html[html.index("// APORTES-INICIO"):html.index("// APORTES-FIN")]
+    js = """
+const VD_MICROS = {ca:1300, fe:18, mg:420, po:4700, zn:11, vc:90, va:900, vd:20, b12:2.4, fol:400};
+""" + bloque + """
+const zan = {id:"z", nombre:"Zanahoria, cruda", micro:{va:835, vc:5.9, ca:33}};
+const len = {id:"l", nombre:"Lentejas, cocidas", micro:{fe:3.3, fol:181, va:null}};
+const sin = {id:"s", nombre:"Sin datos", micro:null};
+const ap = aportesMicros([{a:zan, g:100, donde:"almuerzo"}, {a:len, g:200, donde:"cena"}, {a:sin, g:500, donde:"cena"}]);
+console.log(JSON.stringify(ap.map(x => [x.k, Math.round(x.pct), x.a.id, x.donde])));
+"""
+    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    assert r[0] == ["va", 93, "z", "almuerzo"]      # 835/900, ordenado de mayor a menor
+    assert r[1] == ["fol", 91, "l", "cena"]         # 181·2/400
+    d = {k: (p, a) for k, p, a, _ in r}
+    assert d["va"] == (93, "z") and d["fe"] == (37, "l") and d["vc"] == (7, "z") and d["ca"] == (3, "z")
+    assert "b12" not in d and "zn" not in d          # nadie tiene dato: no aparece (no se muestra 0)
