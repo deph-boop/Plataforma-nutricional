@@ -88,6 +88,8 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .sel-dias button.on{background:var(--verde);color:var(--sobre-verde);border-color:var(--verde)}
 .chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.3rem}
 .chips button{border:1px solid var(--linea);background:var(--blanco);border-radius:99px;padding:.3rem .6rem;font-size:.8rem}
+.chips.desliza{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:.15rem}
+.chips.desliza button{flex:none;white-space:nowrap}
 .chips button.on{background:var(--verde-cl);border-color:var(--verde-b);color:var(--verde);font-weight:600}
 .stepper{display:flex;align-items:center;gap:.5rem}
 .stepper button{width:34px;height:34px;border-radius:99px;border:1px solid var(--linea);background:var(--blanco);font-size:1.1rem;line-height:1}
@@ -129,6 +131,7 @@ a{color:var(--verde)}
 .menu2 button{border:1px solid var(--linea);background:var(--blanco);border-radius:var(--radio);padding:.8rem;text-align:left;display:flex;flex-direction:column;gap:.2rem;color:var(--tinta)}
 .menu2 button .oi{font-size:1.4rem}
 .menu2 button small{color:var(--gris);font-size:.75rem}
+.pastilla.aviso{border:0;border-radius:99px;padding:.12rem .45rem;font-size:.72rem;margin:0 .25rem 0 0}
 .pastilla.mal{background:var(--mal-bg);color:var(--rojo)}
 nav.tabs button{font-size:.62rem;padding-left:0;padding-right:0}
 nav.tabs button span.ic{filter:grayscale(1);opacity:.65}
@@ -156,6 +159,9 @@ header.top h1{font-size:1.5rem;font-weight:800;letter-spacing:-.01em}
 .rcard .rtxt{padding:.55rem .65rem .7rem;display:flex;flex-direction:column;gap:.2rem;flex:1}
 .rcard .rtit{font-weight:650;font-size:.9rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rcard .rmeta{font-size:.74rem;color:var(--gris)}
+.paso-grande{font-size:1.35rem;line-height:1.45;margin:.4rem 0 .2rem}
+.lista-cocina{list-style:none;padding:0;margin:.4rem 0}.lista-cocina li{padding:.35rem 0;border-bottom:1px solid var(--suave)}
+.lista-cocina input{width:auto;margin-right:.4rem}
 .rcard .rprop{font-size:.72rem;color:var(--aviso-tx,#7a5a00);margin:.1rem 0 .15rem}
 .rcard .rbadge{position:absolute;top:.5rem;left:.5rem;background:rgba(255,255,255,.93);color:#16211a;font-weight:700;font-size:.74rem;border-radius:99px;padding:.15rem .5rem;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .rcard .rpie{margin-top:auto;padding-top:.35rem}
@@ -966,7 +972,20 @@ function vistaCompras(){
 }
 
 /* ---------- vista: RECETAS ---------- */
-let RECETA_ABIERTA = null, PORCIONES_VISTA = null, REC_BUSCA = "", REC_ORDEN = "az", REC_COMPAT = false, REC_FAV = false;
+let RECETA_ABIERTA = null, PORCIONES_VISTA = null, REC_BUSCA = "", REC_ORDEN = "az", REC_COMPAT = false, REC_FAV = false, REC_CAT = "";
+/* §17 categorías del recetario */
+const REC_CATS = [["","Todas"],["chilena","🇨🇱 Chilenas"],["rapida","⏱ 30 min o menos"],["veg","🥬 Vegetarianas"],["proteina","💪 25 g+ proteína"],
+  ["desayuno","☕ Desayunos"],["almuerzo","🍲 Almuerzos"],["cena","🌙 Cenas"],["colacion","🍎 Colaciones"]];
+function enCategoria(r, c){
+  switch(REC_CAT){
+    case "": return true;
+    case "chilena": return cocinaDe(r)==="chilena";
+    case "rapida": { const m = minutosReceta(r); return m!=null && m<=30; }
+    case "veg": return !!infoReceta(r).estilo;
+    case "proteina": return (c.porPorcion.prot||0) >= 25;
+    default: return r.momento===REC_CAT;
+  }
+}
 
 function vistaRecetas(){
   if(RECETA_ABIERTA) return vistaRecetaDetalle();
@@ -979,10 +998,12 @@ function vistaRecetas(){
   <div class="buscador"><span>🔎</span><input id="rec-busca" type="search" placeholder="Buscar en tus ${S.recetas.length} recetas" value="${esc(REC_BUSCA)}" aria-label="Buscar receta"></div>
   <div class="chips" style="margin:-.1rem 0 .7rem">${[["az","A-Z"],["barata","Más barata"],["proteina","Más proteína"],["rapida","Más rápida"]].map(([k,t])=>
     `<button data-rec-orden="${k}" class="${REC_ORDEN===k?"on":""}">${t}</button>`).join("")}<button id="rec-compat" class="${REC_COMPAT?"on":""}">✓ Compatibles conmigo</button><button id="rec-fav" class="${REC_FAV?"on":""}">❤️ Favoritas (${S.recetas.filter(r=>r.fav).length})</button></div>
+  <div class="chips desliza" style="margin:-.3rem 0 .7rem">${REC_CATS.map(([k,t])=>`<button data-rec-cat="${k}" class="${REC_CAT===k?"on":""}">${t}</button>`).join("")}</div>
   <div class="recetas-grid" id="rec-grid">${ordenaRecetas(S.recetas).map(({r,c})=>{
       const min = minutosReceta(r), cp = compatibilidad(r);
       if(REC_COMPAT && !cp.ok) return "";
       if(REC_FAV && !r.fav) return "";
+      if(!enCategoria(r, c)) return "";
       return tarjetaReceta(r, `data-abre-receta="${esc(r.id)}" role="button" tabindex="0"`,
         `${minimo(c.porPorcion,"kcal")}${r0(c.porPorcion.kcal)} kcal · ${minimo(c.porPorcion,"prot")}${r1(c.porPorcion.prot)} g prot${min?` · ${min} min`:""}`,
         (cp.ok ? "" : `<span class="pastilla mal">⚠ ${esc(cp.motivos[0])}</span> `) + (c.faltan.length ? '<span class="pastilla aviso">incompleta</span> ' : "") + (c.sinPrecio.length ? '<span class="pastilla">sin precio</span>' : ""),
@@ -1022,6 +1043,11 @@ function vistaRecetaDetalle2(rec){
     <h2 style="margin-top:.6rem">${esc(rec.nombre)}</h2>
     <div class="chico">Preparación ${r0(rec.minPrep||0)} min · cocción ${r0(rec.minCoc||0)} min${rec.momento?" · "+esc({desayuno:"desayuno",almuerzo:"almuerzo",cena:"cena",colacion:"colación",postentreno:"post-entreno"}[rec.momento]||rec.momento):""}</div>
     ${rec.nota?`<div class="chico" style="margin-top:.35rem">${esc(rec.nota)}</div>`:""}
+    ${(()=>{ const inf = infoReceta(rec); return `<div style="margin-top:.5rem">
+      <span class="pastilla">📶 ${inf.dificultad}</span>${inf.estilo ? `<span class="pastilla ok">🥬 ${inf.estilo}</span>` : ""}
+      <span class="pastilla">🍳 ${inf.equipos.length ? esc(inf.equipos.join(", ")) : "cocina básica (olla o sartén)"}</span>
+      ${inf.alerg.length ? `<span class="pastilla aviso">⚠ puede contener: ${esc(inf.alerg.join(", "))}</span>` : `<span class="pastilla">sin alérgenos comunes detectados</span>`}
+      <div class="chico" style="margin-top:.2rem">Dificultad, equipamiento y alérgenos se deducen de los ingredientes y pasos: revisa las etiquetas si tienes alergias.</div></div>`; })()}
     ${esPropuesta(rec) ? `<div class="aviso" style="margin-top:.6rem">📝 <strong>Propuesta, pendiente de revisión.</strong> Esta receta la redactamos con ayuda de IA y todavía no la revisa una persona: revisa cantidades, tiempos y pasos antes de seguirla al pie de la letra.
       <button class="btn sec chica" id="rec-revisada" style="margin-top:.4rem">✓ La cociné y está bien: marcar como revisada</button></div>` : ""}
     ${(!rec.foto && rec.img && rec.credito)?`<div class="chico" style="margin-top:.25rem">Foto: ${esc(rec.credito.autor)}, ${esc(rec.credito.licencia)}, vía <a href="${esc(rec.credito.url)}" target="_blank" rel="noopener">${esc(fuenteFoto(rec.credito.url))}</a>. Cámbiala por la tuya al editar la receta.</div>`:""}
@@ -1065,7 +1091,8 @@ function vistaRecetaDetalle2(rec){
     <h3>Preparación</h3>
     ${(rec.pasos||[]).length ? `<ol style="padding-left:1.1rem;margin:0">${rec.pasos.map(p=>`<li style="margin-bottom:.4rem">${esc(p)}</li>`).join("")}</ol>`
       : `<div class="vacio">Sin pasos escritos.</div>`}
-    <button class="btn bloque" id="cocinada" style="margin-top:.8rem">Marcar como cocinada y anotar en Hoy</button>
+    ${(rec.pasos||[]).length ? `<button class="btn sec bloque" id="modo-cocina" style="margin-top:.8rem">👩‍🍳 Cocinar paso a paso</button>` : ""}
+    <button class="btn bloque" id="cocinada" style="margin-top:.5rem">Marcar como cocinada y anotar en Hoy</button>
     ${(rec.ing||[]).some(i=>(S.despensa||[]).some(x=>x.alim===i.alim)) ? `<button class="btn sec bloque" id="descuenta-desp" style="margin-top:.5rem">🥫 Descontar los ingredientes de mi despensa</button>` : ""}
   </div>`;
 }
@@ -2995,6 +3022,46 @@ function planificaSemana(modo){
     sinCocina: Object.keys(fuente).length, vacios: [...new Set(vacios.map(e=>e.f))], sinPrecio: [...sinPrecio].slice(0,8), nSinPrecio: sinPrecio.size}};
 }
 // PLANIFICADOR-FIN
+/* §31 Lo que la ficha dice de una receta, deducido de ingredientes y pasos (se avisa que es estimado) */
+function cocinaDe(r){ return r.cocina || ({rec:"chilena", fit:"fitness"})[String(r.ref||"").split(":")[0]] || ""; }
+function infoReceta(rec){
+  const txt = textoIngredientes(rec), pasos = sinTildes((rec.pasos||[]).join(" "));
+  let alerg = ALERGENOS.filter(al=>contienePalabra(txt, (ALERGENO_PAL[al]||[sinTildes(al)]).map(sinTildes)));
+  if(alerg.includes("trigo") && alerg.includes("gluten")) alerg = alerg.filter(a=>a!=="trigo").map(a=>a==="gluten" ? "gluten (trigo)" : a);
+  const equipos = [...new Set(EQUIPO_PASOS.filter(([pal])=>contienePalabra(pasos, pal)).map(([,g])=>g[0]))];
+  const cats = (rec.ing||[]).map(i=>(alimento(i.alim)||{}).cat);
+  const sin = k => { const e = ESTILO_EXCLUYE[k]; return !(cats.some(c=>e.cats.includes(c)) || contienePalabra(txt, e.pal.map(sinTildes))); };
+  const estilo = !(rec.ing||[]).length ? "" : sin("vegana") ? "vegana" : sin("vegetariana") ? "vegetariana" : "";
+  const m = minutosReceta(rec) || 0, np = (rec.pasos||[]).length;
+  const dificultad = (m<=30 && np<=4) ? "Fácil" : (m<=60 && np<=6) ? "Intermedia" : "Requiere tiempo";
+  return {alerg, equipos, estilo, dificultad};
+}
+/* Modo cocina: un paso por pantalla, letra grande y pantalla encendida si el teléfono lo permite */
+let COCINA_PASO = 0, WAKE = null;
+function modoCocina(){
+  const rec = receta(RECETA_ABIERTA); if(!rec) return;
+  const pasos = rec.pasos||[], tot = pasos.length;
+  const factor = (PORCIONES_VISTA || rec.porciones || 1)/(rec.porciones || 1);
+  const i = Math.max(0, Math.min(COCINA_PASO, tot));
+  const cuerpo = i===0
+    ? `<div class="chico">Antes de empezar, ten a mano:</div>
+       <ul class="lista-cocina">${(rec.ing||[]).map(x=>{ const a = alimento(x.alim); return a ? `<li><label><input type="checkbox"> ${r0(n(x.g)*factor)} g · ${esc(a.nombre.split(",")[0])}</label></li>` : ""; }).join("")}</ul>`
+    : `<div class="chico">Paso ${i} de ${tot}</div><div class="paso-grande">${esc(pasos[i-1])}</div>`;
+  abreModal(`<h2>👩‍🍳 ${esc(rec.nombre)}</h2>
+    <div class="barra" style="margin:.3rem 0 .8rem"><i style="width:${tot ? i/tot*100 : 0}%"></i></div>
+    ${cuerpo}
+    <div class="grid2" style="margin-top:1rem">
+      <button class="btn gris" id="mc-atras">${i===0 ? "Salir" : "‹ Anterior"}</button>
+      <button class="btn" id="mc-sig">${i===0 ? "Empezar ›" : i<tot ? "Siguiente ›" : "✓ Terminé"}</button>
+    </div>`);
+  try { if(!WAKE && navigator.wakeLock) navigator.wakeLock.request("screen").then(w=>{ WAKE = w; }).catch(()=>{}); } catch(e){}
+  const sale = () => { try { if(WAKE) WAKE.release(); } catch(e){} WAKE = null; COCINA_PASO = 0; cierraModal(); };
+  $("#mc-atras").addEventListener("click", ()=>{ if(i===0) sale(); else { COCINA_PASO = i-1; modoCocina(); } });
+  $("#mc-sig").addEventListener("click", ()=>{
+    if(i<tot){ COCINA_PASO = i+1; modoCocina(); return; }
+    sale(); avisa("¡Listo! Si quieres, márcala como cocinada para anotarla en Hoy.");
+  });
+}
 /* Alternativas para "Cambiar esta receta": compatibles, de la misma comida, ordenadas por cómo dejan la semana */
 function alternativas(dia, franja, max){
   const k = dia+"|"+franja, actual = slot(dia,franja);
@@ -3234,6 +3301,7 @@ function conecta(){
   if($("#armar-semana")) $("#armar-semana").addEventListener("click", modalPlanificar);
   if($("#rec-compat")) $("#rec-compat").addEventListener("click", ()=>{ REC_COMPAT = !REC_COMPAT; render(); });
   if($("#rec-fav")) $("#rec-fav").addEventListener("click", ()=>{ REC_FAV = !REC_FAV; render(); });
+  on("[data-rec-cat]","click", e=>{ REC_CAT = e.currentTarget.dataset.recCat; render(); });
   on("[data-fav]","click", e=>{ e.stopPropagation(); const r = receta(e.currentTarget.dataset.fav); if(!r) return; r.fav = !r.fav; guardar("recetas"); render(); });
   on("[data-marca]","click", e=>{
     const id = e.currentTarget.dataset.marca;
@@ -3249,6 +3317,7 @@ function conecta(){
   on("[data-abre-receta]","click", e=>{ RECETA_ABIERTA = e.currentTarget.dataset.abreReceta; PORCIONES_VISTA=null; render(); window.scrollTo(0,0); });
   if($("#volver-recetas")) $("#volver-recetas").addEventListener("click", ()=>{ RECETA_ABIERTA=null; render(); });
   if($("#editar-receta")) $("#editar-receta").addEventListener("click", ()=>modalReceta(RECETA_ABIERTA));
+  if($("#modo-cocina")) $("#modo-cocina").addEventListener("click", ()=>{ COCINA_PASO = 0; modoCocina(); });
   if($("#rec-revisada")) $("#rec-revisada").addEventListener("click", ()=>{ const r = receta(RECETA_ABIERTA); if(!r) return; r.revisada = true; guardar("recetas"); render(); avisa("Listo: la marcaste como revisada en tus recetas."); });
   if($("#por-menos")) $("#por-menos").addEventListener("click", ()=>{ const r=receta(RECETA_ABIERTA); PORCIONES_VISTA = Math.max(0.5,(PORCIONES_VISTA||r.porciones||1)-0.5); render(); });
   if($("#por-mas")) $("#por-mas").addEventListener("click", ()=>{ const r=receta(RECETA_ABIERTA); PORCIONES_VISTA = (PORCIONES_VISTA||r.porciones||1)+0.5; render(); });
