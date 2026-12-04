@@ -825,7 +825,27 @@ function vistaSemana(){
         </div>`;
       }).join("")}
     </div>`;
-  }).join("")}`;
+  }).join("")}
+  ${tarjetaSemanas()}`;
+}
+/* §24 semanas guardadas: copia del plan para repetirla después (máximo 12) */
+function semanasG(){ return S.prefs.semanas = S.prefs.semanas || []; }
+function tarjetaSemanas(){
+  const ls = semanasG(), hay = Object.keys(S.plan||{}).length;
+  if(!hay && !ls.length) return "";
+  return `<div class="tarjeta"><div class="fila sep"><h2 style="margin:0">💾 Semanas guardadas</h2>
+    ${hay ? `<button class="btn sec chica" id="sem-guarda">Guardar esta</button>` : ""}</div>
+    ${ls.length ? ls.map(w=>`<div class="item"><div class="crece" data-sem-nombre="${esc(w.id)}" style="cursor:pointer"><div class="tit">${esc(w.nombre)} ✎</div>
+      <div class="chico">${fechaCorta(w.fecha)} · ${w.comidas} comidas${w.costo!=null ? " · "+clp(w.costo) : ""}${w.faltan ? ` · ${w.faltan} receta(s) ya no están` : ""}</div></div>
+      <button class="btn sec chica" data-sem-usa="${esc(w.id)}">Usar</button><button class="btn gris chica" data-sem-borra="${esc(w.id)}" aria-label="Borrar">✕</button></div>`).join("")
+      : `<div class="chico">Guarda una semana que te gustó para repetirla otra vez con un toque.</div>`}</div>`;
+}
+function guardaSemana(){
+  const comidas = Object.values(S.plan||{}).filter(x=>x && x.rec).length;
+  const nombre = `Semana del ${fechaCorta(FECHA)}`;
+  semanasG().unshift({id:uid(), nombre, fecha:FECHA, plan: JSON.parse(JSON.stringify(S.plan)), comidas, costo: Math.round(totalesSemana().costo)});
+  S.prefs.semanas = semanasG().slice(0,12);
+  guardar("prefs"); render(); avisa(`Guardé "${nombre}". Puedes cambiarle el nombre tocándolo.`);
 }
 
 function modalSlot(dia, franja){
@@ -4179,6 +4199,20 @@ function conecta(){
     confirma("¿Borrar este gasto?", ()=>{ S.prefs.gastos = gastos().filter(g=>g.id!==id); guardar("prefs"); render(); }, "Borrar"); });
   on("[data-sust]","click", e=>{ const r = receta(RECETA_ABIERTA); if(r) modalSustituir(r, n(e.currentTarget.dataset.sust)); });
   on("[data-desp-lugar]","click", e=>{ DESP_LUGAR = e.currentTarget.dataset.despLugar; render(); });
+  if($("#sem-guarda")) $("#sem-guarda").addEventListener("click", guardaSemana);
+  on("[data-sem-nombre]","click", e=>{ const w = semanasG().find(x=>x.id===e.currentTarget.dataset.semNombre); if(!w) return;
+    abreModal(`<h2>Nombre de la semana</h2><input id="sem-n" value="${esc(w.nombre)}" maxlength="60">
+      <div class="grid2" style="margin-top:.8rem"><button class="btn gris" id="sem-nc">Cancelar</button><button class="btn" id="sem-nok">Guardar</button></div>`);
+    $("#sem-nc").addEventListener("click", cierraModal);
+    $("#sem-nok").addEventListener("click", ()=>{ const v = $("#sem-n").value.trim(); if(v){ w.nombre = v; guardar("prefs"); } cierraModal(); render(); }); });
+  on("[data-sem-usa]","click", e=>{ const w = semanasG().find(x=>x.id===e.currentTarget.dataset.semUsa); if(!w) return;
+    confirma(`¿Reemplazar tu semana actual por "${w.nombre}"?`, ()=>{
+      const plan = JSON.parse(JSON.stringify(w.plan)); let faltan = 0;
+      Object.keys(plan).forEach(k=>{ if(!plan[k] || !receta(plan[k].rec)){ delete plan[k]; faltan++; } });
+      S.plan = plan; w.faltan = faltan; guardar("plan","prefs"); render();
+      if(faltan) avisa(`${faltan} comida(s) quedaron vacías porque esa receta ya no está en tus recetas.`); }, "Reemplazar"); });
+  on("[data-sem-borra]","click", e=>{ const id = e.currentTarget.dataset.semBorra;
+    confirma("¿Borrar esta semana guardada? Tu semana actual no cambia.", ()=>{ S.prefs.semanas = semanasG().filter(x=>x.id!==id); guardar("prefs"); render(); }, "Borrar"); });
   on("[data-valor]","click", e=>{ const r = receta(RECETA_ABIERTA); if(!r) return; const k = n(e.currentTarget.dataset.valor);
     r.valor = n(r.valor)===k ? null : k; guardar("recetas"); render(); });
   on("[data-csv]","click", e=>exportaCSV(e.currentTarget.dataset.csv));
