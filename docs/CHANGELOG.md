@@ -92,3 +92,5 @@
   Diario FDA), para qué sirven (NIH) y consejos de combinación. Sin dato no se muestra. Prueba nueva (27 pruebas).
 - Despensa: cuánto dura cada alimento en refrigerador y congelador (tabla oficial FDA, 46 filas), "consumir antes del"
   desde la fecha de apertura o compra, aviso si pasó el plazo o si un perecible está fuera del refrigerador. Prueba nueva (28).
+- Recetario 3.5: +14 recetas propias (data/recetas/propias5.py; propuestas pendientes de revisión) → 327 en total.
+  Se descartaron 16 borradores por repetir platos que ya estaban (charquicán, cazuela, pollo arvejado, etc.).

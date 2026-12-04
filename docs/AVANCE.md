@@ -20,7 +20,7 @@ Es una **estimación por clasificación**, no una medición: cada fila pesa lo m
 | §13 Supermercados chilenos | 🟡 | Jumbo, Santa Isabel, ODEPA; Unimarc/Tottus sin acceso |
 | §14 Líder | ❌ | bloqueado por el sitio; no se evade (solo boleta manual) |
 | §15 Actualización automática de precios | 🟡 | ODEPA semanal verificado; supermercados semanal y fichas nocturnas |
-| §16 Recetario masivo | 🟡 | 313 recetas (247 propuestas pendientes de revisión); meta inicial 500 |
+| §16 Recetario masivo | 🟡 | 327 recetas (261 propuestas pendientes de revisión); meta inicial 500 |
 | §17 Categorías del recetario | 🟡 | 16 categorías (momento, chilenas, rápidas, vegetarianas, proteína, económicas, sopas, ensaladas, pescados, legumbres, pocos ingredientes, sin cocción, internacionales) y libros; 7 estilos internacionales con pocas recetas cada uno |
 | §18 Gastronomía chilena | 🟡 | 96 recetas chilenas (varias propuestas por revisar) |
 | §19 Fotografías | 🟡 | 38 de 313 con licencia registrada; el resto con ícono |
