@@ -318,6 +318,9 @@ def test_supermarket_reader_parsing_and_export(built, tmp_path):
     f = I.medidas_de(ficha)
     assert I.paso_y_medida(f["/tomate-granel/p"], 1025) == ((500, "g"), (2050, "kg"))
     assert I.paso_y_medida(f["/ajo-3-unid/p"], 1190) == (None, (397, "un"))   # el tamaño sale del nombre
+    f = I.medidas_de('<a href="/sobrecostilla/p">x</a><span>$11.947 x 1.3 kg</span><span>$9.190 x kg</span>')
+    assert f["/sobrecostilla/p"][0] == (11947, 1.3, "kg")                      # "1.3 kg" es 1,3 kg, no 13 kg
+    assert [I.cantidad(q) for q in ("500", "1.300", "1,3")] == [500, 1300, 1.3]
 
 
 def test_supermarket_matching_links_without_guessing(built, tmp_path):

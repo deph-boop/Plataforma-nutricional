@@ -9,6 +9,10 @@
   que solo alcanzan agrandando la porción, y proteína mínima en el almuerzo (0,4 g por kg de peso). Prueba nueva.
 - §50 del prompt maestro: bebidas y ayudas de saciedad, catálogo completo, comparación entre supermercados (EAN, SERNAC)
   y propuesta de precios diarios. Script `scripts/bebidas_saciedad.py` → `data/analisis/bebidas_saciedad.csv`.
+- Mi semana → "🛟 Alimentos baratos con proteína" (destacado si el plan se pasa del presupuesto): listado de rescate
+  (§49.5) con la proteína más barata ($ cada 10 g), carnes/lácteos/pescados más baratos por proteína y la energía más
+  barata ($ cada 1.000 kcal), con enlace y fecha del precio. Descarta etiquetas imposibles y packs de tamaño dudoso.
+- Lector de supermercados: "1.3 kg" se leía como 13 kg (carnes al vacío); corregido para la próxima lectura semanal.
 
 ## 2026-12-03
 - Memoria del proyecto (CLAUDE.md, docs/) y MASTER_SPEC.md.

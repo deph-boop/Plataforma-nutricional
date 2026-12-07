@@ -805,6 +805,7 @@ function vistaSemana(){
       <button class="btn sec" data-ir="estadisticas">📊 Estadísticas</button>
     </div>
     <button class="btn gris chica bloque" data-ir="presupuesto" style="margin-top:.5rem">💰 Presupuesto y gastos</button>
+    <button class="btn ${tot.costo>pres ? "" : "gris "}chica bloque" id="ver-rescate" style="margin-top:.5rem">🛟 ${tot.costo>pres ? "No me alcanza: alimentos baratos con proteína" : "Alimentos baratos con proteína"}</button>
   </div>
   <button class="btn bloque grande" id="armar-semana" style="margin-bottom:.8rem">✨ ${Object.keys(S.plan||{}).length ? "Volver a armar mi semana" : "Armar mi semana automáticamente"}</button>
   ${Object.values(S.plan||{}).some(x=>x && x.auto) ? textoResumenPlan(S.prefs.ultimoPlan) : ""}
@@ -1712,6 +1713,56 @@ function desdeEtiqueta(x){
     comestible:100, gramosPorUnidad: (x.u==="g"||x.u==="ml") && x.tam > 0 ? x.tam : null, factorCocido:null, foto:""};
   S.alimentos.push(a); guardar("alimentos");
   return a.id;
+}
+/* §49.5 Listado de rescate: lo más barato por proteína y por energía, con los precios de supermercado de la última
+   lectura. Solo productos con precio por kilo o litro confiable y nutrición conocida; se descartan etiquetas imposibles. */
+const NO_ALIMENTO_SW = ["belleza-y-cuidado-personal","electro-y-tecnologia","farmacia","hogar","jugueteria","limpieza","mascotas",
+  "cuidado-personal-y-bebe","hogar-jugueteria-y-libreria","botilleria","bebidas-aguas-y-jugos"];
+function listadoRescate(){
+  const mejor = {};
+  SW.items.forEach(x=>{
+    if(x.disp===0 || NO_ALIMENTO_SW.includes(x.cat) || !(x.pk > 0) || medidaDe(x)==="un") return;
+    if(/^pack\b/i.test(x.nombre)) return;                                 // packs: el tamaño leído del nombre puede ser por unidad o total
+
+    const c = nutSuper(x); if(!c || c.p==null || !(c.k > 0)) return;
+    if(c.p > 90 || c.p*4 > c.k*1.15 + 5 || c.k > 900) return;          // etiqueta imposible: se ignora
+    const r = {x, p:c.p, k:c.k, por10: x.pk/c.p, por1000: x.pk*100/c.k, dens: c.p*4/c.k};
+    const key = x.ean || normaliza(x.nombre);
+    if(!mejor[key] || r.por10 < mejor[key].por10) mejor[key] = r;
+  });
+  const todos = Object.values(mejor);
+  // variedad: como máximo 2 productos por tipo (primera palabra: "Lentejas", "Harina", "Arroz"…)
+  const variado = (l, max) => { const k = {}; return l.filter(r=>{ const t = normaliza(r.x.nombre).split(" ")[0]; k[t] = (k[t]||0)+1; return k[t] <= 2; }).slice(0, max); };
+  const prot = variado(todos.filter(r=>r.p >= 8 && r.dens >= 0.15).sort((a,b)=>a.por10-b.por10), 15);
+  const energia = variado(todos.filter(r=>r.k >= 250 && r.dens >= 0.07 && !/az[uú]car|sal |manjar|mermelada|galleta|chocolate|dulce|snack|papas fritas|ramen|sopa instant/i.test(r.x.nombre))
+    .sort((a,b)=>a.por1000-b.por1000), 10);
+  const animal = variado(todos.filter(r=>r.p >= 8 && r.dens >= 0.25 && /carn|lacteo|queso|pescad|fiambre/.test(r.x.cat))
+    .sort((a,b)=>a.por10-b.por10), 8);
+  return {prot, energia, animal};
+}
+function modalRescate(){
+  abreModal(`<h2>🛟 Alimentos baratos con proteína</h2><div class="vacio">Cargando precios de supermercado…</div>`);
+  cargaSuperWeb(); if(CAT_ESTADO === "sin cargar") cargaCatalogo();
+  const espera = setInterval(()=>{
+    if(SW_ESTADO==="cargando" || CAT_ESTADO==="cargando") return;
+    clearInterval(espera);
+    if(SW_ESTADO!=="listo"){ abreModal(`<h2>🛟 Alimentos baratos con proteína</h2><div class="vacio">No pude cargar los precios. Se necesita internet.</div>`); return; }
+    const {prot, energia, animal} = listadoRescate();
+    const fila = (r, txt) => `<div class="item"><div class="crece"><a href="${esc(r.x.url)}" target="_blank" rel="noopener">${esc(r.x.nombre)}</a>
+      <div class="chico">${esc(r.x.tienda)} · ${clp(r.x.precio)} · ${clp(r.x.pk)} ${etiquetaMedida(r.x)} · ${r1(r.p)} g de proteína en 100 g</div></div>
+      <strong style="white-space:nowrap">${txt(r)}</strong></div>`;
+    const fechas = Object.entries(SW.tiendas).map(([t,v])=>`${t} al ${v.fecha}`).join(" · ");
+    abreModal(`<h2>🛟 Alimentos baratos con proteína</h2>
+      <p class="chico">Si el presupuesto no alcanza, puedes optar por estos alimentos y distribuirlos como prefieras.
+      Ordenados por lo que cuesta cada 10 g de proteína, con los precios online de la última lectura (${esc(fechas)}).</p>
+      <h3>Proteína más barata</h3>${prot.map(r=>fila(r, r=>clp(r.por10)+" / 10 g prot.")).join("")}
+      <h3 style="margin-top:1rem">Carnes, lácteos y pescados más baratos por proteína</h3>${animal.map(r=>fila(r, r=>clp(r.por10)+" / 10 g prot.")).join("")}
+      <h3 style="margin-top:1rem">Energía más barata (para llenar)</h3>${energia.map(r=>fila(r, r=>clp(r.por1000)+" / 1.000 kcal")).join("")}
+      <p class="chico" style="margin-top:.8rem">Ideas: legumbres secas en vez de las de caja; cocinar en cantidad y congelar; combinar
+      legumbre + arroz o fideos (proteína más completa). En pollo entero y piezas con hueso, parte del peso es hueso (rinde menos de lo que dice la lista). No incluye huevos (se venden por unidad) ni la feria: compara con los
+      precios ODEPA de la feria de Temuco. Precios online sin tienda elegida: en tu local pueden variar.</p>
+      <button class="btn gris bloque" onclick="cierraModal()">Cerrar</button>`);
+  }, 150);
 }
 function porMedida(x){            // precio por kilo/litro/unidad: el que informa la tienda o, si no, calculado del tamaño
   const calc = x.tam > 0 ? (x.u === "un" ? x.precio/x.tam : x.precio/x.tam*1000) : null;
@@ -4569,6 +4620,7 @@ function conecta(){
   if($("#volver-semana")) $("#volver-semana").addEventListener("click", ()=>ir("semana"));
   on("[data-slot]","click", e=>{ const [d,f] = e.currentTarget.dataset.slot.split("|"); modalCambiar(parseInt(d,10), f); });
   if($("#armar-semana")) $("#armar-semana").addEventListener("click", modalPlanificar);
+  if($("#ver-rescate")) $("#ver-rescate").addEventListener("click", modalRescate);
   if($("#rec-compat")) $("#rec-compat").addEventListener("click", ()=>{ REC_COMPAT = !REC_COMPAT; render(); });
   if($("#rec-fav")) $("#rec-fav").addEventListener("click", ()=>{ REC_FAV = !REC_FAV; render(); });
   on("[data-rec-cat]","click", e=>{ REC_CAT = e.currentTarget.dataset.recCat; render(); });

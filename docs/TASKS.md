@@ -63,15 +63,15 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.9 | Libros de recetas (§32) y panel "Estado de los datos" (§39, solo lectura) | Hecho 2026-12-04 (importar desde texto pegado y exportar CSV hechos; falta importar desde enlace y acciones en el panel) | — |
 | 4.10 | Recetario hacia 500 recetas (§16) | Meta alcanzada: 1.500 (500 generales + 1.000 fitness; 1.434 propuestas pendientes de revisión) | — |
 | 4.11 | Cuentas y sincronización (§41), base D1 (§35) | Hecho 2026-12-04: código de sincronización + cifrado + Worker + D1 (autorizado; base creada al publicar). Falta borrar cuenta desde la app | 1.3 |
-| 4.12 | §48 Reparto por comida + regla anti-inflado + rol de receta | **Parte hecha 2026-12-07** (rama `claude/almuerzo-ensalada`): reparto de calorías por comida (almuerzo 40 % con su ensalada), castigo a comidas chicas agrandadas y proteína mínima del almuerzo 0,4 g/kg. Falta: tope ×1,25 con complemento y roles | — |
+| 4.12 | §48 Reparto por comida + regla anti-inflado + rol de receta | **Parte hecha 2026-12-07** (publicado): reparto de calorías por comida (almuerzo 40 % con su ensalada), castigo a comidas chicas agrandadas y proteína mínima del almuerzo 0,4 g/kg. Falta: tope ×1,25 con complemento y roles | — |
 | 4.13 | §48 Índice de saciedad estimado (ISE) + importar agua (g/100 g) de USDA + peso final de sopas | Pendiente | 4.12 |
 | 4.14 | §48 Piso de proteína (1,2 g/kg) y proteína por comida; fuentes ordenadas por $ cada 10 g | Pendiente | 4.12 |
 | 4.15 | §48 Holgura del presupuesto (P1000 / canasta base) con mensaje y prioridades | Pendiente | 4.12 |
 | 4.16 | §48 "¿Quedaste con hambre?" en el registro + botón "Hazlo más contundente" | Pendiente | 4.13 |
-| 4.17 | §49 Estructura obligatoria: almuerzo = fondo + ensalada; roles de receta; 40+ ensaladas de acompañamiento | **Hecho 2026-12-07** (rama `claude/almuerzo-ensalada`, falta aprobar publicación): comida "Ensalada" junto al almuerzo, 46 ensaladas (momento `ensalada`, 20 cocidas/tibias), no se agrega si el fondo ya trae ensalada; migración para usuarios existentes | 4.12 |
+| 4.17 | §49 Estructura obligatoria: almuerzo = fondo + ensalada; roles de receta; 40+ ensaladas de acompañamiento | **Hecho 2026-12-07** (publicado): comida "Ensalada" junto al almuerzo, 46 ensaladas (momento `ensalada`, 20 cocidas/tibias), no se agrega si el fondo ya trae ensalada; migración para usuarios existentes | 4.12 |
 | 4.18 | §49.2 Cuestionario "¿Cómo quieres organizar tu semana?" (cena/once, sopa, postre, variedad, meal prep) | Pendiente | 4.17 |
 | 4.19 | §49.4 Meta de proteína semanal y metas por situación (déficit + fuerza) | Pendiente | 4.14 |
-| 4.20 | §49.5 Modo presupuesto bajo: CBA oficial (import mensual), niveles, listado de rescate, ayuda pública | Pendiente | 4.15 |
+| 4.20 | §49.5 Modo presupuesto bajo: CBA oficial (import mensual), niveles, listado de rescate, ayuda pública | Parte hecha 2026-12-07: listado de rescate en Mi semana con precios de supermercado (falta CBA, niveles, feria y ayuda pública) | 4.15 |
 | 4.21 | §50.1 Bebestibles: pregunta en el cuestionario, línea en compras y presupuesto con el formato más barato por litro, ayudas de saciedad (gelatina sin azúcar, agua antes de comer) | Pendiente (datos listos: `scripts/bebidas_saciedad.py`) | 4.18 |
 | 4.22 | §50.2 Usar la etiqueta del producto de supermercado como alimento en el planificador y en el listado de rescate | Pendiente | 4.14 |
 | 4.23 | §50.3 Comparar el mismo producto entre Jumbo y Santa Isabel (EAN) y la lista completa por tienda | Pendiente | — |

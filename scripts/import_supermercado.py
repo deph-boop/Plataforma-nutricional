@@ -161,6 +161,15 @@ def tamano(nombre):
 PRECIO_MEDIDA = re.compile(r"\$\s?([\d.]+)\s*x\s*([\d.,]+)?\s*(kg|g|gr|lt|l|ml|cc|un|unid)\b", re.I)
 
 
+def cantidad(q):
+    """Cantidad del texto de la tienda: "500" → 500; "1.300" (miles) → 1300; "1.3" o "1,3" (decimal) → 1.3.
+    Antes "1.3 kg" se leía como 13 kg (carnes al vacío "1.3 kg aprox.")."""
+    q = q.strip(".,")
+    if re.fullmatch(r"\d{1,3}(\.\d{3})+(,\d+)?", q):
+        return float(q.replace(".", "").replace(",", "."))
+    return float(q.replace(",", "."))
+
+
 def medidas_de(html):
     """Por cada ficha de la página: porción que compra el precio ("$1.025 x 500 g") y precio por medida
     que calcula la tienda ("$2.050 x kg"). Devuelve {ruta: [(precio, cantidad|None, unidad), ...]}."""
@@ -172,7 +181,7 @@ def medidas_de(html):
             continue
         fin = marcas[i + 1].start() if i + 1 < len(marcas) else min(len(html), m.end() + 8000)
         texto = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html[m.end():fin]))
-        out[ruta] = [(int(p.replace(".", "")), float(q.replace(".", "").replace(",", ".")) if q else None, u.lower())
+        out[ruta] = [(int(p.replace(".", "")), cantidad(q) if q else None, u.lower())
                      for p, q, u in PRECIO_MEDIDA.findall(texto)]
     return out
 
