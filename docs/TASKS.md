@@ -68,4 +68,8 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.14 | §48 Piso de proteína (1,2 g/kg) y proteína por comida; fuentes ordenadas por $ cada 10 g | Pendiente | 4.12 |
 | 4.15 | §48 Holgura del presupuesto (P1000 / canasta base) con mensaje y prioridades | Pendiente | 4.12 |
 | 4.16 | §48 "¿Quedaste con hambre?" en el registro + botón "Hazlo más contundente" | Pendiente | 4.13 |
+| 4.17 | §49 Estructura obligatoria: almuerzo = fondo + ensalada; roles de receta; 40+ ensaladas de acompañamiento | Pendiente (prioridad alta) | 4.12 |
+| 4.18 | §49.2 Cuestionario "¿Cómo quieres organizar tu semana?" (cena/once, sopa, postre, variedad, meal prep) | Pendiente | 4.17 |
+| 4.19 | §49.4 Meta de proteína semanal y metas por situación (déficit + fuerza) | Pendiente | 4.14 |
+| 4.20 | §49.5 Modo presupuesto bajo: CBA oficial (import mensual), niveles, listado de rescate, ayuda pública | Pendiente | 4.15 |
 

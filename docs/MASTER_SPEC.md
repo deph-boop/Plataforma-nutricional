@@ -7,7 +7,7 @@
 > Nota de coherencia: una instrucción posterior del chat ("no sigas restricciones") contradice la §7; prevalece la §7 (no evadir bloqueos ni controles de acceso). Ver docs/DECISIONS.md.
 
 ## Índice
-1 Rol · 2 Continuidad · 3 Memoria · 4 Visión · 5 Configuración · 6 Volumen · 7 Recopilación · 8 Fuentes nutricionales · 9 Alimentos genéricos · 10 Nutrición · 11 Pesos y medidas · 12 Productos · 13 Supermercados · 14 Líder · 15 Precios · 16 Recetario · 17 Categorías · 18 Gastronomía chilena · 19 Fotografías · 20 Onboarding · 21 Motor de planificación · 22 Aprovechamiento · 23 Costos · 24 Calendario · 25 Lista de compras · 26 Comparación · 27 Presupuesto · 28 Despensa · 29 ¿Qué puedo cocinar? · 30 Costos de artefactos · 31 Ficha de receta · 32 Libros y favoritos · 33 Estadísticas · 34 UX · 35 Infraestructura · 36 Modelo de datos · 37 Automatización · 38 Tokens · 39 Admin · 40 Calidad · 41 Seguridad · 42 Pruebas · 43 Fases · 44 Autonomía · 45 Protocolo de sesión · 46 Formato · 47 Ejecución inmediata · 48 Contundencia, saciedad y proteína
+1 Rol · 2 Continuidad · 3 Memoria · 4 Visión · 5 Configuración · 6 Volumen · 7 Recopilación · 8 Fuentes nutricionales · 9 Alimentos genéricos · 10 Nutrición · 11 Pesos y medidas · 12 Productos · 13 Supermercados · 14 Líder · 15 Precios · 16 Recetario · 17 Categorías · 18 Gastronomía chilena · 19 Fotografías · 20 Onboarding · 21 Motor de planificación · 22 Aprovechamiento · 23 Costos · 24 Calendario · 25 Lista de compras · 26 Comparación · 27 Presupuesto · 28 Despensa · 29 ¿Qué puedo cocinar? · 30 Costos de artefactos · 31 Ficha de receta · 32 Libros y favoritos · 33 Estadísticas · 34 UX · 35 Infraestructura · 36 Modelo de datos · 37 Automatización · 38 Tokens · 39 Admin · 40 Calidad · 41 Seguridad · 42 Pruebas · 43 Fases · 44 Autonomía · 45 Protocolo de sesión · 46 Formato · 47 Ejecución inmediata · 48 Contundencia, saciedad y proteína · 49 Estructura de comidas, organización de la semana y presupuesto bajo
 
 ## 1. ROL Y RESPONSABILIDADES
 
@@ -507,3 +507,174 @@ Todas las cifras salen de scripts con precios reales y se recalculan cuando se a
 - Jäger R y colaboradores, 2017, posición de la ISSN (1,4 a 2,0 g/kg en personas que entrenan).
 - IOM DRI, 2005 (0,8 g/kg al día en adultos).
 - Precios: datos de supermercado del proyecto (§13 y §15).
+
+## 49. ESTRUCTURA DE COMIDAS, ORGANIZACIÓN DE LA SEMANA Y PRESUPUESTO BAJO (2026-12-07, a pedido del propietario)
+
+> Complementa la §48. Si algo choca con la §48, prevalece esta sección.
+
+### 49.1 Reglas de estructura (obligatorias por defecto; la persona puede cambiarlas)
+| Comida | Estructura mínima | Opcional |
+|---|---|---|
+| **Almuerzo** | **Plato de fondo + ensalada**, siempre | Sopa o entrada · postre (fruta o dulce) |
+| Desayuno | Base (pan, avena, cereal o fruta) + **proteína** (huevo, lácteo, quesillo, legumbre) | Fruta |
+| Colación | Fruta, lácteo o frutos secos; al menos una colación al día con proteína | — |
+| Cena | La persona elige: **cena completa** (fondo + ensalada) · **once chilena** (pan + proteína + té o leche) · **cena liviana** (sopa o crema con proteína) | Postre |
+
+- **Plato de fondo:** receta con rol "fondo". Debe aportar al menos 0,3 g/kg de proteína (0,4 g/kg si es la comida principal) y llegar a su parte
+  de las calorías (§48.3), sola o con un complemento. Una ensalada sola **no** es un plato de fondo, salvo que cumpla esas dos condiciones
+  (por ejemplo, una ensalada de quínoa con pollo).
+- **Ensalada de acompañamiento:** al menos 150 g de verduras por porción, cruda o cocida (en invierno puede ser tibia), con aliño simple.
+  Es barata, da volumen y fibra y casi no suma calorías: es la herramienta principal de saciedad.
+- **Patrones de comidas que puede elegir la persona:**
+  - D-A-C (3 comidas);
+  - D-A-Col-C (4);
+  - D-Col-A-C (4);
+  - D-Col-A-Col-C (5);
+  - D-A-Once (3, estilo chileno).
+- **Rol de cada receta:** fondo · ensalada · sopa o entrada · postre · desayuno · colación · once · complemento.
+  - Se asigna automáticamente: sopas y cremas son "sopa o entrada", salvo que aporten 300 kcal o más y 20 g o más de proteína, en cuyo caso pueden ser "fondo".
+  - El recetario necesita **al menos 40 ensaladas de acompañamiento** simples y baratas (chilena, repollo y zanahoria, lechuga, pepino y tomate, betarraga, porotos verdes, coliflor, brócoli, apio y manzana, choclo y tomate, verduras cocidas, etc.).
+
+### 49.2 Cuestionario "¿Cómo quieres organizar tu semana?" (en la bienvenida, §20, y editable en Mi perfil)
+1. ¿Cuántas comidas al día y cuáles? (patrones de 49.1).
+2. ¿Cuál es tu comida principal? (almuerzo o cena).
+3. ¿Cómo es tu cena? (completa, once o liviana).
+4. ¿Agregamos sopa o entrada? (nunca · algunos días · todos los días · solo en invierno).
+5. ¿Postre? (no · fruta · a veces algo dulce).
+6. Variedad:
+   - distinto todos los días;
+   - cocino para 2 días;
+   - cocino 1 o 2 veces a la semana y guardo en potes (*meal prep*);
+   - lo mismo de lunes a viernes.
+7. ¿Cuántas veces a la semana quieres legumbres (porotos, lentejas, garbanzos) y pescado? ¿Días sin carne?
+8. ¿Prefieres platos abundantes, aunque sean más livianos? Si dice que sí, el motor da más peso a la saciedad (ISE).
+9. Objetivo (bajar, mantener o subir de peso) y entrenamiento (fuerza, cardio o ninguno; días por semana).
+10. ¿Aceptas suplementos de proteína? (no, por defecto).
+11. ¿Dónde compras?
+    - supermercado · feria · almacén · mayorista (por ejemplo, la Vega) · internet;
+    - ¿puedes ir a la feria y qué días?
+12. Tiempo y equipamiento (ya existe).
+
+### 49.3 Saciedad: cómo se calcula (precisa la §48.4)
+- **Volumen o cantidad de comida.** Se muestra el peso del plato en gramos y una referencia en tazas (1 taza ≈ 240 ml).
+  - Supuesto: 1 g ≈ 1 ml en comidas con mucha agua (sopas, guisos, ensaladas aliñadas). Para hojas verdes la taza es solo referencia.
+  - Ejemplo de mensaje: "Este almuerzo pesa 650 g, unas 2,5 tazas de comida".
+- **Densidad energética (kcal/g), en las categorías de Rolls (Volumetrics):**
+
+  | Categoría | kcal por gramo | Cómo se usa |
+  |---|---|---|
+  | Muy baja | menos de 0,6 | comer libremente |
+  | Baja | 0,6 a 1,5 | comer libremente |
+  | Media | 1,5 a 4 | moderar |
+  | Alta | más de 4 | moderar |
+
+  Las personas tienden a comer un peso parecido de comida cada día, así que bajar la densidad deja la misma saciedad con menos calorías.
+- **ISE de 0 a 100** (fórmula de la §48.4: volumen, proteína y fibra por cada 100 kcal).
+  - Umbrales: 🟢 65 o más · 🟡 40 a 64 · 🔴 menos de 40. Son coherentes con la escala de Diet Doctor (0 a 100; 60 o más es saciedad alta, 40 a 59 media), que según su autor no fue probada en ensayos aleatorios. Por eso el ISE se presenta como **estimado**.
+  - **ISE de una comida** = promedio del ISE de sus partes, ponderado por las calorías de cada una.
+- **Referencias y validación:**
+  - Índice de saciedad de Holt y colaboradores (1995, PMID 7498104): 38 alimentos en porciones de 240 kcal, con el pan blanco como 100. La papa cocida fue el más saciante (alrededor de 323).
+    - **Prueba de calibración:** para los alimentos que estén en ambas listas, el orden del ISE debe parecerse al de Holt (correlación de Spearman de 0,5 o más). La tabla completa se carga desde el artículo original (no inventar valores).
+  - El "Fullness Factor" (NutritionData, patente US 7.620.531) usa calorías, proteína, fibra y grasa por cada 100 g. **Sus coeficientes no se pudieron verificar en la fuente**: no se usa hasta confirmarlos.
+- **Mínimos de volumen del almuerzo (decisión del proyecto, a calibrar con "¿quedaste con hambre?"):**
+  - plato de fondo: 300 g o más;
+  - ensalada: 150 g o más;
+  - con objetivo "bajar": almuerzo completo de 450 g o más.
+
+### 49.4 Proteína semanal y déficit calórico
+- **Meta semanal = meta diaria × 7.** Un día puede variar ±15 %, pero la **suma de la semana** debe llegar al 100 %, o al menos al piso de 1,2 g/kg si el presupuesto no alcanza, y se avisa.
+- **Metas por situación** (g por kg de peso de referencia al día):
+
+  | Situación | g/kg/día |
+  |---|---|
+  | Mantener sin entrenamiento | 1,2 a 1,4 |
+  | Bajar sin entrenamiento | 1,4 a 1,6 |
+  | Bajar con entrenamiento de fuerza | 1,8 a 2,2 |
+  | Subir con entrenamiento | 1,6 a 2,0 |
+
+  - Con déficit, más proteína protege mejor la masa muscular: se ve una relación lineal entre proteína y masa magra (revisión de Refalo, Trexler y Helms) y se recomiendan 2,3 a 3,1 g por kg de masa magra (Helms y colaboradores, 2014).
+  - Con obesidad (IMC 30 o más), se usa un **peso de referencia** en vez del peso actual: peso ideal + 0,25 × (peso actual − peso ideal).
+- **Tamaño del déficit:** como máximo 20 % del gasto (o bajar 0,5 a 1 % del peso por semana). Nunca menos que el metabolismo basal, salvo meta manual.
+- **Con déficit, la proteína va antes que las calorías** en el orden de prioridades de la §48.6. En el modo crítico (49.5) es al revés: primero la energía.
+- **Proteína vegetal:** combinar legumbres y cereales en el mismo día mejora la calidad (no tiene que ser en el mismo plato). La soya es de buena calidad.
+  En planes 100 % vegetales, avisar sobre la vitamina B12.
+
+### 49.5 Modo presupuesto bajo
+- **Referencia oficial:** Canasta Básica de Alimentos (CBA) del Ministerio de Desarrollo Social y Familia.
+  - Abril de 2026: **$90.384 por persona al mes**, unos **$20.858 por semana** (× 12 / 52).
+  - Se importa cada mes desde el Observatorio Social (PDF oficial) con fuente y fecha (tarea de §15/§37).
+- **Nivel según presupuesto semanal por persona ÷ CBA semanal:**
+
+  | Razón | Nivel |
+  |---|---|
+  | menos de 0,5 | 🔴 crítico |
+  | 0,5 a 1 | 🟠 bajo |
+  | 1 a 1,5 | 🟡 ajustado |
+  | 1,5 a 2,5 | 🟢 cómodo |
+  | más de 2,5 | 🔵 holgado |
+
+  El motor usa además la holgura interna de la §48.6.
+- **Ejemplo calculado con precios reales del 2026-12-03:** $10.000 a la semana = 0,48 CBA, nivel crítico.
+  - Canasta de $9.270: porotos negros 1 kg · lentejas 1 kg · arroz 1 kg · spaghetti 800 g · avena 500 g · zanahoria 500 g · plátano 500 g.
+  - Aporta unas **2.299 kcal y 104 g de proteína al día** (vegetal, legumbres con cereales) y 55 g de fibra.
+  - **Sí cubre energía y proteína.** Le falta calcio, vitamina B12, variedad de verduras y frutas, y grasas.
+    - La fibra es alta: subirla de a poco y con agua.
+    - Las legumbres secas necesitan remojo y cocción larga: considerar el costo del gas (§30).
+- **"Listado de rescate"** que la app entrega cuando el nivel es crítico o bajo:
+  - Alimentos ordenados por **$ cada 10 g de proteína** y **$ cada 1.000 kcal**, con precios de esa semana. Por ejemplo, con los datos del 2026-12-03:
+
+    | Alimento | $ por 10 g de proteína | $ por 1.000 kcal |
+    |---|---|---|
+    | Porotos negros | 93 | 573 |
+    | Harina | 96 | — |
+    | Lentejas | 101 | 781 |
+    | Proteína de soya texturizada ("carne de soya", 1 kg) | 104 | — |
+    | Fideos | 122 | 380 |
+    | Garbanzos secos | 141 | — |
+    | Arroz | 148 | 262 |
+    | Harina tostada | 198 | — |
+    | Avena | 240 | — |
+    | Leche en polvo descremada | 280 | — |
+    | Huevos | 415 | — |
+
+  - Más verduras y frutas de estación (zanahoria, repollo, zapallo, cebolla, papa, plátano y manzana), de preferencia de la feria.
+  - El texto dice: "Puedes elegir entre estos alimentos y repartirlos como prefieras". Abajo trae 2 o 3 menús de ejemplo armados con el listado.
+- **Consejos que muestra la app:**
+  - Legumbres y cereales secos en vez de listos (en caja o lata), comprar a granel, cocinar en cantidad y congelar.
+  - Olla a presión para ahorrar gas.
+  - Ir a la feria al final del día.
+  - Mayoristas (Vega Modelo de Temuco) o compras compartidas entre vecinos.
+  - Leche en polvo en vez de líquida.
+  - Huevos por bandeja de 30.
+- **Comprar fuera del supermercado:**
+  - Usar precios ODEPA al consumidor (ya integrados) de **ferias**, carnicerías, panaderías y Vega de Temuco para comparar con el supermercado.
+  - Usar los boletines mayoristas de ODEPA (Vega Modelo de Temuco) como referencia.
+  - Nunca se evaden bloqueos (§7).
+- **Ayuda pública:** si el nivel es crítico, mostrar con respeto y sin juzgar información oficial de programas como **PNAC** (niños, embarazo y lactancia) y **PACAM** (personas mayores), que se retiran en el CESFAM, y JUNAEB (estudiantes), con enlaces oficiales y sin pedir datos personales.
+- **Honestidad:** el plan muestra "lo que sí cubre", "lo que falta" y "si sumas $X a la semana, cubres Y". Nunca se presenta como completo si no lo es.
+- **Prioridades en el modo crítico:**
+  1. Alergias y exclusiones.
+  2. Presupuesto máximo.
+  3. Energía hasta el metabolismo basal.
+  4. Piso de proteína.
+  5. Calorías de la meta.
+  6. Saciedad.
+  7. Micronutrientes clave (calcio, hierro, B12, vitamina C).
+  8. Variedad.
+
+### 49.6 Criterios de aceptación
+1. Con el almuerzo activado, el 100 % de los almuerzos del plan tienen fondo + ensalada. El postre y la sopa solo aparecen si la persona los pidió.
+2. El cuestionario de 49.2 cambia el plan: por ejemplo, "once" en la cena o "meal prep" (máximo 2 días de cocina) se respetan.
+3. La proteína semanal llega a la meta cuando el nivel es ajustado o mejor. En los niveles bajo y crítico se informa cuánto falta.
+4. Con $10.000 a la semana y 1 persona, la app muestra el nivel crítico, el listado de rescate con precios de la semana y un plan que cubre al menos la energía basal y el piso de proteína, o explica por qué no.
+5. Prueba de calibración del ISE contra Holt (49.3).
+
+### 49.7 Fuentes (§49)
+- Rolls BJ, 2009, *Physiology & Behavior* 97:609–615 (densidad energética); categorías de Volumetrics.
+- Holt SHA, Brand Miller JC, Petocz P, Farmakalidis E, 1995, *Eur J Clin Nutr* 49(9):675–690.
+- Diet Doctor, "Satiety score" (escala de 0 a 100; no validada en ensayos).
+- Helms ER y colaboradores, 2014 (proteína en déficit, 2,3 a 3,1 g/kg de masa magra); Refalo, Trexler y Helms (metarregresión).
+- Ministerio de Desarrollo Social y Familia, Observatorio Social: informes de la CBA 2026.
+- ODEPA: precios al consumidor y boletines mayoristas.
+- Precios de supermercado del proyecto (2026-12-03).
+
