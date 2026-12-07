@@ -12,6 +12,7 @@
 - Mi semana → "🛟 Alimentos baratos con proteína" (destacado si el plan se pasa del presupuesto): listado de rescate
   (§49.5) con la proteína más barata ($ cada 10 g), carnes/lácteos/pescados más baratos por proteína y la energía más
   barata ($ cada 1.000 kcal), con enlace y fecha del precio. Descarta etiquetas imposibles y packs de tamaño dudoso.
+- Supermercado: cada producto muestra el precio del mismo producto (código de barras) en la otra tienda.
 - Lector de supermercados: "1.3 kg" se leía como 13 kg (carnes al vacío); corregido para la próxima lectura semanal.
 
 ## 2026-12-03

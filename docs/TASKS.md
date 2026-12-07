@@ -74,7 +74,7 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.20 | §49.5 Modo presupuesto bajo: CBA oficial (import mensual), niveles, listado de rescate, ayuda pública | Parte hecha 2026-12-07: listado de rescate en Mi semana con precios de supermercado (falta CBA, niveles, feria y ayuda pública) | 4.15 |
 | 4.21 | §50.1 Bebestibles: pregunta en el cuestionario, línea en compras y presupuesto con el formato más barato por litro, ayudas de saciedad (gelatina sin azúcar, agua antes de comer) | Pendiente (datos listos: `scripts/bebidas_saciedad.py`) | 4.18 |
 | 4.22 | §50.2 Usar la etiqueta del producto de supermercado como alimento en el planificador y en el listado de rescate | Pendiente | 4.14 |
-| 4.23 | §50.3 Comparar el mismo producto entre Jumbo y Santa Isabel (EAN) y la lista completa por tienda | Pendiente | — |
+| 4.23 | §50.3 Comparar el mismo producto entre Jumbo y Santa Isabel (EAN) y la lista completa por tienda | **Hecho 2026-12-07**: en Supermercado cada producto muestra su precio en la otra tienda (mismo código de barras); la lista por tienda ya existía en Compras | — |
 | 4.24 | §50.3 SERNAC: revisar metodología/datos del Cotizador de alimentos; si no hay descarga, solicitud por Ley de Transparencia (la presenta el propietario) | Pendiente (propietario) | — |
 | 4.25 | §50.4 Precios diarios de alimentos y bebidas + historial de precios | **Requiere autorización del propietario** | — |
 

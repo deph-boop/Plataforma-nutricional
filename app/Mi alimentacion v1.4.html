@@ -1764,6 +1764,16 @@ function modalRescate(){
       <button class="btn gris bloque" onclick="cierraModal()">Cerrar</button>`);
   }, 150);
 }
+/* §50.3 El mismo producto (mismo código de barras) en la otra tienda */
+function lineaOtraTienda(x){
+  if(!x.ean) return "";
+  if(!SW._porEan){ SW._porEan = {}; SW.items.forEach(y=>{ if(y.ean) (SW._porEan[y.ean] = SW._porEan[y.ean] || []).push(y); }); }
+  const otros = (SW._porEan[x.ean]||[]).filter(y=>y.tienda!==x.tienda && y.precio>0);
+  if(!otros.length) return "";
+  return otros.map(y=>{ const d = y.precio - x.precio;
+    const txt = d===0 ? "mismo precio" : d<0 ? `${clp(-d)} más barato (${Math.round(-d/x.precio*100)} %)` : `${clp(d)} más caro`;
+    return `<div class="chico" style="margin-top:.2rem">${d<0?"💡":"↔"} En ${esc(y.tienda)}: <strong>${clp(y.precio)}</strong> · ${txt}${y.disp===0?" · agotado":""}</div>`; }).join("");
+}
 function porMedida(x){            // precio por kilo/litro/unidad: el que informa la tienda o, si no, calculado del tamaño
   const calc = x.tam > 0 ? (x.u === "un" ? x.precio/x.tam : x.precio/x.tam*1000) : null;
   if(x.pm > 0 && x.med){
@@ -1834,6 +1844,7 @@ function vistaSuper(){
         <span><strong>${clp(x.precio)}</strong>${x.normal?` <s class="chico">${clp(x.normal)}</s> <span class="pastilla">oferta</span>`:""}${x.tarjeta?` <span class="chico">· ${clp(x.tarjeta)} con tarjeta</span>`:""}</span>
         <span class="chico" style="white-space:nowrap">${x.pk!=null ? `${clp(x.pk)} ${etiquetaMedida(x)}` : x.dudoso ? "precio por kilo dudoso" : "tamaño no indicado"}</span>
       </div>
+      ${lineaOtraTienda(x)}
       <div class="fila sep" style="margin-top:.3rem">
         <a class="chico" href="${esc(x.url)}" target="_blank" rel="noopener">Ver en ${esc(x.tienda)} ↗</a>
         <button class="btn sec chica" data-sw-usar="${x._i}">Usar este precio</button>
