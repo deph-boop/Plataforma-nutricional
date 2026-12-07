@@ -12,6 +12,10 @@
 - Mi semana → "🛟 Alimentos baratos con proteína" (destacado si el plan se pasa del presupuesto): listado de rescate
   (§49.5) con la proteína más barata ($ cada 10 g), carnes/lácteos/pescados más baratos por proteína y la energía más
   barata ($ cada 1.000 kcal), con enlace y fecha del precio. Descarta etiquetas imposibles y packs de tamaño dudoso.
+- "Armar mi semana" pregunta "¿Cómo quieres organizar tu semana?": cena completa, once o liviana (sopa o crema con
+  proteína); ensalada sí/no; sopa de entrada y postre (no, algunos días = lunes/miércoles/viernes, o todos los días);
+  cocinar todos los días o día por medio. Nuevas comidas "Entrada" y "Postre"; 14 postres simples (fruta, compotas,
+  yogur, sémola). El plato de fondo solo debe ser al menos la mitad del almuerzo. Recetario: 1.560.
 - Supermercado: cada producto muestra el precio del mismo producto (código de barras) en la otra tienda.
 - Lector de supermercados: "1.3 kg" se leía como 13 kg (carnes al vacío); corregido para la próxima lectura semanal.
 

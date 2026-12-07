@@ -69,7 +69,7 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.15 | §48 Holgura del presupuesto (P1000 / canasta base) con mensaje y prioridades | Pendiente | 4.12 |
 | 4.16 | §48 "¿Quedaste con hambre?" en el registro + botón "Hazlo más contundente" | Pendiente | 4.13 |
 | 4.17 | §49 Estructura obligatoria: almuerzo = fondo + ensalada; roles de receta; 40+ ensaladas de acompañamiento | **Hecho 2026-12-07** (publicado): comida "Ensalada" junto al almuerzo, 46 ensaladas (momento `ensalada`, 20 cocidas/tibias), no se agrega si el fondo ya trae ensalada; migración para usuarios existentes | 4.12 |
-| 4.18 | §49.2 Cuestionario "¿Cómo quieres organizar tu semana?" (cena/once, sopa, postre, variedad, meal prep) | Pendiente | 4.17 |
+| 4.18 | §49.2 Cuestionario "¿Cómo quieres organizar tu semana?" (cena/once, sopa, postre, variedad, meal prep) | **Parte hecha 2026-12-07**: en "Armar mi semana": cena completa/once/liviana, ensalada sí/no, sopa de entrada y postre (no/algunos días/todos), cocinar todos los días o día por medio; 14 postres nuevos. Falta: patrones de 5 comidas, entrenamiento, suplementos, dónde compras | 4.17 |
 | 4.19 | §49.4 Meta de proteína semanal y metas por situación (déficit + fuerza) | Pendiente | 4.14 |
 | 4.20 | §49.5 Modo presupuesto bajo: CBA oficial (import mensual), niveles, listado de rescate, ayuda pública | Parte hecha 2026-12-07: listado de rescate en Mi semana con precios de supermercado (falta CBA, niveles, feria y ayuda pública) | 4.15 |
 | 4.21 | §50.1 Bebestibles: pregunta en el cuestionario, línea en compras y presupuesto con el formato más barato por litro, ayudas de saciedad (gelatina sin azúcar, agua antes de comer) | Pendiente (datos listos: `scripts/bebidas_saciedad.py`) | 4.18 |

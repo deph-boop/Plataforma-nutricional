@@ -520,6 +520,8 @@ for(let i=0;i<7;i++) mk("fondo"+i, "Plato de fondo "+i, "almuerzo", ["pollo","ar
 mk("fondo-ens", "Pollo con arroz y ensalada chilena", "almuerzo", ["pollo","arroz","lechuga"], 750, 42, 1250);
 for(let i=0;i<7;i++) mk("cena"+i, "Cena "+i, "cena", ["pollo","arroz"], 600, 35, 1200+i*10);
 for(let i=0;i<6;i++) mk("ens"+i, "Ensalada "+i, "ensalada", ["lechuga"], 60, 2, 250+i*10);
+for(let i=0;i<4;i++) mk("sopa"+i, "Crema de zapallo "+i, "cena", ["lechuga"], 180, 6, 400+i*10);
+for(let i=0;i<4;i++) mk("pos"+i, "Postre "+i, "postre", ["avena"], 90, 2, 200+i*10);
 const S = {recetas:R, plan:{}, despensa:[], perfil:{peso:70},
   prefs:{franjas:["Desayuno","Almuerzo","Ensalada","Cena"], alergias:[], estilo:"", disgustos:[], equipos:["Microondas"],
     diasCocina:[0,1,2,3,4,5,6], presupuesto:60000, reserva:10, minSemana:30, minFinde:60}};
@@ -531,8 +533,14 @@ const despensaPorVencer = () => [];
 const metas = () => ({kcal:2000, prot:110, fib:25});
 const calculaReceta = r => ({porPorcion:{kcal:r._k, prot:r._p, carb:50, fib:8}, costoPorcion:r._c, sinPrecio:[], faltan:[]});
 """ + block + """
-console.log(JSON.stringify(planificaSemana("equilibrado").plan));"""
-    plan = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+const p1 = planificaSemana("equilibrado").plan;
+S.prefs.franjas = ["Desayuno","Entrada","Almuerzo","Ensalada","Postre","Cena"]; S.prefs.sopaFrec = "aveces"; S.prefs.postreFrec = "todos";
+console.log(JSON.stringify([p1, planificaSemana("equilibrado").plan]));"""
+    plan, plan2 = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    for d in range(7):                                                             # §49.2 sopa algunos días, postre todos
+        assert (f"{d}|Entrada" in plan2) == (d in (0, 2, 4)), d
+        assert d not in (0, 2, 4) or plan2[f"{d}|Entrada"]["rec"].startswith("sopa")
+        assert plan2[f"{d}|Postre"]["rec"].startswith("pos") and plan2[f"{d}|Almuerzo"]["rec"].startswith("fondo")
     for d in range(7):
         alm = plan[f"{d}|Almuerzo"]["rec"]
         assert alm.startswith("fondo"), (d, alm)                                   # nunca un plato chico ni una ensalada

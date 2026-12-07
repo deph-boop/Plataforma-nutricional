@@ -4,10 +4,12 @@
 - Trabajo autónomo pedido por el propietario hasta ~14:00 (Chile). Hecho: almuerzo = fondo + ensalada en el planificador,
   46 ensaladas, reparto de calorías por comida y proteína mínima del almuerzo (§48/§49, tareas 4.12 parcial y 4.17);
   §50 (bebidas, catálogo completo, comparación entre supermercados, precios diarios) con datos reales de bebidas.
+  Además: listado de rescate (alimentos baratos con proteína), precio en la otra tienda por código de barras,
+  cuestionario de organización semanal (cena/once/liviana, sopa, postre, días de cocina) y 14 postres (1.560 recetas).
   31 pruebas automáticas; probado en navegador iPhone 13 con las 1.546 recetas.
 - Esperando respuestas del propietario: perfil (peso, estatura, edad, entrenamiento, objetivo), tipo de cena,
   ensaladas cocidas en invierno (se hicieron 20), autorización de precios diarios (4.25) y solicitud al SERNAC (4.24).
-- Próxima acción: 4.18 cuestionario semanal, 4.23 comparación por EAN, 4.14 piso de proteína.
+- Próxima acción: 4.14 piso de proteína y proteína semanal (4.19), 4.21 bebestibles, 4.22 etiqueta como alimento.
 
 
 ## Estado actual (2026-12-04, mediodía)
