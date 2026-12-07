@@ -86,3 +86,17 @@ ferias, carnicerías, panaderías y Vega. ODEPA no identifica la cadena del supe
 - **Gas licuado:** poder calorífico inferior ≈ 46 MJ/kg = 12,8 kWh/kg (valor físico estándar). Tarifas y potencias: las
   ingresa la persona.
 
+
+## Revisión de otras cadenas para precios diarios (2026-12-07, `explorar-fuentes.yml`)
+Una visita por sitio a robots.txt y portada desde GitHub Actions (run 47852307933) y búsqueda de enlaces a términos (run 47853072635).
+| Cadena | robots.txt | Estado para el proyecto |
+|---|---|---|
+| Jumbo, Santa Isabel | permiten catálogo | En uso (lectura semanal y fichas nocturnas) |
+| Alvi, Mayorista 10, Super10 (SMU) | permiten / sin reglas relevantes | Candidatos. Términos no enlazados en el HTML de portada: falta leerlos a mano |
+| Unimarc (SMU) | no tiene (404) | Candidato, misma revisión pendiente |
+| Acuenta, Central Mayorista (Walmart) | permiten catálogo, con sitemap | Candidatos. Solo se encontraron bases de campañas; falta leer términos generales de Walmart Chile |
+| Eltit | permite, con sitemap | Candidato (no es de Temuco) |
+| Líder | prohíbe /supermercado*, /catalogo/*, /search* | NO se lee (§7) |
+| Tottus | permite pdp, pero sus T&C prohíben reproducir compilaciones sin permiso escrito; portada 403 | NO se lee sin permiso escrito |
+| Cugat | 403 a robots y portada | NO se lee (bloquea bots) |
+| SERNAC cotizador | inalcanzable desde GitHub | Alternativa: solicitud por Transparencia (propietario) |
