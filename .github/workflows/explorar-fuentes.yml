@@ -1,0 +1,22 @@
+# Revisión manual (botón "Run workflow"): qué permite cada supermercado (robots.txt, portada, plataforma) y de dónde
+# carga sus datos el cotizador del SERNAC. Una visita a robots.txt y una a la portada por sitio, con pausa. No guarda
+# datos de los sitios; el resumen queda en la página de la ejecución. Ver docs/SOURCES.md.
+name: Explorar fuentes de precios
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  explorar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Explorar
+        run: python3 scripts/explorar_fuentes.py | tee -a "$GITHUB_STEP_SUMMARY"
