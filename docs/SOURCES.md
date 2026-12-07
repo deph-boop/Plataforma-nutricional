@@ -51,6 +51,15 @@ el propietario pidió leer la ficha de cada producto (robots.txt permite `/…/p
 Mientras tanto, la referencia automatizada de precios para Temuco es ODEPA: supermercados (promedio por sector),
 ferias, carnicerías, panaderías y Vega. ODEPA no identifica la cadena del supermercado.
 
+## Otras cadenas: vía SERNAC (revisado 2026-12-07)
+- El Cotizador de alimentos del SERNAC (sernac.cl/app/cotizador-alimentos) compara por región y comuna Tottus, Jumbo,
+  Santa Isabel, Líder, Unimarc, Cugat, Eltit, Alvi y Acuenta, con fecha de "última carga" y metodología publicada.
+  Desde este entorno la red no permite abrir sernac.cl (bloqueo del proxy del entorno, no del sitio). No se encontró
+  descarga de datos; propuesta: revisar la metodología y, si no hay datos abiertos, pedirlos por Ley de Transparencia.
+- Alvi, Mayorista 10, Acuenta, OK Market, Cugat, Eltit y Super10: robots.txt no revisado (la red de este entorno no los
+  permite). Antes de leer cualquiera: revisar robots.txt y términos, y pedir autorización al propietario.
+- Jumbo publica `llms.txt` (2026-12-07) con la estructura pública del sitio (categorías, fichas `/p`, sitemap).
+
 ## Recetas propias (2026-12-04)
 - Fuente: texto original del proyecto, redactado con ayuda de IA (`data/recetas/propias.py`, `propias2.py`, `propias3.py`, `propias4.py`;
   247 recetas al 2026-12-04, incluidas 43 de estilos internacionales). Licencia: propia.

@@ -1,5 +1,15 @@
 # Progreso
 
+## Estado actual (2026-12-07, tarde)
+- Trabajo autónomo pedido por el propietario hasta ~14:00 (Chile). Hecho: almuerzo = fondo + ensalada en el planificador,
+  46 ensaladas, reparto de calorías por comida y proteína mínima del almuerzo (§48/§49, tareas 4.12 parcial y 4.17);
+  §50 (bebidas, catálogo completo, comparación entre supermercados, precios diarios) con datos reales de bebidas.
+  31 pruebas automáticas; probado en navegador iPhone 13 con las 1.546 recetas.
+- Esperando respuestas del propietario: perfil (peso, estatura, edad, entrenamiento, objetivo), tipo de cena,
+  ensaladas cocidas en invierno (se hicieron 20), autorización de precios diarios (4.25) y solicitud al SERNAC (4.24).
+- Próxima acción: 4.18 cuestionario semanal, 4.23 comparación por EAN, 4.14 piso de proteína.
+
+
 ## Estado actual (2026-12-04, mediodía)
 - Trabajo autónomo autorizado por el propietario hasta las 12:00 (Chile). Desde las 10:00: valoración y sustituciones en
   recetas, pegar una receta desde texto, Presupuesto con gastos reales, despensa con lugar/apertura/compra, semanas

@@ -1,5 +1,15 @@
 # Cambios
 
+## 2026-12-07 (tarde)
+- Almuerzo = plato de fondo + ensalada (§49): nueva comida "Ensalada" junto al almuerzo (se puede quitar en
+  Preferencias → Comidas). Si el plato de fondo ya trae ensalada, no se agrega otra. Usuarios existentes la reciben una vez.
+- 46 ensaladas de acompañamiento nuevas (`data/recetas/ensaladas.py`; 26 crudas y 20 cocidas o tibias para invierno),
+  de $234 a $1.287 por porción. Recetario: 1.546 recetas.
+- Planificador: reparto de calorías por comida (el almuerzo, con su ensalada, ~40 % del día), castigo a comidas chicas
+  que solo alcanzan agrandando la porción, y proteína mínima en el almuerzo (0,4 g por kg de peso). Prueba nueva.
+- §50 del prompt maestro: bebidas y ayudas de saciedad, catálogo completo, comparación entre supermercados (EAN, SERNAC)
+  y propuesta de precios diarios. Script `scripts/bebidas_saciedad.py` → `data/analisis/bebidas_saciedad.csv`.
+
 ## 2026-12-03
 - Memoria del proyecto (CLAUDE.md, docs/) y MASTER_SPEC.md.
 - App v1.4 subida, respaldada y auditada (docs/AUDITORIA.md).

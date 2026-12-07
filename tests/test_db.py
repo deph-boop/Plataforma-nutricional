@@ -494,6 +494,52 @@ console.log(JSON.stringify({a, igual: JSON.stringify(a.plan)===JSON.stringify(b.
         not set(r["veg"]) & {"plato0", "plato3", "plato6"}                         # vegetariana: sin recetas con pollo
 
 
+
+@pytest.mark.skipif(__import__("shutil").which("node") is None, reason="node no instalado")
+def test_app_planner_almuerzo_con_ensalada_y_reparto():
+    """§49: almuerzo = plato de fondo + ensalada (si el fondo ya trae ensalada, no se agrega otra); las ensaladas de
+    acompañamiento nunca ocupan el lugar del plato de fondo. §48: el almuerzo no queda chico (reparto por comida)."""
+    html = HTML.read_text(encoding="utf-8")
+    block = html[html.index("// PLANIFICADOR-INICIO"):html.index("// PLANIFICADOR-FIN")]
+    js = """
+const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };
+const sinTildes = t => String(t||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+const DIAS = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+const hoyISO = () => "2026-12-07";
+const A = {pollo:{id:"pollo",nombre:"Pollo",cat:"Carnes"}, avena:{id:"avena",nombre:"Avena",cat:"Cereales"},
+  lechuga:{id:"lechuga",nombre:"Lechuga",cat:"Verduras"}, arroz:{id:"arroz",nombre:"Arroz",cat:"Cereales"}};
+const R = [];
+const mk = (id, nombre, momento, ing, kcal, prot, costo) => R.push({id, nombre, momento, ing:ing.map(a=>({alim:a,g:100})),
+  pasos:["Mezcla."], minPrep:10, minCoc:0, _k:kcal, _p:prot, _c:costo});
+for(let i=0;i<7;i++) mk("des"+i, "Desayuno "+i, "desayuno", ["avena"], 450, 20, 500+i*10);
+for(let i=0;i<7;i++) mk("chico"+i, "Plato chico "+i, "almuerzo", ["pollo"], 250, 18, 600+i*10);      // barato pero chico
+for(let i=0;i<7;i++) mk("fondo"+i, "Plato de fondo "+i, "almuerzo", ["pollo","arroz"], 700, 40, 1300+i*10);
+mk("fondo-ens", "Pollo con arroz y ensalada chilena", "almuerzo", ["pollo","arroz","lechuga"], 750, 42, 1250);
+for(let i=0;i<7;i++) mk("cena"+i, "Cena "+i, "cena", ["pollo","arroz"], 600, 35, 1200+i*10);
+for(let i=0;i<6;i++) mk("ens"+i, "Ensalada "+i, "ensalada", ["lechuga"], 60, 2, 250+i*10);
+const S = {recetas:R, plan:{}, despensa:[], perfil:{peso:70},
+  prefs:{franjas:["Desayuno","Almuerzo","Ensalada","Cena"], alergias:[], estilo:"", disgustos:[], equipos:["Microondas"],
+    diasCocina:[0,1,2,3,4,5,6], presupuesto:60000, reserva:10, minSemana:30, minFinde:60}};
+const alimento = id => A[id];
+const receta = id => R.find(r=>r.id===id);
+const hogar = () => ({adultos:1, adolescentes:0, ninos:0});
+const minutosReceta = r => (n(r.minPrep)||0)+(n(r.minCoc)||0) || null;
+const despensaPorVencer = () => [];
+const metas = () => ({kcal:2000, prot:110, fib:25});
+const calculaReceta = r => ({porPorcion:{kcal:r._k, prot:r._p, carb:50, fib:8}, costoPorcion:r._c, sinPrecio:[], faltan:[]});
+""" + block + """
+console.log(JSON.stringify(planificaSemana("equilibrado").plan));"""
+    plan = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    for d in range(7):
+        alm = plan[f"{d}|Almuerzo"]["rec"]
+        assert alm.startswith("fondo"), (d, alm)                                   # nunca un plato chico ni una ensalada
+        ens = plan.get(f"{d}|Ensalada")
+        if alm == "fondo-ens":
+            assert ens is None                                                     # ya trae su ensalada
+        else:
+            assert ens and ens["rec"].startswith("ens"), (d, ens)                  # fondo + ensalada
+        assert not plan[f"{d}|Cena"]["rec"].startswith("ens")
+
 def test_own_recipes_are_marked_and_complete(built):
     """§16: las recetas propias quedan como propuesta pendiente de revisión, con ingredientes que existen
     en el catálogo (con kcal), pasos, nombres e ids únicos, y sin valores nutricionales escritos a mano."""

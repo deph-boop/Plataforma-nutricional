@@ -7,7 +7,7 @@
 > Nota de coherencia: una instrucción posterior del chat ("no sigas restricciones") contradice la §7; prevalece la §7 (no evadir bloqueos ni controles de acceso). Ver docs/DECISIONS.md.
 
 ## Índice
-1 Rol · 2 Continuidad · 3 Memoria · 4 Visión · 5 Configuración · 6 Volumen · 7 Recopilación · 8 Fuentes nutricionales · 9 Alimentos genéricos · 10 Nutrición · 11 Pesos y medidas · 12 Productos · 13 Supermercados · 14 Líder · 15 Precios · 16 Recetario · 17 Categorías · 18 Gastronomía chilena · 19 Fotografías · 20 Onboarding · 21 Motor de planificación · 22 Aprovechamiento · 23 Costos · 24 Calendario · 25 Lista de compras · 26 Comparación · 27 Presupuesto · 28 Despensa · 29 ¿Qué puedo cocinar? · 30 Costos de artefactos · 31 Ficha de receta · 32 Libros y favoritos · 33 Estadísticas · 34 UX · 35 Infraestructura · 36 Modelo de datos · 37 Automatización · 38 Tokens · 39 Admin · 40 Calidad · 41 Seguridad · 42 Pruebas · 43 Fases · 44 Autonomía · 45 Protocolo de sesión · 46 Formato · 47 Ejecución inmediata · 48 Contundencia, saciedad y proteína · 49 Estructura de comidas, organización de la semana y presupuesto bajo
+1 Rol · 2 Continuidad · 3 Memoria · 4 Visión · 5 Configuración · 6 Volumen · 7 Recopilación · 8 Fuentes nutricionales · 9 Alimentos genéricos · 10 Nutrición · 11 Pesos y medidas · 12 Productos · 13 Supermercados · 14 Líder · 15 Precios · 16 Recetario · 17 Categorías · 18 Gastronomía chilena · 19 Fotografías · 20 Onboarding · 21 Motor de planificación · 22 Aprovechamiento · 23 Costos · 24 Calendario · 25 Lista de compras · 26 Comparación · 27 Presupuesto · 28 Despensa · 29 ¿Qué puedo cocinar? · 30 Costos de artefactos · 31 Ficha de receta · 32 Libros y favoritos · 33 Estadísticas · 34 UX · 35 Infraestructura · 36 Modelo de datos · 37 Automatización · 38 Tokens · 39 Admin · 40 Calidad · 41 Seguridad · 42 Pruebas · 43 Fases · 44 Autonomía · 45 Protocolo de sesión · 46 Formato · 47 Ejecución inmediata · 48 Contundencia, saciedad y proteína · 49 Estructura de comidas, organización de la semana y presupuesto bajo · 50 Bebidas, catálogo completo, comparación entre supermercados y precios diarios
 
 ## 1. ROL Y RESPONSABILIDADES
 
@@ -678,3 +678,90 @@ Todas las cifras salen de scripts con precios reales y se recalculan cuando se a
 - ODEPA: precios al consumidor y boletines mayoristas.
 - Precios de supermercado del proyecto (2026-12-03).
 
+
+## 50. BEBIDAS Y AYUDAS DE SACIEDAD, CATÁLOGO COMPLETO, COMPARACIÓN ENTRE SUPERMERCADOS Y PRECIOS DIARIOS (2026-12-07, a pedido del propietario)
+
+### 50.1 Bebidas e hidratación (idea del propietario)
+- El propietario propone jugos en polvo y bebidas zero como ayuda barata para hidratarse y "acompañar" (por ejemplo, una
+  lata en el almuerzo), cuidando el presupuesto (una lata en oferta puede costar ~$500). La app las trata como **opción**,
+  no como comida: no cuentan en el reparto de calorías (§49) ni reemplazan la ensalada o la proteína.
+- Lo que dice la evidencia (para los textos de la app, sin exagerar):
+  - **Agua antes de las comidas**: dos ensayos chicos encontraron más pérdida de peso con 500 ml de agua antes de las
+    comidas principales (Dennis 2010: ~2 kg más en 12 semanas, personas de 55 a 75 años; Parretti 2015: 1,3 kg más).
+  - **Bebidas con endulzantes vs agua**: ensayos aleatorizados de 12 semanas a 2 años muestran resultados parecidos al
+    agua para bajar o mantener peso (Peters 2016 favoreció a las bebidas dietéticas; ensayos posteriores, equivalencia).
+    La OMS (2023) sugiere **no usar** endulzantes como estrategia para controlar el peso (recomendación condicional,
+    basada en buena parte en estudios observacionales). Conclusión para la app: "reemplazar bebidas con azúcar por agua
+    o zero ayuda a no sumar calorías; el agua es lo primero; las zero son opcionales".
+  - Los **líquidos llenan menos que los sólidos**: la bebida no reemplaza al plato contundente. Sí llenan las preparaciones
+    con agua "dentro" del alimento: sopas, verduras, frutas y **gelatina sin azúcar** (~8 kcal por porción).
+  - Niños: la etiqueta chilena de productos con edulcorantes dice "no recomendable para niños"; la app no sugiere zero
+    ni jugos con edulcorante en planes de niños.
+- **Precios reales** (script `scripts/bebidas_saciedad.py`, lectura Jumbo/Santa Isabel del 2026-12-04, etiqueta de cada
+  producto; salida `data/analisis/bebidas_saciedad.csv`, 442 productos):
+  | Opción | Más barato encontrado | Costo |
+  |---|---|---|
+  | Bebida zero/light 3 L | Máxima / Piri Zero 3 L ($980–$1.250) | **$114–$146 por 350 ml** ($327–$417 el litro) |
+  | Lata zero en pack de 6 | Sprite sin azúcar pack 6 ($3.990) | **$665 por lata** |
+  | Agua purificada 6 L | Cuisine & Co 6 L ($1.650) | $96 por 350 ml ($275 el litro) |
+  | Jugo en polvo (sobre 7 g, 5 porciones según etiqueta) | Cuisine & Co ($210) | **$42 por porción**, ~5 kcal |
+  | Gelatina sin azúcar (22 g, 10 porciones) | Gelatina Stevia ($760) | $76 por porción, ~8 kcal |
+  Lectura: la lata sale ~5 veces más cara que la misma cantidad de bebida en botella de 3 L; el agua de la llave es
+  prácticamente gratis. La app debe mostrarlo así: "tu lata diaria = $X a la semana; en botella grande = $Y".
+- Funciones (tarea 4.21):
+  1. Pregunta en el cuestionario (§49.2): "¿Qué tomas con las comidas?" agua de la llave / jugo en polvo / bebida zero /
+     té o mate / no sé. Y "¿Cuántas al día?".
+  2. Línea "Bebestibles" en la lista de compras y en el presupuesto semanal, con el formato más barato por litro
+     (sobre, botella grande o lata) y aviso si la lata pesa mucho en el presupuesto (> 5 %).
+  3. En modo presupuesto bajo (§49.5) se sugiere agua y jugo en polvo; nunca latas.
+  4. "Ayudas de saciedad" baratas en el plan: sopa de verduras, gelatina sin azúcar, agua antes de comer, té o mate
+     (registrar el endulzante: azúcar suma calorías).
+
+### 50.2 Catálogo completo de un supermercado (estado real)
+- **Ya se tiene el catálogo completo online de Jumbo (23.335 productos) y Santa Isabel (8.957)**, con precio, precio
+  normal, precio con tarjeta, tamaño, precio por kilo/litro y enlace (lectura del 2026-12-03, `app/datos/supermercados.json`).
+  Como referencia, un Jumbo mediano declara "más de 15.000 productos" por local (prensa 2022), incluyendo no alimentos.
+- Alimentos y bebidas: 13.081 productos en Jumbo y 4.747 en Santa Isabel. Con etiqueta nutricional leída: 17.206 filas
+  (15.543 fichas distintas, todas leídas al 2026-12-07). Enlazados a un alimento genérico del catálogo: 4.319.
+- Lo que falta no es "tener más productos", sino **usarlos mejor**:
+  1. Usar la **etiqueta del producto** directamente como alimento (proteína, kcal, porción) en el planificador y en el
+     listado de rescate (§49.5), no solo el alimento genérico (tarea 4.22).
+  2. Enlazar más productos con su alimento genérico (hoy 4.319 de ~17.800 de alimentos), con revisión por muestra.
+
+### 50.3 Comparar el mismo producto entre supermercados
+- Se compara por **código de barras (EAN)**: hoy 5.466 productos están en Jumbo y en Santa Isabel a la vez. Con la
+  lectura del 2026-12-03: Santa Isabel más barato en 2.848, Jumbo en 1.674, igual en 944.
+- Sin EAN (frutas, verduras, carnes a granel, marcas propias): se compara por **alimento genérico** y precio por kilo.
+- Función (tarea 4.23): en cada producto, "En otro supermercado: $X (−Y %)"; en Compras, "Esta lista en Santa Isabel
+  cuesta $A; en Jumbo, $B; dividiendo la compra, $C". Siempre con fecha del precio y aviso de que es precio online.
+- **Otros supermercados** (estado al 2026-12-07; no se evaden bloqueos, §7):
+  | Cadena | Estado | Vía permitida |
+  |---|---|---|
+  | Líder / Acuenta (Walmart) | robots.txt prohíbe recorrer productos y categorías | Boleta, ingreso manual, pedir acceso a Walmart Chile |
+  | Unimarc / Alvi / Mayorista 10 / OK Market (SMU) | Unimarc responde 403; los demás no se pudieron revisar desde este entorno | Boleta, ingreso manual, pedir permiso a SMU |
+  | Tottus | Términos prohíben reproducir sus compilaciones de datos sin permiso escrito | Pedir permiso escrito |
+  | Cugat, Eltit y otros regionales | No revisados (bloqueados por la red de este entorno) | Revisar robots.txt y términos antes de cualquier lectura |
+  - **Vía pública recomendada: SERNAC.** El "Cotizador de alimentos" del SERNAC compara por región y comuna Tottus, Jumbo,
+    Santa Isabel, Líder, Unimarc, Cugat, Eltit, Alvi y Acuenta, con fecha de "última carga" y metodología publicada.
+    Es información de un servicio público. Pasos (tarea 4.24): (1) revisar su metodología y si publica datos
+    descargables; (2) si no, **pedir los datos por Ley de Transparencia** (gratis, portal.transparencia.cl); (3) usarlos
+    como referencia por cadena y comuna (Temuco), con fuente y fecha, igual que ODEPA.
+  - Precios aportados por personas: boleta (ya existe) y, más adelante, compartir precios de forma anónima entre
+    usuarios de la misma comuna (requiere cuentas, §37).
+
+### 50.4 Precios diarios
+- Hoy los precios de Jumbo y Santa Isabel se leen **una vez por semana** (miércoles de madrugada), que fue la condición
+  autorizada (docs/SOURCES.md). Un precio diario requiere **autorización expresa del propietario** y mantener las mismas
+  reglas: robots.txt, pausa ≥ 2 s, programa identificado, se detiene ante 403/429.
+- Propuesta (tarea 4.25): lectura **diaria solo de categorías de alimentos y bebidas** (~445 visitas/día, ~20–30 min
+  de madrugada) y semanal para el resto (hogar, limpieza, mascotas…). Guardar el **historial** de precio por producto y
+  día (mínimo histórico, "precio más bajo de los últimos 30 días", ofertas reales vs "falsas ofertas").
+- La app debe mostrar siempre la fecha del precio, y avisar si tiene más de 7 días.
+
+### 50.5 Fuentes de esta sección
+- Dennis EA y colaboradores, Obesity 2010 (PubMed 19661958); Parretti HM y colaboradores, Obesity 2015 (PubMed 26237305).
+- Peters JC y colaboradores, Obesity 2016; ensayos posteriores 2023–2024 de bebidas con endulzantes vs agua (resumen en
+  PMC10630128); OMS 2023, guía sobre edulcorantes (resumen de Harvard Nutrition Source).
+- SERNAC: Cotizador de alimentos (sernac.cl/app/cotizador-alimentos) y ficha ChileAtiende 110025.
+- Jumbo: llms.txt (estructura pública del sitio: categorías, fichas, sitemap).
+- Datos propios: `scripts/bebidas_saciedad.py`, `app/datos/supermercados.json`, `data/supermercados/fichas.jsonl`.
