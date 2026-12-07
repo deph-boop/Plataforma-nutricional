@@ -19,6 +19,9 @@
 - Proteína (§49.4): meta según objetivo y entrenamiento de fuerza (nueva pregunta en Mi perfil): mantener 1,3 g/kg
   (1,6 con fuerza), bajar 1,6 (1,8 con fuerza), subir 1,6 (1,8); con IMC ≥ 30 se usa el peso de referencia (IMC 25).
   El planificador cumple la proteína en la SEMANA (un día puede quedar 15 % abajo) y el resumen muestra "Proteína de la semana".
+- Bebestible del almuerzo (§50.1): agua, jugo en polvo, bebida zero en botella o en lata; la app calcula el costo
+  semanal con el formato más barato de la última lectura (p. ej. jugo en polvo $420, zero 3 L $801, latas $4.655 a la
+  semana) y lo descuenta del presupuesto antes de armar el plan.
 - Supermercado: cada producto muestra el precio del mismo producto (código de barras) en la otra tienda.
 - Lector de supermercados: "1.3 kg" se leía como 13 kg (carnes al vacío); corregido para la próxima lectura semanal.
 

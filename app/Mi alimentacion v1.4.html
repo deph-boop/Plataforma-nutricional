@@ -4192,7 +4192,7 @@ function planificaSemana(modo){
   const pr = S.prefs, W = PLAN_PESOS[modo] || PLAN_PESOS.equilibrado, m = metas();
   const porc = porcionesHogar();
   const res = pr.reserva==null ? 10 : n(pr.reserva);
-  const objetivo = n(pr.presupuesto)*(1-res/100);
+  const objetivo = n(pr.presupuesto)*(1-res/100) - n(pr.bebCosto);   // §50.1 el bebestible del almuerzo se descuenta
   const fuente = fuenteCocina();
   const descartes = {};
   const comp = S.recetas.map(r=>{ const c = compatibilidad(r); if(!c.ok) c.motivos.forEach(x=>{ descartes[x]=(descartes[x]||0)+1; }); return c.ok ? datosReceta(r) : null; }).filter(Boolean);
@@ -4499,8 +4499,31 @@ const ORGANIZA = [
   ["ensalada","🥗 Ensalada con el almuerzo",[["si","Sí"],["no","No"]]],
   ["sopa","🥣 Sopa o crema de entrada",[["no","No"],["aveces","Algunos días"],["todos","Todos los días"]]],
   ["postre","🍮 Postre",[["no","No"],["aveces","Algunos días"],["todos","Todos los días"]]],
-  ["cocina","🍳 ¿Cuándo cocinas?",[["diario","Todos los días, distinto"],["alterno","Día por medio (comes lo que sobra)"]]]
+  ["cocina","🍳 ¿Cuándo cocinas?",[["diario","Todos los días, distinto"],["alterno","Día por medio (comes lo que sobra)"]]],
+  ["bebida","🥤 ¿Qué tomas con el almuerzo?",[["agua","Agua de la llave"],["polvo","Jugo en polvo"],["zero","Bebida zero (botella)"],["lata","Bebida zero en lata"]]]
 ];
+/* §50.1 Bebestible del almuerzo: el formato más barato de la última lectura de supermercado (1 vaso o lata por persona
+   y día). Devuelve {costoSem, txt} o null si no hay precio (no se inventa). */
+function bebestibleSemana(tipo, personas){
+  if(!tipo || tipo==="agua") return {costoSem:0, txt:"Agua de la llave: $0"};
+  if(SW_ESTADO!=="listo" || !SW) return null;
+  const dias = 7*personas; let mejor = null;
+  SW.items.forEach(x=>{
+    if(x.disp===0 || !(x.precio>0)) return;
+    const c = x.et ? Object.fromEntries(ET.map((k,i)=>[k, x.et[i]])) : null;
+    let costo = null, txt = "";
+    if(tipo==="polvo" && /jugo en polvo/i.test(x.nombre) && c && c.porciones>0 && c.k!=null && c.porcion!=null && c.k*c.porcion/100 <= 10){
+      const sobres = Math.ceil(dias / c.porciones); costo = sobres*x.precio; txt = `${sobres} sobre${sobres>1?"s":""} de ${x.nombre}`;
+    } else if((tipo==="zero" || tipo==="lata") && /bebida/i.test(x.nombre) && c && c.k!=null && c.k<=5 && medidaDe(x)==="l" && x.pk>0){
+      const lata = /\blata/i.test(x.nombre); if((tipo==="lata") !== lata || /^pack/i.test(x.nombre) && !lata) return;
+      costo = Math.round(x.pk*0.35*dias);   // lo que se toma en la semana (lo que sobra del envase queda para la siguiente)
+      const env = x.u==="ml" && x.tam>0 ? Math.ceil(350*dias/x.tam) : null;
+      txt = `${x.nombre} (${clp(x.pk)} el litro${env ? `; compra ${env} × ${clp(x.precio)}` : ""})`;
+    }
+    if(costo!=null && (!mejor || costo < mejor.costoSem)) mejor = {costoSem:costo, txt};
+  });
+  return mejor;
+}
 function valorOrganiza(k){
   const pr = S.prefs, fr = pr.franjas||[];
   if(k==="cena") return fr.includes("Once") && !fr.includes("Cena") ? "once" : pr.cenaTipo==="liviana" ? "liviana" : "completa";
@@ -4508,6 +4531,7 @@ function valorOrganiza(k){
   if(k==="sopa") return !fr.includes("Entrada") ? "no" : pr.sopaFrec==="aveces" ? "aveces" : "todos";
   if(k==="postre") return !fr.includes("Postre") ? "no" : pr.postreFrec==="aveces" ? "aveces" : "todos";
   if(k==="cocina") return (pr.diasCocina||[]).length && (pr.diasCocina||[]).length < 7 ? "alterno" : "diario";
+  if(k==="bebida") return pr.bebida || "agua";
 }
 function cambiaOrganiza(k, v){
   const pr = S.prefs; let fr = new Set(pr.franjas||[]);
@@ -4517,6 +4541,7 @@ function cambiaOrganiza(k, v){
   if(k==="sopa"){ pon("Entrada", v!=="no"); pr.sopaFrec = v==="aveces" ? "aveces" : "todos"; }
   if(k==="postre"){ pon("Postre", v!=="no"); pr.postreFrec = v==="aveces" ? "aveces" : "todos"; }
   if(k==="cocina") pr.diasCocina = v==="alterno" ? [0,2,4,6] : [0,1,2,3,4,5,6];
+  if(k==="bebida") pr.bebida = v;
   pr.franjas = FRANJAS.filter(f=>fr.has(f));
   guardar("prefs");
 }
@@ -4558,6 +4583,8 @@ function modalPlanificar(){
       $("#pl-estado").textContent = "Buscando la mejor combinación…";
       setTimeout(()=>{
         const t0 = performance.now();
+        const beb = bebestibleSemana(S.prefs.bebida, porcionesHogar());
+        S.prefs.bebCosto = beb ? beb.costoSem : 0; S.prefs.bebTxt = beb ? beb.txt : (S.prefs.bebida && S.prefs.bebida!=="agua" ? "sin precio disponible" : "");
         const r = planificaSemana(modo);
         r.resumen.ms = Math.round(performance.now()-t0);
         r.resumen.prep = msgPrep || "";
@@ -4580,6 +4607,7 @@ function textoResumenPlan(u){
       · ${u.distintas} recetas distintas · porciones ajustadas cada día a tu meta${u.porc!==1?` (hogar = ${String(u.porc).replace(".",",")} porciones)`:""}
     </div>
     ${u.kcalDia!=null ? `<div class="chico">Por persona y día: ${r0(u.kcalDia)} kcal (meta ${r0(u.metaKcal)}) · ${r0(u.protDia)} g proteína (meta ${r0(u.metaProt)})</div>
+      ${S.prefs.bebida && S.prefs.bebida!=="agua" ? `<div class="chico">🥤 Bebestible del almuerzo: ${S.prefs.bebCosto ? `<strong>${clp(S.prefs.bebCosto)}</strong> a la semana · ${esc(S.prefs.bebTxt||"")} (ya descontado del objetivo)` : esc(S.prefs.bebTxt||"")}</div>` : ""}
       <div class="chico">💪 Proteína de la semana: <strong>${r0(u.protDia*7)} g</strong> de ${r0(u.metaProt*7)} g ${u.protDia*7 >= u.metaProt*7*0.97 ? '<span class="pastilla ok">cumple</span>' : '<span class="pastilla aviso">falta '+r0(u.metaProt*7 - u.protDia*7)+' g</span>'}</div>` : ""}
     <div class="chico">${u.compatibles} de ${u.total} recetas compatibles contigo${desc ? ` · descartadas: ${desc}` : ""}.</div>
     ${u.comparte && u.comparte.length ? `<div class="chico">♻ Aprovecha ingredientes entre recetas: ${esc(u.comparte.map(([nm,v])=>`${nm.toLowerCase()} en ${v}`).join(", "))} · ${u.nCompra} ingredientes distintos por comprar.</div>` : ""}
