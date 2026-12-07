@@ -15,6 +15,7 @@ UA = "PlataformaNutricional-precios/1.0 (uso personal; revision de robots.txt)"
 SITIOS = ["www.jumbo.cl", "www.santaisabel.cl", "www.unimarc.cl", "www.alvi.cl", "www.mayorista10.cl", "www.okmarket.cl",
           "www.lider.cl", "super.lider.cl", "www.acuenta.cl", "www.tottus.cl", "www.cugat.cl", "cugat.cl",
           "www.supermercadoscugat.cl", "www.eltit.cl", "www.super10.cl", "www.centralmayorista.cl", "www.sernac.cl"]
+TERMINOS = ["www.unimarc.cl", "www.alvi.cl", "www.mayorista10.cl", "www.super10.cl", "www.acuenta.cl", "www.centralmayorista.cl", "www.eltit.cl"]
 PLATAFORMAS = {"VTEX": r"vtex", "Salesforce Commerce": r"demandware|sfcc", "Shopify": r"cdn\.shopify|shopify",
                "Magento": r"mage/|magento", "WooCommerce": r"woocommerce", "Instaleap": r"instaleap", "Next.js": r"__NEXT_DATA__|/_next/"}
 
@@ -33,7 +34,7 @@ def get(url, limite=600_000):
 def main():
     print("| Sitio | robots.txt | Portada | Plataforma | Reglas relevantes (Disallow de productos/categorías/búsqueda/api, Crawl-delay, Sitemap) |")
     print("|---|---|---|---|---|")
-    for s in SITIOS:
+    for s in (SITIOS if "--solo-terminos" not in sys.argv else []):
         c1, rob = get(f"https://{s}/robots.txt", 200_000)
         time.sleep(2)
         c2, html = get(f"https://{s}/")
@@ -48,6 +49,22 @@ def main():
                     reglas.append(l)
         txt = " · ".join(reglas[:14]).replace("|", "/") or "—"
         print(f"| {s} | {c1} | {c2} | {plat} | {txt[:700]} |")
+    # Términos de uso: busca en la portada los enlaces a "términos", los abre y muestra solo los trozos que hablan de
+    # uso automatizado, copia o propiedad intelectual (para leer lo justo, sin gastar en textos largos).
+    print("\n## Términos de uso (trozos relevantes)")
+    for s in TERMINOS:
+        c, html = get(f"https://{s}/"); time.sleep(2)
+        links = sorted(set(re.findall(r"""href=["']([^"']*(?:termino|condicion|legal)[^"']*)["']""", html, re.I)))[:4]
+        print(f"\n### {s} (portada {c}) · enlaces: {', '.join(links) or 'ninguno en el HTML'}")
+        for l in links[:2]:
+            url = l if l.startswith("http") else f"https://{s}{l if l.startswith('/') else '/' + l}"
+            c2, t = get(url); time.sleep(2)
+            t = re.sub(r"<[^>]+>", " ", t); t = re.sub(r"\s+", " ", t)
+            trozos = [t[max(0, m.start() - 160):m.end() + 220] for m in re.finditer(
+                r"(?i)robot|automatizad|extrac|scrap|propiedad intelectual|reproduc|copiar|compilaci", t)]
+            print(f"- {url} → {c2}, {len(t)} caracteres, {len(trozos)} trozos")
+            for z in trozos[:5]:
+                print("  >", z.replace("|", "/"))
     # SERNAC: de dónde carga sus datos el cotizador (solo nombres de archivos y direcciones, no los datos)
     c, html = get("https://www.sernac.cl/app/cotizador-alimentos/")
     print(f"\nSERNAC cotizador-alimentos: {c}")

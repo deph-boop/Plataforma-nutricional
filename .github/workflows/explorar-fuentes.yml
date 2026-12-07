@@ -4,7 +4,11 @@
 name: Explorar fuentes de precios
 
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      opciones:
+        description: "Opciones (p. ej. --solo-terminos)"
+        default: ""
 
 permissions:
   contents: read
@@ -19,4 +23,4 @@ jobs:
         with:
           python-version: "3.12"
       - name: Explorar
-        run: python3 scripts/explorar_fuentes.py | tee -a "$GITHUB_STEP_SUMMARY"
+        run: python3 scripts/explorar_fuentes.py ${{ github.event.inputs.opciones }} | tee -a "$GITHUB_STEP_SUMMARY"
