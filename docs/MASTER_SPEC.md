@@ -7,7 +7,7 @@
 > Nota de coherencia: una instrucción posterior del chat ("no sigas restricciones") contradice la §7; prevalece la §7 (no evadir bloqueos ni controles de acceso). Ver docs/DECISIONS.md.
 
 ## Índice
-1 Rol · 2 Continuidad · 3 Memoria · 4 Visión · 5 Configuración · 6 Volumen · 7 Recopilación · 8 Fuentes nutricionales · 9 Alimentos genéricos · 10 Nutrición · 11 Pesos y medidas · 12 Productos · 13 Supermercados · 14 Líder · 15 Precios · 16 Recetario · 17 Categorías · 18 Gastronomía chilena · 19 Fotografías · 20 Onboarding · 21 Motor de planificación · 22 Aprovechamiento · 23 Costos · 24 Calendario · 25 Lista de compras · 26 Comparación · 27 Presupuesto · 28 Despensa · 29 ¿Qué puedo cocinar? · 30 Costos de artefactos · 31 Ficha de receta · 32 Libros y favoritos · 33 Estadísticas · 34 UX · 35 Infraestructura · 36 Modelo de datos · 37 Automatización · 38 Tokens · 39 Admin · 40 Calidad · 41 Seguridad · 42 Pruebas · 43 Fases · 44 Autonomía · 45 Protocolo de sesión · 46 Formato · 47 Ejecución inmediata
+1 Rol · 2 Continuidad · 3 Memoria · 4 Visión · 5 Configuración · 6 Volumen · 7 Recopilación · 8 Fuentes nutricionales · 9 Alimentos genéricos · 10 Nutrición · 11 Pesos y medidas · 12 Productos · 13 Supermercados · 14 Líder · 15 Precios · 16 Recetario · 17 Categorías · 18 Gastronomía chilena · 19 Fotografías · 20 Onboarding · 21 Motor de planificación · 22 Aprovechamiento · 23 Costos · 24 Calendario · 25 Lista de compras · 26 Comparación · 27 Presupuesto · 28 Despensa · 29 ¿Qué puedo cocinar? · 30 Costos de artefactos · 31 Ficha de receta · 32 Libros y favoritos · 33 Estadísticas · 34 UX · 35 Infraestructura · 36 Modelo de datos · 37 Automatización · 38 Tokens · 39 Admin · 40 Calidad · 41 Seguridad · 42 Pruebas · 43 Fases · 44 Autonomía · 45 Protocolo de sesión · 46 Formato · 47 Ejecución inmediata · 48 Contundencia, saciedad y proteína
 
 ## 1. ROL Y RESPONSABILIDADES
 
@@ -379,3 +379,131 @@ Identificar exactamente: alimentos genéricos · variantes nutricionales · prod
 Crear una matriz de cumplimiento entre el proyecto existente y esta especificación. Conservar funcionalidades operativas. Priorizar la creación o consolidación de una base de datos
 
 > [Texto original cortado aquí.]
+
+## 48. CONTUNDENCIA, SACIEDAD Y PROTEÍNA (agregada el 2026-12-07 a pedido del propietario)
+
+> Objetivo: que, con cualquier presupuesto ($10.000, $40.000 o $100.000 a la semana), el plan sea **contundente**: que llene,
+> que cubra la proteína y que no deje con hambre. No basta con acertar a las calorías del día.
+
+### 48.1 Problema observado (caso real)
+Con un presupuesto de $40.000 semanales, el plan propuso, por ejemplo, desayuno pan con huevo, almuerzo una ensalada de
+tomate y cena plátano con algo: unas 1.800 kcal, con sensación de poca comida. Causas en el motor actual (§21):
+1. **No hay reparto por comida.** El motor solo mira el total del día, así que puede elegir recetas livianas.
+2. **Inflado de porciones.** Después, el factor del día (0,75 a 1,5) agranda las porciones hasta llegar a la meta: "1,5 ensaladas de tomate" no es un almuerzo.
+3. **Meta baja con objetivo "bajar".** La meta de calorías (Mifflin-St Jeor) queda en el 80 % del gasto. Eso es correcto como meta, pero hace aún más importante que las comidas llenen.
+4. **No existe medida de saciedad, volumen ni proteína por comida.** La proteína solo se revisa como total diario.
+
+### 48.2 Definiciones
+- **Contundencia (de una comida):** energía y proteína que aporta, comparadas con lo que le corresponde a esa comida (48.3).
+- **Saciedad estimada (de un alimento o receta):** cuánto llena por cada caloría. Aumenta con el **volumen o peso por caloría**
+  (baja densidad energética, Rolls), la **proteína** y la **fibra**; baja con la grasa y el azúcar concentrados. Holt y
+  colaboradores (1995) midieron la saciedad de 38 alimentos y encontraron que se relaciona positivamente con proteína, fibra y agua,
+  y negativamente con la grasa.
+- **Volumen:** gramos (o ml) de la porción, incluida el agua de sopas y guisos.
+
+### 48.3 Reparto por comida (configurable)
+- La persona elige su **comida principal**: almuerzo por defecto; puede ser la cena.
+- Porcentaje de las calorías del día por comida (±5 puntos de tolerancia):
+
+| Comidas al día | Desayuno | Colación | Almuerzo | Colación | Cena |
+|---|---|---|---|---|---|
+| 3 | 25 % | — | 40 % | — | 35 % |
+| 4 | 25 % | 10 % | 35 % | — | 30 % |
+| 5 | 20 % | 10 % | 35 % | 10 % | 25 % |
+
+  Si la comida principal es la cena, se intercambian los porcentajes del almuerzo y la cena.
+- **Proteína por comida:** desayuno, almuerzo y cena con al menos **0,3 g por kg de peso**; la comida principal con al menos
+  **0,4 g/kg** (unos 25 a 35 g en un adulto). Así la proteína se reparte en el día y no se concentra en una comida (Schoenfeld y Aragon, 2018).
+- **Regla anti-inflado:** una receta que por sí sola aporta menos del 60 % de las calorías de su comida **no se agranda más de 1,25 veces**.
+  En su lugar, el motor agrega un **complemento**: pan o marraqueta, arroz, papas, huevo duro, legumbres, sopa de verduras,
+  ensalada grande, fruta, leche o yogur. Cada receta tiene un **rol**: plato principal · entrada o sopa · acompañamiento · postre · colación.
+- Las porciones "por persona" se siguen ajustando según la meta, ahora **comida por comida**, no solo en el total del día.
+
+### 48.4 Índice de saciedad estimado (ISE, de 0 a 100) por porción
+Se calcula con datos del catálogo y se muestra como **estimado, no medido**. Los umbrales son decisiones del proyecto, a calibrar con 48.7:
+- volumen = gramos por cada 100 kcal = 100 / (kcal por gramo)
+- ISE = 100 × [0,40 × mín(1, volumen/150) + 0,35 × mín(1, proteína por 100 kcal / 10) + 0,25 × mín(1, fibra por 100 kcal / 4)]
+- Categorías: 🟢 alta (65 o más) · 🟡 media (40 a 64) · 🔴 baja (menos de 40).
+- Para sopas y guisos se usa el **peso final** (con el agua agregada). Las recetas necesitan `peso_final_g` o `agua_agregada_ml`, y el catálogo
+  debe importar el **agua (g/100 g)** de USDA FDC, que hoy no trae.
+- Si falta la fibra u otro dato, el ISE queda "sin dato". No se rellena con 0.
+- Uso en el motor: penalizar comidas principales con ISE bajo; si el objetivo es "bajar", dar más peso al ISE.
+
+### 48.5 Proteína
+- **Meta por objetivo** (g por kg de peso al día): mantener 1,4 · bajar 1,8 · subir 1,6 a 2,0. Nunca se sugiere más de 2,2.
+  La persona o su profesional pueden cambiarla manualmente.
+- **Piso:** 1,2 g/kg al día. El motor lo trata casi como una restricción: solo se baja si el presupuesto no alcanza, y entonces lo avisa.
+  - Si la persona marca enfermedad renal, embarazo o lactancia, o si es menor de edad, no se sube la proteína sobre la recomendación general (0,8 g/kg en adultos) y se aconseja consultar con un profesional.
+- **Proteína barata primero:** se ordenan las fuentes por **costo de 10 g de proteína**, con precios reales calculados por un script.
+  Ver 48.6 y la función existente "proteína por $1.000".
+- **Suplementos:** opcionales y **apagados por defecto**. Con la opción "acepto suplementos", el motor puede incluir proteína en polvo
+  (suero de leche o soya) solo si hay precio en la base. Se muestra aparte, comparando su costo por 10 g de proteína con el de los alimentos.
+  Nunca es obligatorio y no se promueven marcas.
+- Lácteos altos en proteína y bajos en calorías (yogur griego o "protein", quesillo, cottage, leche con proteína agregada): se
+  identifican por etiqueta (más de 8 g de proteína por cada 100 kcal) y se usan como complemento para llegar a la meta.
+
+### 48.6 Relación presupuesto ↔ necesidades ("la fórmula")
+Todas las cifras salen de scripts con precios reales y se recalculan cuando se actualizan los precios.
+- **Necesidad semanal:** kcal_sem = Σ por persona (kcal_día × días con comida); prot_sem = Σ (prot_día × días).
+- **Pesos disponibles por cada 1.000 kcal:** P1000 = presupuesto objetivo / (kcal_sem / 1.000).
+- **Costo de referencia:** C_base = costo de 1.000 kcal de una **canasta básica balanceada**: mezcla fija de cereales y pan, legumbres,
+  huevos, leche o yogur, verduras y frutas de estación, una carne o pescado económico y aceite. Se calcula con la mediana de los
+  3 productos más baratos de cada grupo. **Holgura:** H = P1000 / C_base.
+- **Niveles de holgura:**
+
+| Holgura | Nivel | Qué hace el motor |
+|---|---|---|
+| Menos de 1 | Insuficiente | Avisa con números. Protege primero la proteína (piso) y después las calorías: legumbres, huevos, arroz, pan, harina, fideos, avena, papa. Ofrece subir el presupuesto o bajar las comidas cubiertas. |
+| 1 a 1,5 | Ajustado | Canasta económica: legumbres 3 a 4 veces por semana, huevos, pollo trutro, jurel, verduras de estación y compras en feria. |
+| 1,5 a 2,5 | Cómodo | Más carnes magras, pescado, lácteos altos en proteína y fruta variada. |
+| Más de 2,5 | Holgado | Prioriza variedad, preferencias y comodidad, como el tiempo de cocina. |
+
+- **Orden de prioridades** cuando no alcanza para todo:
+  1. Alergias y exclusiones.
+  2. Presupuesto máximo.
+  3. Piso de proteína.
+  4. Calorías de la meta, nunca bajo el metabolismo basal salvo meta manual.
+  5. Contundencia y saciedad.
+  6. Fibra y micronutrientes.
+  7. Preferencias.
+  8. Variedad.
+- **Ejemplo (datos de supermercado del 2026-12-03):**
+  - 1 persona, $40.000 a la semana, 10 % de reserva (objetivo $36.000) y 2.300 kcal al día (supuesto) dan 16.100 kcal por semana, es decir, **$2.236 por cada 1.000 kcal**.
+  - Costo de 1.000 kcal en productos básicos: arroz $262 · fideos $380 · porotos negros $573 · lentejas $781 · marraqueta $842 · huevos de gallina unos $3.655.
+  - Costo de 10 g de proteína: porotos negros $93 · lentejas $101 · harina $96 · pechuga de pollo entera $252 · huevos unos $415 · yogur 0 % sin lactosa $570.
+  - Conclusión: $40.000 permiten un plan contundente si la base es legumbres, cereales, huevos y pollo. El problema del caso real no fue el presupuesto, sino cómo se repartieron las comidas.
+  - Algunos productos tienen precios por kilo dudosos (por ejemplo, trutro de pollo a $28 cada 10 g de proteína). §40 debe detectarlos y excluirlos del cálculo.
+
+### 48.7 Aprender de la persona
+- **Pregunta al registrar una comida:** "¿Quedaste con hambre?", de 1 a 5. Si la respuesta es "con hambre" (1 o 2) dos veces seguidas, la receta baja en el plan y el motor sube el ISE mínimo de esa comida.
+- **Botón "Hazlo más contundente"** en cada comida del plan: agrega un complemento (48.3) o cambia por una receta de ISE más alto, sin pasar el presupuesto.
+- **Registro libre:** "Hoy comí: pan integral con 3 huevos…". Se convierte en gramos con pesos por unidad conocidos (huevo XL, marraqueta, etc.)
+  y muestra kcal, proteína y la diferencia con la meta. Los supuestos (por ejemplo, "1 pan = 90 g") se dejan visibles y se pueden editar.
+
+### 48.8 Datos nuevos
+- **Alimentos:** agua (g/100 g) · densidad energética (calculada) · categoría de saciedad · peso por unidad (huevos por calibre,
+  panes chilenos, frutas y verduras), con fuente.
+- **Recetas:** rol · peso final o agua agregada · ISE · proteína por porción · etiqueta "contundente" (ISE 🟢 y al menos 0,4 g/kg de proteína en una porción normal).
+- **Perfil:** comida principal · acepta suplementos · condiciones que limitan la proteína · respuestas de hambre.
+
+### 48.9 Interfaz
+- En el plan, cada comida muestra: kcal · proteína · saciedad (🟢🟡🔴).
+- En el día: barra de proteína (por ejemplo, "100 de 112 g") y de calorías.
+- En la ficha de receta: ISE con una explicación simple ("llena mucho por su volumen y su proteína").
+- Presupuesto: nivel de holgura (48.6) explicado en lenguaje simple.
+
+### 48.10 Criterios de aceptación
+1. Con 1 persona, $40.000 y 4 comidas, ninguna comida principal tiene menos del 25 % de las kcal del día y no hay recetas agrandadas más de 1,25 veces sin un complemento.
+2. Cuando el presupuesto lo permite, la proteína del día es mayor o igual al piso en los 7 días.
+3. El ISE está calculado o marcado "sin dato" en el 100 % de las recetas. Nunca aparece un 0 inventado.
+4. Prueba con el día real del propietario (pan integral con 3 huevos ×2, garbanzos con yogur y zanahoria, yogur con avena): unas 1.545 kcal y 100 g de proteína con los supuestos indicados.
+5. Si la holgura es menor a 1, la app lo explica con números y ofrece alternativas. Nunca entrega un plan "válido" que no cumpla el piso sin decirlo.
+
+### 48.11 Fuentes
+- Mifflin MD y colaboradores, 1990 (gasto energético).
+- Rolls BJ, 2009, *Physiology & Behavior* (densidad energética y saciedad).
+- Holt SHA y colaboradores, 1995, *European Journal of Clinical Nutrition*, "A satiety index of common foods".
+- Schoenfeld BJ y Aragon AA, 2018, *Journal of the International Society of Sports Nutrition* (proteína por comida).
+- Jäger R y colaboradores, 2017, posición de la ISSN (1,4 a 2,0 g/kg en personas que entrenan).
+- IOM DRI, 2005 (0,8 g/kg al día en adultos).
+- Precios: datos de supermercado del proyecto (§13 y §15).

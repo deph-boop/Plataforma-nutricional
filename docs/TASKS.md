@@ -63,4 +63,9 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.9 | Libros de recetas (§32) y panel "Estado de los datos" (§39, solo lectura) | Hecho 2026-12-04 (importar desde texto pegado y exportar CSV hechos; falta importar desde enlace y acciones en el panel) | — |
 | 4.10 | Recetario hacia 500 recetas (§16) | Meta alcanzada: 1.500 (500 generales + 1.000 fitness; 1.434 propuestas pendientes de revisión) | — |
 | 4.11 | Cuentas y sincronización (§41), base D1 (§35) | Hecho 2026-12-04: código de sincronización + cifrado + Worker + D1 (autorizado; base creada al publicar). Falta borrar cuenta desde la app | 1.3 |
+| 4.12 | §48 Reparto por comida + regla anti-inflado (máx ×1,25 sin complemento) + rol de receta | Pendiente (prioridad alta: causa del plan "poco contundente") | — |
+| 4.13 | §48 Índice de saciedad estimado (ISE) + importar agua (g/100 g) de USDA + peso final de sopas | Pendiente | 4.12 |
+| 4.14 | §48 Piso de proteína (1,2 g/kg) y proteína por comida; fuentes ordenadas por $ cada 10 g | Pendiente | 4.12 |
+| 4.15 | §48 Holgura del presupuesto (P1000 / canasta base) con mensaje y prioridades | Pendiente | 4.12 |
+| 4.16 | §48 "¿Quedaste con hambre?" en el registro + botón "Hazlo más contundente" | Pendiente | 4.13 |
 
