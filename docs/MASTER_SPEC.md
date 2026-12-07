@@ -757,6 +757,10 @@ Todas las cifras salen de scripts con precios reales y se recalculan cuando se a
   de madrugada) y semanal para el resto (hogar, limpieza, mascotas…). Guardar el **historial** de precio por producto y
   día (mínimo histórico, "precio más bajo de los últimos 30 días", ofertas reales vs "falsas ofertas").
 - La app debe mostrar siempre la fecha del precio, y avisar si tiene más de 7 días.
+- Diseño técnico (cuando se autorice): `import_supermercado.py --solo-alimentos` (salta categorías no alimentarias) y
+  `export_app_supermercados.py` que **combine por categoría** (lo no leído hoy se conserva con su fecha anterior; hoy
+  solo conserva tiendas completas). Historial: archivo aparte por mes (`data/supermercados/historial/AAAA-MM.csv.gz`,
+  ruta;fecha;precio, solo cambios), para no inflar `supermercados.json`.
 
 ### 50.5 Fuentes de esta sección
 - Dennis EA y colaboradores, Obesity 2010 (PubMed 19661958); Parretti HM y colaboradores, Obesity 2015 (PubMed 26237305).
