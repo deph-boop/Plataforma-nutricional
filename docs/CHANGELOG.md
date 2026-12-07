@@ -16,6 +16,9 @@
   proteína); ensalada sí/no; sopa de entrada y postre (no, algunos días = lunes/miércoles/viernes, o todos los días);
   cocinar todos los días o día por medio. Nuevas comidas "Entrada" y "Postre"; 14 postres simples (fruta, compotas,
   yogur, sémola). El plato de fondo solo debe ser al menos la mitad del almuerzo. Recetario: 1.560.
+- Proteína (§49.4): meta según objetivo y entrenamiento de fuerza (nueva pregunta en Mi perfil): mantener 1,3 g/kg
+  (1,6 con fuerza), bajar 1,6 (1,8 con fuerza), subir 1,6 (1,8); con IMC ≥ 30 se usa el peso de referencia (IMC 25).
+  El planificador cumple la proteína en la SEMANA (un día puede quedar 15 % abajo) y el resumen muestra "Proteína de la semana".
 - Supermercado: cada producto muestra el precio del mismo producto (código de barras) en la otra tienda.
 - Lector de supermercados: "1.3 kg" se leía como 13 kg (carnes al vacío); corregido para la próxima lectura semanal.
 
