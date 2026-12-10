@@ -1153,6 +1153,19 @@ function vistaCompras(){
         <br>Lo que sobre no se pierde: queda en tu Despensa y las próximas semanas el plan lo usa primero, así las siguientes compras salen más baratas.
         Si prefieres gastar menos hoy, algunos productos se compran sueltos o a granel en la feria, la verdulería o el almacén.</div>`; })()}` : ""}
     ${ahorroTotal > 0 ? `<div class="chico" style="margin-top:.3rem">Frente a la opción más cara de cada producto, ahorras <strong>${clp(ahorroTotal)}</strong>.</div>`:""}
+    ${(()=>{ // §26 D compra combinada: cuántos lugares visitas y lo que cuesta ir (dato de la persona; no se inventa)
+      const usadas = [...new Set(Object.values(porCat).flat().map(x=>x.tienda).filter(Boolean))];
+      if(usadas.length < 2) return "";
+      const tras = S.prefs.traslado, extra = tras!=null ? n(tras)*(usadas.length-1) : null;
+      const N = Object.keys(necesita).length, una = comp.find(c=>c.cubre===N);
+      return `<div class="desglose" style="margin-top:.5rem">
+        <div class="fila sep"><span>Compras en ${usadas.length} lugares</span><span class="chico">${esc(usadas.join(", "))}</span></div>
+        <div class="fila sep"><span>Traslado a cada lugar extra</span><button class="btn gris chica" id="anota-traslado">${tras!=null ? clp(tras)+" ✎" : "Anotar"}</button></div>
+        ${extra!=null ? `<div class="fila sep"><span>Combinado + traslado</span><strong>${sinPrecio?"≥ ":""}${clp(totalLista + extra)}</strong></div>` : ""}
+        ${una ? `<div class="fila sep"><span>Todo en ${esc(una.tienda)} (tiene los ${N})</span><span>${clp(una.total)}</span></div>
+          ${extra!=null ? `<div class="chico">${totalLista + extra < una.total ? `Conviene repartir: ahorras ${clp(una.total - totalLista - extra)} aun pagando el traslado.` : `Conviene comprar todo en ${esc(una.tienda)}: repartir cuesta ${clp(totalLista + extra - una.total)} más con el traslado.`}</div>` : ""}`
+          : `<div class="chico">Ninguna tienda tiene todos los productos con precio: no se puede comparar con comprar todo en un lugar.</div>`}
+      </div>`; })()}
     ${sinPrecio ? `<div class="aviso" style="margin-top:.6rem">${sinPrecio} producto(s) sin precio registrado. El total todavía está incompleto.</div>`:""}
     <div class="grid2 no-imprimir" style="margin-top:.6rem">
       <button class="btn sec chica" id="lista-compartir">📤 Compartir lista</button>
@@ -4911,6 +4924,7 @@ function conecta(){
   on("[data-slot]","click", e=>{ const [d,f] = e.currentTarget.dataset.slot.split("|"); modalCambiar(parseInt(d,10), f); });
   if($("#armar-semana")) $("#armar-semana").addEventListener("click", modalPlanificar);
   if($("#menu-por-tienda")) $("#menu-por-tienda").addEventListener("click", modalMenuPorTienda);
+  if($("#anota-traslado")) $("#anota-traslado").addEventListener("click", ()=>pideNumero("¿Cuánto te cuesta ir a otro lugar a comprar? (micro, bencina o despacho, en pesos)", S.prefs.traslado || 0, v=>{ S.prefs.traslado = v; guardar("prefs"); render(); }));
   on("[data-vista-cal]","click", e=>{ S.prefs.vistaCal = e.currentTarget.dataset.vistaCal; guardar("prefs"); render(); });
   on("[data-dia-cal]","click", e=>{ S.prefs.diaCal = parseInt(e.currentTarget.dataset.diaCal,10); guardar("prefs"); render(); });
   on("[data-regen-dia]","click", e=>{ e.stopPropagation(); regeneraDia(parseInt(e.currentTarget.dataset.regenDia,10)); });
