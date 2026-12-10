@@ -34,6 +34,12 @@ a{color:var(--verde)}
 <h1>▣ REVISAR FOTOS DE RECETAS</h1>
 <div class="chico">Fotos <b>reales</b> buscadas con lo que dice el nombre de la receta (por ejemplo "albóndigas" + "puré" + "brócoli"). Un revisor automático las ordena: primero la que muestra más componentes, más luminosa y sin texto. Tú eliges con <b>✓ Esta</b> y queda fija para siempre. Toca una foto para verla grande.</div>
 <div id="estado" class="card chico">Cargando…</div>
+<div class="card" id="propias"><h2>📤 Fotos hechas por ti (ChatGPT)</h2>
+  <div class="chico">1) Busca la receta o toca "Siguiente sin foto". 2) Copia su prompt y pégalo en ChatGPT. 3) Guarda la imagen en tu
+  iPhone y súbela aquí: queda como foto fija de la receta (se achica sola a 1250 px).</div>
+  <input id="busca" type="search" placeholder="Buscar receta (ej.: cazuela)" autocomplete="off" style="width:100%;box-sizing:border-box;font:inherit;padding:6px;margin-top:8px;background:#0e1310;color:var(--tinta);border:2px solid #000">
+  <div class="fila"><button class="gris" id="siguiente">➡ Siguiente sin foto</button></div>
+  <div id="resultados"></div><div id="elegida"></div></div>
 <div id="lista"></div>
 <div id="solas"></div>
 <div class="chico">Fotos de <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a>, <a href="https://pixabay.com" target="_blank" rel="noopener">Pixabay</a>, <a href="https://openverse.org" target="_blank" rel="noopener">Openverse</a> y <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>, con licencias que permiten este uso; el crédito de cada una queda en la receta.</div>
@@ -108,4 +114,46 @@ function carga(){
   }, e => { $("#estado").textContent = String(e); });
 }
 carga();
+
+/* ---- fotos del propietario: buscar receta, copiar su prompt y subir la imagen ---- */
+let RECETAS = [], CON_FOTO = {};
+const sinTilde = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const listas = () => Promise.all([fetch("datos/recetas_fotos.json").then(r => r.json()), pide("api/fotos/mapa").catch(() => ({creditos: {}}))])
+  .then(([l, m]) => { RECETAS = l.recetas; CON_FOTO = m.creditos || {}; });
+const bloques = {};
+const detalle = r => (bloques[r.b] ||= fetch(`datos/recetas_detalle/${String(r.b ?? 0).padStart(2, "0")}.json`).then(x => x.json())).then(b => b[r.id] || {});
+function elige(r){
+  $("#resultados").innerHTML = "";
+  const tiene = CON_FOTO[r.id] || r.tieneFoto;
+  $("#elegida").innerHTML = `<div class="card" style="margin:10px 0 0"><h2>${esc(r.nombre)}</h2>
+    <div class="chico">${tiene ? "Ya tiene foto" + (CON_FOTO[r.id] ? ": " + esc(CON_FOTO[r.id]) : "") + ". Si subes otra, la reemplaza." : "Todavía no tiene foto."}</div>
+    ${CON_FOTO[r.id] ? `<img alt="Foto actual" src="api/fotos/img/${encodeURIComponent(r.id)}?v=${Date.now()}" style="width:100%;margin-top:6px;border:2px solid #000">` : ""}
+    <details><summary>Ver prompt</summary><div class="prompt" id="pr">Cargando…</div></details>
+    <div class="fila"><button id="copiar">📋 Copiar prompt</button>
+      <label class="gris" style="display:inline-block"><input id="archivo" type="file" accept="image/*" style="display:none"><span class="boton-sub" style="font-family:ui-monospace,Menlo,monospace;font-weight:700;background:#2a342e;border:3px solid #000;box-shadow:3px 3px 0 #000;padding:.4rem .7rem;display:inline-block;cursor:pointer">📤 Subir foto</span></label></div>
+    <div id="vista"></div></div>`;
+  detalle(r).then(d => { $("#pr").textContent = d.prompt || "Esta receta no tiene prompt en el archivo."; $("#copiar").disabled = !d.prompt;
+    $("#copiar").onclick = () => navigator.clipboard.writeText(d.prompt).then(() => { $("#copiar").textContent = "✓ Copiado"; }, () => alert("No pude copiar: abre 'Ver prompt' y cópialo a mano.")); });
+  $("#archivo").onchange = e => { const f = e.target.files[0]; if(f) achica(f).then(b64 => {
+    $("#vista").innerHTML = `<img alt="Vista previa" src="data:image/jpeg;base64,${b64}" style="width:100%;margin-top:8px;border:2px solid #000">
+      <div class="fila"><button id="guardar">✓ Usar esta foto</button></div>`;
+    $("#guardar").onclick = ev => { ev.target.disabled = true; ev.target.textContent = "Subiendo…";
+      pide("api/fotos/subir", {receta: r.id, img: b64}).then(() => { CON_FOTO[r.id] = "Imagen generada con IA (ChatGPT) por el propietario"; elige(r); carga(); },
+        err => { alert(err); ev.target.disabled = false; ev.target.textContent = "✓ Usar esta foto"; }); };
+  }, err => alert(err)); };
+}
+function achica(f){
+  return new Promise((ok, mal) => { const im = new Image(); im.onload = () => {
+    const k = Math.min(1, 1250 / im.naturalWidth), c = document.createElement("canvas");
+    c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(im.src);
+    let q = 0.86, b64; do { b64 = c.toDataURL("image/jpeg", q).split(",")[1]; q -= 0.08; } while(b64.length > 1300000 && q > 0.4);
+    ok(b64); }; im.onerror = () => mal("No pude leer esa imagen."); im.src = URL.createObjectURL(f); });
+}
+$("#busca").oninput = () => { const q = sinTilde($("#busca").value.trim());
+  const hall = q.length < 2 ? [] : RECETAS.filter(r => sinTilde(r.nombre).includes(q)).slice(0, 8);
+  $("#resultados").innerHTML = hall.map(r => `<div class="fila" style="margin-top:6px"><button class="gris" data-elige="${esc(r.id)}" style="text-align:left;width:100%">${CON_FOTO[r.id] || r.tieneFoto ? "🖼 " : ""}${esc(r.nombre)}</button></div>`).join("");
+  document.querySelectorAll("[data-elige]").forEach(b => b.onclick = () => elige(RECETAS.find(r => r.id === b.dataset.elige))); };
+$("#siguiente").onclick = () => { const r = RECETAS.find(r => !CON_FOTO[r.id] && !r.tieneFoto); if(r) elige(r); else alert("¡Todas las recetas tienen foto!"); };
+listas().catch(() => {});
 </script></body></html>

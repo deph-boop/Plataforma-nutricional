@@ -19,7 +19,7 @@ const DETALLE = {
   "t:alb": { porciones: 4, pasos: ["Mezcla el pollo con pan rallado, huevo y cebolla; forma albóndigas.", "Cuece las papas y haz un puré con leche.", "Sirve con salsa de tomate."],
     ing: [{ n: "Pollo, molido, crudo", g: 500 }, { n: "Pan, francés o vienés", g: 40 }, { n: "Huevo, entero, crudo, fresco", g: 50 }, { n: "Cebollas, crudo", g: 80 },
       { n: "Papas, pulpa y piel, crudo", g: 800 }, { n: "Leche, bajo en grasa", g: 120 }, { n: "Sal, de mesa", g: 4 }, { n: "Salsa de tomate, en conserva", g: 300 }, { n: "Aceite, maravilla", g: 10 }] },
-  "t:sal": { porciones: 2, pasos: ["Hornea el salmón y el camote 20 minutos.", "Cuece los espárragos al vapor."],
+  "t:sal": { prompt: "Genera UNA fotografía de Salmón al horno con camote y espárragos (prompt del propietario).", porciones: 2, pasos: ["Hornea el salmón y el camote 20 minutos.", "Cuece los espárragos al vapor."],
     ing: [{ n: "Pescado, salmón, rosado, crudo", g: 300 }, { n: "Camote, crudo, sin preparar", g: 400 }, { n: "Espárragos, crudo", g: 200 }, { n: "Aceite, oliva", g: 10 }, { n: "Sal, de mesa", g: 2 }] } };
 const ARCH = { "/datos/recetas_fotos.json": { recetas: R }, "/datos/recetas_detalle/00.json": DETALLE, "/datos/fotos_piloto.json": { recetas: ["t:alb", "t:sal"] } };
 const ASSETS = { fetch: async rq => { const p = new URL(rq.url).pathname; return ARCH[p] ? new Response(JSON.stringify(ARCH[p])) : new Response("no", { status: 404 }); } };
@@ -75,6 +75,12 @@ o.configMala = (await pide("/api/fotos/config", { cookie, cuerpo: { modo: "todo"
 o.config = (await pide("/api/fotos/config", { cookie, cuerpo: { umbral: 85 } }))[1].config;
 turno = 0;
 o.regenerar = (await pide("/api/fotos/regenerar", { cookie, cuerpo: { receta: "t:sal", nota: "Que el camote vaya en cubos" } }))[1];
-o.notaEnPrompt = /Owner's note: Que el camote vaya en cubos/.test(prompts[prompts.length - 1].prompt);
+o.notaEnPrompt = /Nota del propietario: Que el camote vaya en cubos/.test(prompts[prompts.length - 1].prompt);
+o.promptPropio = [prompts[2].prompt.startsWith("Genera UNA fotografía de Salmón"), /Correcciones del intento anterior/.test(prompts[3].prompt)];
+const foto = "/9j/" + "A".repeat(400);
+o.subir = await pide("/api/fotos/subir", { cookie, cuerpo: { receta: "t:otra", img: "data:image/jpeg;base64," + foto } });
+o.subirMalo = (await pide("/api/fotos/subir", { cookie, cuerpo: { receta: "t:otra", img: "hola" } }))[0];
+o.subirNoExiste = (await pide("/api/fotos/subir", { cookie, cuerpo: { receta: "t:nada", img: foto } }))[0];
+o.fotoSubida = await pide("/api/fotos/img/t%3Aotra", { cookie });
 o.neuronas = (await pide("/api/fotos/pendientes", { cookie }))[1].hoy;
 console.log(JSON.stringify(o));

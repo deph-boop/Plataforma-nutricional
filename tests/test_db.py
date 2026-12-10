@@ -566,7 +566,8 @@ def test_own_recipes_are_marked_and_complete(built):
         assert r["pasos"] and r["ing"] and r["porciones"] > 0, r["id"]
         assert all(i["ref"] in cat and cat[i["ref"]].get("k") is not None and i["g"] > 0 for i in r["ing"]), r["id"]
         assert not ({"kcal", "prot", "nutricion"} & set(r)), r["id"]
-        assert "img" not in r, r["id"]                                             # §19: sin fotos de licencia dudosa
+        # §19: sin fotos de licencia dudosa; solo se admiten las del propietario (hechas por él con ChatGPT, 2026-12-10)
+        assert "img" not in r or (r["img"].startswith("datos/fotos_propias/") and r["credito"]["autor"] == "Propietario"), r["id"]
     berenjena = next(r for r in cat.values() if r["n"] == "Berenjena, crudo")
     assert berenjena["c"] == "Verduras"                                            # no es huevo
 

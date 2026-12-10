@@ -134,7 +134,7 @@ async function corre(env, modelo, entrada){
     throw e;
   }
 }
-const tipoImg = b64 => b64.startsWith("iVBOR") ? "image/png" : "image/jpeg";
+const tipoImg = b64 => b64.startsWith("iVBOR") ? "image/png" : b64.startsWith("UklGR") ? "image/webp" : "image/jpeg";
 export function preguntaRevision(r){
   const d = describePlato(r.nombre, r.momento);
   const comps = d.partes.map(p => p.en);
@@ -558,6 +558,21 @@ export async function apiFotos(request, env, ruta){
     return json({ok: true, config: await config(env)});
   }
   const b = await cuerpo(request), receta = b && typeof b.receta === "string" ? b.receta.slice(0, 200) : null;
+  if(ruta === "/api/fotos/subir"){              // foto hecha por el propietario (p. ej. en ChatGPT con su prompt): queda aprobada
+    const r = receta && (await listaRecetas(env)).find(x => x.id === receta);
+    if(!r) return json({error: "Receta desconocida."}, 404);
+    const img = typeof b.img === "string" ? b.img.replace(/^data:[^,]*,/, "") : "";
+    if(!/^(\/9j\/|iVBOR|UklGR)/.test(img)) return json({error: "El archivo no es una imagen JPG, PNG o WebP."}, 400);
+    if(img.length > 1_400_000) return json({error: "La foto es demasiado grande (máximo ~1 MB)."}, 413);
+    const credito = "Imagen generada con IA (ChatGPT) por el propietario", ahora = new Date().toISOString();
+    await env.DB.batch([
+      env.DB.prepare("INSERT OR REPLACE INTO foto_ok (receta, img, tipo, credito, pagina, aprobado) VALUES (?, ?, ?, ?, NULL, ?)").bind(receta, img, tipoImg(img), credito, ahora),
+      env.DB.prepare("INSERT INTO foto_estado (receta, nombre, estado, buscado, decidido) VALUES (?, ?, 'aprobada', ?, ?) " +
+        "ON CONFLICT(receta) DO UPDATE SET estado = 'aprobada', decidido = excluded.decidido").bind(receta, r.nombre, ahora, ahora),
+      env.DB.prepare("UPDATE foto_trabajo SET etapa = 'aprobada', actualizado = ? WHERE receta = ?").bind(ahora, receta),
+      env.DB.prepare("DELETE FROM foto_auto WHERE receta = ?").bind(receta)]);
+    return json({ok: true, receta, nombre: r.nombre, credito});
+  }
   const est = receta && await env.DB.prepare("SELECT nombre FROM foto_estado WHERE receta = ?").bind(receta).first();
   if(!est) return json({error: "Receta desconocida."}, 404);
   const ahora = new Date().toISOString();

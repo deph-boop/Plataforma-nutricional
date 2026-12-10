@@ -99,4 +99,6 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.45 | §53 Revisar el piloto (20 recetas) con el propietario y ajustar reglas/umbral | Pendiente | — |
 | 4.46 | §53 Pasar a "IA en todas" (gratis ~30/día) o pagado con presupuesto autorizado | Pendiente (requiere decisión del propietario) | — |
 | 4.47 | §53 Variantes WebP, base numérica de propiedades con fuentes, investigación de recetas complejas, imágenes de referencia | Pendiente | — |
+| 4.48 | §53.5 Prompts del propietario en la IA + subir fotos hechas en ChatGPT + 10 fotos de ejemplo fijas | Hecho | tests/test_worker.py::test_fotos_ia_piloto_con_ficha_visual |
+| 4.49 | §53.5 Subir fotos de ChatGPT para el resto de las recetas (propietario) | Pendiente (lo hace el propietario) | — |
 

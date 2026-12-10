@@ -23,3 +23,7 @@ Cualquier servicio pagado requiere autorización previa del propietario.
   · Workers Paid (US$5/mes + US$0,011 por 1.000 neuronas sobre 10.000/día): ≈ US$5 de uso + el plan. REQUIERE AUTORIZACIÓN.
   · OpenAI gpt-image-1.5 calidad media (US$0,034/imagen): ≈ US$55–110 según 1–2 intentos. REQUIERE AUTORIZACIÓN.
 - Cifras estimadas con precios publicados; medir el uso real del piloto en el panel de Cloudflare antes de decidir.
+
+## 2026-12-10 · Fotos hechas por el propietario en ChatGPT
+- $0 para el proyecto: las genera el propietario con su propia cuenta de ChatGPT y las sube a la app (D1, ~200 KB c/u;
+  1.556 fotos ≈ 300 MB, dentro de lo gratis de D1 de 5 GB). La IA del Worker sigue en el tramo gratis.

@@ -122,3 +122,8 @@ def test_fotos_ia_piloto_con_ficha_visual():
     assert o["aprobar"][1]["credito"] == "Imagen generada con IA (Workers AI · FLUX.2 klein)" and o["etapaAlb"] == "aprobada" and o["auditoria"] == 2
     assert o["configMala"] == 400 and o["config"]["umbral"] == "85"
     assert o["regenerar"]["hechos"] == 3 and o["notaEnPrompt"] is True and o["neuronas"]["agotado"] is False
+    # prompt del propietario (CSV) se usa tal cual, con las correcciones agregadas al final
+    assert o["promptPropio"] == [True, True]
+    # foto subida por el propietario: queda aprobada con su crédito; se rechaza lo que no es imagen o receta desconocida
+    assert o["subir"][0] == 200 and o["subir"][1]["credito"] == "Imagen generada con IA (ChatGPT) por el propietario"
+    assert o["subirMalo"] == 400 and o["subirNoExiste"] == 404 and o["fotoSubida"] == [200, "image/jpeg"]

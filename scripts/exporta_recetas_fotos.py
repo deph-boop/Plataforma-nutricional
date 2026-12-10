@@ -4,7 +4,7 @@ Deja id, nombre, momento e ingredientes principales (para el texto de la imagen)
 al final las que ya traen una (para poder reemplazar las que no se ven bien), salvo las 3 de referencia.
 Uso: python3 scripts/exporta_recetas_fotos.py
 """
-import json, re, sys
+import csv, json, re, sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -12,6 +12,13 @@ HTML = RAIZ / "app" / "Mi alimentacion v1.4.html"
 SALIDA = RAIZ / "app" / "datos" / "recetas_fotos.json"
 DETALLE = RAIZ / "app" / "datos" / "recetas_detalle"   # bloques de 100 recetas con ingredientes completos y pasos (ficha visual)
 BLOQUE = 100
+PROMPTS = RAIZ / "data" / "fotos" / "recetas_prompts.csv"   # prompts del propietario (hechos con ChatGPT, 2026-12-10), por nombre de receta
+
+def prompts_propietario():
+    if not PROMPTS.exists(): return {}
+    csv.field_size_limit(10**8)
+    with PROMPTS.open(encoding="utf-8-sig", newline="") as f:
+        return {row["Receta"].strip(): row["Prompt"].strip() for row in csv.DictReader(f, delimiter=";") if row.get("Prompt")}
 
 def recetas(html):
     dec = json.JSONDecoder(); vistos = {}
@@ -47,6 +54,7 @@ def main():
     lista.sort(key=lambda r: (bool(r.get("tieneFoto")), r["id"].startswith("casa:fit"), r["id"]))
     # detalle para la ficha visual: nombre del catálogo y gramos de TODA la receta (la ficha divide por porciones)
     por_id = {r["id"]: r for r in rs}
+    pp = prompts_propietario(); con_prompt = 0
     DETALLE.mkdir(parents=True, exist_ok=True)
     for f in DETALLE.glob("*.json"): f.unlink()
     for k in range(0, len(lista), BLOQUE):
@@ -55,11 +63,12 @@ def main():
             r = por_id[x["id"]]; x["b"] = k // BLOQUE
             bloque[r["id"]] = {"porciones": r.get("porciones"), "pasos": r.get("pasos", []),
                 "ing": [{"n": cat.get(i.get("ref")) or alims.get(i.get("alim")) or "?", "g": i.get("g")} for i in r.get("ing", [])]}
+            if r["nombre"] in pp: bloque[r["id"]]["prompt"] = pp[r["nombre"]]; con_prompt += 1
         (DETALLE / f"{k // BLOQUE:02d}.json").write_text(json.dumps(bloque, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     SALIDA.write_text(json.dumps({"recetas": lista}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     sin_ing = sum(1 for r in lista if not r["ing"])
     print(f"{len(rs)} recetas · {len(lista)} en la lista ({sum(1 for r in lista if r.get('tieneFoto'))} ya con foto, al final) · "
-          f"{sin_ing} sin ingredientes reconocidos · {SALIDA.stat().st_size // 1024} KB")
+          f"{sin_ing} sin ingredientes reconocidos · {con_prompt} con prompt del propietario (de {len(pp)} en el CSV) · {SALIDA.stat().st_size // 1024} KB")
 
 if __name__ == "__main__":
     sys.exit(main())

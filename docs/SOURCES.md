@@ -160,3 +160,8 @@ Una visita por sitio a robots.txt y portada desde GitHub Actions (run 4785230793
 ## 2026-12-10 · Referencias de estilo de fotos
 - docs/referencias_fotos/*.jpg: 7 imágenes generadas por el propietario con ChatGPT (capturas recortadas). Solo guían
   el estilo del prompt; no se muestran en la app ni se envían al generador.
+
+## 2026-12-10 · Prompts y fotos del propietario
+- data/fotos/recetas_prompts.csv: prompts por receta redactados por el propietario con ChatGPT (columna Prompt), 1.560 filas.
+- app/datos/fotos_propias/*.jpg: 10 imágenes generadas por el propietario con ChatGPT; uso propio, crédito
+  "Propietario · imagen generada con IA (ChatGPT)". Las fotos subidas desde /fotos-revisar.html llevan el mismo crédito.

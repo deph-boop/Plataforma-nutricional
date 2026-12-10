@@ -81,6 +81,11 @@ def main(html_path):
     if errores:
         print("\n".join(errores))
         sys.exit(1)
+    # conserva las fotos propias del propietario (app/datos/fotos_propias/, 2026-12-10) al regenerar las recetas
+    fotos = {r["id"]: (r["img"], r.get("credito")) for r in rc["recetas"]
+             if r["id"].startswith("casa:") and str(r.get("img", "")).startswith("datos/fotos_propias/")}
+    for r in nuevas:
+        if r["id"] in fotos: r["img"], r["credito"] = fotos[r["id"]]
     rc["recetas"] = previas + nuevas
     rc["version"] = "4.1"
     rc["propias"] = {"cantidad": len(nuevas), "estado": "propuesta pendiente de revisión",

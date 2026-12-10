@@ -1,5 +1,11 @@
 # Progreso
 
+## Estado actual (2026-12-10, fotos 6) — PROMPTS Y FOTOS DEL PROPIETARIO
+- La IA usa ahora el prompt del propietario de cada receta (data/fotos/recetas_prompts.csv), tal cual.
+- Nuevo en /fotos-revisar.html: buscar receta, "Copiar prompt" y "Subir foto" (hecha en ChatGPT) → queda fija.
+- Las 10 fotos de ejemplo del propietario ya son las fotos de sus recetas (app/datos/fotos_propias/).
+- Próxima acción: el propietario sube más fotos desde ChatGPT; ver si FLUX.2 klein se acerca con los mismos prompts.
+
 ## Estado actual (2026-12-10, fotos 4) — PILOTO IA CON FICHA VISUAL
 - Implementada la especificación del propietario (MASTER_SPEC §53): ficha visual por receta, FLUX.2 klein, control de
   calidad de 100 puntos (umbral 90), hasta 3 intentos con correcciones, revisión manual obligatoria.

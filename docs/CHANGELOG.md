@@ -1,4 +1,10 @@
 # Cambios
+## 2026-12-10 · Fotos 6: prompts y fotos del propietario
+- data/fotos/recetas_prompts.csv → prompt por receta en app/datos/recetas_detalle; la IA lo usa tal cual (worker/ficha.js).
+- POST /api/fotos/subir y sección "📤 Fotos hechas por ti (ChatGPT)" en /fotos-revisar.html (achica a 1.250 px en el teléfono).
+- 10 fotos del propietario como fotos fijas (app/datos/fotos_propias/); srcFoto usa también la foto de la receta original (ref).
+- scripts/agrega_recetas_propias.py conserva esas fotos si se regeneran las recetas.
+
 ## 2026-12-10 · Recetario en PDF
 - scripts/recetario.py: PDF con todas las recetas (ingredientes en gramos y preparación), índice por momento del día y marca "propuesta sin revisar".
 

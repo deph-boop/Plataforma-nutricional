@@ -318,7 +318,13 @@ export function fichaVisual(r, opciones = {}){
     prohibited_ingredients: prohibidos, uncertainties: incertidumbres, research_sources: [],
     confidence_score: confianza, notas_usuario: opciones.nota || "", correcciones: opciones.correcciones || "",
   };
-  ficha.positive_prompt = promptPositivo(ficha, plato, metodos, brillo);
+  /* Si el propietario dejó su prompt para la receta (data/fotos/recetas_prompts.csv), se usa tal cual; solo se le suman
+     las correcciones del revisor y la nota del propietario. Si no, se arma el prompt automático en inglés. */
+  ficha.prompt_origen = r.prompt ? "propietario" : "automatico";
+  ficha.positive_prompt = r.prompt
+    ? [r.prompt, ficha.correcciones ? `Correcciones del intento anterior (revisor automático, en inglés): ${ficha.correcciones}` : "",
+       ficha.notas_usuario ? `Nota del propietario: ${ficha.notas_usuario}` : ""].filter(Boolean).join(" ")
+    : promptPositivo(ficha, plato, metodos, brillo);
   ficha.negative_prompt = NEGATIVO;
   return ficha;
 }

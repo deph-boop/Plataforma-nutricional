@@ -945,3 +945,15 @@ El propietario pidió dejar en un solo lugar todo lo que ha pedido. Detalle en c
   en el Worker; se guarda la imagen en D1); módulo de investigación de recetas complejas; base numérica de propiedades
   con fuentes; imágenes de referencia de estilo (los enlaces de ChatGPT no se pueden abrir desde la sesión); proveedor
   pagado (OpenAI) que requiere presupuesto autorizado.
+
+### 53.5 Prompts y fotos del propietario (2026-12-10)
+- El propietario entregó `data/fotos/recetas_prompts.csv`: un prompt en español por receta (1.560), hecho con ChatGPT a
+  partir del recetario, y 10 imágenes generadas con esos prompts. Es el formato EXACTO que quiere para las fotos.
+- El exportador copia cada prompt a `app/datos/recetas_detalle/` (por nombre de receta: 1.556 de 1.556 en la lista).
+  La IA del Worker usa ese prompt tal cual; solo le suma al final las correcciones del revisor y la nota del propietario.
+  Si una receta no tiene prompt, se usa el automático (§53.2).
+- Camino recomendado y gratis para la calidad de los ejemplos: el propietario genera en ChatGPT y sube la imagen en
+  /fotos-revisar.html ("📤 Fotos hechas por ti": buscar receta o "Siguiente sin foto" → "Copiar prompt" → "Subir foto").
+  Queda aprobada en D1 (foto_ok) con el crédito "Imagen generada con IA (ChatGPT) por el propietario"; se achica a 1.250 px.
+- Las 10 imágenes de ejemplo quedaron como fotos fijas de sus recetas (`app/datos/fotos_propias/`). Las recetas copiadas
+  a "mis recetas" ahora usan la foto aprobada o la del recetario original (srcFoto busca también por `ref`).
