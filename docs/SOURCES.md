@@ -156,3 +156,7 @@ Una visita por sitio a robots.txt y portada desde GitHub Actions (run 4785230793
   nunca como fotografía real.
 - Llama 3.2 11B Vision (revisor): https://developers.cloudflare.com/workers-ai/models/llama-3.2-11b-vision-instruct/ (licencia Meta, aceptada con "agree").
 - Referencia de precios (no usado): OpenAI gpt-image-1.5 https://platform.openai.com/docs/models/gpt-image-1.5
+
+## 2026-12-10 · Referencias de estilo de fotos
+- docs/referencias_fotos/*.jpg: 7 imágenes generadas por el propietario con ChatGPT (capturas recortadas). Solo guían
+  el estilo del prompt; no se muestran en la app ni se envían al generador.

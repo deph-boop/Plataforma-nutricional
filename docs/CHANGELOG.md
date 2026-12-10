@@ -1,4 +1,9 @@
 # Cambios
+## 2026-12-10 · Fotos 5: estilo de las referencias del propietario
+- worker/ficha.js: fondos oscuros, luz lateral "moody", poca profundidad de campo, cerámica artesanal, accesorios
+  desenfocados (servilleta, cubierto, frutas de la receta), vapor en sopas; el revisor acepta esos accesorios.
+- docs/referencias_fotos/: 7 imágenes de referencia recortadas de las capturas del propietario.
+
 ## 2026-12-10 · Fotos 4: piloto IA con ficha visual y control de calidad (§53)
 - worker/ficha.js: interpretación culinaria (visibilidad, cocción, estructura, porción), ficha JSON, prompt y revisión 100 puntos.
 - worker/fotos_reales.js: modos piloto / ia / reales; FLUX.2 klein; 3 intentos con correcciones; tablas foto_config,

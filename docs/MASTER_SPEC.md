@@ -918,6 +918,12 @@ El propietario pidió dejar en un solo lugar todo lo que ha pedido. Detalle en c
 - Identidad fotográfica fija: editorial, luz natural lateral, 5:4 (1024×816), 45–65°, 50–85 mm, fondo piedra oscura /
   madera / neutro, cerámica mate, sin texto, sin manos, sin adornos que no estén en la receta (perejil, limón, etc.).
   Cocina tradicional chilena → greda. Fondo y color de plato por receta (fijos, no al azar en cada intento).
+- Estilo ajustado a las 7 referencias del propietario (`docs/referencias_fotos/`, hechas por él con ChatGPT): fondos
+  oscuros (pizarra, concreto gris, verde profundo, nogal), luz lateral de ventana con sombras suaves ("moody"), poca
+  profundidad de campo, encuadre cercano (el plato ocupa ~2/3), cerámica artesanal mate (negra, crema moteada con borde
+  café, verde oscura, café rústica), vaso de vidrio para batidos, vapor suave en sopas/guisos. Accesorios desenfocados:
+  servilleta de lino y cubierto; en batidos, postres y desayunos, hasta 2 frutas crudas QUE ESTÁN en la receta. Las
+  referencias traen adornos (perejil, menta) que no siempre están en la receta: se mantiene la regla de no agregarlos.
 
 ### 53.3 Generación y control de calidad
 - Modelo: FLUX.2 klein 4B en Workers AI (≈105 neuronas por imagen, dentro del tramo gratis).

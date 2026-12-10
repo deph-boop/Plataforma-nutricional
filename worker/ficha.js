@@ -236,8 +236,14 @@ const CAMARA = {
   ensalada: "overhead or 60-degree angle", bowl: "overhead or 60-degree angle", sopa: "50 to 60-degree angle", crema: "60-degree angle",
 };
 const TRADICIONAL = /cazuela|pastel de choclo|porotos granados|charquican|humitas|porotos con riendas|ajiaco|carbonada|chupe/;
-const FONDOS = ["a dark slate stone surface", "a natural light oak wooden table", "a warm neutral linen-covered table", "a dark walnut wooden table"];
-const PLATOS_COLOR = ["matte warm white", "matte light grey", "matte charcoal black", "matte sand beige"];
+/* Estilo de las 7 referencias del propietario (docs/referencias_fotos/): fondos oscuros y "moody", luz lateral de ventana,
+   poca profundidad de campo, cerámica artesanal mate. */
+const FONDOS = ["a dark charcoal slate stone surface", "a dark textured concrete surface in deep grey", "a deep dark green textured plaster surface", "a dark rustic walnut wooden table"];
+const PLATOS_COLOR = ["matte charcoal black stoneware", "speckled cream stoneware with a raw brown rim", "matte dark green stoneware", "rustic brown glazed stoneware"];
+const LUZ = "soft directional natural window light from one side, low-key moody editorial lighting with deep soft shadows and gentle highlights on moist surfaces";
+/* Accesorios de fondo, desenfocados: solo objetos neutros o ingredientes que SÍ están en la receta. */
+const CON_INGREDIENTES = ["batido", "postre", "reposteria", "untable", "bebida"];
+const CALIENTE = ["sopa", "crema", "guiso"];
 /* Lo que el generador suele inventar "de adorno" (regla 10 del documento). */
 const ADORNOS = {"fresh parsley": /perejil/, "fresh cilantro": /cilantro/, rosemary: /romero/, "fresh basil": /albahaca/,
   "sesame or other seeds": /semilla|sesamo|chia|linaza/, nuts: /frutos secos|nueces|almendras|mani|pistacho/, "lemon wedges": /limon/,
@@ -287,9 +293,13 @@ export function fichaVisual(r, opciones = {}){
   const gTotal = ings.filter(x => x.visibilidad !== "no_visible").reduce((s, x) => s + (x.cocido_g_estimado ? (x.cocido_g_estimado[0] + x.cocido_g_estimado[1]) / 2 : x.g_porcion), 0);
   const tradicional = TRADICIONAL.test(nom);
   const h = hash(r.id);
-  const vajilla = tradicional ? "a traditional Chilean brown clay (greda) bowl or dish" : `${VAJILLA[estructura] || VAJILLA.unico}, ${PLATOS_COLOR[h % PLATOS_COLOR.length]}`;
+  const vajilla = tradicional ? "a traditional Chilean brown clay (greda) bowl or dish" : (v => /glass|wooden/.test(v) ? v : `${v}, ${PLATOS_COLOR[h % PLATOS_COLOR.length]}`)(VAJILLA[estructura] || VAJILLA.unico);
   const camara = CAMARA[estructura] || "45 to 60-degree angle";
   const fondo = FONDOS[(h >> 3) % FONDOS.length];
+  const frutas = CON_INGREDIENTES.includes(estructura) || r.momento === "desayuno"
+    ? [...new Set(ings.filter(x => x.rol === "fruta" && x.visibilidad !== "no_visible").sort((a, b) => b.g_porcion - a.g_porcion).map(x => x.en))].slice(0, 2) : [];
+  const accesorios = ["a folded linen napkin", ["batido", "bebida"].includes(estructura) ? null : ["sopa", "crema", "postre", "untable"].includes(estructura) ? "a spoon" : "a fork"].filter(Boolean)
+    .concat(frutas.map(en => `a few whole or halved raw ${en} (an ingredient of this recipe)`));
   if(plato.faltan.length) incertidumbres.push("palabras del nombre sin traducir: " + plato.faltan.join(", "));
   if(!metodos.length && !["ensalada", "batido", "bowl", "bocadillo"].includes(estructura)) incertidumbres.push("método de cocción no reconocido en los pasos");
   const confianza = Math.max(0.3, Math.round((1 - 0.12 * incertidumbres.length - (estructura === "unico" ? 0.1 : 0)) * 100) / 100);
@@ -303,8 +313,8 @@ export function fichaVisual(r, opciones = {}){
     partially_visible_ingredients: mezclados.map(x => ({en: x.en, g: x.g_porcion})),
     hidden_ingredients: ocultos.map(x => ({en: x.en, como: x.visibilidad})).concat(brillo ? [{en: "oil/butter", como: "brillo"}] : []),
     cooking_methods: metodos.map(m => m.en), vessel_type: vajilla, camera_angle: camara,
-    lighting_description: "soft diffuse natural side light from a window, gradual realistic shadows",
-    background_description: fondo, visual_style: "editorial cookbook food photography, photorealistic",
+    lighting_description: LUZ, props: accesorios, steam: CALIENTE.includes(estructura) || tradicional && estructura !== "capas",
+    background_description: fondo, visual_style: "moody dark editorial food photography, photorealistic",
     prohibited_ingredients: prohibidos, uncertainties: incertidumbres, research_sources: [],
     confidence_score: confianza, notas_usuario: opciones.nota || "", correcciones: opciones.correcciones || "",
   };
@@ -343,8 +353,10 @@ function promptPositivo(f, plato, metodos, brillo){
     brillo ? "Oil only shows as a light natural sheen." : "",
     metodos.length ? `Cooking methods used in the recipe: ${metodos.map(m => m.en).join(", ")}${metodos.some(m => m.en === "grilled") ? "" : ", so no grill marks"}.` : "",
     `About ${f.serving_weight_g_estimado} g of food in total, a modest realistic portion that fits the vessel, not heaped.`,
-    `Served in ${f.vessel_type}, on ${f.background_description}, minimal props.`,
-    `Camera: ${f.camera_angle}, 50-85 mm lens look, moderate depth of field, sharp focus on the food; ${f.lighting_description}.`,
+    `Served in ${f.vessel_type}, on ${f.background_description}.`,
+    `Softly out-of-focus in the background: ${lista(f.props)}; nothing else.`,
+    f.steam ? "A gentle wisp of steam rises from the hot food." : "",
+    `Camera: ${f.camera_angle}, close framing so the dish fills about two thirds of the frame, 50-85 mm lens look, shallow depth of field (around f/2.8) with sharp focus on the food and a softly blurred background; ${f.lighting_description}.`,
     "Natural true-to-life colors, detailed real textures, small organic imperfections; genuinely cooked food, not styled plastic.",
     f.prohibited_ingredients.length ? `Do not add anything that is not in the recipe: no ${lista(f.prohibited_ingredients)}.` : "",
     f.correcciones ? `Corrections from the previous attempt: ${f.correcciones}` : "",
@@ -365,6 +377,8 @@ export function preguntaCalidad(f){
     `"scores": {"ingredient_fidelity": 0-25, "proportions": 0-20, "photorealism": 0-15, "cooking_fidelity": 0-10, ` +
     `"textures_colors": 0-10, "composition": 0-10, "visual_identity": 0-5, "technical_quality": 0-5}, ` +
     `"critical_errors": [short strings], "corrections": "short instructions to fix the next attempt"}. ` +
+    `Blurred background props (napkin, cutlery, raw ingredients that are in the recipe) are allowed and are not extra foods. ` +
+    `Target style for visual_identity: moody dark editorial food photo, side window light, shallow depth of field. ` +
     `You cannot measure grams from a photo: judge proportions only as plausible or not.`;
 }
 const MAXIMOS = {ingredient_fidelity: 25, proportions: 20, photorealism: 15, cooking_fidelity: 10, textures_colors: 10, composition: 10, visual_identity: 5, technical_quality: 5};
