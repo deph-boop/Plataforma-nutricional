@@ -56,6 +56,19 @@ def main(urls):
             except Exception as e:  # noqa: BLE001
                 print(f"\n## {url}: {type(e).__name__}")
             print(f"\n## {url}: {len(vistos)} respuestas JSON con precios")
+            try:
+                texto = pag.inner_text("body")
+                precios = re.findall(r"\$\s?\d{1,3}(?:\.\d{3})+|\$\s?\d{3,}", texto)
+                enlaces = pag.eval_on_selector_all("a[href]", "as => as.map(a => a.getAttribute('href'))")
+                prods = sorted({e for e in enlaces if e and re.search(r"/product/|/p$|/p/", e)})
+                print(f"Título: {pag.title()[:80]} · precios visibles: {len(precios)} (ej. {precios[:4]}) · enlaces a productos: {len(prods)} (ej. {prods[:3]})")
+                nd = pag.eval_on_selector("#__NEXT_DATA__", "e => e.textContent") if pag.query_selector("#__NEXT_DATA__") else None
+                if nd:
+                    print("NEXT_DATA:", len(nd), "caracteres; campos:", claves(json.loads(nd))[:30])
+                cats = sorted({e for e in enlaces if e and "/category/" in e})
+                print(f"Categorías enlazadas: {len(cats)} (ej. {cats[:6]})")
+            except Exception as e:  # noqa: BLE001
+                print("No se pudo leer la página:", type(e).__name__)
             for m, u, st, n, ks, post in vistos[:6]:
                 print(f"- {m} {u[:300]} → {st}, {n} caracteres")
                 if post:
