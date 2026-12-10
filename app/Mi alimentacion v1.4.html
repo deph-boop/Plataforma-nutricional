@@ -339,7 +339,9 @@ function costoUnidadUtil(p){
   else if(p.mermaTipo==="un") u = u - n(p.merma);
   return u>0 ? n(p.precio)/u : null;
 }
-function preciosDe(id){ return S.precios.filter(p=>p.alim===id); }
+/* §26 C: mientras TIENDA_SOLO tiene una tienda, la app costea solo con los precios de esa tienda (menú por supermercado) */
+let TIENDA_SOLO = null;
+function preciosDe(id){ return S.precios.filter(p=>p.alim===id && (!TIENDA_SOLO || p.tienda===TIENDA_SOLO)); }
 function diasDesde(fecha){ return Math.round((new Date() - new Date(fecha+"T12:00:00"))/(1000*60*60*24)); }
 function esAntiguo(p){ return diasDesde(p.fecha) > 21; }
 const normaliza = s => String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").trim();
@@ -889,6 +891,32 @@ function vistaCalLarga(nSem){
     <div class="chico">Costo estimado de las ${nSem} semanas con los precios de hoy.
     ${semanasG().length ? "Elige qué semana guardada comes cada semana." : "Guarda semanas que te gusten (abajo) para alternarlas."}</div></div>${tarjetas}`;
 }
+/* §26 C: un menú optimizado para cada supermercado (solo con sus precios). No cambia tu semana hasta que eliges uno. */
+function modalMenuPorTienda(){
+  abreModal(`<h2>🏪 Un menú para cada tienda</h2><div id="mt-res" class="chico">Armando un menú con los precios de cada tienda…</div>`);
+  preparaPlanificador(()=>{ setTimeout(()=>{
+    const tiendas = [...new Set(S.precios.filter(p=>p.origen==="superweb").map(p=>p.tienda))].filter(t=>tiendaOk(t));
+    const modo = (S.prefs.ultimoPlan||{}).modo || "equilibrado", res = [];
+    const planBak = S.plan, fijos = {}; Object.entries(S.plan||{}).forEach(([k,s])=>{ if(s && s.fijo) fijos[k] = s; });
+    try{
+      tiendas.forEach(t=>{ TIENDA_SOLO = t; S.plan = Object.assign({}, fijos);
+        const r = planificaSemana(modo); res.push({t, plan:r.plan, u:r.resumen}); });
+    } finally { TIENDA_SOLO = null; S.plan = planBak; }
+    res.sort((a,b)=> (a.u.nSinPrecio||0)-(b.u.nSinPrecio||0) || a.u.costo-b.u.costo);
+    if(!$("#mt-res")) return;
+    $("#mt-res").innerHTML = `<p>Cada menú usa solo los precios de esa tienda. Si falta el precio de un ingrediente, el costo es "≥" y la tienda no se declara más barata.</p>
+      <table><thead><tr><th>Tienda</th><th class="num">Semana</th><th class="num">Sin precio</th><th></th></tr></thead><tbody>
+      ${res.map((x,i)=>`<tr><td>${esc(x.t)}${i===0 && !x.u.nSinPrecio ? ' <span class="pastilla ok">más barata</span>' : ""}</td>
+        <td class="num">${x.u.nSinPrecio?"≥ ":""}${clp(x.u.costo)}</td><td class="num">${x.u.nSinPrecio||0}</td>
+        <td><button class="btn sec chica" data-usa-menu="${i}">Usar</button></td></tr>`).join("")}</tbody></table>
+      <p class="chico">Precios online de cada sitio, sin tienda elegida: en tu local de Temuco pueden variar.</p>
+      <button class="btn gris bloque" id="mt-cerrar">Cerrar</button>`;
+    $("#mt-cerrar").addEventListener("click", cierraModal);
+    document.querySelectorAll("[data-usa-menu]").forEach(b=>b.addEventListener("click", ()=>{
+      const x = res[+b.dataset.usaMenu]; S.plan = x.plan; S.prefs.ultimoPlan = Object.assign({}, x.u, {tienda:x.t});
+      S.compras.tiendaTodo = x.t; guardar("plan","prefs","compras"); cierraModal(); ir("semana"); avisa(`Listo: tu semana es el menú de ${x.t}.`); }));
+  }, 30); });
+}
 /* §24 volver a armar un solo día: los demás días quedan fijos mientras el planificador trabaja */
 function regeneraDia(dia){
   const boton = document.querySelector(`[data-regen-dia="${dia}"]`); if(boton){ boton.disabled = true; boton.textContent = "…"; }
@@ -1095,7 +1123,7 @@ function vistaCompras(){
       total += o.costo; cubre++;
     });
     return {tienda:tn, total, cubre};
-  }).filter(x=>x.cubre>0).sort((a,b)=>a.total-b.total);
+  }).filter(x=>x.cubre>0).sort((a,b)=> b.cubre-a.cubre || a.total-b.total);   // §26: primero las que tienen todo
 
   const marcados = S.compras.marcados || [];
   LISTA_ULT = {uso: usoSemana, cats: Object.keys(porCat).sort((x,y)=>ordenPas.indexOf(x)-ordenPas.indexOf(y)).map(c=>[c, porCat[c]]), total: totalLista, sinPrecio};
@@ -1135,10 +1163,11 @@ function vistaCompras(){
   ${comp.length>1 ? `<div class="tarjeta">
     <h2>Dónde conviene comprar</h2>
     <table><thead><tr><th>Tienda</th><th class="num">Cubre</th><th class="num">Total</th></tr></thead><tbody>
-    ${comp.slice(0,6).map((c,i)=>`<tr data-tienda-todo="${esc(c.tienda)}" style="cursor:pointer"><td>${esc(c.tienda)}${i===0?' <span class="pastilla ok">más barata</span>':""}${S.compras.tiendaTodo===c.tienda?' <span class="pastilla">elegida</span>':""}</td>
-      <td class="num">${c.cubre}/${Object.keys(necesita).length}</td><td class="num">${clp(c.total)}</td></tr>`).join("")}
+    ${comp.slice(0,6).map((c,i)=>`<tr data-tienda-todo="${esc(c.tienda)}" style="cursor:pointer"><td>${esc(c.tienda)}${i===0 && c.cubre===Object.keys(necesita).length?' <span class="pastilla ok">más barata</span>':""}${S.compras.tiendaTodo===c.tienda?' <span class="pastilla">elegida</span>':""}</td>
+      <td class="num">${c.cubre}/${Object.keys(necesita).length} (${Math.round(c.cubre/Object.keys(necesita).length*100)} %)</td><td class="num">${c.cubre<Object.keys(necesita).length?"≥ ":""}${clp(c.total)}</td></tr>`).join("")}
     </tbody></table>
-    <div class="chico" style="margin-top:.4rem">Compara solo los productos que tienen precio en cada tienda. Toca una tienda para comprar todo ahí.</div>
+    <div class="chico" style="margin-top:.4rem">Primero las tiendas que tienen todos los productos. Una tienda con productos sin precio no se declara más barata: su total es "≥" (falta sumar lo que no tiene). Toca una tienda para comprar todo ahí.</div>
+    <button class="btn sec chica bloque" id="menu-por-tienda" style="margin-top:.5rem">🏪 Armar un menú distinto para cada tienda</button>
   </div>`:""}
 
   ${Object.keys(porCat).sort((x,y)=>ordenPas.indexOf(x)-ordenPas.indexOf(y)).map(cat=>`
@@ -4272,7 +4301,7 @@ const NO_COMPRA = /^(sal|agua|pimienta|oregano|comino|aji de color|aji, color|me
 let ENVASE_CACHE = {k:"", m:{}};
 function envaseMinDe(id){
   if(typeof vigentesPorTienda !== "function" || typeof gramosDePrecio !== "function") return 0;
-  const k = S.precios.length+"|"+(S.precios[S.precios.length-1]||{}).id;
+  const k = (TIENDA_SOLO||"")+"|"+S.precios.length+"|"+(S.precios[S.precios.length-1]||{}).id;
   if(ENVASE_CACHE.k !== k) ENVASE_CACHE = {k, m:{}};
   if(ENVASE_CACHE.m[id] == null){
     let m = 0; Object.values(vigentesPorTienda(id)).forEach(t=>Object.values(t).forEach(p=>{
@@ -4881,6 +4910,7 @@ function conecta(){
   if($("#volver-semana")) $("#volver-semana").addEventListener("click", ()=>ir("semana"));
   on("[data-slot]","click", e=>{ const [d,f] = e.currentTarget.dataset.slot.split("|"); modalCambiar(parseInt(d,10), f); });
   if($("#armar-semana")) $("#armar-semana").addEventListener("click", modalPlanificar);
+  if($("#menu-por-tienda")) $("#menu-por-tienda").addEventListener("click", modalMenuPorTienda);
   on("[data-vista-cal]","click", e=>{ S.prefs.vistaCal = e.currentTarget.dataset.vistaCal; guardar("prefs"); render(); });
   on("[data-dia-cal]","click", e=>{ S.prefs.diaCal = parseInt(e.currentTarget.dataset.diaCal,10); guardar("prefs"); render(); });
   on("[data-regen-dia]","click", e=>{ e.stopPropagation(); regeneraDia(parseInt(e.currentTarget.dataset.regenDia,10)); });
