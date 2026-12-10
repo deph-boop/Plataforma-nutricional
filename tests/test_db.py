@@ -735,3 +735,6 @@ def test_lector_smu_lee_productos_de_la_pagina():
     assert g["precio"] is None and g["precio_normal"] is None
     assert smu.plata("$1.495") == 1495 and smu.plata("") is None and smu.plata(0) is None
     assert smu.NO_ALIMENTOS.search("/category/aseo-y-limpieza") and not smu.NO_ALIMENTOS.search("/category/despensa")
+    h = smu.fila({"nameComplete": "Arroz grado 2 1 kg", "brand": "Tucapel", "ean": "780", "itemId": "55",
+                  "detailUrl": "/arroz/p", "sellers": [{"price": 1290, "listPrice": 1290}]}, "Alvi", "abarrotes", "2026-12-10")
+    assert (h["nombre"], h["marca"], h["ean"], h["sku"], h["precio"], h["precio_normal"]) == ("Arroz grado 2 1 kg", "Tucapel", "780", "55", 1290, None)

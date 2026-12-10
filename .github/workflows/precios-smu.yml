@@ -1,0 +1,45 @@
+# Lee cada día la sección de alimentos de Unimarc y Alvi (grupo SMU) desde sus páginas públicas de categoría.
+# Permitido: robots.txt (Alvi permite todo; Unimarc no tiene) y términos de uso sin prohibición de lectura automática
+# (revisados el 2026-12-10, docs/SOURCES.md). Pausa ≥ 3 s entre visitas; si un sitio bloquea, se detiene (§7).
+# Guarda data/supermercados/smu/<tienda>.jsonl (ordenado, para que el historial de git muestre solo los cambios).
+name: Precios Unimarc y Alvi diarios
+
+on:
+  schedule:
+    - cron: "23 8 * * *"    # todos los días 08:23 UTC (madrugada en Chile)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lectura-smu
+  cancel-in-progress: false
+
+jobs:
+  leer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Leer Unimarc y Alvi
+        run: |
+          mkdir -p data/supermercados/smu
+          for s in www.unimarc.cl www.alvi.cl; do
+            t=$(echo $s | cut -d. -f2)
+            if python3 -u scripts/lector_smu.py $s /tmp/$t.jsonl; then
+              if [ "$(wc -l < /tmp/$t.jsonl)" -gt 100 ]; then sort /tmp/$t.jsonl > data/supermercados/smu/$t.jsonl; fi
+            else echo "::warning::$s no se pudo leer; se conservan los datos anteriores"; fi
+          done | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Guardar si cambió
+        run: |
+          git add data/supermercados/smu
+          if git diff --cached --quiet; then echo "Sin cambios."; exit 0; fi
+          git config user.name "precios-smu-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Precios Unimarc y Alvi: $(date -u +%F) ($(cat data/supermercados/smu/*.jsonl | wc -l) productos)"
+          git pull --rebase origin main
+          git push

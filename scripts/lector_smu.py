@@ -23,7 +23,13 @@ UA = "PlataformaNutricional-precios/1.0 (uso personal; revision de robots.txt)"
 TIENDAS = {"www.unimarc.cl": "Unimarc", "www.alvi.cl": "Alvi"}
 # Secciones de alimentos (las demás —aseo, mascotas, bebé no alimentario, hogar— no se leen)
 NO_ALIMENTOS = re.compile(r"(?i)aseo|limpieza|mascota|perro|gato|higiene|cuidado-personal|belleza|hogar|bazar|"
-                          r"electro|ferreter|libreria|juguet|pañal|panal|farmacia|cervezas|vinos|licores|cigarr")
+                          r"electro|ferreter|libreria|juguet|pañal|panal|farmacia|cervezas|vinos-y-licores|cigarr|"
+                          r"perfumeria|store-locator|mundo-bebe|bebes-y-ninos")
+# Categorías de primer nivel vistas en la portada de Unimarc con navegador (2026-12-10); se suman a las halladas.
+# Una que no exista solo devuelve 0 productos.
+EXTRA = {"www.unimarc.cl": ["/category/bebidas-y-licores", "/category/frutas-y-verduras", "/category/panaderia-y-pasteleria",
+                            "/category/carnes", "/category/congelados", "/category/desayuno-y-dulces", "/category/despensa",
+                            "/category/lacteos-huevos-y-refrigerados", "/category/quesos-y-fiambres"]}
 PAUSA = 3
 
 
@@ -72,7 +78,7 @@ def plata(v):
 
 
 def fila(p, tienda, categoria, fecha):
-    it = p.get("item") or {}
+    it = p.get("item") or p          # Unimarc/Alvi traen los datos del producto en el primer nivel
     sel = (p.get("sellers") or [{}])[0] or {}
     pr = p.get("price") or {}
     det = p.get("priceDetail") or {}
@@ -84,7 +90,7 @@ def fila(p, tienda, categoria, fecha):
     if ruta and not ruta.startswith("/"):
         ruta = "/product/" + ruta
     return {"tienda": tienda, "ruta": ruta or None, "nombre": it.get("nameComplete") or it.get("name"),
-            "marca": it.get("brand"), "ean": it.get("ean") or None, "sku": it.get("sku") or it.get("itemId"),
+            "marca": it.get("brand"), "ean": it.get("ean") or None, "sku": it.get("sku") or it.get("itemId") or it.get("productId"),
             "precio": precio, "precio_normal": normal if normal and precio and normal > precio else None,
             "precio_medida": plata(ppum) if ppum else None, "medida": med.group(1).lower() if med else None,
             "categoria": categoria, "fecha": fecha}
@@ -97,9 +103,7 @@ def categorias(sitio):
     if not cats:
         html = get(f"https://{sitio}/")
         cats = re.findall(r'(/category/[a-z0-9\-]+)(?=["?/\\])', html)
-        cats += ["/category/" + x for x in re.findall(r'"(?:slug|link|url)"\s*:\s*"(?:/category/)?([a-z0-9\-]+)"', html)
-                 if False]
-    raiz = sorted({"/".join(c.split("/")[:3]) for c in cats})
+    raiz = sorted({"/".join(c.split("/")[:3]) for c in cats} | set(EXTRA.get(sitio, [])))
     return [c for c in raiz if not NO_ALIMENTOS.search(c)]
 
 
