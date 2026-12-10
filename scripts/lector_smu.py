@@ -77,6 +77,30 @@ def plata(v):
     return int(d) if d and int(d) > 0 else None
 
 
+def num(v):
+    if isinstance(v, (int, float)):
+        return v if v > 0 else None
+    return plata(v)
+
+
+def escalones(p):
+    """Precios por cantidad (Alvi: 'priceSteps'): [[desde_unidades, precio_por_unidad], ...] ordenado; None si no hay.
+    Se aceptan varios nombres de campo porque el formato no está documentado; lo que no se entiende se descarta."""
+    pasos = p.get("priceSteps") or (p.get("item") or {}).get("priceSteps")
+    if not isinstance(pasos, list):
+        return None
+    out = []
+    for st in pasos:
+        if not isinstance(st, dict):
+            continue
+        q = next((num(st[k]) for k in ("minQuantity", "quantity", "from", "min", "minimumQuantity", "cantidad", "qty", "units") if k in st and num(st[k])), None)
+        pr = next((num(st[k]) for k in ("price", "unitPrice", "priceUnit", "precio", "value", "sellingPrice") if k in st and num(st[k])), None)
+        if q and pr:
+            out.append([int(q), pr])
+    out = sorted({tuple(x) for x in out})
+    return [list(x) for x in out] or None
+
+
 def fila(p, tienda, categoria, fecha):
     it = p.get("item") or p          # Unimarc/Alvi traen los datos del producto en el primer nivel
     sel = (p.get("sellers") or [{}])[0] or {}
@@ -93,7 +117,7 @@ def fila(p, tienda, categoria, fecha):
             "marca": it.get("brand"), "ean": it.get("ean") or None, "sku": it.get("sku") or it.get("itemId") or it.get("productId"),
             "precio": precio, "precio_normal": normal if normal and precio and normal > precio else None,
             "precio_medida": plata(ppum) if ppum else None, "medida": med.group(1).lower() if med else None,
-            "categoria": categoria, "fecha": fecha}
+            "categoria": categoria, "escalones": escalones(p), "fecha": fecha}
 
 
 def categorias(sitio):
@@ -123,6 +147,9 @@ def leer(sitio, salida, max_paginas=400, muestra=False):
                 if muestra and pag == 1 and ps:
                     print(f"  muestra de campos ({c}): producto={sorted(ps[0].keys())[:25]} item={sorted((ps[0].get('item') or {}).keys())[:30]}")
                     print("  fila:", json.dumps(fila(ps[0], tienda, c, fecha), ensure_ascii=False)[:400])
+                    con = next((p for p in ps if p.get("priceSteps")), None)
+                    if con:
+                        print("  priceSteps:", json.dumps(con.get("priceSteps"), ensure_ascii=False)[:500])
                 nuevos = 0
                 for p in ps:
                     f = fila(p, tienda, c.split("/")[2], fecha)
