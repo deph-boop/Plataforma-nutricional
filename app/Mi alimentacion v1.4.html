@@ -3536,6 +3536,7 @@ function vistaPerfil(){
     <button id="abre-sync"><span class="oi">🔄</span><strong>Sincronizar</strong><small>${SYNC.codigo ? "Conectado · "+esc(textoEstadoSync()) : "Usa tus datos en otro teléfono o computador"}</small></button>
     <button data-ir="presupuesto"><span class="oi">💰</span><strong>Presupuesto</strong><small>Plan, gastos reales y equivalencias</small></button>
     <button data-ir="estadisticas"><span class="oi">📊</span><strong>Estadísticas</strong><small>Tu semana en nutrientes y costo</small></button>
+    <button data-ir="deporte"><span class="oi">🏃</span><strong>Deporte</strong><small>Calorías del ejercicio, rutina, déficit y proteína</small></button>
     <button data-ir="equipamiento"><span class="oi">🍳</span><strong>Equipamiento</strong><small>Tus artefactos y lo que cuesta usarlos</small></button>
     <button data-ir="datos"><span class="oi">🗂</span><strong>Estado de los datos</strong><small>Fuentes, fechas y lo que falta</small></button>
     <button id="repite-bienv"><span class="oi">✨</span><strong>Mis preferencias</strong><small>Responder la bienvenida otra vez</small></button>
@@ -3567,6 +3568,7 @@ function vistaPerfil(){
       <option value="1.55" ${p.actividad==1.55?"selected":""}>Moderado, 3 a 5 días</option>
       <option value="1.725" ${p.actividad==1.725?"selected":""}>Intenso, 6 a 7 días</option>
       <option value="1.9" ${p.actividad==1.9?"selected":""}>Muy intenso</option>
+      ${p.actividad!=null && ![1.2,1.375,1.55,1.725,1.9].includes(n(p.actividad)) ? `<option value="${esc(p.actividad)}" selected>Según mi rutina (${String(n(p.actividad)).replace(".",",")})</option>` : ""}
     </select>
     <label>¿Entrenas fuerza? (pesas, máquinas, calistenia)</label>
     <select data-perfil="fuerza">
@@ -4991,7 +4993,7 @@ function modalCambiar(dia, franja){
 }
 function render(){
   const v = $("#vista");
-  const titulos = {admin:"Administración", equipamiento:"Equipamiento", hoy:"Inicio", semana:"Mi semana", recetas:"Recetas", compras:"Compras", despensa:"Despensa", alimentos:"Mis alimentos", perfil:"Mi perfil", estadisticas:"Estadísticas", datos:"Estado de los datos", presupuesto:"Presupuesto"};
+  const titulos = {deporte:"Deporte", admin:"Administración", equipamiento:"Equipamiento", hoy:"Inicio", semana:"Mi semana", recetas:"Recetas", compras:"Compras", despensa:"Despensa", alimentos:"Mis alimentos", perfil:"Mi perfil", estadisticas:"Estadísticas", datos:"Estado de los datos", presupuesto:"Presupuesto"};
   $("#titulo").textContent = SUBVISTA==="super" ? "Supermercado" : titulos[TAB];
   const m = metas();
   $("#subtitulo").textContent = TAB==="hoy"
@@ -5009,6 +5011,7 @@ function render(){
   else if(TAB==="datos") v.innerHTML = vistaDatos();
   else if(TAB==="equipamiento") v.innerHTML = vistaEquipamiento();
   else if(TAB==="admin") v.innerHTML = vistaAdmin();
+  else if(TAB==="deporte") v.innerHTML = vistaDeporte();
   else if(TAB==="alimentos") v.innerHTML = (SUBVISTA==="super" ? "" :
     `<button class="btn gris chica" data-ir="perfil" style="margin-bottom:.6rem">‹ Mi perfil</button>`) + vistaAlimentos();
   else v.innerHTML = vistaPerfil();
@@ -5061,6 +5064,7 @@ function conecta(){
   if($("#armar-semana")) $("#armar-semana").addEventListener("click", modalPlanificar);
   if($("#mi-cuenta")) $("#mi-cuenta").addEventListener("click", modalMiCuenta);
   if(TAB==="admin") conectaAdmin();
+  if(TAB==="deporte") conectaDeporte();
   if($("#regen-varios")) $("#regen-varios").addEventListener("click", modalRegenVarios);
   if($("#menu-por-tienda")) $("#menu-por-tienda").addEventListener("click", modalMenuPorTienda);
   if($("#anota-despacho")) $("#anota-despacho").addEventListener("click", ()=>pideNumero("¿Cuánto pagas de despacho a domicilio por semana? (en pesos)", S.prefs.despacho || 0, v=>{ S.prefs.despacho = v; guardar("prefs"); render(); }));
@@ -5276,6 +5280,135 @@ function conecta(){
 }
 
 /* ---------- arranque ---------- */
+/* ---------- 🏃 Deporte: calorías por actividad, rutina semanal, déficit y proteína ----------
+   MET del Compendio de Actividades Físicas 2011 (Ainsworth y cols.). kcal = MET × kg × horas.
+   "Extra" = (MET − 1) × kg × horas: lo que el ejercicio suma sobre estar en reposo (para no contar dos veces el basal).
+   Son estimaciones: dependen de la técnica, el terreno y la persona. No es indicación médica. */
+const MET_CORRER = [[6.4,6.0],[8.0,8.3],[8.4,9.0],[9.7,9.8],[10.8,10.5],[11.3,11.0],[12.1,11.5],[12.9,11.8],[13.8,12.3],[14.5,12.8],[16.1,14.5]];
+const MET_CAMINAR = [[3.2,2.8],[4.0,3.0],[4.8,3.5],[5.6,4.3],[6.4,5.0],[7.2,7.0]];
+const ESFUERZO = {suave:[2.8,"Suave"], moderado:[3.8,"Moderado"], intenso:[8.0,"Intenso"]};
+const ACTIVIDADES = [
+  {id:"correr", ic:"🏃", nombre:"Trotar o correr", km:true, metSinKm:7.0, tabla:MET_CORRER},
+  {id:"caminar", ic:"🚶", nombre:"Caminar", km:true, metSinKm:3.5, tabla:MET_CAMINAR},
+  {id:"cuerda", ic:"🪢", nombre:"Saltar la cuerda", ritmo:{lento:[8.8,"Lento"], moderado:[11.8,"Moderado"], rapido:[12.3,"Rápido"]}, ritmoDef:"moderado"},
+  {id:"flexiones", ic:"💪", nombre:"Flexiones", esf:"intenso"},
+  {id:"abdominales", ic:"🧘", nombre:"Abdominales", esf:"suave"},
+  {id:"sentadillas", ic:"🦵", nombre:"Sentadillas", esf:"moderado"},
+  {id:"dominadas", ic:"🧗", nombre:"Barras / dominadas", esf:"intenso"},
+  {id:"saltos", ic:"⭐", nombre:"Saltos de tijera / burpees", esf:"intenso"},
+  {id:"bici", ic:"🚴", nombre:"Bicicleta (general)", met:7.5},
+  {id:"futbol", ic:"⚽", nombre:"Fútbol (recreativo)", met:7.0},
+];
+const actividad = id => ACTIVIDADES.find(a=>a.id===id) || ACTIVIDADES[0];
+function interpola(tabla, x){
+  if(x <= tabla[0][0]) return tabla[0][1];
+  for(let i=1;i<tabla.length;i++) if(x <= tabla[i][0]){ const [x0,y0] = tabla[i-1], [x1,y1] = tabla[i]; return y0 + (y1-y0)*(x-x0)/(x1-x0); }
+  return tabla[tabla.length-1][1];
+}
+/* Sesión {act, min, km?, esf?, ritmo?} → {met, vel, total, extra} (kcal) o null si falta el peso o los minutos */
+function calculaSesion(x){
+  const a = actividad(x.act), min = n(x.min), kg = n(S.perfil.peso);
+  if(!(min > 0) || !(kg > 0)) return null;
+  let met, vel = null;
+  if(a.km && n(x.km) > 0){ vel = n(x.km)/(min/60); met = interpola(a.tabla, vel); }
+  else if(a.km) met = a.metSinKm;
+  else if(a.ritmo) met = (a.ritmo[x.ritmo] || a.ritmo[a.ritmoDef])[0];
+  else if(a.esf) met = ESFUERZO[x.esf || a.esf][0];
+  else met = a.met;
+  const h = min/60;
+  return {met, vel, total: met*kg*h, extra: Math.max(0, met-1)*kg*h};
+}
+function deporte(){ return S.prefs.deporte = Object.assign({rutina:[], log:[], borrador:{act:"correr", min:30, km:null}}, S.prefs.deporte||{}); }
+function textoSesion(x){
+  const a = actividad(x.act);
+  return `${a.ic} ${a.nombre} · ${r0(x.min)} min${a.km && n(x.km)>0 ? " · "+String(r1(x.km)).replace(".",",")+" km" : ""}${a.esf ? " · "+ESFUERZO[x.esf||a.esf][1].toLowerCase() : ""}${a.ritmo ? " · "+(a.ritmo[x.ritmo]||a.ritmo[a.ritmoDef])[1].split(" ")[0].toLowerCase() : ""}`;
+}
+/* Promedio diario de kcal extra de la rutina semanal */
+function ejercicioDiario(){
+  const d = deporte(); let sem = 0;
+  d.rutina.forEach(x=>{ const c = calculaSesion(x); if(c) sem += c.extra * (x.dias||[]).length; });
+  return {semana: sem, dia: sem/7};
+}
+function vistaDeporte(){
+  const d = deporte(), b = d.borrador, a = actividad(b.act), kg = n(S.perfil.peso);
+  const volver = `<button class="btn gris chica" data-ir="perfil" style="margin-bottom:.6rem">‹ Mi perfil</button>`;
+  if(!(kg > 0)) return volver + `<div class="tarjeta"><div class="vacio">Para calcular calorías necesito tu peso: complétalo en Mi perfil → Tus datos.</div></div>`;
+  const c = calculaSesion(b), m = metas(), ed = ejercicioDiario();
+  const hoy = d.log.filter(x=>x.fecha===FECHA), semanaLog = d.log.filter(x=>diasEntre(x.fecha, FECHA) < 7);
+  const sumLog = l => l.reduce((t,x)=>{ const k = calculaSesion(x); return t + (k ? k.extra : 0); }, 0);
+  const base = m.tmb*1.2, total = base + ed.dia, deficit = total - m.kcal;
+  const fSug = Math.round((1.2 + ed.dia/m.tmb)*1000)/1000;
+  const sel = (id, ops, v) => `<select id="${id}">${ops.map(([k,t])=>`<option value="${k}" ${k===v?"selected":""}>${esc(t)}</option>`).join("")}</select>`;
+  return volver + `
+  <div class="tarjeta" id="dep-calc"><h2>🔥 ¿Cuánto gasto?</h2>
+    <label>Actividad</label>${sel("dep-act", ACTIVIDADES.map(x=>[x.id, x.ic+" "+x.nombre]), b.act)}
+    <div class="grid2"><div><label>Minutos</label><input id="dep-min" type="text" inputmode="decimal" value="${b.min!=null?esc(String(b.min).replace(".",",")):""}"></div>
+    ${a.km ? `<div><label>Kilómetros (opcional)</label><input id="dep-km" type="text" inputmode="decimal" value="${b.km!=null?esc(String(b.km).replace(".",",")):""}" placeholder="ej. 5"></div>`
+      : a.esf ? `<div><label>Esfuerzo</label>${sel("dep-esf", Object.entries(ESFUERZO).map(([k,[,t]])=>[k,t]), b.esf||a.esf)}</div>`
+      : a.ritmo ? `<div><label>Ritmo</label>${sel("dep-ritmo", Object.entries(a.ritmo).map(([k,[,t]])=>[k,t]), b.ritmo||a.ritmoDef)}</div>` : ""}</div>
+    ${c ? `<div class="fila sep" style="margin-top:.6rem"><span>Gasto extra por el ejercicio</span><strong id="dep-kcal">${r0(c.extra)} kcal</strong></div>
+      <div class="chico">${c.vel ? `Velocidad ${String(r1(c.vel)).replace(".",",")} km/h · ${Math.floor(60/c.vel)}:${String(Math.round((60/c.vel%1)*60)).padStart(2,"0")} min/km · ` : ""}MET ${String(r1(c.met)).replace(".",",")} · total con el basal ${r0(c.total)} kcal · con tu peso de ${r0(kg)} kg</div>
+      ${a.ritmo ? `<div class="chico">Lento: menos de 100 saltos por minuto · moderado: 100 a 120 · rápido: 120 a 160.</div>` : ""}
+      ${a.esf ? `<div class="chico">Calistenia: "intenso" es sin pausas largas (flexiones, barras, burpees seguidos); con descansos entre series, usa "moderado".</div>` : ""}
+      <div class="grid2" style="margin-top:.6rem"><button class="btn sec" id="dep-hoy">+ Anotar hoy</button><button class="btn gris" id="dep-rut">+ A mi rutina</button></div>`
+      : `<div class="chico" style="margin-top:.5rem">Escribe los minutos.</div>`}
+  </div>
+  <div class="tarjeta"><h2>📅 Hoy</h2>
+    ${hoy.length ? hoy.map(x=>{ const k = calculaSesion(x); return `<div class="item"><div class="crece"><div class="tit">${textoSesion(x)}</div>
+      <div class="chico">${k ? r0(k.extra)+" kcal extra" : "sin dato"}</div></div><button class="btn gris chica" data-dep-borra="${esc(x.id)}" aria-label="Borrar">✕</button></div>`; }).join("")
+      + `<div class="fila sep"><span>Total de hoy</span><strong>${r0(sumLog(hoy))} kcal</strong></div>` : `<div class="vacio">Aún no anotas ejercicio hoy.</div>`}
+    <div class="chico">Últimos 7 días: ${semanaLog.length} sesión(es) · ${r0(sumLog(semanaLog))} kcal extra.</div></div>
+  <div class="tarjeta"><h2>🗓 Mi rutina semanal</h2>
+    ${d.rutina.length ? d.rutina.map((x,i)=>{ const k = calculaSesion(x); return `<div class="item" style="flex-wrap:wrap"><div class="crece"><div class="tit">${textoSesion(x)}</div>
+      <div class="chico">${k ? r0(k.extra)+" kcal por sesión · "+r0(k.extra*(x.dias||[]).length)+" a la semana" : ""}</div>
+      <div class="chips" style="margin:.3rem 0 0">${DIAS_C.map((dd,j)=>`<button class="chip ${(x.dias||[]).includes(j)?"on":""}" data-dep-dia="${i}|${j}">${dd}</button>`).join("")}</div></div>
+      <button class="btn gris chica" data-dep-quita="${i}" aria-label="Quitar">✕</button></div>`; }).join("")
+      + `<div class="fila sep" style="margin-top:.4rem"><span>Ejercicio de la semana</span><strong>${r0(ed.semana)} kcal</strong></div>
+         <div class="fila sep"><span>Promedio al día</span><strong>${r0(ed.dia)} kcal</strong></div>`
+      : `<div class="vacio">Agrega lo que haces normalmente con "+ A mi rutina" y marca los días.</div>`}</div>
+  <div class="tarjeta" id="dep-deficit"><h2>⚖️ Déficit y proteína</h2>
+    <div class="fila sep"><span>Metabolismo basal (Mifflin-St Jeor)</span><span>${r0(m.tmb)} kcal</span></div>
+    <div class="fila sep"><span>Día sin ejercicio (basal × 1,2)</span><span>${r0(base)} kcal</span></div>
+    <div class="fila sep"><span>+ Ejercicio de tu rutina (promedio)</span><span>${r0(ed.dia)} kcal</span></div>
+    <div class="fila sep"><span>Gasto total estimado</span><strong>${r0(total)} kcal</strong></div>
+    <div class="fila sep"><span>Tu meta de calorías</span><strong>${r0(m.kcal)} kcal</strong></div>
+    <div class="fila sep"><span>${deficit>=0 ? "Déficit" : "Superávit"} al día</span><strong>${r0(Math.abs(deficit))} kcal</strong></div>
+    ${deficit>0 ? `<div class="fila sep"><span>≈ Baja por semana</span><strong>${String(r1(deficit*7/7700)).replace(".",",")} kg</strong></div>` : ""}
+    ${deficit > total*0.25 ? `<div class="chico" style="color:var(--rojo,#b3261e)">⚠ El déficit es mayor al 25 % de tu gasto: cuesta sostenerlo y se pierde más músculo. Considera subir tu meta.</div>` : ""}
+    <div class="fila sep" style="margin-top:.4rem"><span>Proteína diaria (para cuidar el músculo)</span><strong>${r0(m.prot)} g</strong></div>
+    <div class="chico">${String(m.protKg).replace(".",",")} g por kg${m.pesoRef!==n(S.perfil.peso) ? ` de tu peso de referencia (${r0(m.pesoRef)} kg)` : ""}. Con déficit, la proteína alta y el ejercicio de fuerza (flexiones, sentadillas, barras) ayudan a no perder músculo.</div>
+    <hr>
+    <div class="chico">Nivel de actividad en tu perfil: <strong>${String(n(S.perfil.actividad||1.2)).replace(".",",")}</strong>. Con esta rutina sería <strong>${String(fSug).replace(".",",")}</strong>${Math.abs(fSug - n(S.perfil.actividad||1.2)) > 0.02 ? ": tu meta de calorías cambiaría." : " (ya coinciden)."}</div>
+    ${d.rutina.length && Math.abs(fSug - n(S.perfil.actividad||1.2)) > 0.02 ? `<button class="btn sec bloque" id="dep-ajusta" style="margin-top:.5rem">Usar mi rutina como nivel de actividad</button>` : ""}
+    <div class="chico" style="margin-top:.4rem">≈ 7.700 kcal por kg es una aproximación clásica; en la práctica la baja se hace más lenta con las semanas. No es una indicación médica.</div></div>
+  <div class="tarjeta"><h2>📖 Guía: 30 minutos con tu peso</h2>
+    ${ACTIVIDADES.flatMap(x=> x.km ? [[x, {act:x.id, min:30, km: x.id==="correr" ? 5 : 2.5}, x.id==="correr" ? "a 10 km/h" : "a 5 km/h"]]
+        : x.esf ? [[x, {act:x.id, min:30}, ESFUERZO[x.esf][1].toLowerCase()]] : x.ritmo ? [[x, {act:x.id, min:30}, "moderado"]] : [[x, {act:x.id, min:30}, ""]])
+      .map(([x,ses,t])=>[x, calculaSesion(ses), t]).sort((p,q)=>q[1].extra-p[1].extra)
+      .map(([x,k,t])=>`<div class="fila sep" style="margin:.25rem 0"><span>${x.ic} ${esc(x.nombre)}${t ? ` <span class="chico">${t}</span>` : ""}</span><span>${r0(k.extra)} kcal</span></div>`).join("")}
+    <div class="chico" style="margin-top:.3rem">Fuente: Compendio de Actividades Físicas 2011 (Ainsworth y cols.). Gasto extra sobre el reposo.</div></div>`;
+}
+function conectaDeporte(){
+  const d = deporte(), b = d.borrador;
+  const lee = () => { b.act = $("#dep-act").value; b.min = $("#dep-min") ? (n($("#dep-min").value)||null) : b.min;
+    if($("#dep-km")) b.km = n($("#dep-km").value)||null; if($("#dep-esf")) b.esf = $("#dep-esf").value; if($("#dep-ritmo")) b.ritmo = $("#dep-ritmo").value; };
+  if($("#dep-act")) $("#dep-act").addEventListener("change", ()=>{ b.act = $("#dep-act").value; b.km = null; delete b.esf; delete b.ritmo; guardar("prefs"); render(); });
+  ["#dep-esf","#dep-ritmo"].forEach(id=>{ if($(id)) $(id).addEventListener("change", ()=>{ lee(); guardar("prefs"); render(); }); });
+  ["#dep-min","#dep-km"].forEach(id=>{ if($(id)) $(id).addEventListener("change", ()=>{ lee(); guardar("prefs"); render(); }); });
+  const copia = () => { lee(); const a = actividad(b.act); const x = {id: uid(), act: b.act, min: b.min};
+    if(a.km && b.km) x.km = b.km; if(a.esf) x.esf = b.esf || a.esf; if(a.ritmo) x.ritmo = b.ritmo || a.ritmoDef; return x; };
+  if($("#dep-hoy")) $("#dep-hoy").addEventListener("click", ()=>{ const x = copia(); if(!(n(x.min)>0)) return; x.fecha = FECHA;
+    d.log.push(x); d.log = d.log.filter(y=>diasEntre(y.fecha, FECHA) < 400); guardar("prefs"); render(); });
+  if($("#dep-rut")) $("#dep-rut").addEventListener("click", ()=>{ const x = copia(); if(!(n(x.min)>0)) return; x.dias = [0,2,4]; d.rutina.push(x); guardar("prefs"); render(); });
+  document.querySelectorAll("[data-dep-borra]").forEach(e=>e.addEventListener("click", ()=>{ d.log = d.log.filter(x=>x.id!==e.dataset.depBorra); guardar("prefs"); render(); }));
+  document.querySelectorAll("[data-dep-quita]").forEach(e=>e.addEventListener("click", ()=>{ d.rutina.splice(+e.dataset.depQuita, 1); guardar("prefs"); render(); }));
+  document.querySelectorAll("[data-dep-dia]").forEach(e=>e.addEventListener("click", ()=>{ const [i,j] = e.dataset.depDia.split("|").map(Number);
+    const x = d.rutina[i]; x.dias = (x.dias||[]).includes(j) ? x.dias.filter(k=>k!==j) : (x.dias||[]).concat(j).sort(); guardar("prefs"); render(); }));
+  if($("#dep-ajusta")) $("#dep-ajusta").addEventListener("click", ()=>{ const m = metas();
+    S.perfil.actividad = Math.round((1.2 + ejercicioDiario().dia/m.tmb)*1000)/1000; guardar("perfil"); render(); avisa(`Listo: tu meta ahora es ${r0(metas().kcal)} kcal al día.`); });
+}
+function diasEntre(a, b){ return Math.round((new Date(b+"T12:00:00") - new Date(a+"T12:00:00"))/86400000); }
+
 /* ---------- Cuentas de prueba, sugerencias y administración (servidor: worker/acceso.js) ----------
    La app funciona igual sin servidor (archivo local): entonces CUENTA queda null y no se muestra nada de esto.
    Los datos de cada persona siguen guardados en su propio teléfono; la cuenta solo da acceso y permite sugerir. */
