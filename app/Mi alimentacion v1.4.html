@@ -2734,6 +2734,26 @@ function tarjetaEnergia(){
       return xs.length>1 ? `<div class="chico" style="margin-top:.4rem"><strong>Comparación por 30 minutos:</strong> ${xs.map(([t,h])=>`${t} ${clp(h/2)}`).join(" · ")}</div>` : ""; })()}
     <p class="chico" style="margin-top:.5rem">Gas: se usa 12,8 kWh por kg de gas licuado (46 MJ/kg). Todo es estimado.</p></div>`;
 }
+/* ---------- vista: EQUIPAMIENTO (§34 vista secundaria): artefactos, recetas que habilitan y costo de uso (§30) ---------- */
+let EQ_CARGA = false;
+function vistaEquipamiento(){
+  const pr = S.prefs, recs = S.recetas||[];
+  if(!EQ_CARGA){ EQ_CARGA = true; preparaPlanificador(()=>{ if(TAB==="equipamiento") render(); }); }
+  // mismo criterio que el planificador (compatibilidad): el equipo se deduce de los pasos de la receta
+  const grupos = recs.map(r=>{ const pasos = sinTildes((r.pasos||[]).join(" "));
+    return EQUIPO_PASOS.filter(([pal])=>contienePalabra(pasos, pal)).map(([,g])=>g); });
+  const falta = g => !g.some(x=>pr.equipos.includes(x));
+  const posibles = grupos.filter(gs=>!gs.some(falta)).length;
+  const usan = e => grupos.filter(gs=>gs.some(g=>falta(g) && g.includes(e))).length;
+  return `<button class="btn gris chica" data-ir="perfil" style="margin-bottom:.6rem">‹ Mi perfil</button>
+  <div class="tarjeta"><h2>🍳 Lo que tienes en tu cocina</h2>
+    <p class="chico">El planificador solo propone recetas que puedes hacer con esto. Toca para marcar o desmarcar.</p>
+    <div class="chips">${EQUIPOS.map(e=>`<button data-equipo="${esc(e)}" class="${pr.equipos.includes(e)?"on":""}">${EQ_IC[e]||"🍳"} ${esc(e)}</button>`).join("")}</div>
+    <div class="chico" style="margin-top:.5rem">Con tu equipamiento puedes hacer <strong>${posibles.toLocaleString("es-CL")}</strong> de ${recs.length.toLocaleString("es-CL")} recetas.</div>
+    ${EQUIPOS.filter(e=>!pr.equipos.includes(e) && usan(e)).length ? `<div class="chico" style="margin-top:.3rem">Recetas que necesitan lo que no tienes: ${EQUIPOS.filter(e=>!pr.equipos.includes(e) && usan(e)).map(e=>`${esc(e)} (${usan(e)})`).join(" · ")}</div>` : ""}
+  </div>
+  ${tarjetaEnergia()}`;
+}
 /* ---------- vista: ESTADO DE LOS DATOS (§39, solo lectura) ---------- */
 let DATOS_PEDIDOS = false;
 function pideDatosPanel(){
@@ -3337,10 +3357,11 @@ function vistaPerfil(){
   return `
   <div class="menu2">
     <button data-ir="alimentos"><span class="oi">🥕</span><strong>Mis alimentos</strong><small>Precios, nutrición y catálogo</small></button>
-    <button data-ir-super="1"><span class="oi">🛍</span><strong>Supermercados</strong><small>Productos de Jumbo y Santa Isabel</small></button>
+    <button data-ir-super="1"><span class="oi">🛍</span><strong>Supermercados</strong><small>Jumbo, Santa Isabel, Unimarc y Alvi</small></button>
     <button id="abre-sync"><span class="oi">🔄</span><strong>Sincronizar</strong><small>${SYNC.codigo ? "Conectado · "+esc(textoEstadoSync()) : "Usa tus datos en otro teléfono o computador"}</small></button>
     <button data-ir="presupuesto"><span class="oi">💰</span><strong>Presupuesto</strong><small>Plan, gastos reales y equivalencias</small></button>
     <button data-ir="estadisticas"><span class="oi">📊</span><strong>Estadísticas</strong><small>Tu semana en nutrientes y costo</small></button>
+    <button data-ir="equipamiento"><span class="oi">🍳</span><strong>Equipamiento</strong><small>Tus artefactos y lo que cuesta usarlos</small></button>
     <button data-ir="datos"><span class="oi">🗂</span><strong>Estado de los datos</strong><small>Fuentes, fechas y lo que falta</small></button>
     <button id="repite-bienv"><span class="oi">✨</span><strong>Mis preferencias</strong><small>Responder la bienvenida otra vez</small></button>
   </div>
@@ -4792,7 +4813,7 @@ function modalCambiar(dia, franja){
 }
 function render(){
   const v = $("#vista");
-  const titulos = {hoy:"Inicio", semana:"Mi semana", recetas:"Recetas", compras:"Compras", despensa:"Despensa", alimentos:"Mis alimentos", perfil:"Mi perfil", estadisticas:"Estadísticas", datos:"Estado de los datos", presupuesto:"Presupuesto"};
+  const titulos = {equipamiento:"Equipamiento", hoy:"Inicio", semana:"Mi semana", recetas:"Recetas", compras:"Compras", despensa:"Despensa", alimentos:"Mis alimentos", perfil:"Mi perfil", estadisticas:"Estadísticas", datos:"Estado de los datos", presupuesto:"Presupuesto"};
   $("#titulo").textContent = SUBVISTA==="super" ? "Supermercado" : titulos[TAB];
   const m = metas();
   $("#subtitulo").textContent = TAB==="hoy"
@@ -4808,6 +4829,7 @@ function render(){
   else if(TAB==="estadisticas") v.innerHTML = vistaEstadisticas();
   else if(TAB==="presupuesto") v.innerHTML = vistaPresupuesto();
   else if(TAB==="datos") v.innerHTML = vistaDatos();
+  else if(TAB==="equipamiento") v.innerHTML = vistaEquipamiento();
   else if(TAB==="alimentos") v.innerHTML = (SUBVISTA==="super" ? "" :
     `<button class="btn gris chica" data-ir="perfil" style="margin-bottom:.6rem">‹ Mi perfil</button>`) + vistaAlimentos();
   else v.innerHTML = vistaPerfil();
