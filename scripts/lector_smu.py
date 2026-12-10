@@ -20,7 +20,7 @@ import urllib.error
 import urllib.request
 
 UA = "PlataformaNutricional-precios/1.0 (uso personal; revision de robots.txt)"
-TIENDAS = {"www.unimarc.cl": "Unimarc", "www.alvi.cl": "Alvi"}
+TIENDAS = {"www.unimarc.cl": "Unimarc", "www.alvi.cl": "Alvi", "www.mayorista10.cl": "Mayorista 10"}
 # Secciones de alimentos (las demás —aseo, mascotas, bebé no alimentario, hogar— no se leen)
 NO_ALIMENTOS = re.compile(r"(?i)aseo|limpieza|mascota|perro|gato|higiene|cuidado-personal|belleza|hogar|bazar|"
                           r"electro|ferreter|libreria|juguet|pañal|panal|farmacia|cervezas|vinos-y-licores|cigarr|"
