@@ -16,6 +16,7 @@ import { ESQUEMA_ACCESO, apiAcceso, puerta } from "./acceso.js";
 import { recetaEnlace } from "./receta.js";
 import { fotoPrueba } from "./fotos.js";
 import { apiFotos, buscaLote } from "./fotos_reales.js";
+import { apiDictado } from "./dictado.js";
 const CLAVES = ["perfil","prefs","tiendas","alimentos","precios","recetas","plan","registro","compras","despensa"];
 const MAX_PARTE = 900_000;          // caracteres por fila (D1 admite filas de hasta ~2 MB)
 const MAX_PARTES = 12;              // por sección
@@ -48,6 +49,8 @@ export async function api(request, env){
   if(ruta === "/api/receta-enlace") return recetaEnlace(request, env);
   const fotos = await apiFotos(request, env, ruta);
   if(fotos) return fotos;
+  const dictado = await apiDictado(request, env, ruta);
+  if(dictado) return dictado;
   if(ruta === "/api/foto-prueba" || ruta === "/api/foto-prueba/lista") return fotoPrueba(request, env, ruta, url);
 
   const token = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");

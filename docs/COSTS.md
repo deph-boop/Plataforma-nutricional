@@ -3,6 +3,10 @@
 Sin gastos a la fecha. Todo lo usado es gratuito (GitHub, Claude Code según suscripción).
 Cualquier servicio pagado requiere autorización previa del propietario.
 
+## 2026-12-10 · Dictado de comidas
+- Workers AI llama-3.3-70b: ~1.500 tokens de entrada y ~400 de salida por dictado ≈ 120–160 neuronas (se mide con los
+  tokens reales y se guarda en ia_uso). Fotos bajan a 7.500/día; el dictado cabe en el resto (tope global 9.500). Costo $0.
+
 ## 2026-12-10 · Fotos 2 (3 opciones + revisión automática)
 - Workers AI, tope propio de 8.000 neuronas estimadas al día (tramo gratis 10.000; en el plan gratis se rechaza, no se cobra).
 - Estimado por receta: 3 imágenes FLUX schnell 4 pasos (~58 c/u, según precio por mosaico y paso) + 3 revisiones

@@ -30,7 +30,7 @@ const POR_TANDA = 1;                // recetas por ejecución del cron (cada 10 
 const MAX_POR_REVISAR = 30;         // si hay más esperando al administrador, no se agregan nuevas
 const MAX_FETCH = 40;               // consultas externas por ejecución (el plan gratis permite 50)
 const OPCIONES = 3;
-const PRESUPUESTO = 8000;           // neuronas estimadas por día; el tramo gratis es 10.000 (margen para errores de cálculo)
+const PRESUPUESTO = 7500;           // neuronas estimadas por día; tramo gratis 10.000. Desde 2026-12-10 deja ~2.500 para ordenar dictados (worker/dictado.js)
 const PRESUPUESTO_FLUX = 6000;      // hasta aquí se usa FLUX (≈100 imágenes); después SDXL-Lightning ($0) y lo demás para revisar
 /* Neuronas por llamada (precios publicados): FLUX schnell 1024x1024 = 4 mosaicos x 4,8 + 4 pasos x 9,6 ≈ 58.
    SDXL-Lightning figura a $0. La revisión se calcula con los tokens que devuelve el modelo; si no los da, se cuentan 20. */

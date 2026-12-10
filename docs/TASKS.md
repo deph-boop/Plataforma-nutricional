@@ -102,4 +102,7 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.48 | §53.5 Prompts del propietario en la IA + subir fotos hechas en ChatGPT + 10 fotos de ejemplo fijas | Hecho | tests/test_worker.py::test_fotos_ia_piloto_con_ficha_visual |
 | 4.49 | §53.5 Subir fotos de ChatGPT para el resto de las recetas (propietario) | Pendiente (lo hace el propietario) | — |
 | 4.50 | §53.6 Quitar todas las fotos que no son del propietario (recetario + limpieza única en D1) | Hecho | tests/test_worker.py::test_fotos_ia_piloto_con_ficha_visual |
+| 4.51 | §54 Dictado libre: comidas por hora, gramos solo si se dicen, calorías dichas por el usuario, compras → precio pagado, planes | Hecho (probado con IA simulada y en iPhone simulado; falta probar en el sitio) | tests/test_worker.py::test_dictado_libre_de_comidas_y_compras |
+| 4.52 | §54 Sugerir momentos para hacer ejercicio según las comidas registradas | Pendiente | — |
+| 4.53 | §54 Alimentos propios desde la etiqueta (tallarines extra proteína, chilenito) y compras → despensa | Pendiente | — |
 

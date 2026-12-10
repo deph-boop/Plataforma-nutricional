@@ -134,3 +134,27 @@ def test_fotos_ia_piloto_con_ficha_visual():
     assert o["configReales"] == 400
     # referencia de estilo: una foto del propietario del mismo tipo de plato va como imagen de entrada
     assert o["refs"] == [["salmon-arroz-brocoli.jpg", 6]] * 3
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node no instalado")
+def test_dictado_libre_de_comidas_y_compras():
+    """Dictado libre (worker/dictado.js): el modelo solo ordena por comida, con los gramos que la persona dijo; compras
+    aparte; sin gramos inventados; tope gratis del día y sesión obligatoria cuando hay cuentas."""
+    r = subprocess.run(["node", "--no-warnings", str(RAIZ / "tests" / "dictado_prueba.mjs")], capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stderr
+    o = json.loads(r.stdout.strip().splitlines()[-1])
+    assert o["lineas"].splitlines() == [
+        "Desayuno: 2 tostadas de pan integral, huevo (130 g), 2 hojitas de lechuga, 1 cucharadita de café descafeinado, leche (70 g)",
+        "Colación: nectarín (200 g)",
+        "Almuerzo: 1 tacita de tallarines, garbanzos en conserva (230 g), lechuga (50 g), cebollín",
+        "Snack: pan integral (100 g), 1 chilenito con manjar"]                     # "15:30" → Snack; sin coma dentro del nombre
+    chil = o["limpia"]["comidas"][3]["alimentos"][1]
+    assert chil["kcal_dichas"] == 450 and chil["gramos"] is None                    # las calorías que dijo, no gramos inventados
+    assert o["limpia"]["compras"] == [
+        {"producto": "huevos", "cantidad": 180, "unidad": "un", "precio_total": 28000, "peso_unidad_g": 62.5},
+        {"producto": "papas", "cantidad": 25, "unidad": "kg", "precio_total": 14000, "peso_unidad_g": None}]
+    assert o["r1"][0] == 200 and o["r1"][2] == 2 and o["r1"][3] == ["comer pan con huevo más tarde", "hacer deporte en un rato"]
+    assert o["llamada"] == [True, True, True, True]                                # modelo, JSON con esquema, texto tal cual
+    assert o["texto"] == 200 and o["basura"] == 422 and o["falla"] == 502 and o["corto"] == 400 and o["largo"] == 413
+    assert o["uso"] == [["dictado", 3, 451]]                                       # neuronas según los tokens usados
+    assert o["tope"] == [429, True] and o["sinSesion"] == 401

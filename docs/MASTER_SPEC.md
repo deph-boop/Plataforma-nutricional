@@ -976,3 +976,20 @@ El propietario pidió dejar en un solo lugar todo lo que ha pedido. Detalle en c
 - Prueba pedida: Cazuela de pollo, Pollo a la plancha con quinoa y brócoli, Panqueques de avena y plátano (primeras del piloto).
 - Opción de calidad igual a ChatGPT: API de OpenAI (gpt-image-2) con el mismo prompt y referencia; requiere clave y
   presupuesto autorizado por el propietario (no implementado aún).
+
+
+## 54. DICTADO LIBRE DE COMIDAS Y COMPRAS (2026-12-10, pedido del propietario)
+54.1 Pedido: dictar de corrido lo que comió en el día (con horas, cantidades, lo que NO comió), compras con precio
+y planes ("más rato deporte"); la app ordena por comida, calcula con las bases y lo que falta se va incorporando.
+54.2 Flujo: Inicio → "🎤 Dictar o escribir" → dictar → "🪄 Entender lo que dicté" (POST /api/dictado/comida, Workers AI
+llama-3.3-70b con esquema JSON) → líneas "Comida: alimento (X g), …" → el lector de siempre (leeComidaTexto) busca cada
+alimento en el catálogo → el usuario completa gramos → Guardar en el registro.
+54.3 Reglas del modelo: gramos SOLO si se dijeron (nunca inventados; sin gramos no se suma y el total queda "≥");
+calorías solo si las dijo el usuario (promedio de un rango) y se guardan como "calorías estimadas por ti" con el
+resto de nutrientes en "falta"; se excluye lo que dijo que no comió; comida por nombre o por hora.
+54.4 Compras: precio por unidad/kg y botón "Anotar como precio pagado" (abre la boleta ya llenada).
+54.5 Planes: se muestran como "Para más tarde"; si mencionan deporte, orientación general (esperar 2–3 h tras una
+comida grande, 30–60 min tras algo liviano; consultar al médico ante condiciones de salud). No es consejo médico.
+54.6 Límites: 30 dictados por persona al día y tope global de Workers AI 9.500 neuronas (fotos bajan a 7.500).
+Pendiente: momentos sugeridos para moverse, alimentos propios desde etiqueta (p. ej. tallarines extra proteína,
+chilenito), pasar compras a la despensa.

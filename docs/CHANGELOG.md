@@ -1,4 +1,10 @@
 # Cambios
+## 2026-12-10 · Dictado libre de comidas y compras
+- worker/dictado.js: POST /api/dictado/comida (Workers AI llama-3.3-70b, salida JSON con esquema), topes por persona y diarios.
+- App: botón "🎤 Dictar o escribir", "🪄 Entender lo que dicté", calorías propias para lo que no está en el catálogo,
+  compras con precio por unidad → boleta, planes y orientación general para entrenar.
+- worker/fotos_reales.js: tope diario de fotos baja a 7.500 neuronas para dejar espacio al dictado.
+
 ## 2026-12-10 · Fotos 8: referencia de estilo y prueba de 3 recetas
 - worker/fotos_reales.js: foto del propietario como imagen de entrada de FLUX.2 klein según el tipo de plato.
 - app/datos/fotos_piloto.json: las 3 recetas de prueba van primero; la página muestra la referencia y si el prompt es el tuyo.

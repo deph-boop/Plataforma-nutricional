@@ -727,7 +727,7 @@ function foto(a, grande){
    "Pegar una receta". Gramos: los que se escriben (g, ml, entre paréntesis) o unidades con peso conocido del alimento.
    Hojas, tapitas, rebanadas o porciones no tienen un peso fijo: se dejan en blanco para que la persona lo escriba. */
 // COMIDA-TEXTO-INICIO (bloque probado en tests/test_db.py)
-const CT_PIEZA = /\b(hojas?|hojitas?|tapitas?|rebanadas?|tajadas?|rodajas?|trozos?|pedazos?|porci[oó]n(?:es)?|porcioncitas?|tacitas?|platos?|potes?|paquetes?|cajas?)\b/i;
+const CT_PIEZA = /\b(hojas?|hojitas?|tapitas?|tostadas?|rebanadas?|tajadas?|rodajas?|trozos?|pedazos?|porci[oó]n(?:es)?|porcioncitas?|tacitas?|platos?|potes?|paquetes?|cajas?)\b/i;
 /* "pan integral" → "Pan, 100% integral": todas las palabras en el nombre completo (no solo antes de la coma) */
 function buscaNombreCompleto(nombre){
   const pal = palabrasDe(nombre).filter(w=>!IMP_RUIDO.has(w) && w.length>1).map(raizDe); if(!pal.length) return null;
@@ -759,32 +759,74 @@ function leeComidaTexto(texto, franjaDef){
   return filas;
 }
 // COMIDA-TEXTO-FIN
-function modalComidaTexto(texto){
+/* Dictado libre (2026-12-10): "🪄 Entender lo que dicté" manda el relato al Worker (worker/dictado.js), que lo ordena
+   por comida con las cantidades que la persona dijo y separa las compras. Los nutrientes salen del catálogo, como siempre;
+   lo que no está en el catálogo (ej. "chilenito") se puede guardar con las calorías que la persona estime, marcado así. */
+let CT_IA = null;
+function lineaBoleta(c){
+  const u = c.unidad==="un" ? "UN" : (c.unidad||"").toUpperCase();
+  return `${c.producto.toUpperCase()}${c.cantidad ? ` ${String(c.cantidad).replace(".",",")} ${u}` : ""}   ${Math.round(c.precio_total).toLocaleString("es-CL")}`;
+}
+function kcalDichas(nombreFila){
+  if(!CT_IA) return null;
+  const q = plano(nombreFila);
+  for(const c of CT_IA.comidas) for(const a of c.alimentos) if(a.kcal_dichas && q.includes(plano(a.nombre))) return a.kcal_dichas;
+  return null;
+}
+function modalComidaTexto(texto, ia){
+  if(ia !== undefined) CT_IA = ia;
   const franjaDef = (S.prefs.franjas||[]).find(f=>FRANJAS.includes(f)) || FRANJAS[0];
   const filas = texto ? leeComidaTexto(texto, franjaDef) : null;
   const nomAl = e => e ? (e.a ? e.a.nombre : e.x.n) : null;
-  abreModal(`<h2>✍ Escribir lo que comí</h2>
-    <p class="chico">Una cosa por línea o separadas por coma. Puedes empezar con la comida y dos puntos. También sirve el dictado del teclado (🎤). Si el alimento encontrado no es el tuyo, escríbelo más preciso (ej. "garbanzos en conserva").</p>
-    <textarea id="ct-texto" data-dictado rows="5" style="width:100%" placeholder="Desayuno: 2 huevos (120 g), 2 tapitas de pan integral, 100 ml de leche&#10;Almuerzo: 230 g de garbanzos, 1 yogur natural">${esc(texto||"")}</textarea>
-    <button class="btn sec bloque" id="ct-leer" style="margin-top:.5rem">Leer</button>
+  const compras = CT_IA ? CT_IA.compras.filter(c=>c.precio_total) : [];
+  const planes = CT_IA ? CT_IA.planes : [];
+  const deporte = planes.some(p=>/deporte|entren|ejercicio|gimnasio|gym|correr|trotar|bici/i.test(p));
+  abreModal(`<h2>✍ Escribir o dictar lo que comí</h2>
+    <p class="chico">Dicta con 🎤 todo seguido, como lo contarías ("en el desayuno comí 2 tostadas de pan integral y 2 huevos, como 130 gramos…
+      a eso de las 4 me comí un chilenito… compré una caja de 180 huevos a 28 mil") y toca <strong>🪄 Entender lo que dicté</strong>.
+      O escribe una comida por línea ("Desayuno: 2 huevos (120 g), 100 ml de leche") y toca <strong>Leer</strong>.</p>
+    <textarea id="ct-texto" data-dictado rows="6" style="width:100%" placeholder="Desayuno: 2 huevos (120 g), 2 tostadas de pan integral, 70 ml de leche&#10;Almuerzo: 230 g de garbanzos en conserva, 50 g de lechuga">${esc(texto||"")}</textarea>
+    <div class="grid2" style="margin-top:.5rem"><button class="btn" id="ct-ia">🪄 Entender lo que dicté</button><button class="btn sec" id="ct-leer">Leer</button></div>
+    <div id="ct-ia-msg" class="chico" style="margin-top:.3rem"></div>
     ${!filas ? "" : `<hr>${CAT_ESTADO!=="listo" ? `<div class="chico">Cargando el catálogo de alimentos… vuelve a tocar "Leer" en unos segundos.</div>` : ""}
-      ${filas.map((f,i)=>`<div class="item" style="flex-wrap:wrap;align-items:flex-start"><div class="crece" style="min-width:12rem">
+      ${filas.map((f,i)=>{ const kd = f.enc ? null : kcalDichas(f.texto); return `<div class="item" style="flex-wrap:wrap;align-items:flex-start"><div class="crece" style="min-width:12rem">
         <div class="tit">${esc(f.texto)}</div>
-        <div class="chico">${f.enc ? "→ "+esc(nomAl(f.enc).slice(0,70)) : "⚠ no encontré el alimento: escríbelo de otra forma"}${f.aprox ? " · cantidad aprox." : ""}${f.pieza ? " · escribe los gramos" : ""}</div></div>
-        ${f.enc ? `<div class="fila" style="gap:.3rem"><select data-ct-franja="${i}" aria-label="Comida">${FRANJAS.map(x=>`<option ${x===f.franja?"selected":""}>${x}</option>`).join("")}</select>
-          <input data-ct-g="${i}" type="text" inputmode="decimal" style="width:4.6rem" value="${f.g!=null?f.g:""}" placeholder="g" aria-label="Gramos"><span class="chico">g</span></div>` : ""}</div>`).join("")}
+        <div class="chico">${f.enc ? "→ "+esc(nomAl(f.enc).slice(0,70)) : "⚠ no está en el catálogo: puedes anotar las calorías que estimas (quedará como estimación tuya) o escribirlo de otra forma"}${f.aprox ? " · cantidad aprox." : ""}${f.pieza ? " · escribe los gramos" : ""}</div></div>
+        <div class="fila" style="gap:.3rem"><select data-ct-franja="${i}" aria-label="Comida">${FRANJAS.map(x=>`<option ${x===f.franja?"selected":""}>${x}</option>`).join("")}</select>
+          ${f.enc ? `<input data-ct-g="${i}" type="text" inputmode="decimal" style="width:4.6rem" value="${f.g!=null?f.g:""}" placeholder="g" aria-label="Gramos"><span class="chico">g</span>`
+                  : `<input data-ct-kcal="${i}" type="text" inputmode="decimal" style="width:4.6rem" value="${kd!=null?Math.round(kd):""}" placeholder="kcal" aria-label="Calorías estimadas"><span class="chico">kcal</span>`}</div></div>`; }).join("")}
+      ${compras.length ? `<div class="tarjeta" style="margin-top:.8rem"><h3>🧾 También dijiste que compraste</h3>
+        ${compras.map(c=>`<div class="chico">· ${esc(c.producto)}${c.cantidad ? ` — ${esc(String(c.cantidad).replace(".",","))} ${esc(c.unidad||"")}` : ""} · ${clp(c.precio_total)}${c.cantidad && c.unidad ? ` (${clp(c.precio_total/c.cantidad)} por ${c.unidad==="un"?"unidad":esc(c.unidad)})` : ""}${c.peso_unidad_g ? ` · ~${r0(c.peso_unidad_g)} g c/u` : ""}</div>`).join("")}
+        <button class="btn sec bloque" id="ct-compras" style="margin-top:.5rem">Anotar como precio pagado →</button></div>` : ""}
+      ${planes.length ? `<div class="chico" style="margin-top:.6rem"><strong>Para más tarde:</strong> ${planes.map(esc).join(" · ")}</div>` : ""}
+      ${deporte ? `<div class="chico" style="margin-top:.4rem">💡 Orientación general para entrenar: después de una comida grande conviene esperar 2 a 3 horas; después de algo liviano, 30 a 60 minutos. Si tienes alguna condición de salud, consúltalo con tu médico.</div>` : ""}
       <div class="grid2" style="margin-top:.8rem"><button class="btn gris" id="ct-no">Cancelar</button><button class="btn" id="ct-ok">Guardar en ${FECHA===hoyISO() ? "hoy" : esc(fechaCorta(FECHA))}</button></div>`}`);
   if(CAT_ESTADO!=="listo") cargaCatalogo(()=>{});
-  $("#ct-leer").addEventListener("click", ()=>modalComidaTexto($("#ct-texto").value));
-  if($("#ct-no")) $("#ct-no").addEventListener("click", cierraModal);
+  $("#ct-leer").addEventListener("click", ()=>{ CT_IA = null; modalComidaTexto($("#ct-texto").value); });
+  $("#ct-ia").addEventListener("click", ()=>{
+    const t = $("#ct-texto").value.trim(); if(t.length < 5){ avisa("Primero dicta o escribe lo que comiste."); return; }
+    const b = $("#ct-ia"); b.disabled = true; b.textContent = "Entendiendo…"; $("#ct-ia-msg").textContent = "";
+    fetch("api/dictado/comida", {method:"POST", credentials:"same-origin", headers:{"content-type":"application/json"}, body:JSON.stringify({texto:t})})
+      .then(r=>r.json().then(j=>r.ok ? j : Promise.reject(j.error || ("Error "+r.status)), ()=>Promise.reject(r.status===404 ? "El dictado inteligente funciona en el sitio web de la app." : "Error "+r.status)))
+      .then(j=>{ if(!j.lineas){ return Promise.reject("No encontré comidas en lo que dictaste."); } modalComidaTexto(j.lineas, j); })
+      .catch(e=>{ b.disabled = false; b.textContent = "🪄 Entender lo que dicté"; $("#ct-ia-msg").textContent = String(e); });
+  });
+  if($("#ct-no")) $("#ct-no").addEventListener("click", ()=>{ CT_IA = null; cierraModal(); });
+  if($("#ct-compras")) $("#ct-compras").addEventListener("click", ()=> modalBoleta(compras.map(lineaBoleta).join("\n")));
   if($("#ct-ok")) $("#ct-ok").addEventListener("click", ()=>{
     let k = 0, falta = 0;
-    filas.forEach((f,i)=>{ if(!f.enc) return; const g = n(($(`[data-ct-g="${i}"]`)||{}).value);
+    filas.forEach((f,i)=>{
+      const franja = $(`[data-ct-franja="${i}"]`).value;
+      if(!f.enc){
+        const kc = n(($(`[data-ct-kcal="${i}"]`)||{}).value); if(!(kc>0)) return;
+        S.registro.push({id:uid(), fecha:FECHA, franja, nombre:f.texto + " (calorías estimadas por ti)", cantidad:"estimación tuya",
+          nut:{kcal:kc, prot:0, carb:0, gras:0, fib:0, sod:0, falta:["prot","carb","gras","fib","sod"]}, costo:0, estimado:true}); k++; return; }
+      const g = n(($(`[data-ct-g="${i}"]`)||{}).value);
       if(!(g>0)){ falta++; return; }
       const id = f.enc.a ? f.enc.a.id : desdeCatalogo(f.enc.x), x = {tipo:"alim", id, cant:g, unidad:"g"};
-      S.registro.push({id:uid(), fecha:FECHA, franja:$(`[data-ct-franja="${i}"]`).value, nombre:nombreItem(x), cantidad:textoCant(x), nut:nutItem(x), costo:costoItem(x)}); k++; });
+      S.registro.push({id:uid(), fecha:FECHA, franja, nombre:nombreItem(x), cantidad:textoCant(x), nut:nutItem(x), costo:costoItem(x)}); k++; });
     if(!k){ avisa(falta ? "Escribe los gramos de lo que quieres guardar." : "No hay nada para guardar."); return; }
-    guardar("registro"); cierraModal(); render();
+    guardar("registro"); CT_IA = null; cierraModal(); render();
     avisa(`Listo: ${k} alimento(s) anotado(s)${falta ? ` · ${falta} sin gramos no se guardaron` : ""}.`);
   });
 }
@@ -834,7 +876,7 @@ function vistaHoy(){
       `<button class="on" disabled>${esc(f.et)}: faltan ${r0(f.meta-f.v)} ${esc(f.u)}</button>`).join("")}</div>
     ${sugerencias}</div>` : ""}
 
-  <div class="grid2" style="margin-bottom:.8rem"><button class="btn" id="add-comida">+ Agregar lo que comí</button><button class="btn sec" id="add-texto">✍ Escribirlo rápido</button></div>
+  <div class="grid2" style="margin-bottom:.8rem"><button class="btn" id="add-comida">+ Agregar lo que comí</button><button class="btn sec" id="add-texto">🎤 Dictar o escribir</button></div>
 
   <div class="tarjeta">
     <h2>Registro del día</h2>
@@ -2691,7 +2733,7 @@ function adivinaAlimento(desc, alimentos, alias){
 }
 // BOLETA-FIN
 
-function modalBoleta(){
+function modalBoleta(textoInicial){
   abreModal(`
     <h2>Boleta</h2>
     <p class="chico">Copia el texto de tu boleta y pégalo aquí. En iPhone: saca una foto a la boleta, ábrela en Fotos,
@@ -2705,7 +2747,7 @@ function modalBoleta(){
 2 X 1.290
 PAN MARRAQUETA          1.480
 0,734 KG X 1.990 /KG
-TOMATE                  1.461"></textarea>
+TOMATE                  1.461">${esc(textoInicial||"")}</textarea>
     <div class="grid2" style="margin-top:.7rem">
       <button class="btn gris" id="bo-cancelar">Cancelar</button>
       <button class="btn" id="bo-leer">Leer boleta</button>
@@ -2713,6 +2755,7 @@ TOMATE                  1.461"></textarea>
     <div id="bo-revisar" style="margin-top:.8rem"></div>`);
   let leida = null;
   $("#bo-cancelar").addEventListener("click", cierraModal);
+  if(textoInicial) setTimeout(()=>{ if($("#bo-leer")) $("#bo-leer").click(); }, 0);   // viene del dictado: leer de inmediato
   $("#bo-leer").addEventListener("click", ()=>{
     leida = leeBoleta($("#bo-texto").value);
     if(leida.tienda && [...$("#bo-tienda").options].some(o=>o.value===leida.tienda)) $("#bo-tienda").value = leida.tienda;

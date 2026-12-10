@@ -1,5 +1,10 @@
 # Progreso
 
+## Estado actual (2026-12-10, dictado) — DICTAR LO QUE COMISTE
+- Inicio → "🎤 Dictar o escribir" → "🪄 Entender lo que dicté": la IA ordena el dictado por comida y hora, el catálogo
+  calcula; lo que no tiene gramos queda para completar; compras → precio pagado. Ver MASTER_SPEC §54.
+- Próxima acción: el propietario lo prueba en el sitio con su dictado real y se ajusta.
+
 ## Estado actual (2026-12-10, fotos 7) — SOLO FOTOS DEL PROPIETARIO
 - Quedan solo las 10 fotos del propietario; las 37 de bancos de fotos se quitaron y en D1 se borran una vez las que no subió él.
 - Las 1.560 recetas (incluidas las 3 de referencia antiguas) tienen su prompt y esperan foto con el formato actual.
