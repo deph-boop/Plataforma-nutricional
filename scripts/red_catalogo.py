@@ -50,6 +50,8 @@ def main(urls):
                         vistos.append((r.request.method, r.url, r.status, len(texto), claves(cuerpo)[:30],
                                        (r.request.post_data or "")[:400]))
             pag.on("response", resp)
+            pag.on("request", lambda q: print(f"  petición {q.method} {q.url[:200]} {(q.post_data or '')[:300]}")
+                   if "bff" in q.url and q.resource_type in ("xhr", "fetch") else None)
             try:
                 pag.goto(url, wait_until="domcontentloaded", timeout=60000)
                 time.sleep(12)
@@ -65,12 +67,31 @@ def main(urls):
                 nd = pag.eval_on_selector("#__NEXT_DATA__", "e => e.textContent") if pag.query_selector("#__NEXT_DATA__") else None
                 if nd:
                     print("NEXT_DATA:", len(nd), "caracteres; campos:", claves(json.loads(nd))[:30])
+                    rutas = []
+
+                    def busca(o, pref=""):
+                        if len(rutas) > 12:
+                            return
+                        if isinstance(o, dict):
+                            for k, v in o.items():
+                                if re.fullmatch(r"(?i)(price|sellingPrice|listPrice|precio)", k) and not isinstance(v, (dict, list)):
+                                    rutas.append(f"{pref}{k}={str(v)[:30]}")
+                                busca(v, f"{pref}{k}.")
+                        elif isinstance(o, list):
+                            for i, x in enumerate(o[:2]):
+                                busca(x, f"{pref}[{i}].")
+                    busca(json.loads(nd))
+                    print("Precios dentro de NEXT_DATA:", rutas)
+                    tot = re.findall(r'"(?:total|totalProducts|recordsFiltered|count|productCount)"\s*:\s*(\d+)', nd)[:5]
+                    print("Posibles totales:", tot)
                 cats = sorted({e for e in enlaces if e and "/category/" in e})
                 print(f"Categorías enlazadas: {len(cats)} (ej. {cats[:6]})")
             except Exception as e:  # noqa: BLE001
                 print("No se pudo leer la página:", type(e).__name__)
             for m, u, st, n, ks, post in vistos[:6]:
                 print(f"- {m} {u[:300]} → {st}, {n} caracteres")
+                if "unimarc" in u:
+                    print("  (unimarc) cuerpo completo:", post)
                 if post:
                     print(f"  cuerpo enviado: {post}")
                 print(f"  campos: {ks}")
