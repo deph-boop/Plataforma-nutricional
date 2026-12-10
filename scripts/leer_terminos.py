@@ -12,10 +12,10 @@ import time
 
 PAGINAS = [
     "https://www.unimarc.cl/terminos-condiciones",
-    "https://www.alvi.cl/static/terminos-condiciones",
-    "https://www.mayorista10.cl/terminos-y-condiciones",
-    "https://www.super10.cl/terminos-y-condiciones",
-    "https://www.acuenta.cl/condicionescampanas",
+    "https://www.mayorista10.cl/static/terminos-condiciones",
+    "https://www.super10.cl/static/terminos-condiciones",
+    "https://www.acuenta.cl/terminos-y-condiciones",
+    "https://www.centralmayorista.cl/terminos-y-condiciones",
 ]
 CLAVES = re.compile(r"(?i)robot|automatiz|extrac|scrap|propiedad intelectual|reproduc|copia|compilaci|base[s]? de datos|"
                     r"uso comercial|fines comerciales|contenido del sitio|prohib")
@@ -29,8 +29,8 @@ def main():
         pag = nav.new_page(user_agent=UA, locale="es-CL")
         for url in PAGINAS:
             try:
-                r = pag.goto(url, wait_until="networkidle", timeout=60000)
-                time.sleep(3)
+                r = pag.goto(url, wait_until="domcontentloaded", timeout=60000)
+                time.sleep(10)     # deja que el JavaScript arme el texto
                 texto = pag.inner_text("body")
                 estado = r.status if r else "?"
             except Exception as e:  # noqa: BLE001
