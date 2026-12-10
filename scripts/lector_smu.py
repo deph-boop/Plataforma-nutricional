@@ -91,9 +91,14 @@ def fila(p, tienda, categoria, fecha):
 
 
 def categorias(sitio):
-    """Categorías desde la portada (enlaces /category/...), solo de alimentos."""
-    nd_html = get(f"https://{sitio}/")
-    cats = sorted(set(re.findall(r'href="(/category/[a-z0-9\-/]+)"', nd_html)))
+    """Categorías de alimentos (primer nivel): del mapa del sitio si existe; si no, de los datos de la portada."""
+    xml = get(f"https://{sitio}/sitemap/category-1.xml")
+    cats = re.findall(r"<loc>\s*https?://[^/]+(/category/[a-z0-9\-/]+)", xml)
+    if not cats:
+        html = get(f"https://{sitio}/")
+        cats = re.findall(r'(/category/[a-z0-9\-]+)(?=["?/\\])', html)
+        cats += ["/category/" + x for x in re.findall(r'"(?:slug|link|url)"\s*:\s*"(?:/category/)?([a-z0-9\-]+)"', html)
+                 if False]
     raiz = sorted({"/".join(c.split("/")[:3]) for c in cats})
     return [c for c in raiz if not NO_ALIMENTOS.search(c)]
 
