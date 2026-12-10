@@ -44,3 +44,13 @@ def test_cuentas_y_sugerencias():
     assert o["fallos"][-1] == 429 and o["bloqueadoAunConBuena"] == 429
     assert o["salir"] == [200, True, 401]
     assert o["sinClavesLegibles"] is True and o["syncSigue"] == 200
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="requiere Node")
+def test_receta_desde_enlace():
+    r = subprocess.run(["node", "--no-warnings", str(RAIZ / "tests" / "receta_prueba.mjs")], capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stderr
+    o = json.loads(r.stdout.strip().splitlines()[-1])
+    assert o["n"] == 1 and o["sin"] == 0                                   # JSON-LD dentro de @graph; el bloque roto se ignora
+    assert o["r"] == {"nombre": "Porotos con riendas", "porciones": 4, "ingredientes": ["250 g de porotos", "150 g de tallarines", "1 zapallo & sal"],
+                      "pasos": ["Remoja los porotos.", "Cuece 40 minutos."], "minutos": 80, "fuente": "https://ejemplo.cl/r", "autor": "Ana"}

@@ -3190,11 +3190,22 @@ function leeRecetaTexto(texto){
   return r;
 }
 // IMPORTA-FIN
-function modalImportaReceta(texto){
+let IMP_FUENTE = null;   // §32 receta traída desde un enlace: {url, autor}
+function textoDeRecetaWeb(x){
+  return [x.nombre, x.porciones ? x.porciones+" porciones" : "", x.minutos ? "Tiempo: "+x.minutos+" min" : "", "Ingredientes"].concat(x.ingredientes,
+    x.pasos.length ? ["Preparación"].concat(x.pasos.map((p,i)=>`${i+1}. ${p}`)) : []).filter(Boolean).join("\n");
+}
+function modalImportaReceta(texto, fuente){
+  if(fuente !== undefined) IMP_FUENTE = fuente;
+  if(!texto) IMP_FUENTE = fuente || null;
   const r = texto ? leeRecetaTexto(texto) : null;
   const nomAl = e => e ? (e.a ? e.a.nombre : e.x.n) : null;
   abreModal(`<h2>📋 Pegar una receta</h2>
     <p class="chico">Copia la receta (de un mensaje, una nota o una página) y pégala aquí. La app reconoce el nombre, los ingredientes con su cantidad y los pasos. Después la revisas en el editor antes de guardarla.</p>
+    <div class="fila" style="gap:.4rem;margin-bottom:.5rem"><input id="imp-url" type="url" inputmode="url" placeholder="o pega un enlace: https://…" style="flex:1" value="${esc(IMP_FUENTE ? IMP_FUENTE.url : "")}">
+      <button class="btn sec chica" id="imp-url-ok">Traer</button></div>
+    <div id="imp-url-msg" class="chico" role="status"></div>
+    ${IMP_FUENTE ? `<div class="chico">Fuente: <a href="${esc(IMP_FUENTE.url)}" target="_blank" rel="noopener">${esc(new URL(IMP_FUENTE.url).hostname)}</a>${IMP_FUENTE.autor ? " · "+esc(IMP_FUENTE.autor) : ""}</div>` : ""}
     <textarea id="imp-texto" rows="8" style="width:100%" placeholder="Porotos con riendas&#10;4 porciones&#10;Ingredientes&#10;250 g de porotos&#10;150 g de tallarines&#10;1 zapallo chico…&#10;Preparación&#10;1. Remoja los porotos…">${esc(texto||"")}</textarea>
     <button class="btn sec bloque" id="imp-leer" style="margin-top:.5rem">Leer receta</button>
     ${!r ? "" : `<hr><h3>${esc(r.nombre||"(sin nombre)")}</h3>
@@ -3204,6 +3215,18 @@ function modalImportaReceta(texto){
       ${r.ing.length ? `<button class="btn bloque" id="imp-ok" style="margin-top:.6rem">Abrir en el editor</button>` : `<div class="aviso" style="margin-top:.5rem">No encontré ingredientes. Escribe una línea "Ingredientes" antes de la lista.</div>`}`}
     <button class="btn gris bloque" id="imp-cancela" style="margin-top:.5rem">Cancelar</button>`);
   $("#imp-cancela").addEventListener("click", cierraModal);
+  $("#imp-url-ok").addEventListener("click", async ()=>{
+    const url = $("#imp-url").value.trim(), msg = $("#imp-url-msg"); if(!url) return;
+    msg.textContent = "Trayendo la receta…"; $("#imp-url-ok").disabled = true;
+    try{
+      const r = await fetch("api/receta-enlace", {method:"POST", credentials:"same-origin", headers:{"content-type":"application/json"}, body: JSON.stringify({url})});
+      let j = {}; try{ j = await r.json(); }catch(e){}
+      if(!r.ok) throw new Error(j.error || (r.status===404 ? "Esta función necesita el sitio publicado (no funciona con el archivo abierto en el teléfono)." : "No pude traerla."));
+      const t = textoDeRecetaWeb(j.receta), f = {url: j.receta.fuente, autor: j.receta.autor};
+      if(CAT_ESTADO!=="listo") cargaCatalogo(()=>modalImportaReceta(t, f));
+      modalImportaReceta(t, f);
+    }catch(e){ msg.textContent = "⚠ " + e.message; $("#imp-url-ok").disabled = false; }
+  });
   $("#imp-leer").addEventListener("click", ()=>{ const t = $("#imp-texto").value; if(CAT_ESTADO!=="listo") cargaCatalogo(()=>modalImportaReceta(t)); modalImportaReceta(t); });
   if($("#imp-ok")) $("#imp-ok").addEventListener("click", ()=>{
     const ing = [], sinEnlace = [], sinGramos = [];
@@ -3213,7 +3236,7 @@ function modalImportaReceta(texto){
       if(x.g==null){ sinGramos.push(x.linea); return; }
       ing.push({alim:id, g:x.g});
     });
-    const nota = ["Importada desde texto pegado."].concat(sinEnlace.length ? ["Sin alimento: "+sinEnlace.join("; ")+"."] : [], sinGramos.length ? ["Sin gramos: "+sinGramos.join("; ")+"."] : []).join(" ");
+    const nota = [IMP_FUENTE ? `Importada desde ${IMP_FUENTE.url}${IMP_FUENTE.autor ? " (autor: "+IMP_FUENTE.autor+")" : ""}.` : "Importada desde texto pegado."].concat(sinEnlace.length ? ["Sin alimento: "+sinEnlace.join("; ")+"."] : [], sinGramos.length ? ["Sin gramos: "+sinGramos.join("; ")+"."] : []).join(" ");
     modalReceta(null, {id:null, nombre:r.nombre||"Receta importada", porciones:r.porciones||2, minPrep:r.minPrep||10, minCoc:r.minCoc||0, pesoFinal:null,
       ing, pasos:r.pasos, foto:"", img:"", credito:null, nota, origen:"importada"});
     if(sinEnlace.length || sinGramos.length) avisa(`Revisa antes de guardar: ${sinEnlace.length + sinGramos.length} ingrediente(s) quedaron fuera (están anotados en la nota de la receta). Agrégalos con "+ Ingrediente".`);

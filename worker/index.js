@@ -13,6 +13,7 @@
  * Cuentas de prueba (usuario y contraseña, administrador, sugerencias): ver worker/acceso.js.
  */
 import { ESQUEMA_ACCESO, apiAcceso, puerta } from "./acceso.js";
+import { recetaEnlace } from "./receta.js";
 const CLAVES = ["perfil","prefs","tiendas","alimentos","precios","recetas","plan","registro","compras","despensa"];
 const MAX_PARTE = 900_000;          // caracteres por fila (D1 admite filas de hasta ~2 MB)
 const MAX_PARTES = 12;              // por sección
@@ -42,6 +43,7 @@ export async function api(request, env){
   if(!esquemaListo){ await env.DB.batch(ESQUEMA.concat(ESQUEMA_ACCESO).map(q => env.DB.prepare(q))); esquemaListo = true; }
   const acceso = await apiAcceso(request, env, ruta);
   if(acceso) return acceso;
+  if(ruta === "/api/receta-enlace") return recetaEnlace(request, env);
 
   const token = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if(!/^[a-f0-9]{64}$/.test(token)) return json({error: "Falta el código de sincronización."}, 401);
