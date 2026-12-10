@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Lector de catálogo de Unimarc y Alvi (grupo SMU), MASTER_SPEC §50.4 / tarea 4.25, solución 1.
+
+Permitido: robots.txt de Alvi permite todo y Unimarc no tiene robots.txt; sus términos de uso (leídos el 2026-12-10,
+ver docs/SOURCES.md) no prohíben la lectura automática ni la reproducción. Se leen SOLO las páginas públicas de
+categoría, igual que una persona (sin cuentas, sin servicios internos, sin evadir nada), con pausa ≥ 3 s entre visitas.
+Si un sitio responde 403/429 o pide verificación, el lector se detiene y lo informa.
+
+Uso:
+  python3 scripts/lector_smu.py www.unimarc.cl salida.jsonl [--max-paginas N] [--muestra]
+Cada línea de salida: {"tienda","ruta","nombre","marca","ean","sku","precio","precio_normal","precio_medida",
+"medida","categoria","fecha"}. Precio desconocido = null (nunca 0).
+"""
+import datetime
+import json
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+
+UA = "PlataformaNutricional-precios/1.0 (uso personal; revision de robots.txt)"
+TIENDAS = {"www.unimarc.cl": "Unimarc", "www.alvi.cl": "Alvi"}
+# Secciones de alimentos (las demás —aseo, mascotas, bebé no alimentario, hogar— no se leen)
+NO_ALIMENTOS = re.compile(r"(?i)aseo|limpieza|mascota|perro|gato|higiene|cuidado-personal|belleza|hogar|bazar|"
+                          r"electro|ferreter|libreria|juguet|pañal|panal|farmacia|cervezas|vinos|licores|cigarr")
+PAUSA = 3
+
+
+class Bloqueado(Exception):
+    pass
+
+
+def get(url):
+    time.sleep(PAUSA)
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "es-CL"})
+    try:
+        with urllib.request.urlopen(req, timeout=40) as r:
+            return r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403, 429):
+            raise Bloqueado(f"{url} → {e.code}") from e
+        return ""
+
+
+def next_data(html):
+    m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', html, re.S)
+    return json.loads(m.group(1)) if m else None
+
+
+def productos_de(nd):
+    """Lista de productos ('availableProducts') dentro de los datos de la página."""
+    try:
+        qs = nd["props"]["pageProps"]["dehydratedState"]["queries"]
+    except (KeyError, TypeError):
+        return []
+    for q in qs:
+        d = ((q or {}).get("state") or {}).get("data")
+        if isinstance(d, dict) and isinstance(d.get("availableProducts"), list):
+            return d["availableProducts"]
+    return []
+
+
+def plata(v):
+    """'$1.495' o 1495 → 1495; vacío/0 → None."""
+    if v is None:
+        return None
+    if isinstance(v, (int, float)):
+        return int(v) if v > 0 else None
+    d = re.sub(r"[^\d]", "", str(v).split("x")[0])
+    return int(d) if d and int(d) > 0 else None
+
+
+def fila(p, tienda, categoria, fecha):
+    it = p.get("item") or {}
+    sel = (p.get("sellers") or [{}])[0] or {}
+    pr = p.get("price") or {}
+    det = p.get("priceDetail") or {}
+    precio = plata(sel.get("price")) or plata(pr.get("price"))
+    normal = plata(sel.get("listPrice")) or plata(pr.get("listPrice")) or plata(det.get("listPrice"))
+    ppum = str(pr.get("ppumListPrice") or det.get("ppumListPrice") or "")
+    med = re.search(r"x\s*(\w+)", ppum)
+    ruta = it.get("detailUrl") or it.get("slug") or p.get("detailUrl") or p.get("slug") or ""
+    if ruta and not ruta.startswith("/"):
+        ruta = "/product/" + ruta
+    return {"tienda": tienda, "ruta": ruta or None, "nombre": it.get("nameComplete") or it.get("name"),
+            "marca": it.get("brand"), "ean": it.get("ean") or None, "sku": it.get("sku") or it.get("itemId"),
+            "precio": precio, "precio_normal": normal if normal and precio and normal > precio else None,
+            "precio_medida": plata(ppum) if ppum else None, "medida": med.group(1).lower() if med else None,
+            "categoria": categoria, "fecha": fecha}
+
+
+def categorias(sitio):
+    """Categorías desde la portada (enlaces /category/...), solo de alimentos."""
+    nd_html = get(f"https://{sitio}/")
+    cats = sorted(set(re.findall(r'href="(/category/[a-z0-9\-/]+)"', nd_html)))
+    raiz = sorted({"/".join(c.split("/")[:3]) for c in cats})
+    return [c for c in raiz if not NO_ALIMENTOS.search(c)]
+
+
+def leer(sitio, salida, max_paginas=400, muestra=False):
+    tienda = TIENDAS[sitio]
+    fecha = datetime.date.today().isoformat()
+    vistos, total = set(), 0
+    cats = categorias(sitio)
+    print(f"{tienda}: {len(cats)} categorías de alimentos: {cats}")
+    with open(salida, "w", encoding="utf-8") as fh:
+        for c in cats:
+            n_cat = 0
+            for pag in range(1, max_paginas + 1):
+                html = get(f"https://{sitio}{c}?page={pag}")
+                nd = next_data(html) if html else None
+                ps = productos_de(nd) if nd else []
+                if muestra and pag == 1 and ps:
+                    print(f"  muestra de campos ({c}): producto={sorted(ps[0].keys())[:25]} item={sorted((ps[0].get('item') or {}).keys())[:30]}")
+                    print("  fila:", json.dumps(fila(ps[0], tienda, c, fecha), ensure_ascii=False)[:400])
+                nuevos = 0
+                for p in ps:
+                    f = fila(p, tienda, c.split("/")[2], fecha)
+                    k = f["sku"] or f["ruta"] or f["nombre"]
+                    if k in vistos:
+                        continue
+                    vistos.add(k); nuevos += 1
+                    fh.write(json.dumps(f, ensure_ascii=False) + "\n")
+                n_cat += nuevos
+                if not ps or not nuevos:
+                    break
+            total += n_cat
+            print(f"  {c}: {n_cat} productos ({pag} páginas)")
+    print(f"{tienda}: {total} productos → {salida}")
+    return total
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if len(a) < 2:
+        sys.exit(__doc__)
+    mp = int(a[a.index("--max-paginas") + 1]) if "--max-paginas" in a else 400
+    try:
+        leer(a[0], a[1], mp, "--muestra" in a)
+    except Bloqueado as e:
+        print(f"El sitio bloqueó la lectura ({e}); se detiene sin reintentar (§7).")
+        sys.exit(2)

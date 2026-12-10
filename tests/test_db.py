@@ -713,3 +713,25 @@ def test_historial_precios_solo_cambios(tmp_path):
     ev = {(f["ruta"], f["evento"]) for f in filas if f["fecha"] == "2026-12-02"}
     assert ev == {("/a", "cambio"), ("/d", "nuevo"), ("/b", "retirado")}
     assert [f["precio"] for f in filas if f["evento"] == "retirado"] == [""]
+
+
+def test_lector_smu_lee_productos_de_la_pagina():
+    """Unimarc/Alvi: los productos vienen en __NEXT_DATA__ (dehydratedState); precio desconocido = None, nunca 0."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("smu", ROOT / "scripts" / "lector_smu.py")
+    smu = importlib.util.module_from_spec(spec); spec.loader.exec_module(smu)
+    nd = {"props": {"pageProps": {"dehydratedState": {"queries": [{"state": {"data": {"x": 1}}}, {"state": {"data": {
+        "availableProducts": [
+            {"item": {"nameComplete": "Palta hass malla 1 Kg", "ean": "2050003852524", "brand": "Frutas Y Verduras",
+                      "sku": "280", "detailUrl": "/product/palta-hass-malla-1-kg"},
+             "sellers": [{"price": 3500, "listPrice": 3550}], "price": {"ppumListPrice": "$3.550 x Kg"}},
+            {"item": {"name": "Sin precio", "sku": "9"}, "sellers": [{"price": 0}], "price": {}}]}}}]}}}}
+    html = f'<html><script id="__NEXT_DATA__" type="application/json">{json.dumps(nd)}</script></html>'
+    ps = smu.productos_de(smu.next_data(html))
+    assert len(ps) == 2
+    f = smu.fila(ps[0], "Unimarc", "frutas-y-verduras", "2026-12-10")
+    assert (f["precio"], f["precio_normal"], f["precio_medida"], f["medida"], f["ruta"]) == (3500, 3550, 3550, "kg", "/product/palta-hass-malla-1-kg")
+    g = smu.fila(ps[1], "Unimarc", "x", "2026-12-10")
+    assert g["precio"] is None and g["precio_normal"] is None
+    assert smu.plata("$1.495") == 1495 and smu.plata("") is None and smu.plata(0) is None
+    assert smu.NO_ALIMENTOS.search("/category/aseo-y-limpieza") and not smu.NO_ALIMENTOS.search("/category/despensa")

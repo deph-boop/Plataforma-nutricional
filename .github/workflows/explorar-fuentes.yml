@@ -42,3 +42,8 @@ jobs:
           python -m playwright install --with-deps chromium > /dev/null
           urls=$(echo "${{ github.event.inputs.opciones }}" | sed -n 's/.*--red=\([^ ]*\).*/\1/p' | tr ',' ' ')
           python3 scripts/red_catalogo.py $urls | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Muestra del lector de Unimarc y Alvi (solo con la opción --smu-muestra)
+        if: contains(github.event.inputs.opciones, '--smu-muestra')
+        run: |
+          for s in www.unimarc.cl www.alvi.cl; do python3 scripts/lector_smu.py $s /tmp/$s.jsonl --max-paginas 1 --muestra || true; done | tee -a "$GITHUB_STEP_SUMMARY"
+          for s in www.unimarc.cl www.alvi.cl; do echo "$s: $(wc -l < /tmp/$s.jsonl) filas; con precio: $(grep -c '"precio": [0-9]' /tmp/$s.jsonl); con EAN: $(grep -c '"ean": "' /tmp/$s.jsonl)"; done | tee -a "$GITHUB_STEP_SUMMARY"
