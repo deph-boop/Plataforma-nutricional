@@ -1996,8 +1996,9 @@ const nomCat = s => s ? (s.charAt(0).toUpperCase() + s.slice(1)).replace(/-/g," 
 /* Precios por cantidad (Alvi): "llevando 3 o más, $1.390 c/u". El total sube aunque cada unidad salga más barata:
    se muestra el total y el ahorro por unidad, para decidir si conviene comprar más. */
 function lineaEscalones(x){
-  if(!Array.isArray(x.esc) || !x.esc.length || !(x.precio > 0)) return "";
-  return `<div class="chico" style="margin-top:.25rem">${x.esc.filter(([q,p])=>q>1 && p>0 && p<x.precio).map(([q,p])=>
+  if(!Array.isArray(x.esc) || !(x.precio > 0)) return "";
+  const l = x.esc.filter(([q,p])=>q>1 && p>0 && p<x.precio); if(!l.length) return "";
+  return `<div class="chico" style="margin-top:.25rem">${l.map(([q,p])=>
     `📦 Llevando ${q} o más: <strong>${clp(p)} c/u</strong> (total ${clp(p*q)}, ahorras ${clp((x.precio-p)*q)})`).join("<br>")}</div>`;
 }
 function cargaSuperWeb(){
