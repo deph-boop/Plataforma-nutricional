@@ -738,3 +738,31 @@ def test_lector_smu_lee_productos_de_la_pagina():
     h = smu.fila({"nameComplete": "Arroz grado 2 1 kg", "brand": "Tucapel", "ean": "780", "itemId": "55",
                   "detailUrl": "/arroz/p", "sellers": [{"price": 1290, "listPrice": 1290}]}, "Alvi", "abarrotes", "2026-12-10")
     assert (h["nombre"], h["marca"], h["ean"], h["sku"], h["precio"], h["precio_normal"]) == ("Arroz grado 2 1 kg", "Tucapel", "780", "55", 1290, None)
+
+
+def test_agrega_smu_a_la_app(tmp_path):
+    """Unimarc/Alvi se suman al JSON de la app sin tocar Jumbo; sin precio no se agrega; tamaño desde el nombre."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ag", ROOT / "scripts" / "agrega_smu_app.py")
+    ag = importlib.util.module_from_spec(spec); spec.loader.exec_module(ag)
+    campos = ["tienda", "ruta", "nombre", "marca", "cat", "precio", "precio_normal", "precio_tarjeta", "tamano", "unidad",
+              "disponible", "precio_medida", "medida", "alimento", "enlace", "ean", "etiqueta"]
+    app = tmp_path / "s.json"
+    app.write_text(json.dumps({"version": "v", "generado": "2026-12-09", "tiendas": {"Jumbo": {"base": "b", "fecha": "2026-12-09"}},
+                               "cats": ["despensa"], "campos": campos,
+                               "p": [["Jumbo", "/x/p", "Arroz 1 kg", "", 0, 1000, None, None, 1000, "g", 1, 1000, "kg", None, None, "780", None],
+                                     ["Unimarc", "/viejo/p", "Viejo", "", 0, 1, None, None, None, None, 1, None, None, None, None, None, None]]}),
+                   encoding="utf-8")
+    smu = tmp_path / "smu"; smu.mkdir()
+    (smu / "unimarc.jsonl").write_text("\n".join(json.dumps(x) for x in [
+        {"tienda": "Unimarc", "ruta": "/arroz/p", "nombre": "Arroz grado 2 1 kg", "marca": "Tucapel", "ean": "780",
+         "precio": 1290, "precio_normal": 1490, "precio_medida": 1290, "medida": "kg", "categoria": "/category/despensa", "fecha": "2026-12-10"},
+        {"tienda": "Unimarc", "ruta": "/sin/p", "nombre": "Sin precio", "precio": None, "categoria": "/category/despensa", "fecha": "2026-12-10"}]),
+        encoding="utf-8")
+    assert ag.run(app, smu) == 1
+    d = json.loads(app.read_text(encoding="utf-8"))
+    filas = [dict(zip(campos, r)) for r in d["p"]]
+    assert [f["tienda"] for f in filas] == ["Jumbo", "Unimarc"]          # la fila vieja de Unimarc se reemplaza
+    u = filas[1]
+    assert (u["tamano"], u["unidad"], u["medida"], u["precio_normal"], u["ean"], d["cats"][u["cat"]]) == (1000, "g", "kg", 1490, "780", "despensa")
+    assert d["tiendas"]["Unimarc"] == {"base": "https://www.unimarc.cl", "fecha": "2026-12-10"}

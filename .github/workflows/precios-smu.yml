@@ -1,7 +1,8 @@
 # Lee cada día la sección de alimentos de Unimarc y Alvi (grupo SMU) desde sus páginas públicas de categoría.
 # Permitido: robots.txt (Alvi permite todo; Unimarc no tiene) y términos de uso sin prohibición de lectura automática
 # (revisados el 2026-12-10, docs/SOURCES.md). Pausa ≥ 3 s entre visitas; si un sitio bloquea, se detiene (§7).
-# Guarda data/supermercados/smu/<tienda>.jsonl (ordenado, para que el historial de git muestre solo los cambios).
+# Guarda data/supermercados/smu/<tienda>.jsonl (ordenado), los suma a app/datos/supermercados.json (la app los muestra)
+# y anota los cambios de precio en data/supermercados/historial/.
 name: Precios Unimarc y Alvi diarios
 
 on:
@@ -34,9 +35,16 @@ jobs:
               if [ "$(wc -l < /tmp/$t.jsonl)" -gt 100 ]; then sort /tmp/$t.jsonl > data/supermercados/smu/$t.jsonl; fi
             else echo "::warning::$s no se pudo leer; se conservan los datos anteriores"; fi
           done | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Sumar a la app e historial de precios
+        run: |
+          cp app/datos/supermercados.json /tmp/previo.json
+          python3 scripts/agrega_smu_app.py app/datos/supermercados.json data/supermercados/smu
+          python3 scripts/historial_precios.py /tmp/previo.json app/datos/supermercados.json data/supermercados/historial
+          pip install -q pytest==9.1.1
+          python3 -m pytest -q tests
       - name: Guardar si cambió
         run: |
-          git add data/supermercados/smu
+          git add data/supermercados/smu app/datos/supermercados.json data/supermercados/historial
           if git diff --cached --quiet; then echo "Sin cambios."; exit 0; fi
           git config user.name "precios-smu-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

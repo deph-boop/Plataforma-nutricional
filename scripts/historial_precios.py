@@ -65,9 +65,6 @@ def main(previo, nuevo, carpeta):
     nue = filas(nuevo)
     hay = sorted(car.glob("*.csv")) if car.exists() else []
     ant = filas(previo) if hay else None
-    if hay and ant and ant[0] == nue[0]:
-        print(f"La lectura {nue[0]} ya está en el historial; no se agrega nada.")
-        return 0
     nuevas = cambios(ant, nue)
     car.mkdir(parents=True, exist_ok=True)
     sal = car / f"{nue[0][:7]}.csv"
