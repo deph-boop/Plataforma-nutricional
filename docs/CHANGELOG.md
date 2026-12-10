@@ -1,5 +1,12 @@
 # Cambios
 
+## 2026-12-10 (noche) — diseño, primera parte
+- Inicio: anillo grande de calorías que se llena con lo anotado y tres anillos chicos (proteína, carbohidratos, movimiento del deporte); al tocar uno chico pasa a ser el grande (se recuerda). Mensaje del día (contextual o consejo rotativo).
+- Inicio: moneda de píxeles girando y gráfico de barras del gasto en comida por día de la semana (hoy resaltado, los demás difuminados): parte del plan, extra y tope diario (presupuesto/7).
+- Mi semana: calendario grande arriba (comidas, % de la meta, deporte hecho o pendiente); al tocar un día se ven y se cambian sus recetas (con foto o ícono). Debajo, la actividad deportiva de la semana.
+- Despensa: ícono según el producto (🥚 huevos, 🍗 pollo, 🫘 legumbres…; si no, por categoría).
+- Compras (arreglo): los precios "por kilo" de supermercado online (mediana) se trataban como un envase de 1 kg (ej.: 2 g de canela → $33.333). Ahora se elige el producto real más barato que alcance; la feria/vega se compra por peso; el promedio de supermercado Odepa queda como estimado. Prueba con un plan de $30.000: total a pagar $156.918 → $63.572 (se usa ≈ $27.420).
+
 ## 2026-12-10 (tarde)
 - Dictado por voz (🎤 Dictar) en "Escribir lo que comí", "Pegar receta" y "Sugerencias" (Web Speech API del navegador; "coma", "punto", "nueva línea" se convierten en signos). La comida dictada sin dos puntos ("desayuno 2 huevos…") también se reconoce.
 - **Cuentas de prueba**: usuario y contraseña, el propietario como administrador (código de un solo uso), pestaña

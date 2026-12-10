@@ -83,4 +83,8 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.29 | Lector de ofertas de Super10 (ex Mayorista 10) | Pendiente | 4.25 |
 | 4.30 | SERNAC por Transparencia y cartas a Líder/Tottus/Cugat | **Descartado por ahora** (decisión del propietario 2026-12-10) | — |
 | 4.31 | Dictado por voz en cuadros de texto (comida, receta, sugerencias) | Hecho | tests/test_db.py::test_app_comida_por_texto + prueba en navegador con reconocimiento simulado |
+| 4.32 | Diseño 1: Inicio con anillos, mensaje del día y gasto de hoy; calendario en Mi semana; íconos en Despensa | Hecho | tests/test_db.py::test_app_inicio_anillos_e_iconos + capturas iPhone |
+| 4.33 | Compras: envase real en vez de "1 kg" de referencia | Hecho | prueba en navegador: $156.918 → $63.572 con plan de $30.000 |
+| 4.34 | Diseño 2: Compras estilo videojuego/píxel con indicadores (proteína comprada, sobrantes para la próxima semana) | Pendiente: ejemplo del propietario | — |
+| 4.35 | Fotos de recetas con estilo uniforme (mesa de madera, plato según tipo) | Pendiente: decisión de costo del propietario | — |
 

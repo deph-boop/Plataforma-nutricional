@@ -199,6 +199,41 @@ header.top h1{font-size:1.5rem;font-weight:800;letter-spacing:-.01em}
 .rcard .rfav{position:absolute;top:.4rem;right:.4rem;border:0;background:rgba(255,255,255,.93);border-radius:99px;width:2rem;height:2rem;font-size:1rem;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .fotoplato{height:auto;aspect-ratio:16/10;max-height:320px;border-radius:16px}
 .modal.quieto,.modal.quieto .hoja{animation:none}
+/* Inicio: anillos, mensaje del día, gasto de hoy · Mi semana: calendario */
+.anillos{text-align:center}
+.anillo-grande{position:relative;width:200px;height:200px;margin:.2rem auto .6rem}
+.anillo-centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ac-ic{font-size:1.4rem}.ac-v{font-size:2.3rem;font-weight:800;line-height:1.05}.ac-t{color:var(--verde);font-weight:600}
+.anillo-arco{stroke:var(--verde);animation:llena 1s ease-out}.anillo-arco.pasa{stroke:var(--ambar)}
+@keyframes llena{from{stroke-dashoffset:var(--c)}}
+.anillos-chicos{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem}
+.anillo-chico{background:none;border:0;color:inherit;font:inherit;display:flex;flex-direction:column;align-items:center;gap:.1rem;cursor:pointer;padding:.2rem;border-radius:12px}
+.anillo-chico:active{background:var(--suave)}
+.ach-svg{position:relative;width:78px;height:78px}.ach-ic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.3rem}
+.ach-v{font-weight:700}
+.msg-dia{text-align:center;margin:.2rem .6rem 1rem;font-style:italic;color:var(--gris);line-height:1.4}
+.moneda{display:inline-block;perspective:200px;flex:none}
+.moneda svg{display:block;animation:gira 2.4s steps(16) infinite;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+@keyframes gira{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+.graf-gasto{width:100%;height:auto;margin-top:.5rem}
+.gd.lado{opacity:.28;filter:blur(.6px)}
+.gd-plan{fill:none;stroke:var(--gris);stroke-dasharray:3 3;stroke-width:1}
+.gd-hecho{fill:var(--verde)}.gd-extra{fill:var(--ambar)}
+.gd-et{font-size:9px;fill:var(--gris)}.gd.hoy .gd-et{fill:var(--tinta);font-weight:700}
+.gd-tope{stroke:var(--rojo);stroke-dasharray:5 4;stroke-width:1}.gd-base{stroke:var(--linea)}
+.gd-ley{display:flex;flex-wrap:wrap;gap:.3rem .8rem;justify-content:center}
+.gd-ley i{display:inline-block;width:.7rem;height:.7rem;border-radius:3px;margin-right:.25rem;vertical-align:-1px}
+.c-hecho{background:var(--verde)}.c-extra{background:var(--ambar)}.c-plan{border:1px dashed var(--gris)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:.25rem;margin-top:.5rem}
+.cal-dia{display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.45rem 0;border:1px solid var(--linea);border-radius:12px;background:var(--fondo);color:inherit;font:inherit;cursor:pointer;min-width:0}
+.cal-dia.hoy{border-color:var(--verde)}.cal-dia.on{background:var(--verde);color:var(--sobre-verde);border-color:var(--verde)}
+.cd-n{font-size:.7rem;opacity:.8}.cd-f{font-size:1.25rem;font-weight:800;line-height:1.1}.cd-p{font-size:.5rem;letter-spacing:1px;color:var(--verde)}.cal-dia.on .cd-p{color:inherit}
+.cd-k{font-size:.68rem}.cd-d{font-size:.8rem;line-height:1}
+.dep-sem{display:grid;grid-template-columns:repeat(7,1fr);gap:.25rem;text-align:center;margin-top:.4rem}
+.dep-col{padding:.3rem 0;border-radius:10px;background:var(--fondo)}.dep-col.hoy{outline:1px solid var(--verde)}
+.dep-ics{font-size:1.05rem;min-height:1.4rem;display:flex;flex-wrap:wrap;justify-content:center}.dep-plan{opacity:.3}
+.ic-prod{font-size:1.4rem}
+@media (prefers-reduced-motion: reduce){.moneda svg,.anillo-arco{animation:none}}
 @media (prefers-reduced-motion: reduce){#vista.entra,.modal,.modal .hoja{animation:none}.btn,.rcard{transition:none}}
 </style>
 </head>
@@ -402,18 +437,48 @@ function costosPorTienda(id){
 }
 function mejorTienda(id){ const l = costosPorTienda(id); return l.length ? l[0] : null; }
 /* Para comprar 'gramos': en cada tienda, el formato que cubre lo necesario al menor total */
+/* Cuánto cuesta comprar lo que falta, por tienda. Los precios "por kilo" que no son un envase real se tratan aparte:
+   - superweb (mediana de productos online): se elige el producto real más barato que alcance (ej.: canela 15 g, no 1 kg);
+   - feria/vega (Odepa): se compra por peso, costo proporcional;
+   - promedio de supermercado (Odepa): proporcional pero "estimado" (no se conoce el envase), va después de los reales. */
+function gramosProductoSW(x, a){
+  const t = n(x.tam); if(!(t > 0)) return 0;
+  return x.u==="g" || x.u==="ml" ? t : x.u==="un" ? t*((a && a.gramosPorUnidad) || 0) : 0;
+}
+function productosSW(a){
+  if(SW_ESTADO!=="listo" || !SW || !a || !a.ref) return [];
+  if(!SW._porAl){ SW._porAl = {}; SW.items.forEach(x=>{ if(x.al && x.pk>0 && x.disp!==0) (SW._porAl[x.al] = SW._porAl[x.al] || []).push(x); }); }
+  return SW._porAl[a.ref] || [];
+}
 function opcionesCompra(id, gramos){
-  const v = vigentesPorTienda(id);
+  const v = vigentesPorTienda(id), a = alimento(id);
   return Object.keys(v).map(tn=>{
     let m = null;
+    const mejor = o => { if(!m || o.costo < m.costo || (o.costo === m.costo && o.sobrante < m.sobrante)) m = o; };
     Object.values(v[tn]).forEach(p=>{
       const gr = gramosDePrecio(p); if(!(gr.utiles > 0) || !(n(p.precio) > 0)) return;
+      const porKilo = p.tipo==="ref" && (p.unidad==="kg" || p.unidad==="l") && n(p.cant)===1;
+      if(porKilo && p.origen==="superweb"){
+        const reales = productosSW(a).filter(x=>x.tienda===tn && x.precio>0 && gramosProductoSW(x,a)>0);
+        if(reales.length){ reales.forEach(x=>{ const g1 = gramosProductoSW(x,a), env = Math.max(1, Math.ceil(gramos/g1));
+          mejor({tienda:tn, precio:p, envases:env, costo:env*x.precio, sobrante:env*g1 - gramos, producto:x.nombre, url:x.url}); }); return; }
+        if(SW_ESTADO!=="error"){ mejor({tienda:tn, precio:p, envases:1, costo:n(p.precio)*gramos/gr.utiles, sobrante:0, estimado:true}); return; }
+      }
+      if(porKilo && p.origen==="odepa"){
+        const granel = /feria|vega|mercado/i.test(tn);
+        mejor({tienda:tn, precio:p, envases:1, costo:n(p.precio)*gramos/gr.utiles, sobrante:0, granel, estimado:!granel}); return;
+      }
       const envases = Math.max(1, Math.ceil(gramos / gr.utiles));
-      const o = {tienda:tn, precio:p, envases, costo:envases*n(p.precio), sobrante:envases*gr.utiles - gramos};
-      if(!m || o.costo < m.costo || (o.costo === m.costo && o.sobrante < m.sobrante)) m = o;
+      mejor({tienda:tn, precio:p, envases, costo:envases*n(p.precio), sobrante:envases*gr.utiles - gramos});
     });
     return m;
-  }).filter(Boolean).sort((a,b)=> a.costo - b.costo || a.sobrante - b.sobrante);
+  }).filter(Boolean).sort((a,b)=> (!!a.estimado - !!b.estimado) || a.costo - b.costo || a.sobrante - b.sobrante);
+}
+function textoEnvase(o){
+  if(o.producto) return `${o.envases} × ${o.producto}`;
+  if(o.granel) return "por peso (precio por kilo)";
+  if(o.estimado) return "precio por kilo (envase sin dato)";
+  return `${o.envases} envase(s)`;
 }
 
 
@@ -906,29 +971,12 @@ function vistaSemana(){
   const sobra = pres - tot.costo;
   const res = S.prefs.reserva==null ? 10 : n(S.prefs.reserva), obj = pres*(1-res/100);
 
+  const hayPlan = Object.keys(S.plan||{}).length>0;
   return `
-  <div class="tarjeta">
-    <div class="fila sep"><strong>Presupuesto semanal</strong>
-      <button class="btn sec chica" id="edit-pres">Cambiar</button></div>
-    <div style="font-size:1.6rem;font-weight:700;margin:.2rem 0">${clp(tot.costo)} <span class="chico" style="font-weight:400">de ${clp(pres)}</span></div>
-    <div class="barra"><i class="${tot.costo>pres?"exceso":tot.costo>pres*0.9?"cerca":""}" style="width:${pct}%"></i></div>
-    <div class="chico">${sobra>=0 ? "Te sobran "+clp(sobra) : "Te pasaste por "+clp(-sobra)} · ${S.prefs.personas} persona(s) · ${S.prefs.franjas.filter(f=>!ACOMPANA.includes(f)).length} comidas al día${(()=>{ const a = ACOMPANA.filter(f=>S.prefs.franjas.includes(f)).map(f=>f.toLowerCase()); return a.length ? " + "+a.join(", ") : ""; })()}</div>
-    <div class="chico" style="margin-top:.3rem">Objetivo con ${res}% de reserva: <strong>${clp(obj)}</strong> ·
-      ${tot.costo<=obj ? '<span class="pastilla ok">dentro del objetivo</span>'
-        : tot.costo<=pres ? '<span class="pastilla aviso">te comes el ahorro</span>'
-        : '<span class="pastilla aviso">sobre el presupuesto</span>'}</div>
-    <div class="grid2" style="margin-top:.6rem">
-      <button class="btn sec" id="ver-compras">Ver lista de compras</button>
-      <button class="btn sec" data-ir="estadisticas">📊 Estadísticas</button>
-    </div>
-    <button class="btn gris chica bloque" data-ir="presupuesto" style="margin-top:.5rem">💰 Presupuesto y gastos</button>
-    <button class="btn ${tot.costo>pres ? "" : "gris "}chica bloque" id="ver-rescate" style="margin-top:.5rem">🛟 ${tot.costo>pres ? "No me alcanza: alimentos baratos con proteína" : "Alimentos baratos con proteína"}</button>
-  </div>
-  <button class="btn bloque grande" id="armar-semana" style="margin-bottom:.8rem">✨ ${Object.keys(S.plan||{}).length ? "Volver a armar mi semana" : "Armar mi semana automáticamente"}</button>
-  ${Object.values(S.plan||{}).some(x=>x && x.auto) ? textoResumenPlan(S.prefs.ultimoPlan) : ""}
-  ${selectorVistaCal()}
+  ${hayPlan ? "" : `<button class="btn bloque grande" id="armar-semana" style="margin-bottom:.8rem">✨ ${Object.keys(S.plan||{}).length ? "Volver a armar mi semana" : "Armar mi semana automáticamente"}</button>`}
+  ${calendarioSemana()}
   ${["quincena","mes"].includes(S.prefs.vistaCal) ? vistaCalLarga(S.prefs.vistaCal==="mes" ? 4 : 2) : DIAS.map((d,i)=>{
-    if(S.prefs.vistaCal==="dia" && i!==diaCal()) return "";
+    if(vistaCalActual()==="dia" && i!==diaCal()) return "";
     const t = totalesDia(i);
     return `<div class="tarjeta ajustada">
       <div class="fila sep">
@@ -947,9 +995,10 @@ function vistaSemana(){
           <button class="btn sec chica" data-slot="${i}|${f}">+ Poner</button></div>`; }
         const c = calculaReceta(rec, null); const por = n(s.porciones)||1;
         return `<div class="item">
+          <span data-ver-receta="${esc(rec.id)}" style="cursor:pointer">${fotoReceta(rec)}</span>
           <div class="crece">
             <div class="chico">${esc(f)}</div>
-            <div class="tit">${s.fijo?"📌 ":""}${esc(rec.nombre)}</div>
+            <div class="tit" data-ver-receta="${esc(rec.id)}" style="cursor:pointer">${s.fijo?"📌 ":""}${esc(rec.nombre)}</div>
             ${s.sobraDe!=null ? `<div class="chico">♻ preparado el ${esc(DIAS[s.sobraDe])}</div>` : ""}
             ${s.sobraCasa ? `<div class="chico">♻ sobra que tienes en casa · no se compra</div>` : ""}
             <div class="chico">${String(por).replace(".",",")} porción(es) · ${r0(rec.minPrep||0)+r0(rec.minCoc||0)} min · ${minimo(c.porPorcion,"kcal")}${r0(c.porPorcion.kcal*por)} kcal · ${clp(c.costoPorcion*por)}</div>
@@ -959,6 +1008,26 @@ function vistaSemana(){
       }).join("")}
     </div>`;
   }).join("")}
+  ${tarjetaDeporteSemana()}
+  <div class="tarjeta">
+    <div class="fila sep"><strong>Presupuesto semanal</strong>
+      <button class="btn sec chica" id="edit-pres">Cambiar</button></div>
+    <div style="font-size:1.6rem;font-weight:700;margin:.2rem 0">${clp(tot.costo)} <span class="chico" style="font-weight:400">de ${clp(pres)}</span></div>
+    <div class="barra"><i class="${tot.costo>pres?"exceso":tot.costo>pres*0.9?"cerca":""}" style="width:${pct}%"></i></div>
+    <div class="chico">${sobra>=0 ? "Te sobran "+clp(sobra) : "Te pasaste por "+clp(-sobra)} · ${S.prefs.personas} persona(s) · ${S.prefs.franjas.filter(f=>!ACOMPANA.includes(f)).length} comidas al día${(()=>{ const a = ACOMPANA.filter(f=>S.prefs.franjas.includes(f)).map(f=>f.toLowerCase()); return a.length ? " + "+a.join(", ") : ""; })()}</div>
+    <div class="chico" style="margin-top:.3rem">Objetivo con ${res}% de reserva: <strong>${clp(obj)}</strong> ·
+      ${tot.costo<=obj ? '<span class="pastilla ok">dentro del objetivo</span>'
+        : tot.costo<=pres ? '<span class="pastilla aviso">te comes el ahorro</span>'
+        : '<span class="pastilla aviso">sobre el presupuesto</span>'}</div>
+    <div class="grid2" style="margin-top:.6rem">
+      <button class="btn sec" id="ver-compras">Ver lista de compras</button>
+      <button class="btn sec" data-ir="estadisticas">📊 Estadísticas</button>
+    </div>
+    <button class="btn gris chica bloque" data-ir="presupuesto" style="margin-top:.5rem">💰 Presupuesto y gastos</button>
+    <button class="btn ${tot.costo>pres ? "" : "gris "}chica bloque" id="ver-rescate" style="margin-top:.5rem">🛟 ${tot.costo>pres ? "No me alcanza: alimentos baratos con proteína" : "Alimentos baratos con proteína"}</button>
+  </div>
+  ${hayPlan ? `<button class="btn bloque grande" id="armar-semana" style="margin-bottom:.8rem">✨ ${Object.keys(S.plan||{}).length ? "Volver a armar mi semana" : "Armar mi semana automáticamente"}</button>` : ""}
+  ${Object.values(S.plan||{}).some(x=>x && x.auto) ? textoResumenPlan(S.prefs.ultimoPlan) : ""}
   ${tarjetaSemanas()}`;
 }
 /* §24 vistas del calendario: día · semana · quincena · mes. La quincena y el mes muestran la semana actual y, para
@@ -1174,7 +1243,7 @@ function modalTiendaItem(id, g){
   abreModal(`<h2>¿Dónde comprar ${esc(a.nombre.split(",")[0])}?</h2>
     <div class="chico">${r0(g)} g por comprar.${ops.length ? " Precio por envase completo." : " Sin precio registrado en tus tiendas."}</div>
     ${ops.map((o,k)=>`<div class="item"><div class="crece"><div class="tit">${esc(o.tienda)}${k===0?' <span class="pastilla ok">más barata</span>':""}${elegida===o.tienda?' <span class="pastilla">elegida</span>':""}</div>
-      <div class="chico">${o.envases} envase(s) · sobran ${r0(o.sobrante)} g${o.precio && o.precio.oferta ? " · oferta" : ""}</div></div>
+      <div class="chico">${esc(textoEnvase(o))}${o.sobrante>0 ? ` · sobran ${r0(o.sobrante)} g` : ""}${o.precio && o.precio.oferta ? " · oferta" : ""}</div></div>
       <strong style="margin-right:.4rem">${clp(o.costo)}</strong><button class="btn sec chica" data-ti-elige="${k}">Elegir</button></div>`).join("")}
     ${htmlProductosEnlazados(a)}
     <div class="grid2" style="margin-top:.6rem"><button class="btn gris" id="ti-cancela">Cancelar</button><button class="btn gris" id="ti-auto">La más barata</button></div>`);
@@ -1196,6 +1265,8 @@ function tarjetaExtras(quitados){
     ${quitados.length ? `<hr><div class="chico">Quitaste de la lista: ${quitados.map(a=>`${esc(a.nombre.split(",")[0])} <a href="#" data-devuelve="${esc(a.id)}">volver a poner</a>`).join(" · ")}</div>` : ""}</div>`;
 }
 function vistaCompras(){
+  if(SW_ESTADO==="sin cargar"){ cargaSuperWeb(); const t = setInterval(()=>{ if(SW_ESTADO==="listo" || SW_ESTADO==="error"){ clearInterval(t);
+    if((TAB==="compras" || SUBVISTA==="compras") && !$("#modal")) render(); } }, 400); }
   const mapa = ingredientesSemana();
   const quit = S.compras.quitados || [];
   const quitados = Object.keys(mapa).filter(id=>quit.includes(id)).map(alimento).filter(Boolean);
@@ -1229,7 +1300,7 @@ function vistaCompras(){
       if(costo - usa > 1500) quedan.push([a.nombre.split(",")[0], costo - usa]);
       if(ops.length > 1){ caro = ops[ops.length-1]; ahorro = Math.max(0, caro.costo - costo); ahorroTotal += ahorro; }
     } else sinPrecio++;
-    (porCat[pasilloDe(a.cat)] = porCat[pasilloDe(a.cat)] || []).push({a,g,envases,costo,sobrante,tienda,ahorro,caro, tengo:t, fechaP});
+    (porCat[pasilloDe(a.cat)] = porCat[pasilloDe(a.cat)] || []).push({a,g,envases,costo,sobrante,tienda,ahorro,caro, tengo:t, fechaP, op:mejor});
   });
   const ordenPas = PASILLOS.map(p=>p[0]+" "+p[1]).concat("🛒 Otros");
 
@@ -1312,7 +1383,7 @@ function vistaCompras(){
           <div class="crece">
             <div class="tit">${esc(x.a.nombre)}</div>
             <div class="chico" ${x.envases!=null || x.a.ref ? `data-tienda-item="${esc(x.a.id)}" data-tienda-g="${r0(x.g)}" style="cursor:pointer" role="button"` : ""}>${x.tengo && x.tengo.g ? `tienes ${r0(x.tengo.g)} g · ` : x.tengo && x.tengo.hay ? "tienes algo en casa (sin cantidad) · " : ""}${r0(x.g)} g por comprar${x.envases!=null
-              ? ` · ${x.envases} envase(s) en <u>${esc(x.tienda)}</u>${(S.compras.tiendaItem||{})[x.a.id] ? " (elegida)" : ""} · sobran ${r0(x.sobrante)} g${x.fechaP && esAntiguo({fecha:x.fechaP}) ? ` · <span class="pastilla aviso" title="precio del ${esc(fechaCorta(x.fechaP))}">precio de hace ${diasDesde(x.fechaP)} días</span>` : ""}${x.ahorro > 0 ? ` · ahorras ${clp(x.ahorro)} frente a ${esc(x.caro.tienda)}` : ""}`
+              ? ` · ${esc(textoEnvase(x.op))} en <u>${esc(x.tienda)}</u>${(S.compras.tiendaItem||{})[x.a.id] ? " (elegida)" : ""}${x.sobrante>0 ? ` · sobran ${r0(x.sobrante)} g` : ""}${x.fechaP && esAntiguo({fecha:x.fechaP}) ? ` · <span class="pastilla aviso" title="precio del ${esc(fechaCorta(x.fechaP))}">precio de hace ${diasDesde(x.fechaP)} días</span>` : ""}${x.ahorro > 0 ? ` · ahorras ${clp(x.ahorro)} frente a ${esc(x.caro.tienda)}` : ""}`
               : " · sin precio registrado"}</div>
           </div>
           <div style="text-align:right">
@@ -3944,6 +4015,199 @@ function vistaPerfil(){
 /* ---------- render ---------- */
 /* ---------- vista: INICIO ---------- */
 function indiceHoy(){ return (new Date().getDay()+6)%7; }
+/* INICIO-DISENO-INICIO — Inicio: anillos del día, mensaje del día y gasto de hoy */
+const ANILLOS = [["kcal","Calorías","kcal","🔥"],["prot","Proteína","g","💪"],["carb","Carbohidratos","g","🍚"],["mov","Movimiento","kcal","🏃"]];
+function isoDe(d){ return d.toLocaleDateString("sv-SE"); }
+function lunesDe(fecha){ const d = new Date(fecha+"T12:00:00"); d.setDate(d.getDate() - (d.getDay()+6)%7); return d; }
+function fechaDiaSemana(i, base){ const d = lunesDe(base || hoyISO()); d.setDate(d.getDate()+i); return isoDe(d); }
+/* Calorías extra del deporte anotado ese día y las de la rutina que tocaba (null si ese día no tiene rutina) */
+function movimientoDia(fecha){
+  const d = deporte(), dow = (new Date(fecha+"T12:00:00").getDay()+6)%7;
+  let hecho = 0, meta = 0;
+  d.log.filter(x=>x.fecha===fecha).forEach(x=>{ const c = calculaSesion(x); if(c) hecho += c.extra; });
+  d.rutina.filter(x=>(x.dias||[]).includes(dow)).forEach(x=>{ const c = calculaSesion(x); if(c) meta += c.extra; });
+  return {hecho, meta: meta>0 ? meta : null};
+}
+function datosAnillos(fecha){
+  const m = metas(), t = totalesRegistro(fecha).nut, mv = movimientoDia(fecha);
+  return {kcal:{v:t.kcal, meta:m.kcal, tope:true, inc:incompleto(t,"kcal")}, prot:{v:t.prot, meta:m.prot, inc:incompleto(t,"prot")},
+          carb:{v:t.carb, meta:m.carb, tope:true, inc:incompleto(t,"carb")}, mov:{v:mv.hecho, meta:mv.meta}};
+}
+function anilloSVG(x, tam, grosor){
+  const r = (tam-grosor)/2, c = 2*Math.PI*r, frac = x.meta>0 ? Math.min(1, x.v/x.meta) : 0;
+  const pasa = x.tope && x.meta>0 && x.v > x.meta*1.05;
+  return `<svg width="${tam}" height="${tam}" viewBox="0 0 ${tam} ${tam}" aria-hidden="true">
+    <circle cx="${tam/2}" cy="${tam/2}" r="${r}" fill="none" stroke="var(--suave)" stroke-width="${grosor}"/>
+    ${frac>0 ? `<circle class="anillo-arco${pasa?" pasa":""}" cx="${tam/2}" cy="${tam/2}" r="${r}" fill="none" stroke-width="${grosor}" stroke-linecap="round"
+      stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c*(1-frac)).toFixed(1)}" style="--c:${c.toFixed(1)}" transform="rotate(-90 ${tam/2} ${tam/2})"/>` : ""}</svg>`;
+}
+function textoAnillo(k, x){
+  const a = ANILLOS.find(z=>z[0]===k), u = a[2], v = r0(x.v);
+  if(!(x.meta>0)) return k==="mov" ? (x.v>0 ? "sin rutina para hoy" : "hoy no tienes rutina") : "sin meta";
+  const dif = r0(x.meta - x.v);
+  if(dif>0) return `${k==="mov" ? "faltan" : "te quedan"} ${dif} ${u}`;
+  return k==="mov" || k==="prot" ? "¡meta cumplida!" : `te pasaste ${-dif} ${u}`;
+}
+function tarjetaAnillos(){
+  const d = datosAnillos(hoyISO());
+  const prin = ANILLOS.some(a=>a[0]===S.prefs.anillo) ? S.prefs.anillo : "kcal";
+  const p = ANILLOS.find(a=>a[0]===prin), x = d[prin];
+  const chicos = ANILLOS.filter(a=>a[0]!==prin);
+  return `<div class="tarjeta anillos">
+    <div class="anillo-grande" role="img" aria-label="${esc(p[1])}: ${r0(x.v)}${x.meta>0 ? " de "+r0(x.meta) : ""} ${p[2]}">
+      ${anilloSVG(x, 200, 16)}
+      <div class="anillo-centro"><div class="ac-ic">${p[3]}</div>
+        <div class="ac-v">${x.inc?"≥ ":""}${r0(x.v)}</div>
+        <div class="chico">${x.meta>0 ? `de ${r0(x.meta)} ${p[2]}` : p[2]}</div>
+        <div class="chico ac-t">${textoAnillo(prin, x)}</div></div>
+    </div>
+    <div class="anillos-chicos">${chicos.map(([k,t,u,ic])=>{ const y = d[k];
+      return `<button class="anillo-chico" data-anillo="${k}" aria-label="Poner ${esc(t)} grande: ${r0(y.v)}${y.meta>0 ? " de "+r0(y.meta) : ""} ${u}">
+        <span class="ach-svg">${anilloSVG(y, 78, 8)}<span class="ach-ic" aria-hidden="true">${ic}</span></span>
+        <span class="ach-v">${y.inc?"≥":""}${r0(y.v)}${y.meta>0 ? `<span class="chico">/${r0(y.meta)}</span>` : ""}</span>
+        <span class="chico">${esc(t)}</span></button>`; }).join("")}</div>
+    <div class="chico" style="text-align:center;margin-top:.35rem">Toca un círculo chico para verlo en grande.</div>
+  </div>`;
+}
+const CONSEJOS = [
+  "Las legumbres (lentejas, porotos, garbanzos) son de las proteínas más baratas del supermercado.",
+  "Cocinar el doble y guardar una porción te ahorra tiempo y plata al día siguiente.",
+  "Revisa la despensa antes de comprar: lo que ya tienes no se paga dos veces.",
+  "Comparar el precio por kilo, y no por envase, muestra qué conviene de verdad.",
+  "Proteína en cada comida ayuda a cuidar el músculo mientras bajas de peso.",
+  "Anotar lo que comes, aunque sea aproximado, ya te da mucha información.",
+  "Una ensalada al almuerzo suma volumen y fibra con pocas calorías.",
+  "Planificar la semana evita las compras de último minuto, que suelen salir más caras.",
+  "Un día fuera del plan no arruina la semana: lo que cuenta es el promedio.",
+  "Congela el pan y las porciones que no alcances a comer antes de que venzan.",
+  "Las frutas y verduras de temporada suelen estar más baratas en la feria.",
+  "Dormir bien también ayuda a controlar el hambre al día siguiente.",
+  "El huevo es una proteína completa, rendidora y barata.",
+  "Tener agua a mano durante el día hace más fácil tomar suficiente."];
+function mensajeDelDia(){
+  const d = datosAnillos(hoyISO()), h = new Date().getHours(), regs = registroDe(hoyISO()).length;
+  if(!regs && h>=11) return "Todavía no anotas nada hoy. Con ✍ Escribirlo rápido lo dejas listo en un minuto.";
+  if(d.prot.meta>0 && h>=17 && d.prot.v < d.prot.meta*0.6) return `Vas en ${r0(d.prot.v)} g de proteína. Huevos, jurel o legumbres en la cena te acercan a la meta.`;
+  if(d.kcal.meta>0 && d.kcal.v > d.kcal.meta*1.05) return "Hoy pasaste tu meta de calorías. No pasa nada: mañana vuelves al plan, sin compensar dejando de comer.";
+  if(d.mov.meta && d.mov.v >= d.mov.meta) return "¡Rutina de hoy cumplida! 💪";
+  const ini = new Date(new Date().getFullYear(),0,0), dia = Math.floor((new Date() - ini)/864e5);
+  return CONSEJOS[dia % CONSEJOS.length];
+}
+/* Moneda de píxeles (15×15) con un "$", gira con CSS */
+const MONEDA_GLIFO = ["..d..",".dddd","d.d..","d.d..",".ddd.","..d.d","..d.d","dddd.","..d.."];
+const MONEDA_COL = {o:"#7a4f00", y:"#f5c542", d:"#9a6a00", w:"#fff4b8"};
+function monedaPixel(tam){
+  let rects = "";
+  for(let y=0;y<15;y++) for(let x=0;x<15;x++){
+    const dx = x-7, dy = y-7, d = Math.hypot(dx,dy); if(d > 7.3) continue;
+    let c = d > 6.2 ? "o" : (dx<=-2 && dy<=-2 && d>3.6 && d<5.4) ? "w" : "y";
+    const gy = y-3, gx = x-5; if(c!=="o" && gy>=0 && gy<9 && gx>=0 && gx<5 && MONEDA_GLIFO[gy][gx]==="d") c = "d";
+    rects += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${MONEDA_COL[c]}"/>`;
+  }
+  return `<span class="moneda" aria-hidden="true"><svg width="${tam}" height="${tam}" viewBox="0 0 15 15" shape-rendering="crispEdges">${rects}</svg></span>`;
+}
+/* Gasto por día de esta semana: lo anotado que venía del plan, lo extra y lo que el plan tenía previsto */
+function gastoDiasSemana(){
+  const hoy = indiceHoy();
+  return DIAS.map((dd,i)=>{
+    const fecha = fechaDiaSemana(i), nombres = new Set(S.prefs.franjas.map(f=>{ const s = slot(i,f), r = s && receta(s.rec); return r ? r.nombre : null; }).filter(Boolean));
+    let delPlan = 0, extra = 0;
+    registroDe(fecha).forEach(r=>{ if(nombres.has(r.nombre)) delPlan += n(r.costo); else extra += n(r.costo); });
+    return {i, fecha, plan: totalesDia(i).costo, delPlan, extra, hoy: i===hoy};
+  });
+}
+function graficoGastoDias(dias, tope){
+  const W = 300, H = 130, base = 108, max = Math.max(tope||0, ...dias.map(d=>Math.max(d.plan, d.delPlan+d.extra))) * 1.12 || 1;
+  const y = v => base - (v/max)*(base-12), ancho = 26, paso = W/7;
+  const barras = dias.map(d=>{
+    const x = paso*d.i + (paso-ancho)/2;
+    const g = (v0, v1, cls) => v1>v0 ? `<rect class="${cls}" x="${x}" y="${y(v1)}" width="${ancho}" height="${y(v0)-y(v1)}" rx="3"/>` : "";
+    return `<g class="gd ${d.hoy?"hoy":"lado"}">
+      ${d.plan>0 ? `<rect class="gd-plan" x="${x-2}" y="${y(d.plan)}" width="${ancho+4}" height="${base-y(d.plan)}" rx="4"/>` : ""}
+      ${g(0, d.delPlan, "gd-hecho")}${g(d.delPlan, d.delPlan+d.extra, "gd-extra")}
+      <text x="${x+ancho/2}" y="${H-6}" text-anchor="middle" class="gd-et">${DIAS_C[d.i]}</text></g>`;
+  }).join("");
+  const linea = tope>0 ? `<line x1="0" x2="${W}" y1="${y(tope)}" y2="${y(tope)}" class="gd-tope"/><text x="${W-2}" y="${y(tope)-4}" text-anchor="end" class="gd-et">tope diario</text>` : "";
+  return `<svg viewBox="0 0 ${W} ${H}" class="graf-gasto" role="img" aria-label="Gasto en comida por día de esta semana">${barras}${linea}
+    <line x1="0" x2="${W}" y1="${base}" y2="${base}" class="gd-base"/></svg>`;
+}
+function tarjetaGastoHoy(){
+  const dias = gastoDiasSemana(), h = dias.find(d=>d.hoy), pres = n(S.prefs.presupuesto), tope = pres>0 ? pres/7 : 0;
+  const gastado = h.delPlan + h.extra;
+  const estado = !(tope>0) ? "" : gastado > tope ? `<span class="pastilla aviso">te pasaste por ${clp(gastado-tope)}</span>`
+    : `<span class="pastilla ok">te quedan ${clp(tope-gastado)}</span>`;
+  return `<div class="tarjeta gasto-hoy">
+    <div class="fila" style="gap:.7rem;align-items:center">${monedaPixel(44)}
+      <div class="crece"><div class="chico">Gastado hoy en comida</div>
+        <div style="font-size:1.5rem;font-weight:800;line-height:1.1">${clp(gastado)}${tope>0 ? ` <span class="chico" style="font-weight:400">de ${clp(tope)} al día</span>` : ""}</div></div></div>
+    ${graficoGastoDias(dias, tope)}
+    <div class="gd-ley chico"><span><i class="c-hecho"></i>Del plan ${clp(h.delPlan)}</span><span><i class="c-extra"></i>Extra ${clp(h.extra)}</span><span><i class="c-plan"></i>Plan de hoy ${clp(h.plan)}</span></div>
+    <div style="text-align:center;margin-top:.4rem">${estado}</div>
+    <div class="chico" style="margin-top:.35rem">Se calcula con lo que anotas que comiste, a los precios de tu lista. Lo que no está en tu plan de hoy cuenta como extra.</div>
+  </div>`;
+}
+/* INICIO-DISENO-FIN */
+/* SEMANA-CAL-INICIO — Mi semana: calendario grande arriba; al tocar un día se ve y se edita ese día */
+function vistaCalActual(){ return S.prefs.vistaCal || "dia"; }
+function calendarioSemana(){
+  const sel = diaCal(), hoy = indiceHoy(), m = metas(), d = deporte(), v = vistaCalActual();
+  const celdas = DIAS.map((dd,i)=>{
+    const fecha = fechaDiaSemana(i), t = totalesDia(i);
+    const recs = S.prefs.franjas.map(f=>slot(i,f)).filter(s=>s && receta(s.rec)).length;
+    const hizo = d.log.some(x=>x.fecha===fecha), toca = d.rutina.some(x=>(x.dias||[]).includes(i));
+    const pct = m.kcal>0 && t.nut.kcal>0 ? Math.round(t.nut.kcal*100/m.kcal) : null;
+    return `<button class="cal-dia${v==="dia" && i===sel ? " on" : ""}${i===hoy ? " hoy" : ""}" data-cal-dia="${i}" aria-label="${esc(DIAS[i])} ${new Date(fecha+"T12:00:00").getDate()}: ${recs} comidas${hizo?", hiciste deporte":toca?", toca deporte":""}">
+      <span class="cd-n">${DIAS_C[i]}</span><span class="cd-f">${new Date(fecha+"T12:00:00").getDate()}</span>
+      <span class="cd-p" aria-hidden="true">${recs ? "●".repeat(Math.min(recs,4)) : "·"}</span>
+      <span class="cd-k">${pct!=null ? pct+"%" : "—"}</span>
+      <span class="cd-d" aria-hidden="true">${hizo ? "🏃" : toca ? "◌" : "&nbsp;"}</span></button>`;
+  }).join("");
+  return `<div class="tarjeta">
+    <strong>Tu semana</strong>
+    <div class="cal-grid">${celdas}</div>
+    <div class="chico" style="margin-top:.35rem">● comidas · % de tu meta de calorías · 🏃 hiciste deporte · ◌ te toca</div>
+    <div class="chips" style="margin-top:.6rem">${VISTAS_CAL.map(([k,t])=>`<button class="chip ${v===k?"on":""}" data-vista-cal="${k}">${k==="dia" ? "Día elegido" : t}</button>`).join("")}${Object.keys(S.plan||{}).length ? `<button class="chip" id="regen-varios">↻ Varios días</button>` : ""}</div>
+  </div>`;
+}
+/* Actividad deportiva de la semana: lo hecho (fuerte) y lo que tocaba según tu rutina (suave) */
+function tarjetaDeporteSemana(){
+  const d = deporte(); let hecho = 0, sesiones = 0, plan = 0;
+  const cols = DIAS.map((dd,i)=>{
+    const fecha = fechaDiaSemana(i), log = d.log.filter(x=>x.fecha===fecha), rut = d.rutina.filter(x=>(x.dias||[]).includes(i));
+    log.forEach(x=>{ const c = calculaSesion(x); if(c){ hecho += c.extra; } sesiones++; });
+    rut.forEach(x=>{ const c = calculaSesion(x); if(c) plan += c.extra; });
+    const ics = log.length ? log.map(x=>`<span title="${esc(textoSesion(x))}">${actividad(x.act).ic}</span>`).join("")
+      : rut.map(x=>`<span class="dep-plan" title="Rutina: ${esc(actividad(x.act).nombre)}">${actividad(x.act).ic}</span>`).join("");
+    return `<div class="dep-col${i===indiceHoy()?" hoy":""}"><div class="chico">${DIAS_C[i]}</div><div class="dep-ics">${ics || "·"}</div></div>`;
+  }).join("");
+  return `<div class="tarjeta">
+    <div class="fila sep"><strong>Actividad de la semana</strong><button class="btn sec chica" data-ir="deporte">Anotar</button></div>
+    <div class="dep-sem">${cols}</div>
+    <div class="chico" style="margin-top:.4rem">${sesiones ? `${sesiones} sesión${sesiones===1?"":"es"} · ${r0(hecho)} kcal extra` : "Sin sesiones anotadas esta semana"}${plan>0 ? ` · tu rutina suma ${r0(plan)} kcal a la semana` : d.rutina.length ? "" : " · arma tu rutina en Deporte"}. Íconos suaves = lo que toca según tu rutina.</div>
+  </div>`;
+}
+/* SEMANA-CAL-FIN */
+/* ICONOS-INICIO — ícono según el producto (nombre, luego categoría del alimento enlazado) */
+const ICONOS_PRODUCTO = [
+  [/huevo/,"🥚"],[/leche|yogur|kefir/,"🥛"],[/queso|quesillo/,"🧀"],[/mantequilla|margarina/,"🧈"],[/\bpan\b|marraqueta|hallulla|pan de molde/,"🍞"],
+  [/arroz/,"🍚"],[/fideo|pasta|espagueti|tallarin|lasana/,"🍝"],[/avena|harina|trigo|quinoa|cereal|granola/,"🌾"],
+  [/pollo|pavo|trutro|pechuga/,"🍗"],[/vacuno|carne|posta|lomo|molida|asiento|churrasco/,"🥩"],[/cerdo|tocino|jamon|chuleta/,"🥓"],[/salchicha|vienesa|longaniza/,"🌭"],
+  [/atun|jurel|salmon|merluza|pescado|reineta|sardina|caballa/,"🐟"],[/camaron|marisco|chorito|almeja|choro/,"🦐"],
+  [/lenteja|poroto|garbanzo|arveja seca|legumbre/,"🫘"],[/mani\b|nuez|almendra|avellana|semilla|chia|linaza/,"🥜"],
+  [/manzana/,"🍎"],[/platano|banana/,"🍌"],[/naranja|mandarina|clementina/,"🍊"],[/limon/,"🍋"],[/frutilla|fresa/,"🍓"],[/uva/,"🍇"],[/pera\b/,"🍐"],
+  [/durazno|damasco|nectarin/,"🍑"],[/cereza|guinda/,"🍒"],[/kiwi/,"🥝"],[/pina\b|anana/,"🍍"],[/sandia/,"🍉"],[/melon/,"🍈"],[/coco\b/,"🥥"],[/arandano|mora\b|frambuesa/,"🫐"],
+  [/palta|aguacate/,"🥑"],[/tomate/,"🍅"],[/papa\b|papas\b|patata/,"🥔"],[/camote/,"🍠"],[/zanahoria/,"🥕"],[/cebolla|cebollin|puerro/,"🧅"],[/\bajo\b/,"🧄"],
+  [/lechuga|espinaca|acelga|repollo|kale|rucula|cilantro|perejil|albahaca/,"🥬"],[/brocoli|coliflor/,"🥦"],[/choclo|maiz/,"🌽"],[/pimenton|aji\b|pimiento/,"🫑"],
+  [/pepino|zapallo italiano/,"🥒"],[/zapallo|calabaza/,"🎃"],[/berenjena/,"🍆"],[/champinon|hongo/,"🍄"],[/jengibre/,"🫚"],
+  [/aceite|oliva/,"🫒"],[/\bsal\b|pimienta|oregano|comino|especia|merken|condimento/,"🧂"],[/azucar|endulzante|stevia/,"🍬"],[/miel/,"🍯"],[/chocolate|cacao/,"🍫"],
+  [/galleta/,"🍪"],[/cafe/,"☕"],[/\bte\b|infusion/,"🍵"],[/jugo|nectar/,"🧃"],[/bebida|gaseosa|soda/,"🥤"],[/agua\b/,"💧"],[/salsa|ketchup|mayonesa|mostaza/,"🥫"],[/conserva|lata|tarro/,"🥫"]];
+const ICONOS_CAT = {Verduras:"🥬",Frutas:"🍎",Legumbres:"🫘",Cereales:"🌾",Carnes:"🥩",Pescados:"🐟","Lácteos":"🥛",Huevos:"🥚",Aceites:"🫒","Frutos secos":"🥜",Condimentos:"🧂",Abarrotes:"🥫",Bebidas:"🥤"};
+function iconoProducto(nombre, alimId){
+  const t = sinTildes(String(nombre||"")).toLowerCase();
+  const k = ICONOS_PRODUCTO.find(([re])=>re.test(t)); if(k) return k[1];
+  const a = alimId ? alimento(alimId) : null; return (a && ICONOS_CAT[a.cat]) || null;
+}
+/* ICONOS-FIN */
 function vistaInicio(){
   const hoyIdx = indiceHoy();
   const bv = S.prefs.bienvenida || {};
@@ -3955,7 +4219,7 @@ function vistaInicio(){
   const pres = n(S.prefs.presupuesto);
   const pct = pres>0 ? Math.min(100,(tot.costo/pres)*100) : 0;
   const vence = despensaPorVencer(3);
-  let html = `<div class="saludo">${saludo} 👋</div>`;
+  let html = `<div class="saludo">${saludo} 👋</div>` + tarjetaAnillos() + `<div class="msg-dia">${esc(mensajeDelDia())}</div>` + tarjetaGastoHoy();
   if(!bv.hecho) html += `<div class="tarjeta destacada">
       <strong>Personaliza tu plan en 2 minutos</strong>
       <p class="chico" style="margin:.2rem 0 .6rem">Una pregunta por pantalla: dónde compras, para cuántos cocinas, qué comidas haces, tu cocina y tu presupuesto.</p>
@@ -4214,7 +4478,7 @@ function vistaDespensa(){
   </div>
   ${lista.length ? `<div class="tarjeta ajustada">${lista.map(x=>`
     <div class="item">
-      <div class="miniatura">${(LUGARES.find(l=>l[0]===(x.lugar||"despensa"))||LUGARES[0])[1]}</div>
+      <div class="miniatura ic-prod">${iconoProducto(x.nombre, x.alim) || (LUGARES.find(l=>l[0]===(x.lugar||"despensa"))||LUGARES[0])[1]}</div>
       <div class="crece" data-edita-desp="${esc(x.id)}" style="cursor:pointer">
         <div class="tit">${esc(x.nombre)}</div>
         <div class="chico">${x.cantidad==null ? "cantidad sin anotar" : esc(String(x.cantidad).replace(".",","))+" "+esc(x.unidad||"")} ${etiquetaVence(x.vence)}${x.abierto ? ` <span class="pastilla">abierto ${fechaCorta(x.abierto)}</span>` : ""}${x.precio ? ` · ${clp(x.precio)}${x.tienda ? " en "+esc(x.tienda) : ""}` : ""}</div>
@@ -5262,6 +5526,8 @@ function conecta(){
   if($("#anota-despacho")) $("#anota-despacho").addEventListener("click", ()=>pideNumero("¿Cuánto pagas de despacho a domicilio por semana? (en pesos)", S.prefs.despacho || 0, v=>{ S.prefs.despacho = v; guardar("prefs"); render(); }));
   if($("#anota-traslado")) $("#anota-traslado").addEventListener("click", ()=>pideNumero("¿Cuánto te cuesta ir a otro lugar a comprar? (micro, bencina o despacho, en pesos)", S.prefs.traslado || 0, v=>{ S.prefs.traslado = v; guardar("prefs"); render(); }));
   on("[data-vista-cal]","click", e=>{ S.prefs.vistaCal = e.currentTarget.dataset.vistaCal; guardar("prefs"); render(); });
+  on("[data-anillo]","click", e=>{ S.prefs.anillo = e.currentTarget.dataset.anillo; guardar("prefs"); render(); });
+  on("[data-cal-dia]","click", e=>{ S.prefs.diaCal = parseInt(e.currentTarget.dataset.calDia,10); S.prefs.vistaCal = "dia"; guardar("prefs"); render(); });
   on("[data-dia-cal]","click", e=>{ S.prefs.diaCal = parseInt(e.currentTarget.dataset.diaCal,10); guardar("prefs"); render(); });
   on("[data-regen-dia]","click", e=>{ e.stopPropagation(); regeneraDia(parseInt(e.currentTarget.dataset.regenDia,10)); });
   on("[data-cal-sem]","change", e=>{ S.prefs.calSemanas = Object.assign({}, S.prefs.calSemanas, {[e.currentTarget.dataset.calSem]: e.currentTarget.value}); guardar("prefs"); render(); });

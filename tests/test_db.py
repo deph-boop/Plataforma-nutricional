@@ -833,3 +833,27 @@ console.log(JSON.stringify({plan: Object.fromEntries(Object.entries(plan).map(([
     assert r["plan"] == {"2|Almuerzo": ["fijada", None, False], "2|Cena": ["porotos", 2, True], "3|Almuerzo": ["porotos", 2, True],
                          "4|Almuerzo": ["porotos", 1, True], "3|Cena": ["cazuela", 1, True]}
     assert r["u"] == {"s1": 5, "s2": 1}
+
+
+def test_app_inicio_anillos_e_iconos():
+    """Inicio: el anillo se llena según lo comido y no pasa del 100 %; Despensa: ícono según el producto."""
+    html = HTML.read_text(encoding="utf-8")
+    inicio = html[html.index("/* INICIO-DISENO-INICIO"):html.index("/* INICIO-DISENO-FIN")]
+    iconos = html[html.index("/* ICONOS-INICIO"):html.index("/* ICONOS-FIN")]
+    js = """
+const r0 = x => Math.round(x), esc = s => String(s);
+const sinTildes = s => String(s).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+const alimento = id => id==="x" ? {cat:"Pescados"} : null;
+""" + inicio + iconos + """
+const off = svg => { const m = svg.match(/stroke-dasharray="([\\d.]+)" stroke-dashoffset="([\\d.]+)"/); return m ? +(1 - m[2]/m[1]).toFixed(2) : 0; };
+console.log(JSON.stringify({
+  mitad: off(anilloSVG({v:50, meta:100}, 100, 10)), lleno: off(anilloSVG({v:300, meta:100}, 100, 10)),
+  pasa: anilloSVG({v:300, meta:100, tope:true}, 100, 10).includes("pasa"), sinMeta: off(anilloSVG({v:30, meta:null}, 100, 10)),
+  textos: [textoAnillo("kcal",{v:1500,meta:2000}), textoAnillo("kcal",{v:2200,meta:2000}), textoAnillo("prot",{v:170,meta:160}), textoAnillo("mov",{v:0,meta:null})],
+  iconos: [iconoProducto("Huevos"), iconoProducto("Pechuga de pollo"), iconoProducto("Lentejas"), iconoProducto("Palta hass"),
+           iconoProducto("Cosa rara"), iconoProducto("Cosa rara","x"), iconoProducto("Pan de molde"), iconoProducto("Papas")]}));
+"""
+    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    assert r["mitad"] == 0.5 and r["lleno"] == 1 and r["pasa"] is True and r["sinMeta"] == 0
+    assert r["textos"] == ["te quedan 500 kcal", "te pasaste 200 kcal", "¡meta cumplida!", "hoy no tienes rutina"]
+    assert r["iconos"] == ["🥚", "🍗", "🫘", "🥑", None, "🐟", "🍞", "🥔"]
