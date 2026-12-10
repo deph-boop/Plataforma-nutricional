@@ -858,7 +858,7 @@ const VISTAS_CAL = [["dia","Día"],["semana","Semana"],["quincena","Quincena"],[
 function diaCal(){ const d = S.prefs.diaCal; return d!=null ? d : (new Date().getDay()+6)%7; }
 function selectorVistaCal(){
   const v = S.prefs.vistaCal || "semana";
-  return `<div class="chips" style="margin-bottom:.6rem">${VISTAS_CAL.map(([k,t])=>`<button class="chip ${v===k?"on":""}" data-vista-cal="${k}">${t}</button>`).join("")}</div>
+  return `<div class="chips" style="margin-bottom:.6rem">${VISTAS_CAL.map(([k,t])=>`<button class="chip ${v===k?"on":""}" data-vista-cal="${k}">${t}</button>`).join("")}${Object.keys(S.plan||{}).length ? `<button class="chip" id="regen-varios">↻ Varios días</button>` : ""}</div>
   ${v==="dia" ? `<div class="chips" style="margin-bottom:.6rem">${DIAS_C.map((d,i)=>`<button class="chip ${diaCal()===i?"on":""}" data-dia-cal="${i}">${d}</button>`).join("")}</div>` : ""}`;
 }
 function totalesDePlan(plan){ const bak = S.plan; S.plan = plan || {}; try{ return totalesSemana(); } finally { S.plan = bak; } }
@@ -918,18 +918,29 @@ function modalMenuPorTienda(){
   }, 30); });
 }
 /* §24 volver a armar un solo día: los demás días quedan fijos mientras el planificador trabaja */
-function regeneraDia(dia){
-  const boton = document.querySelector(`[data-regen-dia="${dia}"]`); if(boton){ boton.disabled = true; boton.textContent = "…"; }
+function regeneraDia(dia){ regeneraDias([dia]); }
+/* §24 regenerar varios días a la vez: los demás días y lo fijado (📌) se conservan */
+function modalRegenVarios(){
+  abreModal(`<h2>Regenerar varios días</h2><p class="chico">Elige los días que quieres cambiar. Lo fijado con 📌 se conserva.</p>
+    <div class="chips">${DIAS.map((d,i)=>`<label class="chip"><input type="checkbox" data-rv-dia="${i}"> ${d}</label>`).join("")}</div>
+    <div class="grid2" style="margin-top:.9rem"><button class="btn gris" id="rv-no">Cancelar</button><button class="btn" id="rv-ok">Regenerar</button></div>`);
+  $("#rv-no").addEventListener("click", cierraModal);
+  $("#rv-ok").addEventListener("click", ()=>{ const dias = [...document.querySelectorAll("[data-rv-dia]:checked")].map(x=>+x.dataset.rvDia);
+    if(!dias.length) return; cierraModal(); regeneraDias(dias); });
+}
+function regeneraDias(dias){
+  const dia = dias[0];
+  dias.forEach(d=>{ const boton = document.querySelector(`[data-regen-dia="${d}"]`); if(boton){ boton.disabled = true; boton.textContent = "…"; } });
   preparaPlanificador(()=>{ setTimeout(()=>{
     const tmp = {}, evita = {};
     Object.entries(S.plan||{}).forEach(([k,s])=>{ if(!s) return;
-      if(+k.split("|")[0]===dia){ if(s.fijo) tmp[k] = s; else evita[k] = s.rec; }   // lo fijado (📌) se respeta
+      if(dias.includes(+k.split("|")[0])){ if(s.fijo) tmp[k] = s; else evita[k] = s.rec; }   // lo fijado (📌) se respeta
       else tmp[k] = Object.assign({}, s, {fijo:true, _tmp:!s.fijo}); });
     const bak = S.plan; S.plan = tmp;
     let r;
     try{ r = planificaSemana((S.prefs.ultimoPlan||{}).modo || "equilibrado", evita); } catch(e){ S.plan = bak; render(); avisa("No pude armar el día."); return; }
     Object.values(r.plan).forEach(s=>{ if(s && s._tmp){ delete s.fijo; delete s._tmp; } });
-    S.plan = r.plan; guardar("plan"); render(); avisa(`Listo: ${DIAS[dia].toLowerCase()} armado de nuevo.`);
+    S.plan = r.plan; guardar("plan"); render(); avisa(dias.length===1 ? `Listo: ${DIAS[dia].toLowerCase()} armado de nuevo.` : `Listo: ${dias.length} días armados de nuevo.`);
   }, 30); });
 }
 /* §24 semanas guardadas: copia del plan para repetirla después (máximo 12) */
@@ -5024,6 +5035,7 @@ function conecta(){
   if($("#volver-semana")) $("#volver-semana").addEventListener("click", ()=>ir("semana"));
   on("[data-slot]","click", e=>{ const [d,f] = e.currentTarget.dataset.slot.split("|"); modalCambiar(parseInt(d,10), f); });
   if($("#armar-semana")) $("#armar-semana").addEventListener("click", modalPlanificar);
+  if($("#regen-varios")) $("#regen-varios").addEventListener("click", modalRegenVarios);
   if($("#menu-por-tienda")) $("#menu-por-tienda").addEventListener("click", modalMenuPorTienda);
   if($("#anota-despacho")) $("#anota-despacho").addEventListener("click", ()=>pideNumero("¿Cuánto pagas de despacho a domicilio por semana? (en pesos)", S.prefs.despacho || 0, v=>{ S.prefs.despacho = v; guardar("prefs"); render(); }));
   if($("#anota-traslado")) $("#anota-traslado").addEventListener("click", ()=>pideNumero("¿Cuánto te cuesta ir a otro lugar a comprar? (micro, bencina o despacho, en pesos)", S.prefs.traslado || 0, v=>{ S.prefs.traslado = v; guardar("prefs"); render(); }));
