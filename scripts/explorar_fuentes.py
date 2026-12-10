@@ -52,7 +52,7 @@ def buscar_terminos(s):
 def main():
     print("| Sitio | robots.txt | Portada | Plataforma | Reglas relevantes (Disallow de productos/categorías/búsqueda/api, Crawl-delay, Sitemap) |")
     print("|---|---|---|---|---|")
-    for s in (SITIOS if "--solo-terminos" not in sys.argv else []):
+    for s in (SITIOS if not {"--solo-terminos", "--terminos-render"} & set(sys.argv) else []):
         c1, rob = get(f"https://{s}/robots.txt", 200_000)
         time.sleep(2)
         c2, html = get(f"https://{s}/")
@@ -70,7 +70,7 @@ def main():
     # Términos de uso: busca en la portada los enlaces a "términos", los abre y muestra solo los trozos que hablan de
     # uso automatizado, copia o propiedad intelectual (para leer lo justo, sin gastar en textos largos).
     print("\n## Términos de uso (trozos relevantes)")
-    for s in TERMINOS:
+    for s in (TERMINOS if "--terminos-render" not in sys.argv else []):
         c, html = get(f"https://{s}/"); time.sleep(2)
         links = sorted(set(re.findall(r"""href=["']([^"']*(?:termino|condicion|legal)[^"']*)["']""", html, re.I)))[:4]
         if not links:   # la portada se arma con JavaScript: buscar en los sitemaps y en direcciones habituales

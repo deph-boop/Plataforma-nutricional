@@ -24,3 +24,9 @@ jobs:
           python-version: "3.12"
       - name: Explorar
         run: python3 scripts/explorar_fuentes.py ${{ github.event.inputs.opciones }} | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Leer términos que se arman con JavaScript (solo con la opción --terminos-render)
+        if: contains(github.event.inputs.opciones, '--terminos-render')
+        run: |
+          pip install -q playwright==1.49.1
+          python -m playwright install --with-deps chromium > /dev/null
+          python3 scripts/leer_terminos.py | tee -a "$GITHUB_STEP_SUMMARY"
