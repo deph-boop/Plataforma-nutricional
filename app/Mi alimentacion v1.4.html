@@ -1099,9 +1099,9 @@ function vistaCompras(){
     // tienda elegida para este producto, o "todo en una tienda"; si no tiene precio ahí, la más barata
     const elegida = (S.compras.tiendaItem||{})[id] || S.compras.tiendaTodo;
     const mejor = (elegida && ops.find(o=>o.tienda===elegida)) || ops[0];
-    let envases = null, costo = null, sobrante = null, tienda = null, ahorro = 0, caro = null;
+    let envases = null, costo = null, sobrante = null, tienda = null, ahorro = 0, caro = null, fechaP = null;
     if(mejor){
-      ({envases, costo, sobrante, tienda} = mejor);
+      ({envases, costo, sobrante, tienda} = mejor); fechaP = mejor.precio && mejor.precio.fecha;
       totalLista += costo;
       // parte del envase que se usa esta semana (el resto queda en la despensa para las próximas)
       const usa = (g + sobrante) > 0 ? costo * g/(g + sobrante) : costo;
@@ -1109,7 +1109,7 @@ function vistaCompras(){
       if(costo - usa > 1500) quedan.push([a.nombre.split(",")[0], costo - usa]);
       if(ops.length > 1){ caro = ops[ops.length-1]; ahorro = Math.max(0, caro.costo - costo); ahorroTotal += ahorro; }
     } else sinPrecio++;
-    (porCat[pasilloDe(a.cat)] = porCat[pasilloDe(a.cat)] || []).push({a,g,envases,costo,sobrante,tienda,ahorro,caro, tengo:t});
+    (porCat[pasilloDe(a.cat)] = porCat[pasilloDe(a.cat)] || []).push({a,g,envases,costo,sobrante,tienda,ahorro,caro, tengo:t, fechaP});
   });
   const ordenPas = PASILLOS.map(p=>p[0]+" "+p[1]).concat("🛒 Otros");
 
@@ -1192,7 +1192,7 @@ function vistaCompras(){
           <div class="crece">
             <div class="tit">${esc(x.a.nombre)}</div>
             <div class="chico" ${x.envases!=null || x.a.ref ? `data-tienda-item="${esc(x.a.id)}" data-tienda-g="${r0(x.g)}" style="cursor:pointer" role="button"` : ""}>${x.tengo && x.tengo.g ? `tienes ${r0(x.tengo.g)} g · ` : x.tengo && x.tengo.hay ? "tienes algo en casa (sin cantidad) · " : ""}${r0(x.g)} g por comprar${x.envases!=null
-              ? ` · ${x.envases} envase(s) en <u>${esc(x.tienda)}</u>${(S.compras.tiendaItem||{})[x.a.id] ? " (elegida)" : ""} · sobran ${r0(x.sobrante)} g${x.ahorro > 0 ? ` · ahorras ${clp(x.ahorro)} frente a ${esc(x.caro.tienda)}` : ""}`
+              ? ` · ${x.envases} envase(s) en <u>${esc(x.tienda)}</u>${(S.compras.tiendaItem||{})[x.a.id] ? " (elegida)" : ""} · sobran ${r0(x.sobrante)} g${x.fechaP && esAntiguo({fecha:x.fechaP}) ? ` · <span class="pastilla aviso" title="precio del ${esc(fechaCorta(x.fechaP))}">precio de hace ${diasDesde(x.fechaP)} días</span>` : ""}${x.ahorro > 0 ? ` · ahorras ${clp(x.ahorro)} frente a ${esc(x.caro.tienda)}` : ""}`
               : " · sin precio registrado"}</div>
           </div>
           <div style="text-align:right">
@@ -3119,7 +3119,7 @@ function lunesDe(iso){ const d = new Date(iso+"T12:00:00"); return fechaMenos(is
    Se cuenta una sola vez: el consumo es parte de la compra, no se suma aparte. */
 function resumenCompra(){
   const mapa = ingredientesSemana(), quit = S.compras.quitados || [], marc = S.compras.marcados || [];
-  let total = 0, uso = 0, sinPrecio = 0, confirmada = 0; const lugares = new Set(), necesita = {};
+  let total = 0, uso = 0, sinPrecio = 0, confirmada = 0, antiguos = 0; const lugares = new Set(), necesita = {};
   Object.keys(mapa).filter(id=>!quit.includes(id)).forEach(id=>{
     const t = marc.includes(id) ? {g:null} : tengoEnCasa(id);
     const g = t.g!=null ? Math.max(0, mapa[id] - t.g) : mapa[id];
@@ -3129,7 +3129,7 @@ function resumenCompra(){
     const elegida = (S.compras.tiendaItem||{})[id] || S.compras.tiendaTodo;
     const m = (elegida && ops.find(o=>o.tienda===elegida)) || ops[0];
     if(!m){ sinPrecio++; return; }
-    total += m.costo; lugares.add(m.tienda);
+    total += m.costo; lugares.add(m.tienda); if(m.precio && m.precio.fecha && esAntiguo(m.precio)) antiguos++;
     uso += (g + m.sobrante) > 0 ? m.costo * g/(g + m.sobrante) : m.costo;
     if(marc.includes(id)) confirmada += m.costo;
   });
@@ -3138,7 +3138,7 @@ function resumenCompra(){
   const unaTienda = S.tiendas.filter(t=>t.ok).map(t=>{ let tot = 0, cubre = 0;
     ids.forEach(id=>{ const o = opcionesCompra(id, necesita[id]).find(x=>x.tienda===t.nombre); if(o){ tot += o.costo; cubre++; } });
     return {tienda: t.nombre, total: tot, completa: ids.length>0 && cubre===ids.length}; }).filter(x=>x.completa).sort((a,b)=>a.total-b.total)[0] || null;
-  return {total, uso, sobrante: total - uso, sinPrecio, confirmada, lugares: [...lugares], unaTienda};
+  return {total, uso, sobrante: total - uso, sinPrecio, antiguos, confirmada, lugares: [...lugares], unaTienda};
 }
 /* Gas, luz y agua de las recetas de la semana (null = falta el dato de la persona) */
 function energiaAguaSemana(){
@@ -3165,7 +3165,7 @@ function tarjetaPanelSemana(pres, gastado){
   const fila = (t, v, ayuda) => `<div class="fila sep"><span>${t}${ayuda ? `<br><span class="chico">${ayuda}</span>` : ""}</span><strong>${v}</strong></div>`;
   const cfg = `<a href="#" data-ir="equipamiento">configurar</a>`;
   return `<div class="tarjeta" id="panel-semana"><h2>🧾 Panel de la semana</h2>
-    ${fila("Compra estimada (pagas hoy)", ge0+clp(rc.total), rc.sinPrecio ? `${rc.sinPrecio} producto(s) sin precio` : "")}
+    ${fila("Compra estimada (pagas hoy)", ge0+clp(rc.total), [rc.sinPrecio ? `${rc.sinPrecio} producto(s) sin precio` : "", rc.antiguos ? `${rc.antiguos} con precio de hace más de 3 semanas` : ""].filter(Boolean).join(" · "))}
     ${fila("Compra confirmada (marcada en la lista)", clp(rc.confirmada))}
     ${fila("Gasto real (boletas y anotados)", clp(gastado))}
     ${fila("Costo de consumo", ge0+clp(rc.uso), "parte de los envases que se come esta semana (ya está dentro de la compra)")}
