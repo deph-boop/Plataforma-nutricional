@@ -766,3 +766,33 @@ def test_agrega_smu_a_la_app(tmp_path):
     u = filas[1]
     assert (u["tamano"], u["unidad"], u["medida"], u["precio_normal"], u["ean"], d["cats"][u["cat"]]) == (1000, "g", "kg", 1490, "780", "despensa")
     assert d["tiendas"]["Unimarc"] == {"base": "https://www.unimarc.cl", "fecha": "2026-12-10"}
+
+
+@pytest.mark.skipif(__import__("shutil").which("node") is None, reason="node no instalado")
+def test_app_comida_por_texto():
+    """Escribir lo que comí: separa por comida y por coma, usa los gramos escritos (también entre paréntesis);
+    hojas, tapitas o porciones quedan sin gramos para que la persona los escriba (no se inventa un peso)."""
+    html = HTML.read_text(encoding="utf-8")
+    bloque = html[html.index("// IMPORTA-INICIO"):html.index("// IMPORTA-FIN")]
+    comida = html[html.index("// COMIDA-TEXTO-INICIO"):html.index("// COMIDA-TEXTO-FIN")]
+    js = """
+const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };
+const plano = t => String(t==null?"":t).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+const palabrasDe = t => plano(t).match(/[a-z0-9]+/g) || [];
+const raizDe = w => w.length > 4 ? w.replace(/(es|s)$/,"").replace(/[ao]$/,"") : w;
+const FRANJAS = ["Desayuno","Colación","Almuerzo","Once","Cena"];
+const S = {alimentos:[{id:"h", nombre:"Huevo, entero, crudo", gramosPorUnidad:50}, {id:"p", nombre:"Pan, 100% integral"},
+  {id:"l", nombre:"Leche, entera"}, {id:"c", nombre:"Lechuga, hoja verde, cruda", gramosPorUnidad:360}, {id:"g", nombre:"Garbanzos, en conserva"},
+  {id:"y", nombre:"Yogur, natural"}, {id:"d", nombre:"Durazno, crudo", gramosPorUnidad:150}]};
+const buscaCatalogo = () => [];
+""" + bloque + comida + """
+const f = leeComidaTexto(`Desayuno: 2 huevos (120 g), 2 tapitas de pan integral, 100 ml de leche, 2 hojas de lechuga
+Almuerzo: 230 g de garbanzos y 1 yogur
+4 duraznos`, "Once");
+console.log(JSON.stringify(f.map(x => [x.franja, x.enc ? x.enc.a.id : null, x.g, x.pieza])));
+"""
+    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    assert r == [["Desayuno", "h", 120, False], ["Desayuno", "p", None, True], ["Desayuno", "l", 100, False],
+                 ["Desayuno", "c", None, True],                                    # no 2 × 360 g de lechuga
+                 ["Almuerzo", "g", 230, False], ["Almuerzo", "y", None, False],
+                 ["Almuerzo", "d", 600, False]]                                    # sin "Comida:" sigue la anterior

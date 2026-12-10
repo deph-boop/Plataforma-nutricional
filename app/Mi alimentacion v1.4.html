@@ -622,6 +622,72 @@ function foto(a, grande){
   return `<div class="miniatura" style="${tam}">🍽</div>`;
 }
 
+/* ---------- Escribir lo que comí (texto o dictado) ----------
+   "Desayuno: 2 huevos (120 g), 100 ml de leche, 2 hojas de lechuga". Usa el mismo lector de ingredientes que
+   "Pegar una receta". Gramos: los que se escriben (g, ml, entre paréntesis) o unidades con peso conocido del alimento.
+   Hojas, tapitas, rebanadas o porciones no tienen un peso fijo: se dejan en blanco para que la persona lo escriba. */
+// COMIDA-TEXTO-INICIO (bloque probado en tests/test_db.py)
+const CT_PIEZA = /\b(hojas?|hojitas?|tapitas?|rebanadas?|tajadas?|rodajas?|trozos?|pedazos?|porci[oó]n(?:es)?|porcioncitas?|tacitas?|platos?|potes?|paquetes?|cajas?)\b/i;
+/* "pan integral" → "Pan, 100% integral": todas las palabras en el nombre completo (no solo antes de la coma) */
+function buscaNombreCompleto(nombre){
+  const pal = palabrasDe(nombre).filter(w=>!IMP_RUIDO.has(w) && w.length>1).map(raizDe); if(!pal.length) return null;
+  const l = S.alimentos.filter(a=>{ const ws = palabrasDe(a.nombre).map(raizDe); return ws[0]===pal[0] && pal.every(p=>ws.includes(p)); })
+    .sort((x,y)=>x.nombre.length-y.nombre.length);
+  return l.length ? {a: l[0]} : null;
+}
+function leeComidaTexto(texto, franjaDef){
+  const grupos = [];
+  String(texto||"").split(/\r?\n/).forEach(l=>{
+    const m = l.match(/^\s*([a-záéíóúñ ]{3,12})\s*:\s*(.*)$/i);
+    const fr = m && FRANJAS.find(f=>plano(f)===plano(m[1].trim()));
+    const resto = fr ? m[2] : l;
+    if(fr || !grupos.length) grupos.push({franja: fr || franjaDef, partes: []});
+    resto.split(/[,;]|\s+y\s+(?=\d|un\b|una\b|medio\b|media\b)|\s+m[aá]s\s+/i).map(x=>x.trim().replace(/[.]$/,"")).filter(x=>x.length>1)
+      .forEach(x=>grupos[grupos.length-1].partes.push(x));
+  });
+  const filas = [];
+  grupos.forEach(gr=>gr.partes.forEach(p=>{
+    const par = p.match(/\(\s*(\d+(?:[.,]\d+)?)\s*(g|gr|grs|gramos|ml|cc)\s*\)/i);
+    let limpio = p.replace(/\([^)]*\)/g," ").replace(/\s+/g," ").trim();
+    const pieza = CT_PIEZA.test(limpio);
+    if(pieza) limpio = limpio.replace(CT_PIEZA," ").replace(/^\s*(\d+(?:[.,]\d+)?|un|una|uno|medio|media)\s+/i,"").replace(/^\s*de\s+/i,"").replace(/\s+/g," ").trim();
+    const r = leeRecetaTexto("Ingredientes\n" + limpio), ing = r.ing[0] || {nombre: limpio, g: null, enc: null, aprox: false};
+    if(!ing.enc) ing.enc = buscaNombreCompleto(ing.nombre || limpio);
+    let g = par ? n(par[1]) : (pieza ? null : ing.g);
+    filas.push({texto: p, franja: gr.franja, enc: ing.enc, g: g!=null && g>0 ? Math.round(g) : null, aprox: !par && !pieza && ing.aprox, pieza});
+  }));
+  return filas;
+}
+// COMIDA-TEXTO-FIN
+function modalComidaTexto(texto){
+  const franjaDef = (S.prefs.franjas||[]).find(f=>FRANJAS.includes(f)) || FRANJAS[0];
+  const filas = texto ? leeComidaTexto(texto, franjaDef) : null;
+  const nomAl = e => e ? (e.a ? e.a.nombre : e.x.n) : null;
+  abreModal(`<h2>✍ Escribir lo que comí</h2>
+    <p class="chico">Una cosa por línea o separadas por coma. Puedes empezar con la comida y dos puntos. También sirve el dictado del teclado (🎤). Si el alimento encontrado no es el tuyo, escríbelo más preciso (ej. "garbanzos en conserva").</p>
+    <textarea id="ct-texto" rows="5" style="width:100%" placeholder="Desayuno: 2 huevos (120 g), 2 tapitas de pan integral, 100 ml de leche&#10;Almuerzo: 230 g de garbanzos, 1 yogur natural">${esc(texto||"")}</textarea>
+    <button class="btn sec bloque" id="ct-leer" style="margin-top:.5rem">Leer</button>
+    ${!filas ? "" : `<hr>${CAT_ESTADO!=="listo" ? `<div class="chico">Cargando el catálogo de alimentos… vuelve a tocar "Leer" en unos segundos.</div>` : ""}
+      ${filas.map((f,i)=>`<div class="item" style="flex-wrap:wrap;align-items:flex-start"><div class="crece" style="min-width:12rem">
+        <div class="tit">${esc(f.texto)}</div>
+        <div class="chico">${f.enc ? "→ "+esc(nomAl(f.enc).slice(0,70)) : "⚠ no encontré el alimento: escríbelo de otra forma"}${f.aprox ? " · cantidad aprox." : ""}${f.pieza ? " · escribe los gramos" : ""}</div></div>
+        ${f.enc ? `<div class="fila" style="gap:.3rem"><select data-ct-franja="${i}" aria-label="Comida">${FRANJAS.map(x=>`<option ${x===f.franja?"selected":""}>${x}</option>`).join("")}</select>
+          <input data-ct-g="${i}" type="text" inputmode="decimal" style="width:4.6rem" value="${f.g!=null?f.g:""}" placeholder="g" aria-label="Gramos"><span class="chico">g</span></div>` : ""}</div>`).join("")}
+      <div class="grid2" style="margin-top:.8rem"><button class="btn gris" id="ct-no">Cancelar</button><button class="btn" id="ct-ok">Guardar en ${FECHA===hoyISO() ? "hoy" : esc(fechaCorta(FECHA))}</button></div>`}`);
+  if(CAT_ESTADO!=="listo") cargaCatalogo(()=>{});
+  $("#ct-leer").addEventListener("click", ()=>modalComidaTexto($("#ct-texto").value));
+  if($("#ct-no")) $("#ct-no").addEventListener("click", cierraModal);
+  if($("#ct-ok")) $("#ct-ok").addEventListener("click", ()=>{
+    let k = 0, falta = 0;
+    filas.forEach((f,i)=>{ if(!f.enc) return; const g = n(($(`[data-ct-g="${i}"]`)||{}).value);
+      if(!(g>0)){ falta++; return; }
+      const id = f.enc.a ? f.enc.a.id : desdeCatalogo(f.enc.x), x = {tipo:"alim", id, cant:g, unidad:"g"};
+      S.registro.push({id:uid(), fecha:FECHA, franja:$(`[data-ct-franja="${i}"]`).value, nombre:nombreItem(x), cantidad:textoCant(x), nut:nutItem(x), costo:costoItem(x)}); k++; });
+    if(!k){ avisa(falta ? "Escribe los gramos de lo que quieres guardar." : "No hay nada para guardar."); return; }
+    guardar("registro"); cierraModal(); render();
+    avisa(`Listo: ${k} alimento(s) anotado(s)${falta ? ` · ${falta} sin gramos no se guardaron` : ""}.`);
+  });
+}
 /* ---------- vista: HOY ---------- */
 function vistaHoy(){
   const m = metas();
@@ -668,7 +734,7 @@ function vistaHoy(){
       `<button class="on" disabled>${esc(f.et)}: faltan ${r0(f.meta-f.v)} ${esc(f.u)}</button>`).join("")}</div>
     ${sugerencias}</div>` : ""}
 
-  <button class="btn bloque" id="add-comida" style="margin-bottom:.8rem">+ Agregar lo que comí</button>
+  <div class="grid2" style="margin-bottom:.8rem"><button class="btn" id="add-comida">+ Agregar lo que comí</button><button class="btn sec" id="add-texto">✍ Escribirlo rápido</button></div>
 
   <div class="tarjeta">
     <h2>Registro del día</h2>
@@ -5046,6 +5112,7 @@ function conecta(){
   if($("#dia-ant")) $("#dia-ant").addEventListener("click", ()=>{ const d=new Date(FECHA+"T12:00:00"); d.setDate(d.getDate()-1); FECHA=d.toLocaleDateString("sv-SE"); render(); });
   if($("#dia-sig")) $("#dia-sig").addEventListener("click", ()=>{ const d=new Date(FECHA+"T12:00:00"); d.setDate(d.getDate()+1); FECHA=d.toLocaleDateString("sv-SE"); render(); });
   if($("#add-comida")) $("#add-comida").addEventListener("click", ()=>modalAgregarComida(null));
+  if($("#add-texto")) $("#add-texto").addEventListener("click", ()=>modalComidaTexto(""));
   on("[data-borra-reg]","click", e=>{ const id=e.currentTarget.dataset.borraReg; S.registro=S.registro.filter(r=>r.id!==id); guardar("registro"); render(); });
   if($("#copiar-ayer")) $("#copiar-ayer").addEventListener("click", ()=>{
     const d=new Date(FECHA+"T12:00:00"); d.setDate(d.getDate()-1);
