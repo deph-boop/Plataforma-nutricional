@@ -756,7 +756,8 @@ def test_agrega_smu_a_la_app(tmp_path):
     smu = tmp_path / "smu"; smu.mkdir()
     (smu / "unimarc.jsonl").write_text("\n".join(json.dumps(x) for x in [
         {"tienda": "Unimarc", "ruta": "/arroz/p", "nombre": "Arroz grado 2 1 kg", "marca": "Tucapel", "ean": "780",
-         "precio": 1290, "precio_normal": 1490, "precio_medida": 1290, "medida": "kg", "categoria": "/category/despensa", "fecha": "2026-12-10"},
+         "precio": 1290, "precio_normal": 1490, "precio_medida": 1290, "medida": "kg", "categoria": "/category/despensa", "fecha": "2026-12-10",
+         "escalones": [[1, 1290], [3, 1190]]},
         {"tienda": "Unimarc", "ruta": "/sin/p", "nombre": "Sin precio", "precio": None, "categoria": "/category/despensa", "fecha": "2026-12-10"}]),
         encoding="utf-8")
     assert ag.run(app, smu) == 1
@@ -766,6 +767,19 @@ def test_agrega_smu_a_la_app(tmp_path):
     u = filas[1]
     assert (u["tamano"], u["unidad"], u["medida"], u["precio_normal"], u["ean"], d["cats"][u["cat"]]) == (1000, "g", "kg", 1490, "780", "despensa")
     assert d["tiendas"]["Unimarc"] == {"base": "https://www.unimarc.cl", "fecha": "2026-12-10"}
+    esc = dict(zip(d["campos"], d["p"][1]))["escalones"]
+    assert d["campos"][-1] == "escalones" and esc == [[3, 1190]] and len(d["p"][0]) == len(d["campos"])
+
+
+def test_lector_smu_precios_por_cantidad():
+    """Alvi 'priceSteps': [[desde, precio c/u]] ordenado; lo que no se entiende se descarta."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ls", ROOT / "scripts" / "lector_smu.py")
+    ls = importlib.util.module_from_spec(spec); spec.loader.exec_module(ls)
+    p = {"priceSteps": [{"promotionalPrice": 1390, "minQuantity": 3, "percentualDiscount": 32, "ppum": "$1.544 x L"},
+                        {"promotionalPrice": 1450, "minQuantity": 1, "percentualDiscount": 29}, {"raro": 1}, "x"]}
+    assert ls.escalones(p) == [[1, 1450], [3, 1390]]
+    assert ls.escalones({}) is None and ls.escalones({"priceSteps": []}) is None
 
 
 @pytest.mark.skipif(__import__("shutil").which("node") is None, reason="node no instalado")

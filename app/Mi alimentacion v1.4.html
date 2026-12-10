@@ -1993,6 +1993,13 @@ const etiquetaMedida = x => {
   return m==="kg" ? "el kilo" : m==="l" ? "el litro" : "c/u";
 };
 const nomCat = s => s ? (s.charAt(0).toUpperCase() + s.slice(1)).replace(/-/g," ") : "";
+/* Precios por cantidad (Alvi): "llevando 3 o más, $1.390 c/u". El total sube aunque cada unidad salga más barata:
+   se muestra el total y el ahorro por unidad, para decidir si conviene comprar más. */
+function lineaEscalones(x){
+  if(!Array.isArray(x.esc) || !x.esc.length || !(x.precio > 0)) return "";
+  return `<div class="chico" style="margin-top:.25rem">${x.esc.filter(([q,p])=>q>1 && p>0 && p<x.precio).map(([q,p])=>
+    `📦 Llevando ${q} o más: <strong>${clp(p)} c/u</strong> (total ${clp(p*q)}, ahorras ${clp((x.precio-p)*q)})`).join("<br>")}</div>`;
+}
 function cargaSuperWeb(){
   if(SW_ESTADO !== "sin cargar") return;
   SW_ESTADO = "cargando";
@@ -2005,7 +2012,8 @@ function cargaSuperWeb(){
           tarjeta:f[k.precio_tarjeta], tam:f[k.tamano], u:f[k.unidad], disp:f[k.disponible],
           pm: k.precio_medida != null ? f[k.precio_medida] : null, med: k.medida != null ? f[k.medida] : null,
           al: k.alimento != null ? f[k.alimento] : null, en: k.enlace != null ? f[k.enlace] : null,
-          ean: k.ean != null ? f[k.ean] : null, et: k.etiqueta != null ? f[k.etiqueta] : null};
+          ean: k.ean != null ? f[k.ean] : null, et: k.etiqueta != null ? f[k.etiqueta] : null,
+          esc: k.escalones != null ? f[k.escalones] : null};
         x._n = normaliza(x.nombre + " " + x.marca); x.pk = porMedida(x); return x;
       });
       delete d.p; SW = d; SW_ESTADO = "listo"; if(SUBVISTA==="super") render();
@@ -2049,6 +2057,7 @@ function vistaSuper(){
         <span><strong>${clp(x.precio)}</strong>${x.normal?` <s class="chico">${clp(x.normal)}</s> <span class="pastilla">oferta</span>`:""}${x.tarjeta?` <span class="chico">· ${clp(x.tarjeta)} con tarjeta</span>`:""}</span>
         <span class="chico" style="white-space:nowrap">${x.pk!=null ? `${clp(x.pk)} ${etiquetaMedida(x)}` : x.dudoso ? "precio por kilo dudoso" : "tamaño no indicado"}</span>
       </div>
+      ${lineaEscalones(x)}
       ${lineaOtraTienda(x)}
       <div class="fila sep" style="margin-top:.3rem">
         <a class="chico" href="${esc(x.url)}" target="_blank" rel="noopener">Ver en ${esc(x.tienda)} ↗</a>

@@ -94,7 +94,7 @@ def escalones(p):
         if not isinstance(st, dict):
             continue
         q = next((num(st[k]) for k in ("minQuantity", "quantity", "from", "min", "minimumQuantity", "cantidad", "qty", "units") if k in st and num(st[k])), None)
-        pr = next((num(st[k]) for k in ("price", "unitPrice", "priceUnit", "precio", "value", "sellingPrice") if k in st and num(st[k])), None)
+        pr = next((num(st[k]) for k in ("promotionalPrice", "price", "unitPrice", "priceUnit", "precio", "value", "sellingPrice") if k in st and num(st[k])), None)
         if q and pr:
             out.append([int(q), pr])
     out = sorted({tuple(x) for x in out})

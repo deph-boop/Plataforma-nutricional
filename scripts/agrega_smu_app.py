@@ -23,6 +23,9 @@ MEDIDA = {"kg": "kg", "kilo": "kg", "g": "kg", "l": "l", "lt": "l", "litro": "l"
 
 def run(app_json, carpeta):
     d = json.loads(pathlib.Path(app_json).read_text(encoding="utf-8"))
+    if "escalones" not in d["campos"]:            # precios por cantidad (Alvi): [[desde, precio c/u], ...]
+        d["campos"].append("escalones")
+        d["p"] = [r + [None] for r in d["p"]]
     k = {c: i for i, c in enumerate(d["campos"])}
     cats = d["cats"]
     idx = {c: i for i, c in enumerate(cats)}
@@ -60,7 +63,8 @@ def run(app_json, carpeta):
                     "precio_tarjeta": None, "tamano": round(qty, 1) if qty is not None else None, "unidad": unit,
                     "disponible": 1, "precio_medida": x.get("precio_medida"),
                     "medida": MEDIDA.get((x.get("medida") or "").lower()) if x.get("precio_medida") else None,
-                    "alimento": None, "enlace": None, "ean": x.get("ean") or None, "etiqueta": None}
+                    "alimento": None, "enlace": None, "ean": x.get("ean") or None, "etiqueta": None,
+                    "escalones": [e for e in (x.get("escalones") or []) if e[0] > 1] or None}
             igual = por_ean.get(vals["ean"]) if vals["ean"] else None
             if igual is not None:
                 for c in ("alimento", "enlace", "etiqueta"):
