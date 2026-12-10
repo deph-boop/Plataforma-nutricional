@@ -1305,6 +1305,9 @@ function vistaRecetaDetalle2(rec){
           return !ce.min ? "" : ce.costo==null
             ? `<div class="chico">+ gas/luz: <a href="#" data-ir="perfil">configúralo</a></div>`
             : `<div class="chico">+ gas/luz ≈ ${clp(ce.costo)} (${esc(nom.toLowerCase())}, ${ce.min} min, estimado)</div>`; })()}
+        ${(()=>{ const ca = costoAguaReceta(rec); return !ca.litros ? "" : ca.costo==null
+            ? `<div class="chico">+ agua (${String(Math.round(ca.litros*10)/10).replace(".",",")} L): <a href="#" data-ir="perfil">configúrala</a></div>`
+            : `<div class="chico">+ agua ≈ ${clp(ca.costo)} (${String(Math.round(ca.litros*10)/10).replace(".",",")} L)</div>`; })()}
         <div class="chico">Capa de precio: ${esc({auto:"lo último que pagaste",ref:"referencia",prom:"promedio personal",pag:"último pagado"}[S.prefs.capa])}</div>
       </div>
     </div>
@@ -2614,7 +2617,11 @@ function vistaEstadisticas(){
     ${(()=>{ let tot = 0, falta = 0, k = 0;
       DIAS.forEach((_,d)=>S.prefs.franjas.forEach(f=>{ const sl = slot(d,f); if(!sl || sl.sobraDe!=null) return; const r = receta(sl.rec); if(!r) return;
         const ce = costoEnergiaReceta(r); if(!ce.min) return; k++; if(ce.costo==null) falta++; else tot += ce.costo; }));
-      return k ? `<div class="fila sep" style="margin-top:.4rem"><span>Gas y luz para cocinar (estimado)</span><strong>${falta===k ? `<a href="#" data-ir="perfil">configurar</a>` : (falta?"≥ ":"")+clp(tot)}</strong></div>` : ""; })()}`;
+      let lit = 0, agua = 0;
+      DIAS.forEach((_,d)=>S.prefs.franjas.forEach(f=>{ const sl = slot(d,f); if(!sl || sl.sobraDe!=null) return; const r = receta(sl.rec); if(!r) return;
+        const ca = costoAguaReceta(r); lit += ca.litros; if(ca.costo) agua += ca.costo; }));
+      return (k ? `<div class="fila sep" style="margin-top:.4rem"><span>Gas y luz para cocinar (estimado)</span><strong>${falta===k ? `<a href="#" data-ir="perfil">configurar</a>` : (falta?"≥ ":"")+clp(tot)}</strong></div>` : "")
+        + (lit ? `<div class="fila sep"><span>Agua de las recetas (${r0(lit)} L)</span><strong>${n(energia().aguaM3)>0 ? clp(agua) : `<a href="#" data-ir="perfil">configurar</a>`}</strong></div>` : ""); })()}`;
   }
   // lo registrado en Inicio, últimos 7 días
   const reg = [6,5,4,3,2,1,0].map(k=>{ const f = fechaMenos(FECHA,k); return {f, t: totalesRegistro(f), n: registroDe(f).length}; });
@@ -2646,7 +2653,17 @@ function vistaEstadisticas(){
    Única constante: poder calorífico inferior del gas licuado ≈ 46 MJ/kg = 12,8 kWh por kg. */
 const KWH_POR_KG_GAS = 12.8;
 const ENERGIA_ART = [["cocina","🔥","Cocina"],["horno","♨️","Horno"],["microondas","📡","Microondas"],["airfryer","🌬","Air fryer"],["olla","🍲","Olla eléctrica"]];
-function energia(){ return S.prefs.energia = Object.assign({tarifaKwh:null, gasKg:null, factor:1, art:{}}, S.prefs.energia||{}); }
+function energia(){ return S.prefs.energia = Object.assign({tarifaKwh:null, gasKg:null, aguaM3:null, aguaL:null, factor:1, art:{}}, S.prefs.energia||{}); }
+/* §30 agua: la que la receta lleva como ingrediente + los litros por preparación que la persona estima (lavar,
+   cocer). Las recetas no traen esa cifra: no se inventa; si la persona no la escribe, solo cuenta el agua ingrediente.
+   Precio por m³ de la boleta de agua (total ÷ m³ consumidos, incluye alcantarillado). */
+const ES_AGUA = /^agua\b(?!.*(coco|t[oó]nica|con gas|saborizada|mineral))/i;
+function costoAguaReceta(rec){
+  const litros = (rec.ing||[]).reduce((t,i)=>{ const a = alimento(i.alim); return t + (a && ES_AGUA.test(a.nombre||"") ? n(i.g)/1000 : 0); }, 0)
+    + (n(rec.minCoc)>0 || (rec.pasos||[]).length ? n(energia().aguaL) : 0);
+  const m3 = n(energia().aguaM3);
+  return {litros, costo: !litros ? 0 : m3>0 ? litros/1000*m3 : null};
+}
 /* Precio de 1 hora de uso de un artefacto, o null si falta un dato */
 function costoHora(id){
   const e = energia(), a = e.art[id] || {};
@@ -2674,15 +2691,21 @@ function tarjetaEnergia(){
         <select data-energia-fuente="${id}" aria-label="Fuente de ${t}"><option value="luz" ${a.fuente!=="gas"?"selected":""}>Luz</option><option value="gas" ${a.fuente==="gas"?"selected":""}>Gas</option></select>
         <input data-energia-kw="${id}" type="text" inputmode="decimal" style="width:5.2rem" placeholder="kW" value="${a.kw!=null?esc(String(a.kw).replace(".",",")):""}" aria-label="Potencia de ${t} en kW">
       </div></div>`; };
-  return `<div class="tarjeta"><h2>🔌 Costo de cocinar (gas y luz)</h2>
+  return `<div class="tarjeta"><h2>🔌 Costo de cocinar (gas, luz y agua)</h2>
     <p class="chico">Para estimar cuánto cuesta cocinar cada receta. Los datos salen de tu boleta y de la placa de cada artefacto (potencia en W o kW); si falta uno, no se calcula.</p>
     <div class="grid3">
       <div><label>Luz ($ por kWh)</label><input data-energia="tarifaKwh" type="text" inputmode="decimal" placeholder="de tu boleta" value="${e.tarifaKwh!=null?esc(e.tarifaKwh):""}"></div>
       <div><label>Gas ($ por kg)</label><input data-energia="gasKg" type="text" inputmode="decimal" placeholder="balón ÷ kilos" value="${e.gasKg!=null?esc(e.gasKg):""}"></div>
       <div><label>Factor de uso</label><input data-energia="factor" type="text" inputmode="decimal" value="${esc(String(e.factor).replace(".",","))}"></div>
     </div>
+    <div class="grid2"><div><label>Agua ($ por m³)</label><input data-energia="aguaM3" type="text" inputmode="decimal" placeholder="de tu boleta" value="${e.aguaM3!=null?esc(e.aguaM3):""}"></div>
+      <div><label>Litros por preparación</label><input data-energia="aguaL" type="text" inputmode="decimal" placeholder="tu estimación" value="${e.aguaL!=null?esc(String(e.aguaL).replace(".",",")):""}"></div></div>
+    <p class="chico">Agua: total de tu boleta ÷ metros cúbicos consumidos (1 m³ = 1.000 litros). Se suma el agua que la receta lleva como ingrediente y,
+      si la escribes, tu estimación de litros por preparación (lavar y cocer). Es una estimación tuya: las recetas no dicen cuánta agua se gasta.</p>
     <p class="chico">Gas: un balón de 15 kg que cuesta $30.000 son $2.000 por kg. Factor de uso 1 = a toda potencia (estimación máxima); 0,5 = a media llama.</p>
     ${ENERGIA_ART.map(fila).join("")}
+    ${(()=>{ const xs = ENERGIA_ART.map(([id,ic,t])=>[ic+" "+t, costoHora(id)]).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]);
+      return xs.length>1 ? `<div class="chico" style="margin-top:.4rem"><strong>Comparación por 30 minutos:</strong> ${xs.map(([t,h])=>`${t} ${clp(h/2)}`).join(" · ")}</div>` : ""; })()}
     <p class="chico" style="margin-top:.5rem">Gas: se usa 12,8 kWh por kg de gas licuado (46 MJ/kg). Todo es estimado.</p></div>`;
 }
 /* ---------- vista: ESTADO DE LOS DATOS (§39, solo lectura) ---------- */
