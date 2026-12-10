@@ -138,3 +138,8 @@ Una visita por sitio a robots.txt y portada desde GitHub Actions (run 4785230793
 - Wikimedia Commons (API pública commons.wikimedia.org/w/api.php, sin clave): fotos reales de platos. Solo CC0, dominio
   público, CC BY y CC BY-SA (permiten uso comercial con crédito); se guarda autor, licencia y página de cada foto aprobada
   y la app muestra el crédito en la receta. Se descarga una sola vez (miniatura de 640 px) al aprobarla.
+
+## 2026-12-10 · Fotos 2: modelos adicionales de Workers AI
+- @cf/bytedance/stable-diffusion-xl-lightning: Cloudflare lo publica a $0,00 por paso (developers.cloudflare.com/workers-ai/models/stable-diffusion-xl-lightning/). Tiene aviso de retiro planificado: si se retira, el código sigue con FLUX y para en el tope diario.
+- @cf/meta/llama-3.2-11b-vision-instruct (revisor): Licencia Comunitaria de Llama 3.2 (Meta); hay que aceptarla una vez enviando "agree" (lo hace el Worker solo). Precio: $0,049/M tokens de entrada, $0,676/M de salida (developers.cloudflare.com/workers-ai/models/llama-3.2-11b-vision-instruct).
+- Wikimedia Commons queda apagado para fotos nuevas (BUSCA_COMMONS = false).

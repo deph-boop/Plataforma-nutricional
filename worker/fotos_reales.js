@@ -1,42 +1,66 @@
-/* Fotos REALES de recetas, con licencia libre, que el administrador aprueba una por una.
+/* Fotos de recetas que quedan FIJAS: 3 opciones por receta, un revisor automático y el administrador.
  *
- * - Cada día (Cron Trigger) se buscan candidatas en Wikimedia Commons para unas pocas recetas sin foto
- *   (lista: app/datos/recetas_fotos.json). Solo licencias libres que permiten uso comercial con crédito:
- *   CC0, dominio público, CC BY y CC BY-SA. Commons no exige clave ni cobra.
- * - El administrador ve las candidatas y toca "✓ Esta". Recién ahí la foto se descarga y se guarda en D1 con su
- *   crédito: queda fija para siempre, aunque la original cambie o se borre.
- * - Si no hay foto real buena, puede pedir una imagen con IA (Workers AI, mismo tope diario que la prueba).
+ * Formato elegido por el propietario (2026-12-10, MASTER_SPEC §51.4): foto realista tipo publicidad, luminosa, colores
+ * vivos, fondo de madera clara, vajilla según el plato, y TODO lo que dice el nombre de la receta visible: "albóndigas
+ * con puré" = albóndigas y puré como porciones separadas en el plato (worker/platos.js arma esa descripción).
  *
- *   GET  /api/fotos/mapa                 → {creditos: {receta: "Foto: autor · licencia · fuente"}}   (cualquier sesión)
+ * - Cada 10 minutos (Cron Trigger) se toma 1 receta sin foto (app/datos/recetas_fotos.json) y se generan 3 opciones
+ *   con Workers AI (FLUX.1 schnell; si se acaba el tramo gratis del día, SDXL-Lightning, que figura a $0).
+ * - Un modelo de visión (Llama 3.2 11B Vision) revisa cada opción: ¿están todos los componentes?, ¿separados?,
+ *   ¿foto realista, luminosa, sin texto? Si la mejor pasa todo, se aprueba sola; si no, queda para el administrador.
+ * - Todo se cuenta en "neuronas" estimadas por día y se para antes del tramo gratis (10.000). En el plan gratis de
+ *   Workers no se cobra: si se pasa, Cloudflare rechaza la llamada.
+ * - Aprobada (a mano o sola), la imagen se guarda en D1 y no cambia más. El administrador puede quitar una
+ *   aprobada sola ("✗ Quitar") y la receta vuelve a la cola.
+ * - Wikimedia Commons (fotos reales con licencia libre) queda disponible con BUSCA_COMMONS = true.
+ *
+ *   GET  /api/fotos/mapa                 → {creditos: {receta: "..."}}                                (cualquier sesión)
  *   GET  /api/fotos/img/<receta>         → imagen aprobada
- *   GET  /api/fotos/pendientes           → candidatas por revisar + conteos                         (admin)
- *   GET  /api/fotos/cand/<receta>/<n>    → imagen de una candidata hecha con IA                     (admin)
- *   POST /api/fotos/aprobar {receta, n}  · /api/fotos/descartar {receta} · /api/fotos/ia {receta} · /api/fotos/buscar-ahora
+ *   GET  /api/fotos/pendientes           → opciones por revisar, aprobadas solas, conteos                (admin)
+ *   GET  /api/fotos/cand/<receta>/<n>    → imagen de una opción hecha con IA                            (admin)
+ *   POST /api/fotos/aprobar {receta, n}  · descartar {receta} · ia {receta} · quitar {receta} · buscar-ahora
  */
 import { json, sesionDe, hayCuentas } from "./acceso.js";
+import { describePlato, conTildes } from "./platos.js";
 
 const UA = "MiAlimentacion/1.0 (app de recetas; busca fotos con licencia libre)";
-const POR_DIA = 10;                 // recetas nuevas por día (1 imagen con IA + fotos reales de Commons)
-const MAX_POR_REVISAR = 30;         // si se juntan más sin revisar, no se agregan nuevas ese día
+const POR_TANDA = 1;                // recetas por ejecución del cron (cada 10 min)
+const MAX_POR_REVISAR = 30;         // si hay más esperando al administrador, no se agregan nuevas
 const MAX_FETCH = 40;               // consultas externas por ejecución (el plan gratis permite 50)
-const MAX_IA_DIA = 20;
+const OPCIONES = 3;
+const BUSCA_COMMONS = false;
+const PRESUPUESTO = 8000;           // neuronas estimadas por día; el tramo gratis es 10.000 (margen para errores de cálculo)
+const PRESUPUESTO_FLUX = 6000;      // hasta aquí se usa FLUX (≈100 imágenes); después SDXL-Lightning ($0) y lo demás para revisar
+/* Neuronas por llamada (precios publicados): FLUX schnell 1024x1024 = 4 mosaicos x 4,8 + 4 pasos x 9,6 ≈ 58.
+   SDXL-Lightning figura a $0. La revisión se calcula con los tokens que devuelve el modelo; si no los da, se cuentan 20. */
+const NEU = {flux: 58, sdxl: 0, revision: 20};
+const FLUX = "@cf/black-forest-labs/flux-1-schnell", SDXL = "@cf/bytedance/stable-diffusion-xl-lightning",
+  VISION = "@cf/meta/llama-3.2-11b-vision-instruct";
+const NOMBRE_MODELO = {flux: "FLUX.1 schnell", sdxl: "SDXL-Lightning"};
 const ESQUEMA = [
   `CREATE TABLE IF NOT EXISTS foto_estado (receta TEXT PRIMARY KEY, nombre TEXT NOT NULL, estado TEXT NOT NULL, buscado TEXT NOT NULL, decidido TEXT)`,
   `CREATE TABLE IF NOT EXISTS foto_candidata (receta TEXT NOT NULL, n INTEGER NOT NULL, thumb TEXT, pagina TEXT, titulo TEXT,
      autor TEXT, licencia TEXT, fuente TEXT NOT NULL, img TEXT, PRIMARY KEY (receta, n))`,
   `CREATE TABLE IF NOT EXISTS foto_ok (receta TEXT PRIMARY KEY, img TEXT NOT NULL, tipo TEXT NOT NULL, credito TEXT NOT NULL,
      pagina TEXT, aprobado TEXT NOT NULL)`,
-  `CREATE TABLE IF NOT EXISTS foto_uso (dia TEXT PRIMARY KEY, n INTEGER NOT NULL)`];
+  `CREATE TABLE IF NOT EXISTS foto_uso (dia TEXT PRIMARY KEY, n INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS ia_uso (dia TEXT NOT NULL, tipo TEXT NOT NULL, n INTEGER NOT NULL, neuronas REAL NOT NULL, PRIMARY KEY (dia, tipo))`,
+  `CREATE TABLE IF NOT EXISTS foto_revision (receta TEXT NOT NULL, n INTEGER NOT NULL, ok INTEGER NOT NULL, puntaje REAL NOT NULL,
+     detalle TEXT NOT NULL, PRIMARY KEY (receta, n))`,
+  `CREATE TABLE IF NOT EXISTS foto_auto (receta TEXT PRIMARY KEY, aprobado TEXT NOT NULL, puntaje REAL NOT NULL)`];
 let esquemaListo = false;
 async function esquema(env){ if(!esquemaListo){ await env.DB.batch(ESQUEMA.map(q => env.DB.prepare(q))); esquemaListo = true; } }
 
 /* ---------- estilo de las fotos (estándar elegido por el propietario el 2026-12-10) ----------
    Referencias que le gustaron: bowl de yogur con frutillas, plátano y arándanos; pollo grillado con quinoa/arroz y
    verduras de colores; botella de jugo verde. Luminosas, colores vivos, el plato y su contenido bien visibles, fondo
-   limpio, aspecto de foto publicitaria. Lo que NO: fotos oscuras, manteles recargados, luz plana, platos poco apetitosos. */
+   limpio, aspecto de foto publicitaria. Lo que NO: fotos oscuras, manteles recargados, luz plana, platos poco apetitosos,
+   y (2026-12-10) que falte un componente del nombre ("albóndigas con puré" sin el puré). */
 export const ESTILO = "Professional food advertising photograph, bright natural window light, vibrant fresh colors, " +
-  "the whole dish and every ingredient clearly visible and appetizing, close-up at a 45-degree angle, single portion centered, " +
+  "the whole dish and every ingredient clearly visible and appetizing, close-up, single portion centered, " +
   "simple clean light wooden table, minimal props, shallow depth of field, crisp focus, no text, no logos, no hands, no people.";
+const NEGATIVO = "text, watermark, logo, letters, hands, people, dark, blurry, cartoon, illustration, drawing, deformed food, messy table";
+const VISTAS = ["seen from a 45-degree angle", "seen from directly above as a top-down flat lay", "seen from a low 30-degree angle, slightly closer"];
 function vajilla(r){
   const t = sinT(r.nombre + " " + (r.momento || ""));
   if(/\b(jugo|batido|licuado|smoothie|limonada|te|cafe)\b/.test(t)) return "in a clear glass or glass bottle";
@@ -46,23 +70,142 @@ function vajilla(r){
   if(r.momento === "ensalada" || /^ensalada/.test(t)) return "on a small beige plate";
   return "on a beige ceramic plate";
 }
-export function promptDe(r){
-  return `Chilean home-cooked dish "${r.nombre}", served ${vajilla(r)}. Visible main ingredients: ${(r.ing || []).join(", ") || r.nombre}. ` + ESTILO;
+/* v = 0, 1, 2: las 3 opciones cambian el ángulo (desde arriba se ven mejor los componentes separados). */
+export function promptDe(r, v = 0){
+  const d = describePlato(r.nombre, r.momento);
+  return `Chilean home-cooked dish "${r.nombre}": ${d.texto}. Served ${vajilla(r)}, ${VISTAS[v % VISTAS.length]}. ` +
+    `Every component named above must be clearly visible and recognizable. ` + ESTILO;
 }
-async function generaIA(env, r){
+const semilla = (id, v) => { let h = 7 + v * 7919; for(const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % 2147483647; };
+const esCuota = e => /4006|neuron|allocation|quota|daily|limit/i.test(String(e && e.message || e));
+async function usoDia(env){
+  const dia = new Date().toISOString().slice(0, 10);
+  const {results} = await env.DB.prepare("SELECT tipo, n, neuronas FROM ia_uso WHERE dia = ?").bind(dia).all();
+  const u = {dia, neuronas: 0, flux: 0, imagenes: 0, revisiones: 0, agotado: false};
+  for(const x of results){ u.neuronas += x.neuronas; if(x.tipo === "flux") u.flux += x.neuronas; if(x.tipo === "revision") u.revisiones += x.n; else if(x.tipo === "agotado") u.agotado = true; else u.imagenes += x.n; }
+  return u;
+}
+const sumaUso = (env, dia, tipo, neu) => env.DB.prepare("INSERT INTO ia_uso (dia, tipo, n, neuronas) VALUES (?, ?, 1, ?) " +
+  "ON CONFLICT(dia, tipo) DO UPDATE SET n = n + 1, neuronas = neuronas + excluded.neuronas").bind(dia, tipo, neu);
+const quedaParaRevisar = u => !u.agotado && u.neuronas + OPCIONES * NEU.revision <= PRESUPUESTO;
+async function aBase64Bin(x){ return aBase64(await new Response(x).arrayBuffer()); }
+
+/* Una opción con IA para la receta r. Devuelve {n, img, modelo} o {error, st}. */
+async function generaIA(env, r, v = 0){
   if(!env.AI) return {error: "Falta conectar Workers AI.", st: 503};
-  const u = await usoIA(env);
-  if(u.n >= MAX_IA_DIA) return {error: `Ya se hicieron ${MAX_IA_DIA} imágenes con IA hoy; vuelve mañana.`, st: 429};
-  let res; try { res = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {prompt: promptDe(r), steps: 6}); }
-  catch(e){ return {error: "Workers AI no pudo generar la imagen.", st: 502}; }
-  if(!res || !res.image) return {error: "Workers AI no devolvió imagen.", st: 502};
+  const u = await usoDia(env);
+  if(u.agotado) return {error: "Hoy ya se usó el tramo gratis de Workers AI; vuelve mañana.", st: 429};
+  const prompt = promptDe(r, v), seed = semilla(r.id, v);
+  const agota = async e => { if(esCuota(e)) await sumaUso(env, u.dia, "agotado", 0).run(); return {error: esCuota(e) ? "Se acabó el tramo gratis de hoy." : "Workers AI no pudo generar la imagen.", st: esCuota(e) ? 429 : 502}; };
+  let modelo = u.flux + NEU.flux <= PRESUPUESTO_FLUX ? "flux" : "sdxl", img = null;
+  if(modelo === "flux"){
+    try { const res = await env.AI.run(FLUX, {prompt, steps: 4, seed}); img = res && res.image; }
+    catch(e){ if(esCuota(e)) return await agota(e); }    // otro error de FLUX: se intenta con SDXL
+  }
+  if(!img){
+    modelo = "sdxl";
+    try { img = await aBase64Bin(await env.AI.run(SDXL, {prompt, negative_prompt: NEGATIVO, width: 768, height: 768, seed})); }
+    catch(e){ return await agota(e); }
+    if(!img || img.length > 1_900_000) return {error: "La imagen salió vacía o demasiado grande.", st: 502};
+  }
   const sig = await env.DB.prepare("SELECT COALESCE(MAX(n), 89) + 1 AS n FROM foto_candidata WHERE receta = ? AND n >= 90").bind(r.id).first();
   await env.DB.batch([
-    env.DB.prepare("INSERT INTO foto_candidata (receta, n, titulo, autor, licencia, fuente, img) VALUES (?, ?, 'Imagen con IA', 'IA', 'generada', 'Workers AI', ?)").bind(r.id, sig.n, res.image),
+    env.DB.prepare("INSERT INTO foto_candidata (receta, n, titulo, autor, licencia, fuente, img) VALUES (?, ?, ?, 'IA', ?, 'Workers AI', ?)")
+      .bind(r.id, sig.n, "Imagen con IA · vista " + (v + 1), NOMBRE_MODELO[modelo], img),
+    sumaUso(env, u.dia, modelo, NEU[modelo]),
     env.DB.prepare("INSERT INTO foto_uso (dia, n) VALUES (?, 1) ON CONFLICT(dia) DO UPDATE SET n = n + 1").bind(u.dia)]);
-  return {n: sig.n};
+  return {n: sig.n, img, modelo};
 }
 
+/* ---------- revisión automática (el "formato" del propietario convertido en preguntas) ---------- */
+let licenciaAceptada = false;
+async function corre(env, modelo, entrada){
+  try { return await env.AI.run(modelo, entrada); }
+  catch(e){
+    // Meta pide aceptar su licencia una vez enviando "agree" (requisito del modelo en Workers AI).
+    if(!licenciaAceptada && /agree/i.test(String(e && e.message || e))){ licenciaAceptada = true; await env.AI.run(modelo, {prompt: "agree"}); return await env.AI.run(modelo, entrada); }
+    throw e;
+  }
+}
+const tipoImg = b64 => b64.startsWith("iVBOR") ? "image/png" : "image/jpeg";
+export function preguntaRevision(r){
+  const d = describePlato(r.nombre, r.momento);
+  const comps = d.partes.map(p => p.en);
+  return {d, comps, texto: `You are a strict reviewer of food photos for a recipe app. The photo must show the dish "${r.nombre}". ` +
+    `Required components: ${comps.map((c, i) => `${i + 1}) ${c}`).join("; ")}. ` +
+    (d.tipo === "plato" ? "They should be separate portions on the plate, not mixed together. " : "") +
+    `Look carefully at the image and answer ONLY with JSON, no other text: ` +
+    `{"components": [true or false for each required component, in order], "separated": true or false, ` +
+    `"realistic_photo": true or false, "bright_and_appetizing": number 0 to 10, "text_or_watermark": true or false, "problem": "short reason"}`};
+}
+export function leeRevision(r, salida){
+  const {d, comps} = preguntaRevision(r);
+  let j = salida && typeof salida.response === "object" ? salida.response : null;
+  if(!j){ const m = String(salida && salida.response || "").match(/\{[\s\S]*\}/); try { j = m ? JSON.parse(m[0]) : null; } catch(e){ j = null; } }
+  if(!j) return {ok: false, puntaje: 0, detalle: "El revisor no respondió claro; revisar a mano."};
+  const vistos = Array.isArray(j.components) ? j.components.map(x => x === true || x === "true") : [];
+  const faltan = d.partes.filter((p, i) => !vistos[i]).map(p => p.es);
+  const nota = Math.max(0, Math.min(10, Number(j.bright_and_appetizing) || 0));
+  const texto = j.text_or_watermark === true || j.text_or_watermark === "true", real = j.realistic_photo !== false && j.realistic_photo !== "false";
+  const separado = d.tipo !== "plato" || (j.separated !== false && j.separated !== "false");
+  const ok = !faltan.length && nota >= 7 && !texto && real && separado;
+  const puntaje = Math.round(((comps.length - faltan.length) / Math.max(1, comps.length)) * 10 + nota - (texto ? 5 : 0) - (real ? 0 : 5) - (separado ? 0 : 2));
+  const motivos = [faltan.length ? "no se ve: " + faltan.join(", ") : "", !separado ? "componentes mezclados" : "", texto ? "tiene texto" : "",
+    !real ? "no parece foto" : "", nota < 7 ? `poco apetitosa (${nota}/10)` : ""].filter(Boolean);
+  return {ok, puntaje, detalle: ok ? `Revisión automática: todo visible, ${nota}/10` : "Revisión automática: " + motivos.join("; ")};
+}
+async function revisa(env, r, n, img){
+  const u = await usoDia(env);
+  if(u.agotado || u.neuronas + NEU.revision > PRESUPUESTO) return null;
+  const {texto} = preguntaRevision(r);
+  let salida;
+  try {
+    salida = await corre(env, VISION, {messages: [{role: "user", content: texto}], image: `data:${tipoImg(img)};base64,${img}`, max_tokens: 200, temperature: 0});
+  } catch(e){ if(esCuota(e)) await sumaUso(env, u.dia, "agotado", 0).run(); return null; }
+  const us = salida && salida.usage, neu = us && us.prompt_tokens != null
+    ? (us.prompt_tokens * 4410 + (us.completion_tokens || 0) * 61493) / 1e6 : NEU.revision;
+  const v = leeRevision(r, salida);
+  await env.DB.batch([
+    env.DB.prepare("INSERT OR REPLACE INTO foto_revision (receta, n, ok, puntaje, detalle) VALUES (?, ?, ?, ?, ?)").bind(r.id, n, v.ok ? 1 : 0, v.puntaje, v.detalle),
+    sumaUso(env, u.dia, "revision", neu)]);
+  return v;
+}
+async function aprueba(env, receta, n, auto){
+  const c = await env.DB.prepare("SELECT * FROM foto_candidata WHERE receta = ? AND n = ?").bind(receta, n).first();
+  if(!c) return {error: "Esa opción ya no existe.", st: 404};
+  let img = c.img, tipo = c.img ? tipoImg(c.img) : "image/jpeg";
+  if(!img){
+    const r = await fetch(c.thumb, {headers: {"user-agent": UA}});
+    if(!r.ok) return {error: "No pude descargar la foto (" + r.status + ").", st: 502};
+    tipo = (r.headers.get("content-type") || "image/jpeg").split(";")[0];
+    if(!/^image\/(jpeg|png|webp)$/.test(tipo)) return {error: "El archivo no es una imagen.", st: 502};
+    const buf = await r.arrayBuffer();
+    if(buf.byteLength > 1_400_000) return {error: "La foto es demasiado grande.", st: 413};
+    img = aBase64(buf);
+  }
+  const credito = c.img ? `Imagen generada con IA (Workers AI · ${c.licencia || "FLUX.1 schnell"})` : `Foto: ${c.autor} · ${c.licencia} · ${c.fuente}`;
+  const ahora = new Date().toISOString();
+  await env.DB.batch([
+    env.DB.prepare("INSERT OR REPLACE INTO foto_ok (receta, img, tipo, credito, pagina, aprobado) VALUES (?, ?, ?, ?, ?, ?)").bind(receta, img, tipo, credito, c.pagina, ahora),
+    env.DB.prepare("UPDATE foto_estado SET estado = 'aprobada', decidido = ? WHERE receta = ?").bind(ahora, receta),
+    auto ? env.DB.prepare("INSERT OR REPLACE INTO foto_auto (receta, aprobado, puntaje) VALUES (?, ?, ?)").bind(receta, ahora, auto.puntaje)
+         : env.DB.prepare("DELETE FROM foto_auto WHERE receta = ?").bind(receta),
+    env.DB.prepare("DELETE FROM foto_candidata WHERE receta = ?").bind(receta),
+    env.DB.prepare("DELETE FROM foto_revision WHERE receta = ?").bind(receta)]);
+  return {ok: true, credito};
+}
+/* 3 opciones + revisión; si la mejor pasa todo, queda aprobada sola. */
+async function procesaReceta(env, r){
+  const hechas = [];
+  for(let v = 0; v < OPCIONES; v++){ const g = await generaIA(env, r, v); if(g.n != null) hechas.push(g); }
+  let mejor = null;
+  for(const g of hechas){
+    const rev = await revisa(env, r, g.n, g.img);
+    if(rev && rev.ok && (!mejor || rev.puntaje > mejor.puntaje)) mejor = {n: g.n, puntaje: rev.puntaje};
+  }
+  if(mejor){ await aprueba(env, r.id, mejor.n, mejor); return "auto"; }
+  return hechas.length ? "pendiente" : null;
+}
 /* ---------- búsqueda ---------- */
 const VACIAS = new Set("de del la las el los al a y en con sin para por o fit rapido rapida casero casera estilo tipo light al".split(" "));
 const EN = {albondigas:"meatballs", pollo:"chicken", pavo:"turkey", vacuno:"beef", carne:"beef", cerdo:"pork", pescado:"fish",
@@ -98,47 +241,44 @@ async function buscaCommons(q){
     && LIC.test(x.licencia) && !/logo|map|mapa|diagram|icon|bandera|flag|plant |planta|field|cultivo|seeds?\b|market|mercado|menu/i.test(x.titulo));
 }
 async function listaRecetas(env){ return (await (await env.ASSETS.fetch(new Request("https://x/datos/recetas_fotos.json"))).json()).recetas; }
-export async function buscaLote(env, k = POR_DIA){
+export async function buscaLote(env, k = POR_TANDA){
   await esquema(env);
   const atraso = (await env.DB.prepare("SELECT COUNT(*) AS c FROM foto_estado WHERE estado IN ('pendiente','sin_real')").first()).c;
-  if(atraso >= MAX_POR_REVISAR) return {revisadas: 0, conFoto: 0, consultas: 0, atraso};
+  if(atraso >= MAX_POR_REVISAR) return {revisadas: 0, conFoto: 0, auto: 0, consultas: 0, atraso};
+  if(!quedaParaRevisar(await usoDia(env))) return {revisadas: 0, conFoto: 0, auto: 0, consultas: 0, atraso, sinPresupuesto: true};
   k = Math.min(k, MAX_POR_REVISAR - atraso);
-  const lista = {recetas: await listaRecetas(env)};
-  const {results} = await env.DB.prepare("SELECT receta FROM foto_estado").all();
-  const hechas = new Set(results.map(r => r.receta));
-  const tanda = lista.recetas.filter(r => !hechas.has(r.id)).slice(0, k);
-  let pedidas = 0, conFoto = 0;
+  const recetas = await listaRecetas(env);
+  const {results} = await env.DB.prepare("SELECT receta, estado FROM foto_estado").all();
+  const est = new Map(results.map(r => [r.receta, r.estado]));
+  const tanda = [...recetas.filter(r => est.get(r.id) === "rehacer"), ...recetas.filter(r => !est.has(r.id))].slice(0, k);
+  let pedidas = 0, conFoto = 0, auto = 0;
   for(const r of tanda){
     const cands = [], vistos = new Set();
-    for(const q of consultas(r.nombre)){
+    if(BUSCA_COMMONS) for(const q of consultas(r.nombre)){
       if(cands.length >= 4 || pedidas >= MAX_FETCH) break;
       pedidas++;
       let xs = []; try { xs = await buscaCommons(q); } catch(e){ xs = []; }
       for(const x of xs){ if(cands.length < 4 && !vistos.has(x.pagina)){ vistos.add(x.pagina); cands.push(x); } }
     }
-    if(pedidas >= MAX_FETCH && !cands.length) break;   // sin presupuesto de consultas: queda para mañana
     const ahora = new Date().toISOString();
     await env.DB.batch([
       env.DB.prepare("INSERT OR REPLACE INTO foto_estado (receta, nombre, estado, buscado) VALUES (?, ?, ?, ?)")
         .bind(r.id, r.nombre, cands.length ? "pendiente" : "sin_real", ahora),
       ...cands.map((c, n) => env.DB.prepare("INSERT OR REPLACE INTO foto_candidata (receta, n, thumb, pagina, titulo, autor, licencia, fuente) VALUES (?, ?, ?, ?, ?, ?, ?, 'Wikimedia Commons')")
         .bind(r.id, n, c.thumb, c.pagina, c.titulo, c.autor, c.licencia))]);
-    const ia = await generaIA(env, r);
-    if(ia.n != null) await env.DB.prepare("UPDATE foto_estado SET estado = 'pendiente' WHERE receta = ?").bind(r.id).run();
-    if(cands.length || ia.n != null) conFoto++;
+    const res = await procesaReceta(env, r);
+    if(res === "pendiente") await env.DB.prepare("UPDATE foto_estado SET estado = 'pendiente' WHERE receta = ?").bind(r.id).run();
+    if(res === "auto") auto++;
+    if(res || cands.length) conFoto++;
+    else if(!cands.length){ await env.DB.prepare("DELETE FROM foto_estado WHERE receta = ?").bind(r.id).run(); break; }  // sin IA hoy: vuelve a la cola
   }
-  return {revisadas: tanda.length, conFoto, consultas: pedidas, atraso};
+  return {revisadas: tanda.length, conFoto, auto, consultas: pedidas, atraso};
 }
 
 /* ---------- API ---------- */
 function aBase64(buf){ const b = new Uint8Array(buf); let s = ""; for(let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
 const deBase64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
 async function cuerpo(request){ try { return await request.json(); } catch(e){ return null; } }
-async function usoIA(env){
-  const dia = new Date().toISOString().slice(0, 10);
-  const u = await env.DB.prepare("SELECT n FROM foto_uso WHERE dia = ?").bind(dia).first();
-  return {dia, n: u ? u.n : 0};
-}
 export async function apiFotos(request, env, ruta){
   if(!ruta.startsWith("/api/fotos/")) return null;
   await esquema(env);
@@ -162,60 +302,58 @@ export async function apiFotos(request, env, ruta){
     const {results: est} = await env.DB.prepare("SELECT receta, nombre, estado FROM foto_estado WHERE estado IN ('pendiente','sin_real') ORDER BY estado, buscado LIMIT 6").all();
     const out = [];
     for(const e of est){
-      const {results: cs} = await env.DB.prepare("SELECT n, thumb, pagina, titulo, autor, licencia, fuente, img IS NOT NULL AS ia FROM foto_candidata WHERE receta = ? ORDER BY (n >= 90) DESC, n").bind(e.receta).all();
-      out.push({receta: e.receta, nombre: e.nombre, estado: e.estado, cands: cs.map(c => Object.assign(c, {ia: !!c.ia}))});
+      const {results: cs} = await env.DB.prepare("SELECT c.n, c.thumb, c.pagina, c.titulo, c.autor, c.licencia, c.fuente, c.img IS NOT NULL AS ia, " +
+        "v.ok AS rev_ok, v.puntaje, v.detalle FROM foto_candidata c LEFT JOIN foto_revision v ON v.receta = c.receta AND v.n = c.n " +
+        "WHERE c.receta = ? ORDER BY COALESCE(v.puntaje, -1) DESC, (c.n >= 90) DESC, c.n").bind(e.receta).all();
+      out.push({receta: e.receta, nombre: e.nombre, estado: e.estado, componentes: describePlato(e.nombre).partes.map(p => conTildes(e.nombre, p.es)),
+        cands: cs.map(c => ({n: c.n, thumb: c.thumb, pagina: c.pagina, titulo: c.titulo, autor: c.autor, licencia: c.licencia, fuente: c.fuente,
+          ia: !!c.ia, revision: c.detalle == null ? null : {ok: !!c.rev_ok, puntaje: c.puntaje, detalle: c.detalle}}))});
     }
+    const {results: autos} = await env.DB.prepare("SELECT a.receta, e.nombre, a.puntaje, a.aprobado FROM foto_auto a JOIN foto_estado e ON e.receta = a.receta ORDER BY a.aprobado DESC LIMIT 12").all();
     const cuenta = async q => (await env.DB.prepare(q).first()).c;
-    const total = (await listaRecetas(env)).length;
-    return json({recetas: out, aprobadas: await cuenta("SELECT COUNT(*) AS c FROM foto_ok"),
+    const u = await usoDia(env);
+    return json({recetas: out, auto: autos, aprobadas: await cuenta("SELECT COUNT(*) AS c FROM foto_ok"),
+      aprobadasSolas: await cuenta("SELECT COUNT(*) AS c FROM foto_auto"),
       porRevisar: await cuenta("SELECT COUNT(*) AS c FROM foto_estado WHERE estado IN ('pendiente','sin_real')"),
-      buscadas: await cuenta("SELECT COUNT(*) AS c FROM foto_estado"), total, iaHoy: (await usoIA(env)).n, iaMax: MAX_IA_DIA});
+      buscadas: await cuenta("SELECT COUNT(*) AS c FROM foto_estado"), total: (await listaRecetas(env)).length,
+      hoy: {imagenes: u.imagenes, revisiones: u.revisiones, neuronas: Math.round(u.neuronas), presupuesto: PRESUPUESTO, agotado: u.agotado}});
   }
   m = ruta.match(/^\/api\/fotos\/cand\/(.+)\/(\d+)$/);
   if(m && M === "GET"){
     const c = await env.DB.prepare("SELECT img FROM foto_candidata WHERE receta = ? AND n = ?").bind(decodeURIComponent(m[1]), +m[2]).first();
     if(!c || !c.img) return json({error: "No existe."}, 404);
-    return new Response(deBase64(c.img), {headers: {"content-type": "image/jpeg", "cache-control": "private, max-age=86400"}});
+    return new Response(deBase64(c.img), {headers: {"content-type": tipoImg(c.img), "cache-control": "private, max-age=86400"}});
   }
   if(M !== "POST") return json({error: "No existe."}, 404);
   if(!(request.headers.get("content-type") || "").includes("application/json")) return json({error: "Se esperaba JSON."}, 415);
-  if(ruta === "/api/fotos/buscar-ahora") return json(await buscaLote(env, 10));
+  if(ruta === "/api/fotos/buscar-ahora") return json(await buscaLote(env, 2));
   const b = await cuerpo(request), receta = b && typeof b.receta === "string" ? b.receta.slice(0, 200) : null;
   const est = receta && await env.DB.prepare("SELECT nombre FROM foto_estado WHERE receta = ?").bind(receta).first();
   if(!est) return json({error: "Receta desconocida."}, 404);
   const ahora = new Date().toISOString();
 
   if(ruta === "/api/fotos/aprobar"){
-    const c = await env.DB.prepare("SELECT * FROM foto_candidata WHERE receta = ? AND n = ?").bind(receta, Number(b.n)).first();
-    if(!c) return json({error: "Esa opción ya no existe."}, 404);
-    let img = c.img, tipo = "image/jpeg";
-    if(!img){
-      const r = await fetch(c.thumb, {headers: {"user-agent": UA}});
-      if(!r.ok) return json({error: "No pude descargar la foto (" + r.status + ")."}, 502);
-      tipo = (r.headers.get("content-type") || "image/jpeg").split(";")[0];
-      if(!/^image\/(jpeg|png|webp)$/.test(tipo)) return json({error: "El archivo no es una imagen."}, 502);
-      const buf = await r.arrayBuffer();
-      if(buf.byteLength > 1_400_000) return json({error: "La foto es demasiado grande."}, 413);
-      img = aBase64(buf);
-    }
-    const credito = c.img ? "Imagen generada con IA (Workers AI · FLUX.1 schnell)" : `Foto: ${c.autor} · ${c.licencia} · ${c.fuente}`;
-    await env.DB.batch([
-      env.DB.prepare("INSERT OR REPLACE INTO foto_ok (receta, img, tipo, credito, pagina, aprobado) VALUES (?, ?, ?, ?, ?, ?)").bind(receta, img, tipo, credito, c.pagina, ahora),
-      env.DB.prepare("UPDATE foto_estado SET estado = 'aprobada', decidido = ? WHERE receta = ?").bind(ahora, receta),
-      env.DB.prepare("DELETE FROM foto_candidata WHERE receta = ?").bind(receta)]);
-    return json({ok: true, credito});
+    const a = await aprueba(env, receta, Number(b.n), null);
+    return a.error ? json({error: a.error}, a.st) : json(a);
   }
   if(ruta === "/api/fotos/descartar"){
     await env.DB.batch([env.DB.prepare("UPDATE foto_estado SET estado = 'descartada', decidido = ? WHERE receta = ?").bind(ahora, receta),
-      env.DB.prepare("DELETE FROM foto_candidata WHERE receta = ?").bind(receta)]);
+      env.DB.prepare("DELETE FROM foto_candidata WHERE receta = ?").bind(receta), env.DB.prepare("DELETE FROM foto_revision WHERE receta = ?").bind(receta)]);
+    return json({ok: true});
+  }
+  if(ruta === "/api/fotos/quitar"){             // quitar una foto aprobada (sobre todo las aprobadas solas): vuelve a la cola
+    await env.DB.batch([env.DB.prepare("DELETE FROM foto_ok WHERE receta = ?").bind(receta), env.DB.prepare("DELETE FROM foto_auto WHERE receta = ?").bind(receta),
+      env.DB.prepare("UPDATE foto_estado SET estado = 'rehacer', decidido = ? WHERE receta = ?").bind(ahora, receta)]);
     return json({ok: true});
   }
   if(ruta === "/api/fotos/ia"){
     const r = (await listaRecetas(env)).find(x => x.id === receta) || {id: receta, nombre: est.nombre};
-    const g = await generaIA(env, r);
+    const ya = (await env.DB.prepare("SELECT COUNT(*) AS c FROM foto_candidata WHERE receta = ? AND n >= 90").bind(receta).first()).c;
+    const g = await generaIA(env, r, ya);
     if(g.error) return json({error: g.error}, g.st);
+    const rev = await revisa(env, r, g.n, g.img);
     await env.DB.prepare("UPDATE foto_estado SET estado = 'pendiente' WHERE receta = ?").bind(receta).run();
-    return json({ok: true, n: g.n});
+    return json({ok: true, n: g.n, revision: rev});
   }
   return json({error: "No existe."}, 404);
 }

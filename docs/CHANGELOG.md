@@ -1,5 +1,12 @@
 # Cambios
 
+## 2026-12-10 · Fotos 2: todo lo del nombre visible, 3 opciones y revisor automático
+- worker/platos.js: separa el nombre en componentes y los traduce (diccionario propio; 1.556 de 1.556 recetas sin palabras sueltas).
+- worker/fotos_reales.js: 3 opciones con FLUX.1 schnell (SDXL-Lightning después del tope de FLUX), revisión con
+  Llama 3.2 11B Vision, aprobación automática, "✗ Quitar", conteo de neuronas por día, cron cada 10 min.
+- app/fotos-revisar.html: "Debe verse", motivo de la revisión por opción, sección "Aprobadas solas".
+- MASTER_SPEC §51.4 actualizado y §52 (resumen de todo lo pedido).
+
 ## 2026-12-10 (cierre 2) — fotos de recetas diarias y fijas
 - `worker/fotos_reales.js`: cron diario que agrega ~10 recetas con 1 imagen IA en el estilo elegido (luminosa, tipo foto publicitaria) y fotos reales de Wikimedia Commons con licencia libre; el admin aprueba en `app/fotos-revisar.html` y la foto queda guardada en D1 con su crédito.
 - La app muestra la foto aprobada en tarjetas, calendario y detalle (con crédito). Botón "Revisar fotos" en la pantalla de administrador.

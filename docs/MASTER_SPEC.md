@@ -817,12 +817,31 @@ Cuando el propietario diga "continuemos con el diseño", partir por 51.1 y 51.4 
 - Vajilla: plato beige para fondos, pocillo para sopas, plato chico para ensaladas, blanco para postres, vidrio para bebidas.
 - Las fotos son realistas; el resto de la app va en estilo pixel. El dibujo pixel del plato
   (`scripts/prototipos/dibujo_receta.js`) queda como ícono (p. ej. al buscar recetas).
+- **Todo lo que dice el nombre tiene que verse** (pedido del 2026-12-10): "Albóndigas con puré" = las albóndigas Y el
+  puré, como porciones separadas en el plato. `worker/platos.js` separa el nombre en componentes (plato principal, cada
+  acompañamiento, ensalada; lo espolvoreado como canela o chía va "por encima") y los traduce al inglés con un
+  diccionario propio ($0, sin servicios externos). Platos de una sola preparación (sopas, bowls, batidos, tortillas,
+  rellenos) piden que cada ingrediente nombrado se vea encima o en el corte.
+- **Formato del prompt** (fijo, en `promptDe`): `Chilean home-cooked dish "<nombre>": <componentes y su lugar en el plato>.
+  Served <vajilla>, <vista>. Every component named above must be clearly visible and recognizable.` + estilo publicitario
+  (luz natural, colores vivos, madera clara, sin texto, sin manos). Las 3 opciones cambian la vista: 45°, desde arriba, 30°.
+- **Revisión automática** (el formato convertido en preguntas, `preguntaRevision`/`leeRevision`): un modelo de visión
+  (Llama 3.2 11B Vision en Workers AI) responde en JSON si se ve cada componente, si están separados, si es foto
+  realista, nota de luminosidad/apetito 0–10 y si tiene texto. Pasa si: todos los componentes visibles, nota ≥ 7, sin
+  texto, realista y (en platos con acompañamientos) separados. Si la mejor de las 3 pasa, se aprueba sola; si no, queda
+  para el propietario con el motivo ("no se ve: puré de papas").
 - Flujo (worker/fotos_reales.js, app/fotos-revisar.html, Mi perfil → Administrador → Revisar fotos):
-  1. Cada día (cron 10:23 UTC) se agregan ~10 recetas: 1 imagen con IA en ese estilo (Workers AI, FLUX.1 schnell,
-     tramo gratis) + hasta 4 fotos reales con licencia libre de Wikimedia Commons (CC0, dominio público, CC BY, CC BY-SA).
-     Si hay 30 o más sin revisar, ese día no se agregan más.
-  2. El administrador elige "✓ Esta", pide "Otra con IA" o "Sin foto por ahora".
-  3. La aprobada se guarda en D1 con su crédito y queda fija para siempre (no cambia aunque cambie la original).
+  1. Cada 10 minutos (cron) se toma 1 receta sin foto y se generan 3 opciones con IA (FLUX.1 schnell; pasado el tope
+     planificado para FLUX, SDXL-Lightning, que Cloudflare publica a $0) y se revisan solas.
+  2. Costo $0: se cuentan las "neuronas" estimadas del día y se para en 8.000 (el tramo gratis es 10.000). En el plan
+     gratis de Workers, si se pasara, Cloudflare rechaza la llamada y no cobra; la app lo marca y sigue al otro día.
+     Si hay 30 o más recetas esperando al propietario, no se agregan nuevas.
+  3. El propietario elige "✓ Esta", pide "Otra con IA" o "Sin foto por ahora"; y en "Aprobadas solas" puede
+     "✗ Quitar" una que no le guste (la receta vuelve a la cola).
+  4. La aprobada se guarda en D1 con su crédito y queda fija para siempre.
+  5. Wikimedia Commons (fotos reales CC0/CC BY/CC BY-SA) quedó apagado (`BUSCA_COMMONS`): rara vez muestran la receta exacta.
+- Ritmo esperado (estimado, verificar en el panel de Cloudflare → Workers AI): ~35 recetas/día con FLUX + más con
+  SDXL mientras alcance el tramo gratis → las 1.556 recetas en 3 a 6 semanas, sin pagar.
 - Lista de recetas: `python3 scripts/exporta_recetas_fotos.py` → app/datos/recetas_fotos.json (volver a correr si
   se agregan recetas). No usar fotos de terceros "modificadas": cambiar una foto con derechos no la vuelve libre.
 
@@ -831,3 +850,37 @@ Cuando el propietario diga "continuemos con el diseño", partir por 51.1 y 51.4 
 - Calculadora de 1 repetición máxima (fórmulas de Epley y Brzycki, citar fuente) y sugerencia de carga por
   repeticiones; progreso por ejercicio en el tiempo.
 - Hidratación: registro simple de vasos/litros por día (alimenta también al personaje).
+
+## 52. RESUMEN DE TODO LO PEDIDO HASTA EL 2026-12-10 (para retomar sin depender de la memoria)
+
+El propietario pidió dejar en un solo lugar todo lo que ha pedido. Detalle en cada sección; estado en docs/TASKS.md.
+
+### 52.1 Ya hecho y publicado
+- Recetario con fichas, planificador semanal, presupuesto, despensa, compras con comparación de supermercados
+  (§20–§50; ver TASKS 1.x–4.33).
+- Estructura de comidas y modo presupuesto bajo (§49), bebidas y ayudas de saciedad, catálogo de supermercado (§50).
+- Dictado por voz en los cuadros de texto (4.31).
+- Inicio: anillos de calorías/proteína/carbohidratos/movimiento (eliges cuál va grande), mensaje del día, moneda pixel
+  que gira y gráfico de gasto por día con lo gastado hoy. Mi semana: calendario primero, tocar un día muestra sus
+  recetas, deporte de la semana debajo. Despensa: íconos por producto (4.32).
+- Compras: precio según el envase real del supermercado, no "1 kg" de referencia (4.33).
+- Fotos de recetas: realistas, fijas una vez aprobadas, 3 opciones por receta, revisión automática, todo lo del
+  nombre visible y separado (§51.4, 4.35 y 4.41).
+
+### 52.2 Pendiente (en orden sugerido)
+1. Fotos: mirar las primeras aprobadas solas y las que esperan; si el revisor se equivoca, ajustar reglas (§51.4).
+2. Estilo pixel en toda la app: tipografía, bordes, botones, luego escenas (§51.1, 4.36) e íconos propios estilo
+   bloques (4.37). Inspiración solo estética: "Bitcoin Billionaire" y "Room Clicker", sin copiar nada.
+3. Personaje pixel que evoluciona con comidas, ejercicio e hidratación (§51.2, 4.38). DECISIÓN PENDIENTE del
+   propietario: cómo se ve el descuido (recomendación: cansancio o pieza desordenada, no engordar).
+4. Compras estilo videojuego con indicadores: proteína comprada vs meta, gasto por categoría, sobrantes para la
+   próxima semana y recetas que los aprovechan (§51.3, 4.34; el propietario iba a mandar un ejemplo).
+5. Deporte: kg, series, repeticiones y calculadora de 1RM (§51.5, 4.39); hidratación diaria (4.40).
+6. Saciedad y proteína (§48: 4.13–4.16), etiqueta del supermercado como alimento (4.22), Super10 (4.29),
+   equipamiento/alérgenos declarados por receta (4.3), API paginada (1.5), Open Food Facts (2.2), INTA/BDNAC (2.3).
+7. En pausa por decisión del propietario: SERNAC por Transparencia y cartas a supermercados (4.24, 4.30).
+
+### 52.3 Reglas que el propietario fijó
+- Sin pagar: todo dentro de tramos gratis; cualquier gasto se pregunta antes (CLAUDE.md).
+- Respuestas en español simple con ESTADO / COMPLETADO / DATOS / PRUEBAS / LIMITACIONES / COSTOS / SIGUIENTE PASO.
+- No inventar datos; no evadir bloqueos de sitios; no guardar claves ni datos personales en el repositorio.

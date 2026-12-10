@@ -67,13 +67,25 @@ def test_prueba_de_fotos():
 
 
 def test_fotos_diarias_y_aprobacion():
-    """Fotos diarias: IA en el estilo elegido + fotos reales con licencia libre; el admin aprueba y queda fija con crédito."""
+    """Fotos: 3 opciones con IA que muestran cada componente del nombre, revisor automático y aprobación fija."""
     r = subprocess.run(["node", "--no-warnings", str(RAIZ / "tests" / "fotos_reales_prueba.mjs")], capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stderr
     o = json.loads(r.stdout.strip().splitlines()[-1])
-    assert o["lote"]["revisadas"] == 3 and o["lote"]["conFoto"] == 3 and o["iaTrasLote"] == 3
-    assert o["sinSesion"] == 401
-    assert o["pend"] == [200, 3, 3, True, [[True, "generada"], [False, "CC BY-SA 4.0"], [False, "CC0"]]]   # sin licencia cerrada ni mapas
-    assert o["aprobarReal"][1]["credito"] == "Foto: Ana Pérez · CC BY-SA 4.0 · Wikimedia Commons"
-    assert o["aprobarIA"][0] == 200 and o["otraIA"]["n"] == 91 and o["descartar"] == 200
-    assert sorted(o["mapa"]["creditos"]) == sorted(o["ids"]) and o["img"] == [200, 6] and o["imgNo"] == 404 and o["despues"] == 0
+    # "Albóndigas ... con puré de papas y brócoli": 3 porciones separadas, el puré incluido
+    assert [p["es"] for p in o["plato"]["partes"]] == ["albondigas de pavo en salsa de tomate", "pure de papas", "brocoli"]
+    assert o["plato"]["tipo"] == "plato" and o["plato"]["faltan"] == []
+    assert o["tildes"] == ["Albóndigas de pavo en salsa de tomate", "puré de papas", "brócoli"]
+    assert "mashed potatoes" in o["prompt"] and "separate" in o["prompt"] and "top-down" in o["prompt"] and "no text" in o["prompt"]
+    # cron: 3 opciones FLUX + 3 revisiones (licencia de Meta aceptada 1 vez) → la mejor se aprueba sola
+    assert o["lote1"]["auto"] == 1 and o["llamadas1"] == {"flux": 3, "sdxl": 0, "vision": 3, "agree": 1}
+    assert o["lote2"]["auto"] == 0 and o["sinSesion"] == 401
+    assert o["pend"]["recetas"] == [["t:salmon", ["Salmón al horno", "camote", "espárragos"],
+        [[True, "FLUX.1 schnell", False, "Revisión automática: no se ve: camote"]] * 3]]
+    assert o["pend"]["auto"] == ["t:albondigas"] and o["pend"]["aprobadasSolas"] == 1
+    assert o["pend"]["hoy"] == {"imagenes": 6, "revisiones": 6, "neuronas": 423, "presupuesto": 8000, "agotado": False}
+    # pasado el tope planificado para FLUX se usa SDXL-Lightning; respuesta confusa del revisor → a mano
+    assert o["sdxl"] == [3, [["SDXL-Lightning", "El revisor no respondió claro; revisar a mano."]] * 3] and o["candPng"] == [200, "image/png"]
+    assert o["aprobarMano"][1]["credito"] == "Imagen generada con IA (Workers AI · FLUX.1 schnell)"
+    assert o["quitar"] == 200 and o["imgQuitada"] == 404 and list(o["mapa"]["creditos"]) == ["t:salmon"] and o["img"] == [200, "image/jpeg"]
+    # tramo gratis agotado de verdad → se marca y no se gasta nada más ese día
+    assert o["lote4"]["conFoto"] == 0 and o["lote5"].get("sinPresupuesto") is True and o["externas"] == 0

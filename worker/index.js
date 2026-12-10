@@ -108,7 +108,7 @@ export default {
     catch(e){ return new Response("Error del servidor.", {status: 500}); }
     return env.ASSETS.fetch(request);
   },
-  // Cron diario (wrangler.jsonc → triggers): busca fotos reales con licencia libre para unas pocas recetas más.
+  // Cron cada 10 min (wrangler.jsonc → triggers): 3 opciones de foto para 1 receta más, revisadas solas (tope diario gratis).
   async scheduled(evento, env, ctx){
     if(env.DB) ctx.waitUntil(buscaLote(env));
   }

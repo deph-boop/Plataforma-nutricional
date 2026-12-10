@@ -1,5 +1,14 @@
 # Progreso
 
+## Estado actual (2026-12-10, fotos 2)
+- Fotos: el nombre de la receta se separa en componentes (worker/platos.js) y el prompt pide cada uno visible y
+  separado ("albóndigas" + "puré"). 3 opciones por receta (vistas 45°, desde arriba, 30°). Revisor automático
+  (visión en Workers AI) aprueba solo si se ve todo; si no, espera al propietario con el motivo. Cron cada 10 min,
+  tope de 8.000 neuronas estimadas al día (tramo gratis 10.000) → $0.
+- Todo lo pedido hasta hoy quedó resumido en MASTER_SPEC §52.
+- Próxima acción: el propietario abre /fotos-revisar.html, mira "Aprobadas solas" y las que esperan; con eso se
+  ajustan reglas del revisor o del prompt. Verificar en el panel de Cloudflare el uso real de neuronas del primer día.
+
 ## Estado actual (2026-12-10, cierre) — DISEÑO
 - Hecho: dictado por voz; Inicio con anillos (calorías grande + proteína/carbohidratos/movimiento), mensaje del día,
   moneda pixel y gráfico de gasto del día; calendario grande en Mi semana con día elegido y actividad deportiva;
