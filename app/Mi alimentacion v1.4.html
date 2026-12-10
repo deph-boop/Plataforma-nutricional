@@ -475,11 +475,11 @@ function metas(){
   if(kcal < tmb) kcal = tmb;           // nunca por debajo del metabolismo basal
   if(p.kcalManual) kcal = n(p.kcalManual);
   /* §49.4 proteína según objetivo y entrenamiento de fuerza (g por kg al día). Con IMC ≥ 30 se usa el peso de referencia
-     (el de IMC 25 para tu estatura), para no pedir de más. */
+     de §49.4: peso ideal (el de IMC 25 para tu estatura) + 0,25 × (peso actual − peso ideal), para no pedir de más. */
   const fuerza = p.fuerza==="si";
   const protKg = p.objetivo==="bajar" ? (fuerza ? 1.8 : 1.6) : p.objetivo==="subir" ? (fuerza ? 1.8 : 1.6) : (fuerza ? 1.6 : 1.3);
   const est = n(p.estatura)/100, imc = est>0 ? n(p.peso)/(est*est) : 0;
-  const pesoRef = imc >= 30 ? Math.round(25*est*est) : n(p.peso);
+  const pesoRef = imc >= 30 ? Math.round(25*est*est + 0.25*(n(p.peso) - 25*est*est)) : n(p.peso);
   const prot = p.protManual ? n(p.protManual) : pesoRef * protKg;
   const gras = (kcal*0.25)/9;
   const carb = Math.max(0,(kcal - prot*4 - gras*9)/4);
