@@ -93,4 +93,5 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.39 | §51.5 Deporte: kg/series/repeticiones + calculadora 1RM | Pendiente | — |
 | 4.40 | §51.5 Registro de hidratación | Pendiente | — |
 | 4.41 | §51.4 Fotos: todo lo del nombre visible y separado, 3 opciones, revisor automático, cada 10 min hasta el tramo gratis | Hecho (probado con IA simulada; falta ver resultados reales en el sitio) | tests/test_worker.py::test_fotos_diarias_y_aprobacion |
+| 4.42 | §51.4 Fotos REALES por las características de la receta (Pexels/Pixabay con clave, Openverse, Commons) + revisor ordena las 3 mejores; IA apagada | Hecho (probado con bancos simulados; falta clave de Pexels del propietario y ver resultados reales) | tests/test_worker.py::test_fotos_diarias_y_aprobacion |
 

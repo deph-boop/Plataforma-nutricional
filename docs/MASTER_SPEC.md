@@ -842,6 +842,17 @@ Cuando el propietario diga "continuemos con el diseño", partir por 51.1 y 51.4 
   5. Wikimedia Commons (fotos reales CC0/CC BY/CC BY-SA) quedó apagado (`BUSCA_COMMONS`): rara vez muestran la receta exacta.
 - Ritmo esperado (estimado, verificar en el panel de Cloudflare → Workers AI): ~35 recetas/día con FLUX + más con
   SDXL mientras alcance el tramo gratis → las 1.556 recetas en 3 a 6 semanas, sin pagar.
+- **CAMBIO 2026-12-10 (tarde): IA APAGADA.** El propietario vio las fotos con IA en el sitio: "se ven muy falsas,
+  cambia las verduras y la fruta". Decisión: fotos REALES buscadas por las características de la receta.
+  1. `busquedas(r)` arma búsquedas en inglés con los componentes ("turkey meatballs tomato sauce mashed potatoes
+     broccoli" → menos exigente → nombre en español).
+  2. Se busca en Pexels y Pixabay (si hay clave: secretos PEXELS_API_KEY / PIXABAY_API_KEY en Cloudflare, cuentas
+     gratis), Openverse y Wikimedia Commons (sin clave; solo CC0, dominio público, CC BY, CC BY-SA).
+  3. El revisor de visión puntúa hasta 6 candidatas con el mismo formato (componentes, luz, sin texto); quedan las
+     3 mejores ordenadas y el propietario elige (sin aprobación automática: `AUTO_APROBAR = false`).
+  4. `IA_ACTIVA = false`: el cron ya no genera imágenes. Las aprobadas solas antes del cambio siguen visibles en
+     "Aprobadas solas por la IA" para quitarlas.
+  Limitación: una foto real rara vez tiene exactamente los mismos acompañamientos; el revisor pone primero la que más calza.
 - Lista de recetas: `python3 scripts/exporta_recetas_fotos.py` → app/datos/recetas_fotos.json (volver a correr si
   se agregan recetas). No usar fotos de terceros "modificadas": cambiar una foto con derechos no la vuelve libre.
 

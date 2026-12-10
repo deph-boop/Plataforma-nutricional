@@ -67,25 +67,30 @@ def test_prueba_de_fotos():
 
 
 def test_fotos_diarias_y_aprobacion():
-    """Fotos: 3 opciones con IA que muestran cada componente del nombre, revisor automático y aprobación fija."""
+    """Fotos REALES buscadas por los componentes del nombre, revisadas solas; quedan las 3 mejores y el admin elige (IA apagada)."""
     r = subprocess.run(["node", "--no-warnings", str(RAIZ / "tests" / "fotos_reales_prueba.mjs")], capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stderr
     o = json.loads(r.stdout.strip().splitlines()[-1])
-    # "Albóndigas ... con puré de papas y brócoli": 3 porciones separadas, el puré incluido
+    # "Albóndigas ... con puré de papas y brócoli": 3 componentes, el puré incluido
     assert [p["es"] for p in o["plato"]["partes"]] == ["albondigas de pavo en salsa de tomate", "pure de papas", "brocoli"]
     assert o["plato"]["tipo"] == "plato" and o["plato"]["faltan"] == []
     assert o["tildes"] == ["Albóndigas de pavo en salsa de tomate", "puré de papas", "brócoli"]
-    assert "mashed potatoes" in o["prompt"] and "separate" in o["prompt"] and "top-down" in o["prompt"] and "no text" in o["prompt"]
-    # cron: 3 opciones FLUX + 3 revisiones (licencia de Meta aceptada 1 vez) → la mejor se aprueba sola
-    assert o["lote1"]["auto"] == 1 and o["llamadas1"] == {"flux": 3, "sdxl": 0, "vision": 3, "agree": 1}
-    assert o["lote2"]["auto"] == 0 and o["sinSesion"] == 401
-    assert o["pend"]["recetas"] == [["t:salmon", ["Salmón al horno", "camote", "espárragos"],
-        [[True, "FLUX.1 schnell", False, "Revisión automática: no se ve: camote"]] * 3]]
-    assert o["pend"]["auto"] == ["t:albondigas"] and o["pend"]["aprobadasSolas"] == 1
-    assert o["pend"]["hoy"] == {"imagenes": 6, "revisiones": 6, "neuronas": 423, "presupuesto": 8000, "agotado": False}
-    # pasado el tope planificado para FLUX se usa SDXL-Lightning; respuesta confusa del revisor → a mano
-    assert o["sdxl"] == [3, [["SDXL-Lightning", "El revisor no respondió claro; revisar a mano."]] * 3] and o["candPng"] == [200, "image/png"]
-    assert o["aprobarMano"][1]["credito"] == "Imagen generada con IA (Workers AI · FLUX.1 schnell)"
-    assert o["quitar"] == 200 and o["imgQuitada"] == 404 and list(o["mapa"]["creditos"]) == ["t:salmon"] and o["img"] == [200, "image/jpeg"]
-    # tramo gratis agotado de verdad → se marca y no se gasta nada más ese día
-    assert o["lote4"]["conFoto"] == 0 and o["lote5"].get("sinPresupuesto") is True and o["externas"] == 0
+    assert "mashed potatoes" in o["prompt"] and "separate" in o["prompt"]
+    assert o["busquedas"][0] == "turkey meatballs tomato sauce mashed potatoes broccoli" and o["busquedas"][-1] == "albondigas de pavo en salsa de tomate"
+    # cron: sin IA; busca en Pexels (con clave), Openverse y Commons; filtra licencias no comerciales, logos y fotos chicas
+    assert o["llamadas"] == {"flux": 0, "vision": 4, "agree": 1} and o["lote1"]["auto"] == 0
+    assert set(o["hosts"]) == {"api.pexels.com", "api.openverse.org", "commons.wikimedia.org", "img"} and o["hosts"]["img"] == 4
+    assert o["sinSesion"] == 401
+    alb, nada = o["pend"]["recetas"]
+    assert alb[:3] == ["t:albondigas", "pendiente", ["Albóndigas de pavo en salsa de tomate", "puré de papas", "brócoli"]]
+    assert alb[3] == [["Pexels", "Licencia de Pexels", "Ana Pérez", True, "Revisión automática: todo visible, 9/10"],
+                      ["Openverse · flickr", "CC BY-SA 2.0", "Luis", False, "Revisión automática: no se ve: puré de papas, brócoli"],
+                      ["Openverse · wikimedia", "CC0", "autor sin nombre", False,
+                       "Revisión automática: no se ve: Albóndigas de pavo en salsa de tomate, puré de papas, brócoli; poco apetitosa (4/10)"]]
+    assert nada == ["t:nada", "sin_real", ["Pantrucas"], []] and o["lote2"]["conFoto"] == 0 and o["pend"]["auto"] == []
+    assert o["pend"]["hoy"]["imagenes"] == 0 and o["pend"]["hoy"]["revisiones"] == 4
+    # el admin elige → queda fija con crédito
+    assert o["aprobar"][1]["credito"] == "Foto: Ana Pérez · Licencia de Pexels · Pexels" and o["img"] == [200, "image/jpeg"]
+    assert o["mapa"]["creditos"] == {"t:albondigas": "Foto: Ana Pérez · Licencia de Pexels · Pexels"}
+    assert o["lote3"]["revisadas"] == 1 and o["iaManual"][0] == 200 and o["iaManual"][1]["revision"]["ok"] is True
+    assert o["quitar"] == 200 and o["imgQuitada"] == 404 and o["lote4"].get("sinPresupuesto") is True

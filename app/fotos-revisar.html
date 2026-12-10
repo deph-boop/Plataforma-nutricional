@@ -28,10 +28,11 @@ a{color:var(--verde)}
 </style></head><body><main>
 <a href="./">‹ Volver a la app</a>
 <h1>▣ REVISAR FOTOS DE RECETAS</h1>
-<div class="chico">Cada receta trae <b>3 opciones</b>. Un revisor automático mira si se ve <b>todo lo que dice el nombre</b> (por ejemplo, las albóndigas <i>y</i> el puré, separados), si es luminosa y sin texto. Si una pasa todo, se aprueba sola; si no, te toca elegir con <b>✓ Esta</b>. La aprobada queda fija para siempre. Toca una foto para verla grande.</div>
+<div class="chico">Fotos <b>reales</b> buscadas con lo que dice el nombre de la receta (por ejemplo "albóndigas" + "puré" + "brócoli"). Un revisor automático las ordena: primero la que muestra más componentes, más luminosa y sin texto. Tú eliges con <b>✓ Esta</b> y queda fija para siempre. Toca una foto para verla grande.</div>
 <div id="estado" class="card chico">Cargando…</div>
 <div id="lista"></div>
 <div id="solas"></div>
+<div class="chico">Fotos de <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a>, <a href="https://pixabay.com" target="_blank" rel="noopener">Pixabay</a>, <a href="https://openverse.org" target="_blank" rel="noopener">Openverse</a> y <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>, con licencias que permiten este uso; el crédito de cada una queda en la receta.</div>
 </main>
 <script>
 const $ = s => document.querySelector(s), esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -45,7 +46,7 @@ function carga(){
     $("#estado").innerHTML = `<b>${d.aprobadas}</b> de ${d.total} recetas con foto (${pct} %) · ${d.aprobadasSolas} aprobadas solas · ${d.porRevisar} esperan tu elección
       <div class="barra"><i style="width:${pct}%"></i></div>
       Hoy: ${h.imagenes} imágenes y ${h.revisiones} revisiones · uso gratis ${h.neuronas} de ${h.presupuesto} ${h.agotado ? "· <b>tope gratis de hoy alcanzado</b>" : ""}<br>
-      <button id="buscar">＋ Traer más ahora</button> <span class="chico">(solas llega 1 receta cada 10 min hasta el tope gratis del día; $0)</span>`;
+      <button id="buscar">＋ Traer más ahora</button> <span class="chico">(solas llega 1 receta cada 10 min; $0)</span>`;
     $("#buscar").onclick = e => { e.target.disabled = true; e.target.textContent = "Buscando… (puede tardar)";
       pide("api/fotos/buscar-ahora", {}).then(carga, err => { alert(err); carga(); }); };
     $("#lista").innerHTML = d.recetas.length ? d.recetas.map(r => `<div class="card" data-r="${esc(r.receta)}">
@@ -53,12 +54,12 @@ function carga(){
       <div class="chico">Debe verse: ${(r.componentes || []).map(x => `<span class="comp">${esc(x)}</span>`).join("")}</div>
       ${r.cands.length ? `<div class="opciones">${r.cands.map(c => `<div class="op">
         <a href="${c.ia ? "api/fotos/cand/" + encodeURIComponent(r.receta) + "/" + c.n : esc(c.thumb)}" target="_blank" rel="noopener"><img loading="lazy" alt="Opción de foto" src="${c.ia ? "api/fotos/cand/" + encodeURIComponent(r.receta) + "/" + c.n : esc(c.thumb)}"></a>
-        <div class="tx"><span class="etq ${c.ia ? "ia" : "real"}">${c.ia ? "IA" : "REAL"}</span> ${c.ia ? esc(c.licencia) : esc(c.autor) + " · " + esc(c.licencia)}
+        <div class="tx"><span class="etq ${c.ia ? "ia" : "real"}">${c.ia ? "IA" : "REAL"}</span> ${c.ia ? esc(c.licencia) : `<a href="${esc(c.pagina)}" target="_blank" rel="noopener">${esc(c.fuente)}</a> · ${esc(c.autor)} · ${esc(c.licencia)}`}
           ${c.revision ? `<span class="rev ${c.revision.ok ? "si" : "no"}">${c.revision.ok ? "✓" : "✗"} ${esc(c.revision.detalle.replace(/^Revisión automática: /, ""))}</span>` : ""}</div>
-        <button data-ok="${c.n}">✓ Esta</button></div>`).join("")}</div>` : `<div class="chico">No encontré fotos reales con licencia libre.</div>`}
-      <div class="fila"><button class="gris" data-ia>🎨 Otra con IA</button><button class="gris" data-no>Sin foto por ahora</button></div></div>`).join("")
+        <button data-ok="${c.n}">✓ Esta</button></div>`).join("")}</div>` : `<div class="chico">No encontré fotos reales con licencia libre para esta receta.</div>`}
+      <div class="fila"><button class="gris" data-no>Ninguna me sirve (sin foto por ahora)</button></div></div>`).join("")
       : `<div class="card chico">No hay fotos esperando tu elección. Toca "Traer más ahora" o vuelve más tarde.</div>`;
-    $("#solas").innerHTML = d.auto.length ? `<div class="card"><h2>Aprobadas solas (las últimas)</h2>
+    $("#solas").innerHTML = d.auto.length ? `<div class="card"><h2>Aprobadas solas por la IA (antes de apagarla)</h2>
       <div class="chico">El revisor automático las aprobó. Si alguna no te gusta, toca <b>✗ Quitar</b> y la receta vuelve a la cola.</div>
       <div class="solas">${d.auto.map(a => `<div class="op"><img loading="lazy" alt="Foto aprobada" src="api/fotos/img/${encodeURIComponent(a.receta)}">
         <div class="tx">${esc(a.nombre)}</div><button class="gris" data-quita="${esc(a.receta)}">✗ Quitar</button></div>`).join("")}</div></div>` : "";
@@ -67,7 +68,6 @@ function carga(){
     document.querySelectorAll("[data-r]").forEach(card => {
       const receta = card.dataset.r, ocupa = b => { card.querySelectorAll("button").forEach(x => x.disabled = true); b.textContent = "…"; };
       card.querySelectorAll("[data-ok]").forEach(b => b.onclick = () => { ocupa(b); pide("api/fotos/aprobar", {receta, n: +b.dataset.ok}).then(carga, e => { alert(e); carga(); }); });
-      card.querySelector("[data-ia]").onclick = e => { ocupa(e.target); pide("api/fotos/ia", {receta}).then(carga, err => { alert(err); carga(); }); };
       card.querySelector("[data-no]").onclick = e => { ocupa(e.target); pide("api/fotos/descartar", {receta}).then(carga, err => { alert(err); carga(); }); };
     });
   }, e => { $("#estado").textContent = String(e); });

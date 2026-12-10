@@ -143,3 +143,9 @@ Una visita por sitio a robots.txt y portada desde GitHub Actions (run 4785230793
 - @cf/bytedance/stable-diffusion-xl-lightning: Cloudflare lo publica a $0,00 por paso (developers.cloudflare.com/workers-ai/models/stable-diffusion-xl-lightning/). Tiene aviso de retiro planificado: si se retira, el código sigue con FLUX y para en el tope diario.
 - @cf/meta/llama-3.2-11b-vision-instruct (revisor): Licencia Comunitaria de Llama 3.2 (Meta); hay que aceptarla una vez enviando "agree" (lo hace el Worker solo). Precio: $0,049/M tokens de entrada, $0,676/M de salida (developers.cloudflare.com/workers-ai/models/llama-3.2-11b-vision-instruct).
 - Wikimedia Commons queda apagado para fotos nuevas (BUSCA_COMMONS = false).
+
+## 2026-12-10 · Fotos 3: bancos de fotos reales
+- Pexels API (pexels.com/api): licencia de Pexels, uso comercial gratis; pide enlace visible a Pexels y crédito al fotógrafo (se muestra). Límite 200 consultas/hora, 20.000/mes. Clave gratis: secreto PEXELS_API_KEY.
+- Pixabay API (pixabay.com/api/docs): prohíbe enlazar permanente; se descarga y guarda solo la foto aprobada (cumple). Sin descargas masivas. Clave gratis: secreto PIXABAY_API_KEY.
+- Openverse API (api.openverse.org): sin clave; solo se aceptan CC BY, CC BY-SA, CC0 y dominio público (se descartan NC y ND).
+- Fotos con marcas o logos visibles: no usar (Pexels/Pixabay lo restringen para uso comercial); el filtro descarta títulos con "logo".

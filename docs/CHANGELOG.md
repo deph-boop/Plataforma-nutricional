@@ -1,4 +1,9 @@
 # Cambios
+## 2026-12-10 · Fotos 3: fotos reales por las características, IA apagada
+- worker/fotos_reales.js: búsquedas con los componentes en inglés; Pexels/Pixabay (con clave), Openverse y Commons;
+  revisor ordena hasta 6 y quedan 3; sin aprobación automática; IA apagada en el cron.
+- app/fotos-revisar.html: fuente y licencia con enlace por opción, sin botón de IA, créditos a los bancos de fotos.
+
 
 ## 2026-12-10 · Fotos 2: todo lo del nombre visible, 3 opciones y revisor automático
 - worker/platos.js: separa el nombre en componentes y los traduce (diccionario propio; 1.556 de 1.556 recetas sin palabras sueltas).

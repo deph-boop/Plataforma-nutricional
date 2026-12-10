@@ -1,5 +1,13 @@
 # Progreso
 
+## Estado actual (2026-12-10, fotos 3)
+- El propietario vio las fotos con IA: "se ven muy falsas". IA apagada (IA_ACTIVA = false). Ahora el cron busca fotos
+  REALES con los componentes de la receta (Openverse y Commons sin clave; Pexels/Pixabay cuando haya clave), el
+  revisor ordena y quedan 3 para que el propietario elija.
+- Pendiente del propietario: crear cuenta gratis en Pexels (pexels.com/api), copiar la clave y guardarla en
+  Cloudflare como secreto PEXELS_API_KEY (Workers → plataforma-nutricional → Settings → Variables and Secrets).
+- Próxima acción: ver en /fotos-revisar.html cómo salen las reales; quitar las aprobadas solas por la IA si no gustan.
+
 ## Estado actual (2026-12-10, fotos 2)
 - Fotos: el nombre de la receta se separa en componentes (worker/platos.js) y el prompt pide cada uno visible y
   separado ("albóndigas" + "puré"). 3 opciones por receta (vistas 45°, desde arriba, 30°). Revisor automático

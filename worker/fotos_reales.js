@@ -12,7 +12,8 @@
  *   Workers no se cobra: si se pasa, Cloudflare rechaza la llamada.
  * - Aprobada (a mano o sola), la imagen se guarda en D1 y no cambia más. El administrador puede quitar una
  *   aprobada sola ("✗ Quitar") y la receta vuelve a la cola.
- * - Wikimedia Commons (fotos reales con licencia libre) queda disponible con BUSCA_COMMONS = true.
+ * - 2026-12-10 (tarde): la IA quedó APAGADA por pedido del propietario; ahora se buscan fotos REALES por los
+ *   componentes de la receta y el revisor elige las 3 mejores (ver "fotos REALES buscadas" más abajo).
  *
  *   GET  /api/fotos/mapa                 → {creditos: {receta: "..."}}                                (cualquier sesión)
  *   GET  /api/fotos/img/<receta>         → imagen aprobada
@@ -28,7 +29,6 @@ const POR_TANDA = 1;                // recetas por ejecución del cron (cada 10 
 const MAX_POR_REVISAR = 30;         // si hay más esperando al administrador, no se agregan nuevas
 const MAX_FETCH = 40;               // consultas externas por ejecución (el plan gratis permite 50)
 const OPCIONES = 3;
-const BUSCA_COMMONS = false;
 const PRESUPUESTO = 8000;           // neuronas estimadas por día; el tramo gratis es 10.000 (margen para errores de cálculo)
 const PRESUPUESTO_FLUX = 6000;      // hasta aquí se usa FLUX (≈100 imágenes); después SDXL-Lightning ($0) y lo demás para revisar
 /* Neuronas por llamada (precios publicados): FLUX schnell 1024x1024 = 4 mosaicos x 4,8 + 4 pasos x 9,6 ≈ 58.
@@ -144,7 +144,7 @@ export function leeRevision(r, salida){
   if(!j){ const m = String(salida && salida.response || "").match(/\{[\s\S]*\}/); try { j = m ? JSON.parse(m[0]) : null; } catch(e){ j = null; } }
   if(!j) return {ok: false, puntaje: 0, detalle: "El revisor no respondió claro; revisar a mano."};
   const vistos = Array.isArray(j.components) ? j.components.map(x => x === true || x === "true") : [];
-  const faltan = d.partes.filter((p, i) => !vistos[i]).map(p => p.es);
+  const faltan = d.partes.filter((p, i) => !vistos[i]).map(p => conTildes(r.nombre, p.es));
   const nota = Math.max(0, Math.min(10, Number(j.bright_and_appetizing) || 0));
   const texto = j.text_or_watermark === true || j.text_or_watermark === "true", real = j.realistic_photo !== false && j.realistic_photo !== "false";
   const separado = d.tipo !== "plato" || (j.separated !== false && j.separated !== "false");
@@ -241,9 +241,95 @@ async function buscaCommons(q){
     && LIC.test(x.licencia) && !/logo|map|mapa|diagram|icon|bandera|flag|plant |planta|field|cultivo|seeds?\b|market|mercado|menu/i.test(x.titulo));
 }
 async function listaRecetas(env){ return (await (await env.ASSETS.fetch(new Request("https://x/datos/recetas_fotos.json"))).json()).recetas; }
+/* ---------- fotos REALES buscadas por las características de la receta (2026-12-10, pedido del propietario) ----------
+   La IA quedó apagada ("se ven muy falsas, cambia las verduras y la fruta"). Ahora se buscan fotos reales con los
+   componentes del nombre en inglés ("meatballs mashed potatoes broccoli"), en bancos con licencia que permite uso
+   comercial: Pexels y Pixabay (si hay clave: secretos PEXELS_API_KEY / PIXABAY_API_KEY en Cloudflare), Openverse y
+   Wikimedia Commons (sin clave; solo CC0, dominio público, CC BY y CC BY-SA). El revisor de visión puntúa cada una con
+   el mismo formato (componentes, luz, sin texto) y se guardan las 3 mejores para que el propietario elija. */
+const IA_ACTIVA = false;            // cron sin IA (el botón manual sigue en la API, oculto en la página)
+const AUTO_APROBAR = false;         // con fotos reales elige el propietario
+const MAX_REVISAR_REALES = 6;       // candidatas que mira el revisor por receta
+const QUEDAN = 3;                   // opciones que se le muestran al propietario
+const RELLENO = /(^|\s)(a|an|the|of|with|and|in|on|top|plate|style|made|thick|lean|fresh|warm|hot|cold|creamy|golden|homemade|chilean-style|mexican-style|peruvian-style|oven-baked|pan-seared|pot-braised|sautéed|boiled|stewed|toasted|whole|wheat)(?=\s|$)/gi;
+const corto = en => { const w = en.replace(/[,;()]/g, " ").replace(RELLENO, " ").replace(RELLENO, " ").split(/\s+/).filter(Boolean); return (w.length > 5 ? [...w.slice(0, 4), w[w.length - 1]] : w).join(" "); };
+export function busquedas(r){
+  const d = describePlato(r.nombre, r.momento);
+  const ps = d.partes.map(p => corto(p.en));
+  const es = sinT(r.nombre).split(/ con | acompanad/)[0].replace(/[^a-zñ ]/g, " ").replace(/\s+/g, " ").trim();
+  return [...new Set([ps.slice(0, 3).join(" "), ps.slice(0, 2).join(" "), ps[0], es].filter(q => q && q.length > 2))];
+}
+const enc = encodeURIComponent;
+async function pexels(env, q){
+  if(!env.PEXELS_API_KEY) return [];
+  const r = await fetch("https://api.pexels.com/v1/search?per_page=10&query=" + enc(q), {headers: {authorization: env.PEXELS_API_KEY, "user-agent": UA}});
+  if(!r.ok) return [];
+  return ((await r.json()).photos || []).filter(p => p.src && p.width >= 500).map(p => ({thumb: p.src.large || p.src.medium, pagina: p.url,
+    titulo: limpia(p.alt) || q, autor: limpia(p.photographer) || "autor sin nombre", licencia: "Licencia de Pexels", fuente: "Pexels"}));
+}
+async function pixabay(env, q){
+  if(!env.PIXABAY_API_KEY) return [];
+  const r = await fetch("https://pixabay.com/api/?image_type=photo&category=food&safesearch=true&per_page=10&key=" + enc(env.PIXABAY_API_KEY) + "&q=" + enc(q), {headers: {"user-agent": UA}});
+  if(!r.ok) return [];
+  return ((await r.json()).hits || []).filter(h => h.webformatURL && h.imageWidth >= 500).map(h => ({thumb: h.webformatURL, pagina: h.pageURL,
+    titulo: limpia(h.tags) || q, autor: limpia(h.user) || "autor sin nombre", licencia: "Licencia de Pixabay", fuente: "Pixabay"}));
+}
+const LIC_OV = {"by": "CC BY", "by-sa": "CC BY-SA", "cc0": "CC0", "pdm": "Dominio público"};
+async function openverse(q){
+  const r = await fetch("https://api.openverse.org/v1/images/?page_size=12&mature=false&license_type=commercial&q=" + enc(q), {headers: {"user-agent": UA}});
+  if(!r.ok) return [];
+  return ((await r.json()).results || []).filter(x => LIC_OV[x.license] && (x.thumbnail || x.url) && !(x.width < 500) && !(x.height < 350)
+    && !/logo|map|menu|market|restaurant sign|plant/i.test(x.title || "")).map(x => ({thumb: x.thumbnail || x.url, pagina: x.foreign_landing_url || x.url,
+    titulo: limpia(x.title) || q, autor: limpia(x.creator) || "autor sin nombre",
+    licencia: (LIC_OV[x.license] + (x.license_version && /by/.test(x.license) ? " " + x.license_version : "")).trim(), fuente: "Openverse · " + limpia(x.source || x.provider || "")}));
+}
+async function buscaReales(env, r){
+  const cands = [], vistos = new Set(); let pedidas = 0;
+  const fuentes = [q => pexels(env, q), q => pixabay(env, q), q => openverse(q),
+    async q => (await buscaCommons(q)).map(x => Object.assign(x, {fuente: "Wikimedia Commons"}))];
+  for(const q of busquedas(r)){
+    for(const f of fuentes){
+      if(cands.length >= MAX_REVISAR_REALES || pedidas >= 14) break;
+      pedidas++;
+      let xs = []; try { xs = await f(q); } catch(e){ xs = []; }
+      for(const x of xs){ if(cands.length < MAX_REVISAR_REALES && x.thumb && !vistos.has(x.pagina)){ vistos.add(x.pagina); cands.push(x); } }
+    }
+  }
+  return {cands, pedidas};
+}
+async function miniatura(url){
+  try {
+    const r = await fetch(url, {headers: {"user-agent": UA}});
+    if(!r.ok || !/^image\/(jpeg|png)/.test(r.headers.get("content-type") || "")) return null;
+    const buf = await r.arrayBuffer();
+    return buf.byteLength <= 600_000 ? aBase64(buf) : null;
+  } catch(e){ return null; }
+}
+/* Busca, revisa y deja las 3 mejores. Devuelve "pendiente", "auto" o null (nada encontrado). */
+async function procesaReales(env, r){
+  const {cands, pedidas} = await buscaReales(env, r);
+  if(!cands.length) return {res: null, pedidas};
+  await env.DB.batch(cands.map((c, n) => env.DB.prepare("INSERT OR REPLACE INTO foto_candidata (receta, n, thumb, pagina, titulo, autor, licencia, fuente) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(r.id, n, c.thumb, c.pagina, c.titulo, c.autor, c.licencia, c.fuente)));
+  const notas = [];
+  for(let n = 0; n < cands.length; n++){
+    const img = await miniatura(cands[n].thumb);
+    const v = img ? await revisa(env, r, n, img) : null;
+    notas.push({n, puntaje: v ? v.puntaje : -1, ok: !!(v && v.ok)});
+  }
+  notas.sort((a, b) => b.puntaje - a.puntaje);
+  const sobran = notas.slice(QUEDAN).map(x => x.n);
+  if(sobran.length) await env.DB.batch(sobran.flatMap(n => [
+    env.DB.prepare("DELETE FROM foto_candidata WHERE receta = ? AND n = ?").bind(r.id, n),
+    env.DB.prepare("DELETE FROM foto_revision WHERE receta = ? AND n = ?").bind(r.id, n)]));
+  if(AUTO_APROBAR && notas[0].ok){ await aprueba(env, r.id, notas[0].n, notas[0]); return {res: "auto", pedidas}; }
+  return {res: "pendiente", pedidas};
+}
+
 export async function buscaLote(env, k = POR_TANDA){
   await esquema(env);
-  const atraso = (await env.DB.prepare("SELECT COUNT(*) AS c FROM foto_estado WHERE estado IN ('pendiente','sin_real')").first()).c;
+  // solo cuentan las que esperan una elección; las "sin foto encontrada" no frenan la cola
+  const atraso = (await env.DB.prepare("SELECT COUNT(*) AS c FROM foto_estado WHERE estado = 'pendiente'").first()).c;
   if(atraso >= MAX_POR_REVISAR) return {revisadas: 0, conFoto: 0, auto: 0, consultas: 0, atraso};
   if(!quedaParaRevisar(await usoDia(env))) return {revisadas: 0, conFoto: 0, auto: 0, consultas: 0, atraso, sinPresupuesto: true};
   k = Math.min(k, MAX_POR_REVISAR - atraso);
@@ -253,24 +339,15 @@ export async function buscaLote(env, k = POR_TANDA){
   const tanda = [...recetas.filter(r => est.get(r.id) === "rehacer"), ...recetas.filter(r => !est.has(r.id))].slice(0, k);
   let pedidas = 0, conFoto = 0, auto = 0;
   for(const r of tanda){
-    const cands = [], vistos = new Set();
-    if(BUSCA_COMMONS) for(const q of consultas(r.nombre)){
-      if(cands.length >= 4 || pedidas >= MAX_FETCH) break;
-      pedidas++;
-      let xs = []; try { xs = await buscaCommons(q); } catch(e){ xs = []; }
-      for(const x of xs){ if(cands.length < 4 && !vistos.has(x.pagina)){ vistos.add(x.pagina); cands.push(x); } }
-    }
-    const ahora = new Date().toISOString();
-    await env.DB.batch([
-      env.DB.prepare("INSERT OR REPLACE INTO foto_estado (receta, nombre, estado, buscado) VALUES (?, ?, ?, ?)")
-        .bind(r.id, r.nombre, cands.length ? "pendiente" : "sin_real", ahora),
-      ...cands.map((c, n) => env.DB.prepare("INSERT OR REPLACE INTO foto_candidata (receta, n, thumb, pagina, titulo, autor, licencia, fuente) VALUES (?, ?, ?, ?, ?, ?, ?, 'Wikimedia Commons')")
-        .bind(r.id, n, c.thumb, c.pagina, c.titulo, c.autor, c.licencia))]);
-    const res = await procesaReceta(env, r);
+    await env.DB.prepare("INSERT OR REPLACE INTO foto_estado (receta, nombre, estado, buscado) VALUES (?, ?, 'sin_real', ?)")
+      .bind(r.id, r.nombre, new Date().toISOString()).run();
+    const real = await procesaReales(env, r);
+    pedidas += real.pedidas;
+    let res = real.res;
+    if(!res && IA_ACTIVA) res = await procesaReceta(env, r);
     if(res === "pendiente") await env.DB.prepare("UPDATE foto_estado SET estado = 'pendiente' WHERE receta = ?").bind(r.id).run();
     if(res === "auto") auto++;
-    if(res || cands.length) conFoto++;
-    else if(!cands.length){ await env.DB.prepare("DELETE FROM foto_estado WHERE receta = ?").bind(r.id).run(); break; }  // sin IA hoy: vuelve a la cola
+    if(res) conFoto++;
   }
   return {revisadas: tanda.length, conFoto, auto, consultas: pedidas, atraso};
 }
