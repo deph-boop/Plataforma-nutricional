@@ -1,5 +1,12 @@
 # Cambios
 
+## 2026-12-10
+- Precios de Jumbo y Santa Isabel: lectura **diaria** (antes semanal) e **historial de precios** en
+  `data/supermercados/historial/AAAA-MM.csv` (`scripts/historial_precios.py`: foto inicial y luego solo cambios, nuevos
+  y retirados). Cargado con las lecturas del 2026-12-03 y 2026-12-09: 2.870 cambios de precio, 497 nuevos, 869 retirados.
+- Plantillas para el propietario: carta de permiso a cadenas bloqueadas y solicitud de Transparencia a SERNAC
+  (`docs/plantillas/`).
+
 ## 2026-12-07 (tarde)
 - Almuerzo = plato de fondo + ensalada (§49): nueva comida "Ensalada" junto al almuerzo (se puede quitar en
   Preferencias → Comidas). Si el plato de fondo ya trae ensalada, no se agrega otra. Usuarios existentes la reciben una vez.

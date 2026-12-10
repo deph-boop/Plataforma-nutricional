@@ -689,3 +689,27 @@ def test_recetas_fitness2():
     assert all(p.split(":")[0].strip() in ing for r in R2 for p in r[7].split(","))
     html = (raiz / "app" / "Mi alimentacion v1.4.html").read_text(encoding="utf-8")
     assert html.count('"id":"casa:fit2-') == 500
+
+
+def test_historial_precios_solo_cambios(tmp_path):
+    """El historial guarda la foto inicial y después solo cambios, nuevos y retirados (precio desconocido = vacío)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("hp", ROOT / "scripts" / "historial_precios.py")
+    hp = importlib.util.module_from_spec(spec); spec.loader.exec_module(hp)
+    campos = ["tienda", "ruta", "ean", "precio", "precio_normal", "precio_tarjeta"]
+    def foto(nombre, fecha, filas):
+        f = tmp_path / nombre
+        f.write_text(json.dumps({"generado": fecha, "campos": campos, "p": filas}), encoding="utf-8")
+        return f
+    a = foto("a.json", "2026-12-01", [["Jumbo", "/a", "1", 1000, None, None], ["Jumbo", "/b", "2", 500, None, None],
+                                      ["Santa Isabel", "/c", "3", 700, None, None]])
+    b = foto("b.json", "2026-12-02", [["Jumbo", "/a", "1", 900, 1000, None], ["Jumbo", "/d", "4", 300, None, None]])
+    car = tmp_path / "hist"
+    assert hp.main("no-existe", a, car) == 3
+    assert hp.main(a, b, car) == 3          # /a cambió, /d nuevo, /b retirado; Santa Isabel no se leyó: no cuenta
+    assert hp.main(b, b, car) == 0
+    import csv as _csv
+    filas = list(_csv.DictReader(open(car / "2026-12.csv", encoding="utf-8")))
+    ev = {(f["ruta"], f["evento"]) for f in filas if f["fecha"] == "2026-12-02"}
+    assert ev == {("/a", "cambio"), ("/d", "nuevo"), ("/b", "retirado")}
+    assert [f["precio"] for f in filas if f["evento"] == "retirado"] == [""]

@@ -1,12 +1,12 @@
-# Lee cada semana el catálogo online completo de Jumbo y Santa Isabel (autorizado por el propietario;
+# Lee cada día (desde 2026-12-10; antes semanal) el catálogo online completo de Jumbo y Santa Isabel (autorizado por el propietario;
 # condiciones en docs/SOURCES.md) y actualiza app/datos/supermercados.json. Cloudflare publica solo.
 # Respeta robots.txt, pausa ≥ 2 s entre visitas y se detiene si el sitio bloquea. Si una tienda no se pudo leer,
 # se conservan sus datos anteriores con su fecha original.
-name: Precios supermercados semanales
+name: Precios supermercados diarios
 
 on:
   schedule:
-    - cron: "41 4 * * 3"    # miércoles 04:41 UTC (madrugada en Chile, poco tráfico en los sitios)
+    - cron: "41 4 * * *"    # todos los días 04:41 UTC (madrugada en Chile, poco tráfico en los sitios)
   workflow_dispatch: {}
 
 permissions:
@@ -35,6 +35,7 @@ jobs:
           python3 scripts/match_supermercado.py data/nutricion.db   # enlaza productos con alimentos (nutrición)
           cp app/datos/supermercados.json /tmp/supermercados_previo.json 2>/dev/null || true
           python3 scripts/export_app_supermercados.py data/nutricion.db app/datos/supermercados.json --previo /tmp/supermercados_previo.json
+          python3 scripts/historial_precios.py /tmp/supermercados_previo.json app/datos/supermercados.json data/supermercados/historial
       - name: Pruebas
         run: |
           pip install pytest==9.1.1
@@ -44,7 +45,7 @@ jobs:
           if git diff --quiet -- app/datos/supermercados.json; then echo "Sin cambios."; exit 0; fi   # incluye etiquetas de data/supermercados/fichas.jsonl
           git config user.name "precios-supermercados-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/datos/supermercados.json
+          git add app/datos/supermercados.json data/supermercados/historial
           git commit -m "Precios supermercados online: $(python3 -c "import json;print(json.load(open('app/datos/supermercados.json'))['version'])")"
           git pull --rebase origin main
           git push
