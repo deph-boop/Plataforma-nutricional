@@ -5,12 +5,10 @@
  *   GET /api/foto-prueba/lista             → [{n, nombre, plato}]
  */
 import { json, sesionDe, hayCuentas } from "./acceso.js";
+import { ESTILO } from "./fotos_reales.js";   // mismo estilo que las fotos diarias
 
 const MODELO = "@cf/black-forest-labs/flux-1-schnell";
 const MAX_DIA = 20;
-const ESTILO = "Realistic appetizing food photograph, three-quarter top-down view, single portion centered, " +
-  "rustic warm brown wooden table, soft natural daylight, homemade Chilean food, shallow depth of field, " +
-  "no text, no logos, no hands, no people.";
 export const FOTOS_PRUEBA = [
   {id: "casa:ajiaco-chileno", nombre: "Ajiaco de vacuno", plato: "pocillo beige (sopa)",
    prompt: "A beige ceramic soup bowl filled with Chilean ajiaco: golden beef broth with thin strips of boiled beef, " +

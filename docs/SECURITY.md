@@ -40,3 +40,4 @@
 
 ## 2026-12-10 · Fotos de recetas con Workers AI
 - /api/foto-prueba: solo administrador (o sitio abierto sin cuentas), solo GET, imágenes guardadas en D1 para no regenerar, máximo 20 imágenes nuevas por día (evita gasto por abuso).
+- /api/fotos/*: ver y aprobar solo el administrador; las imágenes aprobadas solo con sesión. Descargas externas limitadas a 1,4 MB y a tipos de imagen; máximo 40 consultas a Commons por ejecución.

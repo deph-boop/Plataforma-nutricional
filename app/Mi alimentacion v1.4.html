@@ -1496,7 +1496,8 @@ function vistaRecetaDetalle2(rec){
       <button class="btn gris chica" id="volver-recetas">‹ Recetas</button>
       <div class="fila" style="gap:.4rem"><button class="btn sec chica" id="rec-a-libro" aria-label="Guardar en un libro">📚</button><button class="btn sec chica" id="editar-receta">Editar</button></div>
     </div>
-    ${(rec.foto||rec.img)?`<img class="fotoplato" src="${esc(rec.foto||rec.img)}" alt="">`:""}
+    ${srcFoto(rec)?`<img class="fotoplato" src="${esc(srcFoto(rec))}" alt="">`:""}
+    ${!rec.foto && FOTOS_OK[rec.id] ? `<div class="chico" style="margin-top:.25rem">${esc(FOTOS_OK[rec.id])}</div>` : ""}
     <h2 style="margin-top:.6rem">${esc(rec.nombre)}</h2>
     <div class="chico">Preparación ${r0(rec.minPrep||0)} min · cocción ${r0(rec.minCoc||0)} min${rec.momento?" · "+esc({desayuno:"desayuno",almuerzo:"almuerzo",cena:"cena",colacion:"colación",postentreno:"post-entreno",ensalada:"ensalada para acompañar el almuerzo",postre:"postre"}[rec.momento]||rec.momento):""}</div>
     ${rec.nota?`<div class="chico" style="margin-top:.35rem">${esc(rec.nota)}</div>`:""}
@@ -1514,7 +1515,7 @@ function vistaRecetaDetalle2(rec){
       ${rec.valor ? `<span class="chico" style="margin-left:.3rem">${n(rec.valor)<=2 ? "el plan la propondrá menos" : n(rec.valor)>=4 ? "el plan la propondrá más" : ""}</span>` : ""}</div>` : ""}
     ${esPropuesta(rec) ? `<div class="aviso" style="margin-top:.6rem">📝 <strong>Propuesta, pendiente de revisión.</strong> Esta receta la redactamos con ayuda de IA y todavía no la revisa una persona: revisa cantidades, tiempos y pasos antes de seguirla al pie de la letra.
       <button class="btn sec chica" id="rec-revisada" style="margin-top:.4rem">✓ La cociné y está bien: marcar como revisada</button></div>` : ""}
-    ${(!rec.foto && rec.img && rec.credito)?`<div class="chico" style="margin-top:.25rem">Foto: ${esc(rec.credito.autor)}, ${esc(rec.credito.licencia)}, vía <a href="${esc(rec.credito.url)}" target="_blank" rel="noopener">${esc(fuenteFoto(rec.credito.url))}</a>. Cámbiala por la tuya al editar la receta.</div>`:""}
+    ${(!rec.foto && !FOTOS_OK[rec.id] && rec.img && rec.credito)?`<div class="chico" style="margin-top:.25rem">Foto: ${esc(rec.credito.autor)}, ${esc(rec.credito.licencia)}, vía <a href="${esc(rec.credito.url)}" target="_blank" rel="noopener">${esc(fuenteFoto(rec.credito.url))}</a>. Cámbiala por la tuya al editar la receta.</div>`:""}
     ${c.faltan.length?`<div class="aviso" style="margin-top:.6rem">Receta incompleta: faltan los valores nutricionales de ${esc(c.faltan.join(", "))}.</div>`:""}
     ${c.sinPrecio.length?`<div class="aviso" style="margin-top:.6rem">Costo incompleto: falta el precio de ${esc(c.sinPrecio.join(", "))}.</div>`:""}
     <div class="fila sep" style="margin-top:.7rem">
@@ -1677,8 +1678,15 @@ function minutosReceta(r){ const m = (n(r.minPrep)||0) + (n(r.minCoc)||0); retur
 function sinTildes(t){ return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
 /* §16: recetas redactadas con ayuda de IA que aún no revisa una persona */
 function esPropuesta(r){ return !!r && r.origen==="propuesta-ia" && !r.revisada; }
+/* Fotos aprobadas por el administrador (worker/fotos_reales.js): quedan fijas y reemplazan a la del recetario */
+let FOTOS_OK = {};
+function cargaFotosOk(){
+  return fetch("api/fotos/mapa", {credentials:"same-origin"}).then(r=>r.ok ? r.json() : null)
+    .then(j=>{ if(j && j.creditos){ FOTOS_OK = j.creditos; if(Object.keys(FOTOS_OK).length && !$("#modal")) render(); } }).catch(()=>{});
+}
+function srcFoto(r){ return r.foto || (r.id && FOTOS_OK[r.id] ? "api/fotos/img/" + encodeURIComponent(r.id) : null) || r.img; }
 function tarjetaReceta(r, attrs, meta, pie, badge){
-  const src = r.foto || r.img;
+  const src = srcFoto(r);
   const ic = MOMENTO_IC[r.momento] || (r.cocina==="chilena" ? "🍲" : "🥗");
   return `<div class="rcard" ${attrs} data-nombre="${esc(sinTildes(r.nombre))}">
     ${src ? `<img class="rfoto" src="${esc(src)}" alt="" loading="lazy">` : `<div class="rfoto" aria-hidden="true">${ic}</div>`}
@@ -1688,7 +1696,7 @@ function tarjetaReceta(r, attrs, meta, pie, badge){
   </div>`;
 }
 function fotoReceta(r){
-  const src = r.foto || r.img;
+  const src = srcFoto(r);
   return src ? `<img class="miniatura" src="${esc(src)}" alt="">` : `<div class="miniatura">🍲</div>`;
 }
 let RECETARIO = null, REC_ESTADO = "sin cargar", REC_FILTRO = "todas";
@@ -5946,6 +5954,9 @@ function vistaAdmin(){
     ${ADMIN.nuevas.map((c,i)=>`<div class="cred">${esc(c.usuario)} · ${esc(c.clave)}</div>
       <button class="btn sec chica" data-adm-copia="${i}">Copiar mensaje para ${esc(c.usuario)}</button>`).join("")}
     <button class="btn gris bloque" id="adm-nuevas-ok" style="margin-top:.6rem">Listo, ya las envié</button></div>` : ""}
+  <div class="tarjeta"><h2>📸 Fotos de recetas</h2>
+    <p class="chico">Cada día llegan fotos nuevas para revisar (con IA en tu estilo y fotos reales con licencia libre). Las que apruebas quedan fijas para siempre.</p>
+    <a class="btn bloque" href="fotos-revisar.html">Revisar fotos</a></div>
   <div class="tarjeta"><h2>💬 Sugerencias ${sinLeer ? `<span class="pastilla aviso">${sinLeer} sin leer</span>` : ""}</h2>
     ${sg.length ? sg.map(x=>`<div class="sug ${x.leida?"leida":""}"><div class="chico"><strong>${esc(x.usuario)}</strong> · ${esc(fecha(x.creada))}${x.pantalla ? " · en "+esc(x.pantalla) : ""}</div>
       <div style="white-space:pre-wrap;margin:.25rem 0">${esc(x.texto)}</div>
@@ -6021,6 +6032,7 @@ async function iniciar(){
   aplicaTema();
   render();
   cargaCuenta().then(()=>{ if(TAB==="perfil") render(); });
+  cargaFotosOk();
   const bv = S.prefs.bienvenida || {};
   if(!bv.hecho && !bv.cerrada) abreBienvenida(bv.paso||0);
   await Promise.all([cargaOdepa(), cargaSuper()]);

@@ -15,6 +15,7 @@
 import { ESQUEMA_ACCESO, apiAcceso, puerta } from "./acceso.js";
 import { recetaEnlace } from "./receta.js";
 import { fotoPrueba } from "./fotos.js";
+import { apiFotos, buscaLote } from "./fotos_reales.js";
 const CLAVES = ["perfil","prefs","tiendas","alimentos","precios","recetas","plan","registro","compras","despensa"];
 const MAX_PARTE = 900_000;          // caracteres por fila (D1 admite filas de hasta ~2 MB)
 const MAX_PARTES = 12;              // por sección
@@ -45,6 +46,8 @@ export async function api(request, env){
   const acceso = await apiAcceso(request, env, ruta);
   if(acceso) return acceso;
   if(ruta === "/api/receta-enlace") return recetaEnlace(request, env);
+  const fotos = await apiFotos(request, env, ruta);
+  if(fotos) return fotos;
   if(ruta === "/api/foto-prueba" || ruta === "/api/foto-prueba/lista") return fotoPrueba(request, env, ruta, url);
 
   const token = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
@@ -104,5 +107,9 @@ export default {
     try { const p = await puerta(request, env); if(p) return p; }
     catch(e){ return new Response("Error del servidor.", {status: 500}); }
     return env.ASSETS.fetch(request);
+  },
+  // Cron diario (wrangler.jsonc → triggers): busca fotos reales con licencia libre para unas pocas recetas más.
+  async scheduled(evento, env, ctx){
+    if(env.DB) ctx.waitUntil(buscaLote(env));
   }
 };

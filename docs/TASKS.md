@@ -86,7 +86,7 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.32 | Diseño 1: Inicio con anillos, mensaje del día y gasto de hoy; calendario en Mi semana; íconos en Despensa | Hecho | tests/test_db.py::test_app_inicio_anillos_e_iconos + capturas iPhone |
 | 4.33 | Compras: envase real en vez de "1 kg" de referencia | Hecho | prueba en navegador: $156.918 → $63.572 con plan de $30.000 |
 | 4.34 | Diseño 2: Compras estilo videojuego/píxel con indicadores (proteína comprada, sobrantes para la próxima semana) | Pendiente: ejemplo del propietario | — |
-| 4.35 | §51.4 Fotos realistas de recetas con Workers AI: prueba con 3 recetas en /prueba-fotos.html (el dibujo pixel queda como ícono) | Esperando visto bueno del propietario | tests/test_worker.py::test_prueba_de_fotos |
+| 4.35 | §51.4 Fotos de recetas realistas y fijas: cada día ~10 (IA en el estilo elegido + reales con licencia libre), el admin aprueba | Hecho el sistema; revisión diaria a cargo del propietario | tests/test_worker.py::test_fotos_diarias_y_aprobacion |
 | 4.36 | §51.1 Estilo pixel en toda la app (tipografía, bordes, botones, luego escenas) | Pendiente | — |
 | 4.37 | §51.1 Íconos pixelados propios (estilo bloques) | Pendiente | — |
 | 4.38 | §51.2 Personaje pixel personalizable que evoluciona con hábitos (decisión pendiente: cómo se ve el descuido) | Pendiente | — |

@@ -64,3 +64,16 @@ def test_prueba_de_fotos():
     assert o["lista"] == 3 and o["primera"] == [200, "JPEG1"] and o["guardada"] == [200, "JPEG1"] and o["nueva"] == [200, "JPEG2"]
     assert o["noExiste"] == 404 and o["sinSesion"] == 403 and o["admin"] == [200, "JPEG3"]
     assert o["tope"] == 429 and o["llamadas"] == 20
+
+
+def test_fotos_diarias_y_aprobacion():
+    """Fotos diarias: IA en el estilo elegido + fotos reales con licencia libre; el admin aprueba y queda fija con crédito."""
+    r = subprocess.run(["node", "--no-warnings", str(RAIZ / "tests" / "fotos_reales_prueba.mjs")], capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr
+    o = json.loads(r.stdout.strip().splitlines()[-1])
+    assert o["lote"]["revisadas"] == 3 and o["lote"]["conFoto"] == 3 and o["iaTrasLote"] == 3
+    assert o["sinSesion"] == 401
+    assert o["pend"] == [200, 3, 3, True, [[True, "generada"], [False, "CC BY-SA 4.0"], [False, "CC0"]]]   # sin licencia cerrada ni mapas
+    assert o["aprobarReal"][1]["credito"] == "Foto: Ana Pérez · CC BY-SA 4.0 · Wikimedia Commons"
+    assert o["aprobarIA"][0] == 200 and o["otraIA"]["n"] == 91 and o["descartar"] == 200
+    assert sorted(o["mapa"]["creditos"]) == sorted(o["ids"]) and o["img"] == [200, 6] and o["imgNo"] == 404 and o["despues"] == 0

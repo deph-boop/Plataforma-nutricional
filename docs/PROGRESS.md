@@ -4,12 +4,12 @@
 - Hecho: dictado por voz; Inicio con anillos (calorías grande + proteína/carbohidratos/movimiento), mensaje del día,
   moneda pixel y gráfico de gasto del día; calendario grande en Mi semana con día elegido y actividad deportiva;
   íconos por producto en Despensa; Compras con envases reales (no más "1 kg" de referencia).
-- Fotos de recetas: el propietario quiere imagen REALISTA del plato (el dibujo pixel queda como ícono). Prueba con
-  3 recetas generadas por Workers AI en /prueba-fotos.html (solo admin). Dibujo pixel: docs/diseno/prueba_platos_2026-12-10.png.
+- Fotos de recetas: realistas, estéticas y fijas (estándar = 3 fotos de referencia, §51.4). Cada día llegan ~10
+  (IA + reales con licencia libre) a /fotos-revisar.html; el propietario aprueba y quedan fijas. Dibujo pixel = ícono.
 - La visión completa de diseño quedó en MASTER_SPEC §51 (estilo pixel en toda la app, personaje que evoluciona,
   Compras tipo juego con indicadores, fotos dibujadas, deporte con kg y calculadora 1RM, hidratación).
-- Próxima acción (cuando el propietario diga "continuemos con el diseño"): según su visto bueno a /prueba-fotos.html,
-  generar por partes las fotos de las 1.500 recetas (§51.4); luego §51.1 estilo pixel e íconos; §51.5 deporte con kg; §51.2 personaje
+- Próxima acción (cuando el propietario diga "continuemos con el diseño"): revisar con el propietario cómo salen las fotos
+  diarias (ajustar el estilo en worker/fotos_reales.js si hace falta); luego §51.1 estilo pixel e íconos; §51.5 deporte con kg; §51.2 personaje
   (antes, confirmar cómo se muestra el descuido).
 
 ## Estado actual (2026-12-10, noche)

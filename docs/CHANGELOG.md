@@ -1,5 +1,10 @@
 # Cambios
 
+## 2026-12-10 (cierre 2) — fotos de recetas diarias y fijas
+- `worker/fotos_reales.js`: cron diario que agrega ~10 recetas con 1 imagen IA en el estilo elegido (luminosa, tipo foto publicitaria) y fotos reales de Wikimedia Commons con licencia libre; el admin aprueba en `app/fotos-revisar.html` y la foto queda guardada en D1 con su crédito.
+- La app muestra la foto aprobada en tarjetas, calendario y detalle (con crédito). Botón "Revisar fotos" en la pantalla de administrador.
+- `scripts/exporta_recetas_fotos.py` → `app/datos/recetas_fotos.json` (1.556 recetas con ingredientes principales).
+
 ## 2026-12-10 (cierre) — prompt de diseño y prueba de platos
 - MASTER_SPEC §51: estilo pixel, personaje que evoluciona con hábitos, Compras tipo juego, fotos de platos dibujadas, deporte con kg y 1RM, hidratación.
 - Prototipo `scripts/prototipos/dibujo_receta.js` (mesa de madera + vajilla según tipo + ingredientes en píxeles) y prueba con 2 recetas en `docs/diseno/` (queda como ícono).

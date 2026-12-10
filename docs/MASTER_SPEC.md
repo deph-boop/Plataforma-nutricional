@@ -807,18 +807,24 @@ Cuando el propietario diga "continuemos con el diseño", partir por 51.1 y 51.4 
 - Precios siempre según los formatos reales del supermercado (hecho el 2026-12-10: ya no se compra "1 kg"
   de referencia; se elige el producto real que alcanza).
 
-### 51.4 Fotos de recetas: imagen REALISTA del plato (decisión del propietario, 2026-12-10)
-- Cada receta lleva una imagen realista y apetitosa de cómo se ve la preparación servida, con un estándar fijo:
-  mesa de madera, plato beige para fondos, pocillo para sopas, plato chico para ensaladas, platos y tazas blancas
-  para postres, vasos de vidrio para bebidas; vista levemente desde arriba, una porción, centrada.
-- El fondo y el resto de la app van en estilo pixel; las fotos de recetas NO (deben verse reales).
-- El dibujo pixel del plato (`scripts/prototipos/dibujo_receta.js`, prueba en docs/diseno/) le gustó: usarlo como
-  ícono (por ejemplo al buscar recetas), no como foto principal.
-- Generación: Workers AI (modelo FLUX.1 [schnell], licencia Apache 2.0) desde el propio Worker, tramo gratis de
-  10.000 neuronas al día. Prueba con 3 recetas en /prueba-fotos.html (solo admin; worker/fotos.js; máx. 20 al día).
-  Si el propietario aprueba: generar por partes las 1.500 (texto del prompt armado desde nombre + ingredientes),
-  achicar/comprimir cada imagen y guardarlas (D1 o R2), confirmando antes el costo real por imagen.
-- No usar fotos de terceros "modificadas": cambiar una foto con derechos de autor no la vuelve libre.
+### 51.4 Fotos de recetas: realistas, estéticas y FIJAS (decisión del propietario, 2026-12-10)
+- Estándar visual (las 3 fotos que eligió como modelo, en data/images/recetas/): `fit_yogur-frutillas-almendras.jpg`
+  (bowl de yogur con frutas), `fit_pollo-quinoa-brocoli.jpg` (pollo grillado con arroz/quinoa y verduras de colores) y
+  `fit_batido-verde.jpg` (botella de jugo verde). Luminosas, colores vivos, el plato y su contenido bien visibles,
+  fondo limpio, aspecto de foto publicitaria ("que se vea como venta"), apetitosas.
+- Lo que NO: `rec_cazuela.jpg`, `rec_pastel-choclo.jpg`, `rec_porotos-riendas.jpg` (oscuras, mantel recargado,
+  luz plana, poco apetitosas). Se pueden reemplazar con el mismo flujo.
+- Vajilla: plato beige para fondos, pocillo para sopas, plato chico para ensaladas, blanco para postres, vidrio para bebidas.
+- Las fotos son realistas; el resto de la app va en estilo pixel. El dibujo pixel del plato
+  (`scripts/prototipos/dibujo_receta.js`) queda como ícono (p. ej. al buscar recetas).
+- Flujo (worker/fotos_reales.js, app/fotos-revisar.html, Mi perfil → Administrador → Revisar fotos):
+  1. Cada día (cron 10:23 UTC) se agregan ~10 recetas: 1 imagen con IA en ese estilo (Workers AI, FLUX.1 schnell,
+     tramo gratis) + hasta 4 fotos reales con licencia libre de Wikimedia Commons (CC0, dominio público, CC BY, CC BY-SA).
+     Si hay 30 o más sin revisar, ese día no se agregan más.
+  2. El administrador elige "✓ Esta", pide "Otra con IA" o "Sin foto por ahora".
+  3. La aprobada se guarda en D1 con su crédito y queda fija para siempre (no cambia aunque cambie la original).
+- Lista de recetas: `python3 scripts/exporta_recetas_fotos.py` → app/datos/recetas_fotos.json (volver a correr si
+  se agregan recetas). No usar fotos de terceros "modificadas": cambiar una foto con derechos no la vuelve libre.
 
 ### 51.5 Deporte: peso levantado y calculadora
 - Registrar en cada sesión de fuerza: ejercicio, kg, series y repeticiones.

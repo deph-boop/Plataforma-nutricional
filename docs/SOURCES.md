@@ -135,3 +135,6 @@ Una visita por sitio a robots.txt y portada desde GitHub Actions (run 4785230793
 
 ## 2026-12-10 · Fotos de recetas con Workers AI
 - Cloudflare Workers AI, modelo @cf/black-forest-labs/flux-1-schnell (licencia Apache 2.0 del modelo). Precios: developers.cloudflare.com/workers-ai/platform/pricing/ (tramo gratis 10.000 neuronas/día; $0,011 por 1.000 neuronas sobre eso en plan pagado). Solo prueba de 3 imágenes por ahora.
+- Wikimedia Commons (API pública commons.wikimedia.org/w/api.php, sin clave): fotos reales de platos. Solo CC0, dominio
+  público, CC BY y CC BY-SA (permiten uso comercial con crédito); se guarda autor, licencia y página de cada foto aprobada
+  y la app muestra el crédito en la receta. Se descarga una sola vez (miniatura de 640 px) al aprobarla.

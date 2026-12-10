@@ -1,0 +1,52 @@
+"""Lista de recetas para las fotos diarias (worker/fotos_reales.js): app/datos/recetas_fotos.json.
+
+Deja id, nombre, momento e ingredientes principales (para el texto de la imagen). Primero las recetas sin foto;
+al final las que ya traen una (para poder reemplazar las que no se ven bien), salvo las 3 de referencia.
+Uso: python3 scripts/exporta_recetas_fotos.py
+"""
+import json, re, sys
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+HTML = RAIZ / "app" / "Mi alimentacion v1.4.html"
+SALIDA = RAIZ / "app" / "datos" / "recetas_fotos.json"
+
+def recetas(html):
+    dec = json.JSONDecoder(); vistos = {}
+    for m in re.finditer(r'\{"id":"', html):
+        try: o, _ = dec.raw_decode(html, m.start())
+        except ValueError: continue
+        if isinstance(o, dict) and o.get("nombre") and isinstance(o.get("ing"), list) and o["id"] not in vistos:
+            vistos[o["id"]] = o
+    return list(vistos.values())
+
+# fotos que el propietario eligió como estándar (2026-12-10): no se reemplazan
+REFERENCIAS = ("yogur-frutillas-almendras", "pollo-quinoa-brocoli", "batido-verde")
+NO_SE_VE = re.compile(r"^(sal|aceite|agua|especias|pimienta|oregano|comino|vinagre|caldo)", re.I)
+
+def main():
+    html = HTML.read_text(encoding="utf-8")
+    cat = {m.group(1): m.group(2) for m in re.finditer(r'\{"i":"([^"]+)","n":"([^"]+)"', html)}
+    alims = {m.group(1): m.group(2) for m in re.finditer(r'\{"id":"([^"]+)","nombre":"([^"]+)","cat"', html)}
+    rs = recetas(html)
+    def ings(r):
+        xs = []
+        for i in r.get("ing", []):
+            nom = cat.get(i.get("ref")) or alims.get(i.get("alim")) or ""
+            nom = nom.split(",")[0].strip()
+            if nom and not NO_SE_VE.match(nom): xs.append((float(i.get("g") or 0), nom))
+        vistos, out = set(), []
+        for g, nom in sorted(xs, reverse=True):
+            if nom.lower() not in vistos: vistos.add(nom.lower()); out.append(nom)
+        return out[:5]
+    con = lambda r: bool(r.get("foto") or r.get("img"))
+    lista = [{"id": r["id"], "nombre": r["nombre"], "momento": r.get("momento"), "ing": ings(r), **({"tieneFoto": True} if con(r) else {})}
+             for r in rs if not any(k in r["id"] for k in REFERENCIAS)]
+    lista.sort(key=lambda r: (bool(r.get("tieneFoto")), r["id"].startswith("casa:fit"), r["id"]))
+    SALIDA.write_text(json.dumps({"recetas": lista}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    sin_ing = sum(1 for r in lista if not r["ing"])
+    print(f"{len(rs)} recetas · {len(lista)} en la lista ({sum(1 for r in lista if r.get('tieneFoto'))} ya con foto, al final) · "
+          f"{sin_ing} sin ingredientes reconocidos · {SALIDA.stat().st_size // 1024} KB")
+
+if __name__ == "__main__":
+    sys.exit(main())
