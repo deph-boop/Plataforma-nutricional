@@ -82,4 +82,5 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.28 | Escribir lo que comí (texto o dictado) | **Hecho 2026-12-10** | — |
 | 4.29 | Lector de ofertas de Super10 (ex Mayorista 10) | Pendiente | 4.25 |
 | 4.30 | SERNAC por Transparencia y cartas a Líder/Tottus/Cugat | **Descartado por ahora** (decisión del propietario 2026-12-10) | — |
+| 4.31 | Dictado por voz en cuadros de texto (comida, receta, sugerencias) | Hecho | tests/test_db.py::test_app_comida_por_texto + prueba en navegador con reconocimiento simulado |
 

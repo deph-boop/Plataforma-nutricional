@@ -568,8 +568,43 @@ function abreModal(html){
   const yaAbierto = !!$("#modal"); // al refrescar un modal abierto no se repite la animación
   $("#capa").innerHTML = `<div class="modal${yaAbierto?" quieto":""}" id="modal"><div class="hoja"><div class="agarre"></div>${html}</div></div>`;
   $("#modal").addEventListener("click", e => { if(e.target.id==="modal") cierraModal(); });
+  ponDictado($("#capa"));
 }
-function cierraModal(){ $("#capa").innerHTML = ""; }
+function cierraModal(){ if(DICTADO) try{ DICTADO.abort(); }catch(e){} DICTADO = null; $("#capa").innerHTML = ""; }
+/* 🎤 Dictado con el reconocimiento de voz del navegador (Web Speech API; en iPhone, Safari). El audio lo procesa el
+   servicio de voz del teléfono o del navegador (Apple o Google), no esta app. Sin soporte no aparece el botón: el
+   micrófono del teclado sigue sirviendo. Palabras dictadas "coma", "punto", "dos puntos" y "nueva línea" se convierten. */
+const RECONOCE = window.SpeechRecognition || window.webkitSpeechRecognition;
+let DICTADO = null;
+function signosDictados(t){
+  return String(t).replace(/\s*\b(nueva l[ií]nea|punto y aparte)\b\s*/gi, "\n").replace(/\s*\bdos puntos\b\s*/gi, ": ")
+    .replace(/\s*\bcoma\b\s*/gi, ", ").replace(/\s*\bpunto\b\s*/gi, ". ").replace(/[ \t]+/g, " ");
+}
+function ponDictado(raiz){
+  if(!RECONOCE) return;
+  raiz.querySelectorAll("textarea[data-dictado]").forEach(t=>{
+    if(t.dataset.dictadoListo) return; t.dataset.dictadoListo = "1";
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn gris chica"; b.style.marginTop = ".35rem";
+    const msg = document.createElement("span"); msg.className = "chico"; msg.style.marginLeft = ".5rem"; msg.setAttribute("role","status");
+    const reposo = () => { b.textContent = "🎤 Dictar"; b.classList.remove("sec"); b.classList.add("gris"); };
+    reposo(); t.after(b, msg);
+    b.addEventListener("click", ()=>{
+      if(DICTADO){ DICTADO.stop(); return; }
+      const r = new RECONOCE(); DICTADO = r;
+      r.lang = "es-CL"; r.continuous = true; r.interimResults = true;
+      const base = t.value.replace(/[ \t]+$/,""), sep = base && !/\n$/.test(base) ? "\n" : "";
+      let finales = "";
+      r.onresult = e => { let prov = "";
+        for(let i=e.resultIndex; i<e.results.length; i++){ const x = e.results[i][0].transcript; if(e.results[i].isFinal) finales += x + " "; else prov += x; }
+        t.value = base + sep + signosDictados(finales + prov).trim(); };
+      r.onerror = e => { msg.textContent = e.error==="not-allowed" || e.error==="service-not-allowed" ? "Permite el micrófono para dictar."
+        : e.error==="no-speech" ? "No escuché nada." : "No se pudo dictar (" + e.error + ")."; };
+      r.onend = () => { if(DICTADO===r) DICTADO = null; reposo(); if(msg.textContent==="Escuchando… toca para terminar") msg.textContent = ""; };
+      try{ r.start(); b.textContent = "⏹ Terminar"; b.classList.remove("gris"); b.classList.add("sec"); msg.textContent = "Escuchando… toca para terminar"; }
+      catch(e){ DICTADO = null; msg.textContent = "No se pudo iniciar el dictado."; }
+    });
+  });
+}
 /* Diálogos propios: el visor de la app bloquea alert, confirm y prompt del navegador */
 function avisa(msg){
   const hoja = document.querySelector("#modal .hoja");
@@ -638,7 +673,7 @@ function buscaNombreCompleto(nombre){
 function leeComidaTexto(texto, franjaDef){
   const grupos = [];
   String(texto||"").split(/\r?\n/).forEach(l=>{
-    const m = l.match(/^\s*([a-záéíóúñ ]{3,12})\s*:\s*(.*)$/i);
+    const m = l.match(/^\s*([a-záéíóúñ ]{3,12})\s*:\s*(.*)$/i) || l.match(/^\s*([a-záéíóúñ]{4,9})[\s,]+(\S.*)$/i);
     const fr = m && FRANJAS.find(f=>plano(f)===plano(m[1].trim()));
     const resto = fr ? m[2] : l;
     if(fr || !grupos.length) grupos.push({franja: fr || franjaDef, partes: []});
@@ -665,7 +700,7 @@ function modalComidaTexto(texto){
   const nomAl = e => e ? (e.a ? e.a.nombre : e.x.n) : null;
   abreModal(`<h2>✍ Escribir lo que comí</h2>
     <p class="chico">Una cosa por línea o separadas por coma. Puedes empezar con la comida y dos puntos. También sirve el dictado del teclado (🎤). Si el alimento encontrado no es el tuyo, escríbelo más preciso (ej. "garbanzos en conserva").</p>
-    <textarea id="ct-texto" rows="5" style="width:100%" placeholder="Desayuno: 2 huevos (120 g), 2 tapitas de pan integral, 100 ml de leche&#10;Almuerzo: 230 g de garbanzos, 1 yogur natural">${esc(texto||"")}</textarea>
+    <textarea id="ct-texto" data-dictado rows="5" style="width:100%" placeholder="Desayuno: 2 huevos (120 g), 2 tapitas de pan integral, 100 ml de leche&#10;Almuerzo: 230 g de garbanzos, 1 yogur natural">${esc(texto||"")}</textarea>
     <button class="btn sec bloque" id="ct-leer" style="margin-top:.5rem">Leer</button>
     ${!filas ? "" : `<hr>${CAT_ESTADO!=="listo" ? `<div class="chico">Cargando el catálogo de alimentos… vuelve a tocar "Leer" en unos segundos.</div>` : ""}
       ${filas.map((f,i)=>`<div class="item" style="flex-wrap:wrap;align-items:flex-start"><div class="crece" style="min-width:12rem">
@@ -3206,7 +3241,7 @@ function modalImportaReceta(texto, fuente){
       <button class="btn sec chica" id="imp-url-ok">Traer</button></div>
     <div id="imp-url-msg" class="chico" role="status"></div>
     ${IMP_FUENTE ? `<div class="chico">Fuente: <a href="${esc(IMP_FUENTE.url)}" target="_blank" rel="noopener">${esc(new URL(IMP_FUENTE.url).hostname)}</a>${IMP_FUENTE.autor ? " · "+esc(IMP_FUENTE.autor) : ""}</div>` : ""}
-    <textarea id="imp-texto" rows="8" style="width:100%" placeholder="Porotos con riendas&#10;4 porciones&#10;Ingredientes&#10;250 g de porotos&#10;150 g de tallarines&#10;1 zapallo chico…&#10;Preparación&#10;1. Remoja los porotos…">${esc(texto||"")}</textarea>
+    <textarea id="imp-texto" data-dictado rows="8" style="width:100%" placeholder="Porotos con riendas&#10;4 porciones&#10;Ingredientes&#10;250 g de porotos&#10;150 g de tallarines&#10;1 zapallo chico…&#10;Preparación&#10;1. Remoja los porotos…">${esc(texto||"")}</textarea>
     <button class="btn sec bloque" id="imp-leer" style="margin-top:.5rem">Leer receta</button>
     ${!r ? "" : `<hr><h3>${esc(r.nombre||"(sin nombre)")}</h3>
       <div class="chico">${r.porciones ? r.porciones+" porciones · " : ""}${r.ing.length} ingrediente(s) · ${r.pasos.length} paso(s)${CAT_ESTADO!=="listo" ? " · cargando el catálogo, vuelve a leer en unos segundos" : ""}</div>
@@ -5592,7 +5627,7 @@ const NOMBRE_PANTALLA = () => SUBVISTA==="super" ? "supermercado" : TAB;
 function modalSugerencia(){
   abreModal(`<h2>💬 Sugerencia</h2>
     <p class="chico">¿Qué mejorarías, qué falta o qué no funcionó? Solo la lee el administrador. Pantalla actual: <strong>${esc(NOMBRE_PANTALLA())}</strong>.</p>
-    <textarea id="sug-texto" rows="6" maxlength="3000" placeholder="Ej.: en Compras me gustaría ver…" style="width:100%"></textarea>
+    <textarea id="sug-texto" data-dictado rows="6" maxlength="3000" placeholder="Ej.: en Compras me gustaría ver…" style="width:100%"></textarea>
     <div id="sug-msg" class="chico" role="status" style="min-height:1.2em;margin-top:.3rem"></div>
     <div class="grid2" style="margin-top:.6rem"><button class="btn gris" id="sug-no">Cancelar</button><button class="btn" id="sug-ok">Enviar</button></div>`);
   $("#sug-texto").focus();

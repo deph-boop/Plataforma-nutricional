@@ -1,6 +1,7 @@
 # Cambios
 
 ## 2026-12-10 (tarde)
+- Dictado por voz (🎤 Dictar) en "Escribir lo que comí", "Pegar receta" y "Sugerencias" (Web Speech API del navegador; "coma", "punto", "nueva línea" se convierten en signos). La comida dictada sin dos puntos ("desayuno 2 huevos…") también se reconoce.
 - **Cuentas de prueba**: usuario y contraseña, el propietario como administrador (código de un solo uso), pestaña
   lateral "Sugerencias" que solo lee el administrador, Mi cuenta (contraseña, cerrar sesión) y Administración
   (crear cuentas con contraseña al azar, "prueba1…prueba10", nueva contraseña, desactivar, leer sugerencias).

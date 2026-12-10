@@ -802,14 +802,16 @@ const buscaCatalogo = () => [];
 """ + bloque + comida + """
 const f = leeComidaTexto(`Desayuno: 2 huevos (120 g), 2 tapitas de pan integral, 100 ml de leche, 2 hojas de lechuga
 Almuerzo: 230 g de garbanzos y 1 yogur
-4 duraznos`, "Once");
+4 duraznos
+cena 2 huevos`, "Once");
 console.log(JSON.stringify(f.map(x => [x.franja, x.enc ? x.enc.a.id : null, x.g, x.pieza])));
 """
     r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
     assert r == [["Desayuno", "h", 120, False], ["Desayuno", "p", None, True], ["Desayuno", "l", 100, False],
                  ["Desayuno", "c", None, True],                                    # no 2 × 360 g de lechuga
                  ["Almuerzo", "g", 230, False], ["Almuerzo", "y", None, False],
-                 ["Almuerzo", "d", 600, False]]                                    # sin "Comida:" sigue la anterior
+                 ["Almuerzo", "d", 600, False],                                    # sin "Comida:" sigue la anterior
+                 ["Cena", "h", 100, False]]                                        # dictado sin dos puntos
 
 
 @pytest.mark.skipif(__import__("shutil").which("node") is None, reason="node no instalado")
