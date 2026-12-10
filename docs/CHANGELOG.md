@@ -10,6 +10,14 @@
   (`scripts/lector_smu.py`, workflow `precios-smu.yml`) → `data/supermercados/smu/`. Prueba nueva (33 pasan).
 - Proteína: con IMC ≥ 30 el peso de referencia es peso ideal + 0,25 × (actual − ideal), como dice §49.4.
 - Explorador de fuentes: términos de uso con navegador, muestra de catálogo y qué datos pide cada página.
+- Unimarc y Alvi en la app (10.470 productos; alimento y etiqueta copiados por código de barras) y en precios de referencia.
+- Calendario (§24): vistas día/semana/quincena/mes, regenerar un día o varios, mover y duplicar comidas.
+- Supermercados (§26): cobertura %, "Menú por tienda" (planifica en cada cadena) y compra combinada con traslado.
+- Artefactos (§30): costo del agua y comparación de artefactos por 30 minutos; vista propia "Equipamiento" (§34).
+- Estadísticas (§33): omega 3 y 6, consumo por categoría, mayores aportes por nutriente, costo por comida y último año.
+- Presupuesto (§27): panel completo de la semana, ahorro separado en 4 tipos y gasto de los últimos 12 meses.
+- Precios antiguos (§15): aviso en la lista y en Presupuesto cuando el precio tiene más de 3 semanas.
+- Avance del prompt maestro (scripts/avance.py): 52 % → 60 % (9 secciones completas).
 
 ## 2026-12-07 (tarde)
 - Almuerzo = plato de fondo + ensalada (§49): nueva comida "Ensalada" junto al almuerzo (se puede quitar en

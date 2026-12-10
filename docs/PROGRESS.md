@@ -1,5 +1,13 @@
 # Progreso
 
+## Estado actual (2026-12-10, tarde)
+- Pedido del propietario: avanzar hacia el 75 % del prompt maestro sin tareas que necesiten su permiso.
+- Resultado medido (`python3 scripts/avance.py`): **60 %** de las secciones (antes 52 %); 9 completas.
+  Cerradas hoy: §24 calendario, §26 comparación, §27 presupuesto, §30 artefactos, §33 estadísticas, §34 navegación.
+- No se llegó al 75 %: lo que falta para subir más depende sobre todo del propietario (cartas a cadenas, SERNAC,
+  revisar 1.494 recetas propuestas, cuentas/pagos) o es trabajo grande (fotos con licencia, más fuentes, API D1).
+- Próxima acción: §15 (sucursal/promociones por cantidad de Alvi), §22 sobrantes, §32 importar receta desde enlace.
+
 ## Estado actual (2026-12-09 noche → 2026-12-10)
 - Trabajo autónomo pedido por el propietario hasta las 22:30 (Chile), foco: precios diarios de supermercados.
 - Hecho: Jumbo y Santa Isabel pasan a lectura **diaria** con **historial de precios** (solo cambios, un CSV por mes);

@@ -2673,8 +2673,22 @@ function vistaEstadisticas(){
       ${top.length ? `<hr><h3>Lo que más usas esta semana</h3>${top.map(([id,g])=>{ const a = alimento(id);
         return `<div class="fila sep" style="margin:.3rem 0"><span>${esc(a.nombre.split(",")[0])}</span><span class="chico">${g>=1000 ? r1(g/1000).toString().replace(".",",")+" kg" : r0(g)+" g"}</span></div>`; }).join("")}` : ""}
       <hr>`; })()}
+    ${(()=>{ /* §33 consumo por categoría y mayores aportes por nutriente (por persona, semana planificada) */
+      const cats = Object.entries(g).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]), maxC = cats.length ? cats[0][1] : 1;
+      const ms = microsSemana(), ph2 = porcionesHogar();
+      const aporte = k => Object.entries(ms.usos).map(([id,gr])=>{ const a = alimento(id); return a && !sinDato(a[k]) ? [a, n(a[k])*gr/100/ph2] : null; })
+        .filter(x=>x && x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3);
+      const NUTS = [["prot","Proteína","g"],["fib","Fibra","g"],["kcal","Calorías","kcal"],["sod","Sodio","mg"]];
+      return `<h3>Consumo por categoría</h3><div class="chico">Gramos por persona en la semana.</div>
+        ${cats.map(([c,v])=>`<div class="fila sep" style="margin:.25rem 0"><span>${esc(c||"Otros")}</span><span class="chico">${v>=1000 ? r1(v/1000).toString().replace(".",",")+" kg" : r0(v)+" g"}</span></div>
+          <div class="barra"><i style="width:${Math.max(2, v/maxC*100)}%"></i></div>`).join("")}
+        <hr><h3>Mayores aportes por nutriente</h3><div class="chico">Alimentos que más aportan en la semana, por persona.</div>
+        ${NUTS.map(([k,et,u])=>{ const l = aporte(k); return l.length ? `<div class="fila sep" style="margin:.3rem 0;align-items:flex-start"><strong>${et}</strong><span class="chico" style="text-align:right">${l.map(([a,v])=>`${esc(a.nombre.split(",").slice(0,2).join(","))} ${r0(v).toLocaleString("es-CL")} ${u}`).join("<br>")}</span></div>` : ""; }).join("")}
+        <hr>`; })()}
     <h3>Costo</h3>
     <div class="fila sep"><span>Semana completa (todo el hogar)</span><strong>${clp(costo)}</strong></div>
+    ${(()=>{ const nC = DIAS.reduce((a,_,i)=>a + S.prefs.franjas.filter(f=>{ const sl = slot(i,f); return sl && sl.sobraDe==null; }).length, 0);
+      return nC ? `<div class="fila sep"><span>Costo promedio por comida (por persona)</span><strong>${clp(costo/nC/ph)}</strong></div>` : ""; })()}
     <div class="fila sep"><span>Por persona al día</span><strong>${clp(costo/nd/ph)}</strong></div>
     ${costo>0 ? `<div class="fila sep"><span>Proteína por cada $1.000</span><strong>${minimo(prom,"prot")}${r1(prom.prot*nd*ph/costo*1000).toString().replace(".",",")} g</strong></div>
     <div class="fila sep"><span>Calorías por cada $1.000</span><strong>${minimo(prom,"kcal")}${r0(prom.kcal*nd*ph/costo*1000)} kcal</strong></div>` : ""}
