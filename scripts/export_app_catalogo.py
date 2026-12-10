@@ -28,6 +28,22 @@ UNIT_LABEL = {"kj": "kJ", "umol_te": "µmol TE", "mcg_re": "µg RE", "mg_gae": "
 GROUP_ORDER = ["energia", "macro", "vitamina", "mineral", "acido_graso", "aminoacido", "otro"]
 
 
+def omegas(v):
+    """Omega 3 y omega 6 (g por 100 g) desde los ácidos grasos de USDA. Se usa el valor n-3/n-6 específico cuando
+    existe y, si no, el sin diferenciar (18:3 sin diferenciar es casi todo ALA; 18:2 sin diferenciar, casi todo
+    linoleico): aproximación documentada en DATA_QUALITY.md. Sin ningún dato → None (nunca 0)."""
+    def s(*partes):
+        vals = [v.get(p) for p in partes]
+        return None if all(x is None for x in vals) else sum(x for x in vals if x is not None)
+    ala = v.get("ala") if v.get("ala") is not None else v.get("ala_undiff")
+    n3 = s("epa", "dpa", "dha")
+    n3 = None if ala is None and n3 is None else (ala or 0) + (n3 or 0)
+    la = v.get("linoleic") if v.get("linoleic") is not None else v.get("linoleic_undiff")
+    aa = v.get("usda_853") if v.get("usda_853") is not None else v.get("usda_620")
+    n6 = None if la is None and aa is None else (la or 0) + (aa or 0)
+    return (round(n3, 3) if n3 is not None else None), (round(n6, 3) if n6 is not None else None)
+
+
 def chunk_of(food_id: str) -> int:
     h = 0
     for ch in food_id:
@@ -69,6 +85,11 @@ def run(db_path, legacy_catalog, out_dir):
             else:
                 item.pop(key, None)
         micro = {key: v[code] for code, key in MICRO.items() if v.get(code) is not None}
+        n3, n6 = omegas(v)
+        if n3 is not None:
+            micro["n3"] = n3
+        if n6 is not None:
+            micro["n6"] = n6
         if micro:
             item["m"] = micro
         else:

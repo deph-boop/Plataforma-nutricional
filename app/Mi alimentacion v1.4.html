@@ -1613,7 +1613,12 @@ function cargaCatalogo(cb){
   const traer = u => fetch(u).then(r=>{ if(!r.ok) throw new Error(String(r.status)); return r.json(); });
   traer("datos/catalogo.json").then(l=> Array.isArray(l) && l.length ? l : traer("catalogo.json"), ()=>traer("catalogo.json"))
     .then(l=>{ l.forEach(x=>{ x._n = palabrasDe(x.n+" "+(x.b||"")); x._o = palabrasDe(x.o||""); x._crudo = /\b(crud|fresc)/.test(x._n.join(" ")); });
-      CATALOGO = l; CAT_ESTADO = "listo"; })
+      CATALOGO = l; CAT_ESTADO = "listo";
+      let cambio = false;   // §33: los alimentos guardados antes del 2026-12-10 reciben omega 3 y 6 del catálogo
+      const porI = {}; l.forEach(x=>{ if(x.m && (x.m.n3!=null || x.m.n6!=null)) porI[x.i] = x.m; });
+      (S.alimentos||[]).forEach(a=>{ const m = a.ref && porI[a.ref]; if(m && a.micro && a.micro.n3===undefined && a.micro.n6===undefined){
+        a.micro = Object.assign({}, a.micro, m.n3!=null?{n3:m.n3}:{}, m.n6!=null?{n6:m.n6}:{}); cambio = true; } });
+      if(cambio) guardar("alimentos"); })
     .catch(()=>{ CAT_ESTADO = "error"; })
     .finally(()=>{ render(); CAT_ESPERAN.splice(0).forEach(f=>f()); });
 }
@@ -1701,7 +1706,11 @@ function enlazaBuscadorCatalogo(inputSel, resSel, selectSel){
 }
 const MICROS = [["ca","Calcio","mg"],["fe","Hierro","mg"],["mg","Magnesio","mg"],["po","Potasio","mg"],["zn","Zinc","mg"],
   ["vc","Vitamina C","mg"],["va","Vitamina A","µg"],["vd","Vitamina D","µg"],["b12","Vitamina B12","µg"],["fol","Folato","µg"],
-  ["az","Azúcares","g"],["sat","Grasa saturada","g"],["col","Colesterol","mg"],["ag","Agua","g"]];
+  ["az","Azúcares","g"],["sat","Grasa saturada","g"],["col","Colesterol","mg"],["ag","Agua","g"],["n3","Omega 3","g"],["n6","Omega 6","g"]];
+/* §33 omega 3 y 6: ingesta adecuada para adultos (Academias Nacionales de EE.UU., 2005): ALA 1,6 g hombres / 1,1 g
+   mujeres; linoleico 17 g / 12 g. Orientativo. En el catálogo: omega 3 = ALA (o 18:3 sin diferenciar) + EPA + DPA + DHA;
+   omega 6 = linoleico (o 18:2 sin diferenciar) + araquidónico (scripts/export_app_catalogo.omegas). */
+const IA_OMEGA = () => (S.perfil||{}).sexo==="F" ? {n3:1.1, n6:12} : {n3:1.6, n6:17};
 
 /* ---------- vista: ALIMENTOS ---------- */
 let ALIM_ABIERTO = null, BUSQUEDA = "", CAT_LISTA = "todos", CAT_SUB = "";
@@ -2550,7 +2559,7 @@ function microsSemana(){
     const factor = (n(sl.porciones)||1)/(rec.porciones||1)/ph;
     (rec.ing||[]).forEach(i=>{ const a = alimento(i.alim); if(!a) return; const g = n(i.g)*factor;
       if(sl.sobraDe==null) usos[a.id] = (usos[a.id]||0) + n(i.g)*(n(sl.porciones)||1)/(rec.porciones||1);
-      Object.keys(VD_MICROS).forEach(k=>{ const v = a.micro ? a.micro[k] : null;
+      Object.keys(VD_MICROS).concat(["n3","n6"]).forEach(k=>{ const v = a.micro ? a.micro[k] : null;
         if(v==null){ if(g>0) falta[k] = true; return; } t[k] = (t[k]||0) + v*g/100; }); });
   }));
   return {t, falta, usos};
@@ -2604,6 +2613,9 @@ function vistaEstadisticas(){
       return `<h3>Vitaminas y minerales</h3>
       <div class="chico">Promedio al día por persona frente al Valor Diario de referencia (FDA, adultos). Es orientativo: tus necesidades pueden ser distintas.</div>
       ${filas}
+      ${(()=>{ const ia = IA_OMEGA(); return [["n3","Omega 3"],["n6","Omega 6"]].map(([k,et])=>{ const v = (ms.t[k]||0)/nd;
+        return filaMeta(et, v, ia[k], `${ms.falta[k]?"≥ ":""}${r1(v).toString().replace(".",",")} g · ingesta adecuada ${String(ia[k]).replace(".",",")} g`); }).join("")
+        + `<div class="chico">Omega 3 y 6: ingesta adecuada para adultos (Academias Nacionales de EE.UU.). El pescado graso, las nueces, la linaza y el aceite de canola aportan omega 3.</div>`; })()}
       <div class="chico" style="margin-top:.3rem">"≥" = algún alimento no tiene ese dato.</div>
       ${top.length ? `<hr><h3>Lo que más usas esta semana</h3>${top.map(([id,g])=>{ const a = alimento(id);
         return `<div class="fila sep" style="margin:.3rem 0"><span>${esc(a.nombre.split(",")[0])}</span><span class="chico">${g>=1000 ? r1(g/1000).toString().replace(".",",")+" kg" : r0(g)+" g"}</span></div>`; }).join("")}` : ""}
@@ -2641,10 +2653,24 @@ function vistaEstadisticas(){
       <b style="bottom:${m.kcal/maxK*100}%"></b></div>
     <div class="fila sep chico"><span>${fechaCorta(mes[0].f)}</span><span>meta ${r0(m.kcal)} kcal (línea)</span><span>hoy</span></div>
     <div class="chico" style="margin-top:.3rem">Registraste ${conMes.length} de 30 días · promedio ${r0(conMes.reduce((a,x)=>a+x.kcal,0)/conMes.length)} kcal.</div></div>`;
+  // §33 vista anual: por mes, días registrados, promedio de calorías y proteína, y gasto anotado
+  const meses = Array.from({length:12}, (_,k)=>{ const d = new Date(FECHA+"T12:00:00"); d.setDate(1); d.setMonth(d.getMonth()-(11-k)); return d.toISOString().slice(0,7); });
+  const porMes = {}; meses.forEach(mm=>{ porMes[mm] = {dias:0, kcal:0, prot:0, gasto:0}; });
+  for(let k=0; k<366; k++){ const f = fechaMenos(FECHA, k), x = porMes[f.slice(0,7)]; if(!x || !registroDe(f).length) continue;
+    const t = totalesRegistro(f).nut; x.dias++; x.kcal += t.kcal; x.prot += t.prot; }
+  (typeof gastos==="function" ? gastos() : []).forEach(g=>{ const x = porMes[String(g.fecha||"").slice(0,7)]; if(x) x.gasto += n(g.monto); });
+  const conAnio = meses.filter(mm=>porMes[mm].dias || porMes[mm].gasto);
+  const NOM_MES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  const anual = !conAnio.length ? "" : `<div class="tarjeta"><h2>📆 Último año</h2>
+    <table><tr><th style="text-align:left">Mes</th><th class="num">Días</th><th class="num">kcal/día</th><th class="num">Proteína</th><th class="num">Gasto</th></tr>
+    ${meses.filter(mm=>porMes[mm].dias || porMes[mm].gasto).map(mm=>{ const x = porMes[mm];
+      return `<tr><td>${NOM_MES[+mm.slice(5)-1]} ${mm.slice(2,4)}</td><td class="num">${x.dias}</td><td class="num">${x.dias ? r0(x.kcal/x.dias) : "—"}</td><td class="num">${x.dias ? r0(x.prot/x.dias)+" g" : "—"}</td><td class="num">${x.gasto ? clp(x.gasto) : "—"}</td></tr>`; }).join("")}</table>
+    <div class="chico" style="margin-top:.3rem">Promedios de los días que registraste en Inicio; gasto = boletas y gastos anotados en Presupuesto.</div></div>`;
   return `<button class="btn gris chica" data-ir="semana" style="margin-bottom:.6rem">‹ Mi semana</button>
   <div class="tarjeta"><h2>📅 Semana planificada</h2>${semana}</div>
   <div class="tarjeta"><h2>📝 Lo que registraste</h2>${registro}</div>
   ${evol}
+  ${anual}
   <p class="chico">Los totales con "≥" tienen algún alimento sin ese dato: el valor real es igual o mayor.</p>`;
 }
 /* ---------- §30 costo de cocinar (gas y electricidad) ----------

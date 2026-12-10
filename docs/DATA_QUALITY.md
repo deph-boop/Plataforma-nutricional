@@ -17,3 +17,12 @@ Ver conteos en docs/AUDITORIA.md.
 - 893 nombres `traduccion_automatica`, 214 `traduccion_parcial` (segmentos en inglés; 78 comida rápida, 73 infantil, 32 pueblos originarios EE.UU.).
 - Sin IA por registro. Lo desconocido queda en inglés y marcado; no se inventa.
 - Para mejorar: agregar filas al glosario y volver a ejecutar el script (idempotente).
+
+## Omega 3 y omega 6 (2026-12-10)
+- En `app/datos/catalogo.json` (campo `m.n3` / `m.n6`, g por 100 g), 7.184 de 13.097 alimentos, solo de USDA.
+- Omega 3 = ALA (18:3 n-3) + EPA + DPA + DHA. Si el alimento no tiene ALA específico se usa "18:3 sin diferenciar"
+  (casi todo ALA; puede incluir algo de GLA, que es omega 6): aproximación.
+- Omega 6 = linoleico (18:2 n-6) + araquidónico (20:4 n-6). Si no hay valores específicos se usan "18:2 sin diferenciar"
+  y "20:4" (pueden incluir isómeros trans): aproximación.
+- Sin ningún dato → ausente (nunca 0). Script: `scripts/agrega_omega_catalogo.py`; la regla vive en
+  `scripts/export_app_catalogo.py` (`omegas`) para las próximas exportaciones.
