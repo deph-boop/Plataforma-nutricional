@@ -96,7 +96,8 @@ def build(src_dir: str, db_path: str) -> dict:
         values = {k: r.get(k) for k in ("k", "p", "h", "g", "fi", "s")}
         values.update(r.get("m") or {})
         cur.executemany("INSERT INTO food_nutrients(food_id,nutrient_code,amount) VALUES (?,?,?)",
-                        [(fid, NUTRIENTS[k][0], float(v)) for k, v in values.items() if v is not None])
+                        [(fid, NUTRIENTS[k][0], float(v)) for k, v in values.items()
+                         if v is not None and k in NUTRIENTS])   # n3/n6 son calculados (no se guardan como nutriente)
         if r["f"] == "OFF":
             code = fid.split(":", 1)[1]
             cur.execute("INSERT INTO products(food_id,barcode,barcode_valid,brand,quantity_text) VALUES (?,?,?,?,?)",
