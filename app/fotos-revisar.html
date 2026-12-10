@@ -57,7 +57,7 @@ function fichaHTML(t){
   const OC = {interno: "dentro de la masa", no_visible: "no se ve", brillo: "solo un brillo", absorbido: "absorbido", color: "solo da color", triturado: "molido", mezclado: "mezclado", base_liquida: "es el líquido"};
   const f = t.ficha, li = xs => xs && xs.length ? "<ul>" + xs.map(x => `<li>${esc(String(x).replace(/: (\w+)$/, (m, k) => ": " + (OC[k] || k)))}</li>`).join("") + "</ul>" : " —";
   return `<div class="chico">Estado: <b>${esc(ETAPA[t.etapa] || t.etapa)}</b> · intentos: ${t.intentos}</div>` + (f ? `<details><summary>Ficha visual (lo que se le pidió a la IA)</summary>
-    Estructura: <b>${esc(f.estructura)}</b> · porción ≈ ${f.porcion_g} g · confianza ${Math.round(f.confianza * 100)} %<br>
+    ${f.referencia ? `<img alt="Referencia de estilo" src="datos/fotos_propias/ref/${esc(f.referencia)}.jpg" style="width:40%;float:right;margin:0 0 6px 8px;border:2px solid #000"><b>Referencia de estilo:</b> tu foto de la derecha<br>` : ""}${f.origen === "propietario" ? "Prompt: <b>el tuyo</b><br>" : ""}Estructura: <b>${esc(f.estructura)}</b> · porción ≈ ${f.porcion_g} g · confianza ${Math.round(f.confianza * 100)} %<br>
     Se ve:${li(f.visibles)}Mezclado en la preparación:${li(f.mezclados)}No se ve (adentro, disuelto o brillo):${li(f.ocultos)}
     Prohibido agregar:${li(f.prohibidos)}Vajilla: ${esc(f.vajilla)} · cámara: ${esc(f.camara)} · fondo: ${esc(f.fondo)}
     ${f.incertidumbres.length ? "<br>Dudas:" + li(f.incertidumbres) : ""}<div class="prompt">${esc(f.prompt)}</div></details>` : "") +

@@ -22,14 +22,14 @@ const DETALLE = {
   "t:sal": { prompt: "Genera UNA fotografía de Salmón al horno con camote y espárragos (prompt del propietario).", porciones: 2, pasos: ["Hornea el salmón y el camote 20 minutos.", "Cuece los espárragos al vapor."],
     ing: [{ n: "Pescado, salmón, rosado, crudo", g: 300 }, { n: "Camote, crudo, sin preparar", g: 400 }, { n: "Espárragos, crudo", g: 200 }, { n: "Aceite, oliva", g: 10 }, { n: "Sal, de mesa", g: 2 }] } };
 const ARCH = { "/datos/recetas_fotos.json": { recetas: R }, "/datos/recetas_detalle/00.json": DETALLE, "/datos/fotos_piloto.json": { recetas: ["t:alb", "t:sal"] } };
-const ASSETS = { fetch: async rq => { const p = new URL(rq.url).pathname; return ARCH[p] ? new Response(JSON.stringify(ARCH[p])) : new Response("no", { status: 404 }); } };
+const ASSETS = { fetch: async rq => { const p = new URL(rq.url).pathname; if (p.startsWith("/datos/fotos_propias/ref/")) return new Response(new Uint8Array([255, 216, 255, 1, 2, 3])); return ARCH[p] ? new Response(JSON.stringify(ARCH[p])) : new Response("no", { status: 404 }); } };
 const prompts = [], llamadas = { flux2: 0, vision: 0, agree: 0 };
 let turno = 0;
 const AI = { run: async (modelo, e) => {
   if (modelo.includes("flux-2-klein")) {
     if (!e.multipart || !/multipart\/form-data/.test(e.multipart.contentType)) throw new Error("se esperaba multipart");
     const fd = await new Response(e.multipart.body, { headers: { "content-type": e.multipart.contentType } }).formData();
-    prompts.push({ prompt: fd.get("prompt"), w: fd.get("width"), h: fd.get("height") }); llamadas.flux2++;
+    prompts.push({ prompt: fd.get("prompt"), w: fd.get("width"), h: fd.get("height"), ref: fd.get("input_image_0") ? [fd.get("input_image_0").name, fd.get("input_image_0").size] : null }); llamadas.flux2++;
     return { image: btoa("\xff\xd8\xffIMG" + llamadas.flux2) };
   }
   if (modelo.includes("vision")) {
@@ -95,4 +95,5 @@ o.limpieza = { ok: sql.prepare("SELECT receta, credito FROM foto_ok ORDER BY rec
   ia: sql.prepare("SELECT COUNT(*) AS c FROM foto_candidata WHERE n >= 90").get().c > 0,
   modo: sql.prepare("SELECT valor FROM foto_config WHERE clave = 'modo'").get().valor, etapaAlb: sql.prepare("SELECT etapa FROM foto_trabajo WHERE receta = 't:alb'").get().etapa };
 o.configReales = (await pide("/api/fotos/config", { cookie, cuerpo: { modo: "reales" } }))[0];
+o.refs = prompts.slice(0, 3).map(p => p.ref);
 console.log(JSON.stringify(o));

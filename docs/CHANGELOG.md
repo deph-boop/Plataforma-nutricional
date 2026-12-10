@@ -1,4 +1,8 @@
 # Cambios
+## 2026-12-10 · Fotos 8: referencia de estilo y prueba de 3 recetas
+- worker/fotos_reales.js: foto del propietario como imagen de entrada de FLUX.2 klein según el tipo de plato.
+- app/datos/fotos_pilot: las 3 recetas de prueba van primero; la página muestra la referencia y si el prompt es el tuyo.
+
 ## 2026-12-10 · Fotos 7: solo las fotos del propietario
 - Recetario sin las 37 fotos de Unsplash/Commons; data/images/recetas/ eliminado (sigue en git).
 - worker/fotos_reales.js: limpieza única en D1 (foto_config.limpieza_fotos); sin modo "fotos reales" en página ni API.

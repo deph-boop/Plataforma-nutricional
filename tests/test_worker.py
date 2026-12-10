@@ -132,3 +132,5 @@ def test_fotos_ia_piloto_con_ficha_visual():
     assert L["ok"] == [["t:otra", "Imagen generada con IA (ChatGPT) por el propietario"]]
     assert L["auto"] == 0 and L["reales"] == 0 and L["ia"] is True and L["modo"] == "piloto" and L["etapaAlb"] == "revision_manual"
     assert o["configReales"] == 400
+    # referencia de estilo: una foto del propietario del mismo tipo de plato va como imagen de entrada
+    assert o["refs"] == [["salmon-arroz-brocoli.jpg", 6]] * 3

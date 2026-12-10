@@ -360,7 +360,21 @@ async function procesaReales(env, r){
    propietario elige. Hasta 3 intentos por receta; cada intento usa las correcciones del revisor del anterior. */
 const MAX_INTENTOS = 3;
 const FLUX2 = "@cf/black-forest-labs/flux-2-klein-4b";
-const NEU_FLUX2 = 105;              // 4 mosaicos de 512 (1024x816) x 26,05 neuronas (precio publicado del modelo)
+const NEU_FLUX2 = 116;              // 4 mosaicos de 512 de salida (1024x816) x 26,05 + 2 de entrada (referencia 640x512) x 5,37
+/* Referencia de estilo (2026-12-10): una de las fotos del propietario, del mismo tipo de plato, va como imagen de entrada.
+   Su prompt ya dice "Estética de la referencia… No copiar los alimentos de la referencia". */
+const REFERENCIA = {sopa: "cazuela-vacuno", crema: "ajiaco-pollo-papa", guiso: "charquican", pure: "charquican",
+  bowl: "fit-ensalada-de-quinoa-con-camarones", ensalada: "fit-ensalada-de-quinoa-con-camarones", mezclada: "fit-ensalada-de-quinoa-con-camarones",
+  postre: "pos-leche-nevada-liviana", reposteria: "pos-leche-nevada-liviana", capas: "pos-leche-nevada-liviana",
+  batido: "pos-yogur-platano-avena", bebida: "pos-yogur-platano-avena", untable: "pos-yogur-platano-avena",
+  sandwich: "burrito-desayuno", hamburguesa: "burrito-desayuno", empanada: "burrito-desayuno", bocadillo: "burrito-desayuno", huevo: "burrito-desayuno"};
+async function referencia(env, f, momento){
+  const nombre = (f.recipe_structure === "reposteria" && momento === "desayuno" ? "avena-cacao-platano" : null) || REFERENCIA[f.recipe_structure] || (momento === "desayuno" ? "avena-cacao-platano" : f.recipe_structure === "unico" && momento === "postre" ? "pos-macedonia" : "salmon-arroz-brocoli");
+  try {
+    const r = await env.ASSETS.fetch(new Request(`https://x/datos/fotos_propias/ref/${nombre}.jpg`));
+    return r.ok ? {nombre, datos: await r.arrayBuffer()} : null;
+  } catch(e){ return null; }
+}
 const ANCHO = 1024, ALTO = 816;     // 5:4 aprox., múltiplos de 16
 const CONFIG = {modo: "piloto", umbral: "90"};
 async function config(env){
@@ -373,9 +387,10 @@ async function detalleReceta(env, r){
     return Object.assign({}, r, b[r.id] || {});
   } catch(e){ return r; }
 }
-async function generaFlux2(env, prompt, seed){
+async function generaFlux2(env, prompt, seed, ref = null){
   const form = new FormData();
   form.append("prompt", prompt); form.append("width", String(ANCHO)); form.append("height", String(ALTO)); form.append("seed", String(seed));
+  if(ref) form.append("input_image_0", new Blob([ref.datos], {type: "image/jpeg"}), ref.nombre + ".jpg");
   const fr = new Response(form);
   const res = await env.AI.run(FLUX2, {multipart: {body: fr.body, contentType: fr.headers.get("content-type")}});
   if(res && typeof res.image === "string") return res.image;
@@ -402,16 +417,18 @@ export async function procesaIA(env, r0, modo, nota = null){
       "ON CONFLICT(receta) DO UPDATE SET modo = excluded.modo, etapa = 'analizando', intentos = 0, nota = excluded.nota, actualizado = excluded.actualizado").bind(r0.id, r0.nombre, modo, nota, ahora),
     env.DB.prepare("INSERT INTO foto_estado (receta, nombre, estado, buscado) VALUES (?, ?, 'generando', ?) ON CONFLICT(receta) DO UPDATE SET estado = 'generando'").bind(r0.id, r0.nombre, ahora)]);
   const r = await detalleReceta(env, r0);
+  const ref = await referencia(env, fichaVisual(r, {}), r.momento);
   let correcciones = "", mejor = null, hechos = 0;
   for(let k = 1; k <= MAX_INTENTOS; k++){
     const u = await usoDia(env);
     if(u.agotado || u.neuronas + NEU_FLUX2 + NEU.revision > PRESUPUESTO) break;
     const f = fichaVisual(r, {nota, correcciones});
+    f.style_reference = ref ? ref.nombre : null;
     if(k > 1) await etapa(env, r.id, "requiere_correccion").run();
     await env.DB.prepare("UPDATE foto_trabajo SET etapa = 'generando', ficha = ?, version = ?, intentos = ?, actualizado = ? WHERE receta = ?")
       .bind(JSON.stringify(f), f.recipe_version, k, new Date().toISOString(), r.id).run();
     let img = null;
-    try { img = await generaFlux2(env, f.positive_prompt, semilla(r.id, k)); }
+    try { img = await generaFlux2(env, f.positive_prompt, semilla(r.id, k), ref); }
     catch(e){ if(esCuota(e)) await sumaUso(env, u.dia, "agotado", 0).run(); }
     if(!img){ await etapa(env, r.id, "error").run(); break; }
     await sumaUso(env, u.dia, "flux2", NEU_FLUX2).run();
@@ -536,7 +553,7 @@ export async function apiFotos(request, env, ruta){
         trabajo = {etapa: e.etapa, intentos: e.intentos, nota: e.nota || "", ficha: f.recipe_id ? {estructura: f.recipe_structure, porcion_g: f.serving_weight_g_estimado,
           visibles: (f.visible_ingredients || []).map(x => `${x.en} (${x.g} g crudo)`), mezclados: (f.partially_visible_ingredients || []).map(x => x.en),
           ocultos: (f.hidden_ingredients || []).map(x => `${x.en}: ${x.como}`), prohibidos: f.prohibited_ingredients || [], vajilla: f.vessel_type, camara: f.camera_angle,
-          fondo: f.background_description, confianza: f.confidence_score, incertidumbres: f.uncertainties || [], prompt: f.positive_prompt} : null,
+          fondo: f.background_description, referencia: f.style_reference || null, origen: f.prompt_origen || null, confianza: f.confidence_score, incertidumbres: f.uncertainties || [], prompt: f.positive_prompt} : null,
           intentos_log: ints.map(x => ({intento: x.intento, n: x.n, puntaje: x.puntaje, aprobada: !!x.aprobada, detalle: JSON.parse(x.detalle || "{}")}))};
       }
       out.push({receta: e.receta, nombre: e.nombre, estado: e.estado, trabajo, componentes: describePlato(e.nombre).partes.map(p => conTildes(e.nombre, p.es)),

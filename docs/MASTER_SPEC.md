@@ -967,3 +967,12 @@ El propietario pidió dejar en un solo lugar todo lo que ha pedido. Detalle en c
   las opciones de fotos reales en espera; el modo "fotos reales" se retiró de la página y de la API.
 - Formato oficial desde ahora: el de sus prompts (data/fotos/recetas_prompts.csv) y sus 10 fotos: vajilla mate oscura,
   fondo de piedra gris carbón, paño de lino a rayas o cuadros, luz natural lateral, encuadre cercano, 5:4, ~55°.
+
+### 53.7 Referencia de estilo y prueba de 3 recetas (2026-12-10)
+- Cada imagen de FLUX.2 klein lleva como entrada (input_image_0) una foto del propietario del mismo tipo de plato
+  (app/datos/fotos_propias/ref/, 640×512): sopa → cazuela, crema → sopa de pollo, guiso/puré → charquicán,
+  bowl/ensalada → quínoa con camarones, postres → leche asada, batidos → yogur, sándwich/huevo → burrito,
+  desayuno → avena con cacao, el resto → salmón. Su prompt ya dice "No copiar los alimentos de la referencia".
+- Prueba pedida: Cazuela de pollo, Pollo a la plancha con quinoa y brócoli, Panqueques de avena y plátano (primeras del piloto).
+- Opción de calidad igual a ChatGPT: API de OpenAI (gpt-image-2) con el mismo prompt y referencia; requiere clave y
+  presupuesto autorizado por el propietario (no implementado aún).

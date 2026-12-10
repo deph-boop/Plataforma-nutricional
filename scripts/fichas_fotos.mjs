@@ -23,6 +23,9 @@ for (const f of fichas) (porTipo[f.recipe_structure] ||= []).push(f);
 const tipos = Object.keys(porTipo).sort((a, b) => porTipo[b].length - porTipo[a].length);
 for (let vuelta = 0; elegidas.length < 20 && vuelta < 5; vuelta++)
   for (const t of tipos) { const f = porTipo[t].filter(x => !elegidas.includes(x) && x.confidence_score >= 0.7)[vuelta * 3 % Math.max(1, porTipo[t].length)]; if (f && elegidas.length < 20) elegidas.push(f); }
-writeFileSync(new URL("fotos_piloto.json", raiz), JSON.stringify({ creado: "2026-12-10", recetas: elegidas.map(f => f.recipe_id) }, null, 1));
+// prueba pedida por el propietario (2026-12-10): estas 3 primero, con su prompt y una de sus fotos como referencia de estilo
+const PRUEBA = ["rec:cazuela", "fit:pollo-quinoa-brocoli", "fit:panqueques-avena"];
+const ids = [...PRUEBA, ...elegidas.map(f => f.recipe_id).filter(id => !PRUEBA.includes(id))];
+writeFileSync(new URL("fotos_piloto.json", raiz), JSON.stringify({ creado: "2026-12-10", prueba: PRUEBA, recetas: ids }, null, 1));
 console.log("piloto:", elegidas.length); for (const f of elegidas) console.log("  ·", f.recipe_structure.padEnd(11), f.recipe_name);
 if (process.argv[2]) { const f = fichas.find(f => f.recipe_name.toLowerCase().includes(process.argv[2].toLowerCase())); console.log(JSON.stringify(f, null, 1)); }
