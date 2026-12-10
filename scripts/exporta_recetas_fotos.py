@@ -29,8 +29,8 @@ def recetas(html):
             vistos[o["id"]] = o
     return list(vistos.values())
 
-# fotos que el propietario eligió como estándar (2026-12-10): no se reemplazan
-REFERENCIAS = ("yogur-frutillas-almendras", "pollo-quinoa-brocoli", "batido-verde")
+# 2026-12-10: el propietario pidió dejar solo SUS fotos; ya no hay fotos de referencia que se excluyan
+REFERENCIAS = ()
 NO_SE_VE = re.compile(r"^(sal|aceite|agua|especias|pimienta|oregano|comino|vinagre|caldo)", re.I)
 
 def main():

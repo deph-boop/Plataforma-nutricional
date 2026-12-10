@@ -957,3 +957,13 @@ El propietario pidió dejar en un solo lugar todo lo que ha pedido. Detalle en c
   Queda aprobada en D1 (foto_ok) con el crédito "Imagen generada con IA (ChatGPT) por el propietario"; se achica a 1.250 px.
 - Las 10 imágenes de ejemplo quedaron como fotos fijas de sus recetas (`app/datos/fotos_propias/`). Las recetas copiadas
   a "mis recetas" ahora usan la foto aprobada o la del recetario original (srcFoto busca también por `ref`).
+
+### 53.6 Solo las fotos del propietario (2026-12-10)
+- Pedido: "necesito las que yo subí recién, ninguna más; las demás elimina sus imágenes porque algunas muestran cosas
+  que no son; vamos a hacerlo con el formato de ahora".
+- Se quitaron del recetario las 37 fotos de Unsplash/Wikimedia Commons (incluidas las 3 que antes eran "estándar") y
+  sus copias en data/images/recetas/ (quedan en el historial de git). Quedan solo las 10 del propietario.
+- En el sitio (D1), una limpieza única borra las fotos aprobadas que no subió él (bancos de fotos, IA aprobada sola) y
+  las opciones de fotos reales en espera; el modo "fotos reales" se retiró de la página y de la API.
+- Formato oficial desde ahora: el de sus prompts (data/fotos/recetas_prompts.csv) y sus 10 fotos: vajilla mate oscura,
+  fondo de piedra gris carbón, paño de lino a rayas o cuadros, luz natural lateral, encuadre cercano, 5:4, ~55°.

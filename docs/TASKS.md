@@ -101,4 +101,5 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.47 | §53 Variantes WebP, base numérica de propiedades con fuentes, investigación de recetas complejas, imágenes de referencia | Pendiente | — |
 | 4.48 | §53.5 Prompts del propietario en la IA + subir fotos hechas en ChatGPT + 10 fotos de ejemplo fijas | Hecho | tests/test_worker.py::test_fotos_ia_piloto_con_ficha_visual |
 | 4.49 | §53.5 Subir fotos de ChatGPT para el resto de las recetas (propietario) | Pendiente (lo hace el propietario) | — |
+| 4.50 | §53.6 Quitar todas las fotos que no son del propietario (recetario + limpieza única en D1) | Hecho | tests/test_worker.py::test_fotos_ia_piloto_con_ficha_visual |
 

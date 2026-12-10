@@ -1,5 +1,9 @@
 # Progreso
 
+## Estado actual (2026-12-10, fotos 7) — SOLO FOTOS DEL PROPIETARIO
+- Quedan solo las 10 fotos del propietario; las 37 de bancos de fotos se quitaron y en D1 se borran una vez las que no subió él.
+- Las 1.560 recetas (incluidas las 3 de referencia antiguas) tienen su prompt y esperan foto con el formato actual.
+
 ## Estado actual (2026-12-10, fotos 6) — PROMPTS Y FOTOS DEL PROPIETARIO
 - La IA usa ahora el prompt del propietario de cada receta (data/fotos/recetas_prompts.csv), tal cual.
 - Nuevo en /fotos-revisar.html: buscar receta, "Copiar prompt" y "Subir foto" (hecha en ChatGPT) → queda fija.

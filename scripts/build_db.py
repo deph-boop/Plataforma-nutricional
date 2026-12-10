@@ -158,6 +158,8 @@ def build(src_dir: str, db_path: str) -> dict:
             fname = r["id"].replace(":", "_") + "." + ext
             (IMG_DIR / fname).write_bytes(base64.b64decode(b64))
             img_path = f"data/images/recetas/{fname}"
+        elif img.startswith("datos/"):
+            img_path = "app/" + img          # fotos propias del propietario (app/datos/fotos_propias/)
         cred = r.get("credito") or {}
         cur.execute(
             "INSERT INTO recipes(id,name,meal_type,cuisine,servings,prep_min,cook_min,note,image_path,image_author,"

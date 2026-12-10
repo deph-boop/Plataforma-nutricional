@@ -1,4 +1,8 @@
 # Cambios
+## 2026-12-10 · Fotos 7: solo las fotos del propietario
+- Recetario sin las 37 fotos de Unsplash/Commons; data/images/recetas/ eliminado (sigue en git).
+- worker/fotos_reales.js: limpieza única en D1 (foto_config.limpieza_fotos); sin modo "fotos reales" en página ni API.
+
 ## 2026-12-10 · Fotos 6: prompts y fotos del propietario
 - data/fotos/recetas_prompts.csv → prompt por receta en app/datos/recetas_detalle; la IA lo usa tal cual (worker/ficha.js).
 - POST /api/fotos/subir y sección "📤 Fotos hechas por ti (ChatGPT)" en /fotos-revisar.html (achica a 1.250 px en el teléfono).

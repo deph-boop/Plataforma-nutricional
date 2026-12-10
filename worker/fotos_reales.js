@@ -56,7 +56,27 @@ const ESQUEMA = [
      prompt TEXT NOT NULL, puntaje REAL, aprobada INTEGER NOT NULL DEFAULT 0, detalle TEXT, neuronas REAL, creado TEXT NOT NULL,
      PRIMARY KEY (receta, intento))`];
 let esquemaListo = false;
-async function esquema(env){ if(!esquemaListo){ await env.DB.batch(ESQUEMA.map(q => env.DB.prepare(q))); esquemaListo = true; } }
+export function _reiniciaEsquema(){ esquemaListo = false; }   // solo para pruebas
+async function esquema(env){ if(!esquemaListo){ await env.DB.batch(ESQUEMA.map(q => env.DB.prepare(q))); await limpieza(env); esquemaListo = true; } }
+/* 2026-12-10, pedido del propietario: "necesito las que yo subí, ninguna más… algunas muestran cosas que no son".
+   Una sola vez: se borran las fotos aprobadas que NO subió él (bancos de fotos e IA aprobada sola), las opciones de
+   fotos reales que esperaban revisión, y el modo "fotos reales" pasa a "piloto". Quedan las suyas (ChatGPT). */
+const PROPIA = "%(ChatGPT) por el propietario";
+async function limpieza(env){
+  const hecho = await env.DB.prepare("SELECT valor FROM foto_config WHERE clave = 'limpieza_fotos'").first();
+  if(hecho) return;
+  const ahora = new Date().toISOString();
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM foto_ok WHERE credito NOT LIKE ?").bind(PROPIA),
+    env.DB.prepare("DELETE FROM foto_auto"),
+    env.DB.prepare("DELETE FROM foto_revision WHERE n < 90"),
+    env.DB.prepare("DELETE FROM foto_candidata WHERE n < 90"),
+    env.DB.prepare("DELETE FROM foto_estado WHERE receta NOT IN (SELECT receta FROM foto_ok) AND receta NOT IN (SELECT receta FROM foto_trabajo)"),
+    env.DB.prepare("UPDATE foto_estado SET estado = 'pendiente' WHERE estado = 'aprobada' AND receta NOT IN (SELECT receta FROM foto_ok)"),
+    env.DB.prepare("UPDATE foto_trabajo SET etapa = 'revision_manual' WHERE etapa = 'aprobada' AND receta NOT IN (SELECT receta FROM foto_ok)"),
+    env.DB.prepare("UPDATE foto_config SET valor = 'piloto' WHERE clave = 'modo' AND valor = 'reales'"),
+    env.DB.prepare("INSERT OR REPLACE INTO foto_config (clave, valor) VALUES ('limpieza_fotos', ?)").bind(ahora)]);
+}
 
 /* ---------- estilo de las fotos (estándar elegido por el propietario el 2026-12-10) ----------
    Referencias que le gustaron: bowl de yogur con frutillas, plátano y arándanos; pollo grillado con quinoa/arroz y
@@ -551,7 +571,7 @@ export async function apiFotos(request, env, ruta){
   if(ruta === "/api/fotos/buscar-ahora") return json(await buscaLote(env, 1));
   if(ruta === "/api/fotos/config"){
     const b = await cuerpo(request) || {}, cambios = [];
-    if(["reales", "piloto", "ia"].includes(b.modo)) cambios.push(["modo", b.modo]);
+    if(["piloto", "ia"].includes(b.modo)) cambios.push(["modo", b.modo]);
     if(Number(b.umbral) >= 50 && Number(b.umbral) <= 100) cambios.push(["umbral", String(Math.round(Number(b.umbral)))]);
     if(!cambios.length) return json({error: "Nada que cambiar."}, 400);
     await env.DB.batch(cambios.map(([k, v]) => env.DB.prepare("INSERT OR REPLACE INTO foto_config (clave, valor) VALUES (?, ?)").bind(k, v)));

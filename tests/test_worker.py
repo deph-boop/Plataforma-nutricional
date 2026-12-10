@@ -127,3 +127,8 @@ def test_fotos_ia_piloto_con_ficha_visual():
     # foto subida por el propietario: queda aprobada con su crédito; se rechaza lo que no es imagen o receta desconocida
     assert o["subir"][0] == 200 and o["subir"][1]["credito"] == "Imagen generada con IA (ChatGPT) por el propietario"
     assert o["subirMalo"] == 400 and o["subirNoExiste"] == 404 and o["fotoSubida"] == [200, "image/jpeg"]
+    # limpieza única: queda solo la foto subida por el propietario; lo demás aprobado vuelve a revisión
+    L = o["limpieza"]
+    assert L["ok"] == [["t:otra", "Imagen generada con IA (ChatGPT) por el propietario"]]
+    assert L["auto"] == 0 and L["reales"] == 0 and L["ia"] is True and L["modo"] == "piloto" and L["etapaAlb"] == "revision_manual"
+    assert o["configReales"] == 400

@@ -50,3 +50,7 @@
   schnell), una ficha visual por receta y control de calidad de 100 puntos. Se parte con un piloto de 20 recetas gratis.
 - Nada se aprueba solo: el revisor de visión es pequeño y puede equivocarse en detalles; decide el propietario.
 - Las fotos reales quedan como modo alternativo. Cualquier proveedor pagado espera presupuesto y autorización.
+
+## 2026-12-10 · Solo fotos del propietario
+- Por pedido explícito del propietario se eliminan las fotos de bancos (algunas no mostraban la receta). El código del
+  flujo de fotos reales se conserva (probado), pero no se puede activar desde la página ni la API.

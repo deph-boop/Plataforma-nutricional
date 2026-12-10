@@ -4,7 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { createHash } from "node:crypto";
 import { api } from "../worker/index.js";
 import { _reiniciaCache } from "../worker/acceso.js";
-import { buscaLote } from "../worker/fotos_reales.js";
+import { buscaLote, _reiniciaEsquema } from "../worker/fotos_reales.js";
 import { fichaVisual } from "../worker/ficha.js";
 
 const sql = new DatabaseSync(":memory:");
@@ -83,4 +83,16 @@ o.subirMalo = (await pide("/api/fotos/subir", { cookie, cuerpo: { receta: "t:otr
 o.subirNoExiste = (await pide("/api/fotos/subir", { cookie, cuerpo: { receta: "t:nada", img: foto } }))[0];
 o.fotoSubida = await pide("/api/fotos/img/t%3Aotra", { cookie });
 o.neuronas = (await pide("/api/fotos/pendientes", { cookie }))[1].hoy;
+// limpieza única (pedido del propietario): solo quedan las fotos que subió él; fotos reales y aprobadas solas se borran
+sql.exec("DELETE FROM foto_config WHERE clave = 'limpieza_fotos'; INSERT OR REPLACE INTO foto_config VALUES ('modo', 'reales')");
+sql.exec("INSERT OR REPLACE INTO foto_ok VALUES ('t:alb', 'AAAA', 'image/jpeg', 'Foto: Ana · Unsplash License · Unsplash', NULL, 'x')");
+sql.exec("INSERT INTO foto_auto VALUES ('t:alb', 'x', 90)");
+sql.exec("INSERT OR REPLACE INTO foto_candidata (receta, n, thumb, fuente) VALUES ('t:sal', 1, 'https://x/a.jpg', 'Openverse')");
+_reiniciaEsquema();
+await pide("/api/fotos/mapa", { cookie });
+o.limpieza = { ok: sql.prepare("SELECT receta, credito FROM foto_ok ORDER BY receta").all().map(x => [x.receta, x.credito]),
+  auto: sql.prepare("SELECT COUNT(*) AS c FROM foto_auto").get().c, reales: sql.prepare("SELECT COUNT(*) AS c FROM foto_candidata WHERE n < 90").get().c,
+  ia: sql.prepare("SELECT COUNT(*) AS c FROM foto_candidata WHERE n >= 90").get().c > 0,
+  modo: sql.prepare("SELECT valor FROM foto_config WHERE clave = 'modo'").get().valor, etapaAlb: sql.prepare("SELECT etapa FROM foto_trabajo WHERE receta = 't:alb'").get().etapa };
+o.configReales = (await pide("/api/fotos/config", { cookie, cuerpo: { modo: "reales" } }))[0];
 console.log(JSON.stringify(o));
