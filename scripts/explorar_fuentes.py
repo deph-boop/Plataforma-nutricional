@@ -31,6 +31,24 @@ def get(url, limite=600_000):
         return type(e).__name__, ""
 
 
+def buscar_terminos(s):
+    """Direcciones de términos de uso halladas en los sitemaps (de robots.txt) o en rutas habituales (máx. ~12 visitas)."""
+    _, rob = get(f"https://{s}/robots.txt", 100_000); time.sleep(2)
+    pend = re.findall(r"(?im)^sitemap:\s*(\S+)", rob)[:2] or [f"https://{s}/sitemap.xml"]
+    hall, vistos = [], 0
+    while pend and vistos < 6 and not hall:
+        u = pend.pop(0); vistos += 1
+        _, xml = get(u, 3_000_000); time.sleep(2)
+        locs = re.findall(r"<loc>\s*([^<\s]+)", xml)
+        hall = [l for l in locs if re.search(r"(?i)termin|condicion|legal|politica", l)]
+        pend += [l for l in locs if l.endswith(".xml") and re.search(r"(?i)page|static|institu|content|pagina", l)][:3]
+    for ruta in ([] if hall else ["/terminos-y-condiciones", "/terminos-condiciones", "/terminos", "/legal"]):
+        c, _ = get(f"https://{s}{ruta}", 50_000); time.sleep(2)
+        if c == 200:
+            hall.append(ruta); break
+    return hall[:4]
+
+
 def main():
     print("| Sitio | robots.txt | Portada | Plataforma | Reglas relevantes (Disallow de productos/categorías/búsqueda/api, Crawl-delay, Sitemap) |")
     print("|---|---|---|---|---|")
@@ -55,10 +73,13 @@ def main():
     for s in TERMINOS:
         c, html = get(f"https://{s}/"); time.sleep(2)
         links = sorted(set(re.findall(r"""href=["']([^"']*(?:termino|condicion|legal)[^"']*)["']""", html, re.I)))[:4]
+        if not links:   # la portada se arma con JavaScript: buscar en los sitemaps y en direcciones habituales
+            links = buscar_terminos(s)
         print(f"\n### {s} (portada {c}) · enlaces: {', '.join(links) or 'ninguno en el HTML'}")
         for l in links[:2]:
             url = l if l.startswith("http") else f"https://{s}{l if l.startswith('/') else '/' + l}"
             c2, t = get(url); time.sleep(2)
+            t = re.sub(r"<script[^>]*>.*?</script>", " ", t, flags=re.S) if len(t) > 200_000 else t
             t = re.sub(r"<[^>]+>", " ", t); t = re.sub(r"\s+", " ", t)
             trozos = [t[max(0, m.start() - 160):m.end() + 220] for m in re.finditer(
                 r"(?i)robot|automatizad|extrac|scrap|propiedad intelectual|reproduc|copiar|compilaci", t)]
