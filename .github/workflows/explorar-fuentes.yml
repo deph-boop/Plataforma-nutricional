@@ -35,3 +35,10 @@ jobs:
         run: |
           sitios=$(echo "${{ github.event.inputs.opciones }}" | sed -n 's/.*--muestra=\([^ ]*\).*/\1/p' | tr ',' ' ')
           python3 scripts/muestra_catalogo.py $sitios | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Qué datos pide una página de categoría (solo con la opción --red=url1,url2)
+        if: contains(github.event.inputs.opciones, '--red=')
+        run: |
+          pip install -q playwright==1.49.1
+          python -m playwright install --with-deps chromium > /dev/null
+          urls=$(echo "${{ github.event.inputs.opciones }}" | sed -n 's/.*--red=\([^ ]*\).*/\1/p' | tr ',' ' ')
+          python3 scripts/red_catalogo.py $urls | tee -a "$GITHUB_STEP_SUMMARY"
