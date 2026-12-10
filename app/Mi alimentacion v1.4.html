@@ -114,6 +114,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .chips.desliza{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:.15rem}
 .chips.desliza button{flex:none;white-space:nowrap}
 .chips button.on{background:var(--verde-cl);border-color:var(--verde-b);color:var(--verde);font-weight:600}
+.chips label.chip{border:1px solid var(--linea);border-radius:99px;padding:.3rem .6rem;font-size:.8rem;margin:0;display:inline-flex;align-items:center;gap:.3rem;color:inherit}
 .stepper{display:flex;align-items:center;gap:.5rem}
 .stepper button{width:34px;height:34px;border-radius:99px;border:1px solid var(--linea);background:var(--blanco);font-size:1.1rem;line-height:1}
 .stepper span{min-width:2.2rem;text-align:center;font-weight:600}
@@ -815,13 +816,15 @@ function vistaSemana(){
   </div>
   <button class="btn bloque grande" id="armar-semana" style="margin-bottom:.8rem">✨ ${Object.keys(S.plan||{}).length ? "Volver a armar mi semana" : "Armar mi semana automáticamente"}</button>
   ${Object.values(S.plan||{}).some(x=>x && x.auto) ? textoResumenPlan(S.prefs.ultimoPlan) : ""}
-
-  ${DIAS.map((d,i)=>{
+  ${selectorVistaCal()}
+  ${["quincena","mes"].includes(S.prefs.vistaCal) ? vistaCalLarga(S.prefs.vistaCal==="mes" ? 4 : 2) : DIAS.map((d,i)=>{
+    if(S.prefs.vistaCal==="dia" && i!==diaCal()) return "";
     const t = totalesDia(i);
     return `<div class="tarjeta ajustada">
       <div class="fila sep">
         <strong>${esc(d)}</strong>
-        <span class="chico">${minimo(t.nut,"kcal")}${r0(t.nut.kcal)} / ${r0(m.kcal)} kcal · ${clp(t.costo)}</span>
+        <span class="chico">${minimo(t.nut,"kcal")}${r0(t.nut.kcal)} / ${r0(m.kcal)} kcal · ${clp(t.costo)}
+          <button class="btn gris chica" data-regen-dia="${i}" title="Volver a armar solo este día" aria-label="Volver a armar ${esc(d)}">↻</button></span>
       </div>
       ${S.prefs.franjas.map(f=>{
         const s = slot(i,f); const rec = s ? receta(s.rec) : null;
@@ -846,6 +849,60 @@ function vistaSemana(){
     </div>`;
   }).join("")}
   ${tarjetaSemanas()}`;
+}
+/* §24 vistas del calendario: día · semana · quincena · mes. La quincena y el mes muestran la semana actual y, para
+   las siguientes, una semana guardada elegida por la persona (o repetir la actual). No se inventan comidas. */
+const VISTAS_CAL = [["dia","Día"],["semana","Semana"],["quincena","Quincena"],["mes","Mes"]];
+function diaCal(){ const d = S.prefs.diaCal; return d!=null ? d : (new Date().getDay()+6)%7; }
+function selectorVistaCal(){
+  const v = S.prefs.vistaCal || "semana";
+  return `<div class="chips" style="margin-bottom:.6rem">${VISTAS_CAL.map(([k,t])=>`<button class="chip ${v===k?"on":""}" data-vista-cal="${k}">${t}</button>`).join("")}</div>
+  ${v==="dia" ? `<div class="chips" style="margin-bottom:.6rem">${DIAS_C.map((d,i)=>`<button class="chip ${diaCal()===i?"on":""}" data-dia-cal="${i}">${d}</button>`).join("")}</div>` : ""}`;
+}
+function totalesDePlan(plan){ const bak = S.plan; S.plan = plan || {}; try{ return totalesSemana(); } finally { S.plan = bak; } }
+function planSemanaCal(w){
+  if(w===0) return {plan:S.plan, nombre:"Esta semana"};
+  const id = (S.prefs.calSemanas||{})[w] || "repite";
+  const g = semanasG().find(x=>x.id===id);
+  return g ? {plan:g.plan, nombre:g.nombre, id} : {plan:S.plan, nombre:"Repetir esta semana", id:"repite"};
+}
+function vistaCalLarga(nSem){
+  const lunes = new Date(FECHA+"T12:00:00"); lunes.setDate(lunes.getDate() - (lunes.getDay()+6)%7);
+  let total = 0;
+  const tarjetas = Array.from({length:nSem}, (_,w)=>{
+    const {plan, nombre, id} = planSemanaCal(w), t = totalesDePlan(plan);
+    total += t.costo;
+    const ini = new Date(lunes); ini.setDate(ini.getDate()+7*w);
+    const fecha = ini.toISOString().slice(0,10);
+    const dias = DIAS.map((d,i)=>{
+      const recs = S.prefs.franjas.map(f=>{ const s = (plan||{})[i+"|"+f]; const r = s ? receta(s.rec) : null; return r ? esc(r.nombre) : null; }).filter(Boolean);
+      return `<div class="chico" style="margin:.15rem 0"><strong>${DIAS_C[i]}</strong> ${recs.length ? recs.join(" · ") : "—"}</div>`;
+    }).join("");
+    return `<div class="tarjeta ajustada"><div class="fila sep"><strong>Semana del ${fechaCorta(fecha)}</strong><span class="chico">${clp(t.costo)}</span></div>
+      ${w===0 ? `<div class="chico">Tu semana actual (se edita en la vista Semana).</div>`
+        : `<select data-cal-sem="${w}" style="margin:.3rem 0"><option value="repite" ${id==="repite"?"selected":""}>Repetir esta semana</option>
+            ${semanasG().map(g=>`<option value="${esc(g.id)}" ${g.id===id?"selected":""}>${esc(g.nombre)}</option>`).join("")}</select>`}
+      ${dias}
+      ${w>0 && id!=="repite" ? `<button class="btn sec chica" data-sem-usa="${esc(id)}" style="margin-top:.3rem">Usar como semana actual</button>` : ""}</div>`;
+  }).join("");
+  return `<div class="tarjeta destacada"><strong>${nSem===4 ? "Mes" : "Quincena"}: ${clp(total)}</strong>
+    <div class="chico">Costo estimado de las ${nSem} semanas con los precios de hoy.
+    ${semanasG().length ? "Elige qué semana guardada comes cada semana." : "Guarda semanas que te gusten (abajo) para alternarlas."}</div></div>${tarjetas}`;
+}
+/* §24 volver a armar un solo día: los demás días quedan fijos mientras el planificador trabaja */
+function regeneraDia(dia){
+  const boton = document.querySelector(`[data-regen-dia="${dia}"]`); if(boton){ boton.disabled = true; boton.textContent = "…"; }
+  preparaPlanificador(()=>{ setTimeout(()=>{
+    const tmp = {}, evita = {};
+    Object.entries(S.plan||{}).forEach(([k,s])=>{ if(!s) return;
+      if(+k.split("|")[0]===dia){ if(s.fijo) tmp[k] = s; else evita[k] = s.rec; }   // lo fijado (📌) se respeta
+      else tmp[k] = Object.assign({}, s, {fijo:true, _tmp:!s.fijo}); });
+    const bak = S.plan; S.plan = tmp;
+    let r;
+    try{ r = planificaSemana((S.prefs.ultimoPlan||{}).modo || "equilibrado", evita); } catch(e){ S.plan = bak; render(); avisa("No pude armar el día."); return; }
+    Object.values(r.plan).forEach(s=>{ if(s && s._tmp){ delete s.fijo; delete s._tmp; } });
+    S.plan = r.plan; guardar("plan"); render(); avisa(`Listo: ${DIAS[dia].toLowerCase()} armado de nuevo.`);
+  }, 30); });
 }
 /* §24 semanas guardadas: copia del plan para repetirla después (máximo 12) */
 function semanasG(){ return S.prefs.semanas = S.prefs.semanas || []; }
@@ -4188,7 +4245,7 @@ function calzaFranja(d, f){
   return i<0 ? 0 : (i===0 ? 1 : 0.6);
 }
 /* Arma la semana. Devuelve {plan, resumen} sin tocar S.plan. */
-function planificaSemana(modo){
+function planificaSemana(modo, evita){   // evita: {k: id de receta} que no se repite en ese espacio (§24 volver a armar un día)
   const pr = S.prefs, W = PLAN_PESOS[modo] || PLAN_PESOS.equilibrado, m = metas();
   const porc = porcionesHogar();
   const res = pr.reserva==null ? 10 : n(pr.reserva);
@@ -4204,7 +4261,8 @@ function planificaSemana(modo){
     const k = d+"|"+f;
     if(fijos[k]) return;
     if(PLATO_FUERTE.includes(f) && fuente[d]!=null) return;
-    espacios.push({d, f, k, cands: comp.filter(x=>calzaFranja(x,f)>0)});
+    const cs = comp.filter(x=>calzaFranja(x,f)>0), sin = evita && evita[k] ? cs.filter(x=>x.id!==evita[k]) : cs;
+    espacios.push({d, f, k, cands: sin.length ? sin : cs});
   }));
   const vacios = espacios.filter(e=>!e.cands.length);
   const elegido = {};   // k → datos de receta
@@ -4640,7 +4698,15 @@ function modalCambiar(dia, franja){
       <button class="btn peligro" id="sl-quitar" ${s?"":"disabled"}>Quitar</button>
       <button class="btn" id="sl-guardar">Guardar</button>
     </div>
-    ${s ? `<button class="btn sec bloque" id="sl-fijar" style="margin-top:.5rem">${s.fijo ? "📌 Fijada: soltar" : "📌 Fijar (el planificador no la cambia)"}</button>` : ""}`);
+    ${s ? `<button class="btn sec bloque" id="sl-fijar" style="margin-top:.5rem">${s.fijo ? "📌 Fijada: soltar" : "📌 Fijar (el planificador no la cambia)"}</button>
+    <details style="margin-top:.5rem"><summary class="chico" style="cursor:pointer">Mover o duplicar a otros días</summary>
+      <label>Mover (intercambia con lo que haya ese día)</label>
+      <div style="display:flex;gap:.4rem"><select id="sl-mover">${DIAS.map((d,i)=>i===dia?"":`<option value="${i}">${esc(d)}</option>`).join("")}</select>
+        <button class="btn sec chica" id="sl-mover-ok">Mover</button></div>
+      <label>Duplicar en</label>
+      <div class="chips">${DIAS_C.map((d,i)=>i===dia?"":`<label class="chip"><input type="checkbox" data-dup="${i}" style="width:auto"> ${d}</label>`).join("")}</div>
+      <button class="btn sec chica" id="sl-dup-ok" style="margin-top:.4rem">Duplicar</button>
+    </details>` : ""}`);
   const por = () => { const v = parseFloat(String($("#sl-por").value).replace(",",".")); return v>0 ? v : porcionesHogar(); };
   const pone = id => {
     const nuevo = {rec:id, porciones:por()};
@@ -4662,6 +4728,18 @@ function modalCambiar(dia, franja){
     pone(id);
   });
   if($("#sl-fijar")) $("#sl-fijar").addEventListener("click", ()=>{ S.plan[k] = Object.assign({}, s, {fijo: !s.fijo}); guardar("plan"); cierraModal(); render(); });
+  if($("#sl-mover-ok")) $("#sl-mover-ok").addEventListener("click", ()=>{
+    const d2 = parseInt($("#sl-mover").value,10), k2 = d2+"|"+franja, otro = S.plan[k2];
+    S.plan[k2] = Object.assign({}, s); delete S.plan[k2].sobraDe;
+    if(otro){ S.plan[k] = Object.assign({}, otro); delete S.plan[k].sobraDe; } else delete S.plan[k];
+    guardar("plan"); cierraModal(); render(); avisa(`Movido al ${DIAS[d2].toLowerCase()}.`);
+  });
+  if($("#sl-dup-ok")) $("#sl-dup-ok").addEventListener("click", ()=>{
+    const ds = [...document.querySelectorAll("[data-dup]:checked")].map(x=>parseInt(x.dataset.dup,10));
+    if(!ds.length){ avisa("Marca al menos un día."); return; }
+    ds.forEach(d2=>{ const c = Object.assign({}, s); delete c.sobraDe; S.plan[d2+"|"+franja] = c; });
+    guardar("plan"); cierraModal(); render(); avisa(`Duplicado en ${ds.length} día(s).`);
+  });
 }
 function render(){
   const v = $("#vista");
@@ -4731,6 +4809,10 @@ function conecta(){
   if($("#volver-semana")) $("#volver-semana").addEventListener("click", ()=>ir("semana"));
   on("[data-slot]","click", e=>{ const [d,f] = e.currentTarget.dataset.slot.split("|"); modalCambiar(parseInt(d,10), f); });
   if($("#armar-semana")) $("#armar-semana").addEventListener("click", modalPlanificar);
+  on("[data-vista-cal]","click", e=>{ S.prefs.vistaCal = e.currentTarget.dataset.vistaCal; guardar("prefs"); render(); });
+  on("[data-dia-cal]","click", e=>{ S.prefs.diaCal = parseInt(e.currentTarget.dataset.diaCal,10); guardar("prefs"); render(); });
+  on("[data-regen-dia]","click", e=>{ e.stopPropagation(); regeneraDia(parseInt(e.currentTarget.dataset.regenDia,10)); });
+  on("[data-cal-sem]","change", e=>{ S.prefs.calSemanas = Object.assign({}, S.prefs.calSemanas, {[e.currentTarget.dataset.calSem]: e.currentTarget.value}); guardar("prefs"); render(); });
   if($("#ver-rescate")) $("#ver-rescate").addEventListener("click", modalRescate);
   if($("#rec-compat")) $("#rec-compat").addEventListener("click", ()=>{ REC_COMPAT = !REC_COMPAT; render(); });
   if($("#rec-fav")) $("#rec-fav").addEventListener("click", ()=>{ REC_FAV = !REC_FAV; render(); });
