@@ -44,3 +44,9 @@
 | 2026-12-10 | Acuenta no se lee (403 a su mapa de productos) aunque el propietario lo autorizó; Mayorista 10 es ahora Super10 sin catálogo en línea | No evadir bloqueos (CLAUDE.md); solo se puede leer lo que se publica sin restricción |
 | 2026-12-10 | Deporte: gasto extra (MET − 1) sobre el reposo y "usar mi rutina como nivel de actividad" (1,2 + ejercicio diario ÷ basal) | Evita contar dos veces el gasto basal y que el factor de actividad y el ejercicio se sumen |
 | 2026-12-10 | Las 1.494 recetas propuestas por IA se usan en el plan con la etiqueta "por revisar"; el propietario las revisa por partes al cocinarlas | Decisión del propietario |
+
+## 2026-12-10 · Fotos con IA: ficha visual + FLUX.2 klein, sin aprobación automática
+- Se vuelve a la IA (el propietario entregó una especificación detallada) pero con FLUX.2 klein (más realista que FLUX.1
+  schnell), una ficha visual por receta y control de calidad de 100 puntos. Se parte con un piloto de 20 recetas gratis.
+- Nada se aprueba solo: el revisor de visión es pequeño y puede equivocarse en detalles; decide el propietario.
+- Las fotos reales quedan como modo alternativo. Cualquier proveedor pagado espera presupuesto y autorización.

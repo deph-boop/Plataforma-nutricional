@@ -149,3 +149,10 @@ Una visita por sitio a robots.txt y portada desde GitHub Actions (run 4785230793
 - Pixabay API (pixabay.com/api/docs): prohíbe enlazar permanente; se descarga y guarda solo la foto aprobada (cumple). Sin descargas masivas. Clave gratis: secreto PIXABAY_API_KEY.
 - Openverse API (api.openverse.org): sin clave; solo se aceptan CC BY, CC BY-SA, CC0 y dominio público (se descartan NC y ND).
 - Fotos con marcas o logos visibles: no usar (Pexels/Pixabay lo restringen para uso comercial); el filtro descarta títulos con "logo".
+
+## 2026-12-10 · Fotos 4: modelos de IA para el piloto (§53)
+- FLUX.2 klein 4B en Workers AI: https://developers.cloudflare.com/workers-ai/models/flux-2-klein-4b/ (entrada multipart,
+  precio por mosaico de 512). Imágenes generadas: se acreditan como "Imagen generada con IA (Workers AI · FLUX.2 klein)",
+  nunca como fotografía real.
+- Llama 3.2 11B Vision (revisor): https://developers.cloudflare.com/workers-ai/models/llama-3.2-11b-vision-instruct/ (licencia Meta, aceptada con "agree").
+- Referencia de precios (no usado): OpenAI gpt-image-1.5 https://platform.openai.com/docs/models/gpt-image-1.5

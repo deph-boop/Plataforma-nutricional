@@ -13,3 +13,13 @@ Cualquier servicio pagado requiere autorización previa del propietario.
 ## 2026-12-10 · Fotos de recetas con Workers AI
 - Workers AI: $0 dentro del tramo gratis diario (10.000 neuronas). En el plan gratis de Workers no se cobra: al pasar el tramo, se rechaza la llamada. Costo real por imagen: medir en el panel de Cloudflare tras la prueba antes de generar las 1.500.
 - Fotos diarias: Wikimedia Commons es gratis; la IA usa ~10 imágenes al día (tope 20) dentro del tramo gratis de Workers AI.
+
+## 2026-12-10 · Fotos 4: piloto IA con ficha visual (§53)
+- Por intento: 1 imagen FLUX.2 klein 1024×816 (4 mosaicos × 26,05 ≈ 105 neuronas, precio publicado) + 1 revisión
+  (se mide con los tokens que devuelve el modelo; estimado 20–40). Por receta, 1 a 3 intentos ≈ 125–435 neuronas.
+- Piloto 20 recetas: ≤ ~8.700 neuronas en el peor caso; el tope propio de 8.000/día lo reparte en 1–2 días. Costo $0.
+- Todas (1.556), estimado con ~2 intentos por receta (≈270 neuronas): ~420.000 neuronas.
+  · Gratis: ~30 recetas/día → ~2 meses. $0.
+  · Workers Paid (US$5/mes + US$0,011 por 1.000 neuronas sobre 10.000/día): ≈ US$5 de uso + el plan. REQUIERE AUTORIZACIÓN.
+  · OpenAI gpt-image-1.5 calidad media (US$0,034/imagen): ≈ US$55–110 según 1–2 intentos. REQUIERE AUTORIZACIÓN.
+- Cifras estimadas con precios publicados; medir el uso real del piloto en el panel de Cloudflare antes de decidir.

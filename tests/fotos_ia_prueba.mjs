@@ -1,0 +1,80 @@
+// Prueba del piloto de fotos con IA desde la ficha visual (worker/ficha.js + worker/fotos_reales.js), sin internet:
+// D1 = SQLite en memoria, Workers AI simulado (FLUX.2 por multipart y revisor de visión con puntaje sobre 100).
+import { DatabaseSync } from "node:sqlite";
+import { createHash } from "node:crypto";
+import { api } from "../worker/index.js";
+import { _reiniciaCache } from "../worker/acceso.js";
+import { buscaLote } from "../worker/fotos_reales.js";
+import { fichaVisual } from "../worker/ficha.js";
+
+const sql = new DatabaseSync(":memory:");
+const stmt = (q, args = []) => ({ bind: (...a) => stmt(q, a), all: async () => ({ results: sql.prepare(q).all(...args) }),
+  first: async () => sql.prepare(q).get(...args) ?? null, run: async () => { sql.prepare(q).run(...args); return {}; }, _run() { sql.prepare(q).run(...args); } });
+const DB = { prepare: q => stmt(q), batch: async l => { sql.exec("BEGIN"); try { l.forEach(s => s._run()); sql.exec("COMMIT"); } catch (e) { sql.exec("ROLLBACK"); throw e; } return []; } };
+const R = [
+  { id: "t:alb", nombre: "Albóndigas de pollo con puré de papa", momento: "almuerzo", b: 0 },
+  { id: "t:sal", nombre: "Salmón al horno con camote y espárragos", momento: "cena", b: 0 },
+  { id: "t:otra", nombre: "Ensalada de pepino", momento: "ensalada", b: 0 }];
+const DETALLE = {
+  "t:alb": { porciones: 4, pasos: ["Mezcla el pollo con pan rallado, huevo y cebolla; forma albóndigas.", "Cuece las papas y haz un puré con leche.", "Sirve con salsa de tomate."],
+    ing: [{ n: "Pollo, molido, crudo", g: 500 }, { n: "Pan, francés o vienés", g: 40 }, { n: "Huevo, entero, crudo, fresco", g: 50 }, { n: "Cebollas, crudo", g: 80 },
+      { n: "Papas, pulpa y piel, crudo", g: 800 }, { n: "Leche, bajo en grasa", g: 120 }, { n: "Sal, de mesa", g: 4 }, { n: "Salsa de tomate, en conserva", g: 300 }, { n: "Aceite, maravilla", g: 10 }] },
+  "t:sal": { porciones: 2, pasos: ["Hornea el salmón y el camote 20 minutos.", "Cuece los espárragos al vapor."],
+    ing: [{ n: "Pescado, salmón, rosado, crudo", g: 300 }, { n: "Camote, crudo, sin preparar", g: 400 }, { n: "Espárragos, crudo", g: 200 }, { n: "Aceite, oliva", g: 10 }, { n: "Sal, de mesa", g: 2 }] } };
+const ARCH = { "/datos/recetas_fotos.json": { recetas: R }, "/datos/recetas_detalle/00.json": DETALLE, "/datos/fotos_piloto.json": { recetas: ["t:alb", "t:sal"] } };
+const ASSETS = { fetch: async rq => { const p = new URL(rq.url).pathname; return ARCH[p] ? new Response(JSON.stringify(ARCH[p])) : new Response("no", { status: 404 }); } };
+const prompts = [], llamadas = { flux2: 0, vision: 0, agree: 0 };
+let turno = 0;
+const AI = { run: async (modelo, e) => {
+  if (modelo.includes("flux-2-klein")) {
+    if (!e.multipart || !/multipart\/form-data/.test(e.multipart.contentType)) throw new Error("se esperaba multipart");
+    const fd = await new Response(e.multipart.body, { headers: { "content-type": e.multipart.contentType } }).formData();
+    prompts.push({ prompt: fd.get("prompt"), w: fd.get("width"), h: fd.get("height") }); llamadas.flux2++;
+    return { image: btoa("\xff\xd8\xffIMG" + llamadas.flux2) };
+  }
+  if (modelo.includes("vision")) {
+    if (e.prompt === "agree") { llamadas.agree++; return { response: "ok" }; }
+    if (!llamadas.agree) throw new Error("5016: Prior to using this model, you must submit the prompt 'agree'");
+    llamadas.vision++; turno++;
+    const alb = e.messages[0].content.includes("Albóndigas");
+    const bien = alb && turno === 2;                                   // albóndigas: 1.º falla (sin puré y con limón), 2.º pasa
+    const p = bien ? [24, 19, 14, 9, 9, 9, 5, 5] : [18, 14, 12, 7, 7, 6, 3, 3];
+    const k = ["ingredient_fidelity", "proportions", "photorealism", "cooking_fidelity", "textures_colors", "composition", "visual_identity", "technical_quality"];
+    return { response: "```json\n" + JSON.stringify({ expected: alb ? [true, bien] : [true, true, true], extra_foods: alb && !bien ? ["lemon wedges", "tomato sauce"] : [],
+      main_ingredient_correct: true, scores: Object.fromEntries(k.map((x, i) => [x, p[i]])), critical_errors: [], corrections: bien ? "" : "Show the mash." }) + "\n```",
+      usage: { prompt_tokens: 2500, completion_tokens: 120 } };
+  }
+  throw new Error("modelo desconocido " + modelo);
+} };
+const env = { AI, DB, ASSETS, CODIGO_INICIAL_SHA256: createHash("sha256").update("PRUEBA-123").digest("hex") };
+_reiniciaCache();
+globalThis.fetch = async () => new Response("no", { status: 404 });
+const pide = async (ruta, { cuerpo, cookie = "" } = {}) => {
+  const h = cookie ? { cookie } : {}; if (cuerpo !== undefined) h["content-type"] = "application/json";
+  const r = await api(new Request("https://x" + ruta, { method: cuerpo === undefined ? "GET" : "POST", headers: h, body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo) }), env);
+  const t = r.headers.get("content-type") || ""; return [r.status, t.startsWith("image/") ? t : await r.json()];
+};
+const o = {};
+o.ficha = fichaVisual({ ...R[0], ...DETALLE["t:alb"] });
+o.lote1 = await buscaLote(env);                     // piloto: albóndigas (2 intentos)
+o.lote2 = await buscaLote(env);                     // piloto: salmón (3 intentos, ninguno llega a 90)
+o.lote3 = await buscaLote(env);                     // piloto terminado
+o.llamadas = { ...llamadas };
+o.prompts = prompts.map(p => [p.w, p.h, /Corrections from the previous attempt/.test(p.prompt), /Make clearly visible: mashed potatoes/.test(p.prompt), /Remove: lemon wedges\./.test(p.prompt)]);
+const r = await api(new Request("https://x/api/auth/primer-admin", { method: "POST", headers: { "content-type": "application/json" },
+  body: JSON.stringify({ codigo: "PRUEBA-123", usuario: "dueno", clave: "una-clave-larga-1" }) }), env);
+const cookie = "ma_s=" + (r.headers.get("set-cookie") || "").match(/ma_s=([a-f0-9]*)/)[1];
+const [, pend] = await pide("/api/fotos/pendientes", { cookie });
+o.ia = pend.ia;
+o.recetas = pend.recetas.map(x => ({ receta: x.receta, etapa: x.trabajo.etapa, intentos: x.trabajo.intentos, estructura: x.trabajo.ficha.estructura,
+  ocultos: x.trabajo.ficha.ocultos, log: x.trabajo.intentos_log.map(i => [i.intento, i.puntaje, i.aprobada, i.detalle.criticos]), cands: x.cands.map(c => [c.n, c.revision.detalle]) }));
+o.aprobar = await pide("/api/fotos/aprobar", { cookie, cuerpo: { receta: "t:alb", n: 91 } });
+o.etapaAlb = sql.prepare("SELECT etapa FROM foto_trabajo WHERE receta = 't:alb'").get().etapa;
+o.auditoria = sql.prepare("SELECT COUNT(*) AS c FROM foto_intento WHERE receta = 't:alb'").get().c;     // el historial queda tras aprobar
+o.configMala = (await pide("/api/fotos/config", { cookie, cuerpo: { modo: "todo" } }))[0];
+o.config = (await pide("/api/fotos/config", { cookie, cuerpo: { umbral: 85 } }))[1].config;
+turno = 0;
+o.regenerar = (await pide("/api/fotos/regenerar", { cookie, cuerpo: { receta: "t:sal", nota: "Que el camote vaya en cubos" } }))[1];
+o.notaEnPrompt = /Owner's note: Que el camote vaya en cubos/.test(prompts[prompts.length - 1].prompt);
+o.neuronas = (await pide("/api/fotos/pendientes", { cookie }))[1].hoy;
+console.log(JSON.stringify(o));

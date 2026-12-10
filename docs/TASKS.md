@@ -94,4 +94,9 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.40 | §51.5 Registro de hidratación | Pendiente | — |
 | 4.41 | §51.4 Fotos: todo lo del nombre visible y separado, 3 opciones, revisor automático, cada 10 min hasta el tramo gratis | Hecho (probado con IA simulada; falta ver resultados reales en el sitio) | tests/test_worker.py::test_fotos_diarias_y_aprobacion |
 | 4.42 | §51.4 Fotos REALES por las características de la receta (Pexels/Pixabay con clave, Openverse, Commons) + revisor ordena las 3 mejores; IA apagada | Hecho (probado con bancos simulados; falta clave de Pexels del propietario y ver resultados reales) | tests/test_worker.py::test_fotos_diarias_y_aprobacion |
+| 4.43 | §53 Ficha visual por receta (worker/ficha.js) + detalle de recetas para el Worker | Hecho | tests/test_worker.py::test_fotos_ia_piloto_con_ficha_visual |
+| 4.44 | §53 Piloto IA: FLUX.2 klein + control de calidad 100 puntos, 3 intentos con correcciones, panel con modos/umbral/regenerar | Hecho (probado con IA simulada; falta ver el piloto real en el sitio) | tests/test_worker.py::test_fotos_ia_piloto_con_ficha_visual |
+| 4.45 | §53 Revisar el piloto (20 recetas) con el propietario y ajustar reglas/umbral | Pendiente | — |
+| 4.46 | §53 Pasar a "IA en todas" (gratis ~30/día) o pagado con presupuesto autorizado | Pendiente (requiere decisión del propietario) | — |
+| 4.47 | §53 Variantes WebP, base numérica de propiedades con fuentes, investigación de recetas complejas, imágenes de referencia | Pendiente | — |
 

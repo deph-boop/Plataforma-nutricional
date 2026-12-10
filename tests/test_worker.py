@@ -94,3 +94,31 @@ def test_fotos_diarias_y_aprobacion():
     assert o["mapa"]["creditos"] == {"t:albondigas": "Foto: Ana Pérez · Licencia de Pexels · Pexels"}
     assert o["lote3"]["revisadas"] == 1 and o["iaManual"][0] == 200 and o["iaManual"][1]["revision"]["ok"] is True
     assert o["quitar"] == 200 and o["imgQuitada"] == 404 and o["lote4"].get("sinPresupuesto") is True
+
+
+def test_fotos_ia_piloto_con_ficha_visual():
+    """Piloto de fotos con IA: ficha visual por receta, hasta 3 intentos con correcciones, calidad sobre 100, el admin elige."""
+    r = subprocess.run(["node", "--no-warnings", str(RAIZ / "tests" / "fotos_ia_prueba.mjs")], capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr
+    o = json.loads(r.stdout.strip().splitlines()[-1])
+    f = o["ficha"]
+    # ficha: 1 porción de 4, lo de adentro no se muestra, nada de adornos que no están en la receta
+    assert f["serving_count"] == 4 and f["recipe_structure"] == "plato"
+    assert [c["es"] for c in f["main_components"]] == ["Albóndigas de pollo", "puré de papa"]
+    assert {"en": "egg", "como": "interno"} in f["hidden_ingredients"] and {"en": "salt", "como": "no_visible"} in f["hidden_ingredients"]
+    assert "lemon wedges" in f["prohibited_ingredients"] and "fresh parsley" in f["prohibited_ingredients"]
+    assert next(x for x in f["visible_ingredients"] if x["en"] == "ground chicken")["g"] == 125
+    assert "no grill marks" in f["positive_prompt"] and "single serving" in f["positive_prompt"]
+    # piloto: albóndigas pasa en el 2.º intento (con las correcciones del 1.º); salmón usa los 3 y queda para el admin
+    assert o["lote1"]["intentos"] == 2 and o["lote2"]["intentos"] == 3 and o["lote3"]["terminado"] is True
+    assert o["llamadas"] == {"flux2": 5, "vision": 5, "agree": 1}
+    assert o["prompts"][0] == ["1024", "816", False, False, False] and o["prompts"][1] == ["1024", "816", True, True, True]
+    assert o["ia"]["pilotoTotal"] == 2 and o["ia"]["pilotoHechas"] == 2 and o["ia"]["enRevision"] == 2 and o["ia"]["puntajePromedio"] == 75
+    alb, sal = o["recetas"]
+    assert alb["log"] == [[1, 70, False, ["alimentos que no están en la receta: lemon wedges"]], [2, 94, True, []]]
+    assert alb["cands"][0] == [91, "Calidad 94/100: pasa"]
+    assert sal["etapa"] == "revision_manual" and sal["cands"][0][1] == "Calidad 70/100: bajo el mínimo de 90"
+    # aprobar deja la foto fija y conserva el historial (auditoría); configuración y regenerar con nota
+    assert o["aprobar"][1]["credito"] == "Imagen generada con IA (Workers AI · FLUX.2 klein)" and o["etapaAlb"] == "aprobada" and o["auditoria"] == 2
+    assert o["configMala"] == 400 and o["config"]["umbral"] == "85"
+    assert o["regenerar"]["hechos"] == 3 and o["notaEnPrompt"] is True and o["neuronas"]["agotado"] is False

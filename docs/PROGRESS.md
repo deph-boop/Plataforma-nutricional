@@ -1,5 +1,13 @@
 # Progreso
 
+## Estado actual (2026-12-10, fotos 4) — PILOTO IA CON FICHA VISUAL
+- Implementada la especificación del propietario (MASTER_SPEC §53): ficha visual por receta, FLUX.2 klein, control de
+  calidad de 100 puntos (umbral 90), hasta 3 intentos con correcciones, revisión manual obligatoria.
+- El cron quedó en modo "piloto": 1 receta cada 10 min de las 20 de app/datos/fotos_piloto.json, $0 (tramo gratis).
+  El propietario puede cambiar a "Fotos reales" o "IA en todas" desde /fotos-revisar.html.
+- Próxima acción: el propietario revisa el piloto; con eso se ajusta el umbral/reglas y se decide cómo seguir (§53.4).
+  Verificar que la respuesta real de FLUX.2 klein trae `image` (solo probado con simulación).
+
 ## Estado actual (2026-12-10, fotos 3)
 - El propietario vio las fotos con IA: "se ven muy falsas". IA apagada (IA_ACTIVA = false). Ahora el cron busca fotos
   REALES con los componentes de la receta (Openverse y Commons sin clave; Pexels/Pixabay cuando haya clave), el

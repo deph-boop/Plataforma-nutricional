@@ -10,6 +10,8 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 HTML = RAIZ / "app" / "Mi alimentacion v1.4.html"
 SALIDA = RAIZ / "app" / "datos" / "recetas_fotos.json"
+DETALLE = RAIZ / "app" / "datos" / "recetas_detalle"   # bloques de 100 recetas con ingredientes completos y pasos (ficha visual)
+BLOQUE = 100
 
 def recetas(html):
     dec = json.JSONDecoder(); vistos = {}
@@ -43,6 +45,17 @@ def main():
     lista = [{"id": r["id"], "nombre": r["nombre"], "momento": r.get("momento"), "ing": ings(r), **({"tieneFoto": True} if con(r) else {})}
              for r in rs if not any(k in r["id"] for k in REFERENCIAS)]
     lista.sort(key=lambda r: (bool(r.get("tieneFoto")), r["id"].startswith("casa:fit"), r["id"]))
+    # detalle para la ficha visual: nombre del catálogo y gramos de TODA la receta (la ficha divide por porciones)
+    por_id = {r["id"]: r for r in rs}
+    DETALLE.mkdir(parents=True, exist_ok=True)
+    for f in DETALLE.glob("*.json"): f.unlink()
+    for k in range(0, len(lista), BLOQUE):
+        bloque = {}
+        for x in lista[k:k + BLOQUE]:
+            r = por_id[x["id"]]; x["b"] = k // BLOQUE
+            bloque[r["id"]] = {"porciones": r.get("porciones"), "pasos": r.get("pasos", []),
+                "ing": [{"n": cat.get(i.get("ref")) or alims.get(i.get("alim")) or "?", "g": i.get("g")} for i in r.get("ing", [])]}
+        (DETALLE / f"{k // BLOQUE:02d}.json").write_text(json.dumps(bloque, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     SALIDA.write_text(json.dumps({"recetas": lista}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     sin_ing = sum(1 for r in lista if not r["ing"])
     print(f"{len(rs)} recetas · {len(lista)} en la lista ({sum(1 for r in lista if r.get('tieneFoto'))} ya con foto, al final) · "

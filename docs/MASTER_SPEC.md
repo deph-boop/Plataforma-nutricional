@@ -895,3 +895,47 @@ El propietario pidió dejar en un solo lugar todo lo que ha pedido. Detalle en c
 - Sin pagar: todo dentro de tramos gratis; cualquier gasto se pregunta antes (CLAUDE.md).
 - Respuestas en español simple con ESTADO / COMPLETADO / DATOS / PRUEBAS / LIMITACIONES / COSTOS / SIGUIENTE PASO.
 - No inventar datos; no evadir bloqueos de sitios; no guardar claves ni datos personales en el repositorio.
+
+## 53. SISTEMA AUTOMATIZADO DE FOTOS GASTRONÓMICAS CON IA (2026-12-10, especificación del propietario, secciones 1–20)
+
+### 53.1 Auditoría (qué se reutilizó)
+- Recetas: `app/Mi alimentacion v1.4.html` (ingredientes con gramos, porciones, pasos). El exportador
+  `scripts/exporta_recetas_fotos.py` ahora también escribe `app/datos/recetas_detalle/NN.json` (bloques de 100 recetas)
+  para que el Worker lea ingredientes, gramos y pasos sin cargar el HTML completo.
+- Worker: `worker/fotos_reales.js` (cola, cron cada 10 min, revisión, aprobación, conteo de neuronas) y `worker/platos.js`
+  (componentes del nombre). Se conserva el flujo de fotos reales (§51.4) como modo "reales".
+- Nuevo: `worker/ficha.js` (motor de interpretación culinaria + ficha visual + prompt + control de calidad).
+
+### 53.2 Ficha visual (JSON guardado en D1, tabla foto_trabajo.ficha, con versión)
+- Campos: receta, estructura (23 tipos: plato, bowl, sopa, crema, guiso, sandwich, hamburguesa, ensalada, batido, huevo,
+  repostería, postre, rellena, capas, untable, empanada, pizza, puré, bocadillo, único, mezclada…), porción por persona
+  (g), ingredientes con clase de visibilidad, métodos de cocción (leídos de los pasos), vajilla, cámara, fondo, prohibidos,
+  prompt positivo (inglés), prompt negativo, confianza e incertidumbres.
+- Visibilidad: visible / secundario / mezclado / triturado / interno (dentro de la masa: pan, huevo, avena en albóndigas
+  o hamburguesas) / absorbido / base líquida / solo brillo (aceite) / solo color / no visible (sal, especias).
+- Propiedades físicas: solo cualitativas y rangos ESTIMADOS (p. ej. arroz seco rinde 2,3–3,0 veces), marcadas como estimadas;
+  no se inventan valores exactos. Falta una base numérica con fuentes (etapa posterior).
+- Identidad fotográfica fija: editorial, luz natural lateral, 5:4 (1024×816), 45–65°, 50–85 mm, fondo piedra oscura /
+  madera / neutro, cerámica mate, sin texto, sin manos, sin adornos que no estén en la receta (perejil, limón, etc.).
+  Cocina tradicional chilena → greda. Fondo y color de plato por receta (fijos, no al azar en cada intento).
+
+### 53.3 Generación y control de calidad
+- Modelo: FLUX.2 klein 4B en Workers AI (≈105 neuronas por imagen, dentro del tramo gratis).
+- Revisor: Llama 3.2 11B Vision, 100 puntos: ingredientes 25 · proporciones 20 · realismo 15 · cocción 10 · texturas y
+  colores 10 · composición 10 · estilo 5 · calidad técnica 5. Umbral 90 (ajustable 50–100 en la página).
+- Errores críticos (rechazo aunque el puntaje alcance): ingrediente principal equivocado, componente del nombre ausente,
+  alimentos agregados que no están en la receta.
+- Si no pasa: se genera de nuevo con correcciones ("Make clearly visible: …", "Remove: …"); máximo 3 intentos, luego
+  revisión manual. NADA se aprueba solo: el propietario elige en /fotos-revisar.html.
+- Estados (foto_trabajo.etapa): analizando → generando → evaluando → requiere_correccion → revision_manual → aprobada /
+  rechazada. Cada intento queda en foto_intento (prompt, puntaje, detalle, neuronas).
+- Panel: modos 🧪 Piloto (20 recetas, `app/datos/fotos_piloto.json`) / 🤖 IA en todas / 📷 Fotos reales; umbral; ficha
+  visual y prompt por receta; puntajes por intento; nota del propietario + "↻ Regenerar (hasta 3 intentos)".
+
+### 53.4 Costos y etapas
+- Piloto 20 recetas: $0 (tramo gratis, tope propio 8.000 neuronas/día). Ver COSTS.md.
+- Las 1.556 recetas: gratis a ~30 recetas por día (~2 meses), o pagado más rápido SOLO con autorización del propietario.
+- Pendiente (no implementado, con motivo): variantes WebP en varios tamaños (no hay procesamiento de imágenes gratis
+  en el Worker; se guarda la imagen en D1); módulo de investigación de recetas complejas; base numérica de propiedades
+  con fuentes; imágenes de referencia de estilo (los enlaces de ChatGPT no se pueden abrir desde la sesión); proveedor
+  pagado (OpenAI) que requiere presupuesto autorizado.

@@ -74,6 +74,8 @@ o.plato = describePlato(R[0].nombre);
 o.tildes = o.plato.partes.map(p => conTildes(R[0].nombre, p.es));
 o.prompt = promptDe(R[0], 1);
 o.busquedas = busquedas(R[0]);
+// este archivo prueba el modo "fotos reales" (el modo por defecto ahora es el piloto con IA: tests/fotos_ia_prueba.mjs)
+sql.exec("CREATE TABLE IF NOT EXISTS foto_config (clave TEXT PRIMARY KEY, valor TEXT NOT NULL); INSERT INTO foto_config VALUES ('modo', 'reales')");
 o.lote1 = await buscaLote(env);                    // cron: fotos reales de la 1.ª receta, revisadas, quedan las 3 mejores
 o.lote2 = await buscaLote(env);                    // "Pantrucas": nada encontrado → sin_real (no frena la cola)
 o.llamadas = { ...llamadas };

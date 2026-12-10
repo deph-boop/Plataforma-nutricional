@@ -1,4 +1,11 @@
 # Cambios
+## 2026-12-10 · Fotos 4: piloto IA con ficha visual y control de calidad (§53)
+- worker/ficha.js: interpretación culinaria (visibilidad, cocción, estructura, porción), ficha JSON, prompt y revisión 100 puntos.
+- worker/fotos_reales.js: modos piloto / ia / reales; FLUX.2 klein; 3 intentos con correcciones; tablas foto_config,
+  foto_trabajo, foto_intento; API /api/fotos/config y /api/fotos/regenerar.
+- scripts/exporta_recetas_fotos.py: bloques app/datos/recetas_detalle/; scripts/fichas_fotos.mjs: estadísticas y lista piloto.
+- app/fotos-revisar.html: modos, umbral, ficha visual, puntajes por intento, nota y "Regenerar".
+
 ## 2026-12-10 · Fotos 3: fotos reales por las características, IA apagada
 - worker/fotos_reales.js: búsquedas con los componentes en inglés; Pexels/Pixabay (con clave), Openverse y Commons;
   revisor ordena hasta 6 y quedan 3; sin aprobación automática; IA apagada en el cron.

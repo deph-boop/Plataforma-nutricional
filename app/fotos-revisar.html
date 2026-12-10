@@ -14,6 +14,10 @@ h2{font-size:1rem;margin:0 0 .5rem}
 .opciones{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .comp{display:inline-block;background:#232c26;border:2px solid #000;padding:1px 6px;margin:0 4px 4px 0;font-size:.78rem}
 .rev{display:block;margin-top:3px}.rev.si{color:var(--verde)}.rev.no{color:var(--rojo)}
+details{margin-top:8px;font-size:.8rem;color:var(--gris)}details summary{cursor:pointer;color:var(--tinta);font-weight:700}
+details li{margin:2px 0}.prompt{white-space:pre-wrap;background:#0e1310;border:2px solid #000;padding:6px;font-family:ui-monospace,monospace;font-size:.72rem}
+.modos{display:flex;gap:6px;flex-wrap:wrap;margin:.5rem 0}.modos button.activo{background:var(--ambar)}
+textarea{width:100%;box-sizing:border-box;font:inherit;font-size:.85rem;background:#0e1310;color:var(--tinta);border:2px solid #000;padding:6px;margin-top:6px}
 .solas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .op{background:#0e1310;border:2px solid #000}.op img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
 .op .tx{padding:6px;font-size:.74rem;color:var(--gris);line-height:1.3;word-break:break-word}
@@ -39,24 +43,52 @@ const $ = s => document.querySelector(s), esc = t => String(t ?? "").replace(/[&
 const pide = (ruta, cuerpo) => fetch(ruta, cuerpo === undefined ? {credentials:"same-origin"} :
   {method:"POST", credentials:"same-origin", headers:{"content-type":"application/json"}, body:JSON.stringify(cuerpo)})
   .then(r => r.json().then(j => r.ok ? j : Promise.reject(j.error || ("Error " + r.status)), () => Promise.reject("Error " + r.status)));
+const ETAPA = {analizando: "analizando", generando: "generando", evaluando: "evaluando", requiere_correccion: "corrigiendo",
+  revision_manual: "espera tu revisión", aprobada: "aprobada", rechazada: "rechazada", error: "error", pendiente: "pendiente"};
+const PUNTOS = {ingredient_fidelity: "ingredientes /25", proportions: "proporciones /20", photorealism: "realismo /15", cooking_fidelity: "cocción /10",
+  textures_colors: "texturas y colores /10", composition: "composición /10", visual_identity: "estilo /5", technical_quality: "calidad técnica /5"};
+function fichaHTML(t){
+  const OC = {interno: "dentro de la masa", no_visible: "no se ve", brillo: "solo un brillo", absorbido: "absorbido", color: "solo da color", triturado: "molido", mezclado: "mezclado", base_liquida: "es el líquido"};
+  const f = t.ficha, li = xs => xs && xs.length ? "<ul>" + xs.map(x => `<li>${esc(String(x).replace(/: (\w+)$/, (m, k) => ": " + (OC[k] || k)))}</li>`).join("") + "</ul>" : " —";
+  return `<div class="chico">Estado: <b>${esc(ETAPA[t.etapa] || t.etapa)}</b> · intentos: ${t.intentos}</div>` + (f ? `<details><summary>Ficha visual (lo que se le pidió a la IA)</summary>
+    Estructura: <b>${esc(f.estructura)}</b> · porción ≈ ${f.porcion_g} g · confianza ${Math.round(f.confianza * 100)} %<br>
+    Se ve:${li(f.visibles)}Mezclado en la preparación:${li(f.mezclados)}No se ve (adentro, disuelto o brillo):${li(f.ocultos)}
+    Prohibido agregar:${li(f.prohibidos)}Vajilla: ${esc(f.vajilla)} · cámara: ${esc(f.camara)} · fondo: ${esc(f.fondo)}
+    ${f.incertidumbres.length ? "<br>Dudas:" + li(f.incertidumbres) : ""}<div class="prompt">${esc(f.prompt)}</div></details>` : "") +
+    (t.intentos_log.length ? `<details><summary>Puntajes por intento</summary>${t.intentos_log.map(i => `<b>Intento ${i.intento}: ${i.puntaje ?? "—"}/100</b>
+      ${i.detalle.puntos ? "<br>" + Object.entries(i.detalle.puntos).map(([k, v]) => `${PUNTOS[k] || k}: ${v}`).join(" · ") : ""}
+      ${(i.detalle.criticos || []).length ? "<br>Errores críticos: " + esc(i.detalle.criticos.join("; ")) : ""}
+      ${i.detalle.correcciones ? "<br>Corrección pedida: " + esc(i.detalle.correcciones) : ""}`).join("<hr>")}</details>` : "");
+}
 function carga(){
   pide("api/fotos/pendientes").then(d => {
     const pct = d.total ? Math.round(d.aprobadas * 100 / d.total) : 0;
-    const h = d.hoy;
+    const h = d.hoy, ia = d.ia || {};
+    const MODOS = {piloto: "🧪 Piloto IA (" + ia.pilotoTotal + " recetas)", ia: "🤖 IA en todas", reales: "📷 Fotos reales"};
     $("#estado").innerHTML = `<b>${d.aprobadas}</b> de ${d.total} recetas con foto (${pct} %) · ${d.aprobadasSolas} aprobadas solas · ${d.porRevisar} esperan tu elección
       <div class="barra"><i style="width:${pct}%"></i></div>
       Hoy: ${h.imagenes} imágenes y ${h.revisiones} revisiones · uso gratis ${h.neuronas} de ${h.presupuesto} ${h.agotado ? "· <b>tope gratis de hoy alcanzado</b>" : ""}<br>
-      <button id="buscar">＋ Traer más ahora</button> <span class="chico">(solas llega 1 receta cada 10 min; $0)</span>`;
+      <div class="modos">${Object.entries(MODOS).map(([k, t]) => `<button class="gris ${ia.modo === k ? "activo" : ""}" data-modo="${k}">${t}</button>`).join("")}</div>
+      ${ia.modo !== "reales" ? `Piloto: <b>${ia.pilotoHechas}</b> de ${ia.pilotoTotal} recetas · ${ia.enRevision} esperan tu revisión · ${ia.intentos} intentos · calidad promedio ${ia.puntajePromedio ?? "—"}/100 · mínimo para pasar
+        <input id="umbral" type="number" min="50" max="100" value="${ia.umbral}" style="width:4em"> <br>` : ""}
+      <button id="buscar">＋ Procesar 1 ahora</button> <span class="chico">(solo llega 1 receta cada 10 min; $0, dentro del tramo gratis)</span>`;
+    document.querySelectorAll("[data-modo]").forEach(b => b.onclick = () => {
+      if(b.dataset.modo === "ia" && !confirm("¿Pasar a IA en TODAS las recetas? Recomendado solo después de revisar el piloto.")) return;
+      pide("api/fotos/config", {modo: b.dataset.modo}).then(carga, e => alert(e)); });
+    const um = $("#umbral"); if(um) um.onchange = () => pide("api/fotos/config", {umbral: +um.value}).then(carga, e => alert(e));
     $("#buscar").onclick = e => { e.target.disabled = true; e.target.textContent = "Buscando… (puede tardar)";
       pide("api/fotos/buscar-ahora", {}).then(carga, err => { alert(err); carga(); }); };
     $("#lista").innerHTML = d.recetas.length ? d.recetas.map(r => `<div class="card" data-r="${esc(r.receta)}">
       <h2>${esc(r.nombre)}</h2>
       <div class="chico">Debe verse: ${(r.componentes || []).map(x => `<span class="comp">${esc(x)}</span>`).join("")}</div>
+      ${r.trabajo ? fichaHTML(r.trabajo) : ""}
       ${r.cands.length ? `<div class="opciones">${r.cands.map(c => `<div class="op">
         <a href="${c.ia ? "api/fotos/cand/" + encodeURIComponent(r.receta) + "/" + c.n : esc(c.thumb)}" target="_blank" rel="noopener"><img loading="lazy" alt="Opción de foto" src="${c.ia ? "api/fotos/cand/" + encodeURIComponent(r.receta) + "/" + c.n : esc(c.thumb)}"></a>
         <div class="tx"><span class="etq ${c.ia ? "ia" : "real"}">${c.ia ? "IA" : "REAL"}</span> ${c.ia ? esc(c.licencia) : `<a href="${esc(c.pagina)}" target="_blank" rel="noopener">${esc(c.fuente)}</a> · ${esc(c.autor)} · ${esc(c.licencia)}`}
           ${c.revision ? `<span class="rev ${c.revision.ok ? "si" : "no"}">${c.revision.ok ? "✓" : "✗"} ${esc(c.revision.detalle.replace(/^Revisión automática: /, ""))}</span>` : ""}</div>
         <button data-ok="${c.n}">✓ Esta</button></div>`).join("")}</div>` : `<div class="chico">No encontré fotos reales con licencia libre para esta receta.</div>`}
+      ${r.trabajo ? `<textarea data-nota rows="2" placeholder="Nota para la próxima versión (ej.: el puré más cremoso, sin salsa encima)">${esc(r.trabajo.nota)}</textarea>
+        <div class="fila"><button class="gris" data-regen>↻ Regenerar (hasta 3 intentos)</button></div>` : ""}
       <div class="fila"><button class="gris" data-no>Ninguna me sirve (sin foto por ahora)</button></div></div>`).join("")
       : `<div class="card chico">No hay fotos esperando tu elección. Toca "Traer más ahora" o vuelve más tarde.</div>`;
     $("#solas").innerHTML = d.auto.length ? `<div class="card"><h2>Aprobadas solas por la IA (antes de apagarla)</h2>
@@ -68,6 +100,9 @@ function carga(){
     document.querySelectorAll("[data-r]").forEach(card => {
       const receta = card.dataset.r, ocupa = b => { card.querySelectorAll("button").forEach(x => x.disabled = true); b.textContent = "…"; };
       card.querySelectorAll("[data-ok]").forEach(b => b.onclick = () => { ocupa(b); pide("api/fotos/aprobar", {receta, n: +b.dataset.ok}).then(carga, e => { alert(e); carga(); }); });
+      const rg = card.querySelector("[data-regen]");
+      if(rg) rg.onclick = e => { ocupa(e.target); e.target.textContent = "Generando… (hasta 1 minuto)";
+        pide("api/fotos/regenerar", {receta, nota: card.querySelector("[data-nota]").value}).then(carga, err => { alert(err); carga(); }); };
       card.querySelector("[data-no]").onclick = e => { ocupa(e.target); pide("api/fotos/descartar", {receta}).then(carga, err => { alert(err); carga(); }); };
     });
   }, e => { $("#estado").textContent = String(e); });
