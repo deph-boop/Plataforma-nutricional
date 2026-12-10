@@ -292,7 +292,7 @@ f.addEventListener("submit", async e => { e.preventDefault(); msg.textContent = 
   const datos = ${primera ? `{codigo: v("codigo"), usuario: v("usuario"), clave: v("clave")}` : `{usuario: v("usuario"), clave: v("clave")}`};
   const b = f.querySelector("button"); b.disabled = true;
   try{ const r = await fetch("/api/auth/${primera ? "primer-admin" : "ingresar"}", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(datos)});
-    const j = await r.json(); if(r.ok){ const q = new URLSearchParams(location.search).get("volver"); location.href = q && q.startsWith("/") && !q.startsWith("//") ? q : "/"; return; }
+    const j = await r.json(); if(r.ok){ const q = new URLSearchParams(location.search).get("volver"); location.href = q && q.charAt(0) === "/" && q.charAt(1) !== "/" && q.charCodeAt(1) !== 92 ? q : "/"; return; }
     msg.textContent = j.error || "No se pudo ingresar."; }
   catch(err){ msg.textContent = "Sin conexión. Intenta de nuevo."; }
   b.disabled = false; });
