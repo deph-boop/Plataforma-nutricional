@@ -3114,6 +3114,105 @@ function modalImportaReceta(texto){
    Gastos reales = totales de boletas cargadas + gastos que anota la persona (S.prefs.gastos). No se estiman. */
 function gastos(){ return S.prefs.gastos = S.prefs.gastos || []; }
 function lunesDe(iso){ const d = new Date(iso+"T12:00:00"); return fechaMenos(iso, (d.getDay()+6)%7); }
+/* §27 resumen de la compra de la semana (misma regla que la lista: tienda elegida o la más barata, envases enteros).
+   total = lo que pagas hoy · uso = la parte de los envases que se come esta semana (costo de consumo) · el resto queda como sobrante.
+   Se cuenta una sola vez: el consumo es parte de la compra, no se suma aparte. */
+function resumenCompra(){
+  const mapa = ingredientesSemana(), quit = S.compras.quitados || [], marc = S.compras.marcados || [];
+  let total = 0, uso = 0, sinPrecio = 0, confirmada = 0; const lugares = new Set(), necesita = {};
+  Object.keys(mapa).filter(id=>!quit.includes(id)).forEach(id=>{
+    const t = marc.includes(id) ? {g:null} : tengoEnCasa(id);
+    const g = t.g!=null ? Math.max(0, mapa[id] - t.g) : mapa[id];
+    if(t.g!=null && g <= 0) return;
+    necesita[id] = g;
+    const ops = opcionesCompra(id, g);
+    const elegida = (S.compras.tiendaItem||{})[id] || S.compras.tiendaTodo;
+    const m = (elegida && ops.find(o=>o.tienda===elegida)) || ops[0];
+    if(!m){ sinPrecio++; return; }
+    total += m.costo; lugares.add(m.tienda);
+    uso += (g + m.sobrante) > 0 ? m.costo * g/(g + m.sobrante) : m.costo;
+    if(marc.includes(id)) confirmada += m.costo;
+  });
+  // §27 ahorro entre supermercados: frente a comprar TODO en la tienda más barata que tiene todos los productos
+  const ids = Object.keys(necesita);
+  const unaTienda = S.tiendas.filter(t=>t.ok).map(t=>{ let tot = 0, cubre = 0;
+    ids.forEach(id=>{ const o = opcionesCompra(id, necesita[id]).find(x=>x.tienda===t.nombre); if(o){ tot += o.costo; cubre++; } });
+    return {tienda: t.nombre, total: tot, completa: ids.length>0 && cubre===ids.length}; }).filter(x=>x.completa).sort((a,b)=>a.total-b.total)[0] || null;
+  return {total, uso, sobrante: total - uso, sinPrecio, confirmada, lugares: [...lugares], unaTienda};
+}
+/* Gas, luz y agua de las recetas de la semana (null = falta el dato de la persona) */
+function energiaAguaSemana(){
+  let k = 0, falta = 0, gas = 0, litros = 0, agua = 0;
+  DIAS.forEach((_,d)=>S.prefs.franjas.forEach(f=>{ const sl = slot(d,f); if(!sl || sl.sobraDe!=null) return; const r = receta(sl.rec); if(!r) return;
+    const ce = costoEnergiaReceta(r); if(ce.min){ k++; if(ce.costo==null) falta++; else gas += ce.costo; }
+    const ca = costoAguaReceta(r); litros += ca.litros; if(ca.costo) agua += ca.costo; }));
+  return {recetas: k, falta, gas: k && falta===k ? null : gas, litros, agua: litros && !(n(energia().aguaM3)>0) ? null : agua};
+}
+/* Valor de lo que hay en la despensa (gramos conocidos × precio por gramo elegido); los sin dato se cuentan aparte */
+function valorDespensa(){
+  let v = 0, sin = 0;
+  (S.despensa||[]).forEach(x=>{ const g = x.alim ? gramosDespensa(x) : null, c = x.alim ? costoElegido(x.alim) : null;
+    if(g!=null && c!=null) v += g*c; else sin++; });
+  return {valor: v, sin, n: (S.despensa||[]).length};
+}
+function tarjetaPanelSemana(pres, gastado){
+  const rc = resumenCompra(), ea = energiaAguaSemana(), dv = valorDespensa();
+  const tras = S.prefs.traslado, desp = S.prefs.despacho;
+  const transporte = tras!=null && rc.lugares.length > 1 ? n(tras)*(rc.lugares.length-1) : (tras!=null ? 0 : null);
+  const extras = (ea.gas||0) + (ea.agua||0) + (transporte||0) + (desp!=null ? n(desp) : 0);
+  const comprometido = rc.total + extras, restante = pres - comprometido;
+  const ge0 = rc.sinPrecio ? "≥ " : "";
+  const fila = (t, v, ayuda) => `<div class="fila sep"><span>${t}${ayuda ? `<br><span class="chico">${ayuda}</span>` : ""}</span><strong>${v}</strong></div>`;
+  const cfg = `<a href="#" data-ir="equipamiento">configurar</a>`;
+  return `<div class="tarjeta" id="panel-semana"><h2>🧾 Panel de la semana</h2>
+    ${fila("Compra estimada (pagas hoy)", ge0+clp(rc.total), rc.sinPrecio ? `${rc.sinPrecio} producto(s) sin precio` : "")}
+    ${fila("Compra confirmada (marcada en la lista)", clp(rc.confirmada))}
+    ${fila("Gasto real (boletas y anotados)", clp(gastado))}
+    ${fila("Costo de consumo", ge0+clp(rc.uso), "parte de los envases que se come esta semana (ya está dentro de la compra)")}
+    ${fila("Sobrantes que quedan en casa", clp(rc.sobrante))}
+    ${fila("Inventario (despensa)", clp(dv.valor), dv.sin ? `${dv.sin} de ${dv.n} sin cantidad o precio` : "")}
+    <hr>
+    ${fila("Gas y luz para cocinar", ea.recetas ? (ea.gas==null ? cfg : (ea.falta?"≥ ":"")+clp(ea.gas)) : clp(0))}
+    ${fila("Agua de las recetas", ea.litros ? (ea.agua==null ? cfg : clp(ea.agua)) : "—")}
+    <div class="fila sep"><span>Transporte${rc.lugares.length>1 ? ` (${rc.lugares.length} lugares)` : ""}</span><button class="btn gris chica" id="anota-traslado">${transporte!=null ? clp(transporte)+" ✎" : "Anotar"}</button></div>
+    <div class="fila sep"><span>Despacho</span><button class="btn gris chica" id="anota-despacho">${desp!=null ? clp(desp)+" ✎" : "Anotar"}</button></div>
+    <hr>
+    ${fila(restante>=0 ? "Restante del máximo" : "Te pasas del máximo", `${ge0 && restante>=0 ? "≤ " : ""}${clp(Math.abs(restante))} (${pres>0 ? (Math.abs(restante)/pres*100).toFixed(1).replace(".",",") : "0"}%)`, "máximo − compra − energía − transporte − despacho")}
+    <div class="chico" style="margin-top:.3rem">El consumo no se suma a la compra: es la parte de ella que se come esta semana.</div>
+  </div>
+  ${tarjetaAhorro(pres, rc, restante)}`;
+}
+/* §27 cuatro tipos de "ahorro", separados; el presupuesto no usado NO es ahorro real */
+function tarjetaAhorro(pres, rc, restante){
+  const lun = lunesDe(FECHA), gs = gastos();
+  const deSemana = l => gs.filter(g=>lunesDe(g.fecha)===l).reduce((a,g)=>a+n(g.monto),0);
+  const prev = [1,2,3,4].map(k=>deSemana(fechaMenos(lun, 7*k))).filter(v=>v>0);
+  const promPrev = prev.length ? prev.reduce((a,b)=>a+b,0)/prev.length : null;
+  const plan = rc.total;
+  return `<div class="tarjeta" id="tarjeta-ahorro"><h2>🐷 Ahorro (separado por tipo)</h2>
+    <div class="fila sep"><span>Presupuesto no utilizado<br><span class="chico">no es ahorro real: depende del máximo que elegiste</span></span><strong>${clp(Math.max(0,restante))}</strong></div>
+    <div class="fila sep"><span>Entre supermercados<br><span class="chico">${rc.unaTienda ? `frente a comprar todo en ${esc(rc.unaTienda.tienda)} (la más barata con todo)` : "ninguna tienda tiene todos los productos: no se puede comparar"}</span></span><strong>${rc.unaTienda && !rc.sinPrecio ? (rc.unaTienda.total - rc.total >= 0 ? clp(rc.unaTienda.total - rc.total) : "repartir cuesta "+clp(rc.total - rc.unaTienda.total)+" más") : "—"}</strong></div>
+    <div class="fila sep"><span>Respecto de tus compras anteriores<br><span class="chico">${promPrev!=null ? `promedio de ${prev.length} semana(s) con gasto: ${clp(promPrev)}` : "sin gastos de semanas anteriores"}</span></span><strong>${promPrev!=null ? (promPrev-plan>=0 ? clp(promPrev-plan) : "gastas "+clp(plan-promPrev)+" más") : "—"}</strong></div>
+    <div class="fila sep"><span>Proyectado al mes<br><span class="chico">si cada semana compras como esta</span></span><strong>${pres>0 ? clp(Math.max(0,restante)*30/7) : "—"}</strong></div>
+  </div>`;
+}
+/* §27 estadísticas de gasto: día, semana, mes y año (de lo anotado y las boletas) */
+function tarjetaGastoAnual(){
+  const gs = gastos(); if(!gs.length) return "";
+  const hoy = FECHA.slice(0,7), meses = [];
+  for(let k=11;k>=0;k--){ const d = new Date(FECHA+"T12:00:00"); d.setDate(1); d.setMonth(d.getMonth()-k); meses.push(d.toISOString().slice(0,7)); }
+  const porMes = meses.map(m=>{ const g = gs.filter(x=>(x.fecha||"").slice(0,7)===m); const tot = g.reduce((a,x)=>a+n(x.monto),0);
+    const dias = new Set(g.map(x=>x.fecha)).size; return {m, tot, n: g.length, dias}; });
+  const conGasto = porMes.filter(x=>x.tot>0), anual = porMes.reduce((a,x)=>a+x.tot,0);
+  const NOM = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  return `<div class="tarjeta" id="gasto-anual"><h2>📆 Último año</h2>
+    <div class="fila sep"><span>Total 12 meses</span><strong>${clp(anual)}</strong></div>
+    ${conGasto.length ? `<div class="fila sep"><span>Promedio por mes con gasto</span><span>${clp(anual/conGasto.length)}</span></div>` : ""}
+    <table style="margin-top:.4rem"><thead><tr><th>Mes</th><th class="num">Compras</th><th class="num">Total</th><th class="num">Por día</th></tr></thead><tbody>
+    ${porMes.filter(x=>x.tot>0 || x.m===hoy).map(x=>{ const [a,mm] = x.m.split("-"); const dm = x.m===hoy ? n(FECHA.slice(8,10)) : new Date(+a, +mm, 0).getDate();
+      return `<tr><td>${NOM[+mm-1]} ${a}</td><td class="num">${x.n}</td><td class="num">${clp(x.tot)}</td><td class="num">${clp(x.tot/dm)}</td></tr>`; }).join("")}</tbody></table>
+    <div class="chico" style="margin-top:.3rem">Solo cuenta lo anotado o cargado con boleta.</div></div>`;
+}
 function vistaPresupuesto(){
   const pres = n(S.prefs.presupuesto), res = S.prefs.reserva==null ? 10 : n(S.prefs.reserva), obj = pres*(1-res/100);
   const plan = totalesSemana().costo, lun = lunesDe(FECHA);
@@ -3137,6 +3236,7 @@ function vistaPresupuesto(){
     <div class="chico" style="margin-top:.3rem">${gastado ? (queda>=0 ? `Te quedan ${clp(queda)} del máximo${gastado<=obj ? " y vas dentro del objetivo" : ""}.` : `Te pasaste por ${clp(-queda)}.`) : "Aún no anotas gastos esta semana: carga una boleta o anota el total de tu compra."}</div>
     <div class="grid2" style="margin-top:.6rem"><button class="btn sec" id="gasto-nuevo">+ Anotar gasto</button><button class="btn gris" id="edit-pres">Cambiar máximo</button></div>
   </div>
+  ${tarjetaPanelSemana(pres, gastado)}
   <div class="tarjeta"><h2>📆 Equivalencias</h2>
     <div class="fila sep"><span>Al día</span><span>${clp(pres/7)} máximo · plan ${clp(plan/7)}</span></div>
     <div class="fila sep"><span>A la quincena</span><span>${clp(pres*2)} máximo · plan ${clp(plan*2)}</span></div>
@@ -3152,7 +3252,8 @@ function vistaPresupuesto(){
     <hr>${gs.slice(0,12).map(g=>`<div class="item"><div class="crece"><div class="tit">${clp(n(g.monto))}</div>
       <div class="chico">${fechaCorta(g.fecha)} · ${esc(g.tienda||"sin tienda")}${g.origen==="boleta" ? " · boleta" : ""}</div></div>
       <button class="btn gris chica" data-gasto-borra="${esc(g.id)}" aria-label="Borrar gasto">✕</button></div>`).join("")}`
-    : `<div class="vacio">Sin gastos anotados. Al guardar una boleta (Mi perfil → Mis alimentos → Boleta) su total queda aquí.</div>`}</div>`;
+    : `<div class="vacio">Sin gastos anotados. Al guardar una boleta (Mi perfil → Mis alimentos → Boleta) su total queda aquí.</div>`}</div>
+  ${tarjetaGastoAnual()}`;
 }
 function modalGasto(){
   abreModal(`<h2>Anotar gasto</h2>
@@ -4924,6 +5025,7 @@ function conecta(){
   on("[data-slot]","click", e=>{ const [d,f] = e.currentTarget.dataset.slot.split("|"); modalCambiar(parseInt(d,10), f); });
   if($("#armar-semana")) $("#armar-semana").addEventListener("click", modalPlanificar);
   if($("#menu-por-tienda")) $("#menu-por-tienda").addEventListener("click", modalMenuPorTienda);
+  if($("#anota-despacho")) $("#anota-despacho").addEventListener("click", ()=>pideNumero("¿Cuánto pagas de despacho a domicilio por semana? (en pesos)", S.prefs.despacho || 0, v=>{ S.prefs.despacho = v; guardar("prefs"); render(); }));
   if($("#anota-traslado")) $("#anota-traslado").addEventListener("click", ()=>pideNumero("¿Cuánto te cuesta ir a otro lugar a comprar? (micro, bencina o despacho, en pesos)", S.prefs.traslado || 0, v=>{ S.prefs.traslado = v; guardar("prefs"); render(); }));
   on("[data-vista-cal]","click", e=>{ S.prefs.vistaCal = e.currentTarget.dataset.vistaCal; guardar("prefs"); render(); });
   on("[data-dia-cal]","click", e=>{ S.prefs.diaCal = parseInt(e.currentTarget.dataset.diaCal,10); guardar("prefs"); render(); });
