@@ -1012,7 +1012,7 @@ function htmlProductosEnlazados(a){
   if(!a.ref) return "";
   if(SW_ESTADO!=="listo") return `<div class="chico" style="margin-top:.6rem">${SW_ESTADO==="error" ? "No se pudo cargar el catálogo de supermercados." : "Cargando productos del supermercado…"}</div>`;
   const xs = productosEnlazados(a);
-  if(!xs.length) return `<div class="chico" style="margin-top:.6rem">No hay productos de Jumbo o Santa Isabel enlazados a este alimento.</div>`;
+  if(!xs.length) return `<div class="chico" style="margin-top:.6rem">No hay productos de supermercado online enlazados a este alimento.</div>`;
   return `<hr><div class="franja-tit" style="margin:.2rem 0">🏷 Productos en el sitio web (${xs.length})</div>
     ${xs.slice(0,6).map(x=>`<div class="item" style="display:block"><div class="tit" style="font-size:.95rem">${esc(x.nombre)}</div>
       <div class="chico">${esc(x.tienda)}${x.marca?` · ${esc(x.marca)}`:""} · <strong>${clp(x.precio)}</strong>${x.normal?" (oferta)":""} · ${clp(x.pk)} ${etiquetaMedida(x)}
@@ -1731,7 +1731,7 @@ function vistaAlimentos(){
     <button class="btn sec" id="carga-rapida">Precios rápido</button>
     <button class="btn gris" id="importar-precios">Pegar lista</button>
   </div>
-  <button class="btn sec" id="ver-super" style="width:100%;margin-bottom:.8rem">Supermercado online · Jumbo y Santa Isabel</button>
+  <button class="btn sec" id="ver-super" style="width:100%;margin-bottom:.8rem">Supermercado online · Jumbo, Santa Isabel, Unimarc y Alvi</button>
   <div class="tarjeta">
     ${lista.length ? lista.map(a=>{
       const c = costoElegido(a.id);
@@ -2786,9 +2786,9 @@ function vistaDatos(){
   const precios = [
     fila("Odepa (Temuco)", ODEPA ? num(Object.keys(ODEPA.refs).length)+" alimentos" : cargando, ODEPA ? `actualizado ${esc(fechaCorta(ODEPA.fecha))}${ODEPA.periodo?" · "+esc(ODEPA.periodo):""} · semanal` : ""),
     fila("Referencias de supermercado incluidas", SUPER ? num(Object.keys(SUPER.refs).length)+" alimentos" : cargando, SUPER ? "fecha "+esc(fechaCorta(SUPER.fecha)) : ""),
-    fila("Productos online (Jumbo y Santa Isabel)", sw ? num(sw.items.length) : (SW_ESTADO==="error" ? "sin conexión" : cargando),
+    fila("Productos online (Jumbo, Santa Isabel, Unimarc y Alvi)", sw ? num(sw.items.length) : (SW_ESTADO==="error" ? "sin conexión" : cargando),
       sw ? `${num(enl)} enlazados con su nutrición · generado ${esc(fechaCorta(sw.generado))}` : ""),
-    fila("Líder, Unimarc, Tottus", "sin datos", "sitios con acceso restringido: no se evaden bloqueos; puedes cargar tu boleta")
+    fila("Líder, Tottus, Cugat", "sin datos", "sitios con acceso restringido o sin permiso: no se evaden bloqueos; puedes cargar tu boleta")
   ].join("");
   // recetario
   const rs = RECETARIO ? RECETARIO.recetas||[] : null;
@@ -3901,13 +3901,14 @@ function modalDespensa(id){
 
 /* ---------- bienvenida: una pregunta por pantalla ---------- */
 const BV_TIENDAS = [
-  ["Jumbo","🛒","Precios online cada semana",true],
-  ["Santa Isabel","🛒","Precios online cada semana",true],
+  ["Jumbo","🛒","Precios online cada día",true],
+  ["Santa Isabel","🛒","Precios online cada día",true],
+  ["Unimarc","🛒","Precios online cada día",true],
+  ["Alvi","📦","Mayorista · precios online cada día",true],
   ["Feria","🥬","Precios de referencia ODEPA (Temuco)",true],
   ["Líder","🛒","Sin precios: su sitio no permite leerlos",false],
-  ["Unimarc","🛒","Sin precios: su sitio no permite leerlos",false],
   ["Tottus","🛒","Sin precios: falta su permiso",false],
-  ["Mayoristas","📦","Sin precios todavía",false]
+  ["Mayoristas","📦","Otros mayoristas: sin precios todavía",false]
 ];
 const FRANJA_IC = {"Desayuno":"☕","Colación":"🍎","Entrada":"🥣","Almuerzo":"🍲","Ensalada":"🥗","Postre":"🍮","Once":"🫖","Snack":"🥜","Cena":"🌙"};
 const PERIODOS = [["diaria","☀️","Día a día"],["semanal","📅","Semana"],["quincenal","🗓","Quincena"],["mensual","📆","Mes"]];
@@ -4585,7 +4586,7 @@ function aplicaSuperWeb(a){
   const xs = SW._porAl[a.ref]; if(!xs) return 0;
   S.precios = S.precios.filter(p=> !(p.alim===a.id && p.origen==="superweb"));
   let hechos = 0;
-  ["Jumbo","Santa Isabel"].forEach(t=>{
+  Object.keys(SW.tiendas||{}).forEach(t=>{   // Jumbo, Santa Isabel, Unimarc, Alvi (las que traiga el archivo)
     const ys = xs.filter(x=>x.tienda===t);
     const kilo = ys.filter(x=>medidaDe(x)!=="un").map(x=>x.pk).sort((p,q)=>p-q);
     const uni = a.gramosPorUnidad ? ys.filter(x=>medidaDe(x)==="un").map(x=>x.pk).sort((p,q)=>p-q) : [];
@@ -4824,7 +4825,7 @@ function render(){
   else if(TAB==="semana") v.innerHTML = vistaSemana();
   else if(TAB==="recetas") v.innerHTML = vistaRecetas();
   else if(TAB==="compras") v.innerHTML = vistaCompras() +
-    `<button class="btn gris bloque" data-ir-super="1">🛍 Buscar productos de Jumbo y Santa Isabel</button>`;
+    `<button class="btn gris bloque" data-ir-super="1">🛍 Buscar productos de supermercado online</button>`;
   else if(TAB==="despensa") v.innerHTML = vistaDespensa();
   else if(TAB==="estadisticas") v.innerHTML = vistaEstadisticas();
   else if(TAB==="presupuesto") v.innerHTML = vistaPresupuesto();

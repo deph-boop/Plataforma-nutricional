@@ -35,6 +35,13 @@ def run(app_json, carpeta):
         print("No hay lecturas de Unimarc ni Alvi.")
         return 0
     d["p"] = [r for r in d["p"] if r[k["tienda"]] not in leidas]
+    # Enlace a alimentos y etiqueta: si el mismo código de barras (EAN) está en Jumbo o Santa Isabel ya enlazado,
+    # se copia ese enlace (es el mismo producto). Sin EAN en común, queda sin enlazar (no se adivina por nombre).
+    por_ean = {}
+    for r in d["p"]:
+        e = r[k["ean"]] if "ean" in k else None
+        if e and (r[k["alimento"]] or (r[k["etiqueta"]] if "etiqueta" in k else None)) and e not in por_ean:
+            por_ean[e] = r
     agregados = {}
     for tienda, (base, filas) in leidas.items():
         fechas = [x.get("fecha") for x in filas if x.get("fecha")]
@@ -54,6 +61,11 @@ def run(app_json, carpeta):
                     "disponible": 1, "precio_medida": x.get("precio_medida"),
                     "medida": MEDIDA.get((x.get("medida") or "").lower()) if x.get("precio_medida") else None,
                     "alimento": None, "enlace": None, "ean": x.get("ean") or None, "etiqueta": None}
+            igual = por_ean.get(vals["ean"]) if vals["ean"] else None
+            if igual is not None:
+                for c in ("alimento", "enlace", "etiqueta"):
+                    if c in k:
+                        vals[c] = igual[k[c]]
             for c, v in vals.items():
                 if c in k:
                     r[k[c]] = v
@@ -62,7 +74,8 @@ def run(app_json, carpeta):
     d["generado"] = datetime.date.today().isoformat()
     d["version"] = "super-web-" + max((t["fecha"] or "") for t in d["tiendas"].values())
     pathlib.Path(app_json).write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"Agregados a {app_json}: {agregados}")
+    enl = sum(1 for r in d["p"] if r[k["tienda"]] in leidas and r[k["alimento"]])
+    print(f"Agregados a {app_json}: {agregados}; enlazados a un alimento por código de barras: {enl}")
     return sum(agregados.values())
 
 
