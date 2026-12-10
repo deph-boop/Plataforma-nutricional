@@ -21,3 +21,26 @@ def test_worker_sync():
     assert o["otraCuenta"] == {"claves": {}}          # otra persona no ve nada
     assert o["malaClave"] == 400 and o["malosDatos"] == 400
     assert o["guardaToken"] == 0                      # en la base no queda el token, solo su SHA-256
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="requiere Node")
+def test_cuentas_y_sugerencias():
+    r = subprocess.run(["node", "--no-warnings", str(RAIZ / "tests" / "acceso_prueba.mjs")], capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr
+    o = json.loads(r.stdout.strip().splitlines()[-1])
+    assert o["yoAbierto"] == {"abierto": True} and o["abiertoSinCuentas"][0] == 200   # sin cuentas, el sitio sigue abierto
+    assert o["codigoMalo"] == 403 and o["segundoAdmin"] == 409
+    assert o["adminCreado"] == [200, "dueno", "admin", True]                           # cookie HttpOnly, Secure, SameSite
+    assert o["paginaSinSesion"][0] == 302 and "/ingresar" in o["paginaSinSesion"][1]
+    assert o["datosSinSesion"] == 401 and o["paginaConSesion"][0] == 200
+    assert o["formularioAjeno"] == 400
+    assert o["creadas"] == [200, ["ana", "beto"], True] and o["repetida"] == 409 and o["nombreMalo"] == 400
+    assert o["anaIngresa"] == [200, {"usuario": "ana", "rol": "usuario"}] and o["anaNoEsAdmin"] == 403
+    assert o["sugerencia"] == 200 and o["sugerenciaVacia"] == 400 and o["sugerenciaSinSesion"] == 401
+    assert o["adminLee"] == [["ana", "Agregar más recetas de pescado", "recetas", 0]] and o["anaNoLee"] == 403
+    assert o["leida"] == 1
+    assert o["cambiaMala"] == 403 and o["cambia"] == 200 and o["sesionViejaCae"] == 401 and o["conNueva"] == 200
+    assert o["betoFuera"] == [401, 401] and o["noAutoDesactiva"] == 400 and o["reinicio"] == [200, 200]
+    assert o["fallos"][-1] == 429 and o["bloqueadoAunConBuena"] == 429
+    assert o["salir"] == [200, True, 401]
+    assert o["sinClavesLegibles"] is True and o["syncSigue"] == 200

@@ -9,7 +9,10 @@
  *   GET  /api/sync/<clave>    → {t, partes: [texto cifrado, ...]}
  *   PUT  /api/sync/<clave>    ← {t, partes}  (solo guarda si t es más nuevo que lo guardado)
  *   GET  /api/estado          → {activa: true/false}
+ *
+ * Cuentas de prueba (usuario y contraseña, administrador, sugerencias): ver worker/acceso.js.
  */
+import { ESQUEMA_ACCESO, apiAcceso, puerta } from "./acceso.js";
 const CLAVES = ["perfil","prefs","tiendas","alimentos","precios","recetas","plan","registro","compras","despensa"];
 const MAX_PARTE = 900_000;          // caracteres por fila (D1 admite filas de hasta ~2 MB)
 const MAX_PARTES = 12;              // por sección
@@ -36,7 +39,9 @@ export async function api(request, env){
   const ruta = url.pathname.replace(/\/+$/, "");
   if(!env.DB) return ruta === "/api/estado" ? json({activa: false}) : json({error: "La sincronización aún no está activada."}, 503);
   if(ruta === "/api/estado") return json({activa: true});
-  if(!esquemaListo){ await env.DB.batch(ESQUEMA.map(q => env.DB.prepare(q))); esquemaListo = true; }
+  if(!esquemaListo){ await env.DB.batch(ESQUEMA.concat(ESQUEMA_ACCESO).map(q => env.DB.prepare(q))); esquemaListo = true; }
+  const acceso = await apiAcceso(request, env, ruta);
+  if(acceso) return acceso;
 
   const token = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if(!/^[a-f0-9]{64}$/.test(token)) return json({error: "Falta el código de sincronización."}, 401);
@@ -92,6 +97,8 @@ export default {
       try { return await api(request, env); }
       catch(e){ return json({error: "Error del servidor."}, 500); }
     }
+    try { const p = await puerta(request, env); if(p) return p; }
+    catch(e){ return new Response("Error del servidor.", {status: 500}); }
     return env.ASSETS.fetch(request);
   }
 };

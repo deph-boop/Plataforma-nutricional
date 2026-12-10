@@ -19,6 +19,21 @@
 - **Sin secretos en el repositorio:** `wrangler.jsonc` solo nombra la base (`mialimentacion-datos`); wrangler 4 la crea
   o la reutiliza al publicar desde Cloudflare (Workers Builds). No se usa ningún token de API propio.
 
+## Cuentas de prueba, administrador y sugerencias (desde 2026-12-10)
+- Pedido del propietario: barrera simple de usuario y contraseña para ~10 personas de prueba, él como administrador
+  y un botón de sugerencias que solo él lee. Código: `worker/acceso.js`; prueba: `tests/acceso_prueba.mjs`.
+- Mientras no exista ninguna cuenta el sitio sigue abierto. La primera cuenta (administrador) se crea en `/ingresar`
+  con un **código de un solo uso**: en el repositorio solo está su SHA-256; el código se entregó al propietario por chat.
+  Apenas existe una cuenta, el Worker (`run_worker_first`) exige sesión para páginas y datos; sin sesión → `/ingresar`.
+- Contraseñas: PBKDF2-SHA-256, 100.000 vueltas, sal aleatoria por cuenta. Sesión: token aleatorio de 256 bits en cookie
+  `HttpOnly; Secure; SameSite=Lax` (30 días); en D1 solo su SHA-256. Las peticiones deben ser JSON (corta formularios de otros sitios).
+- Límite: 8 intentos fallidos por usuario o por IP cada 15 minutos; 30 sugerencias por cuenta al día; máximo 100 cuentas.
+- El administrador crea cuentas (contraseña al azar que se muestra una sola vez), genera contraseñas nuevas y desactiva
+  cuentas. No hay borrado de cuentas desde la app.
+- Los datos personales (comidas, peso, compras) siguen en el teléfono de cada persona: la cuenta no los sube.
+- Es una barrera para una prueba entre conocidos, no un sistema de cuentas definitivo (falta: recuperar contraseña por
+  correo, borrar la cuenta, auditoría).
+
 ## Pendiente
 - Límite de pedidos por minuto (hoy depende de la protección estándar de Cloudflare).
 - Borrar la cuenta desde la app (hoy: desconectar el equipo; borrar datos del servidor requiere pedirlo).

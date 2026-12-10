@@ -6,7 +6,8 @@
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
   "preview_urls": true,
-  "assets": { "directory": "./app", "binding": "ASSETS" },
+  // run_worker_first: cada página pasa por el Worker, que pide usuario y contraseña cuando ya existen cuentas.
+  "assets": { "directory": "./app", "binding": "ASSETS", "run_worker_first": true },
   // Base D1 para sincronizar entre equipos. Sin "database_id": wrangler 4 la crea (o la reutiliza por nombre) al publicar.
   "d1_databases": [{ "binding": "DB", "database_name": "mialimentacion-datos" }]
 }

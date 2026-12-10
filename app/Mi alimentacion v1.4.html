@@ -95,6 +95,13 @@ nav.tabs button{flex:1;border:0;background:none;padding:.55rem .2rem .7rem;color
 nav.tabs button span.ic{font-size:1.15rem;line-height:1}
 nav.tabs button.on{color:var(--verde);font-weight:600}
 .vacio{text-align:center;color:var(--gris);padding:1.6rem .8rem}
+#sug-tab{position:fixed;right:0;top:42%;z-index:35;border:1px solid var(--verde-b);border-right:0;background:var(--verde-cl);color:var(--verde);
+  border-radius:10px 0 0 10px;padding:.55rem .3rem;font-size:.72rem;font-weight:600;writing-mode:vertical-rl;transform:rotate(180deg);
+  display:flex;align-items:center;gap:.3rem;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.08);opacity:.92}
+#sug-tab:hover{opacity:1}
+.cred{font-family:ui-monospace,Menlo,monospace;font-size:.85rem;background:var(--verde-cl);border-radius:8px;padding:.5rem .6rem;margin:.3rem 0;word-break:break-all}
+.sug{border-left:3px solid var(--verde);padding:.4rem .6rem;margin:.5rem 0;background:var(--fondo);border-radius:0 8px 8px 0}
+.sug.leida{border-left-color:var(--linea);opacity:.7}
 .modal{position:fixed;inset:0;z-index:50;background:var(--velo);display:flex;align-items:flex-end;justify-content:center}
 .modal .hoja{background:var(--blanco);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:1rem 1rem calc(1.4rem + env(safe-area-inset-bottom))}
 .modal .agarre{width:38px;height:4px;background:var(--linea);border-radius:99px;margin:0 auto .7rem}
@@ -3532,6 +3539,8 @@ function vistaPerfil(){
     <button data-ir="equipamiento"><span class="oi">🍳</span><strong>Equipamiento</strong><small>Tus artefactos y lo que cuesta usarlos</small></button>
     <button data-ir="datos"><span class="oi">🗂</span><strong>Estado de los datos</strong><small>Fuentes, fechas y lo que falta</small></button>
     <button id="repite-bienv"><span class="oi">✨</span><strong>Mis preferencias</strong><small>Responder la bienvenida otra vez</small></button>
+    ${CUENTA ? `<button id="mi-cuenta"><span class="oi">👤</span><strong>Mi cuenta</strong><small>${esc(CUENTA.usuario)} · contraseña y cerrar sesión</small></button>` : ""}
+    ${CUENTA && CUENTA.rol==="admin" ? `<button data-ir="admin"><span class="oi">🛡</span><strong>Administración</strong><small>Cuentas de prueba y sugerencias</small></button>` : ""}
   </div>
   <div class="tarjeta ajustada"><div class="fila sep"><strong>Apariencia</strong>
     <div class="chips" style="margin:0">${[["auto","Automática"],["claro","Clara"],["oscuro","Oscura"]].map(([k,t])=>
@@ -4982,7 +4991,7 @@ function modalCambiar(dia, franja){
 }
 function render(){
   const v = $("#vista");
-  const titulos = {equipamiento:"Equipamiento", hoy:"Inicio", semana:"Mi semana", recetas:"Recetas", compras:"Compras", despensa:"Despensa", alimentos:"Mis alimentos", perfil:"Mi perfil", estadisticas:"Estadísticas", datos:"Estado de los datos", presupuesto:"Presupuesto"};
+  const titulos = {admin:"Administración", equipamiento:"Equipamiento", hoy:"Inicio", semana:"Mi semana", recetas:"Recetas", compras:"Compras", despensa:"Despensa", alimentos:"Mis alimentos", perfil:"Mi perfil", estadisticas:"Estadísticas", datos:"Estado de los datos", presupuesto:"Presupuesto"};
   $("#titulo").textContent = SUBVISTA==="super" ? "Supermercado" : titulos[TAB];
   const m = metas();
   $("#subtitulo").textContent = TAB==="hoy"
@@ -4999,6 +5008,7 @@ function render(){
   else if(TAB==="presupuesto") v.innerHTML = vistaPresupuesto();
   else if(TAB==="datos") v.innerHTML = vistaDatos();
   else if(TAB==="equipamiento") v.innerHTML = vistaEquipamiento();
+  else if(TAB==="admin") v.innerHTML = vistaAdmin();
   else if(TAB==="alimentos") v.innerHTML = (SUBVISTA==="super" ? "" :
     `<button class="btn gris chica" data-ir="perfil" style="margin-bottom:.6rem">‹ Mi perfil</button>`) + vistaAlimentos();
   else v.innerHTML = vistaPerfil();
@@ -5049,6 +5059,8 @@ function conecta(){
   if($("#volver-semana")) $("#volver-semana").addEventListener("click", ()=>ir("semana"));
   on("[data-slot]","click", e=>{ const [d,f] = e.currentTarget.dataset.slot.split("|"); modalCambiar(parseInt(d,10), f); });
   if($("#armar-semana")) $("#armar-semana").addEventListener("click", modalPlanificar);
+  if($("#mi-cuenta")) $("#mi-cuenta").addEventListener("click", modalMiCuenta);
+  if(TAB==="admin") conectaAdmin();
   if($("#regen-varios")) $("#regen-varios").addEventListener("click", modalRegenVarios);
   if($("#menu-por-tienda")) $("#menu-por-tienda").addEventListener("click", modalMenuPorTienda);
   if($("#anota-despacho")) $("#anota-despacho").addEventListener("click", ()=>pideNumero("¿Cuánto pagas de despacho a domicilio por semana? (en pesos)", S.prefs.despacho || 0, v=>{ S.prefs.despacho = v; guardar("prefs"); render(); }));
@@ -5264,6 +5276,130 @@ function conecta(){
 }
 
 /* ---------- arranque ---------- */
+/* ---------- Cuentas de prueba, sugerencias y administración (servidor: worker/acceso.js) ----------
+   La app funciona igual sin servidor (archivo local): entonces CUENTA queda null y no se muestra nada de esto.
+   Los datos de cada persona siguen guardados en su propio teléfono; la cuenta solo da acceso y permite sugerir. */
+let CUENTA = null, ADMIN = {usuarios:null, sugerencias:null, error:null, nuevas:null};
+async function apiCuenta(ruta, metodo, cuerpo){
+  const r = await fetch(ruta, {method: metodo||"GET", cache:"no-store", credentials:"same-origin",
+    headers: cuerpo ? {"content-type":"application/json"} : {}, body: cuerpo ? JSON.stringify(cuerpo) : undefined});
+  let j = {}; try{ j = await r.json(); }catch(e){}
+  if(!r.ok) throw new Error(j.error || ("Error " + r.status));
+  return j;
+}
+async function cargaCuenta(){
+  try{ const j = await apiCuenta("api/auth/yo"); CUENTA = j.usuario ? j : null; }catch(e){ CUENTA = null; }
+  pintaSugTab();
+}
+function pintaSugTab(){
+  const t = $("#sug-tab"); if(t) t.remove();
+  if(!CUENTA) return;
+  const b = document.createElement("button"); b.id = "sug-tab"; b.type = "button";
+  b.setAttribute("aria-label", "Enviar una sugerencia"); b.innerHTML = "‹ 💬 Sugerencias";
+  b.addEventListener("click", modalSugerencia); document.body.appendChild(b);
+}
+const NOMBRE_PANTALLA = () => SUBVISTA==="super" ? "supermercado" : TAB;
+function modalSugerencia(){
+  abreModal(`<h2>💬 Sugerencia</h2>
+    <p class="chico">¿Qué mejorarías, qué falta o qué no funcionó? Solo la lee el administrador. Pantalla actual: <strong>${esc(NOMBRE_PANTALLA())}</strong>.</p>
+    <textarea id="sug-texto" rows="6" maxlength="3000" placeholder="Ej.: en Compras me gustaría ver…" style="width:100%"></textarea>
+    <div id="sug-msg" class="chico" role="status" style="min-height:1.2em;margin-top:.3rem"></div>
+    <div class="grid2" style="margin-top:.6rem"><button class="btn gris" id="sug-no">Cancelar</button><button class="btn" id="sug-ok">Enviar</button></div>`);
+  $("#sug-texto").focus();
+  $("#sug-no").addEventListener("click", cierraModal);
+  $("#sug-ok").addEventListener("click", async ()=>{
+    const texto = $("#sug-texto").value.trim(), msg = $("#sug-msg");
+    if(texto.length < 3){ msg.textContent = "Escribe un poco más."; return; }
+    $("#sug-ok").disabled = true;
+    try{ await apiCuenta("api/sugerencias", "POST", {texto, pantalla: NOMBRE_PANTALLA()}); cierraModal(); avisa("¡Gracias! Tu sugerencia llegó al administrador."); }
+    catch(e){ msg.textContent = "⚠ " + e.message; $("#sug-ok").disabled = false; }
+  });
+}
+function modalMiCuenta(){
+  abreModal(`<h2>👤 Mi cuenta</h2>
+    <p class="chico">Ingresaste como <strong>${esc(CUENTA.usuario)}</strong>${CUENTA.rol==="admin" ? " (administrador)" : ""}. Tus datos de comidas y compras quedan en este teléfono.</p>
+    <h3>Cambiar contraseña</h3>
+    <label>Contraseña actual</label><input id="mc-actual" type="password" autocomplete="current-password">
+    <label>Nueva (mínimo 8)</label><input id="mc-nueva" type="password" autocomplete="new-password">
+    <div id="mc-msg" class="chico" role="status" style="min-height:1.2em;margin-top:.3rem"></div>
+    <div class="grid2" style="margin-top:.6rem"><button class="btn gris" id="mc-salir">Cerrar sesión</button><button class="btn" id="mc-ok">Cambiar</button></div>`);
+  $("#mc-ok").addEventListener("click", async ()=>{
+    const msg = $("#mc-msg");
+    if($("#mc-nueva").value.length < 8){ msg.textContent = "La nueva debe tener al menos 8 caracteres."; return; }
+    try{ await apiCuenta("api/auth/clave", "POST", {actual: $("#mc-actual").value, nueva: $("#mc-nueva").value}); cierraModal(); avisa("Contraseña cambiada."); }
+    catch(e){ msg.textContent = "⚠ " + e.message; }
+  });
+  $("#mc-salir").addEventListener("click", async ()=>{ try{ await apiCuenta("api/auth/salir", "POST", {}); }catch(e){} location.href = "/ingresar"; });
+}
+async function cargaAdmin(){
+  ADMIN.error = null;
+  try{
+    const [u, g] = await Promise.all([apiCuenta("api/admin/usuarios"), apiCuenta("api/admin/sugerencias")]);
+    ADMIN.usuarios = u; ADMIN.sugerencias = g.sugerencias;
+  }catch(e){ ADMIN.error = e.message; }
+  if(TAB==="admin") render();
+}
+function mensajeInvitacion(c){
+  return `Hola! Te invito a probar "Mi alimentación" (planifica comidas, compras y presupuesto).\n${location.origin}/\nUsuario: ${c.usuario}\nContraseña: ${c.clave}\nAdentro, en el borde derecho, está el botón "Sugerencias" para contarme qué mejorar. ¡Gracias!`;
+}
+function vistaAdmin(){
+  const volver = `<button class="btn gris chica" data-ir="perfil" style="margin-bottom:.6rem">‹ Mi perfil</button>`;
+  if(!CUENTA || CUENTA.rol!=="admin") return volver + `<div class="tarjeta"><div class="vacio">Solo el administrador ve esta pantalla.</div></div>`;
+  if(!ADMIN.usuarios && !ADMIN.error){ cargaAdmin(); return volver + `<div class="tarjeta"><div class="vacio">Cargando…</div></div>`; }
+  if(ADMIN.error) return volver + `<div class="tarjeta"><div class="vacio">⚠ ${esc(ADMIN.error)}</div><button class="btn sec bloque" id="adm-recarga">Reintentar</button></div>`;
+  const us = ADMIN.usuarios.usuarios, sg = ADMIN.sugerencias || [], sinLeer = sg.filter(x=>!x.leida).length;
+  const fecha = iso => iso ? new Date(iso).toLocaleString("es-CL", {dateStyle:"short", timeStyle:"short"}) : "nunca";
+  return volver + `
+  ${ADMIN.nuevas ? `<div class="tarjeta" id="adm-nuevas"><h2>✅ Cuentas creadas</h2>
+    <p class="chico">Copia y envía cada mensaje. <strong>Las contraseñas no se vuelven a mostrar</strong> (si se pierde una, usa "Nueva contraseña").</p>
+    ${ADMIN.nuevas.map((c,i)=>`<div class="cred">${esc(c.usuario)} · ${esc(c.clave)}</div>
+      <button class="btn sec chica" data-adm-copia="${i}">Copiar mensaje para ${esc(c.usuario)}</button>`).join("")}
+    <button class="btn gris bloque" id="adm-nuevas-ok" style="margin-top:.6rem">Listo, ya las envié</button></div>` : ""}
+  <div class="tarjeta"><h2>💬 Sugerencias ${sinLeer ? `<span class="pastilla aviso">${sinLeer} sin leer</span>` : ""}</h2>
+    ${sg.length ? sg.map(x=>`<div class="sug ${x.leida?"leida":""}"><div class="chico"><strong>${esc(x.usuario)}</strong> · ${esc(fecha(x.creada))}${x.pantalla ? " · en "+esc(x.pantalla) : ""}</div>
+      <div style="white-space:pre-wrap;margin:.25rem 0">${esc(x.texto)}</div>
+      <button class="btn gris chica" data-adm-leida="${x.id}" data-v="${x.leida?0:1}">${x.leida ? "Marcar sin leer" : "Marcar leída"}</button></div>`).join("")
+      : `<div class="vacio">Aún no llegan sugerencias.</div>`}
+    <button class="btn gris chica" id="adm-recarga" style="margin-top:.4rem">↻ Actualizar</button></div>
+  <div class="tarjeta"><h2>👥 Cuentas (${us.length} de ${ADMIN.usuarios.maximo})</h2>
+    ${us.map(u=>`<div class="item"><div class="crece"><div class="tit">${esc(u.usuario)} ${u.rol==="admin" ? '<span class="pastilla ok">admin</span>' : ""}${u.activo ? "" : ' <span class="pastilla aviso">desactivada</span>'}</div>
+      <div class="chico">último ingreso: ${esc(fecha(u.ultimo_ingreso))} · ${u.sugerencias} sugerencia(s)</div></div>
+      ${u.rol==="admin" ? "" : `<button class="btn gris chica" data-adm-clave="${esc(u.usuario)}">Nueva contraseña</button>
+      <button class="btn gris chica" data-adm-activo="${esc(u.usuario)}" data-v="${u.activo?0:1}">${u.activo ? "Desactivar" : "Activar"}</button>`}</div>`).join("")}
+    <hr><h3>Crear cuentas</h3>
+    <p class="chico">Un nombre por línea o separados por coma (minúsculas, números, punto o guion). Cada cuenta recibe una contraseña al azar.</p>
+    <textarea id="adm-nombres" rows="3" placeholder="ana, pedro, prueba1"></textarea>
+    <div class="grid2" style="margin-top:.5rem"><button class="btn gris" id="adm-diez">Llenar con prueba1…prueba10</button><button class="btn" id="adm-crea">Crear</button></div>
+    <div id="adm-msg" class="chico" role="status" style="min-height:1.2em;margin-top:.3rem"></div></div>`;
+}
+function conectaAdmin(){
+  if($("#adm-recarga")) $("#adm-recarga").addEventListener("click", ()=>{ ADMIN.usuarios = null; ADMIN.error = null; render(); });
+  if($("#adm-nuevas-ok")) $("#adm-nuevas-ok").addEventListener("click", ()=>{ ADMIN.nuevas = null; render(); });
+  document.querySelectorAll("[data-adm-copia]").forEach(b=>b.addEventListener("click", async ()=>{
+    const t = mensajeInvitacion(ADMIN.nuevas[+b.dataset.admCopia]);
+    try{ await navigator.clipboard.writeText(t); b.textContent = "✓ Copiado"; }catch(e){ compartirTexto("Invitación", t); } }));
+  if($("#adm-diez")) $("#adm-diez").addEventListener("click", ()=>{
+    const ya = new Set(ADMIN.usuarios.usuarios.map(u=>u.usuario)), l = [];
+    for(let i=1; l.length<10 && i<200; i++) if(!ya.has("prueba"+i)) l.push("prueba"+i);
+    $("#adm-nombres").value = l.join(", "); });
+  if($("#adm-crea")) $("#adm-crea").addEventListener("click", async ()=>{
+    const usuarios = $("#adm-nombres").value.split(/[\s,;]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);
+    if(!usuarios.length){ $("#adm-msg").textContent = "Escribe al menos un nombre."; return; }
+    $("#adm-crea").disabled = true;
+    try{ const r = await apiCuenta("api/admin/usuarios", "POST", {usuarios}); ADMIN.nuevas = r.creadas; ADMIN.usuarios = null; render(); window.scrollTo(0,0); }
+    catch(e){ $("#adm-msg").textContent = "⚠ " + e.message; $("#adm-crea").disabled = false; } });
+  document.querySelectorAll("[data-adm-clave]").forEach(b=>b.addEventListener("click", async ()=>{
+    try{ const r = await apiCuenta(`api/admin/usuarios/${encodeURIComponent(b.dataset.admClave)}/clave`, "POST", {});
+      ADMIN.nuevas = [r]; render(); window.scrollTo(0,0); }catch(e){ avisa("⚠ " + e.message); } }));
+  document.querySelectorAll("[data-adm-activo]").forEach(b=>b.addEventListener("click", async ()=>{
+    try{ await apiCuenta(`api/admin/usuarios/${encodeURIComponent(b.dataset.admActivo)}/activo`, "POST", {activo: b.dataset.v==="1"}); ADMIN.usuarios = null; render(); }
+    catch(e){ avisa("⚠ " + e.message); } }));
+  document.querySelectorAll("[data-adm-leida]").forEach(b=>b.addEventListener("click", async ()=>{
+    try{ await apiCuenta(`api/admin/sugerencias/${b.dataset.admLeida}/leida`, "POST", {leida: b.dataset.v==="1"});
+      const x = ADMIN.sugerencias.find(y=>String(y.id)===b.dataset.admLeida); if(x) x.leida = b.dataset.v==="1" ? 1 : 0; render(); }
+    catch(e){ avisa("⚠ " + e.message); } }));
+}
+
 async function iniciar(){
   pintaTabs();
   $("#tabs").addEventListener("click", e=>{
@@ -5293,6 +5429,7 @@ async function iniciar(){
   }
   aplicaTema();
   render();
+  cargaCuenta().then(()=>{ if(TAB==="perfil") render(); });
   const bv = S.prefs.bienvenida || {};
   if(!bv.hecho && !bv.cerrada) abreBienvenida(bv.paso||0);
   await Promise.all([cargaOdepa(), cargaSuper()]);
