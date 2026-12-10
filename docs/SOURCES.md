@@ -113,5 +113,22 @@ Una visita por sitio a robots.txt y portada desde GitHub Actions (run 4785230793
 - **Datos:** `data/supermercados/smu/{unimarc,alvi}.jsonl`: nombre, marca, EAN, precio, precio normal (si hay oferta),
   precio por kilo/litro (Unimarc). Precio sin tienda elegida (precio web). Alvi es mayorista: algunos precios son por
   caja o pack y tiene precios por cantidad (`priceSteps`, aún no leídos).
-- **Pendiente:** Mayorista 10, Super10, Acuenta y Central Mayorista: sus páginas de términos no muestran el texto
-  (redirigen a la portada); no se leen hasta encontrarlos.
+- **Precios por cantidad (Alvi):** `priceSteps` → `escalones` [[desde, precio c/u]] (ej. 1 a $1.450, desde 3 a $1.390).
+  Se muestran en la ficha del producto (total y ahorro). Formato visto en la muestra del 2026-12-10 (run 48560756313).
+- **Mayorista 10, Acuenta (2026-12-10):** el propietario autorizó leerlas si sus términos no dicen nada (Central Mayorista
+  no). Resultado (runs 48559493763 y 48560607195):
+  - **Acuenta** (Walmart): robots.txt responde, pero su mapa de productos responde **403** a un lector automático →
+    es un bloqueo; **no se lee** (misma regla que Líder).
+  - **Mayorista 10** redirige a **Super10** (www.super10.cl): robots.txt permite, pero no tiene catálogo por categorías;
+    solo una página de ofertas (~40 precios) en `__NEXT_DATA__`. Candidato a un lector de ofertas semanal (pendiente).
+  - Central Mayorista: no se lee (decisión del propietario).
+- **Términos:** recordatorio automático cada 6 meses (`recordatorio-terminos.yml`, 1 de junio y 1 de diciembre).
+
+## Actividad física (sección Deporte, 2026-12-10)
+- MET del **Compendio de Actividades Físicas 2011** (Ainsworth y cols., Med Sci Sports Exerc 43(8):1575-81): correr por
+  velocidad (6,4 km/h = 6,0 … 16,1 km/h = 14,5), trote general 7,0; caminar por velocidad (3,2 km/h = 2,8 … 7,2 km/h = 7,0);
+  cuerda lenta 8,8 / moderada 11,8 / rápida 12,3; calistenia suave 2,8 / moderada 3,8 / intensa 8,0; bicicleta general 7,5;
+  fútbol recreativo 7,0. kcal = MET × kg × h; la app muestra el gasto extra (MET − 1).
+- Sobras de comida: 3 a 4 días en el refrigerador (FoodSafety.gov, "Leftovers and Food Safety"); la app usa 3 por defecto.
+- Recetas desde un enlace: solo los datos schema.org/Recipe que publica el propio sitio, a pedido de la persona,
+  una página por vez; no se guardan en el servidor; la receta queda con la fuente en la nota.

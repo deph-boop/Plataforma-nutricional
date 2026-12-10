@@ -1,5 +1,18 @@
 # Cambios
 
+## 2026-12-10 (tarde)
+- **Cuentas de prueba**: usuario y contraseña, el propietario como administrador (código de un solo uso), pestaña
+  lateral "Sugerencias" que solo lee el administrador, Mi cuenta (contraseña, cerrar sesión) y Administración
+  (crear cuentas con contraseña al azar, "prueba1…prueba10", nueva contraseña, desactivar, leer sugerencias).
+- **Deporte**: calorías por actividad (correr/caminar por velocidad, cuerda, flexiones, abdominales, sentadillas, barras,
+  saltos, bicicleta, fútbol), rutina semanal, anotar lo de hoy, déficit y proteína, ajustar el nivel de actividad.
+- **Escribir lo que comí** en Inicio (texto o dictado, por comida).
+- **Sobras** (§22): "Me sobró" en Despensa; el plan las pone primero y no se compran.
+- **Receta desde un enlace** (§32).
+- **Alvi: precios por cantidad** en la ficha del producto.
+- Mayorista 10 (= Super10, sin catálogo en línea) y Acuenta (403, no se lee) revisadas; recordatorio de términos cada 6 meses.
+- Avance del prompt maestro: 60 % → 62 % (11 secciones completas).
+
 ## 2026-12-10
 - Precios de Jumbo y Santa Isabel: lectura **diaria** (antes semanal) e **historial de precios** en
   `data/supermercados/historial/AAAA-MM.csv` (`scripts/historial_precios.py`: foto inicial y luego solo cambios, nuevos

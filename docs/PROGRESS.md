@@ -1,5 +1,12 @@
 # Progreso
 
+## Estado actual (2026-12-10, noche)
+- Hecho: cuentas de prueba + administrador + sugerencias; Deporte; escribir lo que comí; sobras; receta desde enlace;
+  precios por cantidad de Alvi. Avance medido: **62 %** (11 secciones completas).
+- **Pendiente del propietario:** crear su cuenta de administrador en /ingresar con el código de un solo uso (entregado
+  por chat, no está en el repositorio). Hasta entonces el sitio sigue abierto.
+- Próxima acción: lector de ofertas de Super10; §21 metas por persona del hogar; §48 "quedé con hambre".
+
 ## Estado actual (2026-12-10, tarde)
 - Pedido del propietario: avanzar hacia el 75 % del prompt maestro sin tareas que necesiten su permiso.
 - Resultado medido (`python3 scripts/avance.py`): **60 %** de las secciones (antes 52 %); 9 completas.

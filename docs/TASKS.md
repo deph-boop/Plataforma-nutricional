@@ -75,6 +75,11 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.21 | §50.1 Bebestibles: pregunta en el cuestionario, línea en compras y presupuesto con el formato más barato por litro, ayudas de saciedad (gelatina sin azúcar, agua antes de comer) | **Parte hecha 2026-12-07**: pregunta "¿Qué tomas con el almuerzo?" (agua, jugo en polvo, zero en botella, zero en lata) en Armar mi semana; costo semanal con el formato más barato real, descontado del objetivo y mostrado en el resumen. Falta: línea en Compras, ayudas de saciedad (gelatina, agua antes de comer) | 4.18 |
 | 4.22 | §50.2 Usar la etiqueta del producto de supermercado como alimento en el planificador y en el listado de rescate | Pendiente | 4.14 |
 | 4.23 | §50.3 Comparar el mismo producto entre Jumbo y Santa Isabel (EAN) y la lista completa por tienda | **Hecho 2026-12-07**: en Supermercado cada producto muestra su precio en la otra tienda (mismo código de barras); la lista por tienda ya existía en Compras | — |
-| 4.24 | §50.3 SERNAC: revisar metodología/datos del Cotizador de alimentos; si no hay descarga, solicitud por Ley de Transparencia (la presenta el propietario) | Pendiente (propietario) | — |
+| 4.24 | §50.3 (en pausa, ver 4.30) SERNAC: revisar metodología/datos del Cotizador de alimentos; si no hay descarga, solicitud por Ley de Transparencia (la presenta el propietario) | Pendiente (propietario) | — |
 | 4.25 | §50.4 Precios diarios de alimentos y bebidas + historial de precios | **Parte hecha** (2026-12-10): lectura diaria Jumbo + Santa Isabel con historial (data/supermercados/historial/); lectura diaria de Unimarc y Alvi (data/supermercados/smu/). Falta: mostrar Unimarc y Alvi en la app (unir por EAN), historial de SMU, gráfico de precios, Mayorista 10 / Acuenta (términos no encontrados) | — |
+| 4.26 | Cuentas de prueba, administrador y sugerencias (pedido del propietario) | **Hecho 2026-12-10** (worker/acceso.js); falta que el propietario cree su cuenta en /ingresar | — |
+| 4.27 | Deporte: calorías por actividad, rutina, déficit y proteína (pedido del propietario) | **Hecho 2026-12-10** | — |
+| 4.28 | Escribir lo que comí (texto o dictado) | **Hecho 2026-12-10** | — |
+| 4.29 | Lector de ofertas de Super10 (ex Mayorista 10) | Pendiente | 4.25 |
+| 4.30 | SERNAC por Transparencia y cartas a Líder/Tottus/Cugat | **Descartado por ahora** (decisión del propietario 2026-12-10) | — |
 
