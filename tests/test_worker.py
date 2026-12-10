@@ -54,3 +54,13 @@ def test_receta_desde_enlace():
     assert o["n"] == 1 and o["sin"] == 0                                   # JSON-LD dentro de @graph; el bloque roto se ignora
     assert o["r"] == {"nombre": "Porotos con riendas", "porciones": 4, "ingredientes": ["250 g de porotos", "150 g de tallarines", "1 zapallo & sal"],
                       "pasos": ["Remoja los porotos.", "Cuece 40 minutos."], "minutos": 80, "fuente": "https://ejemplo.cl/r", "autor": "Ana"}
+
+
+def test_prueba_de_fotos():
+    """Fotos de recetas (Workers AI): solo admin, se guardan y no se regeneran, máximo 20 nuevas al día."""
+    r = subprocess.run(["node", "--no-warnings", str(RAIZ / "tests" / "fotos_prueba.mjs")], capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr
+    o = json.loads(r.stdout.strip().splitlines()[-1])
+    assert o["lista"] == 3 and o["primera"] == [200, "JPEG1"] and o["guardada"] == [200, "JPEG1"] and o["nueva"] == [200, "JPEG2"]
+    assert o["noExiste"] == 404 and o["sinSesion"] == 403 and o["admin"] == [200, "JPEG3"]
+    assert o["tope"] == 429 and o["llamadas"] == 20

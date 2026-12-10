@@ -14,6 +14,7 @@
  */
 import { ESQUEMA_ACCESO, apiAcceso, puerta } from "./acceso.js";
 import { recetaEnlace } from "./receta.js";
+import { fotoPrueba } from "./fotos.js";
 const CLAVES = ["perfil","prefs","tiendas","alimentos","precios","recetas","plan","registro","compras","despensa"];
 const MAX_PARTE = 900_000;          // caracteres por fila (D1 admite filas de hasta ~2 MB)
 const MAX_PARTES = 12;              // por sección
@@ -44,6 +45,7 @@ export async function api(request, env){
   const acceso = await apiAcceso(request, env, ruta);
   if(acceso) return acceso;
   if(ruta === "/api/receta-enlace") return recetaEnlace(request, env);
+  if(ruta === "/api/foto-prueba" || ruta === "/api/foto-prueba/lista") return fotoPrueba(request, env, ruta, url);
 
   const token = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if(!/^[a-f0-9]{64}$/.test(token)) return json({error: "Falta el código de sincronización."}, 401);

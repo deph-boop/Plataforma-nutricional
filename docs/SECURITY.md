@@ -37,3 +37,6 @@
 ## Pendiente
 - Límite de pedidos por minuto (hoy depende de la protección estándar de Cloudflare).
 - Borrar la cuenta desde la app (hoy: desconectar el equipo; borrar datos del servidor requiere pedirlo).
+
+## 2026-12-10 · Fotos de recetas con Workers AI
+- /api/foto-prueba: solo administrador (o sitio abierto sin cuentas), solo GET, imágenes guardadas en D1 para no regenerar, máximo 20 imágenes nuevas por día (evita gasto por abuso).

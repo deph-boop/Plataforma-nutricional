@@ -1,5 +1,10 @@
 # Cambios
 
+## 2026-12-10 (cierre) — prompt de diseño y prueba de platos
+- MASTER_SPEC §51: estilo pixel, personaje que evoluciona con hábitos, Compras tipo juego, fotos de platos dibujadas, deporte con kg y 1RM, hidratación.
+- Prototipo `scripts/prototipos/dibujo_receta.js` (mesa de madera + vajilla según tipo + ingredientes en píxeles) y prueba con 2 recetas en `docs/diseno/` (queda como ícono).
+- Fotos realistas: `worker/fotos.js` con Workers AI (FLUX.1 schnell) y página `/prueba-fotos.html` (solo admin, guarda cada imagen en D1, máx. 20 nuevas al día); binding `AI` en wrangler.jsonc.
+
 ## 2026-12-10 (noche) — diseño, primera parte
 - Inicio: anillo grande de calorías que se llena con lo anotado y tres anillos chicos (proteína, carbohidratos, movimiento del deporte); al tocar uno chico pasa a ser el grande (se recuerda). Mensaje del día (contextual o consejo rotativo).
 - Inicio: moneda de píxeles girando y gráfico de barras del gasto en comida por día de la semana (hoy resaltado, los demás difuminados): parte del plan, extra y tope diario (presupuesto/7).

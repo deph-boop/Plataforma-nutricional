@@ -769,3 +769,59 @@ Todas las cifras salen de scripts con precios reales y se recalculan cuando se a
 - SERNAC: Cotizador de alimentos (sernac.cl/app/cotizador-alimentos) y ficha ChileAtiende 110025.
 - Jumbo: llms.txt (estructura pública del sitio: categorías, fichas, sitemap).
 - Datos propios: `scripts/bebidas_saciedad.py`, `app/datos/supermercados.json`, `data/supermercados/fichas.jsonl`.
+
+## 51. DISEÑO PIXEL, PERSONAJE Y FOTOS DE PLATOS (2026-12-10, a pedido del propietario)
+
+Estado al 2026-12-10: primera parte hecha (Inicio con anillos, mensaje del día, moneda pixel y gráfico de gasto;
+calendario en Mi semana; íconos en Despensa). El resto de esta sección es la guía para continuar.
+Cuando el propietario diga "continuemos con el diseño", partir por 51.1 y 51.4 (ver docs/TASKS.md 4.34–4.40).
+
+### 51.1 Estilo general: toda la app en pixel art
+- Referencias de estilo que dio el propietario (solo como inspiración de estética, NO copiar arte, personajes, nombres
+  ni pantallas de esos juegos): "Bitcoin Billionaire" (pixel art 16-bit detallado, vertical para celular, vista
+  isométrica tipo maqueta, mitad superior escena y mitad inferior pestañas grandes y coloridas, colores saturados,
+  bordes definidos, animaciones constantes: luces, monedas que saltan) y "Room Clicker" (pixel art moderno, plano,
+  frontal 2D, mucho espacio libre, menús discretos en los bordes).
+- Le gustó la moneda pixel que gira y el gráfico de barras con días laterales difuminados: mantener ese lenguaje.
+- Íconos: pixelados, estilo bloques (como los de los juegos de construcción), dibujados por nosotros.
+- Aplicar por partes sin romper lo que funciona: primero tipografía/bordes/botones pixel, luego íconos, luego escenas.
+- Respetar accesibilidad: contraste, tamaño de toque, `prefers-reduced-motion` para las animaciones.
+
+### 51.2 Personaje (avatar) que evoluciona con los hábitos (idea tipo "mascota" de Duolingo)
+- Creador de personaje pixel: hombre, mujer, sin género u otro; pelo largo/corto y estilos; colores de piel y pelo;
+  ropa (poleras, vestidos, pantalones, etc.). Los sprites se dibujan por código o se toman de un paquete con licencia
+  libre (registrar licencia en SOURCES.md). Nada de personajes de juegos existentes.
+- Evoluciona con lo que la persona registra: comidas anotadas, ejercicio, hidratación, constancia.
+  Con ejercicio de fuerza constante gana musculatura.
+- Cuando no se usa la app: DECISIÓN PENDIENTE del propietario. Su idea inicial fue que el personaje engorde.
+  Recomendación registrada: mostrar el descuido como cansancio, tristeza, plantas marchitas o pieza desordenada,
+  y no como aumento de peso del cuerpo, para no asociar gordura con castigo (estigma de peso; la app la usarán
+  personas que quieren bajar de peso). Confirmar con el propietario antes de implementar.
+- Puede vivir en una "pieza" pixel que mejora con logros (escena tipo maqueta en Inicio o en Mi perfil).
+
+### 51.3 Compras estilo videojuego e indicadores
+- Compras con estética pixel/juego, más ordenada y dinámica.
+- Indicadores tipo finanzas: proteína comprada vs meta semanal, gasto por categoría, cuánto queda en despensa
+  para la próxima semana, compras que cuestan más hoy pero dejan insumos para otras recetas, y sugerencias de
+  recetas de la semana siguiente que aprovechan lo que sobró.
+- Precios siempre según los formatos reales del supermercado (hecho el 2026-12-10: ya no se compra "1 kg"
+  de referencia; se elige el producto real que alcanza).
+
+### 51.4 Fotos de recetas: imagen REALISTA del plato (decisión del propietario, 2026-12-10)
+- Cada receta lleva una imagen realista y apetitosa de cómo se ve la preparación servida, con un estándar fijo:
+  mesa de madera, plato beige para fondos, pocillo para sopas, plato chico para ensaladas, platos y tazas blancas
+  para postres, vasos de vidrio para bebidas; vista levemente desde arriba, una porción, centrada.
+- El fondo y el resto de la app van en estilo pixel; las fotos de recetas NO (deben verse reales).
+- El dibujo pixel del plato (`scripts/prototipos/dibujo_receta.js`, prueba en docs/diseno/) le gustó: usarlo como
+  ícono (por ejemplo al buscar recetas), no como foto principal.
+- Generación: Workers AI (modelo FLUX.1 [schnell], licencia Apache 2.0) desde el propio Worker, tramo gratis de
+  10.000 neuronas al día. Prueba con 3 recetas en /prueba-fotos.html (solo admin; worker/fotos.js; máx. 20 al día).
+  Si el propietario aprueba: generar por partes las 1.500 (texto del prompt armado desde nombre + ingredientes),
+  achicar/comprimir cada imagen y guardarlas (D1 o R2), confirmando antes el costo real por imagen.
+- No usar fotos de terceros "modificadas": cambiar una foto con derechos de autor no la vuelve libre.
+
+### 51.5 Deporte: peso levantado y calculadora
+- Registrar en cada sesión de fuerza: ejercicio, kg, series y repeticiones.
+- Calculadora de 1 repetición máxima (fórmulas de Epley y Brzycki, citar fuente) y sugerencia de carga por
+  repeticiones; progreso por ejercicio en el tiempo.
+- Hidratación: registro simple de vasos/litros por día (alimenta también al personaje).

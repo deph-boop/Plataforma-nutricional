@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{background:#0e1310;color:#e7eee9;font-family:system-ui;margin:0;padding:16px}
+.grande{width:100%;image-rendering:pixelated;border-radius:14px;overflow:hidden;margin-bottom:6px}.grande svg{width:100%;height:auto;display:block}
+h2{font-size:1rem;margin:14px 0 6px}.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.card{background:#161d18;border:1px solid #2a342e;border-radius:14px;overflow:hidden}.card .im svg{width:100%;height:auto;display:block}
+.card .tx{padding:8px 10px;font-size:.85rem}.card b{display:block;font-size:.95rem;margin-bottom:4px}.ch{color:#9eada4}</style></head><body>
+<div id="v"></div><script src="../../scripts/prototipos/dibujo_receta.js"></script><script>
+const R = [
+ [{id:"casa:ajiaco-chileno", nombre:"Ajiaco de vacuno", momento:"almuerzo"},
+  [["Vacuno, posta",400],["Papas",800],["Cebollas",200],["Pimientos, dulce, rojo",120],["Huevo, entero",150],["Aceite, maravilla",10],["Especias, orégano",1],["Sal, de mesa",6],["Perejil, fresco",10]], "401 kcal · 31.3 g prot · 55 min"],
+ [{id:"casa:fit2-albondigas-de-pavo-en-salsa-de-tomate-con-papas-cocidas-y-brocoli", nombre:"Albóndigas de pavo en salsa de tomate con papas cocidas y brócoli", momento:"cena"},
+  [["Pavo, molido, sin grasa",560],["Avena",40],["Salsa de tomate, en conserva",400],["Especias, orégano",2],["Sal, de mesa",4],["Papas",800],["Brócoli, crudo",600]], "414 kcal · 40.1 g prot · 40 min"]];
+document.getElementById("v").innerHTML = R.map(([r,i])=>`<h2>${r.nombre}</h2><div class="grande">${dibujoReceta(r,i)}</div>`).join("")
+ + `<h2>Así se verían en Recetas</h2><div class="cards">${R.map(([r,i,t])=>`<div class="card"><div class="im">${dibujoReceta(r,i)}</div><div class="tx"><b>${r.nombre.slice(0,34)}${r.nombre.length>34?"…":""}</b><span class="ch">${t}</span></div></div>`).join("")}</div>`;
+</script></body></html>

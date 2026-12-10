@@ -132,3 +132,6 @@ Una visita por sitio a robots.txt y portada desde GitHub Actions (run 4785230793
 - Sobras de comida: 3 a 4 días en el refrigerador (FoodSafety.gov, "Leftovers and Food Safety"); la app usa 3 por defecto.
 - Recetas desde un enlace: solo los datos schema.org/Recipe que publica el propio sitio, a pedido de la persona,
   una página por vez; no se guardan en el servidor; la receta queda con la fuente en la nota.
+
+## 2026-12-10 · Fotos de recetas con Workers AI
+- Cloudflare Workers AI, modelo @cf/black-forest-labs/flux-1-schnell (licencia Apache 2.0 del modelo). Precios: developers.cloudflare.com/workers-ai/platform/pricing/ (tramo gratis 10.000 neuronas/día; $0,011 por 1.000 neuronas sobre eso en plan pagado). Solo prueba de 3 imágenes por ahora.
