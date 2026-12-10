@@ -796,3 +796,24 @@ console.log(JSON.stringify(f.map(x => [x.franja, x.enc ? x.enc.a.id : null, x.g,
                  ["Desayuno", "c", None, True],                                    # no 2 × 360 g de lechuga
                  ["Almuerzo", "g", 230, False], ["Almuerzo", "y", None, False],
                  ["Almuerzo", "d", 600, False]]                                    # sin "Comida:" sigue la anterior
+
+
+@pytest.mark.skipif(__import__("shutil").which("node") is None, reason="node no instalado")
+def test_app_sobras_en_el_plan():
+    """§22 sobras: van desde hoy, una comida por día, sin pasar la fecha de vencimiento ni pisar lo fijado (📌)."""
+    html = HTML.read_text(encoding="utf-8")
+    bloque = html[html.index("// SOBRAS-INICIO"):html.index("// SOBRAS-FIN")]
+    js = """
+const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };
+function fechaMenos(iso, k){ const d = new Date(iso+"T12:00:00"); d.setDate(d.getDate()-k); return d.toISOString().slice(0,10); }
+""" + bloque + """
+const plan = {"2|Almuerzo": {rec:"fijada", fijo:true}};
+const u = colocaSobras(plan, [{id:"s1", rec:"porotos", porciones:5, vence:"2026-12-11"}, {id:"s2", rec:"cazuela", porciones:1, vence:null}],
+  ["Desayuno","Almuerzo","Cena"], 2, "2026-12-07", 2);
+console.log(JSON.stringify({plan: Object.fromEntries(Object.entries(plan).map(([k,s]) => [k, [s.rec, s.porciones || null, !!s.sobraCasa]])), u}));
+"""
+    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    # hoy = miércoles 9 (2); el almuerzo del miércoles está fijado → porotos a la cena; vencen el viernes 11 (último día)
+    assert r["plan"] == {"2|Almuerzo": ["fijada", None, False], "2|Cena": ["porotos", 2, True], "3|Almuerzo": ["porotos", 2, True],
+                         "4|Almuerzo": ["porotos", 1, True], "3|Cena": ["cazuela", 1, True]}
+    assert r["u"] == {"s1": 5, "s2": 1}

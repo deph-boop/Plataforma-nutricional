@@ -506,7 +506,7 @@ function totalesDia(dia){
     const c = calculaReceta(rec, null);
     const por = n(s.porciones)||1;
     nut = sumaNut(nut, escalaNut(c.porPorcion, por/porcionesHogar()));
-    costo += c.costoPorcion*por;
+    if(!s.sobraCasa) costo += c.costoPorcion*por;   // una sobra que ya está en tu refri no se vuelve a pagar
   });
   return {nut, costo};
 }
@@ -519,7 +519,7 @@ function ingredientesSemana(){
   const mapa = {};
   DIAS.forEach((d,i)=>{
     S.prefs.franjas.forEach(f=>{
-      const s = slot(i,f); if(!s) return;
+      const s = slot(i,f); if(!s || s.sobraCasa) return;   // sobra ya cocinada: no se compra
       const rec = receta(s.rec); if(!rec) return;
       const factor = (n(s.porciones)||1)/(rec.porciones||1);
       (rec.ing||[]).forEach(ing=>{
@@ -916,6 +916,7 @@ function vistaSemana(){
             <div class="chico">${esc(f)}</div>
             <div class="tit">${s.fijo?"📌 ":""}${esc(rec.nombre)}</div>
             ${s.sobraDe!=null ? `<div class="chico">♻ preparado el ${esc(DIAS[s.sobraDe])}</div>` : ""}
+            ${s.sobraCasa ? `<div class="chico">♻ sobra que tienes en casa · no se compra</div>` : ""}
             <div class="chico">${String(por).replace(".",",")} porción(es) · ${r0(rec.minPrep||0)+r0(rec.minCoc||0)} min · ${minimo(c.porPorcion,"kcal")}${r0(c.porPorcion.kcal*por)} kcal · ${clp(c.costoPorcion*por)}</div>
           </div>
           <button class="btn gris chica" data-slot="${i}|${f}">Cambiar</button>
@@ -4073,6 +4074,61 @@ function lineaConserva(x){
   return `<div class="chico conserva">🧊 ${esc(tiempoES(ref) || "—")} en refrigerador · ❄️ ${esc(textoCong(cong))}${extra}</div>`;
 }
 // CONSERVA-FIN
+/* ---------- §22 sobras de comida preparada ----------
+   La persona anota lo que le sobró (receta y porciones). Al armar la semana se ponen primero, desde hoy, en almuerzo,
+   cena u once, antes de que venzan; esas porciones no se vuelven a comprar. Duración por defecto: 3 días en el
+   refrigerador (FoodSafety.gov: sobras 3 a 4 días; se usa el extremo prudente). */
+// SOBRAS-INICIO (bloque probado en tests/test_db.py)
+const FRANJAS_SOBRA = ["Almuerzo","Cena","Once"];
+function colocaSobras(plan, sobras, franjas, hoyIdx, lunes, porcHogar){
+  const usadas = {};
+  sobras.slice().sort((a,b)=>String(a.vence||"9999").localeCompare(String(b.vence||"9999"))).forEach(x=>{
+    let quedan = n(x.porciones);
+    for(let d=hoyIdx; d<7 && quedan>0; d++){
+      const fecha = fechaMenos(lunes, -d); if(x.vence && fecha > x.vence) break;
+      for(const f of FRANJAS_SOBRA){
+        if(!franjas.includes(f) || quedan<=0) continue;
+        const k = d+"|"+f; if(plan[k] && (plan[k].fijo || plan[k].sobraCasa)) continue;
+        const p = Math.min(quedan, porcHogar);
+        plan[k] = {rec: x.rec, porciones: p, fijo: true, _tmp: true, sobraCasa: x.id};
+        quedan -= p; usadas[x.id] = (usadas[x.id]||0) + p;
+        break;                                   // una comida por día con la misma sobra
+      }
+    }
+  });
+  return usadas;
+}
+// SOBRAS-FIN
+function sobrasEnCasa(){ return (S.despensa||[]).filter(x=>x.tipo==="sobra" && receta(x.rec) && n(x.porciones)>0 && !(diasHasta(x.vence)!==null && diasHasta(x.vence)<0)); }
+/* Antes de planificar: deja las sobras fijas (temporalmente) en S.plan; después de planificar se quita la marca */
+function conSobras(fn){
+  const quitar = {}; Object.entries(S.plan||{}).forEach(([k,s])=>{ if(s && s.sobraCasa && !s.fijo) quitar[k] = true; });
+  Object.keys(quitar).forEach(k=>delete S.plan[k]);
+  const hoyIdx = (new Date(FECHA+"T12:00:00").getDay()+6)%7;
+  colocaSobras(S.plan, sobrasEnCasa(), S.prefs.franjas||[], hoyIdx, lunesDe(FECHA), porcionesHogar());
+  const r = fn();
+  Object.values(r.plan||{}).forEach(s=>{ if(s && s._tmp){ delete s.fijo; delete s._tmp; } });
+  Object.values(S.plan||{}).forEach(s=>{ if(s && s._tmp){ delete s.fijo; delete s._tmp; } });
+  return r;
+}
+function modalSobra(){
+  abreModal(`<h2>♻ Me sobró comida</h2>
+    <p class="chico">Anota lo que quedó preparado. Al armar la semana se pone primero en almuerzo, cena u once, antes de que venza, y no se vuelve a comprar.</p>
+    <label>Receta</label>${selectRecetas("so-rec", "")}
+    <div class="grid2"><div><label>Porciones que sobraron</label><input id="so-por" type="text" inputmode="decimal" value="2"></div>
+    <div><label>Dura hasta</label><input id="so-vence" type="date" value="${fechaMenos(FECHA,-3)}"></div></div>
+    <div class="chico">En el refrigerador las sobras duran 3 a 4 días (FoodSafety.gov). Congeladas, más.</div>
+    <div class="grid2" style="margin-top:.8rem"><button class="btn gris" id="so-no">Cancelar</button><button class="btn" id="so-ok">Guardar</button></div>`);
+  $("#so-no").addEventListener("click", cierraModal);
+  $("#so-ok").addEventListener("click", ()=>{
+    const rec = receta($("#so-rec").value), por = n($("#so-por").value);
+    if(!rec || !(por>0)){ avisa("Elige la receta y las porciones."); return; }
+    S.despensa = (S.despensa||[]).concat({id: uid(), tipo:"sobra", rec: rec.id, nombre: "Sobra: " + rec.nombre, porciones: por,
+      cantidad: por, unidad: "porción(es)", lugar: "refri", vence: $("#so-vence").value || null, fecha: FECHA, origen: "sobra"});
+    guardar("despensa"); cierraModal(); render();
+    avisa(`Anotado. La próxima vez que armes la semana, ${por} porción(es) de ${rec.nombre} van primero.`);
+  });
+}
 function vistaDespensa(){
   const lista = (S.despensa||[]).filter(x=>!DESP_LUGAR || (x.lugar||"despensa")===DESP_LUGAR).slice().sort((a,b)=>{
     const x = diasHasta(a.vence), y = diasHasta(b.vence);
@@ -4084,7 +4140,7 @@ function vistaDespensa(){
   <div class="tarjeta">
     <div class="fila sep"><div><strong>Lo que tienes en casa</strong>
       <div class="chico">${lista.length} producto${lista.length===1?"":"s"}${pronto ? ` · ${pronto} por vencer` : ""}</div></div>
-      <button class="btn chica" id="add-desp">+ Agregar</button></div>
+      <div class="fila" style="gap:.3rem"><button class="btn sec chica" id="add-sobra">♻ Me sobró</button><button class="btn chica" id="add-desp">+ Agregar</button></div></div>
     ${(S.despensa||[]).length ? `<div class="chips" style="margin-top:.5rem"><button data-desp-lugar="" class="${!DESP_LUGAR?"on":""}">Todo</button>${LUGARES.map(([k,ic,t])=>{ const c = (S.despensa||[]).filter(x=>(x.lugar||"despensa")===k).length;
       return c ? `<button data-desp-lugar="${k}" class="${DESP_LUGAR===k?"on":""}">${ic} ${t} (${c})</button>` : ""; }).join("")}</div>` : ""}
   </div>
@@ -4959,7 +5015,7 @@ function modalPlanificar(){
         const t0 = performance.now();
         const beb = bebestibleSemana(S.prefs.bebida, porcionesHogar());
         S.prefs.bebCosto = beb ? beb.costoSem : 0; S.prefs.bebTxt = beb ? beb.txt : (S.prefs.bebida && S.prefs.bebida!=="agua" ? "sin precio disponible" : "");
-        const r = planificaSemana(modo);
+        const r = conSobras(()=>planificaSemana(modo));
         r.resumen.ms = Math.round(performance.now()-t0);
         r.resumen.prep = msgPrep || "";
         S.plan = r.plan; S.prefs.ultimoPlan = r.resumen;
@@ -5105,6 +5161,7 @@ function conecta(){
   if($("#abre-bienv")) $("#abre-bienv").addEventListener("click", ()=>abreBienvenida((S.prefs.bienvenida||{}).paso||0));
   if($("#repite-bienv")) $("#repite-bienv").addEventListener("click", ()=>abreBienvenida(0));
   if($("#add-desp")) $("#add-desp").addEventListener("click", ()=>modalDespensa(null));
+  if($("#add-sobra")) $("#add-sobra").addEventListener("click", ()=>preparaPlanificador(()=>modalSobra()));
   on("[data-edita-desp]","click", e=>modalDespensa(e.currentTarget.dataset.editaDesp));
   on("[data-quita-desp]","click", e=>{ const id=e.currentTarget.dataset.quitaDesp; S.despensa=(S.despensa||[]).filter(x=>x.id!==id); guardar("despensa"); render(); });
 
