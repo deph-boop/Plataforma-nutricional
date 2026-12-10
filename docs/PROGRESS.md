@@ -1,5 +1,17 @@
 # Progreso
 
+## Estado actual (2026-12-09 noche → 2026-12-10)
+- Trabajo autónomo pedido por el propietario hasta las 22:30 (Chile), foco: precios diarios de supermercados.
+- Hecho: Jumbo y Santa Isabel pasan a lectura **diaria** con **historial de precios** (solo cambios, un CSV por mes);
+  Unimarc y Alvi: términos revisados (permiten) y **lector diario** de alimentos (`precios-smu.yml`); plantillas de carta
+  a cadenas bloqueadas y de solicitud a SERNAC (`docs/plantillas/`); peso de referencia de proteína según §49.4.
+- Las 5 vías para precios (DECISIONS 2026-12-10): 1 leer las permitidas (en curso), 2 pedir permiso (carta lista,
+  la envía el propietario), 3 precios anotados por el usuario y 4 boletas (ya existen en la app: Registrar precio y
+  Boleta), 5 SERNAC por Transparencia (texto listo).
+- Próxima acción: mostrar Unimarc y Alvi en la vista Supermercado y en "precio en la otra tienda" (unir por EAN);
+  historial para SMU; buscar términos de Mayorista 10 / Acuenta.
+
+
 ## Estado actual (2026-12-07, tarde)
 - Trabajo autónomo pedido por el propietario hasta ~14:00 (Chile). Hecho: almuerzo = fondo + ensalada en el planificador,
   46 ensaladas, reparto de calorías por comida y proteína mínima del almuerzo (§48/§49, tareas 4.12 parcial y 4.17);

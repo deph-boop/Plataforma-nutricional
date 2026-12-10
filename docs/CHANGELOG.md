@@ -6,6 +6,10 @@
   y retirados). Cargado con las lecturas del 2026-12-03 y 2026-12-09: 2.870 cambios de precio, 497 nuevos, 869 retirados.
 - Plantillas para el propietario: carta de permiso a cadenas bloqueadas y solicitud de Transparencia a SERNAC
   (`docs/plantillas/`).
+- **Unimarc y Alvi**: términos de uso revisados (no prohíben la lectura) y lector diario de su sección de alimentos
+  (`scripts/lector_smu.py`, workflow `precios-smu.yml`) → `data/supermercados/smu/`. Prueba nueva (33 pasan).
+- Proteína: con IMC ≥ 30 el peso de referencia es peso ideal + 0,25 × (actual − ideal), como dice §49.4.
+- Explorador de fuentes: términos de uso con navegador, muestra de catálogo y qué datos pide cada página.
 
 ## 2026-12-07 (tarde)
 - Almuerzo = plato de fondo + ensalada (§49): nueva comida "Ensalada" junto al almuerzo (se puede quitar en

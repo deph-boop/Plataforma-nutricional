@@ -100,3 +100,18 @@ Una visita por sitio a robots.txt y portada desde GitHub Actions (run 4785230793
 | Tottus | permite pdp, pero sus T&C prohíben reproducir compilaciones sin permiso escrito; portada 403 | NO se lee sin permiso escrito |
 | Cugat | 403 a robots y portada | NO se lee (bloquea bots) |
 | SERNAC cotizador | inalcanzable desde GitHub | Alternativa: solicitud por Transparencia (propietario) |
+
+### Unimarc y Alvi (SMU): lectura diaria desde 2026-12-10
+- **Permiso:** Alvi: robots.txt permite todo. Unimarc: sin robots.txt (404). Términos de uso leídos con navegador el
+  2026-12-10 (www.unimarc.cl/terminos-condiciones, 27.426 caracteres; www.alvi.cl/static/terminos-condiciones,
+  30.456 caracteres): ningún párrafo prohíbe la lectura automática, la extracción, la reproducción ni menciona
+  propiedad intelectual del contenido (búsqueda por palabras: robot, automatiz, extrac, scrap, propiedad intelectual,
+  reproduc, copia, compilaci, bases de datos, uso comercial, prohib). Volver a revisar cada 6 meses.
+- **Método:** `scripts/lector_smu.py`, workflow `precios-smu.yml` (diario 08:23 UTC). Solo páginas públicas de categoría
+  de alimentos (`/category/<x>?page=N`), datos que la propia página trae en `__NEXT_DATA__`. Sin cuentas ni servicios
+  internos. Pausa 3 s. Si responde 401/403/429 se detiene.
+- **Datos:** `data/supermercados/smu/{unimarc,alvi}.jsonl`: nombre, marca, EAN, precio, precio normal (si hay oferta),
+  precio por kilo/litro (Unimarc). Precio sin tienda elegida (precio web). Alvi es mayorista: algunos precios son por
+  caja o pack y tiene precios por cantidad (`priceSteps`, aún no leídos).
+- **Pendiente:** Mayorista 10, Super10, Acuenta y Central Mayorista: sus páginas de términos no muestran el texto
+  (redirigen a la portada); no se leen hasta encontrarlos.

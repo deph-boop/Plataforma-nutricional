@@ -76,5 +76,5 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.22 | §50.2 Usar la etiqueta del producto de supermercado como alimento en el planificador y en el listado de rescate | Pendiente | 4.14 |
 | 4.23 | §50.3 Comparar el mismo producto entre Jumbo y Santa Isabel (EAN) y la lista completa por tienda | **Hecho 2026-12-07**: en Supermercado cada producto muestra su precio en la otra tienda (mismo código de barras); la lista por tienda ya existía en Compras | — |
 | 4.24 | §50.3 SERNAC: revisar metodología/datos del Cotizador de alimentos; si no hay descarga, solicitud por Ley de Transparencia (la presenta el propietario) | Pendiente (propietario) | — |
-| 4.25 | §50.4 Precios diarios de alimentos y bebidas + historial de precios | **Parte hecha** (2026-12-10): lectura diaria Jumbo + Santa Isabel e historial mensual de cambios en data/supermercados/historial/. Falta: otras cadenas (sol. 1) y gráfico en la app | — |
+| 4.25 | §50.4 Precios diarios de alimentos y bebidas + historial de precios | **Parte hecha** (2026-12-10): lectura diaria Jumbo + Santa Isabel con historial (data/supermercados/historial/); lectura diaria de Unimarc y Alvi (data/supermercados/smu/). Falta: mostrar Unimarc y Alvi en la app (unir por EAN), historial de SMU, gráfico de precios, Mayorista 10 / Acuenta (términos no encontrados) | — |
 
