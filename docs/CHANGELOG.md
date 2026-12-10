@@ -1,4 +1,7 @@
 # Cambios
+## 2026-12-10 · Recetario en PDF
+- scripts/recetario.py: PDF con todas las recetas (ingredientes en gramos y preparación), índice por momento del día y marca "propuesta sin revisar".
+
 ## 2026-12-10 · Fotos 5: estilo de las referencias del propietario
 - worker/ficha.js: fondos oscuros, luz lateral "moody", poca profundidad de campo, cerámica artesanal, accesorios
   desenfocados (servilleta, cubierto, frutas de la receta), vapor en sopas; el revisor acepta esos accesorios.
