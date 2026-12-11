@@ -134,6 +134,14 @@ def test_fotos_ia_piloto_con_ficha_visual():
     assert o["configReales"] == 400
     # referencia de estilo: una foto del propietario del mismo tipo de plato va como imagen de entrada
     assert o["refs"] == [["salmon-arroz-brocoli.jpg", 6]] * 3
+    # fallas: respaldo con FLUX.1 schnell, error visible, "limit" no agota el día; si todo falla la receta vuelve a la cola
+    assert o["respaldo"]["hechos"] >= 1 and o["respaldoLic"] == "FLUX.1 schnell"
+    assert "FLUX.2 klein con referencia: 3010" in o["errorVisible"]["mensaje"] and "sin referencia" in o["errorVisible"]["mensaje"]
+    assert o["errorVisible"]["receta"] == "t:sal" and o["agotadoTrasError"] is False
+    assert o["todoFalla"][0] == 429 and "Detalle: FLUX.2 klein" in o["todoFalla"][1]["error"] and o["salEnCola"] == 0
+    assert "no trae una imagen (campos: foo)" in o["loteError"]["error"] and "FLUX.1 schnell: 5000" in o["loteError"]["error"]
+    assert o["vacia"] == 0
+    assert o["agotadoCuota"] is True and o["cuota"]["procesadas"] == 0
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node no instalado")

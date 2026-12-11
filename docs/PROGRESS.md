@@ -1,5 +1,9 @@
 # Progreso
 
+## Estado actual (2026-12-11, fotos 9) — PILOTO IA: ERRORES A LA VISTA
+- El propietario no vio fotos del piloto. Corregido lo que podía frenarlo en silencio (ver CHANGELOG Fotos 9).
+- Próxima acción: el propietario abre /fotos-revisar.html, toca "Procesar 1 ahora" y cuenta el mensaje que sale.
+
 ## Estado actual (2026-12-11) — MENÚ MÁS BARATO QUE CUMPLA MIS METAS
 - Nuevo botón en Mi semana y Mi perfil: arma el menú básico más barato que cumple calorías y proteína (MASTER_SPEC §55).
 - Precios corregidos: ya no se usa el precio con tarjeta Jumbo como precio por kilo. Enlaces malos corregidos (ver DATA_QUALITY).

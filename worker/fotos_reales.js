@@ -57,7 +57,7 @@ const ESQUEMA = [
      PRIMARY KEY (receta, intento))`];
 let esquemaListo = false;
 export function _reiniciaEsquema(){ esquemaListo = false; }   // solo para pruebas
-async function esquema(env){ if(!esquemaListo){ await env.DB.batch(ESQUEMA.map(q => env.DB.prepare(q))); await limpieza(env); esquemaListo = true; } }
+async function esquema(env){ if(!esquemaListo){ await env.DB.batch(ESQUEMA.map(q => env.DB.prepare(q))); await limpieza(env); await limpieza2(env); esquemaListo = true; } }
 /* 2026-12-10, pedido del propietario: "necesito las que yo subí, ninguna más… algunas muestran cosas que no son".
    Una sola vez: se borran las fotos aprobadas que NO subió él (bancos de fotos e IA aprobada sola), las opciones de
    fotos reales que esperaban revisión, y el modo "fotos reales" pasa a "piloto". Quedan las suyas (ChatGPT). */
@@ -77,6 +77,21 @@ async function limpieza(env){
     env.DB.prepare("UPDATE foto_config SET valor = 'piloto' WHERE clave = 'modo' AND valor = 'reales'"),
     env.DB.prepare("INSERT OR REPLACE INTO foto_config (clave, valor) VALUES ('limpieza_fotos', ?)").bind(ahora)]);
 }
+/* Segunda limpieza única (2026-12-11): las recetas que quedaron "en revisión" o "pendientes" SIN ninguna imagen de IA
+   (las de fotos reales borradas, o intentos que fallaron sin guardar el error) vuelven a la cola. */
+async function limpieza2(env){
+  const hecho = await env.DB.prepare("SELECT valor FROM foto_config WHERE clave = 'limpieza_fotos2'").first();
+  if(hecho) return;
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM foto_trabajo WHERE etapa <> 'aprobada' AND receta NOT IN (SELECT receta FROM foto_candidata WHERE n >= 90)"),
+    env.DB.prepare("DELETE FROM foto_estado WHERE receta NOT IN (SELECT receta FROM foto_ok) AND receta NOT IN (SELECT receta FROM foto_trabajo)"),
+    env.DB.prepare("INSERT OR REPLACE INTO foto_config (clave, valor) VALUES ('limpieza_fotos2', ?)").bind(new Date().toISOString())]);
+}
+/* Último error de la IA de imágenes, para mostrarlo en /fotos-revisar.html (antes se perdía sin aviso). */
+const textoError = e => String(e && e.message || e || "error desconocido").slice(0, 300);
+const guardaError = (env, receta, msg) => env.DB.prepare("INSERT OR REPLACE INTO foto_config (clave, valor) VALUES ('ultimo_error', ?)")
+  .bind(JSON.stringify({fecha: new Date().toISOString(), receta, mensaje: msg})).run();
+const esImagen = b64 => typeof b64 === "string" && /^(\/9j\/|iVBOR|UklGR)/.test(b64);
 
 /* ---------- estilo de las fotos (estándar elegido por el propietario el 2026-12-10) ----------
    Referencias que le gustaron: bowl de yogur con frutillas, plátano y arándanos; pollo grillado con quinoa/arroz y
@@ -104,7 +119,9 @@ export function promptDe(r, v = 0){
     `Every component named above must be clearly visible and recognizable. ` + ESTILO;
 }
 const semilla = (id, v) => { let h = 7 + v * 7919; for(const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % 2147483647; };
-const esCuota = e => /4006|neuron|allocation|quota|daily|limit/i.test(String(e && e.message || e));
+/* Solo el tope gratis diario ("4006: you have used up your daily free allocation of 10,000 neurons"). Antes también
+   "limit": un error como "image size limit" marcaba el día como agotado y se detenía todo hasta el día siguiente. */
+const esCuota = e => /\b4006\b|free allocation|neurons? (?:quota|allocation)|daily (?:free )?(?:allocation|quota)/i.test(String(e && e.message || e));
 async function usoDia(env){
   const dia = new Date().toISOString().slice(0, 10);
   const {results} = await env.DB.prepare("SELECT tipo, n, neuronas FROM ia_uso WHERE dia = ?").bind(dia).all();
@@ -393,8 +410,25 @@ async function generaFlux2(env, prompt, seed, ref = null){
   if(ref) form.append("input_image_0", new Blob([ref.datos], {type: "image/jpeg"}), ref.nombre + ".jpg");
   const fr = new Response(form);
   const res = await env.AI.run(FLUX2, {multipart: {body: fr.body, contentType: fr.headers.get("content-type")}});
-  if(res && typeof res.image === "string") return res.image;
-  return res ? await aBase64Bin(res.image || res) : null;
+  let img = null;
+  if(res && typeof res.image === "string") img = res.image.replace(/^data:[^,]*,/, "");
+  else if(res && (res instanceof ReadableStream || res instanceof ArrayBuffer || ArrayBuffer.isView(res))) img = await aBase64Bin(res);
+  else if(res && res.image && (res.image instanceof ReadableStream || res.image instanceof ArrayBuffer || ArrayBuffer.isView(res.image))) img = await aBase64Bin(res.image);
+  if(!esImagen(img)) throw new Error("la respuesta no trae una imagen (" + (res && typeof res === "object" ? "campos: " + Object.keys(res).join(", ") : typeof res) + ")");
+  return img;
+}
+/* Si FLUX.2 klein falla (no por el tope gratis): se reintenta sin la foto de referencia y, si sigue fallando, con
+   FLUX.1 schnell (el modelo que ya generó fotos en el sitio). Devuelve {img, modelo, neu} o null; el error queda guardado. */
+async function generaConRespaldo(env, receta, prompt, seed, ref){
+  const errores = [];
+  const intenta = async (nombre, fn) => { try { const img = await fn(); if(esImagen(img)) return img; errores.push(nombre + ": imagen vacía"); }
+    catch(e){ if(esCuota(e)) throw e; errores.push(nombre + ": " + textoError(e)); } return null; };
+  let img = await intenta("FLUX.2 klein" + (ref ? " con referencia" : ""), () => generaFlux2(env, prompt, seed, ref));
+  if(img) return {img, modelo: "FLUX.2 klein 4B", neu: NEU_FLUX2};
+  if(ref){ img = await intenta("FLUX.2 klein sin referencia", () => generaFlux2(env, prompt, seed, null)); if(img) { await guardaError(env, receta, errores.join(" · ")); return {img, modelo: "FLUX.2 klein 4B", neu: NEU_FLUX2}; } }
+  img = await intenta("FLUX.1 schnell", async () => { const r = await env.AI.run(FLUX, {prompt: prompt.slice(0, 2000), steps: 4, seed}); return r && r.image; });
+  await guardaError(env, receta, errores.join(" · "));
+  return img ? {img, modelo: "FLUX.1 schnell", neu: NEU.flux} : null;
 }
 async function calidad(env, f, img, umbral){
   const u = await usoDia(env);
@@ -427,14 +461,15 @@ export async function procesaIA(env, r0, modo, nota = null){
     if(k > 1) await etapa(env, r.id, "requiere_correccion").run();
     await env.DB.prepare("UPDATE foto_trabajo SET etapa = 'generando', ficha = ?, version = ?, intentos = ?, actualizado = ? WHERE receta = ?")
       .bind(JSON.stringify(f), f.recipe_version, k, new Date().toISOString(), r.id).run();
-    let img = null;
-    try { img = await generaFlux2(env, f.positive_prompt, semilla(r.id, k), ref); }
-    catch(e){ if(esCuota(e)) await sumaUso(env, u.dia, "agotado", 0).run(); }
-    if(!img){ await etapa(env, r.id, "error").run(); break; }
-    await sumaUso(env, u.dia, "flux2", NEU_FLUX2).run();
+    let gen = null;
+    try { gen = await generaConRespaldo(env, r.id, f.positive_prompt, semilla(r.id, k), ref); }
+    catch(e){ if(esCuota(e)) await sumaUso(env, u.dia, "agotado", 0).run(); await guardaError(env, r.id, "Tope gratis de Workers AI: " + textoError(e)); }
+    if(!gen){ await etapa(env, r.id, "error").run(); break; }
+    const img = gen.img;
+    await sumaUso(env, u.dia, gen.modelo === "FLUX.1 schnell" ? "flux" : "flux2", gen.neu).run();
     const n = 89 + k;
     await env.DB.batch([
-      env.DB.prepare("INSERT OR REPLACE INTO foto_candidata (receta, n, titulo, autor, licencia, fuente, img) VALUES (?, ?, ?, 'IA', 'FLUX.2 klein', 'Workers AI', ?)").bind(r.id, n, "Intento " + k, img),
+      env.DB.prepare("INSERT OR REPLACE INTO foto_candidata (receta, n, titulo, autor, licencia, fuente, img) VALUES (?, ?, ?, 'IA', ?, 'Workers AI', ?)").bind(r.id, n, "Intento " + k, gen.modelo.replace(" 4B", ""), img),
       env.DB.prepare("INSERT INTO foto_uso (dia, n) VALUES (?, 1) ON CONFLICT(dia) DO UPDATE SET n = n + 1").bind(u.dia)]);
     await etapa(env, r.id, "evaluando").run();
     const q = await calidad(env, f, img, umbral);
@@ -444,8 +479,8 @@ export async function procesaIA(env, r0, modo, nota = null){
     const texto = !q ? "Sin revisión automática" : q.aprobada ? `Calidad ${q.puntaje}/100: pasa`
       : `Calidad ${q.puntaje}/100: ` + (motivos.length ? motivos.join("; ") : `bajo el mínimo de ${umbral}`);
     await env.DB.batch([
-      env.DB.prepare("INSERT OR REPLACE INTO foto_intento (receta, intento, n, modelo, prompt, puntaje, aprobada, detalle, neuronas, creado) VALUES (?, ?, ?, 'FLUX.2 klein 4B', ?, ?, ?, ?, ?, ?)")
-        .bind(r.id, k, n, f.positive_prompt, q ? q.puntaje : null, q && q.aprobada ? 1 : 0, JSON.stringify(detalle), NEU_FLUX2 + (q ? q.neuronas : 0), new Date().toISOString()),
+      env.DB.prepare("INSERT OR REPLACE INTO foto_intento (receta, intento, n, modelo, prompt, puntaje, aprobada, detalle, neuronas, creado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+        .bind(r.id, k, n, gen.modelo, f.positive_prompt, q ? q.puntaje : null, q && q.aprobada ? 1 : 0, JSON.stringify(detalle), gen.neu + (q ? q.neuronas : 0), new Date().toISOString()),
       env.DB.prepare("INSERT OR REPLACE INTO foto_revision (receta, n, ok, puntaje, detalle) VALUES (?, ?, ?, ?, ?)").bind(r.id, n, q && q.aprobada ? 1 : 0, q ? q.puntaje : 0, texto)]);
     if(q && (!mejor || q.puntaje > mejor.puntaje)) mejor = {n, puntaje: q.puntaje, aprobada: q.aprobada};
     if(!q || q.aprobada) break;
@@ -454,7 +489,8 @@ export async function procesaIA(env, r0, modo, nota = null){
   const fin = !hechos ? "pendiente" : "revision_manual";
   await env.DB.batch([etapa(env, r.id, fin),
     env.DB.prepare("UPDATE foto_estado SET estado = ? WHERE receta = ?").bind(hechos ? "pendiente" : "sin_real", r.id)]);
-  if(!hechos) await env.DB.prepare("DELETE FROM foto_trabajo WHERE receta = ? AND intentos = 0").bind(r.id).run();
+  if(!hechos) await env.DB.batch([env.DB.prepare("DELETE FROM foto_trabajo WHERE receta = ?").bind(r.id),     // sin imagen: vuelve a la cola
+    env.DB.prepare("DELETE FROM foto_estado WHERE receta = ? AND receta NOT IN (SELECT receta FROM foto_ok)").bind(r.id)]);
   return {hechos, mejor};
 }
 async function siguienteIA(env, modo){
@@ -477,19 +513,20 @@ export async function buscaLote(env, k = POR_TANDA){
   await esquema(env);
   const {modo} = await config(env);
   if(modo === "piloto" || modo === "ia"){
-    const atrasoIA = (await env.DB.prepare("SELECT COUNT(*) AS c FROM foto_trabajo WHERE etapa = 'revision_manual'").first()).c;
+    const atrasoIA = (await env.DB.prepare("SELECT COUNT(*) AS c FROM foto_trabajo t WHERE t.etapa = 'revision_manual' AND EXISTS (SELECT 1 FROM foto_candidata c WHERE c.receta = t.receta AND c.n >= 90)").first()).c;
     if(atrasoIA >= MAX_POR_REVISAR) return {modo, procesadas: 0, atraso: atrasoIA};
     const u = await usoDia(env);
     if(u.agotado || u.neuronas + NEU_FLUX2 + NEU.revision > PRESUPUESTO) return {modo, procesadas: 0, atraso: atrasoIA, sinPresupuesto: true};
-    let procesadas = 0, intentos = 0;
+    let procesadas = 0, intentos = 0, error = null;
     for(let i = 0; i < k; i++){
       const r = await siguienteIA(env, modo);
       if(!r) return {modo, procesadas, intentos, atraso: atrasoIA, terminado: true};
+      const antes = (await config(env)).ultimo_error;
       const x = await procesaIA(env, r, modo);
-      if(!x.hechos) break;
+      if(!x.hechos){ const c = await config(env); if(c.ultimo_error !== antes) try { error = JSON.parse(c.ultimo_error).mensaje; } catch(e){} break; }
       procesadas++; intentos += x.hechos;
     }
-    return {modo, procesadas, intentos, atraso: atrasoIA};
+    return {modo, procesadas, intentos, atraso: atrasoIA, ...(error ? {error} : {})};
   }
   // solo cuentan las que esperan una elección; las "sin foto encontrada" no frenan la cola
   const atraso = (await env.DB.prepare("SELECT COUNT(*) AS c FROM foto_estado WHERE estado = 'pendiente'").first()).c;
@@ -569,7 +606,8 @@ export async function apiFotos(request, env, ruta){
     const prom = await env.DB.prepare("SELECT AVG(puntaje) AS p, COUNT(*) AS c FROM foto_intento WHERE puntaje IS NOT NULL").first();
     const ia = {modo: cfg.modo, umbral: Number(cfg.umbral), pilotoTotal: piloto.length,
       pilotoHechas: piloto.length ? (await env.DB.prepare(`SELECT COUNT(*) AS c FROM foto_trabajo WHERE receta IN (${piloto.map(() => "?").join(",")})`).bind(...piloto).first()).c : 0,
-      enRevision: await cuenta("SELECT COUNT(*) AS c FROM foto_trabajo WHERE etapa = 'revision_manual'"),
+      enRevision: await cuenta("SELECT COUNT(*) AS c FROM foto_trabajo t WHERE t.etapa = 'revision_manual' AND EXISTS (SELECT 1 FROM foto_candidata c WHERE c.receta = t.receta AND c.n >= 90)"),
+      ultimoError: (() => { try { return JSON.parse(cfg.ultimo_error); } catch(e) { return null; } })(),
       intentos: prom.c, puntajePromedio: prom.p == null ? null : Math.round(prom.p), neuronasIA: Math.round((await env.DB.prepare("SELECT COALESCE(SUM(neuronas), 0) AS s FROM foto_intento").first()).s)};
     return json({ia, recetas: out, auto: autos, aprobadas: await cuenta("SELECT COUNT(*) AS c FROM foto_ok"),
       aprobadasSolas: await cuenta("SELECT COUNT(*) AS c FROM foto_auto"),
@@ -631,7 +669,8 @@ export async function apiFotos(request, env, ruta){
     await env.DB.batch([env.DB.prepare("DELETE FROM foto_intento WHERE receta = ?").bind(receta),
       env.DB.prepare("DELETE FROM foto_candidata WHERE receta = ? AND n >= 90").bind(receta), env.DB.prepare("DELETE FROM foto_revision WHERE receta = ? AND n >= 90").bind(receta)]);
     const x = await procesaIA(env, r, (await config(env)).modo === "reales" ? "manual" : (await config(env)).modo, nota);
-    if(!x.hechos) return json({error: "No se pudo generar (tope gratis del día o error del modelo)."}, 429);
+    if(!x.hechos){ let m = ""; try { m = JSON.parse((await config(env)).ultimo_error).mensaje; } catch(e){}
+      return json({error: "No se pudo generar (tope gratis del día o error del modelo)." + (m ? " Detalle: " + m : "")}, 429); }
     return json({ok: true, ...x});
   }
   if(ruta === "/api/fotos/quitar"){             // quitar una foto aprobada (sobre todo las aprobadas solas): vuelve a la cola

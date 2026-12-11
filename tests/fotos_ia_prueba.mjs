@@ -24,8 +24,13 @@ const DETALLE = {
 const ARCH = { "/datos/recetas_fotos.json": { recetas: R }, "/datos/recetas_detalle/00.json": DETALLE, "/datos/fotos_piloto.json": { recetas: ["t:alb", "t:sal"] } };
 const ASSETS = { fetch: async rq => { const p = new URL(rq.url).pathname; if (p.startsWith("/datos/fotos_propias/ref/")) return new Response(new Uint8Array([255, 216, 255, 1, 2, 3])); return ARCH[p] ? new Response(JSON.stringify(ARCH[p])) : new Response("no", { status: 404 }); } };
 const prompts = [], llamadas = { flux2: 0, vision: 0, agree: 0 };
-let turno = 0;
+let turno = 0, fallo = null;
 const AI = { run: async (modelo, e) => {
+  if (modelo.includes("flux-1-schnell")) { llamadas.schnell = (llamadas.schnell || 0) + 1;
+    if (fallo === "todo") throw new Error("5000: Internal error"); return { image: btoa("\xff\xd8\xffSCH") }; }
+  if (modelo.includes("flux-2-klein") && fallo === "cuota") throw new Error("4006: you have used up your daily free allocation of 10,000 neurons");
+  if (modelo.includes("flux-2-klein") && fallo === "error") throw new Error("3010: Invalid input: input_image_0 exceeds the size limit");
+  if (modelo.includes("flux-2-klein") && fallo === "todo") return { foo: 1 };
   if (modelo.includes("flux-2-klein")) {
     if (!e.multipart || !/multipart\/form-data/.test(e.multipart.contentType)) throw new Error("se esperaba multipart");
     const fd = await new Response(e.multipart.body, { headers: { "content-type": e.multipart.contentType } }).formData();
@@ -96,4 +101,24 @@ o.limpieza = { ok: sql.prepare("SELECT receta, credito FROM foto_ok ORDER BY rec
   modo: sql.prepare("SELECT valor FROM foto_config WHERE clave = 'modo'").get().valor, etapaAlb: sql.prepare("SELECT etapa FROM foto_trabajo WHERE receta = 't:alb'").get().etapa };
 o.configReales = (await pide("/api/fotos/config", { cookie, cuerpo: { modo: "reales" } }))[0];
 o.refs = prompts.slice(0, 3).map(p => p.ref);
+// fallas del modelo (2026-12-11): FLUX.2 falla → se reintenta sin referencia → FLUX.1 schnell; el error queda a la vista
+// y un error que dice "limit" ya no marca el día como agotado
+fallo = "error"; turno = 0;
+o.respaldo = (await pide("/api/fotos/regenerar", { cookie, cuerpo: { receta: "t:sal" } }))[1];
+o.respaldoLic = sql.prepare("SELECT licencia FROM foto_candidata WHERE receta = 't:sal' AND n = 90").get().licencia;
+o.errorVisible = (await pide("/api/fotos/pendientes", { cookie }))[1].ia.ultimoError;
+o.agotadoTrasError = (await pide("/api/fotos/pendientes", { cookie }))[1].hoy.agotado;
+fallo = "todo";
+o.todoFalla = await pide("/api/fotos/regenerar", { cookie, cuerpo: { receta: "t:sal" } });
+o.salEnCola = sql.prepare("SELECT COUNT(*) AS c FROM foto_trabajo WHERE receta = 't:sal'").get().c;
+o.loteError = await buscaLote(env);                 // vuelve a tomar t:sal (en cola) y explica por qué no salió
+// recetas "en revisión" sin ninguna imagen (de la limpieza anterior) vuelven a la cola y no frenan el piloto
+sql.exec("INSERT INTO foto_trabajo (receta, nombre, modo, etapa, intentos, actualizado) VALUES ('t:vacia', 'Vacía', 'piloto', 'revision_manual', 1, 'x')");
+sql.exec("DELETE FROM foto_config WHERE clave = 'limpieza_fotos2'");
+_reiniciaEsquema();
+o.enRevision = (await pide("/api/fotos/pendientes", { cookie }))[1].ia.enRevision;
+o.vacia = sql.prepare("SELECT COUNT(*) AS c FROM foto_trabajo WHERE receta = 't:vacia'").get().c;
+fallo = "cuota";
+o.cuota = await buscaLote(env);
+o.agotadoCuota = (await pide("/api/fotos/pendientes", { cookie }))[1].hoy.agotado;
 console.log(JSON.stringify(o));

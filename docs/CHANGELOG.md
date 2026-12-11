@@ -1,4 +1,11 @@
 # Cambios
+## 2026-12-11 · Fotos 9: por qué no salían las fotos del piloto
+- worker/fotos_reales.js: si FLUX.2 klein falla, reintenta sin referencia y luego con FLUX.1 schnell; el error se guarda
+  (foto_config.ultimo_error) y se muestra en /fotos-revisar.html; "Procesar 1 ahora" explica el resultado.
+- Antes: un error del modelo dejaba la receta como "hecha" sin imagen y se saltaba en silencio; un error con la palabra
+  "limit" marcaba el día como agotado. Ahora la receta vuelve a la cola y solo el tope real (4006) detiene el día.
+- Limpieza única 2: las recetas "en revisión" sin ninguna imagen vuelven a la cola y ya no cuentan para el tope de 30.
+
 ## 2026-12-11 · Menú más barato que cumpla mis metas
 - App: botón "💰 Menú más barato que cumpla mis metas" (Mi semana y Mi perfil), símplex propio sin librerías, cambio de marca.
 - App: porMedida() usa el precio normal y no el de tarjeta de Jumbo (afecta precios de referencia y "más barato por kilo").

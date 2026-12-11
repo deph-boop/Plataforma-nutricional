@@ -109,4 +109,5 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.55 | §55.4 Precio por kilo de Jumbo venía con precio de tarjeta → precio normal | Hecho | tests/test_db.py::test_app_menu_mas_barato |
 | 4.56 | Enlaces malos: código de barras con ficha de Open Food Facts que no cuadra (agua Aquarius → "Pera" 457 kcal) y legumbres/pasta "drenado" enlazadas a secas | Hecho | tests/test_db.py::test_supermarket_matching_links_without_guessing |
 | 4.57 | §55 Pasar el menú barato a la semana y a la lista de compras; mínimos por alimento (p. ej. "quiero huevos") | Pendiente | — |
+| 4.58 | §53 Piloto IA sin fotos: errores guardados y visibles, respaldo FLUX.1 schnell, cola sin recetas vacías | Hecho (probado con IA simulada; falta ver el mensaje real en el sitio) | tests/test_worker.py::test_fotos_ia_piloto_con_ficha_visual |
 
