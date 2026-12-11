@@ -1,4 +1,8 @@
 # Cambios
+## 2026-12-11 · Prompts a mano
+- docs/A_MANO.md (generado por scripts/a_mano.py): índice del prompt maestro, plantilla del prompt de imágenes
+  (bloques fijos + 9 orientaciones por tipo de plato) y resumen del Excel data/fotos/recetas_prompts.csv (1.560 recetas).
+
 ## 2026-12-11 · Fotos 10: modo OpenAI automático (apagado, con topes)
 - worker/fotos_reales.js: modo "openai" (MASTER_SPEC §56). Usa la API de imágenes de OpenAI con el prompt del propietario y su
   foto de referencia; 1 imagen por receta; topes de US$ (por defecto 0) y de imágenes por día; tabla openai_uso.

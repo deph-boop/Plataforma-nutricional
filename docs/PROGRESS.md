@@ -1,5 +1,7 @@
 # Progreso
 
+- (2026-12-11) A mano en docs/A_MANO.md: prompt maestro, plantilla del prompt de imágenes y resumen del Excel de recetas.
+
 ## Estado actual (2026-12-11, fotos 10) — FOTOS AUTOMÁTICAS CON OPENAI (APAGADAS)
 - Listo el modo "💳 OpenAI (de pago)" en /fotos-revisar.html (MASTER_SPEC §56): genera sola 1 imagen por receta con el
   prompt del propietario, cada 10 min, hasta los topes. Apagado: sin clave y con tope US$ 0 no gasta nada.
