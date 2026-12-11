@@ -26,3 +26,13 @@ Ver conteos en docs/AUDITORIA.md.
   y "20:4" (pueden incluir isómeros trans): aproximación.
 - Sin ningún dato → ausente (nunca 0). Script: `scripts/agrega_omega_catalogo.py`; la regla vive en
   `scripts/export_app_catalogo.py` (`omegas`) para las próximas exportaciones.
+
+
+## 2026-12-11 · Precios con tarjeta y enlaces que no cuadraban
+- Jumbo informa "precio por kilo/litro" calculado con el precio de su tarjeta en 1.081 productos (p. ej. leche
+  Loncoleche descremada 1 L: $1.000, con tarjeta $750, el sitio dice "$750 el litro"). La app ahora usa el precio normal.
+- 132 productos enlazados por código de barras a fichas de Open Food Facts con otra nutrición (agua Aquarius pera →
+  "Pera" 457 kcal; sopas en polvo con valores "preparado"; té con 107 kcal). Ya no se enlazan si la etiqueta del sitio
+  difiere en más de 40 kcal y 50 %; la nutrición sigue saliendo de la etiqueta del sitio.
+- 6 productos en lata o de palmito ("drenado") estaban enlazados a legumbres secas o pasta seca (garbanzos y lentejas
+  230 g drenado, lasaña de palmito). Corregido en las reglas.

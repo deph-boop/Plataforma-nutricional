@@ -1,5 +1,10 @@
 # Progreso
 
+## Estado actual (2026-12-11) — MENÚ MÁS BARATO QUE CUMPLA MIS METAS
+- Nuevo botón en Mi semana y Mi perfil: arma el menú básico más barato que cumple calorías y proteína (MASTER_SPEC §55).
+- Precios corregidos: ya no se usa el precio con tarjeta Jumbo como precio por kilo. Enlaces malos corregidos (ver DATA_QUALITY).
+- Próxima acción: el propietario lo prueba; luego pasar el menú a la semana y a la lista de compras (TASKS 4.57).
+
 ## Estado actual (2026-12-10, dictado) — DICTAR LO QUE COMISTE
 - Inicio → "🎤 Dictar o escribir" → "🪄 Entender lo que dicté": la IA ordena el dictado por comida y hora, el catálogo
   calcula; lo que no tiene gramos queda para completar; compras → precio pagado. Ver MASTER_SPEC §54.

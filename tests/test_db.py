@@ -353,6 +353,8 @@ def test_supermarket_matching_links_without_guessing(built, tmp_path):
         ("Tomate Granel", "", "frutas-y-verduras", "fdc:170457", "generico"),
         ("Charquicán Congelado 750 g", "", "lacteos-y-quesos", None, None),
         ("Shampoo Leche y Miel 400 ml", "X", "belleza-y-cuidado-personal", None, None),          # no es alimento
+        ("Garbanzos 230 g drenado, 390 g neto", "", "despensa", None, None),       # en lata: no son garbanzos secos
+        ("Lentejas 6 mm Marca Uno 1 kg", "Marca Uno", "despensa", "fdc:172420", "generico"),
         (off[1].split(" — ")[0] + " 500 g", off[2], "despensa", off[0], "etiqueta"),
     ]
     for i, (name, brand, cat, *_ ) in enumerate(casos, 1):
@@ -364,6 +366,9 @@ def test_supermarket_matching_links_without_guessing(built, tmp_path):
     con.close()
     st = M.run(str(db))
     assert st["no_alimento"] == 1
+    # código de barras con una ficha de Open Food Facts que no cuadra con la etiqueta del sitio: no se enlaza
+    assert M.kcal_distintas(3, 457) and M.kcal_distintas(457, 3) and not M.kcal_distintas(100, 120)
+    assert not M.kcal_distintas(None, 457) and not M.kcal_distintas(20, 45)
     con = sqlite3.connect(db)
     got = {r[0]: (r[1], r[2]) for r in con.execute("SELECT id, food_id, food_match FROM retailer_products")}
     for i, (name, _, _, fid, how) in enumerate(casos, 1):
@@ -371,7 +376,7 @@ def test_supermarket_matching_links_without_guessing(built, tmp_path):
     assert M.run(str(db)) == st                                                # idempotente
     con.close()
     out = tmp_path / "s.json"
-    assert X.run(str(db), str(out))["con_nutricion"] == 4
+    assert X.run(str(db), str(out))["con_nutricion"] == 5   # 4 + las lentejas secas
     d = json.loads(out.read_text(encoding="utf-8"))
     filas = [dict(zip(d["campos"], f)) for f in d["p"]]
     arroz = next(f for f in filas if f["nombre"].startswith("Arroz"))
@@ -858,3 +863,64 @@ console.log(JSON.stringify({
     assert r["mitad"] == 0.5 and r["lleno"] == 1 and r["pasa"] is True and r["sinMeta"] == 0
     assert r["textos"] == ["te quedan 500 kcal", "te pasaste 200 kcal", "¡meta cumplida!", "hoy no tienes rutina"]
     assert r["iconos"] == ["🥚", "🍗", "🫘", "🥑", None, "🐟", "🍞", "🥔"]
+
+
+@pytest.mark.skipif(__import__("shutil").which("node") is None, reason="node no instalado")
+def test_app_menu_mas_barato():
+    """Menú más barato que cumpla las metas: precio sin tarjeta de la tienda, productos por alimento (sin enlatados en
+    legumbres, sin pechuga con hueso), huevos y atún por pieza, y el símplex da el mínimo exacto (comparado a mano)."""
+    html = HTML.read_text(encoding="utf-8")
+    pm = html[html.index("function porMedida(x){"):html.index("// MENU-BARATO-INICIO")]
+    bloque = html[html.index("// MENU-BARATO-INICIO"):html.index("// MENU-BARATO-FIN")]
+    js = """
+const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };
+const normaliza = s => String(s||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim();
+const medidaDe = x => x.pm > 0 && x.med ? x.med : (x.u==="g" ? "kg" : x.u==="ml" ? "l" : "un");
+""" + pm + bloque + """
+const out = {};
+// Jumbo informa el precio por litro con su tarjeta: leche $1.000 (tarjeta $750) → $1.000 el litro, no $750
+out.leche = porMedida({precio:1000, tarjeta:750, tam:1000, u:"ml", pm:750, med:"l"});
+out.huevo = porMedida({precio:3190, tarjeta:2790, tam:12, u:"un", pm:233, med:"un"});
+out.granel = porMedida({precio:4041, tarjeta:3600, tam:1, u:"un", pm:4000, med:"kg"});     // sin tamaño comparable: se escala
+out.normal = porMedida({precio:2490, tam:1000, u:"g", pm:2490, med:"kg"});
+// símplex: min x+y con x+2y>=4, 3x+y>=6 → (1,6; 1,2); sin solución → null
+out.lp = simplexMin([1,1],[{a:[1,2],op:">=",b:4},{a:[3,1],op:">=",b:6}],[10,10]).map(v=>Math.round(v*1000)/1000);
+out.lp2 = simplexMin([1],[{a:[1],op:">=",b:5}],[3]);
+const nut = (k,p,g,fi) => ({k,p,g,h:0,fi});
+const P = (nombre, precio, tam, u, pm, med, et) => ({nombre, precio, tam, u, pm, med, et, disp:1, pk: porMedida({precio, tam, u, pm, med})});
+const items = [
+  P("Lentejas 6 mm Marca 1 kg", 2490, 1000, "g", 2490, "kg", [352,24.6,52,1.1,null,2,10.7,6,100,10]),
+  P("Lentejas 230 g drenado, 390 g neto", 990, 390, "g", 2538, "kg", [116,9,20,0.4,null,0,4,200,100,2]),
+  P("Pechuga de Pollo Entera kg", 4490, 1, "un", 4490, "kg", [172,20.9,0,9.3,null,0,0,60,100,null]),
+  P("Pechuga Deshuesada de Pollo kg", 6590, 1, "un", 6590, "kg", [105,21.7,0,2,null,0,0,60,100,null]),
+  P("Huevos Grandes Blancos 12 un.", 3190, 12, "un", null, null, [149,12,2.8,9.8,null,0.5,null,150,51,12]),
+  P("Atún Desmenuzado en Agua 104 g drenado, 160 g neto", 730, 160, "g", 7019, "kg", [128,23.6,0,3,null,0,null,400,60,2]),
+];
+const nutDe = x => x.et ? {k:x.et[0], p:x.et[1], h:x.et[2], g:x.et[3], fi:x.et[6], porcion:x.et[8], porciones:x.et[9]} : null;
+const c = k => candidatosMenu(MENU_BASE.find(i=>i.k===k), items, nutDe, ()=>null);
+out.lentejas = c("lentejas").map(c=>c.x.nombre);
+out.pollo = c("pollo").map(c=>c.x.nombre);
+out.huevo1 = c("huevo").map(c=>[Math.round(c.pg*1000), c.gPieza, c.gCompra]);
+out.atun = c("atun").map(c=>[Math.round(c.pg*1000), c.gPieza]);
+const filas = ["lentejas","pollo","huevo","atun"].map(k=>({it:MENU_BASE.find(i=>i.k===k), c:c(k)[0]}));
+const r = armaMenuBarato({kcal:1200, prot:120, fib:10}, filas);
+out.menu = r && {costo:Math.round(r.costo), prot:Math.round(r.prot), kcal:Math.round(r.kcal), g:r.lineas.map(l=>[l.it.k, Math.round(l.g)])};
+out.imposible = armaMenuBarato({kcal:1200, prot:400, fib:10}, filas);
+out.semana = compraSemanaMenu({g:50, c:c("atun")[0], it:MENU_BASE.find(i=>i.k==="atun")}, 7);
+console.log(JSON.stringify(out));
+"""
+    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    assert r["leche"] == 1000 and r["normal"] == 2490
+    assert abs(r["huevo"] - 3190/12) < 0.01 and abs(r["granel"] - 4000*4041/3600) < 0.01
+    assert r["lp"] == [1.6, 1.2] and r["lp2"] is None
+    assert r["lentejas"] == ["Lentejas 6 mm Marca 1 kg"]                       # las de lata ("drenado") no son secas
+    assert r["pollo"] == ["Pechuga Deshuesada de Pollo kg"]                    # "entera" trae hueso y piel
+    assert r["huevo1"] == [[5212, 51, 612]]                                    # $3.190 / (12 × 51 g)
+    assert r["atun"] == [[7019, 104]]                                          # precio por gramo drenado
+    # mínimo a mano: lentejas y pollo al tope (120 g, 400 g) no alcanzan 120 g de proteína → falta huevo o atún
+    m = r["menu"]
+    assert m and m["prot"] >= 119.9 and 1150 <= m["kcal"] <= 1250, m
+    assert m["costo"] == 3970 and m["g"] == [["lentejas", 120], ["pollo", 343], ["huevo", 204], ["atun", 50]]   # = scipy linprog
+    assert dict(m["g"])["atun"] <= 50 and dict(m["g"])["lentejas"] <= 120
+    assert r["imposible"] is None
+    assert r["semana"] == {"envases": 4, "costo": 2920}                        # 350 g drenados → 4 latas de 104 g

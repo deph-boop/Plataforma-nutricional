@@ -71,6 +71,12 @@ def cargar_reglas():
 
 def codigos_de_fichas(path=FICHAS):
     """{ruta: código de barras} de las fichas ya leídas."""
+    return {r: c for r, (c, _) in fichas_codigo_kcal(path).items()}
+
+
+def fichas_codigo_kcal(path=FICHAS):
+    """{ruta: (código de barras, kcal por 100 g/ml de la etiqueta del sitio o None)} de las fichas ya leídas."""
+    import fichas_supermercado as F
     out = {}
     p = pathlib.Path(path)
     if p.exists():
@@ -78,8 +84,17 @@ def codigos_de_fichas(path=FICHAS):
             if linea.strip():
                 d = json.loads(linea)
                 if d.get("gtin"):
-                    out[d["ruta"]] = d["gtin"]
+                    e = F.etiqueta_app(d) if not d.get("sin_ficha") else None
+                    out[d["ruta"]] = (d["gtin"], e[0] if e else None)
     return out
+
+
+def kcal_distintas(a, b):
+    """La etiqueta del sitio y la de Open Food Facts no cuadran: más de 40 kcal y más del 50 % de diferencia
+    (p. ej. un agua saborizada de 3 kcal enlazada por código a una ficha de Open Food Facts con 457 kcal)."""
+    if a is None or b is None:
+        return False
+    return abs(a - b) > 40 and abs(a - b) > 0.5 * max(a, b)
 
 
 def run(db_path, muestra=0, fichas=FICHAS):
@@ -101,7 +116,8 @@ def run(db_path, muestra=0, fichas=FICHAS):
         if b and fid in con_energia:
             off[b].append((fid, name.split(" — ")[0]))
     prods = con.execute("SELECT id, name, brand, category, url FROM retailer_products").fetchall()
-    codigos = codigos_de_fichas(fichas)
+    codigos = fichas_codigo_kcal(fichas)
+    kcal_off = {r[0]: r[1] for r in con.execute("SELECT food_id, amount FROM food_nutrients WHERE nutrient_code='energy_kcal'")}
     df = collections.Counter()
     for _, name, brand, _, _ in prods:
         df.update(set(tokens(name)))
@@ -134,10 +150,13 @@ def run(db_path, muestra=0, fichas=FICHAS):
         stats["alimentos"] += 1
         enlace = None
         ruta = re.sub(r"^https?://[^/]+", "", url or "")
-        cod = codigos.get(ruta)
+        cod, kcal_sitio = codigos.get(ruta, (None, None))
         if cod and f"off:{cod}" in con_energia:               # mismo código de barras: el mismo producto
-            enlace = (f"off:{cod}", "etiqueta", 1.0)
-            stats["por_codigo"] += 1
+            if kcal_distintas(kcal_sitio, kcal_off.get(f"off:{cod}")):
+                stats["codigo_no_cuadra"] += 1                # la ficha de Open Food Facts trae otro producto o datos malos
+            else:
+                enlace = (f"off:{cod}", "etiqueta", 1.0)
+                stats["por_codigo"] += 1
         b = norm(brand or "").strip()
         if not enlace and b and b in off:
             quitar = set(b.split())

@@ -993,3 +993,20 @@ comida grande, 30–60 min tras algo liviano; consultar al médico ante condicio
 54.6 Límites: 30 dictados por persona al día y tope global de Workers AI 9.500 neuronas (fotos bajan a 7.500).
 Pendiente: momentos sugeridos para moverse, alimentos propios desde etiqueta (p. ej. tallarines extra proteína,
 chilenito), pasar compras a la despensa.
+
+
+## 55. MENÚ MÁS BARATO QUE CUMPLA MIS METAS (2026-12-11, pedido del propietario)
+55.1 Pedido: "¿cómo llego a ~200 g de proteína con déficit calórico con la base de datos y cuánto cuesta?", y un
+botón en la app que lo calcule con los precios del sistema.
+55.2 Botón "💰 Menú más barato que cumpla mis metas" en Mi semana y en Mi perfil (tarjeta de metas). Calorías y
+proteína vienen de metas() y se pueden cambiar en la ventana.
+55.3 Cálculo: 18 alimentos básicos (MENU_BASE: leche descremada, pechuga deshuesada, huevos, atún en agua, lentejas,
+porotos y garbanzos secos, avena, arroz, fideos, marraqueta, papa, plátano, manzana, zanahoria, tomate, cebolla,
+aceite) con el producto online más barato por gramo comestible (o el que elija la persona). Programa lineal (símplex)
+que minimiza el costo con: calorías ±50, proteína ≥ meta, grasa 20–30 %, fibra ≥ meta, verduras ≥ 300 g, fruta ≥ 200 g,
+legumbres ≤ 150 g y topes por alimento (leche 1 L, pollo 400 g, 4 huevos, atún 50 g ≈ 3 latas a la semana…).
+Respeta alergias, estilo y lo que no le gusta; avisa si supera el presupuesto semanal.
+55.4 Precios: el precio que paga cualquiera (no el de tarjeta). Corrección general: Jumbo informa el precio por kilo
+con su tarjeta (leche $1.000 → "$750 el litro"); porMedida() ahora lo pasa al precio normal.
+55.5 Muestra: costo al día, semana (×7), mes (×30) y primera compra con envases enteros; reparto por comida;
+cambiar marca por alimento (S.prefs.menuProd). No es una indicación médica.

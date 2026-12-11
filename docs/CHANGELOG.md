@@ -1,4 +1,11 @@
 # Cambios
+## 2026-12-11 · Menú más barato que cumpla mis metas
+- App: botón "💰 Menú más barato que cumpla mis metas" (Mi semana y Mi perfil), símplex propio sin librerías, cambio de marca.
+- App: porMedida() usa el precio normal y no el de tarjeta de Jumbo (afecta precios de referencia y "más barato por kilo").
+- scripts/match_supermercado.py: no enlaza por código de barras si la ficha de Open Food Facts no cuadra con la etiqueta del
+  sitio (±40 kcal y ±50 %); data/mappings/super_genericos.csv: legumbres y pasta con "drenado" o palmito no son secas.
+- app/datos/supermercados.json corregido con las mismas reglas (138 enlaces quitados) hasta la próxima lectura diaria.
+
 ## 2026-12-10 · Dictado libre de comidas y compras
 - worker/dictado.js: POST /api/dictado/comida (Workers AI llama-3.3-70b, salida JSON con esquema), topes por persona y diarios.
 - App: botón "🎤 Dictar o escribir", "🪄 Entender lo que dicté", calorías propias para lo que no está en el catálogo,

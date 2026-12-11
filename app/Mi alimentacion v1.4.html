@@ -1016,6 +1016,7 @@ function vistaSemana(){
   const hayPlan = Object.keys(S.plan||{}).length>0;
   return `
   ${hayPlan ? "" : `<button class="btn bloque grande" id="armar-semana" style="margin-bottom:.8rem">✨ ${Object.keys(S.plan||{}).length ? "Volver a armar mi semana" : "Armar mi semana automáticamente"}</button>`}
+  <button class="btn sec bloque" data-menu-barato style="margin-bottom:.8rem">💰 Menú más barato que cumpla mis metas</button>
   ${calendarioSemana()}
   ${["quincena","mes"].includes(S.prefs.vistaCal) ? vistaCalLarga(S.prefs.vistaCal==="mes" ? 4 : 2) : DIAS.map((d,i)=>{
     if(vistaCalActual()==="dia" && i!==diaCal()) return "";
@@ -1112,6 +1113,96 @@ function vistaCalLarga(nSem){
     ${semanasG().length ? "Elige qué semana guardada comes cada semana." : "Guarda semanas que te gusten (abajo) para alternarlas."}</div></div>${tarjetas}`;
 }
 /* §26 C: un menú optimizado para cada supermercado (solo con sus precios). No cambia tu semana hasta que eliges uno. */
+/* 💰 Menú más barato que cumpla mis metas (ver MENU-BARATO) */
+const MB = {kcal:null, prot:null};
+function restriccionMenu(it){
+  const pr = S.prefs, txt = sinTildes(it.nombre+" "+it.alerg);
+  for(const al of (pr.alergias||[])){
+    const k = sinTildes(al), pal = ALERGENO_PAL[al] || ALERGENO_PAL[k] || [k];
+    if(contienePalabra(txt, pal.map(sinTildes))) return "alergia: "+al;
+  }
+  const est = ESTILO_EXCLUYE[pr.estilo];
+  if(est && (est.cats.includes(it.cat) || contienePalabra(txt, est.pal.map(sinTildes)))) return "no es "+pr.estilo;
+  for(const d of (pr.disgustos||[])) if(d && contienePalabra(txt, [sinTildes(d)])) return "no te gusta";
+  return null;
+}
+function cantidadMenu(l){
+  const g = l.g, gc = l.c.gPieza;
+  if(l.it.unidad==="huevo" && gc){ const u = Math.max(0.5, Math.round(g/gc*2)/2); return `${String(u).replace(".",",")} huevo${u>1?"s":""} (${r0(g)} g)`; }
+  if(l.it.unidad==="lata" && gc) return `${r0(g)} g drenados (${String(r1(g/gc)).replace(".",",")} lata)`;
+  return `${r0(g)} ${l.it.ml ? "ml" : "g"}`;
+}
+const REPARTO_MENU = [["Desayuno",["huevo","avena","leche"]], ["Almuerzo",["lentejas","porotos","garbanzos","arroz","papa","tomate","cebolla"]],
+  ["Once",["atun","pan","platano","manzana","leche"]], ["Cena",["pollo","fideos","zanahoria"]]];
+function modalMenuBarato(){
+  cargaSuperWeb(); if(CAT_ESTADO==="sin cargar") cargaCatalogo();
+  const titulo = `<h2>💰 Menú más barato que cumpla mis metas</h2>`;
+  if(SW_ESTADO==="error" || CAT_ESTADO==="error"){
+    abreModal(`${titulo}<p>No pude cargar los precios de supermercado o la tabla de alimentos. Se necesita internet y abrir la app desde su dirección web.</p><button class="btn gris bloque" id="mb-cerrar">Cerrar</button>`);
+    $("#mb-cerrar").addEventListener("click", cierraModal); return;
+  }
+  if(SW_ESTADO!=="listo" || CAT_ESTADO!=="listo"){
+    abreModal(`${titulo}<div class="vacio">Cargando precios de supermercado…</div>`);
+    const t = setInterval(()=>{
+      if(!$("#modal")){ clearInterval(t); return; }
+      if(["listo","error"].includes(SW_ESTADO) && ["listo","error"].includes(CAT_ESTADO)){ clearInterval(t); modalMenuBarato(); }
+    }, 200);
+    return;
+  }
+  const m = metas(), kcal = MB.kcal || r0(m.kcal), prot = MB.prot || r0(m.prot), elegidos = S.prefs.menuProd || {};
+  const usados = [], quitados = [], items = SW.items.filter(x=>tiendaOk(x.tienda));
+  MENU_BASE.forEach(it=>{
+    const motivo = restriccionMenu(it); if(motivo){ quitados.push(`${it.nombre} (${motivo})`); return; }
+    const cs = candidatosMenu(it, items, nutSuper, x=>{ const c = catPorId(x.al); return c && c.u; });
+    if(!cs.length) return;
+    usados.push({it, c: cs.find(c=>c.x.url===elegidos[it.k]) || cs[0], cs});
+  });
+  const r = usados.length ? armaMenuBarato({kcal, prot, fib:m.fib}, usados) : null;
+  const fechas = Object.entries(SW.tiendas||{}).map(([t,v])=>`${t} ${fechaCorta(v.fecha)}`).join(" · ");
+  let cuerpo;
+  if(!r) cuerpo = `<div class="tarjeta ajustada">Con estos alimentos no se puede llegar a <strong>${prot} g de proteína</strong> con
+    <strong>${kcal} kcal</strong> (y la grasa, fibra, verduras y fruta mínimas). Prueba con menos proteína o más calorías.</div>`;
+  else {
+    const semana = r.lineas.reduce((s,l)=> s + compraSemanaMenu(l, 7).costo, 0);
+    const pres = n(S.prefs.presupuesto), pers = Math.max(1, n(S.prefs.personas)||1);
+    const porComida = REPARTO_MENU.map(([fr, ks])=>{
+      const ls = r.lineas.filter(l=>ks.includes(l.it.k)).map(l=> l.it.k==="leche" ? `leche (${r0(l.g/2)} ml)` : l.it.k==="huevo" ? cantidadMenu(l) : `${l.it.nombre.toLowerCase().replace(/ \(secos?\)| \(secas?\)/,"")} ${cantidadMenu(l)}`);
+      return ls.length ? `<div><strong>${fr}:</strong> ${esc(ls.join(", "))}</div>` : "";
+    }).join("");
+    cuerpo = `<div class="tarjeta destacada">
+      <div class="fila sep"><strong>Al día</strong><strong>${clp(r.costo)}</strong></div>
+      <div class="chico">${r0(r.kcal)} kcal · <strong>${r0(r.prot)} g de proteína</strong> · ${r0(r.gras)} g de grasa · ${r0(r.carb)} g de carbohidratos · ${r0(r.fib)} g de fibra${r.sinFibra.length ? " (sin dato de fibra: "+esc(r.sinFibra.join(", "))+")" : ""}</div>
+      <div class="fila sep" style="margin-top:.4rem"><span>Semana (7 días)</span><span>${clp(r.costo*7)}</span></div>
+      <div class="fila sep"><span>Mes (30 días)</span><span>${clp(r.costo*30)}</span></div>
+      <div class="fila sep"><span>Primera compra (envases enteros; lo que sobra queda para la otra semana)</span><span>${clp(semana)}</span></div>
+      ${pres>0 ? `<div class="chico" style="margin-top:.3rem">Es para 1 persona. Tu presupuesto semanal es ${clp(pres)} para ${pers} persona${pers>1?"s":""}.${r.costo*7*pers > pres ? " ⚠ Este menú lo supera." : ""}</div>` : ""}
+    </div>
+    <div class="tarjeta ajustada"><strong>Repartido en el día</strong><div class="chico" style="margin-top:.3rem">${porComida}
+      ${r.lineas.some(l=>l.it.k==="aceite") ? `<div>Aceite: para cocinar.</div>` : ""}</div></div>
+    ${usados.map(u=>{ const l = r.lineas.find(l=>l.it.k===u.it.k), cw = l ? compraSemanaMenu(l, 7) : null;
+      return `<div class="tarjeta ajustada"${l ? "" : ` style="opacity:.75"`}>
+        <div class="fila sep"><strong>${esc(u.it.nombre)}</strong><span>${l ? clp(l.costo)+" al día" : "no entra"}</span></div>
+        <div class="chico">${l ? `${cantidadMenu(l)} · ${r0(l.g*n(l.c.nut.p)/100)} g de proteína · semana: ${cw.envases ? cw.envases+" × " : ""}${clp(cw.costo)}`
+          : "Con este precio, otros alimentos cumplen lo mismo por menos."}</div>
+        <select data-mb="${u.it.k}" style="margin-top:.3rem">${u.cs.slice(0,8).concat(u.cs.slice(0,8).includes(u.c) ? [] : [u.c]).map(c=>`<option value="${esc(c.x.url)}" ${c===u.c?"selected":""}>${esc(c.x.nombre)} · ${esc(c.x.tienda)} · ${clp(c.x.precio)}</option>`).join("")}</select>
+      </div>`; }).join("")}`;
+  }
+  abreModal(`${titulo}
+    <p class="chico">Elijo los gramos al día de alimentos básicos que cuestan menos y cumplen tus calorías y proteína, con grasa entre 20 y 30 %, fibra, al menos 300 g de verduras y 200 g de fruta. Puedes cambiar la marca de cada uno.</p>
+    <div class="grid2"><div><label>Calorías al día</label><input id="mb-kcal" type="number" inputmode="numeric" value="${kcal}"></div>
+      <div><label>Proteína (g al día)</label><input id="mb-prot" type="number" inputmode="numeric" value="${prot}"></div></div>
+    <button class="btn bloque" id="mb-calc" style="margin:.5rem 0 .8rem">Calcular</button>
+    ${cuerpo}
+    <p class="chico">Gramos en crudo: las legumbres y el arroz pesan más de 2 veces al cocinarlos. Precios online sin tarjeta de la tienda (${esc(fechas)}); en tu sucursal pueden variar. Atún: hasta 50 g al día (unas 3 latas a la semana) para no comerlo todos los días.
+    ${quitados.length ? `<br>No se usan por tus preferencias: ${esc(quitados.join(", "))}.` : ""} No es una indicación médica.</p>
+    <button class="btn gris bloque" id="mb-cerrar">Cerrar</button>`);
+  $("#mb-cerrar").addEventListener("click", cierraModal);
+  $("#mb-calc").addEventListener("click", ()=>{ MB.kcal = n($("#mb-kcal").value) || null; MB.prot = n($("#mb-prot").value) || null; modalMenuBarato(); });
+  document.querySelectorAll("[data-mb]").forEach(s=> s.addEventListener("change", e=>{
+    S.prefs.menuProd = Object.assign({}, S.prefs.menuProd || {}, {[e.currentTarget.dataset.mb]: e.currentTarget.value});
+    guardar("prefs"); modalMenuBarato();
+  }));
+}
 function modalMenuPorTienda(){
   abreModal(`<h2>🏪 Un menú para cada tienda</h2><div id="mt-res" class="chico">Armando un menú con los precios de cada tienda…</div>`);
   preparaPlanificador(()=>{ setTimeout(()=>{
@@ -2149,12 +2240,190 @@ function lineaOtraTienda(x){
 function porMedida(x){            // precio por kilo/litro/unidad: el que informa la tienda o, si no, calculado del tamaño
   const calc = x.tam > 0 ? (x.u === "un" ? x.precio/x.tam : x.precio/x.tam*1000) : null;
   if(x.pm > 0 && x.med){
+    let pm = x.pm;
+    /* Jumbo calcula su precio por kilo con el precio de SU TARJETA (leche $1.000 → "$750 el litro"). Se usa el precio
+       que paga cualquiera: si el del sitio cuadra con el de tarjeta, se calcula con el precio normal. */
+    if(x.tarjeta > 0 && x.precio > x.tarjeta){
+      const mismaBase = calc != null && ((x.med === "un") === (x.u === "un"));
+      if(!mismaBase) pm = pm * x.precio / x.tarjeta;
+      else if(Math.abs(pm - calc*x.tarjeta/x.precio) <= Math.max(2, 0.02*pm)) pm = calc;
+    }
     // Si el precio por kilo del sitio y el tamaño del nombre no cuadran (más del doble), no se sabe cuál está mal: no se usa
-    if(calc != null && x.med !== "un" && x.u !== "un" && (x.pm/calc > 2 || calc/x.pm > 2)){ x.dudoso = true; return null; }
-    return x.pm;
+    if(calc != null && x.med !== "un" && x.u !== "un" && (pm/calc > 2 || calc/pm > 2)){ x.dudoso = true; return null; }
+    return pm;
   }
   return calc;
 }
+// MENU-BARATO-INICIO
+/* Menú más barato que cumpla las metas: alimentos básicos con precio de supermercado online (sin precio de tarjeta)
+   y nutrición de la etiqueta o del alimento enlazado. Un programa lineal (método símplex) elige los gramos al día que
+   cuestan menos y cumplen calorías, proteína, grasa (20–30 %), fibra, verduras y fruta, con topes realistas. */
+const MENU_BASE = [
+  {k:"leche", nombre:"Leche descremada", cat:"Lácteos", grupo:"lacteo", max:1000, ml:true, alerg:"leche",
+   re:/^(pack \d+ un\.? )?leche\b.*descremad/, no:/semi|polvo|chocolate|frutilla|vainilla|platano|sabor|whey|protein|cultivad|cafe|avena|manjar|condensad|evaporad|cereal/},
+  {k:"pollo", nombre:"Pechuga de pollo", cat:"Carnes", grupo:"carne", max:400, alerg:"pollo pechuga",
+   re:/^filete(s|titos)? (de )?pechuga\b.*pollo|^pechuga\b.*deshuesad.*pollo|^pechuga (de )?pollo\b.*deshuesad/, no:/entera|con hueso|con piel|pavo|apanad|marinad|nugget|cocid|ahumad|condimentad|sabor|chimichurri|teriyaki|bbq|limon|molid|cubos|hamburgues|tempura|crispy/},
+  {k:"huevo", nombre:"Huevos", cat:"Huevos", grupo:"huevo", max:204, unidad:"huevo", alerg:"huevo",
+   re:/^huevos?\b/, no:/codorniz|duro|cocid|liquid|pasteuriz|chocolate|pascua|polvo|clara|yema/},
+  {k:"atun", nombre:"Atún en agua", cat:"Pescados", grupo:"pez", max:50, unidad:"lata", alerg:"atun pescado",
+   re:/^(pack \d+ un\.? )?atun\b.*\bagua\b/, no:/aceite|oliva|sabor|ensalada|pate|limon|ahumad|wrap|palta|snack|gato/},
+  {k:"lentejas", nombre:"Lentejas (secas)", cat:"Legumbres", grupo:"leg", max:120, alerg:"lenteja",
+   re:/^lentejas?\b/, no:/drenad|listo|lista|conserva|con |sabor|harina|pasta|snack|chips|preparad|guiso|premium|servir/},
+  {k:"porotos", nombre:"Porotos (secos)", cat:"Legumbres", grupo:"leg", max:120, alerg:"poroto",
+   re:/^porotos?\b/, no:/verde|granad|drenad|listo|conserva|con |sabor|preparad|burger|vegetal|wasil/},
+  {k:"garbanzos", nombre:"Garbanzos (secos)", cat:"Legumbres", grupo:"leg", max:120, alerg:"garbanzo",
+   re:/^garbanzos?\b/, no:/drenad|listo|conserva|con |sabor|harina|pasta|snack|chips|preparad|hummus|tostad/},
+  {k:"avena", nombre:"Avena", cat:"Cereales", grupo:"cer", max:100, alerg:"avena",
+   re:/^avena\b/, no:/instant|bebida|leche|galleta|barra|sabor|multisemilla|cacao|chocolate|frutilla|manzana|tortilla|platano/},
+  {k:"arroz", nombre:"Arroz", cat:"Cereales", grupo:"cer", max:200, alerg:"arroz",
+   re:/^arroz\b/, no:/listo|instant|sabor|con |preparad|harina|leche|bebida|galleta|chocolate|inflad|sushi|primavera|chaufa|graneado/},
+  {k:"fideos", nombre:"Fideos", cat:"Cereales", grupo:"cer", max:150, alerg:"fideo pasta trigo",
+   re:/^(spaghetti|espagueti|tallarin(es)?|fideos?|corbatas|espirales|mostacholes|coditos|rigatoni|penne|fusilli)\b/,
+   no:/arroz|instant|ramen|salsa|listo|sopa|relleno|ravioles|fresca|gnocchi|vegetal|lenteja|garbanzo|quinoa|sin gluten|maiz|espinaca|tomate|huevo|sabor|queso|carne|palmito|drenad|protein|integral/},
+  {k:"pan", nombre:"Pan marraqueta", cat:"Cereales", grupo:"cer", max:200, alerg:"pan trigo",
+   re:/^pan (marraqueta|batido|frances)\b|^marraqueta\b/, no:/precocid|congelad|integral|ajo|mini/},
+  {k:"papa", nombre:"Papas", cat:"Verduras", grupo:"cer", max:400, alerg:"papa",
+   re:/^papas?\b/, no:/frita|chips|pure|prefrit|congelad|snack|hilo|mayo|cocid|sabor|deshidrat|camote|nativa|perro/},
+  {k:"platano", nombre:"Plátano", cat:"Frutas", grupo:"fruta", max:250, alerg:"platano",
+   re:/^platanos?\b/, no:/deshidrat|chips|rustic|harina|jugo|nectar|muffin/},
+  {k:"manzana", nombre:"Manzana", cat:"Frutas", grupo:"fruta", max:250, alerg:"manzana",
+   re:/^manzanas?\b/, no:/deshidrat|jugo|nectar|chips|compota|pure|sidra|crocante/},
+  {k:"zanahoria", nombre:"Zanahoria", cat:"Verduras", grupo:"verd", max:200, alerg:"zanahoria",
+   re:/^zanahorias?\b/, no:/congelad|jugo|mix|ensalada|baby/},
+  {k:"tomate", nombre:"Tomate", cat:"Verduras", grupo:"verd", max:250, alerg:"tomate",
+   re:/^tomates?\b/, no:/cherry|coctel|cocktail|pure|salsa|pelad|triturad|deshidrat|seco|lata|conserva|ketchup|jugo|frito/},
+  {k:"cebolla", nombre:"Cebolla", cat:"Verduras", grupo:"verd", max:100, alerg:"cebolla",
+   re:/^cebollas?\b/, no:/escabeche|frita|crispy|polvo|deshidrat|vinagre|perla|encurtid|cebollin/},
+  {k:"aceite", nombre:"Aceite vegetal", cat:"Aceites", grupo:"grasa", max:30, ml:true, alerg:"aceite",
+   re:/^aceite (de )?(maravilla|vegetal|canola)\b/, no:/spray|aerosol/}
+];
+/* Gramos que se comen de UNA pieza (huevo o lata) y del envase completo, o null si no se sabe (no se inventa):
+   huevo → porción de la etiqueta cuando trae tantas porciones como huevos, o los gramos por unidad del alimento
+   enlazado; atún → peso drenado escrito en el nombre ("104 g drenado"; "Pack 3 un." multiplica). */
+function piezaMenu(it, x, nut, catU){
+  if(it.unidad==="huevo"){
+    if(!(x.tam > 0) || x.u!=="un") return null;
+    const g = nut && nut.porcion > 0 && (!nut.porciones || nut.porciones===x.tam) ? nut.porcion : (catU > 0 ? catU : null);
+    return g ? {pieza:g, envase:g*x.tam} : null;
+  }
+  if(it.unidad==="lata"){
+    const t = normaliza(x.nombre);
+    const m = t.match(/(\d+(?:[.,]\d+)?) ?(?:g|gr|grs)\.? ?(?:de )?(?:contenido )?drenado/) || t.match(/drenado:? ?(\d+(?:[.,]\d+)?) ?(?:g|gr)/);
+    const g = m ? n(m[1]) : 0; if(!(g > 0)) return null;
+    const pack = t.match(/^pack (\d+) un/);
+    return {pieza:g, envase: g * (pack ? n(pack[1]) : 1)};
+  }
+  return null;
+}
+/* Productos que sirven para un alimento del menú, del precio por gramo comestible más bajo al más alto */
+function candidatosMenu(it, items, nutDe, catUDe){
+  const out = [];
+  for(const x of items){
+    if(x.disp===0 || !(x.precio > 0)) continue;
+    const nm = normaliza(x.nombre);
+    if(!it.re.test(nm) || (it.no && it.no.test(nm))) continue;
+    const nut = nutDe(x);
+    if(!nut || nut.k == null || nut.p == null) continue;
+    let pg = null, gCompra = null, gPieza = null;
+    if(it.unidad){
+      const pz = piezaMenu(it, x, nut, catUDe ? catUDe(x) : null);
+      if(pz){ gCompra = pz.envase; gPieza = pz.pieza; pg = x.precio / gCompra; }
+    } else {
+      const pk = x.pk; if(!(pk > 0)) continue;
+      const m = medidaDe(x); if(m==="un") continue;
+      pg = pk/1000;
+      gCompra = x.tam > 0 && x.u !== "un" ? (x.u==="kg"||x.u==="l" ? x.tam*1000 : x.tam) : null;
+    }
+    if(!(pg > 0)) continue;
+    out.push({x, nut, pg, gCompra, gPieza});
+  }
+  // mismo precio por gramo (±1 %): primero el envase más chico (no obliga a comprar de más)
+  return out.sort((a,b)=> Math.abs(a.pg-b.pg) <= 0.01*Math.min(a.pg,b.pg) ? (a.gCompra||Infinity) - (b.gCompra||Infinity) : a.pg - b.pg);
+}
+/* Símplex de dos fases (regla de Bland). Minimiza c·x con filas {a, op:"<="|">=", b} y 0 ≤ x ≤ ub. Devuelve x o null. */
+function simplexMin(c, filas, ub){
+  const nv = c.length, rows = filas.map(f=>({a:f.a.slice(), op:f.op, b:f.b}));
+  (ub||[]).forEach((u,i)=>{ if(u!=null && isFinite(u)){ const a = new Array(nv).fill(0); a[i] = 1; rows.push({a, op:"<=", b:u}); } });
+  rows.forEach(r=>{ if(r.b < 0){ r.a = r.a.map(v=>-v); r.b = -r.b; r.op = r.op==="<=" ? ">=" : "<="; } });
+  const m = rows.length, nS = m, nA = rows.filter(r=>r.op===">=").length, N = nv + nS + nA;
+  const T = [], base = []; let ai = nv + nS;
+  rows.forEach((r,i)=>{
+    const f = new Array(N+1).fill(0);
+    r.a.forEach((v,j)=>{ f[j] = v; });
+    f[nv+i] = r.op==="<=" ? 1 : -1;
+    if(r.op===">="){ f[ai] = 1; base.push(ai); ai++; } else base.push(nv+i);
+    f[N] = r.b; T.push(f);
+  });
+  const pivotea = (pr, pc)=>{
+    const p = T[pr][pc]; for(let j=0;j<=N;j++) T[pr][j] /= p;
+    for(let i=0;i<m;i++) if(i!==pr && T[i][pc]!==0){ const f = T[i][pc]; for(let j=0;j<=N;j++) T[i][j] -= f*T[pr][j]; }
+    base[pr] = pc;
+  };
+  const resuelve = (costo, lim)=>{
+    for(let it=0; it<20000; it++){
+      const enBase = new Set(base); let entra = -1;
+      for(let j=0;j<lim;j++){
+        if(enBase.has(j)) continue;
+        let r = costo[j]; for(let i=0;i<m;i++) r -= costo[base[i]]*T[i][j];
+        if(r < -1e-9){ entra = j; break; }
+      }
+      if(entra < 0) return true;
+      let sale = -1, mejor = Infinity;
+      for(let i=0;i<m;i++) if(T[i][entra] > 1e-11){
+        const q = T[i][N]/T[i][entra];
+        if(q < mejor - 1e-11 || (Math.abs(q-mejor) <= 1e-11 && base[i] < base[sale])){ mejor = q; sale = i; }
+      }
+      if(sale < 0) return false;
+      pivotea(sale, entra);
+    }
+    return false;
+  };
+  if(nA){
+    const c1 = new Array(N).fill(0); for(let j=nv+nS;j<N;j++) c1[j] = 1;
+    resuelve(c1, N);
+    let inf = 0; base.forEach((b,i)=>{ if(b >= nv+nS) inf += T[i][N]; });
+    if(inf > 1e-6) return null;
+    for(let i=0;i<m;i++) if(base[i] >= nv+nS){
+      for(let j=0;j<nv+nS;j++) if(Math.abs(T[i][j]) > 1e-9 && !base.includes(j)){ pivotea(i,j); break; }
+    }
+  }
+  const c2 = new Array(N).fill(0); c.forEach((v,j)=>{ c2[j] = v; });
+  if(!resuelve(c2, nv+nS)) return null;
+  const x = new Array(nv).fill(0); base.forEach((b,i)=>{ if(b < nv) x[b] = Math.max(0, T[i][N]); });
+  return x;
+}
+/* filas: [{it, c}] con el producto elegido de cada alimento. meta: {kcal, prot, fib}. Devuelve el menú o null. */
+function armaMenuBarato(meta, filas){
+  const v = k => filas.map(f=> n(f.c.nut[k])/100);
+  const kc = v("k"), pr = v("p"), gr = v("g"), fi = v("fi"), hc = v("h");
+  const grupo = g => filas.map(f=> f.it.grupo===g ? 1 : 0), hay = g => filas.some(f=>f.it.grupo===g);
+  const neg = a => a.map(x=>-x);
+  const R = [
+    {a:kc, op:"<=", b:meta.kcal + 50}, {a:kc, op:">=", b:meta.kcal - 50},
+    {a:pr, op:">=", b:meta.prot},
+    {a:gr, op:"<=", b:meta.kcal*0.30/9}, {a:gr, op:">=", b:meta.kcal*0.20/9},
+    {a:fi, op:">=", b:meta.fib || 25}
+  ];
+  if(hay("verd")) R.push({a:grupo("verd"), op:">=", b:300});
+  if(hay("fruta")) R.push({a:grupo("fruta"), op:">=", b:200});
+  if(hay("leg")) R.push({a:grupo("leg"), op:"<=", b:150});
+  const x = simplexMin(filas.map(f=>f.c.pg), R, filas.map(f=>f.it.max));
+  if(!x) return null;
+  const tot = a => a.reduce((s,ai,i)=> s + ai*x[i], 0);
+  const lineas = filas.map((f,i)=>({it:f.it, c:f.c, g:x[i], costo:x[i]*f.c.pg})).filter(l=>l.g >= 1);
+  return {lineas, kcal:tot(kc), prot:tot(pr), gras:tot(gr), carb:tot(hc), fib:tot(fi),
+          costo:lineas.reduce((s,l)=>s+l.costo,0), sinFibra: filas.filter((f,i)=>x[i]>=1 && f.c.nut.fi==null && ["leg","cer","fruta","verd"].includes(f.it.grupo)).map(f=>f.it.nombre)};
+}
+/* Compra de la semana: envases enteros para cubrir 7 días (los productos a granel se pagan por kilo) */
+function compraSemanaMenu(l, dias){
+  const need = l.g * (dias||7), x = l.c.x;
+  if(l.c.gCompra > 0 && !(x.u==="un" && !l.it.unidad)){
+    const env = Math.ceil(need / l.c.gCompra - 1e-9);
+    return {envases:env, costo: env * x.precio};
+  }
+  return {envases:null, costo: need * l.c.pg};
+}
+// MENU-BARATO-FIN
 const etiquetaMedida = x => {
   const m = medidaDe(x);
   return m==="kg" ? "el kilo" : m==="l" ? "el litro" : "c/u";
@@ -3863,6 +4132,7 @@ function vistaPerfil(){
       <div><label>Fijar calorías a mano</label><input data-perfil="kcalManual" type="number" inputmode="numeric" value="${p.kcalManual==null?"":esc(p.kcalManual)}"></div>
       <div><label>Fijar proteínas a mano</label><input data-perfil="protManual" type="number" inputmode="numeric" value="${p.protManual==null?"":esc(p.protManual)}"></div>
     </div>
+    <button class="btn sec bloque" data-menu-barato style="margin-top:.6rem">💰 Menú más barato que cumpla mis metas</button>
   </div>
 
   <div class="tarjeta">
@@ -5580,6 +5850,7 @@ function conecta(){
   if($("#volver-semana")) $("#volver-semana").addEventListener("click", ()=>ir("semana"));
   on("[data-slot]","click", e=>{ const [d,f] = e.currentTarget.dataset.slot.split("|"); modalCambiar(parseInt(d,10), f); });
   if($("#armar-semana")) $("#armar-semana").addEventListener("click", modalPlanificar);
+  on("[data-menu-barato]","click", modalMenuBarato);
   if($("#mi-cuenta")) $("#mi-cuenta").addEventListener("click", modalMiCuenta);
   if(TAB==="admin") conectaAdmin();
   if(TAB==="deporte") conectaDeporte();

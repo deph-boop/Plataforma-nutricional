@@ -105,4 +105,8 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.51 | §54 Dictado libre: comidas por hora, gramos solo si se dicen, calorías dichas por el usuario, compras → precio pagado, planes | Hecho (probado con IA simulada y en iPhone simulado; falta probar en el sitio) | tests/test_worker.py::test_dictado_libre_de_comidas_y_compras |
 | 4.52 | §54 Sugerir momentos para hacer ejercicio según las comidas registradas | Pendiente | — |
 | 4.53 | §54 Alimentos propios desde la etiqueta (tallarines extra proteína, chilenito) y compras → despensa | Pendiente | — |
+| 4.54 | §55 Botón "Menú más barato que cumpla mis metas" (símplex con precios online sin tarjeta) | Hecho | tests/test_db.py::test_app_menu_mas_barato |
+| 4.55 | §55.4 Precio por kilo de Jumbo venía con precio de tarjeta → precio normal | Hecho | tests/test_db.py::test_app_menu_mas_barato |
+| 4.56 | Enlaces malos: código de barras con ficha de Open Food Facts que no cuadra (agua Aquarius → "Pera" 457 kcal) y legumbres/pasta "drenado" enlazadas a secas | Hecho | tests/test_db.py::test_supermarket_matching_links_without_guessing |
+| 4.57 | §55 Pasar el menú barato a la semana y a la lista de compras; mínimos por alimento (p. ej. "quiero huevos") | Pendiente | — |
 
