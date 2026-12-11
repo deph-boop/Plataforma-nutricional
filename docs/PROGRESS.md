@@ -1,5 +1,11 @@
 # Progreso
 
+## Estado actual (2026-12-11, fotos 10) — FOTOS AUTOMÁTICAS CON OPENAI (APAGADAS)
+- Listo el modo "💳 OpenAI (de pago)" en /fotos-revisar.html (MASTER_SPEC §56): genera sola 1 imagen por receta con el
+  prompt del propietario, cada 10 min, hasta los topes. Apagado: sin clave y con tope US$ 0 no gasta nada.
+- Próxima acción: el propietario crea su clave de OpenAI, pone un límite de gasto allá, la guarda en Cloudflare como
+  OPENAI_API_KEY y autoriza un tope (propuesto: prueba de 10 imágenes ≈ US$ 0,20–0,60).
+
 ## Estado actual (2026-12-11, fotos 9) — PILOTO IA: ERRORES A LA VISTA
 - El propietario no vio fotos del piloto. Corregido lo que podía frenarlo en silencio (ver CHANGELOG Fotos 9).
 - Próxima acción: el propietario abre /fotos-revisar.html, toca "Procesar 1 ahora" y cuenta el mensaje que sale.

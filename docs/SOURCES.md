@@ -171,3 +171,10 @@ Una visita por sitio a robots.txt y portada desde GitHub Actions (run 4785230793
 - Cloudflare Workers AI @cf/meta/llama-3.3-70b-instruct-fp8-fast (Licencia Comunitaria de Llama 3.3, Meta).
   Precio publicado $0,293/M tokens de entrada y $2,253/M de salida (developers.cloudflare.com/workers-ai/platform/pricing/).
   Solo interpreta el texto; los nutrientes salen del catálogo de la app (sus fuentes ya registradas).
+
+## 2026-12-11 · OpenAI Images API (fotos 10)
+- Servicio de pago para generar fotos de recetas: https://platform.openai.com/docs/api-reference/images
+- Endpoints usados: POST /v1/images/edits (con la foto de referencia) y /v1/images/generations. Respuesta en base64 (b64_json).
+- Licencia/uso: según los términos de OpenAI, las imágenes generadas pertenecen al usuario que las pide. Se marcan como IA.
+- Nombres de modelo y precios cambian seguido: el modelo es editable en /fotos-revisar.html y los precios no se verificaron
+  desde esta sesión (sin acceso a la web de OpenAI); el gasto se estima alto a propósito.

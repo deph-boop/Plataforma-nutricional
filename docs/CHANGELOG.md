@@ -1,4 +1,10 @@
 # Cambios
+## 2026-12-11 · Fotos 10: modo OpenAI automático (apagado, con topes)
+- worker/fotos_reales.js: modo "openai" (MASTER_SPEC §56). Usa la API de imágenes de OpenAI con el prompt del propietario y su
+  foto de referencia; 1 imagen por receta; topes de US$ (por defecto 0) y de imágenes por día; tabla openai_uso.
+- /fotos-revisar.html: botón "💳 OpenAI (de pago)" con confirmación, panel con gasto estimado, topes, calidad y modelo.
+- Prueba: tests/fotos_ia_prueba.mjs simula OpenAI (sin internet ni gasto): sin clave, tope 0, tope alcanzado, clave mala.
+
 ## 2026-12-11 · Fotos 9: por qué no salían las fotos del piloto
 - worker/fotos_reales.js: si FLUX.2 klein falla, reintenta sin referencia y luego con FLUX.1 schnell; el error se guarda
   (foto_config.ultimo_error) y se muestra en /fotos-revisar.html; "Procesar 1 ahora" explica el resultado.

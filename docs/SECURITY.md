@@ -41,3 +41,8 @@
 ## 2026-12-10 · Fotos de recetas con Workers AI
 - /api/foto-prueba: solo administrador (o sitio abierto sin cuentas), solo GET, imágenes guardadas en D1 para no regenerar, máximo 20 imágenes nuevas por día (evita gasto por abuso).
 - /api/fotos/*: ver y aprobar solo el administrador; las imágenes aprobadas solo con sesión. Descargas externas limitadas a 1,4 MB y a tipos de imagen; máximo 40 consultas a Commons por ejecución.
+
+## 2026-12-11 · Clave de OpenAI (fotos 10)
+- OPENAI_API_KEY solo como secreto de Cloudflare (Workers → plataforma-nutricional → Settings → Variables and Secrets).
+  Nunca en el repositorio, en el chat ni en el navegador: la llamada a OpenAI la hace el servidor, solo para el administrador.
+- Recomendado: clave de un proyecto propio en OpenAI con límite de gasto mensual; si se filtra, revocarla allá.

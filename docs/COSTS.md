@@ -31,3 +31,9 @@ Cualquier servicio pagado requiere autorización previa del propietario.
 ## 2026-12-10 · Fotos hechas por el propietario en ChatGPT
 - $0 para el proyecto: las genera el propietario con su propia cuenta de ChatGPT y las sube a la app (D1, ~200 KB c/u;
   1.556 fotos ≈ 300 MB, dentro de lo gratis de D1 de 5 GB). La IA del Worker sigue en el tramo gratis.
+
+## 2026-12-11 · Fotos 10: OpenAI automático (de pago, apagado)
+- Costo hoy: US$ 0 (sin clave y con tope 0 no se llama a OpenAI).
+- Si el propietario lo enciende: se cobra en SU cuenta de OpenAI. El sitio estima US$ 0,02 (baja) o 0,07 (media) por imagen
+  1536x1024, por encima del precio publicado, y se detiene al llegar al tope de US$ o de imágenes por día.
+- Referencia: 1.560 recetas × 0,02 ≈ US$ 31 como máximo en calidad baja (estimado alto). Requiere autorización (MASTER_SPEC §18).

@@ -121,4 +121,35 @@ o.vacia = sql.prepare("SELECT COUNT(*) AS c FROM foto_trabajo WHERE receta = 't:
 fallo = "cuota";
 o.cuota = await buscaLote(env);
 o.agotadoCuota = (await pide("/api/fotos/pendientes", { cookie }))[1].hoy.agotado;
+// modo OpenAI (2026-12-11): de pago y apagado; necesita la clave, el modo y un tope en US$ > 0
+const oa = []; let oaFalla = false;
+globalThis.fetch = async (url, op = {}) => {
+  if (!String(url).startsWith("https://api.openai.com/")) return new Response("no", { status: 404 });
+  const fd = op.body instanceof FormData ? op.body : null, j = fd ? null : JSON.parse(op.body);
+  const g = k => fd ? fd.get(k) : j[k];
+  oa.push({ url: String(url), auth: op.headers.authorization, model: g("model"), quality: g("quality"), size: g("size"), fmt: g("output_format"),
+    ref: fd && fd.get("image") ? fd.get("image").name : null, prompt: String(g("prompt")).slice(0, 40) });
+  if (oaFalla) return new Response(JSON.stringify({ error: { message: "Incorrect API key provided" } }), { status: 401 });
+  return new Response(JSON.stringify({ data: [{ b64_json: btoa("\xff\xd8\xffOAI" + oa.length) }] }));
+};
+o.oaSinClave = await pide("/api/fotos/config", { cookie, cuerpo: { modo: "openai" } });
+env.OPENAI_API_KEY = "sk-prueba";
+o.oaModo = (await pide("/api/fotos/config", { cookie, cuerpo: { modo: "openai" } }))[0];
+o.oaApagado = await buscaLote(env);                 // tope US$ 0 por defecto: no gasta
+o.oaMalo = (await pide("/api/fotos/config", { cookie, cuerpo: { calidad: "high" } }))[0];
+o.oaTopes = (await pide("/api/fotos/config", { cookie, cuerpo: { topeUsd: 0.05, topeDia: 5 } }))[1].config;
+o.oaLote = await buscaLote(env);
+o.oaCand = sql.prepare("SELECT receta, n, licencia, fuente FROM foto_candidata WHERE n >= 90 AND fuente = 'OpenAI'").all().map(x => [x.receta, x.n, x.licencia]);
+o.oaPanel = (await pide("/api/fotos/pendientes", { cookie }))[1].ia.openai;
+await pide("/api/fotos/config", { cookie, cuerpo: { topeUsd: 0.03 } });
+o.oaTope = await pide("/api/fotos/regenerar", { cookie, cuerpo: { receta: "t:alb" } });
+await pide("/api/fotos/config", { cookie, cuerpo: { topeUsd: 1 } });
+oaFalla = true;
+o.oaError = await pide("/api/fotos/regenerar", { cookie, cuerpo: { receta: "t:alb" } });
+oaFalla = false;
+o.oaRequeue = sql.prepare("SELECT COUNT(*) AS c FROM foto_trabajo WHERE receta = 't:alb'").get().c;
+o.oaOtra = await buscaLote(env);                    // la receta volvió a la cola y se genera de nuevo
+o.oaAprobar = (await pide("/api/fotos/aprobar", { cookie, cuerpo: { receta: "t:alb", n: 90 } }))[1];
+o.oaGasto = sql.prepare("SELECT SUM(n) AS n, ROUND(SUM(usd), 3) AS usd FROM openai_uso").get();
+o.oaLlamadas = oa;
 console.log(JSON.stringify(o));

@@ -52,6 +52,7 @@ const ESQUEMA = [
   `CREATE TABLE IF NOT EXISTS foto_config (clave TEXT PRIMARY KEY, valor TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS foto_trabajo (receta TEXT PRIMARY KEY, nombre TEXT NOT NULL, modo TEXT NOT NULL, etapa TEXT NOT NULL,
      intentos INTEGER NOT NULL DEFAULT 0, version TEXT, ficha TEXT, nota TEXT, actualizado TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS openai_uso (dia TEXT PRIMARY KEY, n INTEGER NOT NULL, usd REAL NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS foto_intento (receta TEXT NOT NULL, intento INTEGER NOT NULL, n INTEGER NOT NULL, modelo TEXT NOT NULL,
      prompt TEXT NOT NULL, puntaje REAL, aprobada INTEGER NOT NULL DEFAULT 0, detalle TEXT, neuronas REAL, creado TEXT NOT NULL,
      PRIMARY KEY (receta, intento))`];
@@ -227,7 +228,7 @@ async function aprueba(env, receta, n, auto){
     if(buf.byteLength > 1_400_000) return {error: "La foto es demasiado grande.", st: 413};
     img = aBase64(buf);
   }
-  const credito = c.img ? `Imagen generada con IA (Workers AI · ${c.licencia || "FLUX.1 schnell"})` : `Foto: ${c.autor} · ${c.licencia} · ${c.fuente}`;
+  const credito = c.img ? `Imagen generada con IA (${c.fuente === "OpenAI" ? "OpenAI" : "Workers AI"} · ${c.licencia || "FLUX.1 schnell"})` : `Foto: ${c.autor} · ${c.licencia} · ${c.fuente}`;
   const ahora = new Date().toISOString();
   await env.DB.batch([
     env.DB.prepare("INSERT OR REPLACE INTO foto_ok (receta, img, tipo, credito, pagina, aprobado) VALUES (?, ?, ?, ?, ?, ?)").bind(receta, img, tipo, credito, c.pagina, ahora),
@@ -393,7 +394,49 @@ async function referencia(env, f, momento){
   } catch(e){ return null; }
 }
 const ANCHO = 1024, ALTO = 816;     // 5:4 aprox., múltiplos de 16
-const CONFIG = {modo: "piloto", umbral: "90"};
+const CONFIG = {modo: "piloto", umbral: "90", oa_modelo: "gpt-image-2", oa_calidad: "low", oa_tope_dia: "20", oa_tope_usd: "0"};
+/* ---------- modo "openai" (2026-12-11, pedido del propietario: "que genere las imágenes sola con mi prompt exacto") ----------
+   DE PAGO y APAGADO: solo funciona si (1) existe el secreto OPENAI_API_KEY en Cloudflare, (2) el propietario elige el modo
+   "openai" en /fotos-revisar.html y (3) pone un tope de gasto en US$ mayor que 0 (por defecto 0 = no gasta nada).
+   Usa el prompt del propietario tal cual (o el automático de la ficha si la receta no tiene) y su foto de referencia de estilo.
+   1 intento por receta (sin bucle de correcciones, para no gastar de más); el resultado queda en revisión: nada se aprueba solo.
+   El gasto se lleva con un costo ESTIMADO por imagen (alto a propósito); el límite real hay que ponerlo también en OpenAI. */
+const OA_COSTO = {low: 0.02, medium: 0.07, high: 0.25};   // US$ por imagen 1536x1024, estimación conservadora (sobre el precio publicado)
+const OA_TAMANO = "1536x1024";
+const OA_MAX_DIA = 100;
+async function usoOpenAI(env){
+  const dia = new Date().toISOString().slice(0, 10);
+  const h = await env.DB.prepare("SELECT n FROM openai_uso WHERE dia = ?").bind(dia).first();
+  const t = await env.DB.prepare("SELECT COALESCE(SUM(n), 0) AS n, COALESCE(SUM(usd), 0) AS usd FROM openai_uso").first();
+  return {dia, hoy: h ? h.n : 0, total: t.n, usd: Math.round(t.usd * 1000) / 1000};
+}
+/* null si se puede generar una imagen más; si no, el motivo en palabras simples. */
+async function frenoOpenAI(env, cfg){
+  if(!env.OPENAI_API_KEY) return "Falta la clave: guarda el secreto OPENAI_API_KEY en Cloudflare (Workers → plataforma-nutricional → Settings → Variables and Secrets).";
+  const tope = Number(cfg.oa_tope_usd) || 0, costo = OA_COSTO[cfg.oa_calidad] || OA_COSTO.low, u = await usoOpenAI(env);
+  if(tope <= 0) return "El tope de gasto en US$ está en 0: ponle un tope para encender el modo de pago.";
+  if(u.usd + costo > tope + 1e-9) return `Se llegó al tope de gasto (US$ ${u.usd.toFixed(2)} de ${tope.toFixed(2)}, estimado). Súbelo si quieres seguir.`;
+  if(u.hoy >= (Number(cfg.oa_tope_dia) || 0)) return `Se llegó al tope de ${cfg.oa_tope_dia} imágenes de hoy. Mañana sigue sola.`;
+  return null;
+}
+async function generaOpenAI(env, cfg, prompt, ref){
+  const p = {model: cfg.oa_modelo || CONFIG.oa_modelo, prompt: prompt.slice(0, 30000), n: 1, size: OA_TAMANO,
+    quality: OA_COSTO[cfg.oa_calidad] ? cfg.oa_calidad : "low", output_format: "jpeg", output_compression: 82};
+  const auth = {authorization: "Bearer " + env.OPENAI_API_KEY};
+  let res;
+  if(ref){                          // con la foto de referencia de estilo del propietario (endpoint de edición)
+    const form = new FormData();
+    for(const [k, v] of Object.entries(p)) form.append(k, String(v));
+    form.append("image", new Blob([ref.datos], {type: "image/jpeg"}), ref.nombre + ".jpg");
+    res = await fetch("https://api.openai.com/v1/images/edits", {method: "POST", headers: auth, body: form});
+  } else res = await fetch("https://api.openai.com/v1/images/generations", {method: "POST", headers: {...auth, "content-type": "application/json"}, body: JSON.stringify(p)});
+  let d = null; try { d = await res.json(); } catch(e){}
+  if(!res.ok) throw new Error(`OpenAI ${res.status}: ` + (d && d.error && d.error.message || "sin detalle"));
+  const img = d && d.data && d.data[0] && d.data[0].b64_json;
+  if(!esImagen(img)) throw new Error("OpenAI no devolvió una imagen");
+  if(img.length > 1_900_000) throw new Error("la imagen de OpenAI es demasiado grande para guardarla (" + Math.round(img.length / 1e6 * 0.75 * 10) / 10 + " MB)");
+  return img;
+}
 async function config(env){
   const {results} = await env.DB.prepare("SELECT clave, valor FROM foto_config").all();
   return Object.assign({}, CONFIG, Object.fromEntries(results.map(x => [x.clave, x.valor])));
@@ -453,26 +496,36 @@ export async function procesaIA(env, r0, modo, nota = null){
   const r = await detalleReceta(env, r0);
   const ref = await referencia(env, fichaVisual(r, {}), r.momento);
   let correcciones = "", mejor = null, hechos = 0;
-  for(let k = 1; k <= MAX_INTENTOS; k++){
+  const pago = modo === "openai";
+  for(let k = 1; k <= (pago ? 1 : MAX_INTENTOS); k++){
     const u = await usoDia(env);
-    if(u.agotado || u.neuronas + NEU_FLUX2 + NEU.revision > PRESUPUESTO) break;
+    if(pago){ const freno = await frenoOpenAI(env, cfg); if(freno){ await guardaError(env, r.id, freno); break; } }
+    else if(u.agotado || u.neuronas + NEU_FLUX2 + NEU.revision > PRESUPUESTO) break;
     const f = fichaVisual(r, {nota, correcciones});
     f.style_reference = ref ? ref.nombre : null;
     if(k > 1) await etapa(env, r.id, "requiere_correccion").run();
     await env.DB.prepare("UPDATE foto_trabajo SET etapa = 'generando', ficha = ?, version = ?, intentos = ?, actualizado = ? WHERE receta = ?")
       .bind(JSON.stringify(f), f.recipe_version, k, new Date().toISOString(), r.id).run();
     let gen = null;
-    try { gen = await generaConRespaldo(env, r.id, f.positive_prompt, semilla(r.id, k), ref); }
-    catch(e){ if(esCuota(e)) await sumaUso(env, u.dia, "agotado", 0).run(); await guardaError(env, r.id, "Tope gratis de Workers AI: " + textoError(e)); }
+    if(pago){
+      try { const m = cfg.oa_modelo || CONFIG.oa_modelo; gen = {img: await generaOpenAI(env, cfg, f.positive_prompt, ref), modelo: m, neu: 0}; }
+      catch(e){ await guardaError(env, r.id, textoError(e)); }
+      if(gen){ const usd = OA_COSTO[cfg.oa_calidad] || OA_COSTO.low;
+        await env.DB.prepare("INSERT INTO openai_uso (dia, n, usd) VALUES (?, 1, ?) ON CONFLICT(dia) DO UPDATE SET n = n + 1, usd = usd + excluded.usd").bind(u.dia, usd).run(); }
+    } else {
+      try { gen = await generaConRespaldo(env, r.id, f.positive_prompt, semilla(r.id, k), ref); }
+      catch(e){ if(esCuota(e)) await sumaUso(env, u.dia, "agotado", 0).run(); await guardaError(env, r.id, "Tope gratis de Workers AI: " + textoError(e)); }
+    }
     if(!gen){ await etapa(env, r.id, "error").run(); break; }
     const img = gen.img;
-    await sumaUso(env, u.dia, gen.modelo === "FLUX.1 schnell" ? "flux" : "flux2", gen.neu).run();
+    if(!pago) await sumaUso(env, u.dia, gen.modelo === "FLUX.1 schnell" ? "flux" : "flux2", gen.neu).run();
     const n = 89 + k;
     await env.DB.batch([
-      env.DB.prepare("INSERT OR REPLACE INTO foto_candidata (receta, n, titulo, autor, licencia, fuente, img) VALUES (?, ?, ?, 'IA', ?, 'Workers AI', ?)").bind(r.id, n, "Intento " + k, gen.modelo.replace(" 4B", ""), img),
+      env.DB.prepare("INSERT OR REPLACE INTO foto_candidata (receta, n, titulo, autor, licencia, fuente, img) VALUES (?, ?, ?, 'IA', ?, ?, ?)").bind(r.id, n, "Intento " + k, gen.modelo.replace(" 4B", ""), pago ? "OpenAI" : "Workers AI", img),
       env.DB.prepare("INSERT INTO foto_uso (dia, n) VALUES (?, 1) ON CONFLICT(dia) DO UPDATE SET n = n + 1").bind(u.dia)]);
     await etapa(env, r.id, "evaluando").run();
-    const q = await calidad(env, f, img, umbral);
+    const u2 = await usoDia(env);    // con OpenAI la revisión automática es gratis (Workers AI) y solo se hace si queda tramo
+    const q = pago && (u2.agotado || u2.neuronas + NEU.revision > PRESUPUESTO) ? null : await calidad(env, f, img, umbral);
     hechos++;
     const detalle = q ? {puntos: q.detalle, criticos: q.criticos, faltan: q.faltan, extras: q.extras, correcciones: q.correcciones} : {criticos: ["sin revisión (tope del día)"]};
     const motivos = q ? [...q.criticos, q.faltan.length ? "no se ve: " + q.faltan.join(", ") : ""].filter(Boolean) : [];
@@ -512,11 +565,12 @@ async function siguienteIA(env, modo){
 export async function buscaLote(env, k = POR_TANDA){
   await esquema(env);
   const {modo} = await config(env);
-  if(modo === "piloto" || modo === "ia"){
+  if(modo === "piloto" || modo === "ia" || modo === "openai"){
     const atrasoIA = (await env.DB.prepare("SELECT COUNT(*) AS c FROM foto_trabajo t WHERE t.etapa = 'revision_manual' AND EXISTS (SELECT 1 FROM foto_candidata c WHERE c.receta = t.receta AND c.n >= 90)").first()).c;
     if(atrasoIA >= MAX_POR_REVISAR) return {modo, procesadas: 0, atraso: atrasoIA};
-    const u = await usoDia(env);
-    if(u.agotado || u.neuronas + NEU_FLUX2 + NEU.revision > PRESUPUESTO) return {modo, procesadas: 0, atraso: atrasoIA, sinPresupuesto: true};
+    if(modo === "openai"){ const freno = await frenoOpenAI(env, await config(env)); if(freno) return {modo, procesadas: 0, atraso: atrasoIA, freno}; }
+    else { const u = await usoDia(env);
+      if(u.agotado || u.neuronas + NEU_FLUX2 + NEU.revision > PRESUPUESTO) return {modo, procesadas: 0, atraso: atrasoIA, sinPresupuesto: true}; }
     let procesadas = 0, intentos = 0, error = null;
     for(let i = 0; i < k; i++){
       const r = await siguienteIA(env, modo);
@@ -608,6 +662,8 @@ export async function apiFotos(request, env, ruta){
       pilotoHechas: piloto.length ? (await env.DB.prepare(`SELECT COUNT(*) AS c FROM foto_trabajo WHERE receta IN (${piloto.map(() => "?").join(",")})`).bind(...piloto).first()).c : 0,
       enRevision: await cuenta("SELECT COUNT(*) AS c FROM foto_trabajo t WHERE t.etapa = 'revision_manual' AND EXISTS (SELECT 1 FROM foto_candidata c WHERE c.receta = t.receta AND c.n >= 90)"),
       ultimoError: (() => { try { return JSON.parse(cfg.ultimo_error); } catch(e) { return null; } })(),
+      openai: {clave: !!env.OPENAI_API_KEY, modelo: cfg.oa_modelo, calidad: cfg.oa_calidad, topeDia: Number(cfg.oa_tope_dia), topeUsd: Number(cfg.oa_tope_usd),
+        costoImagen: OA_COSTO[cfg.oa_calidad] || OA_COSTO.low, ...(await usoOpenAI(env))},
       intentos: prom.c, puntajePromedio: prom.p == null ? null : Math.round(prom.p), neuronasIA: Math.round((await env.DB.prepare("SELECT COALESCE(SUM(neuronas), 0) AS s FROM foto_intento").first()).s)};
     return json({ia, recetas: out, auto: autos, aprobadas: await cuenta("SELECT COUNT(*) AS c FROM foto_ok"),
       aprobadasSolas: await cuenta("SELECT COUNT(*) AS c FROM foto_auto"),
@@ -626,7 +682,12 @@ export async function apiFotos(request, env, ruta){
   if(ruta === "/api/fotos/buscar-ahora") return json(await buscaLote(env, 1));
   if(ruta === "/api/fotos/config"){
     const b = await cuerpo(request) || {}, cambios = [];
-    if(["piloto", "ia"].includes(b.modo)) cambios.push(["modo", b.modo]);
+    if(b.modo === "openai" && !env.OPENAI_API_KEY) return json({error: "Primero guarda la clave OPENAI_API_KEY en Cloudflare (Workers → plataforma-nutricional → Settings → Variables and Secrets)."}, 400);
+    if(["piloto", "ia", "openai"].includes(b.modo)) cambios.push(["modo", b.modo]);
+    if(OA_COSTO[b.calidad] && b.calidad !== "high") cambios.push(["oa_calidad", b.calidad]);
+    if(typeof b.modelo === "string" && /^[a-z0-9][a-z0-9.\-]{2,40}$/.test(b.modelo)) cambios.push(["oa_modelo", b.modelo]);
+    if(b.topeDia !== undefined && Number.isInteger(Number(b.topeDia)) && Number(b.topeDia) >= 0 && Number(b.topeDia) <= OA_MAX_DIA) cambios.push(["oa_tope_dia", String(Number(b.topeDia))]);
+    if(b.topeUsd !== undefined && Number(b.topeUsd) >= 0 && Number(b.topeUsd) <= 100) cambios.push(["oa_tope_usd", String(Math.round(Number(b.topeUsd) * 100) / 100)]);
     if(Number(b.umbral) >= 50 && Number(b.umbral) <= 100) cambios.push(["umbral", String(Math.round(Number(b.umbral)))]);
     if(!cambios.length) return json({error: "Nada que cambiar."}, 400);
     await env.DB.batch(cambios.map(([k, v]) => env.DB.prepare("INSERT OR REPLACE INTO foto_config (clave, valor) VALUES (?, ?)").bind(k, v)));
@@ -666,11 +727,13 @@ export async function apiFotos(request, env, ruta){
     const r = (await listaRecetas(env)).find(x => x.id === receta);
     if(!r) return json({error: "Receta desconocida."}, 404);
     const nota = typeof b.nota === "string" ? b.nota.slice(0, 400) : null;
+    const cfgR = await config(env);
+    if(cfgR.modo === "openai"){ const freno = await frenoOpenAI(env, cfgR); if(freno) return json({error: "No se generó (modo de pago). " + freno}, 429); }   // sin borrar las imágenes que ya hay
     await env.DB.batch([env.DB.prepare("DELETE FROM foto_intento WHERE receta = ?").bind(receta),
       env.DB.prepare("DELETE FROM foto_candidata WHERE receta = ? AND n >= 90").bind(receta), env.DB.prepare("DELETE FROM foto_revision WHERE receta = ? AND n >= 90").bind(receta)]);
     const x = await procesaIA(env, r, (await config(env)).modo === "reales" ? "manual" : (await config(env)).modo, nota);
     if(!x.hechos){ let m = ""; try { m = JSON.parse((await config(env)).ultimo_error).mensaje; } catch(e){}
-      return json({error: "No se pudo generar (tope gratis del día o error del modelo)." + (m ? " Detalle: " + m : "")}, 429); }
+      return json({error: "No se pudo generar (" + (cfgR.modo === "openai" ? "error de OpenAI" : "tope gratis del día o error del modelo") + ")." + (m ? " Detalle: " + m : "")}, 429); }
     return json({ok: true, ...x});
   }
   if(ruta === "/api/fotos/quitar"){             // quitar una foto aprobada (sobre todo las aprobadas solas): vuelve a la cola

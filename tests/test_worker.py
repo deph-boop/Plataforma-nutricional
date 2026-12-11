@@ -142,6 +142,18 @@ def test_fotos_ia_piloto_con_ficha_visual():
     assert "no trae una imagen (campos: foo)" in o["loteError"]["error"] and "FLUX.1 schnell: 5000" in o["loteError"]["error"]
     assert o["vacia"] == 0
     assert o["agotadoCuota"] is True and o["cuota"]["procesadas"] == 0
+    # modo OpenAI: de pago, apagado sin clave y con tope US$ 0; 1 imagen por receta con la referencia; topes y errores a la vista
+    assert o["oaSinClave"][0] == 400 and "OPENAI_API_KEY" in o["oaSinClave"][1]["error"] and o["oaModo"] == 200
+    assert o["oaApagado"]["procesadas"] == 0 and "tope de gasto" in o["oaApagado"]["freno"] and o["oaMalo"] == 400
+    assert o["oaTopes"]["oa_tope_usd"] == "0.05" and o["oaTopes"]["oa_tope_dia"] == "5" and o["oaTopes"]["oa_calidad"] == "low"
+    assert o["oaLote"]["procesadas"] == 1 and o["oaLote"]["intentos"] == 1 and o["oaCand"] == [["t:alb", 90, "gpt-image-2"]]
+    assert o["oaPanel"]["clave"] is True and o["oaPanel"]["hoy"] == 1 and o["oaPanel"]["usd"] == 0.02
+    assert o["oaTope"][0] == 429 and "tope de gasto" in o["oaTope"][1]["error"]
+    assert o["oaError"][0] == 429 and "OpenAI 401: Incorrect API key" in o["oaError"][1]["error"] and o["oaRequeue"] == 0
+    assert o["oaOtra"]["procesadas"] == 1 and o["oaAprobar"]["credito"] == "Imagen generada con IA (OpenAI · gpt-image-2)"
+    assert o["oaGasto"] == {"n": 2, "usd": 0.04} and len(o["oaLlamadas"]) == 3
+    assert all(x["url"].endswith("/v1/images/edits") and x["auth"] == "Bearer sk-prueba" and x["size"] == "1536x1024" and x["fmt"] == "jpeg"
+               and x["quality"] == "low" and x["ref"] for x in o["oaLlamadas"])
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node no instalado")

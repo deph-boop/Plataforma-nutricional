@@ -1010,3 +1010,20 @@ Respeta alergias, estilo y lo que no le gusta; avisa si supera el presupuesto se
 con su tarjeta (leche $1.000 → "$750 el litro"); porMedida() ahora lo pasa al precio normal.
 55.5 Muestra: costo al día, semana (×7), mes (×30) y primera compra con envases enteros; reparto por comida;
 cambiar marca por alimento (S.prefs.menuProd). No es una indicación médica.
+
+## 56. FOTOS AUTOMÁTICAS CON OPENAI (DE PAGO, APAGADO POR DEFECTO) (2026-12-11, pedido del propietario)
+Pedido: "cómo puedo automatizarlo … y puedas ayudarme a generar imágenes exactamente como el prompt".
+- Modo "openai" del piloto de fotos (worker/fotos_reales.js). Solo funciona con las tres llaves puestas:
+  1. secreto OPENAI_API_KEY en Cloudflare (nunca en el repositorio ni en el chat);
+  2. el propietario elige "💳 OpenAI (de pago)" en /fotos-revisar.html (pide confirmación);
+  3. tope de gasto en US$ mayor que 0 (por defecto 0: no gasta nada). También tope de imágenes por día (por defecto 20, máx. 100).
+- Prompt: el del propietario tal cual (data/fotos/recetas_prompts.csv); si la receta no tiene, el automático de la ficha visual.
+  Se envía con la foto de referencia de estilo (POST /v1/images/edits); sin referencia, /v1/images/generations.
+  Tamaño 1536x1024, JPEG calidad 82, calidad "low" (o "medium"); "high" no se permite. Modelo editable (por defecto gpt-image-2).
+- 1 intento por receta (sin bucle de correcciones). La revisión automática gratis (Workers AI) se hace solo si queda tramo del día.
+  Todo queda "en revisión": nada se aprueba solo. Crédito al aprobar: "Imagen generada con IA (OpenAI · modelo)".
+- Gasto: tabla D1 openai_uso (día, imágenes, US$ estimados: 0,02 baja / 0,07 media por imagen, a propósito por encima del
+  precio publicado). El límite real de dinero lo pone el propietario también en su cuenta de OpenAI.
+- Frenos: sin clave, tope 0, tope de US$ o de imágenes del día alcanzado, 30 recetas esperando revisión. "Regenerar" en modo
+  de pago revisa los topes ANTES de borrar las imágenes que ya hay. Errores de OpenAI (clave mala, modelo inexistente) se ven
+  en "⚠ Último error" y la receta vuelve a la cola.

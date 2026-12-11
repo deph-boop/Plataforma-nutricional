@@ -70,23 +70,37 @@ function carga(){
   pide("api/fotos/pendientes").then(d => {
     const pct = d.total ? Math.round(d.aprobadas * 100 / d.total) : 0;
     const h = d.hoy, ia = d.ia || {};
-    const MODOS = {piloto: "🧪 Piloto IA (" + ia.pilotoTotal + " recetas)", ia: "🤖 IA en todas"};
+    const MODOS = {piloto: "🧪 Piloto IA (" + ia.pilotoTotal + " recetas)", ia: "🤖 IA en todas", openai: "💳 OpenAI (de pago)"};
+    const oa = ia.openai || {};
+    const panelOA = `<div class="card" style="margin:.5rem 0;padding:.6rem">
+      <b>💳 OpenAI automático (de pago)</b> — ${oa.clave ? "clave guardada ✔" : "<b>falta la clave</b> OPENAI_API_KEY en Cloudflare"}<br>
+      <span class="chico">Usa tu prompt tal cual + tu foto de referencia. 1 imagen por receta, cada 10 min, hasta los topes. Nada se aprueba solo.</span><br>
+      Gastado (estimado): <b>US$ ${(oa.usd ?? 0).toFixed(2)}</b> de tope US$ <input id="oa-usd" type="number" min="0" max="100" step="0.5" value="${oa.topeUsd ?? 0}" style="width:4.5em">
+      · hoy ${oa.hoy ?? 0} de <input id="oa-dia" type="number" min="0" max="100" value="${oa.topeDia ?? 20}" style="width:3.5em"> imágenes · total ${oa.total ?? 0}<br>
+      Calidad <select id="oa-cal"><option value="low"${oa.calidad === "low" ? " selected" : ""}>baja (~US$ 0,02)</option><option value="medium"${oa.calidad === "medium" ? " selected" : ""}>media (~US$ 0,07)</option></select>
+      · modelo <input id="oa-mod" value="${esc(oa.modelo || "gpt-image-2")}" style="width:8em">
+      <button class="gris" id="oa-guardar">Guardar topes</button></div>`;
     $("#estado").innerHTML = `<b>${d.aprobadas}</b> de ${d.total} recetas con foto (${pct} %) · ${d.aprobadasSolas} aprobadas solas · ${d.porRevisar} esperan tu elección
       <div class="barra"><i style="width:${pct}%"></i></div>
       Hoy: ${h.imagenes} imágenes y ${h.revisiones} revisiones · uso gratis ${h.neuronas} de ${h.presupuesto} ${h.agotado ? "· <b>tope gratis de hoy alcanzado</b>" : ""}<br>
       <div class="modos">${Object.entries(MODOS).map(([k, t]) => `<button class="gris ${ia.modo === k ? "activo" : ""}" data-modo="${k}">${t}</button>`).join("")}</div>
       ${ia.modo !== "reales" ? `Piloto: <b>${ia.pilotoHechas}</b> de ${ia.pilotoTotal} recetas · ${ia.enRevision} esperan tu revisión · ${ia.intentos} intentos · calidad promedio ${ia.puntajePromedio ?? "—"}/100 · mínimo para pasar
         <input id="umbral" type="number" min="50" max="100" value="${ia.umbral}" style="width:4em"> <br>` : ""}
+      ${ia.modo === "openai" || oa.clave ? panelOA : ""}
       ${ia.ultimoError ? `<div class="chico" style="color:#a33;margin:.3rem 0">⚠ Último error de la IA (${esc(new Date(ia.ultimoError.fecha).toLocaleString("es-CL"))}, ${esc(ia.ultimoError.receta)}): ${esc(ia.ultimoError.mensaje)}</div>` : ""}
-      <button id="buscar">＋ Procesar 1 ahora</button> <span class="chico">(solo llega 1 receta cada 10 min; $0, dentro del tramo gratis)</span>`;
+      <button id="buscar">＋ Procesar 1 ahora</button> <span class="chico">${ia.modo === "openai" ? `(cada imagen cuesta ~US$ ${oa.costoImagen}; se cobra en tu cuenta de OpenAI)` : "(solo llega 1 receta cada 10 min; $0, dentro del tramo gratis)"}</span>`;
     document.querySelectorAll("[data-modo]").forEach(b => b.onclick = () => {
       if(b.dataset.modo === "ia" && !confirm("¿Pasar a IA en TODAS las recetas? Recomendado solo después de revisar el piloto.")) return;
+      if(b.dataset.modo === "openai" && !confirm(`Modo DE PAGO: cada imagen se cobra en tu cuenta de OpenAI (~US$ ${oa.costoImagen} cada una). Se detiene sola al llegar al tope de US$ ${oa.topeUsd ?? 0} o de ${oa.topeDia ?? 20} imágenes al día. ¿Encender?`)) return;
       pide("api/fotos/config", {modo: b.dataset.modo}).then(carga, e => alert(e)); });
+    const og = $("#oa-guardar"); if(og) og.onclick = () => pide("api/fotos/config", {topeUsd: +$("#oa-usd").value, topeDia: +$("#oa-dia").value,
+      calidad: $("#oa-cal").value, modelo: $("#oa-mod").value.trim()}).then(() => { alert("Topes guardados."); carga(); }, e => alert(e));
     const um = $("#umbral"); if(um) um.onchange = () => pide("api/fotos/config", {umbral: +um.value}).then(carga, e => alert(e));
     $("#buscar").onclick = e => { e.target.disabled = true; e.target.textContent = "Buscando… (puede tardar)";
       pide("api/fotos/buscar-ahora", {}).then(x => {
         const msg = x.procesadas ? `Listo: ${x.procesadas} receta con ${x.intentos} intento(s). Mírala abajo.`
           : x.error ? "No salió la imagen. Error de la IA: " + x.error
+          : x.freno ? x.freno
           : x.sinPresupuesto ? "Hoy ya se usó el tramo gratis de la IA. Vuelve mañana."
           : x.terminado ? "No quedan recetas en el piloto."
           : x.atraso >= 30 ? `Hay ${x.atraso} recetas esperando tu revisión: revisa algunas para que lleguen más.`
