@@ -1,5 +1,11 @@
 # Progreso
 
+## Estado actual (2026-12-14) — ESTUDIO DE DISEÑO Y MARKETING
+- docs/ESTUDIO_DISENO_MARKETING.md: lo que dicen las fuentes, cómo está la app hoy (revisada en iPhone) y 13
+  recomendaciones en orden. Lo que más frena: bienvenida de 16 preguntas y la pestaña Recetas que parte vacía.
+- Fichas de supermercados arregladas (se caían desde el 11-12 con Unimarc/Alvi).
+- Próxima acción: el propietario elige; propuesta: Recetas como vitrina de fotos (TASKS 4.62).
+
 ## Estado actual (2026-12-14, fotos 11) — FOTOS DE CHATGPT POR TANDAS
 - El propietario tiene ChatGPT Plus y hará las 1.550 fotos que faltan en tandas de 10 (MASTER_SPEC §57).
 - Listo: Excel por tandas (scripts/excel_prompts_fotos.py), importador de .zip (scripts/importa_fotos.py) y flujo
