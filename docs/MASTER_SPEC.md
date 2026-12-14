@@ -1076,3 +1076,10 @@ Pedido: "quiero empezar a crear todas las imágenes… por tandas… ChatGPT va 
   solo en este teléfono" o "☁️ Conectado".
 - Zonas táctiles ≥ 44 × 44 px (Apple): botones chicos, chips, campos y listas; los días del calendario más juntos.
   Auditoría: 0 botones bajo 44 px (antes 134).
+
+## 61. ESCALA DE LETRA Y NÚMEROS TABULARES (2026-12-14, estudio visual T1–T2)
+- 8 tamaños como variables en :root: --t1 11 px (mínimo) · --t2 13 (secundario) · --t3 15 · --t4 16 (cuerpo) · --t5 18 ·
+  --t6 22 (títulos de sección) · --t7 26 (título de pantalla) · --t8 40 (íconos grandes y cifras). Ningún font-size
+  escrito a mano (salvo los puntos del calendario). En pantalla quedan 7 tamaños (antes 13; en el CSS 29 → 9).
+- Números tabulares en toda la app (precios, gramos y kcal alineados).
+- Corazón de favoritos en las tarjetas: 44 px.

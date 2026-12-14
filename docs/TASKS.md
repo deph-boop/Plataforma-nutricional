@@ -118,6 +118,6 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.64 | Estudio A3–A5: tono sin culpa (sin rojo), quitar "Solo en este equipo" de los títulos, botones ≥ 44 px | Hecho 2026-12-14 (MASTER_SPEC §60) | tests/test_db.py::test_app_tono_y_botones |
 | 4.65 | Estudio B6–B10: sellos ALTO EN y nota simple, ahorro como cifra estrella, modo tienda, instalar como app, compartir menú como imagen | Pendiente | 4.61 |
 | 4.66 | Estudio de eficiencia, tipografía y color (docs/ESTUDIO_EFICIENCIA_VISUAL.md) + auditoría automática (scripts/auditoria_app.mjs, flujo semanal) + programa autónomo (docs/PLAN_AUTONOMO.md) | Hecho 2026-12-14 (contraste 0 fallas, letra < 11 px: 0) | 4.61 |
-| 4.67 | Estudio visual T1–T2, C2–C4: escala de 7 tamaños de letra, números tabulares, prefers-contrast, revisar verde/rojo | Pendiente | 4.66 |
+| 4.67 | Estudio visual T1–T2, C2–C4: escala de 7 tamaños de letra, números tabulares, prefers-contrast, revisar verde/rojo | T1–T2 hecho 2026-12-14 (MASTER_SPEC §61); C2–C4 pendiente | tests/test_db.py::test_app_escala_de_letra |
 | 4.68 | Estudio visual E1–E3: precios compactos para la vitrina, miniaturas 480 px, catálogo fuera del HTML | Pendiente | 4.66 |
 

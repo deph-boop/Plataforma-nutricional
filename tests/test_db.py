@@ -1104,3 +1104,15 @@ def test_app_tono_y_botones():
     for regla in (".btn.chica{", ".chips button{", "input,select,textarea{"):
         i = html.index(regla)
         assert "min-height:44px" in html[i:html.index("}", i)], regla
+
+
+def test_app_escala_de_letra():
+    """Estudio visual T1–T2: todos los tamaños de letra salen de la escala --t1…--t8 (salvo los puntos del calendario)
+    y los números son tabulares."""
+    import re
+    html = HTML.read_text(encoding="utf-8")
+    i = html.index("window.__DATOS="); j = html.index("};\n", i)
+    codigo = html[:i] + html[j:]
+    tamanos = set(re.findall(r'font-size:\s*([^;}"]+)', codigo))
+    assert tamanos <= {f"var(--t{k})" for k in range(1, 9)} | {".5rem"}, tamanos
+    assert "--t1:.6875rem" in codigo and "font-variant-numeric:tabular-nums" in codigo

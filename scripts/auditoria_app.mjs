@@ -159,7 +159,7 @@ resultado.css = {
   modoOscuro: /prefers-color-scheme:\s*dark/.test(css), menosMovimiento: /prefers-reduced-motion:\s*reduce/.test(css),
   masContraste: /prefers-contrast/.test(css), numerosTabulares: (css.match(/tabular-nums/g) || []).length,
   coloresFijos: new Set((css.replace(/:root[^{]*\{[^}]*\}/g, "").match(/#[0-9a-f]{3,8}\b/gi) || []).map(c => c.toLowerCase())).size,
-  tamanosLetraCss: new Set(css.match(/font-size:\s*[\d.]+(rem|px|em)/g) || []).size,
+  tamanosLetraCss: new Set((css.match(/font-size:\s*[^;}]+/g) || []).map(x => x.replace(/\s+/g, ""))).size,
   manifest: /<link[^>]+rel=["']manifest/.test(html), htmlMB: Math.round(fs.statSync(path.join(APP, PAGINA)).size / 1048576 * 10) / 10
 };
 
@@ -193,7 +193,7 @@ ${tabs.map(t => fila(t, cl[t], os[t])).join("\n")}
 ## 3. Tipografía
 - Familias: ${Object.entries(tabs.reduce((a, t) => { Object.entries(cl[t].familias).forEach(([k, v]) => a[k] = (a[k] || 0) + v); return a; }, {})).map(([k, v]) => `${k} (${v})`).join(", ")}.
 - Tamaños en pantalla (px → cantidad de textos): ${Object.entries(tam).sort((a, b) => a[0] - b[0]).map(([k, v]) => `${k}: ${v}`).join(" · ")}.
-- Tamaños distintos escritos en el CSS: ${resultado.css.tamanosLetraCss} (una escala ordenada usa 5–7).
+- Tamaños distintos escritos en el CSS: ${resultado.css.tamanosLetraCss} (escala ordenada: 6–8).
 - Altura de línea mediana: ${tabs.map(t => `${t} ${cl[t].alturaLineaMediana ?? "—"}`).join(" · ")} (cuerpo de texto: 1,4–1,5).
 - Números tabulares (precios alineados): ${resultado.css.numerosTabulares} regla(s) en el CSS.
 

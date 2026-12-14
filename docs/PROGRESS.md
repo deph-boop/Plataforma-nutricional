@@ -1,5 +1,10 @@
 # Progreso
 
+## Estado actual (2026-12-14) — ESCALA DE LETRA
+- 8 tamaños de letra en variables (en pantalla 13 → 7) y números tabulares (MASTER_SPEC §61). Auditoría: contraste 0,
+  letra < 11 px 0, botones < 44 px 0, errores 0.
+- Próxima acción: PLAN_AUTONOMO §3 n.º 4–5 — precios compactos para la vitrina y miniaturas (TASKS 4.68).
+
 ## Estado actual (2026-12-14) — TONO, SELLO Y BOTONES
 - Comida nunca en rojo ni "te pasaste"; sello "Solo en este equipo" fuera de los títulos (queda en Mi perfil →
   Sincronizar); 0 botones bajo 44 px (antes 134). MASTER_SPEC §60.

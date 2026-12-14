@@ -1,4 +1,8 @@
 # Cambios
+## 2026-12-14 · Escala de letra y números tabulares (estudio visual T1–T2)
+- app: 29 tamaños de letra del CSS → 8 variables (--t1…--t8); números tabulares; corazón de favoritos de 44 px.
+- auditoría: cuenta también los tamaños escritos como variables. Prueba: test_app_escala_de_letra.
+
 ## 2026-12-14 · Tono sin culpa, sin sello en títulos, botones de 44 px (estudio A3–A5)
 - app: barras de comida en ámbar (no rojo), "sobre la meta" en vez de "te pasaste"; presupuesto con palabras neutras;
   "Solo en este equipo" solo en Mi perfil → Sincronizar; chips, botones chicos, campos y resúmenes de 44 px.
