@@ -1,4 +1,9 @@
 # Cambios
+## 2026-12-14 · Fichas de supermercados: se caía todos los días
+- scripts/fichas_supermercado.py: desde que Unimarc y Alvi están en la exportación, el lector de fichas (solo Jumbo y
+  Santa Isabel) se caía con KeyError: 'Unimarc' al primer producto de esas tiendas; era el correo de error de cada mañana
+  (flujo "Fichas supermercados", fallido 11–14 dic). Ahora se saltan las tiendas sin lector de fichas.
+
 ## 2026-12-14 · Fotos 11: fotos de ChatGPT por tandas
 - scripts/excel_prompts_fotos.py: Excel con 155 tandas de 10, mensaje listo para ChatGPT con N° y nombre de archivo.
 - scripts/importa_fotos.py: importa un .zip de fotos a app/datos/fotos_propias/ (1000×800) y las asigna a sus recetas; hoja de contacto.

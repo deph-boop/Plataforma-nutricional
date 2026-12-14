@@ -201,10 +201,13 @@ def leer(fuente, archivo, max_n=None, horas=None, pausa=2.0, dias=180):
     fichas = cargar_archivo(archivo)
     limite = (hoy - datetime.timedelta(days=dias)).isoformat()
     bases = {c["retailer"]: c["base"] for c in I.TIENDAS.values()}
-    pendientes, vistos = [], set()
+    pendientes, vistos, otras = [], set(), 0
     prio = {c: i for i, c in enumerate(PRIORIDAD)}
     for tienda, url, cat in productos(fuente):
         if cat in NO_ALIMENTO:
+            continue
+        if tienda not in bases:       # 2026-12-14: Unimarc y Alvi (lector aparte, precios-smu) no tienen este lector de fichas;
+            otras += 1                # antes se caía con KeyError: 'Unimarc' y no avanzaba ninguna ficha
             continue
         ruta = url[len(bases.get(tienda, "")):] if url.startswith(bases.get(tienda, "")) else url
         if ruta in vistos:
@@ -215,7 +218,7 @@ def leer(fuente, archivo, max_n=None, horas=None, pausa=2.0, dias=180):
             continue
         pendientes.append((prio.get(cat, 99), tienda, url, ruta))
     pendientes.sort(key=lambda x: x[0])
-    print(f"Fichas en el archivo: {len(fichas)} · pendientes: {len(pendientes)}", flush=True)
+    print(f"Fichas en el archivo: {len(fichas)} · pendientes: {len(pendientes)} · sin lector de fichas (otras tiendas): {otras}", flush=True)
     lectores, fin = {}, (time.time() + horas * 3600) if horas else None
     n = con_tabla = 0
     p = pathlib.Path(archivo)

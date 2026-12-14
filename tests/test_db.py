@@ -411,6 +411,19 @@ def test_supermarket_product_page_label(built, tmp_path):
     assert n["energy_kcal"] == (363, 181.5) and n["protein"] == (6.4, 3.2) and n["sodium"] == (1250, 625)
     assert n["carbohydrate_available"] == (79.7, 39.85) and n["fiber"] == (None, None)   # "trazas" no es 0
     assert F.leer_ficha("<html>sin ficha</html>") is None
+
+    # 2026-12-14: con Unimarc/Alvi en la exportación el lector se caía (KeyError: 'Unimarc'); ahora se saltan
+    exp = tmp_path / "exp.json"
+    exp.write_text(json.dumps({"campos": ["tienda", "ruta", "cat"], "cats": ["despensa"],
+        "tiendas": {"Unimarc": {"base": "https://www.unimarc.cl"}, "Jumbo": {"base": "https://www.jumbo.cl"}},
+        "p": [["Unimarc", "/arroz-u/p", 0], ["Jumbo", "/arroz-j/p", 0]]}), encoding="utf-8")
+    class Falso:
+        def __init__(self, base, pausa): self.base = base
+        def get(self, url): return html
+    viejo, F.I.Lector = F.I.Lector, Falso
+    try: res = F.leer(str(exp), str(tmp_path / "f.jsonl"))
+    finally: F.I.Lector = viejo
+    assert res["leidas"] == 1 and res["con_tabla"] == 1 and res["pendientes"] == 0
     assert F.numero("<0,5") is None and F.numero("1.250,5") == 1250.5 and F.numero("0") == 0
 
     # archivo de fichas: unir lecturas (queda la más reciente) y anexarlas a la exportación de la app
