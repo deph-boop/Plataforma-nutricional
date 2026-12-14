@@ -23,7 +23,8 @@ Requiere cuenta Cloudflare (plan gratuito para empezar). Ningún servicio pagado
   wrangler 4 la crea al publicar (primer despliegue con base: 2026-12-04, build exitoso).
 
 ## Datos estáticos por partes (paso intermedio antes de D1)
-- `app/datos/catalogo.json`: índice de búsqueda con todos los alimentos (formato de la app v1.4).
+- `app/datos/catalogo.json`: índice de búsqueda con todos los alimentos (formato de la app v1.4). Desde el 2026-12-14
+  es la única copia (ya no va dentro del HTML). `app/sw.js` + `app/manifest.webmanifest`: app instalable y sin internet (§66).
 - `app/datos/nutrientes/_meta.json` + `00.json`…`63.json`: nutrientes extra; parte = hash(id) mod 64
   (h = h·31 + código, mod 2³², igual en Python y JS). La app descarga solo la parte del alimento abierto.
 - `app/datos/odepa.json`: precios ODEPA semanales.

@@ -43,13 +43,13 @@ después funciones nuevas. Todas 🟢 salvo que se indique.
 
 | # | Tarea | Por qué | Terminado cuando | TASKS |
 |---|---|---|---|---|
-| 1 | Bienvenida corta (3–4 preguntas y semana armada al final) | 16 preguntas espantan (estudio A2) | se llega a la semana en < 1 min; las demás preguntas aparecen después | 4.63 |
-| 2 | Botones y chips ≥ 44 px; tono sin culpa; sello "Solo en este equipo" fuera de los títulos | 134 botones bajo 44 px (auditoría) | auditoría: botones < 44 px cerca de 0 | 4.64 |
-| 3 | Escala de letra de 7 tamaños + números tabulares | 30 tamaños en el CSS | auditoría: ≤ 7 tamaños | 4.67 |
-| 4 | Precios compactos por alimento para la vitrina (E2) | abrir Recetas baja 1,7 MB | Recetas carga precios con < 200 KB | 4.68 |
-| 5 | Miniaturas 480 px para la vitrina (E3) | fotos de ~250 KB en tarjetas chicas | tarjetas usan miniatura; vista previa la grande | 4.68 |
-| 6 | Catálogo fuera del HTML (E1) 🟡 | página de 5,35 MB | página < 2 MB, todas las pruebas pasan | 4.68 |
-| 7 | App instalable (manifest + service worker) | ícono en el iPhone, abre sin internet | Safari ofrece "Agregar a inicio" con ícono | 4.65 |
+| 1 | ✅ Bienvenida corta (3–4 preguntas y semana armada al final) | 16 preguntas espantan (estudio A2) | se llega a la semana en < 1 min; las demás preguntas aparecen después | 4.63 |
+| 2 | ✅ Botones y chips ≥ 44 px; tono sin culpa; sello "Solo en este equipo" fuera de los títulos | 134 botones bajo 44 px (auditoría) | auditoría: botones < 44 px cerca de 0 | 4.64 |
+| 3 | ✅ Escala de letra de 7 tamaños + números tabulares | 30 tamaños en el CSS | auditoría: ≤ 7 tamaños | 4.67 |
+| 4 | ✅ Precios compactos por alimento para la vitrina (E2) | abrir Recetas baja 1,7 MB | Recetas carga precios con < 200 KB | 4.68 |
+| 5 | ✅ Miniaturas 480 px para la vitrina (E3) | fotos de ~250 KB en tarjetas chicas | tarjetas usan miniatura; vista previa la grande | 4.68 |
+| 6 | ✅ Catálogo fuera del HTML (E1) 🟡 | página de 5,35 MB | página < 2 MB, todas las pruebas pasan | 4.68 |
+| 7 | ✅ App instalable (manifest + service worker) | ícono en el iPhone, abre sin internet | Safari ofrece "Agregar a inicio" con ícono | 4.65 |
 | 8 | Sellos "ALTO EN" y nota simple en recetas y productos | lo que la gente entiende en Chile | sellos según Ley 20.606 con prueba | 4.65 |
 | 9 | Ahorro como cifra estrella; modo tienda; compartir menú como imagen | estudio B7, B8, B10 | probado en iPhone simulado | 4.65 |
 | 10 | Menú barato → semana y lista de compras, con mínimos por alimento | pedido anterior | botón pasa el menú a la semana | 4.57 |

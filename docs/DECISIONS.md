@@ -65,3 +65,4 @@
 - El propietario respondió "sí" a la regla propuesta: se publican en producción, sin preguntar, los cambios que pasen
   todas las pruebas, no borren datos ni funciones, no gasten dinero y no toquen claves. Gastos, borrados, claves,
   terceros y fuentes bloqueadas siguen pidiendo autorización (CLAUDE.md, docs/PLAN_AUTONOMO.md).
+| 2026-12-14 | Catálogo solo en app/datos/catalogo.json; sw.js "primero internet" (no "primero copia"). | La copia en el HTML era vieja y pesaba 3,6 MB; con primero internet los precios y la sesión siempre están al día y la copia solo se usa sin conexión. |

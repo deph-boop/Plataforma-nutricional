@@ -11,6 +11,7 @@ Uso: python3 scripts/tabla_nutricional_recetas.py "app/Mi alimentacion v1.4.html
 import csv
 import json
 import sys
+from pathlib import Path
 
 MARCA = "window.__DATOS="
 CAMPOS = [("k", "kcal"), ("p", "proteina_g"), ("h", "carbohidratos_g"), ("g", "grasa_g"), ("fi", "fibra_g"), ("s", "sodio_mg")]
@@ -21,7 +22,8 @@ def main(html, salida, solo_fitness):
     s = open(html, encoding="utf-8").read()
     i = s.index(MARCA) + len(MARCA)
     datos, _ = json.JSONDecoder().raw_decode(s, i)
-    cat = {x["i"]: x for x in datos["catalogo.json"]}
+    lista = datos.get("catalogo.json") or json.loads((Path(html).resolve().parent / "datos" / "catalogo.json").read_text(encoding="utf-8"))
+    cat = {x["i"]: x for x in lista}   # desde el 2026-12-14 el catálogo va en app/datos/catalogo.json (§66)
     filas, incompletas = [], 0
     for r in datos["recetario.json"]["recetas"]:
         if solo_fitness and not r["id"].startswith(("casa:fit-", "casa:fit2-")):

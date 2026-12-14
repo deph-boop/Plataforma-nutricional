@@ -1125,3 +1125,19 @@ Pedido: "quiero empezar a crear todas las imágenes… por tandas… ChatGPT va 
   achican a lo más a 1000×800, sin agrandar las chicas. Miniaturas 480×384 (o del ancho de la foto si es menor).
 - Hojas de contacto para revisar: data/fotos/hojas/2026-12-14_parte_1.jpg y _parte_2.jpg.
 - Verificado en iPhone simulado: 196 fotos visibles en la cuadrícula (miniatura) y en la ficha (grande), 0 faltantes.
+
+## 66. CATÁLOGO FUERA DEL HTML Y APP INSTALABLE SIN INTERNET (2026-12-14, estudio visual E1 + PLAN_AUTONOMO n.º 7)
+- El HTML ya no trae el catálogo de alimentos (copia vieja de 12.039 alimentos): pasa de 5,3 MB a 1,6 MB. La app
+  usa solo app/datos/catalogo.json (13.097 alimentos, mismos IDs y más datos: omega 3/6, nombres originales).
+  La copia vieja sigue en el historial de git y en backups/.
+- scripts/extract_html_data.py toma app/datos/catalogo.json si el HTML no trae catálogo (build_db y pruebas igual);
+  agrega_recetas_propias.py y tabla_nutricional_recetas.py leen el mismo archivo.
+- Instalable: app/manifest.webmanifest (standalone, es-CL), íconos en app/iconos/ (scripts/iconos_app.py: plato
+  con hoja), apple-touch-icon y theme-color claro/oscuro. El manifest se pide con cookie (el sitio pide sesión).
+- Sin internet: app/sw.js. Pide primero a internet y guarda lo que llega bien (app, catálogo, precios, recetas);
+  fotos desde lo guardado y se actualizan por detrás. Nunca guarda /api/*, /ingresar, redirecciones, errores ni lo
+  que no es GET. Al cambiar VERSION se borran las copias viejas. Solo se registra en https o localhost.
+- iPhone: la app agregada al inicio guarda sus datos aparte de Safari (regla de Apple): al abrirla por primera vez hay
+  que ingresar y, para traer el plan, usar Mi perfil → Sincronizar con el mismo código.
+- Verificado en iPhone simulado: sin internet abre, carga 13.097 alimentos, precios, recetas y fotos ya vistas.
+  Auditoría: página 1,5 MB, LCP 0,96 s (antes 1,7 s).

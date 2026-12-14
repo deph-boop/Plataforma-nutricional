@@ -1,4 +1,9 @@
 # Cambios
+## 2026-12-14 · App liviana, instalable y sin internet
+- app: catálogo fuera del HTML (5,3 → 1,6 MB); manifest.webmanifest, iconos/, sw.js (primero internet, copia para
+  usar sin conexión). scripts: extract_html_data.py, agrega_recetas_propias.py y tabla_nutricional_recetas.py leen
+  app/datos/catalogo.json; nuevo iconos_app.py. Pruebas: test_catalogo_fuera_del_html, test_app_instalable_y_sin_internet.
+
 ## 2026-12-14 · 186 fotos del propietario
 - datos: 186 fotos nuevas + miniaturas en app/datos/fotos_propias/; recetas con `img` y crédito; índices en data/fotos/indices/.
 - scripts/importa_fotos.py: --indice (id_app exacto + sha256), sin agrandar fotos chicas, no pisa archivos, omite

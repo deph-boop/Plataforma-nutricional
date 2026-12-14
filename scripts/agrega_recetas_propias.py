@@ -67,7 +67,8 @@ def main(html_path):
     s = p.read_text(encoding="utf-8")
     i = s.index(MARCA) + len(MARCA)
     datos, fin = json.JSONDecoder().raw_decode(s, i)
-    catalogo = {x["i"]: x for x in datos["catalogo.json"]}
+    cat = datos.get("catalogo.json") or json.loads((p.resolve().parent / "datos" / "catalogo.json").read_text(encoding="utf-8"))
+    catalogo = {x["i"]: x for x in cat}   # desde el 2026-12-14 el catálogo va en app/datos/catalogo.json (§66)
     ingredientes = json.loads((ROOT / "data" / "recetas" / "ingredientes.json").read_text(encoding="utf-8"))
     nuevas, errores = construye(ingredientes, catalogo)
     rc = datos["recetario.json"]

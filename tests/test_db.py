@@ -1018,7 +1018,7 @@ def test_app_recetario_vitrina(tmp_path):
     html = HTML.read_text(encoding="utf-8")
     ini = html.index("window.__DATOS=") + len("window.__DATOS=")
     datos = json.loads(html[ini:html.index("};\n", ini) + 1])
-    (tmp_path / "cat.json").write_text(json.dumps(datos["catalogo.json"]), encoding="utf-8")
+    (tmp_path / "cat.json").write_text((ROOT / "app" / "datos" / "catalogo.json").read_text(encoding="utf-8"), encoding="utf-8")
     (tmp_path / "rec.json").write_text(json.dumps(datos["recetario.json"]), encoding="utf-8")
     compat = html[html.index("const ALERGENO_PAL = {"):html.index("function compatibilidad(")]
     fin = html.index("\n}\n", html.index("function compatibilidad("))
@@ -1219,3 +1219,42 @@ def test_importa_fotos_por_indice(tmp_path):
     (dest / f"{slug3}.jpg").write_bytes(b"otra"); ind.write_text(f"id_app,ruta_zip\n{sin[3]['id']},fotos/x.jpg\n", encoding="utf-8")
     r2 = imp.main([str(z), "--html", str(html), "--destino", str(dest), "--indice", str(ind)])
     assert r2["importadas"] == [] and r2["errores"] == [f"x.jpg: ya existe {slug3}.jpg en el destino"] and (dest / f"{slug3}.jpg").read_bytes() == b"otra"
+
+
+def test_catalogo_fuera_del_html(tmp_path):
+    """§66: el catálogo de alimentos ya no va dentro del HTML (5,3 → 1,6 MB); la app lo baja de datos/catalogo.json y los
+    scripts que lo leían del HTML lo toman de ese archivo."""
+    html = HTML.read_text(encoding="utf-8")
+    ini = html.index("window.__DATOS=") + len("window.__DATOS=")
+    datos = json.JSONDecoder().raw_decode(html, ini)[0]
+    assert "catalogo.json" not in datos and {"recetario.json", "odepa.json", "super.json"} <= set(datos)
+    assert HTML.stat().st_size < 2 * 1024 * 1024
+    carga = html[html.index("function cargaCatalogo("):html.index("const palabrasDe")]
+    assert 'traer("datos/catalogo.json")' in carga and 'traer("catalogo.json")' not in carga
+    app = json.loads((ROOT / "app" / "datos" / "catalogo.json").read_text(encoding="utf-8"))
+    ex = tmp_path / "ex"
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "extract_html_data.py"), str(HTML), str(ex)], check=True, capture_output=True)
+    assert json.loads((ex / "catalogo.json").read_text(encoding="utf-8")) == app and (ex / "recetario.json").exists()
+
+
+def test_app_instalable_y_sin_internet():
+    """§66: manifest + íconos + sw.js. El sw.js pide primero a internet, guarda solo respuestas correctas y nunca
+    /api/, la página de ingreso, redirecciones ni lo que no es GET."""
+    Image = pytest.importorskip("PIL.Image")
+    html = HTML.read_text(encoding="utf-8")
+    cab = html[:html.index("<style>")]
+    for x in ('rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials"', 'rel="apple-touch-icon" href="iconos/icono-180.png"',
+              'name="apple-mobile-web-app-capable" content="yes"', 'name="theme-color"'):
+        assert x in cab, x
+    assert 'navigator.serviceWorker.register("sw.js")' in html and 'location.protocol === "https:"' in html
+    m = json.loads((ROOT / "app" / "manifest.webmanifest").read_text(encoding="utf-8"))
+    assert m["display"] == "standalone" and m["start_url"] == "./Mi%20alimentacion%20v1.4.html" and m["lang"] == "es-CL"
+    for ic in m["icons"]:
+        t = int(ic["sizes"].split("x")[0]); assert Image.open(ROOT / "app" / ic["src"]).size == (t, t)
+    assert any(ic.get("purpose") == "maskable" for ic in m["icons"])
+    assert Image.open(ROOT / "app" / "iconos" / "icono-180.png").size == (180, 180)
+    sw = (ROOT / "app" / "sw.js").read_text(encoding="utf-8")
+    assert 'url.pathname.startsWith("/api/")' in sw and 'url.pathname === "/ingresar"' in sw and 'req.method !== "GET"' in sw
+    assert "!r.redirected" in sw and 'r.type === "basic"' in sw and "r.status === 200" in sw
+    assert "k !== VERSION" in sw                                   # versiones viejas se borran al activar
+    subprocess.run(["node", "--check", str(ROOT / "app" / "sw.js")], check=True)

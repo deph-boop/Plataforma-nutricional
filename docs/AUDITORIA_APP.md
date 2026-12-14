@@ -6,23 +6,23 @@ No editar a mano: se reescribe en cada corrida. Umbrales y fuentes: docs/ESTUDIO
 ## 1. Velocidad de carga
 | Medida | Valor | Meta | |
 |---|---|---|---|
-| Tamaño de la página (HTML con datos) | 5.1 MB | lo menor posible | 🔴 |
-| Lista para usar (DOMContentLoaded) | 1669 ms | — | |
-| Pintura principal (LCP) | 1736 ms | ≤ 2.500 ms | 🟢 |
+| Tamaño de la página (HTML con datos) | 1.5 MB | lo menor posible | 🟡 |
+| Lista para usar (DOMContentLoaded) | 875 ms | — | |
+| Pintura principal (LCP) | 960 ms | ≤ 2.500 ms | 🟢 |
 | Saltos de diseño (CLS) | 0 | ≤ 0,1 | 🟢 |
-| Memoria JavaScript | 17 MB | — | |
+| Memoria JavaScript | 10 MB | — | |
 | Archivos extra cargados | 3 (26 KB) | — | |
 
 ## 2. Por pantalla (tema claro; contraste también en oscuro)
 | Pantalla | Cambio de pestaña | Elementos | Textos | Letra < 16 px | Contraste malo (claro) | Contraste malo (oscuro) | Botones < 44 px | Campos < 16 px (zoom iPhone) | Colores distintos |
 |---|---|---|---|---|---|---|---|---|---|
-| Inicio | 41 ms 🟢 | 365 | 87 | 61 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 20 (0 < 24) | 0 | 9 |
-| Mi semana | 69 ms 🟢 | 147 | 62 | 45 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 30 (0 < 24) | 0 | 10 |
-| Recetas | 37 ms 🟢 | 222 | 121 | 118 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 49 (0 < 24) | 0 | 10 |
-| Compras | 31 ms 🟢 | 38 | 13 | 9 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 9 (0 < 24) | 0 | 7 |
-| Despensa | 21 ms 🟢 | 41 | 13 | 10 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 8 (0 < 24) | 0 | 6 |
-| Mi perfil | 68 ms 🟢 | 454 | 260 | 230 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 133 (0 < 24) | 0 | 9 |
-| Ficha de receta | 120 ms 🟢 | 117 | 51 | 33 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 12 (0 < 24) | 0 | 9 |
+| Inicio | 62 ms 🟢 | 374 | 87 | 61 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 20 (0 < 24) | 0 | 9 |
+| Mi semana | 66 ms 🟢 | 156 | 62 | 45 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 30 (0 < 24) | 0 | 10 |
+| Recetas | 38 ms 🟢 | 231 | 121 | 118 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 49 (0 < 24) | 0 | 10 |
+| Compras | 34 ms 🟢 | 47 | 13 | 9 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 9 (0 < 24) | 0 | 7 |
+| Despensa | 18 ms 🟢 | 50 | 13 | 10 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 8 (0 < 24) | 0 | 6 |
+| Mi perfil | 109 ms 🟢 | 463 | 260 | 230 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 133 (0 < 24) | 0 | 9 |
+| Ficha de receta | 81 ms 🟢 | 126 | 51 | 33 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 12 (0 < 24) | 0 | 9 |
 
 ## 3. Tipografía
 - Familias: -apple-system (607).
@@ -44,5 +44,5 @@ No editar a mano: se reescribe en cada corrida. Umbrales y fuentes: docs/ESTUDIO
 Ejemplos bajo 44 px (lado menor): ninguno.
 
 ## 6. Instalable y errores
-- Manifest (instalar en el inicio del teléfono): no.
+- Manifest (instalar en el inicio del teléfono): sí.
 - Errores de JavaScript: ninguno.

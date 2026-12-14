@@ -3,6 +3,9 @@
 
 Uso: python3 scripts/extract_html_data.py "app/Mi alimentacion v1.4.html" data/extracted
 Luego: python3 scripts/audit_data.py data/extracted
+
+Desde el 2026-12-14 el catálogo de alimentos ya no va dentro del HTML (MASTER_SPEC §66): si falta, se copia
+app/datos/catalogo.json (la versión completa que usa la app), así build_db.py y las pruebas siguen igual.
 """
 import json
 import pathlib
@@ -11,10 +14,17 @@ import sys
 MARK = "window.__DATOS="
 
 
+def catalogo_app(html_path: str) -> list:
+    """Catálogo de la app (app/datos/catalogo.json, junto al HTML)."""
+    return json.loads((pathlib.Path(html_path).resolve().parent / "datos" / "catalogo.json").read_text(encoding="utf-8"))
+
+
 def main(html_path: str, out_dir: str) -> None:
     text = pathlib.Path(html_path).read_text(encoding="utf-8")
     start = text.index(MARK) + len(MARK)
     obj, _end = json.JSONDecoder().raw_decode(text, start)
+    if "catalogo.json" not in obj:
+        obj = {"catalogo.json": catalogo_app(html_path), **obj}
     out = pathlib.Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     for name, value in obj.items():

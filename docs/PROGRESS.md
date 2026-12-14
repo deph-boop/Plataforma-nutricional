@@ -1,5 +1,11 @@
 # Progreso
 
+## Estado actual (2026-12-14) — APP LIVIANA, INSTALABLE Y SIN INTERNET
+- Catálogo fuera del HTML (5,3 → 1,6 MB) + manifest, ícono y sw.js (MASTER_SPEC §66). Sin internet funciona con lo ya
+  usado. Auditoría: LCP 0,96 s.
+- Fotos: el propietario genera más mañana 10:00 (desde la receta N° 189); rehacer los 7 smoothie bowl en vaso.
+- Próxima acción: PLAN_AUTONOMO §3 n.º 8 — sellos "ALTO EN" (Ley 20.606) y nota simple (TASKS 4.65).
+
 ## Estado actual (2026-12-14) — 186 FOTOS DEL PROPIETARIO
 - 196 recetas con foto propia (10 + 186), asociadas por ID exacto; datos de recetas sin cambios (MASTER_SPEC §65).
 - Observación para el propietario: 7 "Smoothie bowl proteico" (frutilla, kiwi y espinaca, mango, manzana y avena, pera y
