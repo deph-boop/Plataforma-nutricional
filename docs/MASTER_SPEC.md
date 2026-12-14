@@ -1106,3 +1106,13 @@ Pedido: "quiero empezar a crear todas las imágenes… por tandas… ChatGPT va 
 - Si la lista completa ya está cargada (Compras, Despensa), la vitrina la usa directamente.
 - Pruebas: test_precios_alimento_al_dia (archivo igual al regenerado; nunca 0) y test_app_recetario_vitrina (mismos
   costos con el archivo liviano que con la lista completa). Verificado en navegador: 1.560 recetas, 0 diferencias.
+
+## 64. MINIATURAS DE LAS FOTOS PROPIAS (2026-12-14, estudio visual E3)
+- scripts/importa_fotos.py guarda cada foto dos veces: grande 1000×800 (ficha de receta) y miniatura 480×384, JPEG
+  calidad 72 (≈ 35 KB), en app/datos/fotos_propias/min/ con el mismo nombre. Al final de cada importación crea las
+  miniaturas que falten; sin argumentos (`python3 scripts/importa_fotos.py`) solo hace eso.
+- App: cuadrículas y listas (tarjetaReceta, fotoReceta) usan la miniatura; la ficha usa la grande. Si una miniatura no
+  existe, la imagen vuelve sola a la grande (atributo data-grande y un escucha de errores de imagen).
+- Con las 10 fotos actuales: 352 KB de miniaturas contra 2,5 MB de fotos grandes. Para la tanda de ~1.500 fotos del
+  propietario la cuadrícula bajará ~7 veces menos datos.
+- Pruebas: test_importa_fotos_del_propietario (miniatura y relleno) y test_miniaturas_fotos_propias.

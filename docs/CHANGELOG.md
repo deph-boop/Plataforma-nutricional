@@ -1,4 +1,8 @@
 # Cambios
+## 2026-12-14 · Miniaturas de fotos de recetas (estudio visual E3)
+- scripts/importa_fotos.py: miniatura 480×384 por foto en app/datos/fotos_propias/min/ (y relleno de las que falten).
+- app: cuadrículas con miniatura, ficha con foto grande, vuelta automática a la grande. 10 miniaturas creadas.
+
 ## 2026-12-14 · Precios livianos para la vitrina de recetas (estudio visual E2)
 - datos: nuevo app/datos/precios_alimento.json (80 KB) generado por scripts/precios_alimento.mjs; lo actualizan los
   flujos de precios. app: Recetas lo usa en vez de supermercados.json (8,6 MB).

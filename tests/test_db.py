@@ -982,6 +982,11 @@ def test_importa_fotos_del_propietario(tmp_path):
     assert Image.open(f).size == (1000, 800) and Image.open(tmp_path / "fotos" / rec["Avena cocida con pera y canela"]["img"].split("/")[-1]).size == (1000, 800)
     assert rec["Avena caliente con cacao y plátano"]["img"] == "datos/fotos_propias/avena-cacao-platano.jpg"   # no se reemplaza
     assert Image.open(hoja).size[0] == 3 * 330 + 10
+    # §64: miniatura 480×384 para la cuadrícula; sin origen, el script solo crea las que falten
+    mini = tmp_path / "fotos" / "min" / f.name
+    assert Image.open(mini).size == (480, 384) and mini.stat().st_size < f.stat().st_size
+    mini.unlink(); assert imp.main(["--destino", str(tmp_path / "fotos")]) == {"miniaturas_creadas": 1} and mini.exists()
+    assert imp.main(["--destino", str(tmp_path / "fotos")]) == {"miniaturas_creadas": 0}
     # --probar no guarda nada
     html2 = tmp_path / "app2.html"; html2.write_bytes(original)
     r2 = imp.main([str(z), "--html", str(html2), "--destino", str(tmp_path / "f2"), "--probar"])
@@ -1155,3 +1160,18 @@ def test_precios_alimento_al_dia(tmp_path):
     html = HTML.read_text(encoding="utf-8")
     vit = html[html.index("function vistaExplorar("):html.index("function conectaExplorar(")]
     assert "cargaPreciosAlimento(" in vit and "cargaSuperWeb(" not in vit, "la vitrina no debe bajar los 8,6 MB"
+
+
+def test_miniaturas_fotos_propias():
+    """§64: cada foto propia publicada tiene su miniatura 480×384 y la cuadrícula la usa, con vuelta a la grande si falta."""
+    Image = pytest.importorskip("PIL.Image")
+    d = ROOT / "app" / "datos" / "fotos_propias"
+    for f in d.glob("*.jpg"):
+        m = d / "min" / f.name
+        assert m.exists(), f"falta la miniatura de {f.name}: python3 scripts/importa_fotos.py"
+        assert Image.open(m).size == (480, 384) and m.stat().st_size < 80_000
+    html = HTML.read_text(encoding="utf-8")
+    tr = html[html.index("function tarjetaReceta("):html.index("function fotoReceta(")]
+    assert 'imgFoto(src, "rfoto")' in tr and "data-grande" in html and 't.src = g' in html
+    ficha = html[html.index("function heroFicha("):html.index("function macrosFicha(")]
+    assert "imgFoto(" not in ficha and "/min/" not in ficha     # la ficha muestra la foto grande

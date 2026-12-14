@@ -120,5 +120,5 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.66 | Estudio de eficiencia, tipografía y color (docs/ESTUDIO_EFICIENCIA_VISUAL.md) + auditoría automática (scripts/auditoria_app.mjs, flujo semanal) + programa autónomo (docs/PLAN_AUTONOMO.md) | Hecho 2026-12-14 (contraste 0 fallas, letra < 11 px: 0) | 4.61 |
 | 4.67 | Estudio visual T1–T2, C2–C4: escala de 7 tamaños de letra, números tabulares, prefers-contrast, revisar verde/rojo | T1–T2 hecho 2026-12-14 (MASTER_SPEC §61); C2–C4 pendiente | tests/test_db.py::test_app_escala_de_letra |
 | 4.69 | Ficha de receta con foto grande (ampliable) y abajo macros, ingredientes y preparación (pedido "como en NeatEat") | Hecho 2026-12-14 (MASTER_SPEC §62) | tests/test_db.py::test_app_ficha_receta |
-| 4.68 | Estudio visual E1–E3: precios compactos para la vitrina, miniaturas 480 px, catálogo fuera del HTML | E2 hecho (§63); E3 y E1 pendientes | 4.66 |
+| 4.68 | Estudio visual E1–E3: precios compactos para la vitrina, miniaturas 480 px, catálogo fuera del HTML | E2 (§63) y E3 (§64) hechos; E1 pendiente | 4.66 |
 

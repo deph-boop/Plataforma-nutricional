@@ -1,5 +1,11 @@
 # Progreso
 
+## Estado actual (2026-12-14) — MINIATURAS LISTAS PARA LAS FOTOS
+- El importador de fotos crea miniaturas 480×384 (≈ 35 KB) automáticamente; la cuadrícula las usa y la ficha la foto
+  grande (MASTER_SPEC §64). Las 10 fotos actuales ya tienen miniatura.
+- Fotos del propietario: en ~1 semana. Próxima acción: catálogo fuera del HTML + app instalable (TASKS 4.68 E1 /
+  PLAN_AUTONOMO E4): hoy Recetas baja además datos/catalogo.json (4,4 MB).
+
 ## Estado actual (2026-12-14) — PRECIOS LIVIANOS PARA RECETAS
 - La vitrina de Recetas baja 19 KB de precios en vez de 1,7 MB (comprimido); mismos costos en las 1.560 recetas
   (MASTER_SPEC §63). 2.336 alimentos con precio (2.259 por kilo/litro, 171 por unidad).

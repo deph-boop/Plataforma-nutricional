@@ -1869,11 +1869,22 @@ function srcFoto(r){
   const k = r.id && FOTOS_OK[r.id] ? r.id : (r.ref && FOTOS_OK[r.ref] ? r.ref : null);
   return r.foto || (k ? "api/fotos/img/" + encodeURIComponent(k) : null) || r.img || fotoBase(r.ref);
 }
+// Miniatura 480×384 (≈ 35 KB) de las fotos propias para cuadrículas y listas; la ficha usa la grande.
+// Si la miniatura no existe, el img vuelve solo a la foto grande (data-grande).
+function miniFoto(src){ return /^datos\/fotos_propias\/[^/]+\.jpg$/.test(src || "") ? src.replace("datos/fotos_propias/", "datos/fotos_propias/min/") : null; }
+function imgFoto(src, clase){
+  const mini = miniFoto(src);
+  return `<img class="${clase}" src="${esc(mini || src)}"${mini ? ` data-grande="${esc(src)}"` : ""} alt="" loading="lazy">`;
+}
+document.addEventListener("error", e => {
+  const t = e.target;
+  if(t && t.tagName === "IMG" && t.dataset && t.dataset.grande){ const g = t.dataset.grande; delete t.dataset.grande; t.src = g; }
+}, true);
 function tarjetaReceta(r, attrs, meta, pie, badge){
   const src = srcFoto(r);
   const ic = MOMENTO_IC[r.momento] || (r.cocina==="chilena" ? "🍲" : "🥗");
   return `<div class="rcard" ${attrs} data-nombre="${esc(sinTildes(r.nombre))}">
-    ${src ? `<img class="rfoto" src="${esc(src)}" alt="" loading="lazy">` : `<div class="rfoto" aria-hidden="true">${ic}</div>`}
+    ${src ? imgFoto(src, "rfoto") : `<div class="rfoto" aria-hidden="true">${ic}</div>`}
     ${badge ? `<span class="rbadge">${badge}</span>` : ""}
     ${S.recetas.includes(r) ? `<button class="rfav ${r.fav?"on":""}" data-fav="${esc(r.id)}" aria-label="${r.fav?"Quitar de":"Agregar a"} favoritas" aria-pressed="${r.fav?"true":"false"}">${r.fav?"❤️":"🤍"}</button>` : ""}
     <div class="rtxt"><div class="rtit">${esc(r.nombre)}</div>${esPropuesta(r) ? '<div class="rprop">📝 Propuesta · por revisar</div>' : ""}<div class="rmeta">${meta}</div>${pie ? `<div class="rpie">${pie}</div>` : ""}</div>
@@ -1881,7 +1892,7 @@ function tarjetaReceta(r, attrs, meta, pie, badge){
 }
 function fotoReceta(r){
   const src = srcFoto(r);
-  return src ? `<img class="miniatura" src="${esc(src)}" alt="">` : `<div class="miniatura">🍲</div>`;
+  return src ? imgFoto(src, "miniatura") : `<div class="miniatura">🍲</div>`;
 }
 let RECETARIO = null, REC_ESTADO = "sin cargar", REC_FILTRO = "todas";
 const MOMENTOS = [["todas","Todas"],["desayuno","Desayuno"],["almuerzo","Almuerzo"],["cena","Cena"],["colacion","Colación"],["postentreno","Post-entreno"],["ensalada","🥗 Ensaladas para acompañar"],["postre","🍮 Postres"],["propuestas","📝 Propuestas"]];

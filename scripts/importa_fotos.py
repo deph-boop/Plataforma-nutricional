@@ -5,6 +5,7 @@ Cada imagen se reconoce por su nombre de archivo:
   2) si no trae número, el nombre de la receta ("Avena cocida con pera y canela.jpg"); si no calza exacto se busca el
      nombre más parecido (≥ 0,85) y queda marcada "aproximada" para revisarla.
 Cada foto se recorta al centro a 5:4, se achica a 1000×800 y se guarda en JPEG (≈ 160 KB) en app/datos/fotos_propias/,
+más una miniatura 480×384 (≈ 30 KB) en app/datos/fotos_propias/min/ para la cuadrícula de recetas,
 y la receta del recetario (dentro de la app) pasa a usarla con el crédito "Propietario · imagen generada con IA (ChatGPT)".
 Las recetas que ya tienen foto propia no se tocan, salvo con --reemplazar.
 También arma una hoja de contacto (cuadrícula con N° y nombre) para revisar la tanda de un vistazo.
@@ -13,6 +14,7 @@ El .zip se lee en memoria (no se descomprime en disco) y solo se aceptan imágen
 Uso:
   python3 scripts/importa_fotos.py tanda1.zip --hoja hoja_tanda1.jpg            # importa
   python3 scripts/importa_fotos.py tanda1.zip --probar --hoja hoja_tanda1.jpg   # solo muestra qué haría
+  python3 scripts/importa_fotos.py                                               # solo crea las miniaturas que falten
 """
 import argparse, csv, difflib, io, json, re, subprocess, sys, unicodedata, zipfile
 from pathlib import Path
@@ -24,6 +26,7 @@ DESTINO = RAIZ / "app" / "datos" / "fotos_propias"
 PROMPTS = RAIZ / "data" / "fotos" / "recetas_prompts.csv"
 MARCA = "window.__DATOS="
 ANCHO, ALTO, CALIDAD = 1000, 800, 80
+MINI_ANCHO, MINI_ALTO, MINI_CALIDAD = 480, 384, 72
 EXT = {".jpg", ".jpeg", ".png", ".webp"}
 MAX_BYTES = 30_000_000
 CREDITO = {"autor": "Propietario", "licencia": "imagen generada con IA (ChatGPT)", "url": ""}
@@ -75,6 +78,23 @@ def prepara(datos):
     out = io.BytesIO(); im.save(out, "JPEG", quality=CALIDAD, optimize=True, progressive=True)
     return out.getvalue(), im
 
+def miniatura(im):
+    """Foto ya recortada a 5:4 → JPEG 480×384 para la cuadrícula (la ficha usa la grande)."""
+    out = io.BytesIO(); im.resize((MINI_ANCHO, MINI_ALTO), Image.LANCZOS).save(out, "JPEG", quality=MINI_CALIDAD, optimize=True, progressive=True)
+    return out.getvalue()
+
+def miniaturas_faltantes(destino, rehacer=()):
+    """Crea destino/min/<foto>.jpg para cada foto que no tenga (o esté en rehacer). Devuelve cuántas creó."""
+    destino = Path(destino); n = 0
+    if not destino.is_dir(): return 0
+    for f in sorted(destino.glob("*.jpg")):
+        m = destino / "min" / f.name
+        if m.exists() and f.name not in rehacer: continue
+        with Image.open(f) as im:
+            im = ImageOps.fit(im.convert("RGB"), (ANCHO, ALTO), Image.LANCZOS, centering=(0.5, 0.5))
+            m.parent.mkdir(exist_ok=True); m.write_bytes(miniatura(im)); n += 1
+    return n
+
 def hoja_contacto(items, ruta, cols=3, tw=320, th=256):
     """Cuadrícula con cada foto, su N° y el nombre de la receta, para revisar una tanda de un vistazo."""
     if not items: return
@@ -102,13 +122,15 @@ def hoja_contacto(items, ruta, cols=3, tw=320, th=256):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("origen", help=".zip o carpeta con las imágenes")
+    ap.add_argument("origen", nargs="?", help=".zip o carpeta con las imágenes (sin esto: solo crea las miniaturas que falten)")
     ap.add_argument("--html", default=str(HTML)); ap.add_argument("--destino", default=str(DESTINO))
     ap.add_argument("--prompts", default=str(PROMPTS))
     ap.add_argument("--reemplazar", action="store_true", help="cambia también las fotos propias que ya existen")
     ap.add_argument("--probar", action="store_true", help="no guarda nada; solo informa")
     ap.add_argument("--hoja", help="ruta de la hoja de contacto (JPEG) para revisar la tanda")
     a = ap.parse_args(argv)
+    if not a.origen:
+        n = miniaturas_faltantes(a.destino); print(json.dumps({"miniaturas_creadas": n})); return {"miniaturas_creadas": n}
 
     html = Path(a.html); s = html.read_text(encoding="utf-8")
     i = s.index(MARCA) + len(MARCA); datos, fin = json.JSONDecoder().raw_decode(s, i)
@@ -136,6 +158,7 @@ def main(argv=None):
         if not a.probar:
             destino.mkdir(parents=True, exist_ok=True)
             (destino / f"{slug}.jpg").write_bytes(jpg)
+            (destino / "min").mkdir(exist_ok=True); (destino / "min" / f"{slug}.jpg").write_bytes(miniatura(im))
             r["img"] = f"datos/fotos_propias/{slug}.jpg"; r["credito"] = dict(CREDITO)
         res["reemplazadas" if tenia else "importadas"].append(receta)
     if not a.probar and (res["importadas"] or res["reemplazadas"]):
@@ -143,8 +166,9 @@ def main(argv=None):
         if html.resolve() == HTML.resolve():       # la lista de fotos del servidor deja estas recetas al final de la cola
             subprocess.run([sys.executable, str(RAIZ / "scripts" / "exporta_recetas_fotos.py")], check=True)
     if a.hoja: hoja_contacto(hoja, a.hoja)
+    antiguas = 0 if a.probar else miniaturas_faltantes(destino)   # fotos de antes que aún no tenían miniatura
     total = sum(1 for r in recetas if str(r.get("img", "")).startswith("datos/fotos_propias/"))
-    print(json.dumps({**{k: len(v) for k, v in res.items()}, "recetas_con_foto_propia": total, "de": len(recetas),
+    print(json.dumps({**{k: len(v) for k, v in res.items()}, "miniaturas_antiguas": antiguas, "recetas_con_foto_propia": total, "de": len(recetas),
                       "detalle": {k: v[:20] for k, v in res.items() if v and k not in ("importadas", "reemplazadas")}}, ensure_ascii=False, indent=1))
     return res
 
