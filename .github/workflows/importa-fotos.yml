@@ -29,7 +29,7 @@ jobs:
         id: importar
         run: |
           set -euo pipefail
-          pip install pillow==12.3.0 pytest==9.1.1
+          pip install pillow==12.3.0 openpyxl==3.1.5 pytest==9.1.1
           sello=$(date -u +%Y-%m-%d_%H%M)
           shopt -s nullglob nocaseglob
           sueltas=(data/fotos/entrada/*.{jpg,jpeg,png,webp})

@@ -932,7 +932,16 @@ def test_importa_fotos_del_propietario(tmp_path):
     Image = pytest.importorskip("PIL.Image")       # pillow: lo instala el flujo "pruebas"
     sys.path.insert(0, str(ROOT / "scripts"))
     import importa_fotos as imp
-    html = tmp_path / "app.html"; shutil.copy(ROOT / "app" / "Mi alimentacion v1.4.html", html)
+    html = tmp_path / "app.html"
+    # copia de la app sin foto en las 3 recetas de la prueba (puede que ya la tengan de verdad) y con foto en "Avena caliente"
+    s0 = (ROOT / "app" / "Mi alimentacion v1.4.html").read_text(encoding="utf-8"); i0 = s0.index(imp.MARCA) + len(imp.MARCA)
+    d0, f0 = json.JSONDecoder().raw_decode(s0, i0)
+    for x in d0["recetario.json"]["recetas"]:
+        if x["nombre"] in ("Arroz caldoso con huevo y cebollín", "Avena cocida con pera y canela", "Avena cocida con plátano y canela"):
+            x.pop("img", None); x.pop("credito", None)
+        if x["nombre"] == "Avena caliente con cacao y plátano": x["img"] = "datos/fotos_propias/avena-cacao-platano.jpg"
+    html.write_text(s0[:i0] + json.dumps(d0, ensure_ascii=False, separators=(",", ":")) + s0[f0:], encoding="utf-8")
+    original = html.read_bytes()
     def img(w, h, fmt="PNG"):
         b = io.BytesIO(); Image.new("RGB", (w, h), (200, 120, 40)).save(b, fmt); return b.getvalue()
     z = tmp_path / "tanda1.zip"
@@ -961,9 +970,9 @@ def test_importa_fotos_del_propietario(tmp_path):
     assert rec["Avena caliente con cacao y plátano"]["img"] == "datos/fotos_propias/avena-cacao-platano.jpg"   # no se reemplaza
     assert Image.open(hoja).size[0] == 3 * 330 + 10
     # --probar no guarda nada
-    html2 = tmp_path / "app2.html"; shutil.copy(ROOT / "app" / "Mi alimentacion v1.4.html", html2)
+    html2 = tmp_path / "app2.html"; html2.write_bytes(original)
     r2 = imp.main([str(z), "--html", str(html2), "--destino", str(tmp_path / "f2"), "--probar"])
-    assert len(r2["importadas"]) == 3 and not (tmp_path / "f2").exists() and html2.read_bytes() == (ROOT / "app" / "Mi alimentacion v1.4.html").read_bytes()
+    assert len(r2["importadas"]) == 3 and not (tmp_path / "f2").exists() and html2.read_bytes() == original
 
 
 def test_excel_prompts_fotos(tmp_path):
@@ -976,8 +985,10 @@ def test_excel_prompts_fotos(tmp_path):
     wb = load_workbook(x); h, l = wb["Por hacer"], wb["Listas"]
     filas = list(h.iter_rows(min_row=2, values_only=True))
     assert len(filas) + l.max_row - 1 == 1560 and l.max_row - 1 >= 10
-    assert filas[0][:3] == (1, 1, "Arroz caldoso con huevo y cebollín") and filas[10][0] == 2
-    assert filas[0][7] == "0001_arroz-caldoso-con-huevo-y-cebollin.png" and filas[0][6].startswith("N° 0001 — nombre del archivo: 0001_")
-    assert "Genera UNA fotografía de Arroz caldoso" in filas[0][6]
+    assert [f[0] for f in filas[:11]] == [1] * 10 + [2] and [f[1] for f in filas] == sorted(f[1] for f in filas)
+    assert ex.archivo(1, "Arroz caldoso con huevo y cebollín") == "0001_arroz-caldoso-con-huevo-y-cebollin.png"
+    n0 = filas[0][1]
+    assert filas[0][6].startswith(f"N° {n0:04d} — nombre del archivo: {n0:04d}_") and f"Genera UNA fotografía de {filas[0][2]}" in filas[0][6]
+    assert {l.cell(k, 2).value for k in range(2, l.max_row + 1)} >= {"Charquicán", "Cazuela de vacuno"}
     pn = imp.numeros(imp.PROMPTS); pnom = {imp.normaliza(v): v for v in pn.values()}
     assert all(imp.identifica(f[7], pn, pnom)[0] == f[2] for f in filas)
