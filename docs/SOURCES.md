@@ -178,3 +178,7 @@ Una visita por sitio a robots.txt y portada desde GitHub Actions (run 4785230793
 - Licencia/uso: según los términos de OpenAI, las imágenes generadas pertenecen al usuario que las pide. Se marcan como IA.
 - Nombres de modelo y precios cambian seguido: el modelo es editable en /fotos-revisar.html y los precios no se verificaron
   desde esta sesión (sin acceso a la web de OpenAI); el gasto se estima alto a propósito.
+
+## 2026-12-14 · Estudio de eficiencia, tipografía y color
+- Guías públicas (web.dev, W3C/WCAG 2.2, Apple HIG, MDN, Material 3, estudios de color y alimentación). Solo lectura,
+  citadas con enlace en docs/ESTUDIO_EFICIENCIA_VISUAL.md §5. No se copió contenido ni se importaron datos.

@@ -1,4 +1,10 @@
 # Cambios
+## 2026-12-14 · Auditoría automática, estudio visual y programa autónomo
+- scripts/auditoria_app.mjs: iPhone 13 simulado (CPU 4×), 6 pestañas en claro y oscuro: LCP, CLS, cambio de pestaña,
+  letra, contraste WCAG por texto, botones < 44/24 px, colores; informe docs/AUDITORIA_APP.md. Flujo auditoria-app.yml (lunes).
+- app: "Solo en este equipo" con contraste ≥ 4,5:1; menú inferior, logros y gráfico de gasto a 11 px.
+- docs/ESTUDIO_EFICIENCIA_VISUAL.md y docs/PLAN_AUTONOMO.md.
+
 ## 2026-12-14 · Recetas como vitrina de fotos (estudio A1)
 - app: la pestaña Recetas tiene "🍽 Recetario" (cuadrícula de 1.560 recetas con fotos primero, buscador, chips de momento
   y orden, rápidas, compatibles con tus alergias, $ y proteína por porción, vista previa) y "⭐ Mis recetas".

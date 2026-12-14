@@ -1,0 +1,37 @@
+name: Auditoría de la app
+# Mide velocidad, tipografía, contraste de color y botones en un iPhone simulado (scripts/auditoria_app.mjs).
+# Corre los lunes y a mano; deja el informe para descargar (no hace commits).
+on:
+  schedule:
+    - cron: "17 13 * * 1"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/auditoria_app.mjs", ".github/workflows/auditoria-app.yml"]
+permissions:
+  contents: read
+jobs:
+  auditar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Instalar navegador
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm init -y > /dev/null && npm install --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Auditar
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node scripts/auditoria_app.mjs --salida capturas --capturas
+      - name: Resumen
+        run: cat docs/AUDITORIA_APP.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: auditoria-app
+          path: |
+            docs/AUDITORIA_APP.md
+            data/auditoria/ultima.json
+            capturas/

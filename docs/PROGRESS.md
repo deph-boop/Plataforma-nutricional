@@ -1,5 +1,12 @@
 # Progreso
 
+## Estado actual (2026-12-14) — PROGRAMA AUTÓNOMO Y ESTUDIO VISUAL
+- docs/PLAN_AUTONOMO.md: semáforo de permisos (solo / aviso / autorización), ciclo de cada tarea y cola de 16 tareas.
+- docs/ESTUDIO_EFICIENCIA_VISUAL.md + scripts/auditoria_app.mjs (informe en docs/AUDITORIA_APP.md; flujo semanal).
+- Arreglado: contraste de "Solo en este equipo" y textos < 11 px (menú, logros, gráfico). Auditoría: 0 y 0.
+- Pendiente de decisión del propietario: regla de publicación permanente (PLAN_AUTONOMO §5).
+- Próxima acción: cola §3 n.º 1, bienvenida corta (TASKS 4.63).
+
 ## Estado actual (2026-12-14) — RECETAS COMO VITRINA DE FOTOS
 - La pestaña Recetas ya no parte vacía: muestra el recetario completo en fotos, con buscador, filtros en chips,
   $ y proteína por porción, y vista previa con "Agregar a mis recetas" (MASTER_SPEC §58, TASKS 4.62).
