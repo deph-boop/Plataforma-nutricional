@@ -1,5 +1,11 @@
 # Progreso
 
+## Estado actual (2026-12-14) — 186 FOTOS DEL PROPIETARIO
+- 196 recetas con foto propia (10 + 186), asociadas por ID exacto; datos de recetas sin cambios (MASTER_SPEC §65).
+- Observación para el propietario: 8 "Smoothie bowl proteico" (frutilla, kiwi y espinaca, mango, manzana y avena, pera y
+  canela, piña y plátano, plátano y cacao) tienen foto en vaso, no en bowl; se pueden rehacer con --reemplazar.
+- Próxima receta pendiente de foto según el índice: N° 189. Próxima acción técnica: catálogo fuera del HTML + PWA (E1/E4).
+
 ## Estado actual (2026-12-14) — MINIATURAS LISTAS PARA LAS FOTOS
 - El importador de fotos crea miniaturas 480×384 (≈ 35 KB) automáticamente; la cuadrícula las usa y la ficha la foto
   grande (MASTER_SPEC §64). Las 10 fotos actuales ya tienen miniatura.

@@ -7,8 +7,8 @@ No editar a mano: se reescribe en cada corrida. Umbrales y fuentes: docs/ESTUDIO
 | Medida | Valor | Meta | |
 |---|---|---|---|
 | Tamaño de la página (HTML con datos) | 5.1 MB | lo menor posible | 🔴 |
-| Lista para usar (DOMContentLoaded) | 1631 ms | — | |
-| Pintura principal (LCP) | 1680 ms | ≤ 2.500 ms | 🟢 |
+| Lista para usar (DOMContentLoaded) | 1669 ms | — | |
+| Pintura principal (LCP) | 1736 ms | ≤ 2.500 ms | 🟢 |
 | Saltos de diseño (CLS) | 0 | ≤ 0,1 | 🟢 |
 | Memoria JavaScript | 17 MB | — | |
 | Archivos extra cargados | 3 (26 KB) | — | |
@@ -16,17 +16,17 @@ No editar a mano: se reescribe en cada corrida. Umbrales y fuentes: docs/ESTUDIO
 ## 2. Por pantalla (tema claro; contraste también en oscuro)
 | Pantalla | Cambio de pestaña | Elementos | Textos | Letra < 16 px | Contraste malo (claro) | Contraste malo (oscuro) | Botones < 44 px | Campos < 16 px (zoom iPhone) | Colores distintos |
 |---|---|---|---|---|---|---|---|---|---|
-| Inicio | 53 ms 🟢 | 365 | 87 | 61 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 20 (0 < 24) | 0 | 9 |
-| Mi semana | 49 ms 🟢 | 147 | 62 | 45 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 30 (0 < 24) | 0 | 10 |
-| Recetas | 24 ms 🟢 | 223 | 122 | 119 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 49 (0 < 24) | 0 | 10 |
-| Compras | 19 ms 🟢 | 38 | 13 | 9 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 9 (0 < 24) | 0 | 7 |
-| Despensa | 18 ms 🟢 | 41 | 13 | 10 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 8 (0 < 24) | 0 | 6 |
+| Inicio | 41 ms 🟢 | 365 | 87 | 61 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 20 (0 < 24) | 0 | 9 |
+| Mi semana | 69 ms 🟢 | 147 | 62 | 45 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 30 (0 < 24) | 0 | 10 |
+| Recetas | 37 ms 🟢 | 222 | 121 | 118 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 49 (0 < 24) | 0 | 10 |
+| Compras | 31 ms 🟢 | 38 | 13 | 9 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 9 (0 < 24) | 0 | 7 |
+| Despensa | 21 ms 🟢 | 41 | 13 | 10 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 8 (0 < 24) | 0 | 6 |
 | Mi perfil | 68 ms 🟢 | 454 | 260 | 230 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 133 (0 < 24) | 0 | 9 |
-| Ficha de receta | 82 ms 🟢 | 145 | 69 | 44 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 12 (0 < 24) | 0 | 9 |
+| Ficha de receta | 120 ms 🟢 | 117 | 51 | 33 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 12 (0 < 24) | 0 | 9 |
 
 ## 3. Tipografía
-- Familias: -apple-system (626).
-- Tamaños en pantalla (px → cantidad de textos): 11: 72 · 13: 402 · 15: 44 · 16: 70 · 18: 8 · 22: 21 · 26: 9.
+- Familias: -apple-system (607).
+- Tamaños en pantalla (px → cantidad de textos): 11: 72 · 13: 395 · 15: 39 · 16: 63 · 18: 8 · 22: 21 · 26: 9.
 - Tamaños distintos escritos en el CSS: 9 (escala ordenada: 6–8).
 - Altura de línea mediana: Inicio 1.45 · Mi semana 1.45 · Recetas 1.45 · Compras 1.45 · Despensa 1.45 · Mi perfil 1.45 · Ficha de receta 1.45 (cuerpo de texto: 1,4–1,5).
 - Números tabulares (precios alineados): 2 regla(s) en el CSS.

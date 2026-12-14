@@ -165,6 +165,9 @@ Una visita por sitio a robots.txt y portada desde GitHub Actions (run 4785230793
 - data/fotos/recetas_prompts.csv: prompts por receta redactados por el propietario con ChatGPT (columna Prompt), 1.560 filas.
 - app/datos/fotos_propias/*.jpg: 10 imágenes generadas por el propietario con ChatGPT; uso propio, crédito
   "Propietario · imagen generada con IA (ChatGPT)". Las fotos subidas desde /fotos-revisar.html llevan el mismo crédito.
+- 2026-12-14: +186 imágenes del propietario (ChatGPT), entregadas en 2 zips con índice (data/fotos/indices/: N°, receta,
+  id_app, archivo, sha256). Mismo uso y crédito. Asociadas por id_app exacto con hash verificado
+  (`scripts/importa_fotos.py <zip> --indice <csv>`). Total: 196 recetas con foto propia.
 
 
 ## 2026-12-10 · Dictado de comidas

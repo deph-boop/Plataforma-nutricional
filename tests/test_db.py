@@ -1163,15 +1163,59 @@ def test_precios_alimento_al_dia(tmp_path):
 
 
 def test_miniaturas_fotos_propias():
-    """§64: cada foto propia publicada tiene su miniatura 480×384 y la cuadrícula la usa, con vuelta a la grande si falta."""
+    """§64: cada foto propia publicada tiene su miniatura 480×384 (o del ancho de la foto, si es más chica) y la cuadrícula la usa, con vuelta a la grande si falta."""
     Image = pytest.importorskip("PIL.Image")
     d = ROOT / "app" / "datos" / "fotos_propias"
     for f in d.glob("*.jpg"):
         m = d / "min" / f.name
         assert m.exists(), f"falta la miniatura de {f.name}: python3 scripts/importa_fotos.py"
-        assert Image.open(m).size == (480, 384) and m.stat().st_size < 80_000
+        w, h = Image.open(m).size; W, H = Image.open(f).size
+        assert w == min(480, W) and abs(w * 4 / 5 - h) <= 1 and m.stat().st_size < 80_000   # 5:4, sin agrandar
     html = HTML.read_text(encoding="utf-8")
     tr = html[html.index("function tarjetaReceta("):html.index("function fotoReceta(")]
     assert 'imgFoto(src, "rfoto")' in tr and "data-grande" in html and 't.src = g' in html
     ficha = html[html.index("function heroFicha("):html.index("function macrosFicha(")]
     assert "imgFoto(" not in ficha and "/min/" not in ficha     # la ficha muestra la foto grande
+
+
+def test_importa_fotos_por_indice(tmp_path):
+    """Importación por id_app exacto (índice CSV del propietario): revisa hash, no agranda fotos chicas, no pisa archivos
+    y deja intactos los demás datos de la receta."""
+    import hashlib, io, json, sys, zipfile
+    Image = pytest.importorskip("PIL.Image")
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import importa_fotos as imp
+    s0 = (ROOT / "app" / "Mi alimentacion v1.4.html").read_text(encoding="utf-8"); i0 = s0.index(imp.MARCA) + len(imp.MARCA)
+    d0, f0 = json.JSONDecoder().raw_decode(s0, i0)
+    sin = [x for x in d0["recetario.json"]["recetas"] if not str(x.get("img", "")).startswith("datos/fotos_propias/")][:4]
+    for x in sin: x.pop("img", None); x.pop("credito", None)
+    html = tmp_path / "app.html"; html.write_text(s0[:i0] + json.dumps(d0, ensure_ascii=False, separators=(",", ":")) + s0[f0:], encoding="utf-8")
+    def img(w, h):
+        b = io.BytesIO(); Image.new("RGB", (w, h), (90, 140, 60)).save(b, "JPEG"); return b.getvalue()
+    fotos = {"a.jpg": img(570, 456), "b.jpg": img(697, 370), "c.jpg": img(1400, 1120), "d.jpg": img(800, 640), "x.jpg": img(800, 640)}
+    z = tmp_path / "p.zip"
+    with zipfile.ZipFile(z, "w") as f:
+        for n, b in fotos.items(): f.writestr("fotos/" + n, b)
+    ind = tmp_path / "indice.csv"
+    filas = [("a.jpg", sin[0]["id"], hashlib.sha256(fotos["a.jpg"]).hexdigest()), ("b.jpg", sin[1]["id"], ""),
+             ("c.jpg", sin[2]["id"], "0" * 64), ("d.jpg", "casa:no-existe", "")]
+    ind.write_text("numero,id_app,ruta_zip,sha256\n" + "".join(f"{k},{i},fotos/{a},{h}\n" for k, (a, i, h) in enumerate(filas)), encoding="utf-8")
+    dest = tmp_path / "fotos"; dest.mkdir()
+    slug3 = sin[3]["id"].split(":", 1)[-1]
+    r = imp.main([str(z), "--html", str(html), "--destino", str(dest), "--indice", str(ind)])
+    assert sorted(r["importadas"]) == sorted([sin[0]["id"], sin[1]["id"]])
+    assert r["errores"] == ["c.jpg: el hash no coincide con el índice"]
+    assert sorted(r["sin_receta"]) == ["d.jpg: el ID casa:no-existe no existe o no es único (0)", "x.jpg: no está en el índice"]
+    s = html.read_text(encoding="utf-8"); i = s.index(imp.MARCA) + len(imp.MARCA)
+    d1 = json.JSONDecoder().raw_decode(s, i)[0]
+    rec = {x["id"]: x for x in d1["recetario.json"]["recetas"]}
+    a = dest / rec[sin[0]["id"]]["img"].split("/")[-1]; b = dest / rec[sin[1]["id"]]["img"].split("/")[-1]
+    assert Image.open(a).size == (570, 456) and Image.open(b).size == (462, 370)          # sin agrandar, recortada a 5:4
+    assert Image.open(dest / "min" / a.name).size == (480, 384) and Image.open(dest / "min" / b.name).size == (462, 370)
+    for x in d0["recetario.json"]["recetas"]:                                              # nada más cambió
+        y = rec[x["id"]]
+        assert {k: v for k, v in x.items() if k not in ("img", "credito")} == {k: v for k, v in y.items() if k not in ("img", "credito")}
+    # un archivo que ya existe en el destino no se pisa
+    (dest / f"{slug3}.jpg").write_bytes(b"otra"); ind.write_text(f"id_app,ruta_zip\n{sin[3]['id']},fotos/x.jpg\n", encoding="utf-8")
+    r2 = imp.main([str(z), "--html", str(html), "--destino", str(dest), "--indice", str(ind)])
+    assert r2["importadas"] == [] and r2["errores"] == [f"x.jpg: ya existe {slug3}.jpg en el destino"] and (dest / f"{slug3}.jpg").read_bytes() == b"otra"

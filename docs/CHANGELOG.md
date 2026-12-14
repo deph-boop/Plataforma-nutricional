@@ -1,4 +1,9 @@
 # Cambios
+## 2026-12-14 · 186 fotos del propietario
+- datos: 186 fotos nuevas + miniaturas en app/datos/fotos_propias/; recetas con `img` y crédito; índices en data/fotos/indices/.
+- scripts/importa_fotos.py: --indice (id_app exacto + sha256), sin agrandar fotos chicas, no pisa archivos, omite
+  archivos dañados al crear miniaturas. Prueba: test_importa_fotos_por_indice.
+
 ## 2026-12-14 · Miniaturas de fotos de recetas (estudio visual E3)
 - scripts/importa_fotos.py: miniatura 480×384 por foto en app/datos/fotos_propias/min/ (y relleno de las que falten).
 - app: cuadrículas con miniatura, ficha con foto grande, vuelta automática a la grande. 10 miniaturas creadas.

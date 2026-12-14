@@ -4,7 +4,9 @@ Cada imagen se reconoce por su nombre de archivo:
   1) número al inicio = N° de la receta en el Excel / CSV de prompts (columna "ID PDF"), p. ej. "0001_arroz-caldoso.png";
   2) si no trae número, el nombre de la receta ("Avena cocida con pera y canela.jpg"); si no calza exacto se busca el
      nombre más parecido (≥ 0,85) y queda marcada "aproximada" para revisarla.
-Cada foto se recorta al centro a 5:4, se achica a 1000×800 y se guarda en JPEG (≈ 160 KB) en app/datos/fotos_propias/,
+Con --indice (CSV del propietario con columnas id_app y ruta_zip/archivo_jpg, y sha256 opcional) cada imagen se asocia
+por el ID exacto de la receta y se revisa su hash; las que no están en el índice no se importan.
+Cada foto se recorta al centro a 5:4, se achica a 1000×800 (sin agrandar las más chicas) y se guarda en JPEG (≈ 160 KB) en app/datos/fotos_propias/,
 más una miniatura 480×384 (≈ 30 KB) en app/datos/fotos_propias/min/ para la cuadrícula de recetas,
 y la receta del recetario (dentro de la app) pasa a usarla con el crédito "Propietario · imagen generada con IA (ChatGPT)".
 Las recetas que ya tienen foto propia no se tocan, salvo con --reemplazar.
@@ -14,9 +16,10 @@ El .zip se lee en memoria (no se descomprime en disco) y solo se aceptan imágen
 Uso:
   python3 scripts/importa_fotos.py tanda1.zip --hoja hoja_tanda1.jpg            # importa
   python3 scripts/importa_fotos.py tanda1.zip --probar --hoja hoja_tanda1.jpg   # solo muestra qué haría
+  python3 scripts/importa_fotos.py parte1.zip --indice indice_parte_1.csv      # asocia por id_app exacto
   python3 scripts/importa_fotos.py                                               # solo crea las miniaturas que falten
 """
-import argparse, csv, difflib, io, json, re, subprocess, sys, unicodedata, zipfile
+import argparse, csv, difflib, hashlib, io, json, re, subprocess, sys, unicodedata, zipfile
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
@@ -57,6 +60,19 @@ def archivos(origen):
             if i.file_size > MAX_BYTES: continue
             yield nombre, z.read(i)
 
+def lee_indice(rutas):
+    """Índices CSV del propietario → {archivo: (id_app, sha256 o None)}. Error si un archivo o un ID se repite."""
+    out, ids = {}, set()
+    for ruta in rutas:
+        with open(ruta, encoding="utf-8-sig", newline="") as f:
+            for row in csv.DictReader(f):
+                arch = (row.get("ruta_zip") or row.get("archivo_jpg") or "").replace("\\", "/").split("/")[-1].strip()
+                idr = (row.get("id_app") or "").strip()
+                if not arch or not idr: continue
+                if arch in out or idr in ids: raise ValueError(f"índice repetido: {arch} / {idr}")
+                out[arch] = (idr, (row.get("sha256") or "").strip().lower() or None); ids.add(idr)
+    return out
+
 def identifica(nombre, por_num, por_nombre):
     """Devuelve (nombre de receta, cómo se reconoció) o (None, motivo)."""
     base = Path(nombre).stem
@@ -69,18 +85,23 @@ def identifica(nombre, por_num, por_nombre):
     if cerca: return por_nombre[cerca[0]], "aproximada"
     return None, "no se reconoce la receta"
 
+def recorta_5x4(im, ancho=ANCHO):
+    """Recorte al centro a 5:4, achicado a lo más a `ancho` px (nunca se agranda: no gana nitidez y pesa más)."""
+    w = min(im.width, round(im.height * 5 / 4), ancho)
+    return ImageOps.fit(im, (w, round(w * 4 / 5)), Image.LANCZOS, centering=(0.5, 0.5))
+
 def prepara(datos):
-    """Imagen → JPEG 1000×800 recortado al centro a 5:4. Error si no es una imagen."""
+    """Imagen → JPEG 5:4 de hasta 1000×800, recortado al centro. Error si no es una imagen."""
     im = Image.open(io.BytesIO(datos)); im.load()
     im = ImageOps.exif_transpose(im).convert("RGB")
     if im.width < 400 or im.height < 300: raise ValueError(f"muy chica ({im.width}×{im.height})")
-    im = ImageOps.fit(im, (ANCHO, ALTO), Image.LANCZOS, centering=(0.5, 0.5))
+    im = recorta_5x4(im)
     out = io.BytesIO(); im.save(out, "JPEG", quality=CALIDAD, optimize=True, progressive=True)
     return out.getvalue(), im
 
 def miniatura(im):
     """Foto ya recortada a 5:4 → JPEG 480×384 para la cuadrícula (la ficha usa la grande)."""
-    out = io.BytesIO(); im.resize((MINI_ANCHO, MINI_ALTO), Image.LANCZOS).save(out, "JPEG", quality=MINI_CALIDAD, optimize=True, progressive=True)
+    out = io.BytesIO(); recorta_5x4(im, MINI_ANCHO).save(out, "JPEG", quality=MINI_CALIDAD, optimize=True, progressive=True)
     return out.getvalue()
 
 def miniaturas_faltantes(destino, rehacer=()):
@@ -90,9 +111,11 @@ def miniaturas_faltantes(destino, rehacer=()):
     for f in sorted(destino.glob("*.jpg")):
         m = destino / "min" / f.name
         if m.exists() and f.name not in rehacer: continue
-        with Image.open(f) as im:
-            im = ImageOps.fit(im.convert("RGB"), (ANCHO, ALTO), Image.LANCZOS, centering=(0.5, 0.5))
-            m.parent.mkdir(exist_ok=True); m.write_bytes(miniatura(im)); n += 1
+        try:
+            with Image.open(f) as im: im = recorta_5x4(im.convert("RGB"))
+        except Exception as e:                     # archivo dañado: se informa y se sigue con las demás
+            print(f"miniatura omitida: {f.name} ({str(e)[:60]})", file=sys.stderr); continue
+        m.parent.mkdir(exist_ok=True); m.write_bytes(miniatura(im)); n += 1
     return n
 
 def hoja_contacto(items, ruta, cols=3, tw=320, th=256):
@@ -128,6 +151,7 @@ def main(argv=None):
     ap.add_argument("--reemplazar", action="store_true", help="cambia también las fotos propias que ya existen")
     ap.add_argument("--probar", action="store_true", help="no guarda nada; solo informa")
     ap.add_argument("--hoja", help="ruta de la hoja de contacto (JPEG) para revisar la tanda")
+    ap.add_argument("--indice", action="append", help="CSV con id_app y ruta_zip (se puede repetir): asocia por ID exacto")
     a = ap.parse_args(argv)
     if not a.origen:
         n = miniaturas_faltantes(a.destino); print(json.dumps({"miniaturas_creadas": n})); return {"miniaturas_creadas": n}
@@ -139,22 +163,34 @@ def main(argv=None):
     por_num = {n: nom for n, nom in numeros(a.prompts).items() if nom in por_receta}
     num_de = {nom: n for n, nom in por_num.items()}
     por_nombre = {normaliza(nom): nom for nom in por_receta}
+    indice = lee_indice(a.indice) if a.indice else None
+    por_id = {}
+    for r in recetas: por_id.setdefault(r["id"], []).append(r)
     destino = Path(a.destino)
     res = {"importadas": [], "reemplazadas": [], "ya_tenian": [], "aproximadas": [], "repetidas": [], "sin_receta": [], "errores": []}
     vistos, hoja = set(), []
     for nombre, b in archivos(a.origen):
-        receta, como = identifica(nombre, por_num, por_nombre)
+        if indice is not None:
+            if nombre not in indice: res["sin_receta"].append(f"{nombre}: no está en el índice"); continue
+            idr, sha = indice[nombre]
+            if len(por_id.get(idr, [])) != 1: res["sin_receta"].append(f"{nombre}: el ID {idr} no existe o no es único ({len(por_id.get(idr, []))})"); continue
+            if sha and hashlib.sha256(b).hexdigest() != sha: res["errores"].append(f"{nombre}: el hash no coincide con el índice"); continue
+            r = por_id[idr][0]; receta, como = idr, "id"
+        else:
+            receta, como = identifica(nombre, por_num, por_nombre)
+            r = por_receta.get(receta)
         if not receta: res["sin_receta"].append(f"{nombre}: {como}"); continue
         if receta in vistos: res["repetidas"].append(f"{nombre} → {receta}"); continue
         vistos.add(receta)
-        r = por_receta[receta]
         try: jpg, im = prepara(b)
         except Exception as e: res["errores"].append(f"{nombre}: no es una imagen válida ({str(e)[:80]})"); continue
-        hoja.append((num_de.get(receta), receta, im))
+        hoja.append((num_de.get(r["nombre"].strip()), r["nombre"], im))
         if como == "aproximada": res["aproximadas"].append(f"{nombre} → {receta}")
         tenia = str(r.get("img", "")).startswith("datos/fotos_propias/")
         if tenia and not a.reemplazar: res["ya_tenian"].append(receta); continue
         slug = re.sub(r"[^a-z0-9-]+", "-", r["id"].split(":", 1)[-1].lower()).strip("-")
+        if not tenia and (destino / f"{slug}.jpg").exists():   # nunca se pisa un archivo que no es de esta receta
+            res["errores"].append(f"{nombre}: ya existe {slug}.jpg en el destino"); continue
         if not a.probar:
             destino.mkdir(parents=True, exist_ok=True)
             (destino / f"{slug}.jpg").write_bytes(jpg)

@@ -1116,3 +1116,12 @@ Pedido: "quiero empezar a crear todas las imágenes… por tandas… ChatGPT va 
 - Con las 10 fotos actuales: 352 KB de miniaturas contra 2,5 MB de fotos grandes. Para la tanda de ~1.500 fotos del
   propietario la cuadrícula bajará ~7 veces menos datos.
 - Pruebas: test_importa_fotos_del_propietario (miniatura y relleno) y test_miniaturas_fotos_propias.
+
+## 65. 186 FOTOS DEL PROPIETARIO INCORPORADAS (2026-12-14)
+- 2 zips con índice CSV/JSON (N°, receta, id_app, archivo, sha256). Importados con `scripts/importa_fotos.py <zip>
+  --indice <csv>`: asociación por id_app exacto, hash revisado, nunca se pisa un archivo existente; solo cambian `img` y
+  `credito` de esas recetas. Las 10 fotos originales quedaron igual. Índices guardados en data/fotos/indices/.
+- Las fotos llegaron de varios tamaños (550×440 a 1400×1120; 5 apaisadas de 697×370): se recortan a 5:4 y se
+  achican a lo más a 1000×800, sin agrandar las chicas. Miniaturas 480×384 (o del ancho de la foto si es menor).
+- Hojas de contacto para revisar: data/fotos/hojas/2026-12-14_parte_1.jpg y _parte_2.jpg.
+- Verificado en iPhone simulado: 196 fotos visibles en la cuadrícula (miniatura) y en la ficha (grande), 0 faltantes.
