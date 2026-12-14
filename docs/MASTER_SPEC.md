@@ -1067,3 +1067,12 @@ Pedido: "quiero empezar a crear todas las imágenes… por tandas… ChatGPT va 
   "rearmar mi semana". La tarjeta desaparece al afinar.
 - Mi perfil → Mis preferencias abre las 16 preguntas. Quien había dejado la bienvenida larga a medio camino sigue en ella.
 - Se guarda en prefs.bienvenida: {hecho, paso, modo, corta, afinado, fecha}.
+
+## 60. TONO SIN CULPA, SIN SELLO EN LOS TÍTULOS Y BOTONES DE 44 PX (2026-12-14, estudio A3–A5)
+- Lo que se come nunca va en rojo: barras de calorías, nutrientes y sodio pasan a ámbar al acercarse o pasar la meta;
+  el anillo dice "200 kcal sobre la meta" (antes "te pasaste"). El presupuesto, que es restricción obligatoria, sigue
+  marcándose en rojo, con palabras neutras: "Supera tu máximo por $…", "Llevas $… sobre el máximo", "$… sobre el tope".
+- "Solo en este equipo" ya no aparece en el título de cada pantalla; Mi perfil → Sincronizar dice "🔒 Tus datos están
+  solo en este teléfono" o "☁️ Conectado".
+- Zonas táctiles ≥ 44 × 44 px (Apple): botones chicos, chips, campos y listas; los días del calendario más juntos.
+  Auditoría: 0 botones bajo 44 px (antes 134).

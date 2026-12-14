@@ -115,7 +115,7 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.61 | Estudio de diseño y marketing (docs/ESTUDIO_DISENO_MARKETING.md) | Hecho | — |
 | 4.62 | Estudio A1: Recetas como vitrina de fotos (cuadrícula, filtros en chips, $ y proteína por porción) | Hecho 2026-12-14 (MASTER_SPEC §58) | 4.61 |
 | 4.63 | Estudio A2: bienvenida de 3–4 preguntas y semana armada al terminar; el resto se pregunta después | Hecho 2026-12-14 (MASTER_SPEC §59) | tests/test_db.py::test_app_bienvenida_corta |
-| 4.64 | Estudio A3–A5: tono sin culpa (sin rojo), quitar "Solo en este equipo" de los títulos, botones ≥ 44 px | Pendiente | 4.61 |
+| 4.64 | Estudio A3–A5: tono sin culpa (sin rojo), quitar "Solo en este equipo" de los títulos, botones ≥ 44 px | Hecho 2026-12-14 (MASTER_SPEC §60) | tests/test_db.py::test_app_tono_y_botones |
 | 4.65 | Estudio B6–B10: sellos ALTO EN y nota simple, ahorro como cifra estrella, modo tienda, instalar como app, compartir menú como imagen | Pendiente | 4.61 |
 | 4.66 | Estudio de eficiencia, tipografía y color (docs/ESTUDIO_EFICIENCIA_VISUAL.md) + auditoría automática (scripts/auditoria_app.mjs, flujo semanal) + programa autónomo (docs/PLAN_AUTONOMO.md) | Hecho 2026-12-14 (contraste 0 fallas, letra < 11 px: 0) | 4.61 |
 | 4.67 | Estudio visual T1–T2, C2–C4: escala de 7 tamaños de letra, números tabulares, prefers-contrast, revisar verde/rojo | Pendiente | 4.66 |

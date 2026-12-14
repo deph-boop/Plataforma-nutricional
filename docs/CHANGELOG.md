@@ -1,4 +1,9 @@
 # Cambios
+## 2026-12-14 · Tono sin culpa, sin sello en títulos, botones de 44 px (estudio A3–A5)
+- app: barras de comida en ámbar (no rojo), "sobre la meta" en vez de "te pasaste"; presupuesto con palabras neutras;
+  "Solo en este equipo" solo en Mi perfil → Sincronizar; chips, botones chicos, campos y resúmenes de 44 px.
+- Prueba: test_app_tono_y_botones. Auditoría: botones < 44 px 134 → 0.
+
 ## 2026-12-14 · Bienvenida corta (estudio A2)
 - app: la primera bienvenida pasa de 16 a 4 preguntas + resumen y abre el planificador; "Afina tu plan" en Inicio con
   las otras 11; Mi perfil sigue abriendo las 16. Prueba: test_app_bienvenida_corta.

@@ -874,7 +874,7 @@ console.log(JSON.stringify({
 """
     r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
     assert r["mitad"] == 0.5 and r["lleno"] == 1 and r["pasa"] is True and r["sinMeta"] == 0
-    assert r["textos"] == ["te quedan 500 kcal", "te pasaste 200 kcal", "¡meta cumplida!", "hoy no tienes rutina"]
+    assert r["textos"] == ["te quedan 500 kcal", "200 kcal sobre la meta", "¡meta cumplida!", "hoy no tienes rutina"]
     assert r["iconos"] == ["🥚", "🍗", "🫘", "🥑", None, "🐟", "🍞", "🥔"]
 
 
@@ -1091,3 +1091,16 @@ console.log(JSON.stringify(out));
     assert len(r["afinar"]) == 12 and r["afinar"][-1] == "resumen" and "alergias" not in r["afinar"]
     assert r["completa"] == 16
     assert r["modos"] == ["corta", "completa", "corta", "afinar"]
+
+
+def test_app_tono_y_botones():
+    """Estudio A3–A5: lo que se come nunca va en rojo, sin "te pasaste", sin sello en el título, zonas táctiles de 44 px."""
+    html = HTML.read_text(encoding="utf-8")
+    barra = html[html.index("function barraMeta("):html.index("function selectAlimentos(")]
+    fila = html[html.index("function filaMeta("):html.index("function filaMeta(") + 400]
+    assert '"exceso"' not in barra and '"exceso"' not in fila
+    assert "te pasaste" not in html.lower()
+    assert 'id="estado" hidden' in html
+    for regla in (".btn.chica{", ".chips button{", "input,select,textarea{"):
+        i = html.index(regla)
+        assert "min-height:44px" in html[i:html.index("}", i)], regla

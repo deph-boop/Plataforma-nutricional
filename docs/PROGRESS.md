@@ -1,5 +1,10 @@
 # Progreso
 
+## Estado actual (2026-12-14) — TONO, SELLO Y BOTONES
+- Comida nunca en rojo ni "te pasaste"; sello "Solo en este equipo" fuera de los títulos (queda en Mi perfil →
+  Sincronizar); 0 botones bajo 44 px (antes 134). MASTER_SPEC §60.
+- Próxima acción: PLAN_AUTONOMO §3 n.º 3 — escala de letra de 7 tamaños + números tabulares (TASKS 4.67).
+
 ## Estado actual (2026-12-14) — BIENVENIDA CORTA
 - Primera vez: 4 preguntas (dónde compras, cuántos, alergias, presupuesto) y se arma la semana; las otras 11 quedan
   en "Afina tu plan" en Inicio (MASTER_SPEC §59). Probado en iPhone simulado: ~4 s de punta a punta.
