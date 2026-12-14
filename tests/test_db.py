@@ -1072,3 +1072,22 @@ console.log(JSON.stringify(out));
     assert r["rapidas"] and 0 < r["nRapidas"] < r["total"] and r["postres"] and r["busca"]
     assert r["pgArroz"] == 2 and r["pgHuevo"] == 300 and r["pgNada"] is None
     assert r["barataOrden"] and r["nConPrecio"] > 1000 and r["nSinPrecio"] >= 1, r
+
+
+def test_app_bienvenida_corta():
+    """Estudio A2: la primera vez son 4 preguntas (con alergias, restricción obligatoria) + resumen; "afinar" pregunta
+    las otras 11; "completa" las 16; quien iba a medio camino de la larga sigue en la larga."""
+    html = HTML.read_text(encoding="utf-8")
+    js = html[html.index("const BV_PASOS = ["):html.index("function hogar(){")] + """
+const ids = () => pasosBV().map(p=>p.id), out = {};
+BV_MODO = "corta"; out.corta = ids();
+BV_MODO = "afinar"; out.afinar = ids();
+BV_MODO = "completa"; out.completa = ids().length;
+out.modos = [modoBV({}), modoBV({paso:5}), modoBV({paso:2, modo:"corta"}), modoBV({modo:"afinar"})];
+console.log(JSON.stringify(out));
+"""
+    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    assert r["corta"] == ["super", "personas", "alergias", "presupuesto", "resumen"]
+    assert len(r["afinar"]) == 12 and r["afinar"][-1] == "resumen" and "alergias" not in r["afinar"]
+    assert r["completa"] == 16
+    assert r["modos"] == ["corta", "completa", "corta", "afinar"]

@@ -1058,3 +1058,12 @@ Pedido: "quiero empezar a crear todas las imágenes… por tandas… ChatGPT va 
 - Tocar una tarjeta abre la vista previa (foto, nutrición, costo, ingredientes, preparación, crédito) con
   "+ Agregar a mis recetas" (la copia y la abre) o "Abrir en mis recetas" si ya está.
 - "Mis recetas" ordena por ✨ Destacadas (con foto primero) por defecto.
+
+## 59. BIENVENIDA CORTA (2026-12-14, estudio A2)
+- Primera vez: 4 preguntas + resumen — dónde compras, para cuántos cocinas, alergias (restricción obligatoria) y
+  presupuesto — y "✨ Listo, armar mi semana" abre el planificador. Lo demás queda con los valores comunes de siempre.
+- Inicio muestra "Afina tu plan (opcional)": las otras 11 preguntas (comidas, período, días de cocina, equipamiento,
+  estilo, tiempo, tipo de comida, objetivo y datos, no me gusta, qué tengo en casa, organización) + resumen; al terminar
+  "rearmar mi semana". La tarjeta desaparece al afinar.
+- Mi perfil → Mis preferencias abre las 16 preguntas. Quien había dejado la bienvenida larga a medio camino sigue en ella.
+- Se guarda en prefs.bienvenida: {hecho, paso, modo, corta, afinado, fecha}.

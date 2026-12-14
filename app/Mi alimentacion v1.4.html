@@ -4725,9 +4725,13 @@ function vistaInicio(){
   const vence = despensaPorVencer(3);
   let html = `<div class="saludo">${saludo} 👋</div>` + tarjetaAnillos() + `<div class="msg-dia">${esc(mensajeDelDia())}</div>` + tarjetaGastoHoy();
   if(!bv.hecho) html += `<div class="tarjeta destacada">
-      <strong>Personaliza tu plan en 2 minutos</strong>
-      <p class="chico" style="margin:.2rem 0 .6rem">Una pregunta por pantalla: dónde compras, para cuántos cocinas, qué comidas haces, tu cocina y tu presupuesto.</p>
+      <strong>Arma tu semana en 1 minuto</strong>
+      <p class="chico" style="margin:.2rem 0 .6rem">${modoBV(bv)==="corta" ? "4 preguntas: dónde compras, para cuántos cocinas, alergias y presupuesto." : "Una pregunta por pantalla; sigues donde quedaste."}</p>
       <button class="btn" id="abre-bienv">${bv.paso ? "Continuar donde quedaste" : "Empezar"}</button></div>`;
+  else if(bv.corta && !bv.afinado) html += `<div class="tarjeta destacada">
+      <strong>Afina tu plan (opcional)</strong>
+      <p class="chico" style="margin:.2rem 0 .6rem">11 preguntas más para que las recetas calcen mejor: qué comidas haces, días de cocina, tu cocina, tiempo, gustos y objetivo.</p>
+      <button class="btn sec" id="afina-bienv">Afinar ahora</button></div>`;
   html += `<div class="tarjeta">
     <div class="fila sep"><strong>Hoy en tu plan · ${esc(DIAS[hoyIdx])}</strong>
       <button class="btn sec chica" data-ir="semana">Ver semana</button></div>
@@ -5083,6 +5087,17 @@ const BV_PASOS = [
   {id:"resumen", ilus:"✅", t:"Revisa tus respuestas", s:"Toca «Cambiar» en cualquiera para corregirla."}
 ];
 let BV = -1;
+/* Bienvenida corta (estudio A2, docs/ESTUDIO_DISENO_MARKETING.md): primero 4 preguntas (dónde compras, cuántos, alergias
+   —restricción obligatoria— y presupuesto) y se arma la semana; las otras 11 quedan para "Afinar tu plan".
+   Modos: "corta" (primera vez), "afinar" (las que faltan) y "completa" (Mi perfil → Mis preferencias). */
+const BV_CORTA = ["super","personas","alergias","presupuesto"];
+let BV_MODO = "corta";
+function pasosBV(){
+  if(BV_MODO==="corta") return BV_PASOS.filter(p=>BV_CORTA.includes(p.id) || p.id==="resumen");
+  if(BV_MODO==="afinar") return BV_PASOS.filter(p=>!BV_CORTA.includes(p.id));
+  return BV_PASOS;
+}
+function modoBV(bv){ return bv.modo || (bv.paso ? "completa" : "corta"); }   // quien iba en la larga sigue en la larga
 function hogar(){ return S.prefs.hogar || {adultos: Math.max(1, S.prefs.personas||1), adolescentes:0, ninos:0}; }
 function opc(k, v, ic, t, d, on, multi){
   return `<button class="opcion ${on?"on":""}" data-bvk="${esc(k)}" data-bvv="${esc(JSON.stringify(v))}" ${multi?'data-multi="1"':""} aria-pressed="${on?"true":"false"}">
@@ -5179,8 +5194,9 @@ function pasoBV(id){
     <div class="opciones">${[0,5,10,15,20].map(v=>opc("reserva", v, v?"🐷":"—", v+"%", v===10?"sugerida":"", res===v)).join("")}</div>
     <p class="chico" id="bv-obj" style="margin-top:.7rem"></p>`;
   }
-  if(id==="resumen") return avisosBV().map(a=>`<div class="aviso">⚠ ${esc(a)}</div>`).join("") + `<div class="tarjeta ajustada">${resumenBV().map(([p,t,v])=>`<div class="item"><div class="crece"><div class="chico">${esc(t)}</div><div style="font-weight:600">${esc(v)}</div></div>
-      <button class="btn sec chica" data-bv-ir="${BV_PASOS.findIndex(x=>x.id===p)}">Cambiar</button></div>`).join("")}</div>`;
+  if(id==="resumen") return avisosBV().map(a=>`<div class="aviso">⚠ ${esc(a)}</div>`).join("") + `<div class="tarjeta ajustada">${resumenBV().filter(([p])=>pasosBV().some(x=>x.id===p)).map(([p,t,v])=>`<div class="item"><div class="crece"><div class="chico">${esc(t)}</div><div style="font-weight:600">${esc(v)}</div></div>
+      <button class="btn sec chica" data-bv-ir="${pasosBV().findIndex(x=>x.id===p)}">Cambiar</button></div>`).join("")}</div>`
+    + (BV_MODO==="corta" ? `<p class="chico" style="margin-top:.7rem">Lo demás (comidas, días de cocina, tu cocina, tiempo, gustos y objetivo) queda con valores comunes. Lo afinas después desde Inicio, cuando quieras.</p>` : "");
   return "";
 }
 function objetivoBV(){
@@ -5194,18 +5210,20 @@ function anotaBasicos(){
   const nuevos = BASICOS_CASA.filter(b=>!ya.has(sinTildes(b))).map(b=>({id:uid(), nombre:b, alim:null, cantidad:null, unidad:"un", vence:null, origen:"bienvenida", fecha:hoyISO()}));
   if(nuevos.length){ S.despensa = (S.despensa||[]).concat(nuevos); guardar("despensa"); }
 }
-function guardaBV(){ S.prefs.bienvenida = Object.assign({}, S.prefs.bienvenida, {paso: BV}); guardar("prefs"); }
-function abreBienvenida(paso){
-  BV = Math.max(0, Math.min(BV_PASOS.length-1, paso||0));
+function guardaBV(){ S.prefs.bienvenida = Object.assign({}, S.prefs.bienvenida, {paso: BV, modo: BV_MODO}); guardar("prefs"); }
+function abreBienvenida(paso, modo){
+  if(modo) BV_MODO = modo;
+  const PS = pasosBV();
+  BV = Math.max(0, Math.min(PS.length-1, paso||0));
   let caja = $("#bienv");
   if(!caja){ caja = document.createElement("div"); caja.id = "bienv"; caja.setAttribute("role","dialog"); caja.setAttribute("aria-modal","true"); document.body.appendChild(caja); }
   document.body.style.overflow = "hidden";
-  const p = BV_PASOS[BV], ultimo = BV===BV_PASOS.length-1;
+  const p = PS[BV], ultimo = BV===PS.length-1;
   caja.innerHTML = `
     <div class="bv-top">
       <button id="bv-atras" ${BV===0?'style="visibility:hidden"':""} aria-label="Pregunta anterior">‹ Atrás</button>
-      <div class="bv-prog" role="progressbar" aria-valuemin="1" aria-valuemax="${BV_PASOS.length}" aria-valuenow="${BV+1}"><i style="width:${((BV+1)/BV_PASOS.length)*100}%"></i></div>
-      <span class="chico">${BV+1}/${BV_PASOS.length}</span>
+      <div class="bv-prog" role="progressbar" aria-valuemin="1" aria-valuemax="${PS.length}" aria-valuenow="${BV+1}"><i style="width:${((BV+1)/PS.length)*100}%"></i></div>
+      <span class="chico">${BV+1}/${PS.length}</span>
       <button id="bv-cierra" aria-label="Terminar después">✕</button>
     </div>
     <div class="bv-cuerpo">
@@ -5214,7 +5232,7 @@ function abreBienvenida(paso){
       ${pasoBV(p.id)}
     </div>
     <div class="bv-pie">
-      <button class="btn bloque grande" id="bv-sigue">${ultimo ? "✨ Listo, armar mi semana" : "Continuar"}</button>
+      <button class="btn bloque grande" id="bv-sigue">${ultimo ? (BV_MODO==="corta" ? "✨ Listo, armar mi semana" : "✨ Listo, rearmar mi semana") : "Continuar"}</button>
       ${ultimo ? "" : `<button class="btn gris bloque" id="bv-omite" style="margin-top:.4rem;background:none">Omitir esta pregunta</button>`}
     </div>`;
   guardaBV();
@@ -5266,7 +5284,9 @@ function abreBienvenida(paso){
   if($("#bv-omite")) $("#bv-omite").addEventListener("click", ()=>abreBienvenida(BV+1));
   $("#bv-sigue").addEventListener("click", ()=>{
     if(!ultimo) return abreBienvenida(BV+1);
-    S.prefs.bienvenida = {hecho:true, paso:0, fecha:hoyISO()};
+    const antes = S.prefs.bienvenida || {};
+    S.prefs.bienvenida = {hecho:true, paso:0, modo:null, fecha: antes.fecha || hoyISO(),
+      afinado: BV_MODO!=="corta" || !!antes.afinado, corta: BV_MODO==="corta" ? true : !!antes.corta};
     cierraBienvenida(); ir("semana"); modalPlanificar();
   });
   caja.querySelector(".bv-cuerpo").scrollTop = 0;
@@ -5994,8 +6014,9 @@ function conecta(){
   on("[data-ir]","click", e=>ir(e.currentTarget.dataset.ir));
   on("[data-ir-super]","click", ()=>{ TAB="alimentos"; SUBVISTA="super"; pintaTabs(); render(); window.scrollTo(0,0); });
   on("[data-ver-receta]","click", e=>{ RECETA_ABIERTA = e.currentTarget.dataset.verReceta; PORCIONES_VISTA=null; ir("recetas"); });
-  if($("#abre-bienv")) $("#abre-bienv").addEventListener("click", ()=>abreBienvenida((S.prefs.bienvenida||{}).paso||0));
-  if($("#repite-bienv")) $("#repite-bienv").addEventListener("click", ()=>abreBienvenida(0));
+  if($("#abre-bienv")) $("#abre-bienv").addEventListener("click", ()=>{ const bv = S.prefs.bienvenida||{}; abreBienvenida(bv.paso||0, modoBV(bv)); });
+  if($("#afina-bienv")) $("#afina-bienv").addEventListener("click", ()=>abreBienvenida(0, "afinar"));
+  if($("#repite-bienv")) $("#repite-bienv").addEventListener("click", ()=>abreBienvenida(0, "completa"));
   if($("#add-desp")) $("#add-desp").addEventListener("click", ()=>modalDespensa(null));
   if($("#add-sobra")) $("#add-sobra").addEventListener("click", ()=>preparaPlanificador(()=>modalSobra()));
   on("[data-edita-desp]","click", e=>modalDespensa(e.currentTarget.dataset.editaDesp));
@@ -6532,7 +6553,7 @@ async function iniciar(){
   cargaCuenta().then(()=>{ if(TAB==="perfil") render(); });
   cargaFotosOk();
   const bv = S.prefs.bienvenida || {};
-  if(!bv.hecho && !bv.cerrada) abreBienvenida(bv.paso||0);
+  if(!bv.hecho && !bv.cerrada) abreBienvenida(bv.paso||0, modoBV(bv));
   await Promise.all([cargaOdepa(), cargaSuper()]);
   if(ODEPA && S.prefs.odepaVersion !== ODEPA.version) aplicaOdepaATodos();
   if(SUPER && S.prefs.superVersion !== SUPER.version) aplicaSuperATodos();

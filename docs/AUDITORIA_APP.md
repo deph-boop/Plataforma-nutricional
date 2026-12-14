@@ -8,20 +8,20 @@ No editar a mano: se reescribe en cada corrida. Umbrales y fuentes: docs/ESTUDIO
 |---|---|---|---|
 | Tamaño de la página (HTML con datos) | 5.1 MB | lo menor posible | 🔴 |
 | Lista para usar (DOMContentLoaded) | 1892 ms | — | |
-| Pintura principal (LCP) | 1944 ms | ≤ 2.500 ms | 🟢 |
-| Saltos de diseño (CLS) | 0 | ≤ 0,1 | 🟢 |
+| Pintura principal (LCP) | 1952 ms | ≤ 2.500 ms | 🟢 |
+| Saltos de diseño (CLS) | 0.014 | ≤ 0,1 | 🟢 |
 | Memoria JavaScript | 17 MB | — | |
 | Archivos extra cargados | 3 (26 KB) | — | |
 
 ## 2. Por pantalla (tema claro; contraste también en oscuro)
 | Pantalla | Cambio de pestaña | Elementos | Textos | Letra < 16 px | Contraste malo (claro) | Contraste malo (oscuro) | Botones < 44 px | Campos < 16 px (zoom iPhone) | Colores distintos |
 |---|---|---|---|---|---|---|---|---|---|
-| Inicio | 60 ms 🟢 | 365 | 88 | 62 (0 < 11 px) | 0 🟢 | 0 🟢 | 6 / 20 (0 < 24) | 0 | 11 |
-| Mi semana | 73 ms 🟢 | 147 | 63 | 46 (0 < 11 px) | 0 🟢 | 0 🟢 | 20 / 30 (0 < 24) | 0 | 12 |
-| Recetas | 36 ms 🟢 | 223 | 123 | 120 (0 < 11 px) | 0 🟢 | 0 🟢 | 15 / 49 (0 < 24) | 0 | 11 |
-| Compras | 16 ms 🟢 | 38 | 14 | 10 (0 < 11 px) | 0 🟢 | 0 🟢 | 1 / 9 (0 < 24) | 0 | 9 |
-| Despensa | 22 ms 🟢 | 41 | 14 | 11 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 8 (0 < 24) | 0 | 8 |
-| Mi perfil | 114 ms 🟢 | 454 | 261 | 231 (0 < 11 px) | 0 🟢 | 0 🟢 | 92 / 133 (0 < 24) | 0 | 11 |
+| Inicio | 47 ms 🟢 | 365 | 88 | 62 (0 < 11 px) | 0 🟢 | 0 🟢 | 6 / 20 (0 < 24) | 0 | 11 |
+| Mi semana | 80 ms 🟢 | 147 | 63 | 46 (0 < 11 px) | 0 🟢 | 0 🟢 | 20 / 30 (0 < 24) | 0 | 12 |
+| Recetas | 32 ms 🟢 | 223 | 123 | 120 (0 < 11 px) | 0 🟢 | 0 🟢 | 15 / 49 (0 < 24) | 0 | 11 |
+| Compras | 27 ms 🟢 | 38 | 14 | 10 (0 < 11 px) | 0 🟢 | 0 🟢 | 1 / 9 (0 < 24) | 0 | 9 |
+| Despensa | 18 ms 🟢 | 41 | 14 | 11 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 8 (0 < 24) | 0 | 8 |
+| Mi perfil | 86 ms 🟢 | 454 | 261 | 231 (0 < 11 px) | 0 🟢 | 0 🟢 | 92 / 133 (0 < 24) | 0 | 11 |
 
 ## 3. Tipografía
 - Familias: -apple-system (563).

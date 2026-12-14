@@ -1,5 +1,10 @@
 # Progreso
 
+## Estado actual (2026-12-14) — BIENVENIDA CORTA
+- Primera vez: 4 preguntas (dónde compras, cuántos, alergias, presupuesto) y se arma la semana; las otras 11 quedan
+  en "Afina tu plan" en Inicio (MASTER_SPEC §59). Probado en iPhone simulado: ~4 s de punta a punta.
+- Próxima acción: PLAN_AUTONOMO §3 n.º 2 — botones ≥ 44 px, tono sin culpa, sello fuera de los títulos (TASKS 4.64).
+
 ## Estado actual (2026-12-14) — PROGRAMA AUTÓNOMO Y ESTUDIO VISUAL
 - docs/PLAN_AUTONOMO.md: semáforo de permisos (solo / aviso / autorización), ciclo de cada tarea y cola de 16 tareas.
 - docs/ESTUDIO_EFICIENCIA_VISUAL.md + scripts/auditoria_app.mjs (informe en docs/AUDITORIA_APP.md; flujo semanal).

@@ -1,4 +1,8 @@
 # Cambios
+## 2026-12-14 · Bienvenida corta (estudio A2)
+- app: la primera bienvenida pasa de 16 a 4 preguntas + resumen y abre el planificador; "Afina tu plan" en Inicio con
+  las otras 11; Mi perfil sigue abriendo las 16. Prueba: test_app_bienvenida_corta.
+
 ## 2026-12-14 · Auditoría automática, estudio visual y programa autónomo
 - scripts/auditoria_app.mjs: iPhone 13 simulado (CPU 4×), 6 pestañas en claro y oscuro: LCP, CLS, cambio de pestaña,
   letra, contraste WCAG por texto, botones < 44/24 px, colores; informe docs/AUDITORIA_APP.md. Flujo auditoria-app.yml (lunes).
