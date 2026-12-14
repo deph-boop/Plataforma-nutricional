@@ -2,7 +2,7 @@
 
 ## Estado actual (2026-12-14) — 186 FOTOS DEL PROPIETARIO
 - 196 recetas con foto propia (10 + 186), asociadas por ID exacto; datos de recetas sin cambios (MASTER_SPEC §65).
-- Observación para el propietario: 8 "Smoothie bowl proteico" (frutilla, kiwi y espinaca, mango, manzana y avena, pera y
+- Observación para el propietario: 7 "Smoothie bowl proteico" (frutilla, kiwi y espinaca, mango, manzana y avena, pera y
   canela, piña y plátano, plátano y cacao) tienen foto en vaso, no en bowl; se pueden rehacer con --reemplazar.
 - Próxima receta pendiente de foto según el índice: N° 189. Próxima acción técnica: catálogo fuera del HTML + PWA (E1/E4).
 
