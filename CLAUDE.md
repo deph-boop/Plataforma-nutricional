@@ -39,6 +39,9 @@ con mi equipamiento, mi despensa y mis objetivos nutricionales?"
   de GitHub Actions / Cloudflare. No publicar datos personales.
 - Pedir autorización al propietario para: gastos, servicios pagados, borrado de
   datos, migraciones destructivas, despliegues a producción.
+- Autorización permanente del propietario (2026-12-14): se pueden publicar en producción, sin
+  preguntar, cambios que pasen todas las pruebas, no borren datos ni funciones, no gasten dinero
+  y no toquen claves. Lo demás sigue pidiendo autorización. Detalle en docs/PLAN_AUTONOMO.md.
 
 ## Ahorro de tokens
 - Procesar datos con scripts; mostrar solo conteos, muestras pequeñas y errores.

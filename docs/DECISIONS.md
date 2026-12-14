@@ -60,3 +60,8 @@
   no ocupan la base, se sirven con caché y no dependen del Worker. 1000×800 a calidad 80 ≈ 160 KB cada una (las 10 primeras
   son 1250×1000 ≈ 250 KB); 1.560 fotos ≈ 250 MB, dentro de lo razonable para GitHub y Cloudflare (límite 25 MiB por archivo).
 - Si el repositorio se vuelve pesado, la alternativa es R2 (servicio de pago aparte: requiere autorización).
+
+## 2026-12-14 · Publicación sin preguntar (aprobada por el propietario)
+- El propietario respondió "sí" a la regla propuesta: se publican en producción, sin preguntar, los cambios que pasen
+  todas las pruebas, no borren datos ni funciones, no gasten dinero y no toquen claves. Gastos, borrados, claves,
+  terceros y fuentes bloqueadas siguen pidiendo autorización (CLAUDE.md, docs/PLAN_AUTONOMO.md).

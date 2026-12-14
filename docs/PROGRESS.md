@@ -4,7 +4,7 @@
 - docs/PLAN_AUTONOMO.md: semáforo de permisos (solo / aviso / autorización), ciclo de cada tarea y cola de 16 tareas.
 - docs/ESTUDIO_EFICIENCIA_VISUAL.md + scripts/auditoria_app.mjs (informe en docs/AUDITORIA_APP.md; flujo semanal).
 - Arreglado: contraste de "Solo en este equipo" y textos < 11 px (menú, logros, gráfico). Auditoría: 0 y 0.
-- Pendiente de decisión del propietario: regla de publicación permanente (PLAN_AUTONOMO §5).
+- Aprobada por el propietario la regla de publicación permanente (CLAUDE.md, PLAN_AUTONOMO §5).
 - Próxima acción: cola §3 n.º 1, bienvenida corta (TASKS 4.63).
 
 ## Estado actual (2026-12-14) — RECETAS COMO VITRINA DE FOTOS

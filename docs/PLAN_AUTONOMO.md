@@ -14,10 +14,9 @@ ciclo que se sigue en cada una. Se apoya en CLAUDE.md (manda sobre este document
 - Leer y enlazar datos de fuentes ya permitidas (Jumbo, Santa Isabel, Unimarc, Alvi, ODEPA, USDA, Open Food Facts).
 
 🟡 **Lo hago y te aviso en el resumen**:
-- Publicar en el sitio (cada push a main se publica solo). CLAUDE.md pide autorización para "despliegues a producción";
-  hasta ahora se ha tomado tu "continúa" como autorización para publicar cambios **probados que no borran nada**.
-  Si estás de acuerdo, se agrega esa regla a CLAUDE.md para que quede escrita (ver §5). Si no, se trabaja en una rama y
-  tú apruebas cada publicación.
+- Publicar en el sitio (cada push a main se publica solo): permitido sin preguntar para cambios que pasan todas las
+  pruebas, no borran datos ni funciones, no gastan y no tocan claves (regla aprobada el 2026-12-14, §5). Cualquier
+  publicación que no cumpla eso pide autorización.
 - Cambios grandes de estructura (p. ej. sacar el catálogo del HTML): con respaldo y pruebas antes.
 
 🔴 **Necesito tu autorización** (nunca lo hago solo):
@@ -70,6 +69,6 @@ diarios (precios, fichas) mandan correo si fallan → se arreglan primero que to
 - Probar en tu iPhone y contar qué no se entiende (vale más que cualquier estudio).
 - Borrar las ramas viejas `prueba-importa-fotos` y `prueba-importa-fotos2` en GitHub → Branches (Claude no puede).
 
-## 5. Regla propuesta para CLAUDE.md (solo si el propietario la aprueba)
+## 5. Regla aprobada por el propietario el 2026-12-14 (está en CLAUDE.md, Seguridad)
 > Autorización permanente (2026-12-14): se pueden publicar en producción, sin preguntar, cambios que pasen todas las
 > pruebas, no borren datos ni funciones, no gasten dinero y no toquen claves. Lo demás sigue pidiendo autorización.
