@@ -1027,3 +1027,19 @@ Pedido: "cómo puedo automatizarlo … y puedas ayudarme a generar imágenes exa
 - Frenos: sin clave, tope 0, tope de US$ o de imágenes del día alcanzado, 30 recetas esperando revisión. "Regenerar" en modo
   de pago revisa los topes ANTES de borrar las imágenes que ya hay. Errores de OpenAI (clave mala, modelo inexistente) se ven
   en "⚠ Último error" y la receta vuelve a la cola.
+
+## 57. FOTOS HECHAS EN CHATGPT PLUS POR TANDAS (2026-12-14, pedido del propietario)
+Pedido: "quiero empezar a crear todas las imágenes… por tandas… ChatGPT va a ir haciendo las imágenes para incorporarlas todas en un archivo zip".
+- Excel (scripts/excel_prompts_fotos.py): hojas "Cómo usar" (mensaje inicial y final para ChatGPT), "Por hacer" (recetas sin
+  foto propia en tandas de 10; "Mensaje para ChatGPT" = N°, nombre de archivo `NNNN_nombre-receta.png` y el prompt del
+  propietario tal cual) y "Listas". Se rehace después de cada importación.
+- Importador (scripts/importa_fotos.py): lee un .zip o carpeta en memoria; reconoce cada imagen por el N° de 4 dígitos al
+  inicio del nombre (= "ID PDF" del CSV de prompts) o por el nombre de la receta (exacto, o aproximado ≥ 0,85 y marcado para
+  revisar); recorta al centro a 5:4 y guarda JPEG 1000×800 calidad 80 (≈ 160 KB) en app/datos/fotos_propias/<id>.jpg; la receta
+  del recetario (dentro de la app) pasa a `img` + crédito "Propietario · imagen generada con IA (ChatGPT)". No reemplaza fotos
+  propias que ya existen (salvo --reemplazar). Informa repetidas, sin receta y archivos que no son imagen. Hoja de contacto
+  (cuadrícula con N° y nombre) para revisar la tanda. --probar no guarda nada.
+- Automático sin Claude: subir el .zip en GitHub a data/fotos/entrada/ → flujo "Importar fotos de recetas"
+  (.github/workflows/importa-fotos.yml) importa, deja la hoja en data/fotos/hojas/, borra lo procesado de entrada/, corre las
+  pruebas y publica.
+- Tamaño: 1.560 fotos × ~160 KB ≈ 250 MB en el repositorio (ver DECISIONS).

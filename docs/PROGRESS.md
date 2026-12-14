@@ -1,5 +1,11 @@
 # Progreso
 
+## Estado actual (2026-12-14, fotos 11) — FOTOS DE CHATGPT POR TANDAS
+- El propietario tiene ChatGPT Plus y hará las 1.550 fotos que faltan en tandas de 10 (MASTER_SPEC §57).
+- Listo: Excel por tandas (scripts/excel_prompts_fotos.py), importador de .zip (scripts/importa_fotos.py) y flujo
+  automático al subir el .zip a data/fotos/entrada/. Hay 10 recetas con foto propia.
+- Próxima acción: el propietario hace la tanda 1 (N° 1 y 3–11), manda el .zip; se revisa la hoja de contacto.
+
 ## Estado actual (2026-12-11, fotos 10) — FOTOS AUTOMÁTICAS CON OPENAI (APAGADAS)
 - Listo el modo "💳 OpenAI (de pago)" en /fotos-revisar.html (MASTER_SPEC §56): genera sola 1 imagen por receta con el
   prompt del propietario, cada 10 min, hasta los topes. Apagado: sin clave y con tope US$ 0 no gasta nada.

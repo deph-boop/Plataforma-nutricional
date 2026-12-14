@@ -54,3 +54,9 @@
 ## 2026-12-10 · Solo fotos del propietario
 - Por pedido explícito del propietario se eliminan las fotos de bancos (algunas no mostraban la receta). El código del
   flujo de fotos reales se conserva (probado), pero no se puede activar desde la página ni la API.
+
+## 2026-12-14 · Fotos de ChatGPT en el repositorio (1000×800, JPEG 80)
+- Las fotos del propietario van como archivos estáticos en app/datos/fotos_propias/ (igual que las 10 primeras), no en D1:
+  no ocupan la base, se sirven con caché y no dependen del Worker. 1000×800 a calidad 80 ≈ 160 KB cada una (las 10 primeras
+  son 1250×1000 ≈ 250 KB); 1.560 fotos ≈ 250 MB, dentro de lo razonable para GitHub y Cloudflare (límite 25 MiB por archivo).
+- Si el repositorio se vuelve pesado, la alternativa es R2 (servicio de pago aparte: requiere autorización).

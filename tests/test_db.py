@@ -924,3 +924,60 @@ console.log(JSON.stringify(out));
     assert dict(m["g"])["atun"] <= 50 and dict(m["g"])["lentejas"] <= 120
     assert r["imposible"] is None
     assert r["semana"] == {"envases": 4, "costo": 2920}                        # 350 g drenados → 4 latas de 104 g
+
+
+def test_importa_fotos_del_propietario(tmp_path):
+    """Zip de ChatGPT → fotos 1000×800 en fotos_propias y la receta del recetario apunta a ellas (scripts/importa_fotos.py)."""
+    import io, json, shutil, sys, zipfile
+    Image = pytest.importorskip("PIL.Image")       # pillow: lo instala el flujo "pruebas"
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import importa_fotos as imp
+    html = tmp_path / "app.html"; shutil.copy(ROOT / "app" / "Mi alimentacion v1.4.html", html)
+    def img(w, h, fmt="PNG"):
+        b = io.BytesIO(); Image.new("RGB", (w, h), (200, 120, 40)).save(b, fmt); return b.getvalue()
+    z = tmp_path / "tanda1.zip"
+    with zipfile.ZipFile(z, "w") as f:
+        f.writestr("tanda1/0001_arroz-caldoso.png", img(1536, 1024))            # por número
+        f.writestr("Avena cocida con pera y canela.jpg", img(1024, 1536, "JPEG"))   # por nombre, vertical
+        f.writestr("avena cocida con platano y canelaa.webp", img(1200, 960, "WEBP"))  # nombre aproximado
+        f.writestr("0002 avena cacao.png", img(1200, 960))                       # ya tenía foto propia
+        f.writestr("0001 otra vez.png", img(1200, 960))                          # repetida
+        f.writestr("IMG_1234.png", img(1200, 960))                               # sin receta
+        f.writestr("9999.png", img(1200, 960))                                   # N° inexistente
+        f.writestr("0003.jpg", b"no es imagen")                                  # error
+        f.writestr("__MACOSX/._0004.png", b"x"); f.writestr("nota.txt", b"hola")
+    hoja = tmp_path / "hoja.jpg"
+    r = imp.main([str(z), "--html", str(html), "--destino", str(tmp_path / "fotos"), "--hoja", str(hoja)])
+    assert sorted(r["importadas"]) == ["Arroz caldoso con huevo y cebollín", "Avena cocida con pera y canela", "Avena cocida con plátano y canela"]
+    assert r["aproximadas"] == ["avena cocida con platano y canelaa.webp → Avena cocida con plátano y canela"]
+    assert r["ya_tenian"] == ["Avena caliente con cacao y plátano"] and len(r["repetidas"]) == 1 and len(r["errores"]) == 1
+    assert sorted(r["sin_receta"]) == ["9999.png: el N° 9999 no existe", "IMG_1234.png: no se reconoce la receta"]
+    s = html.read_text(encoding="utf-8"); i = s.index(imp.MARCA) + len(imp.MARCA)
+    rec = {x["nombre"]: x for x in json.JSONDecoder().raw_decode(s, i)[0]["recetario.json"]["recetas"]}
+    a = rec["Arroz caldoso con huevo y cebollín"]
+    assert a["img"].startswith("datos/fotos_propias/") and a["credito"]["licencia"] == "imagen generada con IA (ChatGPT)"
+    f = tmp_path / "fotos" / a["img"].split("/")[-1]
+    assert Image.open(f).size == (1000, 800) and Image.open(tmp_path / "fotos" / rec["Avena cocida con pera y canela"]["img"].split("/")[-1]).size == (1000, 800)
+    assert rec["Avena caliente con cacao y plátano"]["img"] == "datos/fotos_propias/avena-cacao-platano.jpg"   # no se reemplaza
+    assert Image.open(hoja).size[0] == 3 * 330 + 10
+    # --probar no guarda nada
+    html2 = tmp_path / "app2.html"; shutil.copy(ROOT / "app" / "Mi alimentacion v1.4.html", html2)
+    r2 = imp.main([str(z), "--html", str(html2), "--destino", str(tmp_path / "f2"), "--probar"])
+    assert len(r2["importadas"]) == 3 and not (tmp_path / "f2").exists() and html2.read_bytes() == (ROOT / "app" / "Mi alimentacion v1.4.html").read_bytes()
+
+
+def test_excel_prompts_fotos(tmp_path):
+    """Excel por tandas de 10: las que ya tienen foto propia van a 'Listas'; cada nombre de archivo lo reconoce el importador."""
+    import sys
+    load_workbook = pytest.importorskip("openpyxl").load_workbook
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import excel_prompts_fotos as ex, importa_fotos as imp
+    x = tmp_path / "p.xlsx"; ex.main(str(x))
+    wb = load_workbook(x); h, l = wb["Por hacer"], wb["Listas"]
+    filas = list(h.iter_rows(min_row=2, values_only=True))
+    assert len(filas) + l.max_row - 1 == 1560 and l.max_row - 1 >= 10
+    assert filas[0][:3] == (1, 1, "Arroz caldoso con huevo y cebollín") and filas[10][0] == 2
+    assert filas[0][7] == "0001_arroz-caldoso-con-huevo-y-cebollin.png" and filas[0][6].startswith("N° 0001 — nombre del archivo: 0001_")
+    assert "Genera UNA fotografía de Arroz caldoso" in filas[0][6]
+    pn = imp.numeros(imp.PROMPTS); pnom = {imp.normaliza(v): v for v in pn.values()}
+    assert all(imp.identifica(f[7], pn, pnom)[0] == f[2] for f in filas)

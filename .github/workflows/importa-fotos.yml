@@ -1,0 +1,61 @@
+# Importa las fotos de recetas que el propietario sube a data/fotos/entrada/ (zip de ChatGPT o imágenes sueltas):
+# scripts/importa_fotos.py las reconoce por N° o nombre, las deja en app/datos/fotos_propias/ y las asigna a su receta.
+# Deja la hoja de contacto en data/fotos/hojas/ para revisar, borra lo ya procesado de entrada/ y publica (push a main).
+name: Importar fotos de recetas
+
+on:
+  push:
+    branches: [main]
+    paths: ["data/fotos/entrada/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: importa-fotos
+  cancel-in-progress: false
+
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Importar
+        run: |
+          set -euo pipefail
+          pip install pillow==12.3.0 pytest==9.1.1
+          sello=$(date -u +%Y-%m-%d_%H%M)
+          shopt -s nullglob nocaseglob
+          sueltas=(data/fotos/entrada/*.{jpg,jpeg,png,webp})
+          zips=(data/fotos/entrada/*.zip)
+          if [ ${#sueltas[@]} -eq 0 ] && [ ${#zips[@]} -eq 0 ]; then echo "Nada que importar."; exit 0; fi
+          mkdir -p data/fotos/hojas
+          if [ ${#sueltas[@]} -gt 0 ]; then
+            mkdir -p /tmp/sueltas && cp "${sueltas[@]}" /tmp/sueltas/
+            python3 scripts/importa_fotos.py /tmp/sueltas --hoja "data/fotos/hojas/${sello}_sueltas.jpg" | tee -a /tmp/resumen.txt
+          fi
+          for z in "${zips[@]}"; do
+            n=$(basename "$z" .zip | tr -c 'A-Za-z0-9_-' '_')
+            python3 scripts/importa_fotos.py "$z" --hoja "data/fotos/hojas/${sello}_${n}.jpg" | tee -a /tmp/resumen.txt
+          done
+          git rm -q --cached --ignore-unmatch "${sueltas[@]}" "${zips[@]}" > /dev/null
+          rm -f "${sueltas[@]}" "${zips[@]}"
+      - name: Pruebas
+        run: python3 -m pytest -q tests
+      - name: Guardar y publicar
+        run: |
+          git config user.name "importa-fotos-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A app/datos/fotos_propias app/datos/recetas_fotos.json app/datos/recetas_detalle "app/Mi alimentacion v1.4.html" data/fotos/hojas data/fotos/entrada
+          if git diff --cached --quiet; then echo "Sin cambios."; exit 0; fi
+          git commit -q -m "Fotos de recetas importadas: $(ls app/datos/fotos_propias/*.jpg | wc -l) con foto propia"
+          for intento in 1 2 3; do
+            if git pull --rebase origin main && git push; then exit 0; fi
+            sleep 10
+          done
+          exit 1

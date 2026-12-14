@@ -1,4 +1,10 @@
 # Cambios
+## 2026-12-14 · Fotos 11: fotos de ChatGPT por tandas
+- scripts/excel_prompts_fotos.py: Excel con 155 tandas de 10, mensaje listo para ChatGPT con N° y nombre de archivo.
+- scripts/importa_fotos.py: importa un .zip de fotos a app/datos/fotos_propias/ (1000×800) y las asigna a sus recetas; hoja de contacto.
+- .github/workflows/importa-fotos.yml: al subir un .zip a data/fotos/entrada/ se importa y publica solo.
+- Pruebas: pillow y openpyxl en el flujo "pruebas".
+
 ## 2026-12-11 · Fotos 10: modo OpenAI automático (apagado, con topes)
 - worker/fotos_reales.js: modo "openai" (MASTER_SPEC §56). Usa la API de imágenes de OpenAI con el prompt del propietario y su
   foto de referencia; 1 imagen por receta; topes de US$ (por defecto 0) y de imágenes por día; tabla openai_uso.
