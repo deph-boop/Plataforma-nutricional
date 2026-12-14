@@ -1963,16 +1963,39 @@ function cargaRecetario(cb){
   });
 }
 /* Precio por gramo de un alimento del catálogo: mediana del precio por kilo/litro de los productos de supermercado
-   enlazados (sin tarjeta); si solo hay precio por unidad, se divide por los gramos de una unidad del catálogo. */
-function precioGramoRef(ref){
-  if(SW_ESTADO !== "listo" || !SW || !ref) return null;
-  if(!SW._porAl){ SW._porAl = {}; SW.items.forEach(x=>{ if(x.al && x.pk>0 && x.disp!==0) (SW._porAl[x.al] = SW._porAl[x.al] || []).push(x); }); }
-  const xs = SW._porAl[ref]; if(!xs) return null;
+   enlazados (sin tarjeta); si solo hay precio por unidad, se divide por los gramos de una unidad del catálogo.
+   La vitrina usa datos/precios_alimento.json (~0,1 MB, lo genera scripts/precios_alimento.mjs con ESTA función) en vez
+   de bajar los 8,6 MB de productos; si los productos ya están cargados (Supermercado), se calcula con ellos. */
+// PRECIOS-ALIMENTO-INICIO
+function preciosPorAlimento(items){        // → {id del catálogo: [precio por gramo (kilo/litro), precio por unidad, n.º de productos]}
+  const por = {}, out = {};
+  items.forEach(x=>{ if(x.al && x.pk>0 && x.disp!==0) (por[x.al] = por[x.al] || []).push(x); });
   const med = l => { l.sort((a,b)=>a-b); return l[Math.floor((l.length-1)/2)]; };
-  const kilo = xs.filter(x=>medidaDe(x)!=="un").map(x=>x.pk);
-  if(kilo.length) return med(kilo)/1000;
-  const c = catPorId(ref), uni = c && c.u ? xs.filter(x=>medidaDe(x)==="un").map(x=>x.pk) : [];
-  return uni.length ? med(uni)/c.u : null;
+  for(const [al, xs] of Object.entries(por)){
+    const kilo = xs.filter(x=>medidaDe(x)!=="un").map(x=>x.pk), uni = xs.filter(x=>medidaDe(x)==="un").map(x=>x.pk);
+    out[al] = [kilo.length ? Math.round(med(kilo)/1000*10000)/10000 : null, uni.length ? Math.round(med(uni)) : null, xs.length];
+  }
+  return out;
+}
+// PRECIOS-ALIMENTO-FIN
+let PA = null, PA_ESTADO = "sin cargar";
+function cargaPreciosAlimento(cb){
+  if(PA_ESTADO === "listo" || PA_ESTADO === "error"){ cb && cb(); return; }
+  if(PA_ESTADO === "cargando") return;
+  PA_ESTADO = "cargando";
+  fetch("datos/precios_alimento.json", {cache:"no-cache"}).then(r=> r.ok ? r.json() : Promise.reject())
+    .then(d=>{ PA = d; PA_ESTADO = "listo"; }).catch(()=>{ PA_ESTADO = "error"; }).finally(()=>cb && cb());
+}
+function hayPrecios(){ return SW_ESTADO === "listo" || PA_ESTADO === "listo"; }
+function precioGramoRef(ref){
+  if(!ref) return null;
+  let t = null;
+  if(SW_ESTADO === "listo" && SW){ if(!SW._pa) SW._pa = preciosPorAlimento(SW.items); t = SW._pa; }
+  else if(PA_ESTADO === "listo" && PA) t = PA.p;
+  const f = t && t[ref]; if(!f) return null;
+  if(f[0] != null) return f[0];
+  const c = catPorId(ref);
+  return f[1] != null && c && c.u ? f[1]/c.u : null;
 }
 /* Ingredientes del recetario como si fueran alimentos (para revisar alergias, estilo y gustos sin agregarlos). */
 function compatRecetario(r){
@@ -1981,7 +2004,7 @@ function compatRecetario(r){
 }
 let EXP_CACHE = null, EXP_CLAVE = "";
 function infoExp(r){
-  const clave = SW_ESTADO + "|" + CAT_ESTADO + "|" + JSON.stringify([S.prefs.alergias, S.prefs.estilo, S.prefs.disgustos, S.prefs.equipos]);
+  const clave = SW_ESTADO + "|" + PA_ESTADO + "|" + CAT_ESTADO + "|" + JSON.stringify([S.prefs.alergias, S.prefs.estilo, S.prefs.disgustos, S.prefs.equipos]);
   if(clave !== EXP_CLAVE){ EXP_CACHE = new Map(); EXP_CLAVE = clave; }
   if(EXP_CACHE.has(r.id)) return EXP_CACHE.get(r.id);
   const por = r.porciones || 1;
@@ -1995,7 +2018,7 @@ function infoExp(r){
     else if(!(NO_COSTEA.test(sinTildes(c.n)) || g < 3)) sinPrecio.push(c.n.split(",")[0]);
   });
   const min = minutosReceta(r);
-  const x = {kcal, prot, carb, gras, sinDato, min, costo: SW_ESTADO==="listo" ? costo : null, sinPrecio, compat: compatRecetario(r), foto: !!srcFoto(r)};
+  const x = {kcal, prot, carb, gras, sinDato, min, costo: hayPrecios() ? costo : null, sinPrecio, compat: compatRecetario(r), foto: !!srcFoto(r)};
   EXP_CACHE.set(r.id, x); return x;
 }
 function textoCostoExp(x){
@@ -2029,7 +2052,7 @@ function tarjetaExp({r, x}){
 function gridExplorar(){
   const {lista} = listaExplorar();
   const fotos = lista.filter(y=>y.x.foto).length;
-  return `<div class="chico" style="margin:-.2rem 0 .5rem">${numCL(lista.length)} receta${lista.length===1?"":"s"}${fotos ? ` · ${numCL(fotos)} con foto` : ""}${SW_ESTADO!=="listo" && SW_ESTADO!=="error" ? " · cargando precios…" : ""}</div>
+  return `<div class="chico" style="margin:-.2rem 0 .5rem">${numCL(lista.length)} receta${lista.length===1?"":"s"}${fotos ? ` · ${numCL(fotos)} con foto` : ""}${!hayPrecios() && PA_ESTADO!=="error" ? " · cargando precios…" : ""}</div>
     ${lista.length ? `<div class="recetas-grid">${lista.slice(0, EXP_N).map(tarjetaExp).join("")}</div>` : `<div class="tarjeta"><div class="vacio">Ninguna receta coincide. Prueba quitando un filtro.</div></div>`}
     ${lista.length > EXP_N ? `<button class="btn sec bloque" id="exp-mas">Ver más recetas (quedan ${numCL(lista.length - EXP_N)})</button>` : ""}
     ${lista.length ? `<button class="btn gris chica bloque" id="exp-todas" style="margin-top:.6rem">Agregar las ${numCL(lista.length)} a mis recetas</button>` : ""}`;
@@ -2039,7 +2062,7 @@ function vistaExplorar(){
     if(REC_ESTADO !== "cargando" && REC_ESTADO !== "error") cargaRecetario(()=>{ if(TAB==="recetas") render(); });
     return `<div class="tarjeta"><div class="vacio">${REC_ESTADO==="error" ? "No pude cargar el recetario. Revisa la conexión y vuelve a abrir Recetas." : "Cargando recetas…"}</div></div>`;
   }
-  if(SW_ESTADO === "sin cargar"){ cargaSuperWeb(); const t = setInterval(()=>{ if(SW_ESTADO==="listo"||SW_ESTADO==="error"){ clearInterval(t); if(TAB==="recetas" && REC_VISTA_ACTUAL()==="explorar" && !$("#modal")) pintaGridExplorar(); } }, 300); }
+  if(PA_ESTADO === "sin cargar") cargaPreciosAlimento(()=>{ if(TAB==="recetas" && !RECETA_ABIERTA){ if(FICHA_REC) render(); else if(REC_VISTA_ACTUAL()==="explorar") pintaGridExplorar(); } });
   const {compat} = listaExplorar();
   return `
   <div class="buscador"><span>🔎</span><input id="exp-busca" type="search" placeholder="Buscar entre ${numCL(RECETARIO.recetas.length)} recetas" value="${esc(EXP_BUSCA)}" aria-label="Buscar receta"></div>
@@ -2121,6 +2144,7 @@ function cierraFichaRecetario(){ FICHA_REC = null; render(); window.scrollTo(0, 
 function vistaFichaRecetario(){
   const r = RECETARIO && RECETARIO.recetas.find(x=>x.id===FICHA_REC);
   if(!r){ FICHA_REC = null; return vistaRecetas(); }
+  if(PA_ESTADO === "sin cargar") cargaPreciosAlimento(()=>{ if(TAB==="recetas" && FICHA_REC) render(); });
   const x = infoExp(r), src = srcFoto(r), mia = S.recetas.find(y=>y.ref===r.id), base = r.porciones || 1;
   const por = FICHA_POR || base, f = por/base;
   const ing = (r.ing||[]).map(i=>{ const c = catPorId(i.ref);
@@ -2135,7 +2159,7 @@ function vistaFichaRecetario(){
   <h3 class="ficha-h">Por porción</h3>
   ${macrosFicha({kcal:x.kcal, prot:x.prot, carb:x.carb, gras:x.gras}, metas(), ()=>x.sinDato ? "≥ " : "")}
   ${x.sinDato ? `<div class="chico">A algún ingrediente le faltan datos: las cifras son un mínimo.</div>` : ""}
-  <div class="ficha-costo">💰 ${costo ? `<strong>${costo}</strong> · precio online sin tarjeta` : (SW_ESTADO==="listo" ? "sin precio" : "cargando precios…")}${x.sinPrecio.length ? `<div class="chico">sin precio: ${esc(x.sinPrecio.slice(0,4).join(", "))}</div>` : ""}</div>
+  <div class="ficha-costo">💰 ${costo ? `<strong>${costo}</strong> · precio online sin tarjeta` : (hayPrecios() || PA_ESTADO==="error" ? "sin precio" : "cargando precios…")}${x.sinPrecio.length ? `<div class="chico">sin precio: ${esc(x.sinPrecio.slice(0,4).join(", "))}</div>` : ""}</div>
   ${boton}
   <div class="tarjeta" style="margin-top:.9rem">
     <div class="fila sep"><h3 style="margin:0">Ingredientes</h3>

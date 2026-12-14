@@ -1095,3 +1095,14 @@ Pedido: "quiero empezar a crear todas las imágenes… por tandas… ChatGPT va 
   de gas/luz y agua, % de calorías). No se quitó nada de la ficha anterior.
 - Recetario: la vista previa pasa a ser esta ficha; "＋ Agregar a mis recetas" bajo el costo; volver deja la cuadrícula
   donde estaba.
+
+## 63. PRECIOS LIVIANOS PARA LA VITRINA DE RECETAS (2026-12-14, estudio visual E2)
+- La vitrina de Recetas y la ficha ya no bajan supermercados.json (8,6 MB; 1,7 MB comprimido). Usan
+  app/datos/precios_alimento.json (80 KB; 19 KB comprimido): por alimento del catálogo, [precio por gramo = mediana de
+  kilo/litro sin tarjeta, precio por unidad = mediana, n.º de productos]. Dato desconocido = null.
+- Lo genera scripts/precios_alimento.mjs con las MISMAS funciones de la app (porMedida, preciosPorAlimento, sacadas del
+  HTML), así no hay dos cálculos distintos. Lo corren los flujos precios-supermercados y precios-smu después de
+  actualizar supermercados.json.
+- Si la lista completa ya está cargada (Compras, Despensa), la vitrina la usa directamente.
+- Pruebas: test_precios_alimento_al_dia (archivo igual al regenerado; nunca 0) y test_app_recetario_vitrina (mismos
+  costos con el archivo liviano que con la lista completa). Verificado en navegador: 1.560 recetas, 0 diferencias.

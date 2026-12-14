@@ -1055,12 +1055,16 @@ out.pgArroz = precioGramoRef(arroz.i); out.pgHuevo = precioGramoRef(hv.i) * hv.u
 // todos los ingredientes con precio salvo la carne de vacuno → esas recetas quedan al final ("≥")
 const refs = [...new Set(RECETARIO.recetas.flatMap(r=>r.ing.map(i=>i.ref)))].filter(i=>i!==arroz.i && i!==hv.i);
 SW.items.push(...refs.filter(i=>!/^(carne de )?vacuno|^beef/i.test((catPorId(i)||{}).n||"")).map((i,k)=>({al:i, pk:1000 + (k%7)*500, u:"g"})));
-SW._porAl = null; EXP_CLAVE = "";
+SW._pa = null; EXP_CLAVE = "";
 EXP_ORDEN = "barata";
 const cs = listaExplorar().lista.map(y=>y.x.sinPrecio.length ? null : y.x.costo);
 const conPrecio = cs.filter(c=>c != null);
 out.barataOrden = conPrecio.every((c,i)=>!i || conPrecio[i-1] <= c) && cs.indexOf(null) >= conPrecio.length;
 out.nConPrecio = conPrecio.length; out.nSinPrecio = cs.length - conPrecio.length;
+// §63: el archivo liviano (PA) da los mismos costos que la lista completa de supermercados (SW)
+PA = {p: preciosPorAlimento(SW.items)}; PA_ESTADO = "listo"; SW = null; SW_ESTADO = "sin cargar"; EXP_CLAVE = "";
+const cs2 = listaExplorar().lista.map(y=>y.x.sinPrecio.length ? null : y.x.costo);
+out.mismoConPA = JSON.stringify(cs2) === JSON.stringify(cs);
 console.log(JSON.stringify(out));
 """
     r = json.loads(subprocess.run(["node", "-e", js, str(tmp_path)], check=True, capture_output=True, text=True).stdout)
@@ -1072,6 +1076,7 @@ console.log(JSON.stringify(out));
     assert r["rapidas"] and 0 < r["nRapidas"] < r["total"] and r["postres"] and r["busca"]
     assert r["pgArroz"] == 2 and r["pgHuevo"] == 300 and r["pgNada"] is None
     assert r["barataOrden"] and r["nConPrecio"] > 1000 and r["nSinPrecio"] >= 1, r
+    assert r["mismoConPA"]
 
 
 def test_app_bienvenida_corta():
@@ -1133,3 +1138,20 @@ def test_app_ficha_receta():
         assert i in mia, i
     assert "data-foto-grande" in html and "function verFotoGrande(" in html
     assert "function modalVistaReceta(id){ abreFichaRecetario(id); }" in html
+
+
+def test_precios_alimento_al_dia(tmp_path):
+    """§63: app/datos/precios_alimento.json (78 KB) es el resumen exacto de supermercados.json (8,6 MB) que usa la
+    vitrina de Recetas; se regenera con las mismas funciones de la app y debe coincidir con el archivo publicado."""
+    sal = tmp_path / "pa.json"
+    subprocess.run(["node", str(ROOT / "scripts" / "precios_alimento.mjs"), str(ROOT / "app" / "datos" / "supermercados.json"), str(sal)],
+                   check=True, capture_output=True, text=True)
+    nuevo = json.loads(sal.read_text(encoding="utf-8"))
+    viejo = json.loads((ROOT / "app" / "datos" / "precios_alimento.json").read_text(encoding="utf-8"))
+    assert nuevo == viejo, "precios_alimento.json desactualizado: correr node scripts/precios_alimento.mjs"
+    assert len(viejo["p"]) > 1000
+    for f in viejo["p"].values():   # [por gramo | null, por unidad | null, n.º] — nunca 0 inventado
+        assert len(f) == 3 and f[2] >= 1 and (f[0] is None or f[0] > 0) and (f[1] is None or f[1] > 0)
+    html = HTML.read_text(encoding="utf-8")
+    vit = html[html.index("function vistaExplorar("):html.index("function conectaExplorar(")]
+    assert "cargaPreciosAlimento(" in vit and "cargaSuperWeb(" not in vit, "la vitrina no debe bajar los 8,6 MB"

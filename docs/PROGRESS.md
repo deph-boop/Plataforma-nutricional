@@ -1,5 +1,11 @@
 # Progreso
 
+## Estado actual (2026-12-14) — PRECIOS LIVIANOS PARA RECETAS
+- La vitrina de Recetas baja 19 KB de precios en vez de 1,7 MB (comprimido); mismos costos en las 1.560 recetas
+  (MASTER_SPEC §63). 2.336 alimentos con precio (2.259 por kilo/litro, 171 por unidad).
+- Fotos: el propietario las tendrá en ~1 semana. Próxima acción: miniaturas 480 px en el importador (TASKS 4.68 E3),
+  luego catálogo fuera del HTML + app instalable (E1/E4): hoy Recetas baja además datos/catalogo.json (4,4 MB).
+
 ## Estado actual (2026-12-14) — FICHA DE RECETA CON FOTO GRANDE
 - Pedido del propietario: tocar una receta abre la foto grande (ampliable) y abajo macros, ingredientes y preparación
   (MASTER_SPEC §62). Probado en iPhone simulado, claro y oscuro; la auditoría ahora revisa también la ficha.

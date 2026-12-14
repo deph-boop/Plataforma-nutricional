@@ -36,6 +36,7 @@ jobs:
           cp app/datos/supermercados.json /tmp/supermercados_previo.json 2>/dev/null || true
           python3 scripts/export_app_supermercados.py data/nutricion.db app/datos/supermercados.json --previo /tmp/supermercados_previo.json
           python3 scripts/historial_precios.py /tmp/supermercados_previo.json app/datos/supermercados.json data/supermercados/historial
+          node scripts/precios_alimento.mjs   # precios por alimento para la vitrina de recetas (~80 KB)
       - name: Pruebas
         run: |
           pip install pytest==9.1.1
@@ -45,7 +46,7 @@ jobs:
           if git diff --quiet -- app/datos/supermercados.json; then echo "Sin cambios."; exit 0; fi   # incluye etiquetas de data/supermercados/fichas.jsonl
           git config user.name "precios-supermercados-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/datos/supermercados.json data/supermercados/historial
+          git add app/datos/supermercados.json app/datos/precios_alimento.json data/supermercados/historial
           git commit -m "Precios supermercados online: $(python3 -c "import json;print(json.load(open('app/datos/supermercados.json'))['version'])")"
           git pull --rebase origin main
           git push

@@ -1,4 +1,9 @@
 # Cambios
+## 2026-12-14 · Precios livianos para la vitrina de recetas (estudio visual E2)
+- datos: nuevo app/datos/precios_alimento.json (80 KB) generado por scripts/precios_alimento.mjs; lo actualizan los
+  flujos de precios. app: Recetas lo usa en vez de supermercados.json (8,6 MB).
+- Pruebas: test_precios_alimento_al_dia; test_app_recetario_vitrina compara ambos caminos.
+
 ## 2026-12-14 · Ficha de receta con foto grande
 - app: ficha a pantalla completa (foto arriba, se abre en grande; macros en 4 casillas con % del día; ingredientes
   con porciones; pasos numerados; más información abajo). La usan mis recetas y el recetario. − / + de 44 px.

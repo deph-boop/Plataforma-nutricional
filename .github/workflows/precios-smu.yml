@@ -40,11 +40,12 @@ jobs:
           cp app/datos/supermercados.json /tmp/previo.json
           python3 scripts/agrega_smu_app.py app/datos/supermercados.json data/supermercados/smu
           python3 scripts/historial_precios.py /tmp/previo.json app/datos/supermercados.json data/supermercados/historial
+          node scripts/precios_alimento.mjs   # precios por alimento para la vitrina de recetas (~80 KB)
           pip install -q pytest==9.1.1
           python3 -m pytest -q tests
       - name: Guardar si cambió
         run: |
-          git add data/supermercados/smu app/datos/supermercados.json data/supermercados/historial
+          git add data/supermercados/smu app/datos/supermercados.json app/datos/precios_alimento.json data/supermercados/historial
           if git diff --cached --quiet; then echo "Sin cambios."; exit 0; fi
           git config user.name "precios-smu-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
