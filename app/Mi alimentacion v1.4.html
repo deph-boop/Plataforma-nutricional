@@ -183,6 +183,9 @@ header.top h1{font-size:1.5rem;font-weight:800;letter-spacing:-.01em}
 .buscador{position:relative;margin-bottom:.6rem}
 .buscador input{padding-left:2.2rem;border-radius:12px}
 .buscador span{position:absolute;left:.75rem;top:50%;transform:translateY(-50%);color:var(--gris);pointer-events:none}
+.segmento{display:grid;grid-template-columns:1fr 1fr;gap:.25rem;background:var(--suave);border-radius:14px;padding:.25rem;margin-bottom:.8rem}
+.segmento button{border:0;background:transparent;border-radius:11px;min-height:44px;font-weight:600;font-size:.9rem;color:var(--gris)}
+.segmento button.on{background:var(--blanco);color:var(--verde);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .recetas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:.7rem;margin-bottom:.8rem}
 .rcard{position:relative;background:var(--blanco);border:1px solid var(--linea);border-radius:16px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;padding:0;color:var(--tinta);box-shadow:0 1px 3px rgba(0,0,0,.06);transition:transform .15s ease}
 .rcard:active{transform:scale(.98)}
@@ -1534,7 +1537,7 @@ function vistaCompras(){
 }
 
 /* ---------- vista: RECETAS ---------- */
-let RECETA_ABIERTA = null, PORCIONES_VISTA = null, REC_BUSCA = "", REC_ORDEN = "az", REC_COMPAT = false, REC_FAV = false, REC_CAT = "", REC_LIBRO = "";
+let RECETA_ABIERTA = null, PORCIONES_VISTA = null, REC_BUSCA = "", REC_ORDEN = "fotos", REC_COMPAT = false, REC_FAV = false, REC_CAT = "", REC_LIBRO = "";
 /* §17 categorías del recetario */
 const REC_CATS = [["","Todas"],["chilena","🇨🇱 Chilenas"],["rapida","⏱ 30 min o menos"],["veg","🥬 Vegetarianas"],["proteina","💪 25 g+ proteína"],
   ["economica","💲 Económicas"],["sopas","🥣 Sopas y cremas"],["ensaladas","🥗 Ensaladas"],["pescado","🐟 Pescados y mariscos"],["legumbres","🫘 Legumbres"],
@@ -1576,15 +1579,20 @@ function enCategoria(r, c){
 
 function vistaRecetas(){
   if(RECETA_ABIERTA) return vistaRecetaDetalle();
-  return `
+  const v = REC_VISTA_ACTUAL();
+  const n = RECETARIO ? RECETARIO.recetas.length : null;
+  const sel = `<div class="segmento" role="tablist">
+    <button role="tab" data-rec-vista="explorar" aria-selected="${v==="explorar"}" class="${v==="explorar"?"on":""}">🍽 Recetario${n ? ` (${numCL(n)})` : ""}</button>
+    <button role="tab" data-rec-vista="mias" aria-selected="${v==="mias"}" class="${v==="mias"?"on":""}">⭐ Mis recetas (${numCL(S.recetas.length)})</button></div>`;
+  if(v === "explorar") return sel + vistaExplorar();
+  return sel + `
   <div class="grid2" style="margin-bottom:.5rem">
     <button class="btn" id="nueva-receta">+ Nueva receta</button>
-    <button class="btn sec" id="abre-recetario">Recetario</button>
+    <button class="btn sec" id="pegar-receta">📋 Pegar una receta</button>
   </div>
-  <button class="btn gris chica bloque" id="pegar-receta" style="margin-bottom:.8rem">📋 Pegar una receta (texto)</button>
   ${S.recetas.length ? `
   <div class="buscador"><span>🔎</span><input id="rec-busca" type="search" placeholder="Buscar en tus ${S.recetas.length} recetas" value="${esc(REC_BUSCA)}" aria-label="Buscar receta"></div>
-  <div class="chips" style="margin:-.1rem 0 .7rem">${[["az","A-Z"],["barata","Más barata"],["proteina","Más proteína"],["rapida","Más rápida"]].map(([k,t])=>
+  <div class="chips" style="margin:-.1rem 0 .7rem">${[["fotos","✨ Destacadas"],["az","A-Z"],["barata","Más barata"],["proteina","Más proteína"],["rapida","Más rápida"]].map(([k,t])=>
     `<button data-rec-orden="${k}" class="${REC_ORDEN===k?"on":""}">${t}</button>`).join("")}<button id="rec-compat" class="${REC_COMPAT?"on":""}">✓ Compatibles conmigo</button><button id="rec-fav" class="${REC_FAV?"on":""}">❤️ Favoritas (${S.recetas.filter(r=>r.fav).length})</button></div>
   <div class="chips desliza" style="margin:-.3rem 0 .7rem">${REC_CATS.map(([k,t])=>`<button data-rec-cat="${k}" class="${REC_CAT===k?"on":""}">${t}</button>`).join("")}</div>
   <div class="chips desliza" style="margin:-.3rem 0 .7rem">${libros().map(l=>`<button data-rec-libro="${esc(l.id)}" class="${REC_LIBRO===l.id?"on":""}">📚 ${esc(l.nombre)} (${l.recetas.filter(id=>receta(id)).length})</button>`).join("")}<button id="rec-libros">📚 ${libros().length ? "Mis libros" : "Crear un libro"}</button></div>
@@ -1600,14 +1608,15 @@ function vistaRecetas(){
         c.sinPrecio.length ? (c.costo>0 ? "≥ "+clp(c.costoPorcion)+" /porción" : "") : clp(c.costoPorcion)+" /porción");
     }).join("")}</div>
   <div class="vacio" id="rec-nada" style="display:none">Ninguna receta coincide con la búsqueda.</div>`
-  : `<div class="tarjeta"><div class="vacio">Aún no tienes recetas. Agrega las del recetario chileno o crea la primera eligiendo alimentos y sus gramos.</div></div>`}`;
+  : `<div class="tarjeta"><div class="vacio">Aún no tienes recetas propias. Elige del <button class="btn sec chica" data-rec-vista="explorar">🍽 Recetario</button> o crea la primera eligiendo alimentos y sus gramos.</div></div>`}`;
 }
 function ordenaRecetas(lista){
   const xs = lista.map(r=>({r, c: calculaReceta(r,null)}));
   const k = {
     barata: x => x.c.sinPrecio.length ? Infinity : x.c.costoPorcion,
     proteina: x => -(x.c.porPorcion.prot||0),
-    rapida: x => minutosReceta(x.r) ?? Infinity
+    rapida: x => minutosReceta(x.r) ?? Infinity,
+    fotos: x => srcFoto(x.r) ? 0 : 1                // con foto primero (vitrina)
   }[REC_ORDEN];
   return xs.sort((a,b)=> k ? (k(a)-k(b) || a.r.nombre.localeCompare(b.r.nombre,"es")) : a.r.nombre.localeCompare(b.r.nombre,"es"));
 }
@@ -1897,6 +1906,169 @@ function abreRecetario(){
       .finally(()=> modalRecetario());
   });
 }
+/* ---------- EXPLORAR-INICIO: el recetario como vitrina de fotos (docs/ESTUDIO_DISENO_MARKETING.md, A1; 2026-12-14) ----------
+   La pestaña Recetas muestra el recetario completo en cuadrícula de fotos, con filtros (momento, rápidas, compatibles)
+   y orden (destacadas = con foto primero, más baratas, más proteína, más rápidas). Cada tarjeta trae minutos, proteína
+   y $ por porción (precio online del supermercado; "≥" si falta el precio de algún ingrediente que pesa). Tocar una
+   receta abre su vista previa; "Agregar" la copia a "Mis recetas" (traeRecetas). */
+let REC_VISTA = null, EXP_MOM = "", EXP_ORDEN = "destacadas", EXP_RAPIDA = false, EXP_COMPAT = null, EXP_BUSCA = "", EXP_N = 24;
+const EXP_PAGINA = 24, EXP_MIN_RAPIDA = 20;
+const EXP_MOMENTOS = [["","Todas"],["desayuno","☕ Desayuno"],["almuerzo","🍲 Almuerzo"],["cena","🌙 Cena"],["colacion","🍎 Colación"],
+  ["postentreno","💪 Post-entreno"],["ensalada","🥗 Ensaladas"],["postre","🍮 Postres"]];
+const EXP_ORDENES = [["destacadas","✨ Destacadas"],["barata","💸 Más baratas"],["proteina","💪 Más proteína"],["rapida","⚡ Más rápidas"]];
+const NO_COSTEA = /^(sal\b|agua\b|especias|pimienta|oregano|comino|ajo en polvo|canela|bicarbonato|polvo de hornear|levadura)/;
+let REC_ESPERAN = [];
+const numCL = x => Number(x).toLocaleString("es-CL");
+function cargaRecetario(cb){
+  if(RECETARIO){ REC_ESTADO = "listo"; cb && cb(); return; }
+  if(cb) REC_ESPERAN.push(cb);
+  if(REC_ESTADO === "cargando") return;
+  REC_ESTADO = "cargando";
+  const fin = ()=>{ const l = REC_ESPERAN; REC_ESPERAN = []; l.forEach(f=>f()); };
+  cargaCatalogo(()=>{
+    if(CAT_ESTADO !== "listo"){ REC_ESTADO = "error"; return fin(); }
+    fetch("recetario.json").then(r=>{ if(!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then(j=>{ RECETARIO = j; REC_ESTADO = "listo"; }).catch(()=>{ REC_ESTADO = "error"; }).finally(fin);
+  });
+}
+/* Precio por gramo de un alimento del catálogo: mediana del precio por kilo/litro de los productos de supermercado
+   enlazados (sin tarjeta); si solo hay precio por unidad, se divide por los gramos de una unidad del catálogo. */
+function precioGramoRef(ref){
+  if(SW_ESTADO !== "listo" || !SW || !ref) return null;
+  if(!SW._porAl){ SW._porAl = {}; SW.items.forEach(x=>{ if(x.al && x.pk>0 && x.disp!==0) (SW._porAl[x.al] = SW._porAl[x.al] || []).push(x); }); }
+  const xs = SW._porAl[ref]; if(!xs) return null;
+  const med = l => { l.sort((a,b)=>a-b); return l[Math.floor((l.length-1)/2)]; };
+  const kilo = xs.filter(x=>medidaDe(x)!=="un").map(x=>x.pk);
+  if(kilo.length) return med(kilo)/1000;
+  const c = catPorId(ref), uni = c && c.u ? xs.filter(x=>medidaDe(x)==="un").map(x=>x.pk) : [];
+  return uni.length ? med(uni)/c.u : null;
+}
+/* Ingredientes del recetario como si fueran alimentos (para revisar alergias, estilo y gustos sin agregarlos). */
+function compatRecetario(r){
+  const als = (r.ing||[]).map(i=>{ const c = catPorId(i.ref); return c ? {nombre:c.n, nombreOriginal:c.o||"", cat:c.c} : null; });
+  return compatibilidad({nombre:r.nombre, pasos:r.pasos||[], ing:als.map((a,k)=>({alim:k}))}, k => als[k] || undefined);
+}
+let EXP_CACHE = null, EXP_CLAVE = "";
+function infoExp(r){
+  const clave = SW_ESTADO + "|" + CAT_ESTADO + "|" + JSON.stringify([S.prefs.alergias, S.prefs.estilo, S.prefs.disgustos, S.prefs.equipos]);
+  if(clave !== EXP_CLAVE){ EXP_CACHE = new Map(); EXP_CLAVE = clave; }
+  if(EXP_CACHE.has(r.id)) return EXP_CACHE.get(r.id);
+  const por = r.porciones || 1;
+  let kcal = 0, prot = 0, carb = 0, gras = 0, costo = 0, sinPrecio = [], sinDato = false;
+  (r.ing||[]).forEach(i=>{
+    const c = catPorId(i.ref), g = (+i.g||0)/por; if(!c){ sinDato = true; return; }
+    kcal += (c.k||0)*g/100; prot += (c.p||0)*g/100; carb += (c.h>0?c.h:0)*g/100; gras += (c.g||0)*g/100;
+    if(c.k == null || c.p == null) sinDato = true;
+    const pg = precioGramoRef(c.i);
+    if(pg != null) costo += pg*g;
+    else if(!(NO_COSTEA.test(sinTildes(c.n)) || g < 3)) sinPrecio.push(c.n.split(",")[0]);
+  });
+  const min = minutosReceta(r);
+  const x = {kcal, prot, carb, gras, sinDato, min, costo: SW_ESTADO==="listo" ? costo : null, sinPrecio, compat: compatRecetario(r), foto: !!srcFoto(r)};
+  EXP_CACHE.set(r.id, x); return x;
+}
+function textoCostoExp(x){
+  if(x.costo == null) return "";
+  if(x.sinPrecio.length) return x.costo > 0 ? `≥ ${clp(x.costo)} /porción` : "";
+  return `${clp(x.costo)} /porción`;
+}
+function listaExplorar(){
+  const rs = RECETARIO ? RECETARIO.recetas||[] : [];
+  const conPrefs = (S.prefs.alergias||[]).length || !!ESTILO_EXCLUYE[S.prefs.estilo] || (S.prefs.disgustos||[]).length;
+  const compat = EXP_COMPAT == null ? !!conPrefs : EXP_COMPAT;
+  const q = sinTildes(EXP_BUSCA.trim());
+  const xs = rs.filter(r=>(!EXP_MOM || r.momento===EXP_MOM) && (!q || sinTildes(r.nombre).includes(q))).map(r=>({r, x: infoExp(r)}))
+    .filter(({x})=> (!EXP_RAPIDA || (x.min != null && x.min <= EXP_MIN_RAPIDA)) && (!compat || x.compat.ok));
+  const nombre = (a,b)=>a.r.nombre.localeCompare(b.r.nombre,"es");
+  const k = {
+    destacadas: (a,b)=> (b.x.foto - a.x.foto) || nombre(a,b),
+    barata: (a,b)=> ((a.x.costo==null||a.x.sinPrecio.length ? Infinity : a.x.costo) - (b.x.costo==null||b.x.sinPrecio.length ? Infinity : b.x.costo)) || nombre(a,b),
+    proteina: (a,b)=> (b.x.prot - a.x.prot) || nombre(a,b),
+    rapida: (a,b)=> ((a.x.min ?? Infinity) - (b.x.min ?? Infinity)) || nombre(a,b)
+  }[EXP_ORDEN] || nombre;
+  return {lista: xs.sort(k), compat, total: rs.length};
+}
+function tarjetaExp({r, x}){
+  const ya = S.recetas.some(y=>y.ref===r.id);
+  return tarjetaReceta(r, `data-exp="${esc(r.id)}" role="button" tabindex="0"`,
+    `${x.min ? `${x.min} min · ` : ""}${r0(x.prot)} g prot · ${r0(x.kcal)} kcal`,
+    (x.compat.ok ? "" : `<span class="pastilla mal">⚠ ${esc(x.compat.motivos[0])}</span> `) + (ya ? '<span class="pastilla ok">✓ en mis recetas</span>' : ""),
+    textoCostoExp(x));
+}
+function gridExplorar(){
+  const {lista} = listaExplorar();
+  const fotos = lista.filter(y=>y.x.foto).length;
+  return `<div class="chico" style="margin:-.2rem 0 .5rem">${numCL(lista.length)} receta${lista.length===1?"":"s"}${fotos ? ` · ${numCL(fotos)} con foto` : ""}${SW_ESTADO!=="listo" && SW_ESTADO!=="error" ? " · cargando precios…" : ""}</div>
+    ${lista.length ? `<div class="recetas-grid">${lista.slice(0, EXP_N).map(tarjetaExp).join("")}</div>` : `<div class="tarjeta"><div class="vacio">Ninguna receta coincide. Prueba quitando un filtro.</div></div>`}
+    ${lista.length > EXP_N ? `<button class="btn sec bloque" id="exp-mas">Ver más recetas (quedan ${numCL(lista.length - EXP_N)})</button>` : ""}
+    ${lista.length ? `<button class="btn gris chica bloque" id="exp-todas" style="margin-top:.6rem">Agregar las ${numCL(lista.length)} a mis recetas</button>` : ""}`;
+}
+function vistaExplorar(){
+  if(!RECETARIO){
+    if(REC_ESTADO !== "cargando" && REC_ESTADO !== "error") cargaRecetario(()=>{ if(TAB==="recetas") render(); });
+    return `<div class="tarjeta"><div class="vacio">${REC_ESTADO==="error" ? "No pude cargar el recetario. Revisa la conexión y vuelve a abrir Recetas." : "Cargando recetas…"}</div></div>`;
+  }
+  if(SW_ESTADO === "sin cargar"){ cargaSuperWeb(); const t = setInterval(()=>{ if(SW_ESTADO==="listo"||SW_ESTADO==="error"){ clearInterval(t); if(TAB==="recetas" && REC_VISTA_ACTUAL()==="explorar" && !$("#modal")) pintaGridExplorar(); } }, 300); }
+  const {compat} = listaExplorar();
+  return `
+  <div class="buscador"><span>🔎</span><input id="exp-busca" type="search" placeholder="Buscar entre ${numCL(RECETARIO.recetas.length)} recetas" value="${esc(EXP_BUSCA)}" aria-label="Buscar receta"></div>
+  <div class="chips desliza" style="margin:-.1rem 0 .5rem">${EXP_MOMENTOS.map(([k,t])=>`<button data-exp-mom="${k}" class="${EXP_MOM===k?"on":""}">${t}</button>`).join("")}</div>
+  <div class="chips desliza" style="margin:-.2rem 0 .7rem">${EXP_ORDENES.map(([k,t])=>`<button data-exp-orden="${k}" class="${EXP_ORDEN===k?"on":""}">${t}</button>`).join("")}<button id="exp-rapida" class="${EXP_RAPIDA?"on":""}">⏱ Hasta ${EXP_MIN_RAPIDA} min</button><button id="exp-compat" class="${compat?"on":""}">✓ Compatibles conmigo</button></div>
+  <div id="exp-grid">${gridExplorar()}</div>`;
+}
+function REC_VISTA_ACTUAL(){ return REC_VISTA || (S.recetas.length ? "mias" : "explorar"); }
+function pintaGridExplorar(){ const g = $("#exp-grid"); if(!g) return; g.innerHTML = gridExplorar(); conectaGridExplorar(); }
+function conectaGridExplorar(){
+  document.querySelectorAll("#exp-grid [data-exp]").forEach(c=>{
+    c.addEventListener("click", ()=>modalVistaReceta(c.dataset.exp));
+    c.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); modalVistaReceta(c.dataset.exp); } });
+  });
+  if($("#exp-mas")) $("#exp-mas").addEventListener("click", ()=>{ EXP_N += EXP_PAGINA; pintaGridExplorar(); });
+  if($("#exp-todas")) $("#exp-todas").addEventListener("click", ()=>{
+    const {lista} = listaExplorar();
+    if(!confirm(`¿Agregar ${lista.length} recetas a "Mis recetas"? Sus ingredientes pasan a tus alimentos.`)) return;
+    const t = traeRecetas(lista.map(y=>y.r)); alert(t.msg);
+  });
+}
+function conectaExplorar(){
+  document.querySelectorAll("[data-rec-vista]").forEach(b=>b.addEventListener("click", ()=>{ REC_VISTA = b.dataset.recVista; render(); window.scrollTo(0,0); }));
+  if(!$("#exp-grid")) return;
+  let espera = null;
+  $("#exp-busca").addEventListener("input", e=>{ EXP_BUSCA = e.target.value; EXP_N = EXP_PAGINA; clearTimeout(espera); espera = setTimeout(pintaGridExplorar, 180); });
+  document.querySelectorAll("[data-exp-mom]").forEach(b=>b.addEventListener("click", ()=>{ EXP_MOM = b.dataset.expMom; EXP_N = EXP_PAGINA; render(); }));
+  document.querySelectorAll("[data-exp-orden]").forEach(b=>b.addEventListener("click", ()=>{ EXP_ORDEN = b.dataset.expOrden; EXP_N = EXP_PAGINA; render(); }));
+  $("#exp-rapida").addEventListener("click", ()=>{ EXP_RAPIDA = !EXP_RAPIDA; EXP_N = EXP_PAGINA; render(); });
+  $("#exp-compat").addEventListener("click", ()=>{ EXP_COMPAT = !listaExplorar().compat; EXP_N = EXP_PAGINA; render(); });
+  conectaGridExplorar();
+}
+const NOMBRE_MOMENTO = {desayuno:"Desayuno", almuerzo:"Almuerzo", cena:"Cena", colacion:"Colación", postentreno:"Post-entreno", ensalada:"Ensalada para acompañar", postre:"Postre"};
+function modalVistaReceta(id){
+  const r = RECETARIO && RECETARIO.recetas.find(x=>x.id===id); if(!r) return;
+  const x = infoExp(r), src = srcFoto(r), mia = S.recetas.find(y=>y.ref===r.id), por = r.porciones || 1;
+  const ing = (r.ing||[]).map(i=>{ const c = catPorId(i.ref); return `<li>${esc(c ? c.n : i.ref)} · ${r0(i.g)} g</li>`; }).join("");
+  abreModal(`
+    ${src ? `<img class="fotoplato" src="${esc(src)}" alt="Foto de ${esc(r.nombre)}">` : ""}
+    <h2 style="margin-top:.6rem">${esc(r.nombre)}</h2>
+    <div class="chico">${esc(NOMBRE_MOMENTO[r.momento]||"")}${x.min ? ` · ${x.min} min` : ""} · ${r0(por)} ${por===1?"porción":"porciones"}${esPropuesta(r) ? " · 📝 propuesta por revisar" : ""}</div>
+    ${x.compat.ok ? "" : `<div class="aviso" style="margin-top:.5rem">⚠ Según tus preferencias: ${esc(x.compat.motivos.join(" · "))}.</div>`}
+    <div class="grid2" style="margin-top:.7rem;gap:.4rem">
+      <div class="tarjeta" style="margin:0;padding:.6rem"><div class="chico">Por porción</div><b>${r0(x.kcal)} kcal · ${r0(x.prot)} g proteína</b><div class="chico">${r0(x.carb)} g hidratos · ${r0(x.gras)} g grasa${x.sinDato ? " · algún dato falta" : ""}</div></div>
+      <div class="tarjeta" style="margin:0;padding:.6rem"><div class="chico">Costo estimado</div><b>${textoCostoExp(x) || (SW_ESTADO==="listo" ? "sin precio" : "cargando…")}</b><div class="chico">${x.sinPrecio.length ? "sin precio: " + esc(x.sinPrecio.slice(0,3).join(", ")) : "precio online sin tarjeta"}</div></div>
+    </div>
+    <h3 style="margin-top:.8rem">Ingredientes (para ${r0(por)})</h3><ul class="chico" style="margin:.2rem 0 0 1rem">${ing}</ul>
+    ${(r.pasos||[]).length ? `<h3 style="margin-top:.8rem">Preparación</h3><ol class="chico" style="margin:.2rem 0 0 1rem">${r.pasos.map(p=>`<li>${esc(p)}</li>`).join("")}</ol>` : ""}
+    ${r.credito && src ? `<div class="chico" style="margin-top:.6rem">Foto: ${esc(r.credito.autor||"")}${r.credito.licencia ? ", " + esc(r.credito.licencia) : ""}</div>` : ""}
+    <div class="grid2" style="margin-top:.9rem">
+      <button class="btn gris" id="vr-cerrar">Cerrar</button>
+      ${mia ? `<button class="btn" id="vr-abrir">Abrir en mis recetas</button>` : `<button class="btn" id="vr-agregar">+ Agregar a mis recetas</button>`}
+    </div>
+    <div id="vr-msg" class="chico" style="margin-top:.5rem"></div>`);
+  $("#vr-cerrar").addEventListener("click", cierraModal);
+  const abre = ()=>{ const m = S.recetas.find(y=>y.ref===r.id); if(!m) return; cierraModal(); REC_VISTA = "mias"; RECETA_ABIERTA = m.id; PORCIONES_VISTA = null; render(); window.scrollTo(0,0); };
+  if($("#vr-abrir")) $("#vr-abrir").addEventListener("click", abre);
+  if($("#vr-agregar")) $("#vr-agregar").addEventListener("click", ()=>{ const t = traeRecetas([r]); if(t.ok) abre(); else $("#vr-msg").textContent = t.msg; });
+}
+/* ---------- EXPLORAR-FIN ---------- */
 /* Copia recetas del recetario a las tuyas, creando antes cada ingrediente desde el catálogo */
 function traeRecetas(lista){
   if(CAT_ESTADO !== "listo" || !CATALOGO) return {ok:false, msg:"El catálogo no está cargado."};
@@ -5183,15 +5355,15 @@ function contienePalabra(texto, pal){
     return new RegExp(re).test(texto);
   });
 }
-function textoIngredientes(rec){
-  const t = [rec.nombre].concat((rec.ing||[]).map(i=>{ const a = alimento(i.alim); return a ? a.nombre+" "+(a.nombreOriginal||"") : ""; })).join(" | ");
+function textoIngredientes(rec, busca = alimento){
+  const t = [rec.nombre].concat((rec.ing||[]).map(i=>{ const a = busca(i.alim); return a ? a.nombre+" "+(a.nombreOriginal||"") : ""; })).join(" | ");
   return sinTildes(t).replace(/pasta de (tomate|aji|curry|pimenton)/g, "salsa de $1").replace(/tomato paste/g, "tomato puree");
 }
 /* Devuelve {ok, motivos:[...], equipoFalta:[...]} para una receta según tus preferencias */
-function compatibilidad(rec){
+function compatibilidad(rec, busca = alimento){   // busca: para revisar recetas del recetario sin agregarlas
   const pr = S.prefs, motivos = [];
-  const txt = textoIngredientes(rec);
-  const faltaIng = (rec.ing||[]).some(i=>!alimento(i.alim));
+  const txt = textoIngredientes(rec, busca);
+  const faltaIng = (rec.ing||[]).some(i=>!busca(i.alim));
   (pr.alergias||[]).forEach(al=>{
     const k = sinTildes(al);
     const pal = ALERGENO_PAL[al] || ALERGENO_PAL[k] || [k];
@@ -5200,7 +5372,7 @@ function compatibilidad(rec){
   if((pr.alergias||[]).length && faltaIng) motivos.push("ingrediente desconocido (no se puede asegurar que no tenga alérgenos)");
   const est = ESTILO_EXCLUYE[pr.estilo];
   if(est){
-    const cats = (rec.ing||[]).map(i=>(alimento(i.alim)||{}).cat);
+    const cats = (rec.ing||[]).map(i=>(busca(i.alim)||{}).cat);
     if(cats.some(c=>est.cats.includes(c)) || contienePalabra(txt, est.pal.map(sinTildes))) motivos.push("no es "+pr.estilo);
   }
   (pr.disgustos||[]).forEach(d=>{ if(d && contienePalabra(txt, [sinTildes(d)])) motivos.push("tiene "+d+" (no te gusta)"); });
@@ -5884,6 +6056,7 @@ function conecta(){
   if($("#nueva-receta")) $("#nueva-receta").addEventListener("click", ()=>modalReceta(null));
   if($("#pegar-receta")) $("#pegar-receta").addEventListener("click", ()=>{ cargaCatalogo(); modalImportaReceta(""); });
   if($("#abre-recetario")) $("#abre-recetario").addEventListener("click", abreRecetario);
+  if(TAB==="recetas" && !RECETA_ABIERTA) conectaExplorar();
   on("[data-abre-receta]","click", e=>{ RECETA_ABIERTA = e.currentTarget.dataset.abreReceta; PORCIONES_VISTA=null; render(); window.scrollTo(0,0); });
   if($("#volver-recetas")) $("#volver-recetas").addEventListener("click", ()=>{ RECETA_ABIERTA=null; render(); });
   if($("#editar-receta")) $("#editar-receta").addEventListener("click", ()=>modalReceta(RECETA_ABIERTA));

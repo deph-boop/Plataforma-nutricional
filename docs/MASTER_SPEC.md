@@ -1043,3 +1043,18 @@ Pedido: "quiero empezar a crear todas las imágenes… por tandas… ChatGPT va 
   (.github/workflows/importa-fotos.yml) importa, deja la hoja en data/fotos/hojas/, borra lo procesado de entrada/, corre las
   pruebas y publica.
 - Tamaño: 1.560 fotos × ~160 KB ≈ 250 MB en el repositorio (ver DECISIONS).
+
+## 58. RECETAS COMO VITRINA DE FOTOS (2026-12-14, estudio A1)
+- La pestaña Recetas abre con dos vistas: "🍽 Recetario (1.560)" y "⭐ Mis recetas (N)". Si aún no tienes recetas propias
+  parte en el Recetario (antes partía vacía).
+- Recetario: cuadrícula de fotos, buscador, chips de momento (desayuno, almuerzo, cena, colación, post-entreno,
+  ensaladas, postres) y de orden (✨ Destacadas = con foto primero, 💸 Más baratas, 💪 Más proteína, ⚡ Más rápidas),
+  "⏱ Hasta 20 min" y "✓ Compatibles conmigo". De a 24, con "Ver más".
+- Compatibles conmigo: se enciende solo si el perfil tiene alergias, estilo o disgustos (restricción obligatoria); usa la
+  misma revisión que "Mis recetas" (compatibilidad) sobre los ingredientes del catálogo, sin agregarlos.
+- Cada tarjeta: minutos, proteína y kcal por porción, y $ por porción = mediana del precio online sin tarjeta por kg/l de
+  los productos enlazados (o por unidad ÷ gramos de la unidad). Si falta el precio de un ingrediente que pesa (≥ 3 g, no
+  sal/especias) se muestra "≥ $…" y en "Más baratas" va al final. Sin precios cargados: sin costo (NULL, nunca $0).
+- Tocar una tarjeta abre la vista previa (foto, nutrición, costo, ingredientes, preparación, crédito) con
+  "+ Agregar a mis recetas" (la copia y la abre) o "Abrir en mis recetas" si ya está.
+- "Mis recetas" ordena por ✨ Destacadas (con foto primero) por defecto.

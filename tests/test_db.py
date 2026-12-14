@@ -1005,3 +1005,70 @@ def test_excel_prompts_fotos(tmp_path):
     assert {l.cell(k, 2).value for k in range(2, l.max_row + 1)} >= {"Charquicán", "Cazuela de vacuno"}
     pn = imp.numeros(imp.PROMPTS); pnom = {imp.normaliza(v): v for v in pn.values()}
     assert all(imp.identifica(f[7], pn, pnom)[0] == f[2] for f in filas)
+
+
+def test_app_recetario_vitrina(tmp_path):
+    """Recetas como vitrina (estudio A1): filtro de alergias sobre los ingredientes del recetario, rápidas ≤ 20 min,
+    destacadas = con foto primero, precio por gramo = mediana sin tarjeta, y costo NULL mientras no hay precios."""
+    html = HTML.read_text(encoding="utf-8")
+    ini = html.index("window.__DATOS=") + len("window.__DATOS=")
+    datos = json.loads(html[ini:html.index("};\n", ini) + 1])
+    (tmp_path / "cat.json").write_text(json.dumps(datos["catalogo.json"]), encoding="utf-8")
+    (tmp_path / "rec.json").write_text(json.dumps(datos["recetario.json"]), encoding="utf-8")
+    compat = html[html.index("const ALERGENO_PAL = {"):html.index("function compatibilidad(")]
+    fin = html.index("\n}\n", html.index("function compatibilidad("))
+    compat += html[html.index("function compatibilidad("):fin + 2]
+    bloque = html[html.index("/* ---------- EXPLORAR-INICIO"):html.index("/* ---------- EXPLORAR-FIN")]
+    js = """
+const fs = require("fs");
+const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };
+function sinTildes(t){ return String(t||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,""); }
+function minutosReceta(r){ const m = (n(r.minPrep)||0) + (n(r.minCoc)||0); return m>0 ? m : null; }
+const medidaDe = x => x.pm > 0 && x.med ? x.med : (x.u==="g" ? "kg" : x.u==="ml" ? "l" : "un");
+const srcFoto = r => r.img || null, alimento = () => null;
+let CATALOGO = JSON.parse(fs.readFileSync(process.argv[1] + "/cat.json")), CAT_ID = null, CAT_ESTADO = "listo";
+const catPorId = i => { if(!CAT_ID) CAT_ID = new Map(CATALOGO.map(c=>[c.i,c])); return CAT_ID.get(i) || null; };
+let RECETARIO = JSON.parse(fs.readFileSync(process.argv[1] + "/rec.json")), REC_ESTADO = "listo";
+let SW = null, SW_ESTADO = "cargando";
+const S = {prefs:{alergias:[], estilo:"", disgustos:[], equipos:["Horno","Sartén","Licuadora","Microondas","Olla a presión"]}, recetas:[]};
+""" + compat + bloque + """
+const out = {}, huevo = r => r.ing.some(i => /huevo|\\beggs?\\b/i.test((catPorId(i.ref)||{}).n + " " + (catPorId(i.ref)||{}).o));
+out.total = listaExplorar().lista.length;
+out.conFoto = RECETARIO.recetas.filter(r=>r.img).length;
+out.primeras = listaExplorar().lista.slice(0, out.conFoto).every(y=>y.r.img);
+out.sinPrecios = listaExplorar().lista.every(y=>y.x.costo === null);
+S.prefs.alergias = ["huevo"];
+const l = listaExplorar();
+out.compatAuto = l.compat; out.sinHuevo = l.lista.length; out.huevoFiltrado = l.lista.filter(y=>huevo(y.r)).map(y=>y.r.nombre);
+out.conHuevoTotal = RECETARIO.recetas.filter(huevo).length;
+EXP_COMPAT = false; out.apagado = listaExplorar().lista.length; EXP_COMPAT = null; S.prefs.alergias = [];
+EXP_RAPIDA = true; out.rapidas = listaExplorar().lista.every(y=>y.x.min != null && y.x.min <= 20); out.nRapidas = listaExplorar().lista.length; EXP_RAPIDA = false;
+EXP_MOM = "postre"; out.postres = listaExplorar().lista.every(y=>y.r.momento === "postre"); EXP_MOM = "";
+EXP_BUSCA = "CAZUELA"; out.busca = listaExplorar().lista.every(y=>/cazuela/i.test(y.r.nombre)) && listaExplorar().lista.length > 0; EXP_BUSCA = "";
+// precios: arroz $1.000/$3.000/$2.000 el kilo (mediana $2.000 → $2 el gramo); huevo solo por unidad: $300 ÷ 60 g
+const arroz = RECETARIO.recetas.flatMap(r=>r.ing).map(i=>catPorId(i.ref)).find(c=>c && /^arroz/i.test(c.n));
+const hv = CATALOGO.find(c=>/^huevo/i.test(c.n) && c.u > 0);
+SW = {items:[{al:arroz.i, pk:1000, u:"g"}, {al:arroz.i, pk:3000, u:"g"}, {al:arroz.i, pk:2000, u:"g"}, {al:arroz.i, pk:500, u:"g", disp:0},
+             {al:hv.i, pk:300, u:"un"}]};
+SW_ESTADO = "listo";
+out.pgArroz = precioGramoRef(arroz.i); out.pgHuevo = precioGramoRef(hv.i) * hv.u; out.pgNada = precioGramoRef("fdc:no-existe");
+// todos los ingredientes con precio salvo la carne de vacuno → esas recetas quedan al final ("≥")
+const refs = [...new Set(RECETARIO.recetas.flatMap(r=>r.ing.map(i=>i.ref)))].filter(i=>i!==arroz.i && i!==hv.i);
+SW.items.push(...refs.filter(i=>!/^(carne de )?vacuno|^beef/i.test((catPorId(i)||{}).n||"")).map((i,k)=>({al:i, pk:1000 + (k%7)*500, u:"g"})));
+SW._porAl = null; EXP_CLAVE = "";
+EXP_ORDEN = "barata";
+const cs = listaExplorar().lista.map(y=>y.x.sinPrecio.length ? null : y.x.costo);
+const conPrecio = cs.filter(c=>c != null);
+out.barataOrden = conPrecio.every((c,i)=>!i || conPrecio[i-1] <= c) && cs.indexOf(null) >= conPrecio.length;
+out.nConPrecio = conPrecio.length; out.nSinPrecio = cs.length - conPrecio.length;
+console.log(JSON.stringify(out));
+"""
+    r = json.loads(subprocess.run(["node", "-e", js, str(tmp_path)], check=True, capture_output=True, text=True).stdout)
+    assert r["total"] == len(datos["recetario.json"]["recetas"]) >= 1500
+    assert r["primeras"] and r["conFoto"] >= 1 and r["sinPrecios"]          # sin precios cargados: costo NULL, no $0
+    assert r["compatAuto"] is True and r["huevoFiltrado"] == []              # alergia: filtro automático y sin huevo
+    assert r["conHuevoTotal"] > 50 and r["sinHuevo"] <= r["total"] - r["conHuevoTotal"]
+    assert r["apagado"] == r["total"]
+    assert r["rapidas"] and 0 < r["nRapidas"] < r["total"] and r["postres"] and r["busca"]
+    assert r["pgArroz"] == 2 and r["pgHuevo"] == 300 and r["pgNada"] is None
+    assert r["barataOrden"] and r["nConPrecio"] > 1000 and r["nSinPrecio"] >= 1, r

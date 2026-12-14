@@ -1,4 +1,10 @@
 # Cambios
+## 2026-12-14 · Recetas como vitrina de fotos (estudio A1)
+- app: la pestaña Recetas tiene "🍽 Recetario" (cuadrícula de 1.560 recetas con fotos primero, buscador, chips de momento
+  y orden, rápidas, compatibles con tus alergias, $ y proteína por porción, vista previa) y "⭐ Mis recetas".
+- compatibilidad() y textoIngredientes() aceptan una función para buscar ingredientes (sirven para el recetario).
+- Prueba: test_app_recetario_vitrina (alergia a huevo filtra todo, orden por precio, mediana de precios, costo NULL).
+
 ## 2026-12-14 · Fichas de supermercados: se caía todos los días
 - scripts/fichas_supermercado.py: desde que Unimarc y Alvi están en la exportación, el lector de fichas (solo Jumbo y
   Santa Isabel) se caía con KeyError: 'Unimarc' al primer producto de esas tiendas; era el correo de error de cada mañana

@@ -1,5 +1,10 @@
 # Progreso
 
+## Estado actual (2026-12-14) — RECETAS COMO VITRINA DE FOTOS
+- La pestaña Recetas ya no parte vacía: muestra el recetario completo en fotos, con buscador, filtros en chips,
+  $ y proteína por porción, y vista previa con "Agregar a mis recetas" (MASTER_SPEC §58, TASKS 4.62).
+- Próxima acción: estudio A2 (bienvenida corta, TASKS 4.63) o A3–A5 (tono, sello "Solo en este equipo", botones 44 px).
+
 ## Estado actual (2026-12-14) — ESTUDIO DE DISEÑO Y MARKETING
 - docs/ESTUDIO_DISENO_MARKETING.md: lo que dicen las fuentes, cómo está la app hoy (revisada en iPhone) y 13
   recomendaciones en orden. Lo que más frena: bienvenida de 16 preguntas y la pestaña Recetas que parte vacía.

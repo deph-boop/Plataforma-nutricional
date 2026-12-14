@@ -113,7 +113,7 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.59 | §56 Modo OpenAI automático (de pago, apagado): clave en Cloudflare + modo + tope US$; 1 imagen por receta con el prompt del propietario | Hecho (probado con OpenAI simulado; falta que el propietario ponga su clave y autorice el gasto) | tests/test_worker.py::test_fotos_ia_piloto_con_ficha_visual |
 | 4.60 | §57 Fotos de ChatGPT por tandas: Excel con mensaje y nombre de archivo, importador de .zip, hoja de contacto y flujo automático desde data/fotos/entrada/ | Hecho (probado con zip de prueba; falta la primera tanda real) | tests/test_db.py::test_importa_fotos_del_propietario, test_excel_prompts_fotos |
 | 4.61 | Estudio de diseño y marketing (docs/ESTUDIO_DISENO_MARKETING.md) | Hecho | — |
-| 4.62 | Estudio A1: Recetas como vitrina de fotos (cuadrícula, filtros en chips, $ y proteína por porción) | Pendiente (propuesta 1) | 4.61 |
+| 4.62 | Estudio A1: Recetas como vitrina de fotos (cuadrícula, filtros en chips, $ y proteína por porción) | Hecho 2026-12-14 (MASTER_SPEC §58) | 4.61 |
 | 4.63 | Estudio A2: bienvenida de 3–4 preguntas y semana armada al terminar; el resto se pregunta después | Pendiente | 4.61 |
 | 4.64 | Estudio A3–A5: tono sin culpa (sin rojo), quitar "Solo en este equipo" de los títulos, botones ≥ 44 px | Pendiente | 4.61 |
 | 4.65 | Estudio B6–B10: sellos ALTO EN y nota simple, ahorro como cifra estrella, modo tienda, instalar como app, compartir menú como imagen | Pendiente | 4.61 |
