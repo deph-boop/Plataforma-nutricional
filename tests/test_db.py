@@ -1116,3 +1116,20 @@ def test_app_escala_de_letra():
     tamanos = set(re.findall(r'font-size:\s*([^;}"]+)', codigo))
     assert tamanos <= {f"var(--t{k})" for k in range(1, 9)} | {".5rem"}, tamanos
     assert "--t1:.6875rem" in codigo and "font-variant-numeric:tabular-nums" in codigo
+
+
+def test_app_ficha_receta():
+    """§62: la ficha de receta (mis recetas y recetario) va en orden foto grande → macros → ingredientes → preparación,
+    la foto se abre en grande y no se perdió ningún botón de la ficha anterior."""
+    html = HTML.read_text(encoding="utf-8")
+    for ini, fin in (("function vistaRecetaDetalle2(", "\nfunction modalReceta("), ("function vistaFichaRecetario(", "\nfunction conectaFichaRecetario(")):
+        f = html[html.index(ini):html.index(fin)]
+        orden = [f.index(x) for x in ("heroFicha(", "macrosFicha(", "Ingredientes</h3>", "Preparación</h3>")]
+        assert orden == sorted(orden), (ini, orden)
+    mia = html[html.index("function vistaRecetaDetalle2("):html.index("\nfunction modalReceta(")]
+    for i in ("volver-recetas", "rec-a-libro", "editar-receta", "por-menos", "por-mas", "rec-revisada", "modo-cocina",
+              "cocinada", "rec-compartir", "descuenta-desp", "data-sust", "data-valor", "htmlLoBuenoReceta", "costoEnergiaReceta",
+              "costoAguaReceta", "Cómo guardar las sobras", "pesoFinal"):
+        assert i in mia, i
+    assert "data-foto-grande" in html and "function verFotoGrande(" in html
+    assert "function modalVistaReceta(id){ abreFichaRecetario(id); }" in html

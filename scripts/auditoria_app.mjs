@@ -145,7 +145,18 @@ for (const tema of ["claro", "oscuro"]) {
     resultado[tema][t] = m;
     if (CAPTURAS && SALIDA) { fs.mkdirSync(SALIDA, { recursive: true }); await p.screenshot({ path: path.join(SALIDA, `${tema}_${t.replace(/\W+/g, "_")}.png`) }); }
   }
-  // botón destacado: vista previa de la primera receta (con foto)
+  // ficha de una receta del recetario con foto (foto grande, macros, ingredientes, preparación)
+  const tf = await p.evaluate(async () => {
+    const r = RECETARIO && RECETARIO.recetas.find(x => x.img); if (!r) return null;
+    const t = performance.now(); abreFichaRecetario(r.id);
+    await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
+    return Math.round(performance.now() - t);
+  });
+  if (tf != null) {
+    await p.waitForTimeout(900);
+    const m = await p.evaluate(midePantalla, U); m.cambioMs = tf; resultado[tema]["Ficha de receta"] = m;
+    if (CAPTURAS && SALIDA) await p.screenshot({ path: path.join(SALIDA, `${tema}_ficha.png`) });
+  }
   resultado[tema].errores = errores;
   await ctx.close();
 }

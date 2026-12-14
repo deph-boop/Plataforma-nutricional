@@ -1,5 +1,10 @@
 # Progreso
 
+## Estado actual (2026-12-14) — FICHA DE RECETA CON FOTO GRANDE
+- Pedido del propietario: tocar una receta abre la foto grande (ampliable) y abajo macros, ingredientes y preparación
+  (MASTER_SPEC §62). Probado en iPhone simulado, claro y oscuro; la auditoría ahora revisa también la ficha.
+- Próxima acción: PLAN_AUTONOMO §3 n.º 4–5 — precios compactos para la vitrina y miniaturas (TASKS 4.68).
+
 ## Estado actual (2026-12-14) — ESCALA DE LETRA
 - 8 tamaños de letra en variables (en pantalla 13 → 7) y números tabulares (MASTER_SPEC §61). Auditoría: contraste 0,
   letra < 11 px 0, botones < 44 px 0, errores 0.

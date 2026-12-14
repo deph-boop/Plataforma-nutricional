@@ -127,7 +127,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .chips button.on{background:var(--verde-cl);border-color:var(--verde-b);color:var(--verde);font-weight:600}
 .chips label.chip{border:1px solid var(--linea);border-radius:99px;padding:.3rem .75rem;font-size:var(--t2);min-height:44px;margin:0;display:inline-flex;align-items:center;gap:.3rem;color:inherit}
 .stepper{display:flex;align-items:center;gap:.5rem}
-.stepper button{width:34px;height:34px;border-radius:99px;border:1px solid var(--linea);background:var(--blanco);font-size:var(--t5);line-height:1}
+.stepper button{width:44px;height:44px;border-radius:99px;border:1px solid var(--linea);background:var(--blanco);font-size:var(--t5);line-height:1}
 .stepper span{min-width:2.2rem;text-align:center;font-weight:600}
 .lista-ok{opacity:.45;text-decoration:line-through}
 hr{border:0;border-top:1px solid var(--linea);margin:.8rem 0}
@@ -190,6 +190,32 @@ header.top h1{font-size:var(--t7);font-weight:800;letter-spacing:-.01em}
 .segmento{display:grid;grid-template-columns:1fr 1fr;gap:.25rem;background:var(--suave);border-radius:14px;padding:.25rem;margin-bottom:.8rem}
 .segmento button{border:0;background:transparent;border-radius:11px;min-height:44px;font-weight:600;font-size:var(--t3);color:var(--gris)}
 .segmento button.on{background:var(--blanco);color:var(--verde);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+/* Ficha de receta (§62) */
+body.en-ficha header.top{display:none}
+.ficha-hero{position:relative;margin:-1rem -1rem .9rem;background:var(--verde-cl)}
+.ficha-hero img{display:block;width:100%;aspect-ratio:4/3;max-height:62vh;object-fit:cover;cursor:zoom-in}
+.ficha-sin{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;font-size:var(--t8)}
+.ficha-barra{position:absolute;left:0;right:0;top:0;display:flex;gap:.5rem;padding:calc(.6rem + env(safe-area-inset-top)) .8rem .6rem;background:linear-gradient(rgba(0,0,0,.35),transparent)}
+.ficha-b{min-width:44px;height:44px;border:0;border-radius:99px;background:rgba(255,255,255,.94);color:#16211a;font-size:var(--t6);line-height:1;padding:0 .7rem;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.ficha-lupa{position:absolute;right:.7rem;bottom:.7rem;background:rgba(0,0,0,.6);color:#fff;border-radius:99px;padding:.25rem .6rem;font-size:var(--t2);pointer-events:none}
+.ficha-tit{font-size:var(--t7);font-weight:800;line-height:1.15;margin:.1rem 0 .4rem}
+.ficha-meta{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.4rem}
+.ficha-meta span{background:var(--suave);border-radius:99px;padding:.3rem .7rem;font-size:var(--t2);font-weight:600}
+.ficha-h{margin:.9rem 0 .4rem}
+.ficha-macros{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
+.fm{background:var(--blanco);border:1px solid var(--linea);border-radius:14px;padding:.55rem .4rem;text-align:center;min-width:0}
+.fm-v{font-size:var(--t6);font-weight:800;line-height:1.1}.fm-v small{font-size:var(--t2);font-weight:600;margin-left:.1rem}
+.fm-t{font-size:var(--t1);color:var(--gris);margin-top:.1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fm-b{height:5px;border-radius:99px;background:var(--suave);margin:.35rem .2rem .2rem;overflow:hidden}.fm-b i{display:block;height:100%;border-radius:99px;background:var(--verde)}
+.fm-kcal .fm-b i{background:var(--ambar)}.fm-carb .fm-b i{background:var(--aviso-tx)}.fm-gras .fm-b i{background:var(--gris)}
+.fm-p{font-size:var(--t1);color:var(--gris)}
+.ficha-costo{margin:.6rem 0 .9rem;padding:.6rem .8rem;border-radius:12px;background:var(--verde-cl)}
+.ficha-pasos{list-style:none;counter-reset:paso;padding:0;margin:0}
+.ficha-pasos li{counter-increment:paso;position:relative;padding:.1rem 0 .8rem 2.6rem;line-height:1.5}
+.ficha-pasos li::before{content:counter(paso);position:absolute;left:0;top:0;width:1.9rem;height:1.9rem;border-radius:99px;background:var(--verde);color:var(--sobre-verde);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:var(--t2)}
+#foto-grande{position:fixed;inset:0;z-index:300;background:#000;display:flex;align-items:center;justify-content:center}
+#foto-grande img{max-width:100%;max-height:100%;object-fit:contain;touch-action:pinch-zoom}
+#foto-grande button{position:absolute;top:calc(.7rem + env(safe-area-inset-top));right:.7rem;width:44px;height:44px;border-radius:99px;border:0;background:rgba(255,255,255,.92);color:#16211a;font-size:var(--t5)}
 .recetas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:.7rem;margin-bottom:.8rem}
 .rcard{position:relative;background:var(--blanco);border:1px solid var(--linea);border-radius:16px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;padding:0;color:var(--tinta);box-shadow:0 1px 3px rgba(0,0,0,.06);transition:transform .15s ease}
 .rcard:active{transform:scale(.98)}
@@ -1583,6 +1609,7 @@ function enCategoria(r, c){
 
 function vistaRecetas(){
   if(RECETA_ABIERTA) return vistaRecetaDetalle();
+  if(FICHA_REC) return vistaFichaRecetario();
   const v = REC_VISTA_ACTUAL();
   const n = RECETARIO ? RECETARIO.recetas.length : null;
   const sel = `<div class="segmento" role="tablist">
@@ -1629,25 +1656,66 @@ function vistaRecetaDetalle(){
   const rec = receta(RECETA_ABIERTA);
   if(!rec){ RECETA_ABIERTA=null; return vistaRecetas(); }
   const cpt = compatibilidad(rec);
-  return (cpt.ok ? "" : `<div class="aviso">⚠ Según tus preferencias: ${esc(cpt.motivos.join(" · "))}. Revisa los ingredientes antes de prepararla.</div>`) + vistaRecetaDetalle2(rec);
+  return vistaRecetaDetalle2(rec, cpt.ok ? "" : `<div class="aviso">⚠ Según tus preferencias: ${esc(cpt.motivos.join(" · "))}. Revisa los ingredientes antes de prepararla.</div>`);
 }
-function vistaRecetaDetalle2(rec){
+function vistaRecetaDetalle2(rec, avisoPrefs){
+  /* Ficha con foto grande arriba (se amplía al tocarla), luego macros, ingredientes y preparación (pedido del
+     propietario 2026-12-14, MASTER_SPEC §62). Los datos extra quedan más abajo: no se quitó nada. */
   const por = PORCIONES_VISTA || rec.porciones || 1;
   const c = calculaReceta(rec, por);
   const m = metas();
   const factor = por/(rec.porciones||1);
+  const minTot = (n(rec.minPrep)||0) + (n(rec.minCoc)||0);
   return `
-  <div class="tarjeta">
-    <div class="fila sep">
-      <button class="btn gris chica" id="volver-recetas">‹ Recetas</button>
-      <div class="fila" style="gap:.4rem"><button class="btn sec chica" id="rec-a-libro" aria-label="Guardar en un libro">📚</button><button class="btn sec chica" id="editar-receta">Editar</button></div>
-    </div>
-    ${srcFoto(rec)?`<img class="fotoplato" src="${esc(srcFoto(rec))}" alt="">`:""}
+  ${heroFicha(srcFoto(rec), rec.nombre,
+    `<button class="ficha-b" id="volver-recetas" aria-label="Volver a recetas">‹</button>`,
+    `<button class="ficha-b" id="rec-a-libro" aria-label="Guardar en un libro">📚</button><button class="ficha-b" id="editar-receta" aria-label="Editar receta">✏️</button>`)}
     ${!rec.foto && FOTOS_OK[rec.id] ? `<div class="chico" style="margin-top:.25rem">${esc(FOTOS_OK[rec.id])}</div>` : ""}
-    <h2 style="margin-top:.6rem">${esc(rec.nombre)}</h2>
-    <div class="chico">Preparación ${r0(rec.minPrep||0)} min · cocción ${r0(rec.minCoc||0)} min${rec.momento?" · "+esc({desayuno:"desayuno",almuerzo:"almuerzo",cena:"cena",colacion:"colación",postentreno:"post-entreno",ensalada:"ensalada para acompañar el almuerzo",postre:"postre"}[rec.momento]||rec.momento):""}</div>
+  <h1 class="ficha-tit">${esc(rec.nombre)}</h1>
+  <div class="ficha-meta">${minTot ? `<span>⏱ ${r0(minTot)} min</span>` : ""}<span>🍽 ${r1(por)} ${por===1?"porción":"porciones"}</span>${rec.momento ? `<span>${esc(NOMBRE_MOMENTO[rec.momento]||rec.momento)}</span>` : ""}</div>
+  <div class="chico">Preparación ${r0(rec.minPrep||0)} min · cocción ${r0(rec.minCoc||0)} min${rec.momento?" · "+esc({desayuno:"desayuno",almuerzo:"almuerzo",cena:"cena",colacion:"colación",postentreno:"post-entreno",ensalada:"ensalada para acompañar el almuerzo",postre:"postre"}[rec.momento]||rec.momento):""}</div>
     ${rec.nota?`<div class="chico" style="margin-top:.35rem">${esc(rec.nota)}</div>`:""}
     ${(rec.sustituciones||[]).length ? `<div class="chico" style="margin-top:.25rem">↔ Cambiaste: ${esc(rec.sustituciones.slice(-3).map(x=>x.de.split(",")[0]+" → "+x.a.split(",")[0]).join("; "))}</div>` : ""}
+  ${avisoPrefs||""}
+  <h3 class="ficha-h">Por porción${c.pesoPorcion>0 ? ` · ${r0(c.pesoPorcion)} g` : ""}</h3>
+  ${macrosFicha(c.porPorcion, m, k=>minimo(c.porPorcion,k))}${avisoIncompleto(c.porPorcion)}
+  <div class="ficha-costo">💰 <strong>${clp(c.costoPorcion)}</strong> por porción · ${clp(c.costo)} en total</div>
+    ${c.faltan.length?`<div class="aviso" style="margin-top:.6rem">Receta incompleta: faltan los valores nutricionales de ${esc(c.faltan.join(", "))}.</div>`:""}
+    ${c.sinPrecio.length?`<div class="aviso" style="margin-top:.6rem">Costo incompleto: falta el precio de ${esc(c.sinPrecio.join(", "))}.</div>`:""}
+  <div class="tarjeta">
+    <div class="fila sep">
+      <h3 style="margin:0">Ingredientes</h3>
+      <div class="stepper" aria-label="Porciones">
+        <button id="por-menos" aria-label="Menos porciones">−</button><span>${r1(por)}</span><button id="por-mas" aria-label="Más porciones">+</button>
+      </div>
+    </div>
+    <div class="chico" style="margin-bottom:.3rem">Para ${r1(por)} ${por===1?"porción":"porciones"}</div>
+    ${(rec.ing||[]).map((i,ix)=>{
+      const a = alimento(i.alim);
+      if(!a) return "";
+      const g = n(i.g)*factor;
+      const cst = costoElegido(a.id);
+      return `<div class="item"><div class="crece"><div class="tit">${esc(a.nombre)}</div>
+        <div class="chico">${r0(g)} g${a.factorCocido?` · rinde ${r0(g*a.factorCocido)} g cocido`:""} · ${cst!=null?`<strong>${clp(cst*g)}</strong> ${baseTexto(a.id, cst)}`:"sin precio"}</div></div>
+        ${S.recetas.includes(rec) ? `<button class="btn gris chica" data-sust="${ix}" aria-label="Sustituir ${esc(a.nombre)}">↔</button>` : ""}</div>`;
+    }).join("") || `<div class="vacio">Sin ingredientes.</div>`}
+    ${c.pesoFinal>0?`<div class="chico" style="margin-top:.4rem">El plato ${c.pesado?"pesa":"rinde cerca de"} <strong>${r0(c.pesoFinal)} g</strong>${c.pesado?" (pesado)":" (estimado con el rendimiento al cocer)"}: <strong>${r0(c.pesoPorcion)} g por porción</strong>${c.costo100!=null&&c.costo>0?` · ${clp(c.costo100)} y ${minimo(c.porPorcion,"kcal")}${r0(c.kcal100)} kcal cada 100 g`:""}.</div>`:""}
+  </div>
+
+  <div class="tarjeta">
+    <h3>Preparación</h3>
+    ${esPropuesta(rec) ? `<div class="aviso" style="margin-top:.6rem">📝 <strong>Propuesta, pendiente de revisión.</strong> Esta receta la redactamos con ayuda de IA y todavía no la revisa una persona: revisa cantidades, tiempos y pasos antes de seguirla al pie de la letra.
+      <button class="btn sec chica" id="rec-revisada" style="margin-top:.4rem">✓ La cociné y está bien: marcar como revisada</button></div>` : ""}
+    ${(rec.pasos||[]).length ? pasosFicha(rec.pasos)
+      : `<div class="vacio">Sin pasos escritos.</div>`}
+    ${(rec.pasos||[]).length ? `<button class="btn sec bloque" id="modo-cocina" style="margin-top:.8rem">👩‍🍳 Cocinar paso a paso</button>` : ""}
+    <button class="btn bloque" id="cocinada" style="margin-top:.5rem">Marcar como cocinada y anotar en Hoy</button>
+    <button class="btn gris bloque" id="rec-compartir" style="margin-top:.5rem">📤 Compartir receta</button>
+    ${(rec.ing||[]).some(i=>(S.despensa||[]).some(x=>x.alim===i.alim)) ? `<button class="btn sec bloque" id="descuenta-desp" style="margin-top:.5rem">🥫 Descontar los ingredientes de mi despensa</button>` : ""}
+  </div>
+
+  <div class="tarjeta">
+    <h3>Más información</h3>
     ${(()=>{ const inf = infoReceta(rec); return `<div style="margin-top:.5rem">
       <span class="pastilla">📶 ${inf.dificultad}</span>${COCINAS[cocinaDe(rec)] ? `<span class="pastilla">${COCINAS[cocinaDe(rec)]}</span>` : ""}${inf.estilo ? `<span class="pastilla ok">🥬 ${inf.estilo}</span>` : ""}
       <span class="pastilla">🍳 ${inf.equipos.length ? esc(inf.equipos.join(", ")) : "cocina básica (olla o sartén)"}</span>
@@ -1659,28 +1727,10 @@ function vistaRecetaDetalle2(rec){
     ${S.recetas.includes(rec) ? `<div class="fila estrellas" style="margin-top:.5rem;gap:.15rem" role="group" aria-label="Tu valoración">
       <span class="chico" style="margin-right:.3rem">Tu valoración:</span>${[1,2,3,4,5].map(k=>`<button data-valor="${k}" class="${n(rec.valor)>=k?"on":""}" aria-label="${k} estrella${k>1?"s":""}">${n(rec.valor)>=k?"★":"☆"}</button>`).join("")}
       ${rec.valor ? `<span class="chico" style="margin-left:.3rem">${n(rec.valor)<=2 ? "el plan la propondrá menos" : n(rec.valor)>=4 ? "el plan la propondrá más" : ""}</span>` : ""}</div>` : ""}
-    ${esPropuesta(rec) ? `<div class="aviso" style="margin-top:.6rem">📝 <strong>Propuesta, pendiente de revisión.</strong> Esta receta la redactamos con ayuda de IA y todavía no la revisa una persona: revisa cantidades, tiempos y pasos antes de seguirla al pie de la letra.
-      <button class="btn sec chica" id="rec-revisada" style="margin-top:.4rem">✓ La cociné y está bien: marcar como revisada</button></div>` : ""}
     ${(!rec.foto && !FOTOS_OK[rec.id] && rec.img && rec.credito)?`<div class="chico" style="margin-top:.25rem">Foto: ${esc(rec.credito.autor)}, ${esc(rec.credito.licencia)}${rec.credito.url ? `, vía <a href="${esc(rec.credito.url)}" target="_blank" rel="noopener">${esc(fuenteFoto(rec.credito.url))}</a>` : ""}. Cámbiala por la tuya al editar la receta.</div>`:""}
-    ${c.faltan.length?`<div class="aviso" style="margin-top:.6rem">Receta incompleta: faltan los valores nutricionales de ${esc(c.faltan.join(", "))}.</div>`:""}
-    ${c.sinPrecio.length?`<div class="aviso" style="margin-top:.6rem">Costo incompleto: falta el precio de ${esc(c.sinPrecio.join(", "))}.</div>`:""}
-    <div class="fila sep" style="margin-top:.7rem">
-      <span class="chico">Porciones</span>
-      <div class="stepper">
-        <button id="por-menos">−</button><span>${r1(por)}</span><button id="por-mas">+</button>
-      </div>
-    </div>
-    ${c.pesoFinal>0?`<div class="chico" style="margin-top:.4rem">El plato ${c.pesado?"pesa":"rinde cerca de"} <strong>${r0(c.pesoFinal)} g</strong>${c.pesado?" (pesado)":" (estimado con el rendimiento al cocer)"}: <strong>${r0(c.pesoPorcion)} g por porción</strong>${c.costo100!=null&&c.costo>0?` · ${clp(c.costo100)} y ${minimo(c.porPorcion,"kcal")}${r0(c.kcal100)} kcal cada 100 g`:""}.</div>`:""}
     <hr>
-    <div class="grid2">
-      <div><div class="chico">Por porción · ${r0(c.pesoPorcion)} g</div>
-        <div><strong>${minimo(c.porPorcion,"kcal")}${r0(c.porPorcion.kcal)}</strong> kcal</div>
-        <div class="chico">${minimo(c.porPorcion,"prot")}${r1(c.porPorcion.prot)} g prot · ${minimo(c.porPorcion,"carb")}${r1(c.porPorcion.carb)} g carb · ${minimo(c.porPorcion,"gras")}${r1(c.porPorcion.gras)} g grasa</div>${avisoIncompleto(c.porPorcion)}
-        <div class="chico">${r0(c.porPorcion.kcal/m.kcal*100)}% de tus calorías del día</div>
-      </div>
-      <div><div class="chico">Costo</div>
-        <div><strong>${clp(c.costoPorcion)}</strong> por porción</div>
-        <div class="chico">${clp(c.costo)} en total</div>
+    <div><div class="chico">Costo</div>
+      <div><strong>${clp(c.costoPorcion)}</strong> por porción · ${clp(c.costo)} en total</div>
         ${(()=>{ const ce = costoEnergiaReceta(rec); const nom = (ENERGIA_ART.find(x=>x[0]===ce.id)||[])[2]||"";
           return !ce.min ? "" : ce.costo==null
             ? `<div class="chico">+ gas/luz: <a href="#" data-ir="perfil">configúralo</a></div>`
@@ -1689,31 +1739,8 @@ function vistaRecetaDetalle2(rec){
             ? `<div class="chico">+ agua (${String(Math.round(ca.litros*10)/10).replace(".",",")} L): <a href="#" data-ir="perfil">configúrala</a></div>`
             : `<div class="chico">+ agua ≈ ${clp(ca.costo)} (${String(Math.round(ca.litros*10)/10).replace(".",",")} L)</div>`; })()}
         <div class="chico">Capa de precio: ${esc({auto:"lo último que pagaste",ref:"referencia",prom:"promedio personal",pag:"último pagado"}[S.prefs.capa])}</div>
-      </div>
     </div>
-  </div>
-
-  <div class="tarjeta">
-    <h3>Ingredientes</h3>
-    ${(rec.ing||[]).map((i,ix)=>{
-      const a = alimento(i.alim);
-      if(!a) return "";
-      const g = n(i.g)*factor;
-      const cst = costoElegido(a.id);
-      return `<div class="item"><div class="crece"><div class="tit">${esc(a.nombre)}</div>
-        <div class="chico">${r0(g)} g${a.factorCocido?` · rinde ${r0(g*a.factorCocido)} g cocido`:""} · ${cst!=null?`<strong>${clp(cst*g)}</strong> ${baseTexto(a.id, cst)}`:"sin precio"}</div></div>
-        ${S.recetas.includes(rec) ? `<button class="btn gris chica" data-sust="${ix}" aria-label="Sustituir ${esc(a.nombre)}">↔</button>` : ""}</div>`;
-    }).join("") || `<div class="vacio">Sin ingredientes.</div>`}
-  </div>
-
-  <div class="tarjeta">
-    <h3>Preparación</h3>
-    ${(rec.pasos||[]).length ? `<ol style="padding-left:1.1rem;margin:0">${rec.pasos.map(p=>`<li style="margin-bottom:.4rem">${esc(p)}</li>`).join("")}</ol>`
-      : `<div class="vacio">Sin pasos escritos.</div>`}
-    ${(rec.pasos||[]).length ? `<button class="btn sec bloque" id="modo-cocina" style="margin-top:.8rem">👩‍🍳 Cocinar paso a paso</button>` : ""}
-    <button class="btn bloque" id="cocinada" style="margin-top:.5rem">Marcar como cocinada y anotar en Hoy</button>
-    <button class="btn gris bloque" id="rec-compartir" style="margin-top:.5rem">📤 Compartir receta</button>
-    ${(rec.ing||[]).some(i=>(S.despensa||[]).some(x=>x.alim===i.alim)) ? `<button class="btn sec bloque" id="descuenta-desp" style="margin-top:.5rem">🥫 Descontar los ingredientes de mi despensa</button>` : ""}
+    <div class="chico" style="margin-top:.3rem">${r0(c.porPorcion.kcal/m.kcal*100)}% de tus calorías del día</div>
   </div>`;
 }
 
@@ -2046,32 +2073,96 @@ function conectaExplorar(){
   conectaGridExplorar();
 }
 const NOMBRE_MOMENTO = {desayuno:"Desayuno", almuerzo:"Almuerzo", cena:"Cena", colacion:"Colación", postentreno:"Post-entreno", ensalada:"Ensalada para acompañar", postre:"Postre"};
-function modalVistaReceta(id){
-  const r = RECETARIO && RECETARIO.recetas.find(x=>x.id===id); if(!r) return;
-  const x = infoExp(r), src = srcFoto(r), mia = S.recetas.find(y=>y.ref===r.id), por = r.porciones || 1;
-  const ing = (r.ing||[]).map(i=>{ const c = catPorId(i.ref); return `<li>${esc(c ? c.n : i.ref)} · ${r0(i.g)} g</li>`; }).join("");
-  abreModal(`
-    ${src ? `<img class="fotoplato" src="${esc(src)}" alt="Foto de ${esc(r.nombre)}">` : ""}
-    <h2 style="margin-top:.6rem">${esc(r.nombre)}</h2>
-    <div class="chico">${esc(NOMBRE_MOMENTO[r.momento]||"")}${x.min ? ` · ${x.min} min` : ""} · ${r0(por)} ${por===1?"porción":"porciones"}${esPropuesta(r) ? " · 📝 propuesta por revisar" : ""}</div>
-    ${x.compat.ok ? "" : `<div class="aviso" style="margin-top:.5rem">⚠ Según tus preferencias: ${esc(x.compat.motivos.join(" · "))}.</div>`}
-    <div class="grid2" style="margin-top:.7rem;gap:.4rem">
-      <div class="tarjeta" style="margin:0;padding:.6rem"><div class="chico">Por porción</div><b>${r0(x.kcal)} kcal · ${r0(x.prot)} g proteína</b><div class="chico">${r0(x.carb)} g hidratos · ${r0(x.gras)} g grasa${x.sinDato ? " · algún dato falta" : ""}</div></div>
-      <div class="tarjeta" style="margin:0;padding:.6rem"><div class="chico">Costo estimado</div><b>${textoCostoExp(x) || (SW_ESTADO==="listo" ? "sin precio" : "cargando…")}</b><div class="chico">${x.sinPrecio.length ? "sin precio: " + esc(x.sinPrecio.slice(0,3).join(", ")) : "precio online sin tarjeta"}</div></div>
-    </div>
-    <h3 style="margin-top:.8rem">Ingredientes (para ${r0(por)})</h3><ul class="chico" style="margin:.2rem 0 0 1rem">${ing}</ul>
-    ${(r.pasos||[]).length ? `<h3 style="margin-top:.8rem">Preparación</h3><ol class="chico" style="margin:.2rem 0 0 1rem">${r.pasos.map(p=>`<li>${esc(p)}</li>`).join("")}</ol>` : ""}
-    ${r.credito && src ? `<div class="chico" style="margin-top:.6rem">Foto: ${esc(r.credito.autor||"")}${r.credito.licencia ? ", " + esc(r.credito.licencia) : ""}</div>` : ""}
-    <div class="grid2" style="margin-top:.9rem">
-      <button class="btn gris" id="vr-cerrar">Cerrar</button>
-      ${mia ? `<button class="btn" id="vr-abrir">Abrir en mis recetas</button>` : `<button class="btn" id="vr-agregar">+ Agregar a mis recetas</button>`}
-    </div>
-    <div id="vr-msg" class="chico" style="margin-top:.5rem"></div>`);
-  $("#vr-cerrar").addEventListener("click", cierraModal);
-  const abre = ()=>{ const m = S.recetas.find(y=>y.ref===r.id); if(!m) return; cierraModal(); REC_VISTA = "mias"; RECETA_ABIERTA = m.id; PORCIONES_VISTA = null; render(); window.scrollTo(0,0); };
-  if($("#vr-abrir")) $("#vr-abrir").addEventListener("click", abre);
-  if($("#vr-agregar")) $("#vr-agregar").addEventListener("click", ()=>{ const t = traeRecetas([r]); if(t.ok) abre(); else $("#vr-msg").textContent = t.msg; });
+function modalVistaReceta(id){ abreFichaRecetario(id); }   // antes una hoja; ahora la ficha completa (§62)
+/* ---------- FICHA-INICIO: ficha de receta con foto grande (pedido del propietario 2026-12-14, MASTER_SPEC §62) ----------
+   Arriba la foto a todo lo ancho (tocarla la abre en grande), y abajo macros por porción, ingredientes y preparación.
+   La usan "Mis recetas" (vistaRecetaDetalle2) y el recetario (FICHA_REC, sin agregarla a tus recetas). */
+let FICHA_REC = null, FICHA_POR = null, FICHA_SCROLL = 0;
+function heroFicha(src, nombre, izq, der){
+  return `<div class="ficha-hero">${src
+      ? `<img src="${esc(src)}" alt="Foto de ${esc(nombre)}" data-foto-grande="${esc(src)}" role="button" tabindex="0" aria-label="Ver la foto en grande">`
+      : `<div class="ficha-sin" aria-hidden="true">🍲</div>`}
+    <div class="ficha-barra">${izq||""}<span class="crece"></span>${der||""}</div>
+    ${src ? `<span class="ficha-lupa" aria-hidden="true">⤢ Ver en grande</span>` : ""}</div>`;
 }
+function macrosFicha(v, m, prefijo){   // v por porción: {kcal, prot, carb, gras}; prefijo(k) → "≥ " si el valor es un mínimo
+  const t = [["kcal","Calorías","",m.kcal],["prot","Proteína","g",m.prot],["carb","Hidratos","g",m.carb],["gras","Grasas","g",m.gras]];
+  return `<div class="ficha-macros">${t.map(([k,et,u,meta])=>{
+    const val = v[k], pct = meta>0 && val!=null ? val/meta*100 : null;
+    return `<div class="fm fm-${k}"><div class="fm-v">${val==null ? "—" : (prefijo ? prefijo(k) : "") + r0(val)}<small>${u}</small></div>
+      <div class="fm-t">${et}</div><div class="fm-b"><i style="width:${pct==null ? 0 : Math.min(100,pct)}%"></i></div>
+      <div class="fm-p">${pct==null ? "" : r0(pct)+"% del día"}</div></div>`; }).join("")}</div>`;
+}
+function pasosFicha(pasos){ return `<ol class="ficha-pasos">${pasos.map(p=>`<li>${esc(p)}</li>`).join("")}</ol>`; }
+function verFotoGrande(src, alt){
+  const c = document.createElement("div"); c.id = "foto-grande"; c.setAttribute("role","dialog"); c.setAttribute("aria-modal","true");
+  c.innerHTML = `<img src="${esc(src)}" alt="${esc(alt||"")}"><button aria-label="Cerrar foto">✕</button>`;
+  const cierra = ()=>{ c.remove(); document.removeEventListener("keydown", tecla); };
+  const tecla = e=>{ if(e.key==="Escape") cierra(); };
+  c.addEventListener("click", e=>{ if(e.target.tagName!=="IMG") cierra(); });
+  c.querySelector("img").addEventListener("click", cierra);
+  document.addEventListener("keydown", tecla);
+  document.body.appendChild(c); c.querySelector("button").focus();
+}
+function conectaFotoGrande(){
+  document.querySelectorAll("[data-foto-grande]").forEach(el=>{
+    const abre = ()=>verFotoGrande(el.dataset.fotoGrande, el.getAttribute("alt"));
+    el.addEventListener("click", abre);
+    el.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); abre(); } });
+  });
+}
+function abreFichaRecetario(id){
+  if(!RECETARIO || !RECETARIO.recetas.some(x=>x.id===id)) return;
+  FICHA_SCROLL = window.scrollY; FICHA_REC = id; FICHA_POR = null;
+  if(TAB!=="recetas") ir("recetas"); else render();
+  window.scrollTo(0,0);
+}
+function cierraFichaRecetario(){ FICHA_REC = null; render(); window.scrollTo(0, FICHA_SCROLL); }
+function vistaFichaRecetario(){
+  const r = RECETARIO && RECETARIO.recetas.find(x=>x.id===FICHA_REC);
+  if(!r){ FICHA_REC = null; return vistaRecetas(); }
+  const x = infoExp(r), src = srcFoto(r), mia = S.recetas.find(y=>y.ref===r.id), base = r.porciones || 1;
+  const por = FICHA_POR || base, f = por/base;
+  const ing = (r.ing||[]).map(i=>{ const c = catPorId(i.ref);
+    return `<div class="item"><div class="crece"><div class="tit">${esc(c ? c.n.split(",")[0] : i.ref)}</div>${c && c.n.includes(",") ? `<div class="chico">${esc(c.n.split(",").slice(1).join(",").trim())}</div>` : ""}</div><strong>${r0(i.g*f)} g</strong></div>`; }).join("");
+  const costo = textoCostoExp(x);
+  const boton = mia ? `<button class="btn bloque grande" data-vr="abrir">Abrir en mis recetas</button>` : `<button class="btn bloque grande" data-vr="agregar">＋ Agregar a mis recetas</button>`;
+  return `
+  ${heroFicha(src, r.nombre, `<button class="ficha-b" id="ficha-volver" aria-label="Volver al recetario">‹</button>`, "")}
+  <h1 class="ficha-tit">${esc(r.nombre)}</h1>
+  <div class="ficha-meta">${x.min ? `<span>⏱ ${x.min} min</span>` : ""}<span>🍽 ${r1(por)} ${por===1?"porción":"porciones"}</span>${r.momento ? `<span>${esc(NOMBRE_MOMENTO[r.momento]||r.momento)}</span>` : ""}${esPropuesta(r) ? `<span>📝 por revisar</span>` : ""}</div>
+  ${x.compat.ok ? "" : `<div class="aviso">⚠ Según tus preferencias: ${esc(x.compat.motivos.join(" · "))}.</div>`}
+  <h3 class="ficha-h">Por porción</h3>
+  ${macrosFicha({kcal:x.kcal, prot:x.prot, carb:x.carb, gras:x.gras}, metas(), ()=>x.sinDato ? "≥ " : "")}
+  ${x.sinDato ? `<div class="chico">A algún ingrediente le faltan datos: las cifras son un mínimo.</div>` : ""}
+  <div class="ficha-costo">💰 ${costo ? `<strong>${costo}</strong> · precio online sin tarjeta` : (SW_ESTADO==="listo" ? "sin precio" : "cargando precios…")}${x.sinPrecio.length ? `<div class="chico">sin precio: ${esc(x.sinPrecio.slice(0,4).join(", "))}</div>` : ""}</div>
+  ${boton}
+  <div class="tarjeta" style="margin-top:.9rem">
+    <div class="fila sep"><h3 style="margin:0">Ingredientes</h3>
+      <div class="stepper" aria-label="Porciones"><button id="ficha-menos" aria-label="Menos porciones">−</button><span>${r1(por)}</span><button id="ficha-mas" aria-label="Más porciones">+</button></div></div>
+    <div class="chico" style="margin-bottom:.3rem">Para ${r1(por)} ${por===1?"porción":"porciones"}</div>
+    ${ing || `<div class="vacio">Sin ingredientes.</div>`}
+  </div>
+  <div class="tarjeta">
+    <h3>Preparación</h3>
+    ${esPropuesta(r) ? `<div class="aviso">📝 Receta propuesta, pendiente de revisión: revisa cantidades y tiempos.</div>` : ""}
+    ${(r.pasos||[]).length ? pasosFicha(r.pasos) : `<div class="vacio">Sin pasos escritos.</div>`}
+    ${r.nota ? `<div class="chico" style="margin-top:.5rem">${esc(r.nota)}</div>` : ""}
+    ${r.credito && src ? `<div class="chico" style="margin-top:.6rem">Foto: ${esc(r.credito.autor||"")}${r.credito.licencia ? ", " + esc(r.credito.licencia) : ""}</div>` : ""}
+  </div>
+  ${boton}
+  <div id="vr-msg" class="chico" style="margin-top:.4rem"></div>`;
+}
+function conectaFichaRecetario(){
+  const r = RECETARIO && RECETARIO.recetas.find(x=>x.id===FICHA_REC); if(!r) return;
+  $("#ficha-volver").addEventListener("click", cierraFichaRecetario);
+  $("#ficha-menos").addEventListener("click", ()=>{ FICHA_POR = Math.max(1, (FICHA_POR||r.porciones||1)-1); render(); });
+  $("#ficha-mas").addEventListener("click", ()=>{ FICHA_POR = Math.min(20, (FICHA_POR||r.porciones||1)+1); render(); });
+  const abre = ()=>{ const m = S.recetas.find(y=>y.ref===r.id); if(!m) return; FICHA_REC = null; REC_VISTA = "mias"; RECETA_ABIERTA = m.id; PORCIONES_VISTA = null; render(); window.scrollTo(0,0); };
+  document.querySelectorAll('[data-vr="abrir"]').forEach(b=>b.addEventListener("click", abre));
+  document.querySelectorAll('[data-vr="agregar"]').forEach(b=>b.addEventListener("click", ()=>{ const t = traeRecetas([r]); if(t.ok) abre(); else $("#vr-msg").textContent = t.msg; }));
+}
+/* ---------- FICHA-FIN ---------- */
 /* ---------- EXPLORAR-FIN ---------- */
 /* Copia recetas del recetario a las tuyas, creando antes cada ingrediente desde el catálogo */
 function traeRecetas(lista){
@@ -5997,6 +6088,7 @@ function render(){
   else if(TAB==="alimentos") v.innerHTML = (SUBVISTA==="super" ? "" :
     `<button class="btn gris chica" data-ir="perfil" style="margin-bottom:.6rem">‹ Mi perfil</button>`) + vistaAlimentos();
   else v.innerHTML = vistaPerfil();
+  document.body.classList.toggle("en-ficha", TAB==="recetas" && !!(RECETA_ABIERTA || FICHA_REC));
   conecta();
 }
 
@@ -6081,7 +6173,9 @@ function conecta(){
   if($("#nueva-receta")) $("#nueva-receta").addEventListener("click", ()=>modalReceta(null));
   if($("#pegar-receta")) $("#pegar-receta").addEventListener("click", ()=>{ cargaCatalogo(); modalImportaReceta(""); });
   if($("#abre-recetario")) $("#abre-recetario").addEventListener("click", abreRecetario);
-  if(TAB==="recetas" && !RECETA_ABIERTA) conectaExplorar();
+  if(TAB==="recetas" && FICHA_REC && !RECETA_ABIERTA) conectaFichaRecetario();
+  else if(TAB==="recetas" && !RECETA_ABIERTA) conectaExplorar();
+  conectaFotoGrande();
   on("[data-abre-receta]","click", e=>{ RECETA_ABIERTA = e.currentTarget.dataset.abreReceta; PORCIONES_VISTA=null; render(); window.scrollTo(0,0); });
   if($("#volver-recetas")) $("#volver-recetas").addEventListener("click", ()=>{ RECETA_ABIERTA=null; render(); });
   if($("#editar-receta")) $("#editar-receta").addEventListener("click", ()=>modalReceta(RECETA_ABIERTA));

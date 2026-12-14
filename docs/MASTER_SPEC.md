@@ -1083,3 +1083,15 @@ Pedido: "quiero empezar a crear todas las imágenes… por tandas… ChatGPT va 
   escrito a mano (salvo los puntos del calendario). En pantalla quedan 7 tamaños (antes 13; en el CSS 29 → 9).
 - Números tabulares en toda la app (precios, gramos y kcal alineados).
 - Corazón de favoritos en las tarjetas: 44 px.
+
+## 62. FICHA DE RECETA CON FOTO GRANDE (2026-12-14, pedido del propietario: "como en NeatEat")
+- Al tocar una receta (recetario, mis recetas, Mi semana, Inicio) se abre una ficha a pantalla completa, sin el
+  encabezado: foto a todo lo ancho arriba con botones encima (‹ volver; en mis recetas también 📚 libro y ✏️ editar).
+  Tocar la foto ("⤢ Ver en grande") la abre sobre fondo negro, con zoom de dedos; ✕ o tocar cierra.
+- Debajo, en este orden: nombre; chips de minutos, porciones y momento; "Por porción" en 4 casillas (calorías,
+  proteína, hidratos, grasas, cada una con barra y % de tu meta del día; "≥" si falta un dato); costo por porción;
+  ingredientes con − / + de porciones; preparación con pasos numerados y botones (paso a paso, cocinada, compartir,
+  descontar de despensa); "Más información" (dificultad, equipamiento, alérgenos, sobras, lo bueno, valoración, costo
+  de gas/luz y agua, % de calorías). No se quitó nada de la ficha anterior.
+- Recetario: la vista previa pasa a ser esta ficha; "＋ Agregar a mis recetas" bajo el costo; volver deja la cuadrícula
+  donde estaba.

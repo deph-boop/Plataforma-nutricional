@@ -1,4 +1,9 @@
 # Cambios
+## 2026-12-14 · Ficha de receta con foto grande
+- app: ficha a pantalla completa (foto arriba, se abre en grande; macros en 4 casillas con % del día; ingredientes
+  con porciones; pasos numerados; más información abajo). La usan mis recetas y el recetario. − / + de 44 px.
+- auditoría: mide también la ficha. Prueba: test_app_ficha_receta.
+
 ## 2026-12-14 · Escala de letra y números tabulares (estudio visual T1–T2)
 - app: 29 tamaños de letra del CSS → 8 variables (--t1…--t8); números tabulares; corazón de favoritos de 44 px.
 - auditoría: cuenta también los tamaños escritos como variables. Prueba: test_app_escala_de_letra.
