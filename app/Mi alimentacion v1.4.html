@@ -587,21 +587,25 @@ function metas(){
     ? 10*n(p.peso) + 6.25*n(p.estatura) - 5*n(p.edad) + 5
     : 10*n(p.peso) + 6.25*n(p.estatura) - 5*n(p.edad) - 161;
   const get = tmb * n(p.actividad||1.2);
+  /* Menores de 18 (issue #1, piloto QA): Mifflin-St Jeor está validada en adultos; nunca déficit ni superávit,
+     solo la referencia de mantención y el aviso de consultar a un profesional. Unas calorías fijadas a mano sí se respetan. */
+  const menor = n(p.edad) > 0 && n(p.edad) < 18;
+  const obj = menor ? "mantener" : p.objetivo;
   let kcal = get;
-  if(p.objetivo==="bajar") kcal = get*0.8;
-  else if(p.objetivo==="subir") kcal = get*1.1;
+  if(obj==="bajar") kcal = get*0.8;
+  else if(obj==="subir") kcal = get*1.1;
   if(kcal < tmb) kcal = tmb;           // nunca por debajo del metabolismo basal
   if(p.kcalManual) kcal = n(p.kcalManual);
   /* §49.4 proteína según objetivo y entrenamiento de fuerza (g por kg al día). Con IMC ≥ 30 se usa el peso de referencia
      de §49.4: peso ideal (el de IMC 25 para tu estatura) + 0,25 × (peso actual − peso ideal), para no pedir de más. */
   const fuerza = p.fuerza==="si";
-  const protKg = p.objetivo==="bajar" ? (fuerza ? 1.8 : 1.6) : p.objetivo==="subir" ? (fuerza ? 1.8 : 1.6) : (fuerza ? 1.6 : 1.3);
+  const protKg = obj==="bajar" ? (fuerza ? 1.8 : 1.6) : obj==="subir" ? (fuerza ? 1.8 : 1.6) : (fuerza ? 1.6 : 1.3);
   const est = n(p.estatura)/100, imc = est>0 ? n(p.peso)/(est*est) : 0;
   const pesoRef = imc >= 30 ? Math.round(25*est*est + 0.25*(n(p.peso) - 25*est*est)) : n(p.peso);
   const prot = p.protManual ? n(p.protManual) : pesoRef * protKg;
   const gras = (kcal*0.25)/9;
   const carb = Math.max(0,(kcal - prot*4 - gras*9)/4);
-  return {tmb, get, kcal, prot, carb, gras, fib: 25, protKg, pesoRef, imc};
+  return {tmb, get, kcal, prot, carb, gras, fib: 25, protKg, pesoRef, imc, menor};
 }
 
 /* ---------- plan semanal ---------- */
@@ -4426,7 +4430,7 @@ function vistaPerfil(){
     </select>
     ${(()=>{ const m = metas(); return p.protManual ? "" : `<div class="chico" style="margin-top:.4rem">💪 Tu meta de proteína: <strong>${r0(m.prot)} g al día</strong>
       (${String(m.protKg).replace(".",",")} g por kg${m.pesoRef!==n(p.peso) ? ` de tu peso de referencia, ${m.pesoRef} kg` : ""}) · ${r0(m.prot*7)} g a la semana.
-      ${p.objetivo==="bajar" ? "Al bajar de peso, más proteína y entrenar fuerza ayudan a no perder músculo." : ""}</div>`; })()}
+      ${p.objetivo==="bajar" && !m.menor ? "Al bajar de peso, más proteína y entrenar fuerza ayudan a no perder músculo." : ""}</div>`; })()}
   </div>
 
   <div class="tarjeta">
@@ -4439,6 +4443,7 @@ function vistaPerfil(){
       <tr><td>Carbohidratos</td><td class="num">${r0(m.carb)} g</td></tr>
       <tr><td>Grasas</td><td class="num">${r0(m.gras)} g</td></tr>
     </table>
+    ${m.menor ? `<div class="chico" style="margin-top:.4rem">⚠️ Menor de 18 años: esta fórmula está pensada para adultos y aquí es solo una referencia general. No aplicamos déficit ni superávit. Pide tus metas a un profesional de la salud (nutricionista o pediatra) y anótalas abajo.</div>` : ""}
     <div class="chico" style="margin-top:.4rem">Fórmula de Mifflin-St Jeor por factor de actividad. Es una estimación: ajústala con lo que veas en tu peso después de dos o tres semanas. Nunca baja de tu metabolismo basal.</div>
     <div class="grid2">
       <div><label>Fijar calorías a mano</label><input data-perfil="kcalManual" type="number" inputmode="numeric" value="${p.kcalManual==null?"":esc(p.kcalManual)}"></div>
