@@ -1,4 +1,21 @@
 # Cambios
+## 2026-12-17 (b)
+- Bienvenida: Líder dice "Solo precios de referencia del 3 de diciembre" (antes "sin precios").
+- "Dónde compras" filtra los precios de referencia del plan y de la lista de compras (4.84).
+- Vista Presupuesto: ya no falla ("Invalid time value") y suma los gastos de la semana (4.83).
+- Alergias: bulgur, espelta, kamut y farro cuentan como trigo; salsa de soya y embutidos "pueden contener" (4.81).
+- Accesibilidad: diálogos con nombre, foco y Esc; etiquetas unidas a campos; el foco no se pierde en la bienvenida (4.82).
+- Datos: los EAN de Unimarc y Alvi ya no se borran al anexar fichas (`scripts/export_app_supermercados.py`) (4.76).
+
+## 2026-12-17 · Piloto IA-QA: perfiles ficticios (issue #1)
+- Autorizado: metas() sin biometría en modo seguro; el planificador usa porciones generales (mediana del recetario)
+  y no aplica estilos restrictivos a menores; la caja de envases completos cuenta en el planificador y en el resumen
+  (sobre el máximo / no confirmado / usa la reserva / dentro), y hay aviso de calorías insuficientes.
+- Ronda 1 de revisión: modo seguro (menor de 18 o edad sin dato/inválida) en metas(), Mi perfil, bienvenida, Inicio,
+  Mi semana, receta y Deporte; la prueba de navegador recorre la interfaz con un menor y separa consumo/caja/precios.
+- app: metas() sin déficit ni superávit para menores de 18 + aviso en Mi perfil; "no me gusta" pescado/mariscos usa
+  todas las especies. Pruebas: tests/test_qa_perfiles.py, tests/qa_perfiles_prueba.mjs. Informe: qa/pilot-qa-perfiles.md.
+
 ## 2026-12-14 · App liviana, instalable y sin internet
 - app: catálogo fuera del HTML (5,3 → 1,6 MB); manifest.webmanifest, iconos/, sw.js (primero internet, copia para
   usar sin conexión). scripts: extract_html_data.py, agrega_recetas_propias.py y tabla_nutricional_recetas.py leen

@@ -1,5 +1,30 @@
 # Progreso
 
+## Estado actual (2026-12-17) — PILOTO IA-QA: PERFILES FICTICIOS (issue #1, rama pilot/qa-perfiles, PR borrador)
+- 12 perfiles ficticios probados en Chromium (tests/qa_perfiles_prueba.mjs). Metabolismo basal, gasto diario, macros,
+  costo por ingrediente y por porción, presupuesto al 90 % y alerta del 15 %: coinciden con el cálculo a mano.
+- Corregido: menores de 18 ya no reciben déficit ni superávit y ven el aviso de consultar a un profesional;
+  "no me gusta: pescado/mariscos" excluye todas las especies (antes quedaban 92 recetas de pescado).
+- Pendiente (informe qa/pilot-qa-perfiles.md, H-3 a H-7): aviso cuando el plan no alcanza las calorías, primera compra
+  con envases completos sobre el presupuesto, EAN de Unimarc/Alvi y origen de los precios Líder del 3-12.
+- Ronda 1 de ChatGPT atendida: modo seguro completo para menores y edad sin dato (H-1/H-5); presupuesto separado en
+  consumo, caja y precios faltantes → 0 de 12 perfiles confirmados dentro del máximo (H-4, bloqueo para el propietario).
+- Ronda 2 (final) recibida: sin más cambios de código. Quedan para autorización del propietario: el motor en modo seguro
+  independiente de la biometría (4.79), el presupuesto por caja en la app (4.80/4.74) y los precios de Líder (4.77);
+  también alergias más allá del texto (4.81) y la bienvenida y accesibilidad (4.82).
+- Autorizado por el propietario (sin gastos) y hecho: modo seguro sin biometría también en el planificador (4.78/4.79) y
+  presupuesto confirmado por caja con avisos (4.73/4.74/4.80). La caja baja en 10 de 12 perfiles, pero ninguno cabe en el
+  máximo sin despensa, y la app ahora lo dice.
+- Precios de Líder revisados (4.77): venían en el archivo original del propietario (consulta manual del 3-12, sin lector
+  en el repo); registrado en SOURCES y la bienvenida ya no dice "sin precios". Nuevo: "Dónde compras" no filtra precios (4.84).
+- El propietario decidió mantener los precios de Líder del 3-12 como referencia antigua.
+- "Dónde compras" ahora filtra los precios de referencia (4.84, autorizado). Sin elección no cambia nada; con una
+  elección, los alimentos sin precio en esas tiendas quedan "sin precio" y el presupuesto dice "no confirmado".
+- Observaciones restantes atendidas: vista Presupuesto arreglada (4.83), alergias con "puede contener" (4.81, avance),
+  bienvenida por teclado y accesibilidad (4.82) y EAN de Unimarc/Alvi recuperados (4.76).
+- Próxima acción: el propietario revisa el PR borrador. No hacer merge. Pendiente: alérgenos de etiqueta y trazas (4.81)
+  y probar con un lector de pantalla real (4.82). No hacer merge.
+
 ## Estado actual (2026-12-14) — APP LIVIANA, INSTALABLE Y SIN INTERNET
 - Catálogo fuera del HTML (5,3 → 1,6 MB) + manifest, ícono y sw.js (MASTER_SPEC §66). Sin internet funciona con lo ya
   usado. Auditoría: LCP 0,96 s.
