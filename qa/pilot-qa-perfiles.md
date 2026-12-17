@@ -325,3 +325,25 @@ Lectura honesta:
   (la app dice "no confirmado"); solo Líder, $49.985 con 6 sin precio. Los 12 perfiles no cambian (no eligen tiendas).
 - Decisión del propietario (2026-12-17): **se mantienen** como referencia antigua, con su fecha visible.
 
+### 7.5 Observaciones restantes (pedido del propietario: "avanza con las demás")
+Cifras medidas con scripts (`tests/qa_perfiles_prueba.mjs`, `qa/resultados_qa_perfiles.json`).
+- **4.83 Vista Presupuesto:** había dos funciones `lunesDe` (una devuelve texto, otra un Date) y la segunda tapaba a la
+  primera. Ahora la de texto se llama `lunesISO`. La vista abre sin errores y un gasto ficticio de $12.345 aparece, con
+  $27.655 restantes de $40.000. Antes también la tarjeta de ahorro contaba $0 de gastos de la semana.
+- **4.81 Alergias (avance):** bulgur, freekeh, espelta, kamut y farro cuentan como trigo/gluten (antes el bulgur pasaba).
+  Regla "puede contener" para productos sin etiqueta: salsa de soya → trigo/gluten; embutidos (jamón, longaniza,
+  salchicha…) → leche, soya, trigo/gluten. Efecto sobre 1.560 recetas: con gluten quedan 868 compatibles (101 salen solo
+  por "puede contener"); trigo 991 (102); leche 932 (7); soya 1.300 (12). El motivo dice "revisa la etiqueta". Los
+  ingredientes desconocidos ya no eran seguros y los sustitutos se filtran por alergia. Falta: leer los alérgenos y
+  trazas de la etiqueta de cada producto.
+- **4.82 Bienvenida y accesibilidad:** la bienvenida completa (16 pasos) se recorrió **solo con teclado** para los 12
+  perfiles: todos los controles alcanzables con Tab, los datos quedan guardados y se arma la semana; para J (16 años) no se
+  ofrece "bajar de peso". Corregido: las ventanas son diálogos con nombre, el foco entra, Esc cierra y el foco vuelve;
+  cada etiqueta se une a su campo; al marcar una opción o escribir la edad el foco ya no se pierde; el número de
+  personas se anuncia. Revisión automática en 10 vistas: 0 botones sin nombre, 0 campos sin etiqueta, 0 imágenes sin
+  texto alternativo, 0 textos bajo el contraste mínimo (WCAG AA). No se probó con un lector de pantalla real.
+  La bienvenida no pregunta sexo ni actividad: se siguen completando en Mi perfil.
+- **4.76 EAN:** el lector de Unimarc y Alvi sí trae el código de barras; lo borraba `anexar_etiquetas`. Corregido y
+  regenerado: Unimarc 7.158 de 7.177, Alvi 3.069 de 3.069; 7.809 códigos en 2 o más cadenas. Los 12 perfiles dan el
+  mismo resultado que antes.
+

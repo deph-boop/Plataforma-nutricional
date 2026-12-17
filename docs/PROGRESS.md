@@ -20,7 +20,10 @@
 - El propietario decidió mantener los precios de Líder del 3-12 como referencia antigua.
 - "Dónde compras" ahora filtra los precios de referencia (4.84, autorizado). Sin elección no cambia nada; con una
   elección, los alimentos sin precio en esas tiendas quedan "sin precio" y el presupuesto dice "no confirmado".
-- Próxima acción: el propietario revisa el PR borrador. No hacer merge. No hacer merge.
+- Observaciones restantes atendidas: vista Presupuesto arreglada (4.83), alergias con "puede contener" (4.81, avance),
+  bienvenida por teclado y accesibilidad (4.82) y EAN de Unimarc/Alvi recuperados (4.76).
+- Próxima acción: el propietario revisa el PR borrador. No hacer merge. Pendiente: alérgenos de etiqueta y trazas (4.81)
+  y probar con un lector de pantalla real (4.82). No hacer merge.
 
 ## Estado actual (2026-12-14) — APP LIVIANA, INSTALABLE Y SIN INTERNET
 - Catálogo fuera del HTML (5,3 → 1,6 MB) + manifest, ícono y sw.js (MASTER_SPEC §66). Sin internet funciona con lo ya

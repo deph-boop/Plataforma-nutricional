@@ -2,6 +2,10 @@
 ## 2026-12-17 (b)
 - Bienvenida: Líder dice "Solo precios de referencia del 3 de diciembre" (antes "sin precios").
 - "Dónde compras" filtra los precios de referencia del plan y de la lista de compras (4.84).
+- Vista Presupuesto: ya no falla ("Invalid time value") y suma los gastos de la semana (4.83).
+- Alergias: bulgur, espelta, kamut y farro cuentan como trigo; salsa de soya y embutidos "pueden contener" (4.81).
+- Accesibilidad: diálogos con nombre, foco y Esc; etiquetas unidas a campos; el foco no se pierde en la bienvenida (4.82).
+- Datos: los EAN de Unimarc y Alvi ya no se borran al anexar fichas (`scripts/export_app_supermercados.py`) (4.76).
 
 ## 2026-12-17 · Piloto IA-QA: perfiles ficticios (issue #1)
 - Autorizado: metas() sin biometría en modo seguro; el planificador usa porciones generales (mediana del recetario)

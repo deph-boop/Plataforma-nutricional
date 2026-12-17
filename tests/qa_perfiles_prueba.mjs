@@ -254,6 +254,135 @@ async function pruebaDondeCompras(navegador, base){
   return r;
 }
 
+async function pruebaVistaPresupuesto(navegador, base){
+  const ctx = await navegador.newContext({serviceWorkers:"block"});
+  const pag = await ctx.newPage();
+  const errores = []; pag.on("pageerror", e => errores.push(e.message));
+  await pag.addInitScript(()=>{ localStorage.setItem("ma_prefs", JSON.stringify({bienvenida:{hecho:true}, presupuesto:40000})); });
+  await pag.goto(base + HTML);
+  await pag.waitForFunction(()=>typeof ir==="function");
+  const r = await pag.evaluate(()=>{
+    S.prefs.gastos = [{id:"g1", fecha:FECHA, monto:12345, nota:"gasto ficticio"}];
+    let error = null;
+    try{ ir("presupuesto"); }catch(e){ error = e.message; }
+    const txt = document.body.innerText;
+    return {error, muestraGasto: txt.includes("12.345"), muestraRestante: txt.includes("27.655")};
+  });
+  await ctx.close();
+  return Object.assign(r, {erroresPagina: errores});
+}
+
+/* 4.82: bienvenida completa recorrida solo con teclado (Tab, Enter, Espacio y escribir) para los 12 perfiles */
+async function pruebaBienvenidaTeclado(navegador, base){
+  const salida = [];
+  for(const p of PERFILES){
+    const ctx = await navegador.newContext({serviceWorkers:"block", viewport:{width:390, height:844}});
+    const pag = await ctx.newPage();
+    const errores = []; pag.on("pageerror", e => errores.push(e.message));
+    await pag.goto(base + HTML);
+    await pag.waitForFunction(()=>typeof abreBienvenida==="function");
+    await pag.evaluate(()=>{ const c = document.querySelector("#bienv"); if(c) c.remove(); abreBienvenida(0, "completa"); });
+    let noAlcanzados = [], tabs = 0;
+    const tabHasta = async sel => {
+      for(let i=0; i<90; i++){
+        if(await pag.evaluate(s => { const a = document.activeElement; return !!a && a.matches(s); }, sel)) return true;
+        await pag.keyboard.press("Tab"); tabs++;
+      }
+      noAlcanzados.push(sel); return false; };
+    const pulsa = async (sel, tecla="Enter") => { if(await tabHasta(sel)) await pag.keyboard.press(tecla); };
+    const escribe = async (sel, v) => { if(await tabHasta(sel)){ await pag.keyboard.press("Control+A"); await pag.keyboard.type(String(v)); await pag.keyboard.press("Tab"); } };
+    const opcion = (k, v) => `.opcion[data-bvk="${k}"][data-bvv='${JSON.stringify(v)}']`;
+    const ajustaMulti = async (k, quiero) => {
+      const ahora = await pag.evaluate(k => (k.includes(".") ? null : S.prefs[k]) || [], k);
+      for(const v of [...new Set(ahora.concat(quiero))]) if(ahora.includes(v) !== quiero.includes(v)) await pulsa(opcion(k, v), " "); };
+    const h = p.hogar || {adultos:1, adolescentes:0, ninos:0};
+    let bajarOfrecido = null;
+    for(let paso=0; paso<20; paso++){
+      const id = await pag.evaluate(()=>pasosBV()[BV].id);
+      if(id==="personas"){
+        const act = await pag.evaluate(()=>hogar());
+        for(const k of ["adultos","adolescentes","ninos"]){
+          const d = h[k] - act[k]; for(let i=0; i<Math.abs(d); i++) await pulsa(`[data-bv-${d>0?"mas":"menos"}="${k}"]`); } }
+      if(id==="equipos" && p.equipos) await ajustaMulti("equipos", p.equipos);
+      if(id==="objetivo"){
+        await escribe('[data-bv-perfil="edad"]', p.edad);
+        await escribe('[data-bv-perfil="estatura"]', p.estatura);
+        await escribe('[data-bv-perfil="peso"]', p.peso);
+        bajarOfrecido = await pag.evaluate(()=>!!document.querySelector('.opcion[data-bvk="perfil.objetivo"][data-bvv=\'"bajar"\']'));
+        const obj = p.objetivo==="bajar" && !bajarOfrecido ? "mantener" : p.objetivo;
+        await pulsa(opcion("perfil.objetivo", obj), " "); }
+      if(id==="alergias") await ajustaMulti("alergias", p.alergias || []);
+      if(id==="disgustos") await ajustaMulti("disgustos", p.disgustos || []);
+      if(id==="presupuesto") await escribe("#bv-pres", p.presupuesto);
+      const ultimo = id==="resumen";
+      await pulsa("#bv-sigue");
+      if(ultimo) break;
+    }
+    // el modal de planificar: foco adentro, se confirma con el teclado
+    await pag.waitForSelector("#pl-si");
+    const focoEnModal = await pag.evaluate(()=>!!document.activeElement && !!document.activeElement.closest("#modal"));
+    await pulsa("#pl-si");
+    await pag.waitForFunction(()=>Object.values(S.plan||{}).some(Boolean), null, {timeout:30000}).catch(()=>{});
+    const r = await pag.evaluate(()=>({perfil: {edad:S.perfil.edad, estatura:S.perfil.estatura, peso:S.perfil.peso, objetivo:S.perfil.objetivo},
+      hogar: hogar(), alergias: S.prefs.alergias||[], disgustos: S.prefs.disgustos||[], equipos: S.prefs.equipos||[],
+      presupuesto: n(S.prefs.presupuesto), comidas: Object.values(S.plan||{}).filter(Boolean).length,
+      hecho: !!(S.prefs.bienvenida||{}).hecho, seguro: metas().seguro}));
+    const ok = r.perfil.edad===p.edad && r.perfil.estatura===p.estatura && r.perfil.peso===p.peso && r.presupuesto===p.presupuesto
+      && ["adultos","adolescentes","ninos"].every(k=>r.hogar[k]===h[k])
+      && JSON.stringify([...r.alergias].sort())===JSON.stringify([...(p.alergias||[])].sort())
+      && JSON.stringify([...r.disgustos].sort())===JSON.stringify([...(p.disgustos||[])].sort())
+      && (!p.equipos || JSON.stringify([...r.equipos].sort())===JSON.stringify([...p.equipos].sort()))
+      && r.comidas > 0 && r.hecho;
+    salida.push({id:p.id, ok, r, noAlcanzados, tabs, bajarOfrecido, focoEnModal, objetivoGuardado: r.perfil.objetivo, seguro: r.seguro,
+                 comidas: r.comidas, errores});
+    await ctx.close();
+  }
+  return salida;
+}
+
+/* 4.82: revisión automática de accesibilidad (sin librerías externas) */
+async function pruebaAccesibilidad(navegador, base){
+  const ctx = await navegador.newContext({serviceWorkers:"block", viewport:{width:390, height:844}});
+  const pag = await ctx.newPage();
+  await pag.goto(base + HTML);
+  await pag.waitForFunction(()=>typeof ir==="function");
+  await pag.waitForTimeout(800);
+  const audita = () => pag.evaluate(()=>{
+    const vis = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width>0 && r.height>0 && s.visibility!=="hidden" && s.display!=="none"; };
+    const nombre = e => (e.getAttribute("aria-label")||e.getAttribute("title")||e.innerText||e.value||"").trim();
+    const sinNombre = [...document.querySelectorAll("button,a[href],[role=button]")].filter(vis).filter(e=>!nombre(e)).length;
+    const sinEtiqueta = [...document.querySelectorAll("input:not([type=hidden]):not([type=file]),select,textarea")].filter(vis).filter(e=>
+      !(e.getAttribute("aria-label") || e.getAttribute("title") || e.closest("label") || (e.id && document.querySelector(`label[for="${CSS.escape(e.id)}"]`)))).map(e=>e.outerHTML.slice(0,80));
+    const imgsSinAlt = [...document.querySelectorAll("img")].filter(vis).filter(e=>!e.hasAttribute("alt")).length;
+    const lum = c => { const m = c.match(/[\d.]+/g).map(Number); const f = v=>{ v/=255; return v<=0.03928 ? v/12.92 : ((v+0.055)/1.055)**2.4; };
+      return [0.2126*f(m[0])+0.7152*f(m[1])+0.0722*f(m[2]), m[3]??1]; };
+    const fondo = e => { while(e){ const c = getComputedStyle(e).backgroundColor; if(lum(c)[1]>0.9) return c; e = e.parentElement; } return "rgb(255, 255, 255)"; };
+    let bajoContraste = 0;
+    [...document.querySelectorAll("body *")].filter(e=>vis(e) && [...e.childNodes].some(x=>x.nodeType===3 && x.textContent.trim())).forEach(e=>{
+      const s = getComputedStyle(e), a = lum(s.color)[0], b = lum(fondo(e))[0], r = (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05);
+      const grande = parseFloat(s.fontSize)>=24 || (parseFloat(s.fontSize)>=18.66 && +s.fontWeight>=700);
+      if(r < (grande?3:4.5)) bajoContraste++; });
+    return {sinNombre, sinEtiqueta, imgsSinAlt, bajoContraste};
+  });
+  await pag.waitForTimeout(100);
+  const out = {lang: await pag.evaluate(()=>document.documentElement.lang), bienvenida: await audita()};
+  await pag.evaluate(()=>{ const c = document.querySelector("#bienv"); if(c) c.remove(); document.body.style.overflow = ""; });
+  for(const t of ["inicio","semana","compras","perfil","presupuesto","despensa","recetas","estadisticas","deporte"]){
+    await pag.evaluate(t=>{ ir(t); }, t); await pag.waitForTimeout(250); out[t] = await audita(); }
+  // un modal: es diálogo con nombre, recibe el foco, Esc lo cierra y el foco vuelve al botón
+  await pag.evaluate(()=>{ ir("semana"); });
+  await pag.waitForTimeout(200);
+  await pag.focus("#armar-semana"); await pag.keyboard.press("Enter"); await pag.waitForSelector("#modal");
+  out.modal = await pag.evaluate(()=>{ const h = document.querySelector("#modal .hoja");
+    return {rol: h.getAttribute("role"), modal: h.getAttribute("aria-modal"), nombre: !!(h.getAttribute("aria-labelledby") || h.getAttribute("aria-label")),
+            focoAdentro: h.contains(document.activeElement)}; });
+  await pag.keyboard.press("Escape"); await pag.waitForTimeout(150);
+  out.modal.cierraConEsc = await pag.evaluate(()=>!document.querySelector("#modal"));
+  out.modal.focoVuelve = await pag.evaluate(()=>(document.activeElement||{}).id === "armar-semana");
+  await ctx.close();
+  return out;
+}
+
 async function pruebaAlerta15(navegador, base){
   const ctx = await navegador.newContext({serviceWorkers:"block"});
   const pag = await ctx.newPage();
@@ -341,10 +470,13 @@ try{
   const menorUI = await pruebaMenorUI(navegador, base);
   const independencia = await pruebaIndependencia(navegador, base);
   const dondeCompras = await pruebaDondeCompras(navegador, base);
+  const vistaPresupuesto = await pruebaVistaPresupuesto(navegador, base);
+  const bienvenidaTeclado = await pruebaBienvenidaTeclado(navegador, base);
+  const accesibilidad = await pruebaAccesibilidad(navegador, base);
   const alerta15 = await pruebaAlerta15(navegador, base);
   const fuentes = await pruebaFuentes(navegador, base);
   const capturas = await capturasBienvenida(navegador, base);
-  console.log(JSON.stringify({fecha: new Date().toISOString(), perfiles, menorUI, independencia, dondeCompras, alerta15, fuentes, capturas}, null, 1));
+  console.log(JSON.stringify({fecha: new Date().toISOString(), perfiles, menorUI, independencia, dondeCompras, vistaPresupuesto, bienvenidaTeclado, accesibilidad, alerta15, fuentes, capturas}, null, 1));
 } finally {
   await navegador.close(); srv.close();
 }

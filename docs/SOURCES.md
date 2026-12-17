@@ -196,5 +196,6 @@ Una visita por sitio a robots.txt y portada desde GitHub Actions (run 4785230793
   **Sin confirmar:** quién los anotó y la zona (precio nacional online, no tienda de Temuco). Son una foto única: no se
   actualizan. **No se hicieron nuevas lecturas de Líder.** La bienvenida decía "Líder: sin precios"; ahora dice "Solo
   precios de referencia del 3 de diciembre". **Decisión del propietario (2026-12-17): se mantienen** como referencia antigua, mostrando su fecha.
-- Unimarc (7.152 de 7.177 productos) y Alvi (3.046 de 3.069) casi no traen EAN, y 27 EAN tienen formatos distintos: la
-  comparación por EAN entre cadenas es parcial y no se deben unir formatos distintos automáticamente.
+- **EAN de Unimarc y Alvi (corregido 2026-12-17, 4.76):** el lector (`scripts/lector_smu.py`) sí los trae; los borraba
+  `anexar_etiquetas` al anexar fichas de Jumbo/Santa Isabel. Ahora: Unimarc 7.158 de 7.177, Alvi 3.069 de 3.069;
+  7.809 EAN aparecen en 2 o más cadenas. Los 27 EAN con formatos distintos siguen sin unirse automáticamente.

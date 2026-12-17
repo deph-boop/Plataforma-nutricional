@@ -9,3 +9,4 @@ Ejecutar: `python3 -m pytest -q tests`
 | 2026-12-17 | Piloto QA: tests/test_qa_perfiles.py (4 en Node + 1 de punta a punta en Chromium con 12 perfiles ficticios) | 5/5 OK; suite completa 61 OK, 1 omitida (USDA). En GitHub Actions la de navegador se omite (sin Playwright) |
 | 2026-12-17 | Piloto QA ronda 2: test_qa_perfiles.py (5 en Node + 1 de punta a punta, con flujo de menor por la interfaz) | 6/6 OK; suite completa 62 OK, 1 omitida (USDA) |
 | 2026-12-17 | Piloto QA, cambios autorizados: test_qa_perfiles.py (5 en Node + 1 de punta a punta con independencia de biometría y estado de caja) | 6/6 OK; suite completa 62 OK, 1 omitida (USDA) |
+| 2026-12-17 | Piloto QA, observaciones restantes: test_qa_perfiles.py (7 en Node + 1 de punta a punta: Dónde compras, vista Presupuesto, bienvenida solo con teclado ×12, accesibilidad en 10 vistas) y test_db.py (EAN de Unimarc/Alvi se conservan) | 8/8 OK; suite completa 64 OK, 1 omitida (USDA) |

@@ -157,6 +157,16 @@ def test_perfiles_de_punta_a_punta_en_navegador():
     ind = d["independencia"]   # modo seguro: el plan no depende de la biometría ni de estilos restrictivos guardados
     assert all(ind[k] for k in ("mismoPlanMenores", "mismoPlanSinEdad", "mismoPlanConEstiloRestrictivo",
                                 "mismasAlternativas", "metasSinNumeros", "adultosDistintos")), ind
+    vp = d["vistaPresupuesto"]  # 4.83: la vista abre y suma los gastos de esta semana
+    assert vp["error"] is None and not vp["erroresPagina"] and vp["muestraGasto"] and vp["muestraRestante"], vp
+    for b in d["bienvenidaTeclado"]:   # 4.82: bienvenida completa solo con teclado, 12 perfiles
+        assert b["ok"] and not b["noAlcanzados"] and not b["errores"] and b["focoEnModal"], b["id"]
+        assert b["bajarOfrecido"] is (b["id"] != "J") and b["seguro"] is (b["id"] == "J"), b["id"]
+    ac = d["accesibilidad"]
+    assert ac["lang"] == "es-CL" and all(ac["modal"].values()), ac["modal"]
+    for vista, v in ac.items():
+        if isinstance(v, dict) and "sinNombre" in v:
+            assert v["sinNombre"] == 0 and not v["sinEtiqueta"] and v["imgsSinAlt"] == 0 and v["bajoContraste"] == 0, (vista, v)
     dc = d["dondeCompras"]     # "Dónde compras" filtra los precios de referencia
     assert "Líder" in dc["todas"]["tiendas"] and "Líder" not in dc["sinLider"]["tiendas"]
     assert "Jumbo" not in dc["soloLider"]["tiendas"] and "Líder" in dc["soloLider"]["tiendas"]
@@ -193,3 +203,23 @@ console.log(JSON.stringify({nada: corre([]), jumboFeria: corre(["Jumbo","Feria"]
     assert r["nada"] == [True, True, False, True, True, True, True]
     assert r["jumboFeria"] == [False, True, False, True, True, True, False]
     assert r["lider"] == [True, False, False, False, True, True, True]
+
+
+@pytest.mark.skipif(NODE is None, reason="node no instalado")
+def test_alergias_trigo_oculto_y_puede_contener():
+    """Bulgur es trigo; la salsa de soya y los embutidos sin etiqueta no se dan por seguros con alergia."""
+    html = HTML.read_text(encoding="utf-8")
+    helpers = [next(l for l in html.splitlines() if l.startswith("function sinTildes("))]
+    pal = _bloque(html, "const ALERGENO_PAL = {", "function porcionesHogar(")
+    recetas = ["Ensalada de bulgur", "Pollo salteado con salsa de soya", "Sándwich de jamón", "Arroz con verduras",
+               "Ensalada de quínoa"]
+    js = "\n".join(helpers) + "\n" + pal + f"""
+let S = {{prefs:{{}}}};
+const R = {json.dumps(recetas)}.map(x => ({{nombre:x, ing:[], pasos:[]}}));
+const corre = a => {{ S.prefs = {{alergias:a, disgustos:[], equipos:[]}}; return R.map(r => compatibilidad(r, ()=>null)); }};
+console.log(JSON.stringify({{gluten: corre(["gluten"]), leche: corre(["leche"]), mani: corre(["maní"]), nada: corre([])}}));"""
+    r = json.loads(subprocess.run([NODE, "-e", js], check=True, capture_output=True, text=True).stdout)
+    assert [x["ok"] for x in r["gluten"]] == [False, False, False, True, True]
+    assert any("puede contener gluten" in m and "revisa la etiqueta" in m for m in r["gluten"][1]["motivos"])
+    assert [x["ok"] for x in r["leche"]] == [True, True, False, True, True]
+    assert all(x["ok"] for x in r["mani"]) and all(x["ok"] for x in r["nada"])

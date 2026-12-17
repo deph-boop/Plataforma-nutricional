@@ -439,6 +439,10 @@ def test_supermarket_product_page_label(built, tmp_path):
     assert fila["ean"] == "7807910006596"
     assert fila["etiqueta"] == [363, 6.4, 79.7, None, None, None, None, 1250, 50, 20]
     assert data["p"][1][-1] is None and data["p"][2][-2:] == [None, None]
+    # QA 4.76: las filas de tiendas sin lector de fichas (Unimarc, Alvi) conservan su código de barras
+    data["p"].append(["Unimarc", "/u/p", "U", "7801234567890", None])
+    X.anexar_etiquetas(data, a)
+    assert data["p"][3][data["campos"].index("ean")] == "7801234567890"
 
     # carga a la base
     _, _, extracted = built

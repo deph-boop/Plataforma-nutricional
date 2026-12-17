@@ -181,6 +181,7 @@ a{color:var(--verde)}
 nav.tabs button{font-size:var(--t1);padding-left:0;padding-right:0}   /* 11 px: mínimo de Apple */
 nav.tabs button span.ic{filter:grayscale(1);opacity:.65}
 nav.tabs button.on span.ic{filter:none;opacity:1}
+[tabindex="-1"]:focus{outline:none}
 @media (prefers-reduced-motion: reduce){#bienv .bv-cuerpo{animation:none}#bienv .bv-prog i{transition:none}}
 
 /* ---------- estilo visual (fase 3.3) ---------- */
@@ -697,13 +698,37 @@ function ir(tab){
 }
 
 /* ---------- modal ---------- */
+/* Accesibilidad (4.82): la hoja es un diálogo con nombre, el foco entra al abrir, Esc cierra y el foco vuelve
+   al botón que la abrió. */
+let MODAL_ORIGEN = null;
 function abreModal(html){
   const yaAbierto = !!$("#modal"); // al refrescar un modal abierto no se repite la animación
-  $("#capa").innerHTML = `<div class="modal${yaAbierto?" quieto":""}" id="modal"><div class="hoja"><div class="agarre"></div>${html}</div></div>`;
+  if(!yaAbierto) MODAL_ORIGEN = document.activeElement;
+  $("#capa").innerHTML = `<div class="modal${yaAbierto?" quieto":""}" id="modal"><div class="hoja" role="dialog" aria-modal="true"><div class="agarre"></div>${html}</div></div>`;
   $("#modal").addEventListener("click", e => { if(e.target.id==="modal") cierraModal(); });
+  const hoja = $("#modal .hoja"), tit = hoja.querySelector("h1,h2,h3");
+  if(tit){ tit.id = tit.id || "modal-titulo"; hoja.setAttribute("aria-labelledby", tit.id); }
+  else hoja.setAttribute("aria-label", "Ventana");
+  if(!yaAbierto){ const f = tit || hoja; f.setAttribute("tabindex","-1"); try{ f.focus({preventScroll:true}); }catch(e){} }
   ponDictado($("#capa"));
 }
-function cierraModal(){ if(DICTADO) try{ DICTADO.abort(); }catch(e){} DICTADO = null; $("#capa").innerHTML = ""; }
+function cierraModal(){ if(DICTADO) try{ DICTADO.abort(); }catch(e){} DICTADO = null; $("#capa").innerHTML = "";
+  const o = MODAL_ORIGEN; MODAL_ORIGEN = null; if(o && o.isConnected && o.focus) try{ o.focus({preventScroll:true}); }catch(e){} }
+document.addEventListener("keydown", e => { if(e.key==="Escape" && $("#modal")) { e.preventDefault(); cierraModal(); } });
+/* Une cada <label> con el campo que le sigue (sin "for"), para que el lector de pantalla diga su nombre */
+let ETQ_N = 0, ETQ_PEND = false;
+function enlazaEtiquetas(){
+  ETQ_PEND = false;
+  document.querySelectorAll("label:not([for])").forEach(l=>{
+    if(l.querySelector("input,select,textarea")) return;
+    const c = l.nextElementSibling;
+    if(!c || !/^(INPUT|SELECT|TEXTAREA)$/.test(c.tagName) || c.getAttribute("aria-label")) return;
+    if(!c.id) c.id = "campo-" + (++ETQ_N);
+    l.htmlFor = c.id;
+  });
+}
+new MutationObserver(()=>{ if(!ETQ_PEND){ ETQ_PEND = true; requestAnimationFrame(enlazaEtiquetas); } })
+  .observe(document.documentElement, {childList:true, subtree:true});
 /* 🎤 Dictado con el reconocimiento de voz del navegador (Web Speech API; en iPhone, Safari). El audio lo procesa el
    servicio de voz del teléfono o del navegador (Apple o Google), no esta app. Sin soporte no aparece el botón: el
    micrófono del teclado sigue sirviendo. Palabras dictadas "coma", "punto", "dos puntos" y "nueva línea" se convierten. */
@@ -4020,7 +4045,8 @@ function modalImportaReceta(texto, fuente){
 /* ---------- vista: PRESUPUESTO (§27) ----------
    Gastos reales = totales de boletas cargadas + gastos que anota la persona (S.prefs.gastos). No se estiman. */
 function gastos(){ return S.prefs.gastos = S.prefs.gastos || []; }
-function lunesDe(iso){ const d = new Date(iso+"T12:00:00"); return fechaMenos(iso, (d.getDay()+6)%7); }
+/* lunes de la semana como texto AAAA-MM-DD (lunesDe, más abajo, devuelve un Date) */
+function lunesISO(iso){ const d = new Date(iso+"T12:00:00"); return fechaMenos(iso, (d.getDay()+6)%7); }
 /* §27 resumen de la compra de la semana (misma regla que la lista: tienda elegida o la más barata, envases enteros).
    total = lo que pagas hoy · uso = la parte de los envases que se come esta semana (costo de consumo) · el resto queda como sobrante.
    Se cuenta una sola vez: el consumo es parte de la compra, no se suma aparte. */
@@ -4091,8 +4117,8 @@ function tarjetaPanelSemana(pres, gastado){
 }
 /* §27 cuatro tipos de "ahorro", separados; el presupuesto no usado NO es ahorro real */
 function tarjetaAhorro(pres, rc, restante){
-  const lun = lunesDe(FECHA), gs = gastos();
-  const deSemana = l => gs.filter(g=>lunesDe(g.fecha)===l).reduce((a,g)=>a+n(g.monto),0);
+  const lun = lunesISO(FECHA), gs = gastos();
+  const deSemana = l => gs.filter(g=>lunesISO(g.fecha)===l).reduce((a,g)=>a+n(g.monto),0);
   const prev = [1,2,3,4].map(k=>deSemana(fechaMenos(lun, 7*k))).filter(v=>v>0);
   const promPrev = prev.length ? prev.reduce((a,b)=>a+b,0)/prev.length : null;
   const plan = rc.total;
@@ -4122,9 +4148,9 @@ function tarjetaGastoAnual(){
 }
 function vistaPresupuesto(){
   const pres = n(S.prefs.presupuesto), res = S.prefs.reserva==null ? 10 : n(S.prefs.reserva), obj = pres*(1-res/100);
-  const plan = totalesSemana().costo, lun = lunesDe(FECHA);
+  const plan = totalesSemana().costo, lun = lunesISO(FECHA);
   const gs = gastos().slice().sort((a,b)=> a.fecha<b.fecha ? 1 : -1);
-  const deSemana = l => gs.filter(g=>lunesDe(g.fecha)===l).reduce((a,g)=>a+n(g.monto),0);
+  const deSemana = l => gs.filter(g=>lunesISO(g.fecha)===l).reduce((a,g)=>a+n(g.monto),0);
   const gastado = deSemana(lun), queda = pres - gastado;
   const conComida = DIAS.filter((_,i)=>S.prefs.franjas.some(f=>slot(i,f))).length;
   const comidas = DIAS.reduce((a,_,i)=>a + S.prefs.franjas.filter(f=>slot(i,f)).length, 0);
@@ -4523,7 +4549,7 @@ ${m.seguro ? `  <div class="tarjeta" id="perfil-seguro">
       ${S.tiendas.map(t=>`<button data-tienda="${esc(t.nombre)}" class="${t.ok?"on":""}">${esc(t.nombre)}</button>`).join("")}
     </div>
     <div class="fila" style="margin-top:.6rem">
-      <input id="nueva-tienda" placeholder="Agregar otra tienda">
+      <input id="nueva-tienda" placeholder="Agregar otra tienda" aria-label="Agregar otra tienda">
       <button class="btn sec chica" id="add-tienda">Agregar</button>
     </div>
   </div>
@@ -5321,7 +5347,7 @@ function pasoBV(id){
   if(id==="personas"){
     const h = hogar();
     const fila = (k, t, d) => `<div class="item"><div class="crece"><div class="tit">${t}</div><div class="chico">${d}</div></div>
-      <div class="stepper"><button data-bv-menos="${k}" aria-label="Menos ${t}">−</button><span id="bv-n-${k}">${h[k]}</span><button data-bv-mas="${k}" aria-label="Más ${t}">+</button></div></div>`;
+      <div class="stepper"><button data-bv-menos="${k}" aria-label="Menos ${t}">−</button><span id="bv-n-${k}" aria-live="polite">${h[k]}</span><button data-bv-mas="${k}" aria-label="Más ${t}">+</button></div></div>`;
     return `<div class="tarjeta">${fila("adultos","Adultos","18 años o más")}${fila("adolescentes","Adolescentes","12 a 17 años")}${fila("ninos","Niños","menores de 12")}</div>`;
   }
   if(id==="comidas") return `<div class="opciones">${FRANJAS.map(f=>opc("franjas", f, FRANJA_IC[f]||"🍽", f, ({Ensalada:"Acompaña al almuerzo (plato de fondo + ensalada)", Entrada:"Sopa o crema antes del almuerzo", Postre:"Fruta o postre liviano después del almuerzo"})[f] || "", pr.franjas.includes(f), true)).join("")}</div>`;
@@ -5348,7 +5374,7 @@ function pasoBV(id){
   if(id==="disgustos"){
     const propios = (pr.disgustos||[]).filter(d=>!DISGUSTOS_COMUNES.includes(d));
     return `<div class="opciones">${DISGUSTOS_COMUNES.concat(propios).map(d=>opc("disgustos", d, "🙅", d.charAt(0).toUpperCase()+d.slice(1), "", (pr.disgustos||[]).includes(d), true)).join("")}</div>
-    <label>¿Otro? Escríbelo</label><div class="fila"><input id="bv-disgusto" placeholder="Ej.: coliflor"><button class="btn sec" id="bv-add-disgusto">Agregar</button></div>`;
+    <label>¿Otro? Escríbelo</label><div class="fila"><input id="bv-disgusto" placeholder="Ej.: coliflor" aria-label="Otro ingrediente que no te gusta"><button class="btn sec" id="bv-add-disgusto">Agregar</button></div>`;
   }
   if(id==="casa") return `<div class="opciones lista">${CASA.map(([v,ic,t,d])=>opc("casa", v, ic, t, d, pr.casa===v)).join("")}</div>
     <p class="chico" style="margin-top:.7rem">"Lo básico" anota en tu despensa ${esc(BASICOS_CASA.join(", ").toLowerCase())}, sin cantidad. Puedes corregirlo cuando quieras en Despensa.</p>`;
@@ -5356,7 +5382,7 @@ function pasoBV(id){
   if(id==="alergias"){
     const propias = (pr.alergias||[]).filter(a=>!ALERGENOS.includes(a));
     return `<div class="opciones">${ALERGENOS.concat(propias).map(a=>opc("alergias", a, "⚠️", a.charAt(0).toUpperCase()+a.slice(1), "", (pr.alergias||[]).includes(a), true)).join("")}</div>
-    <label>¿Otra? Escríbela</label><div class="fila"><input id="bv-alergia" placeholder="Ej.: kiwi"><button class="btn sec" id="bv-add-alergia">Agregar</button></div>
+    <label>¿Otra? Escríbela</label><div class="fila"><input id="bv-alergia" placeholder="Ej.: kiwi" aria-label="Otra alergia"><button class="btn sec" id="bv-add-alergia">Agregar</button></div>
     <p class="chico" style="margin-top:.8rem">El plan nunca te sugiere recetas con estos ingredientes. Si a un ingrediente le falta información, no se marca como seguro.</p>`;
   }
   if(id==="presupuesto"){
@@ -5389,7 +5415,12 @@ function abreBienvenida(paso, modo){
   const PS = pasosBV();
   BV = Math.max(0, Math.min(PS.length-1, paso||0));
   let caja = $("#bienv");
-  if(!caja){ caja = document.createElement("div"); caja.id = "bienv"; caja.setAttribute("role","dialog"); caja.setAttribute("aria-modal","true"); document.body.appendChild(caja); }
+  if(!caja){ caja = document.createElement("div"); caja.id = "bienv"; caja.setAttribute("role","dialog"); caja.setAttribute("aria-modal","true"); caja.setAttribute("aria-labelledby","bv-titulo"); document.body.appendChild(caja); }
+  const pasoNuevo = caja.dataset.paso !== BV_MODO+":"+BV; caja.dataset.paso = BV_MODO+":"+BV;
+  // al redibujar la misma pregunta (marcar una opción, cambiar la edad…) el foco vuelve al mismo control
+  const ae = document.activeElement, focoSel = (!pasoNuevo && ae && caja.contains(ae)) ?
+    (ae.id ? "#"+CSS.escape(ae.id) : ["data-bvk","data-bvv","data-bv-perfil","data-bv-mas","data-bv-menos","data-bv-pres"]
+      .filter(a=>ae.hasAttribute(a)).map(a=>`[${a}="${CSS.escape(ae.getAttribute(a))}"]`).join("") || null) : null;
   document.body.style.overflow = "hidden";
   const p = PS[BV], ultimo = BV===PS.length-1;
   caja.innerHTML = `
@@ -5401,7 +5432,7 @@ function abreBienvenida(paso, modo){
     </div>
     <div class="bv-cuerpo">
       <div class="bv-ilus" aria-hidden="true">${p.ilus}</div>
-      <h2>${esc(p.t)}</h2><p class="bv-sub">${esc(p.s)}</p>
+      <h2 id="bv-titulo" tabindex="-1">${esc(p.t)}</h2><p class="bv-sub">${esc(p.s)}</p>
       ${pasoBV(p.id)}
     </div>
     <div class="bv-pie">
@@ -5410,6 +5441,8 @@ function abreBienvenida(paso, modo){
     </div>`;
   guardaBV();
   objetivoBV();
+  try{ const f = focoSel && caja.querySelector(focoSel);
+    if(f) f.focus({preventScroll:true}); else if(pasoNuevo) $("#bv-titulo").focus({preventScroll:true}); }catch(e){}   // el lector anuncia la nueva pregunta
   caja.querySelectorAll(".opcion").forEach(b=>b.addEventListener("click", ()=>{
     const k = b.dataset.bvk, v = JSON.parse(b.dataset.bvv);
     if(b.dataset.multi){
@@ -5512,8 +5545,8 @@ const SOPA_RE = /\b(sopa|crema de|caldo|consom|cazuela|pantrucas)/i;
 const ALERGENO_PAL = {
   "leche":["leche","queso","quesillo","yogur","yoghurt","mantequilla","crema","manjar","cottage","ricotta","kefir","suero de leche","milk","cheese","butter","cream","yogurt","whey"],
   "huevo":["huevo","clara","yema","mayonesa","egg"],
-  "trigo":["trigo","harina","pan","fideo","pasta","tallarin","cuscus","semola","galleta","masa","wheat","flour","bread","noodle","spaghetti","macaroni","couscous"],
-  "gluten":["trigo","harina","pan","fideo","pasta","tallarin","cuscus","semola","galleta","masa","cebada","centeno","avena","seitan","wheat","flour","bread","noodle","spaghetti","macaroni","couscous","barley","rye","oat"],
+  "trigo":["trigo","harina","pan","fideo","pasta","tallarin","cuscus","semola","bulgur","freekeh","espelta","spelt","kamut","farro","galleta","masa","wheat","flour","bread","noodle","spaghetti","macaroni","couscous"],
+  "gluten":["trigo","harina","pan","fideo","pasta","tallarin","cuscus","semola","bulgur","freekeh","espelta","spelt","kamut","farro","galleta","masa","cebada","centeno","avena","seitan","wheat","flour","bread","noodle","spaghetti","macaroni","couscous","barley","rye","oat"],
   "maní":["mani","cacahuate","peanut"],
   "frutos secos":["nuez","nueces","almendra","avellana","castana de caju","caju","pistacho","pecana","macadamia","walnut","almond","hazelnut","cashew","pistachio","pecan","nuts"],
   "soya":["soya","soja","tofu","tempeh","miso","edamame","soy","soybean"],
@@ -5522,6 +5555,12 @@ const ALERGENO_PAL = {
   "moluscos":["chorito","almeja","macha","calamar","pulpo","ostion","ostra","loco","clam","mussel","squid","octopus","oyster","scallop"],
   "sésamo":["sesamo","tahini","tahina","sesame"]
 };
+/* "Puede contener": alimentos procesados cuya receta comercial suele llevar el alérgeno aunque el nombre no lo diga.
+   Sin la etiqueta del producto no se pueden dar por seguros; con alergia, la receta se descarta y se dice por qué. */
+const PUEDE_CONTENER = [
+  [["salsa de soya","salsa de soja","soy sauce","tamari","shoyu"], ["trigo","gluten"], "la salsa de soya suele llevar trigo"],
+  [["jamon","longaniza","salchicha","vienesa","chorizo","mortadela","pate","ham","sausage"], ["leche","soya","trigo","gluten"], "los embutidos pueden llevar leche, soya o trigo"]
+];
 const CARNE_PAL = ["pollo","carne","vacuno","cerdo","jamon","tocino","pavo","cordero","chorizo","longaniza","salchicha","vienesa","lomo","posta","pechuga","trutro","charqui","chicken","beef","pork","ham","hamburg","bacon","turkey","lamb","sausage"];
 const ESTILO_EXCLUYE = {
   "vegetariana": {cats:["Carnes","Pescados"], pal: CARNE_PAL.concat(ALERGENO_PAL["pescado"], ALERGENO_PAL["crustáceos"], ALERGENO_PAL["moluscos"])},
@@ -5562,6 +5601,8 @@ function compatibilidad(rec, busca = alimento){   // busca: para revisar recetas
     const k = sinTildes(al);
     const pal = ALERGENO_PAL[al] || ALERGENO_PAL[k] || [k];
     if(contienePalabra(txt, pal.map(sinTildes))) motivos.push("contiene "+al);
+    else PUEDE_CONTENER.forEach(([pp, als, nota])=>{
+      if(als.includes(k) && contienePalabra(txt, pp)) motivos.push("puede contener "+al+" ("+nota+"; revisa la etiqueta)"); });
   });
   if((pr.alergias||[]).length && faltaIng) motivos.push("ingrediente desconocido (no se puede asegurar que no tenga alérgenos)");
   const est = ESTILO_EXCLUYE[pr.estilo];
