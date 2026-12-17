@@ -130,3 +130,7 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.76 | QA H-6: EAN casi ausente en Unimarc/Alvi; 27 EAN con formatos distintos | Pendiente | — |
 | 4.77 | QA H-7: registrar en SOURCES.md el método de los 68 precios Líder (super.json, 2026-12-03) o dejar de usarlos | Requiere autorización (propietario confirma) | — |
 | 4.78 | QA: modo seguro también en Estadísticas, "menú más barato" y macros de la ficha del recetario | Pendiente | 4.71 |
+| 4.79 | QA ronda 2 (P0): modo seguro independiente de la biometría también en el motor (planificaSemana, factorDia, cambio de receta) con porciones generales no personalizadas; sin hábitos restrictivos guardados; texto de "Armar semana" sin "calorías y proteínas" para menores | Requiere autorización (amplía el alcance del piloto) | 4.71 |
+| 4.80 | QA ronda 2 (P1): confirmación de presupuesto en la app por caja + reserva; costo con precios faltantes = "no confirmado"; mostrar inviabilidad con alternativas | Requiere autorización (mismo bloqueo que 4.74) | 4.74 |
+| 4.81 | QA ronda 2 (P1): alergias más allá de coincidencias de texto: sustituciones, ingredientes sin información nunca "seguros", etiquetas y contaminación cruzada | Pendiente | 4.70 |
+| 4.82 | QA ronda 2: bienvenida completa recorrida con clics para los 12 perfiles + accesibilidad (teclado, foco, etiquetas, contraste, lector de pantalla) | Pendiente | 4.70 |

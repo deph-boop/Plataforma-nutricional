@@ -216,7 +216,21 @@ no confirmado", a la espera del propietario. No hubo nuevas extracciones.
 - la exactitud y actualidad de los precios;
 - la adecuación clínica de las metas de adultos.
 
-## 6. Límites del piloto que se respetaron
+## 6. Ronda 2 de revisión (final): pendientes, sin más iteraciones
+
+La revisión del 2026-12-17 sobre `bea012d` cerró las 2 rondas del piloto. No se hicieron más cambios de código: lo que pide
+amplía el alcance y necesita la autorización del propietario.
+
+- **P0, menores:** la interfaz ya no muestra metas, pero el motor (`planificaSemana`, `factorDia`, cambio de receta)
+  todavía ajusta porciones con una referencia calculada con la edad, el peso y la estatura (fórmula de adultos). Falta
+  que el modo seguro sea independiente de la biometría (TASKS 4.79) y que quede cubierto también en Estadísticas y el
+  recetario (4.78).
+- **P1, presupuesto:** la confirmación por caja + reserva vive solo en el script de QA; la app sigue usando el consumo y
+  la pastilla "dentro" (TASKS 4.80, junto con 4.73–4.74).
+- **P1, fuentes y alergias:** el origen de los precios de Líder sigue sin acreditar. Las alergias se verificaron solo con
+  coincidencias de texto (TASKS 4.81). Faltan la bienvenida completa con clics y la accesibilidad (4.82).
+
+## 7. Límites del piloto que se respetaron
 
 - Sin push ni merge a main, sin publicar en producción y sin gastos. Rama `pilot/qa-perfiles`; PR en borrador.
 - Sin nuevas extracciones de precios ni intentos de saltar bloqueos (Líder, Tottus).

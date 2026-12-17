@@ -9,7 +9,10 @@
   con envases completos sobre el presupuesto, EAN de Unimarc/Alvi y origen de los precios Líder del 3-12.
 - Ronda 1 de ChatGPT atendida: modo seguro completo para menores y edad sin dato (H-1/H-5); presupuesto separado en
   consumo, caja y precios faltantes → 0 de 12 perfiles confirmados dentro del máximo (H-4, bloqueo para el propietario).
-- Próxima acción: ronda 2 de ChatGPT (última); el propietario decide H-4 (motor por caja) y H-7 (precios Líder).
+- Ronda 2 (final) recibida: sin más cambios de código. Quedan para autorización del propietario: el motor en modo seguro
+  independiente de la biometría (4.79), el presupuesto por caja en la app (4.80/4.74) y los precios de Líder (4.77);
+  también alergias más allá del texto (4.81) y la bienvenida y accesibilidad (4.82).
+- Próxima acción: el propietario revisa el PR borrador y decide 4.74/4.79/4.80/4.77. No hacer merge.
 
 ## Estado actual (2026-12-14) — APP LIVIANA, INSTALABLE Y SIN INTERNET
 - Catálogo fuera del HTML (5,3 → 1,6 MB) + manifest, ícono y sw.js (MASTER_SPEC §66). Sin internet funciona con lo ya
