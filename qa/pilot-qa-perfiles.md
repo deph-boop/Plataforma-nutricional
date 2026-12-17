@@ -151,7 +151,7 @@ Qué cambia entre perfiles y por qué:
 | H-4 | **Alta** (ronda 1) | La primera compra con envases completos supera el máximo en **los 12 perfiles (0 de 12 dentro)**. A: paga $81.730 hoy vs $40.000; lo consumido ≈ $34.806. El plan se marca "dentro" solo por consumo. Además, 6 perfiles tienen algún precio faltante: su costo real es mayor. El presupuesto máximo es una restricción obligatoria según CLAUDE.md. | Pendiente: **bloqueo para decisión del propietario** antes de cambiar el motor |
 | H-5 | **Crítica** (ronda 1) | Para menores seguían visibles y activos: metas numéricas, "Peso objetivo", "Bajar/Subir", metas manuales (también las guardadas antes) y la tarjeta de déficit en Deporte. Una edad vacía o inválida daba el flujo adulto. | **Corregido** (ronda 2) |
 | H-6 | Media | Unimarc y Alvi casi no traen EAN, y hay 27 EAN con formatos distintos. La comparación por EAN entre cadenas es parcial. | Pendiente |
-| H-7 | Media | Origen de los 68 precios de Líder (`super.json`, "consultados el 3 de diciembre de 2026"): SOURCES.md dice que Líder no se lee y la bienvenida muestra "Líder: sin precios", pero el plan sí usa esos precios. No sé cómo se obtuvieron (¿a mano?). No lo doy por incumplimiento: falta registrar el método. | Pendiente: el propietario confirma |
+| H-7 | Media | Origen de los 68 precios de Líder (`super.json`, "consultados el 3 de diciembre de 2026"): SOURCES.md dice que Líder no se lee y la bienvenida muestra "Líder: sin precios", pero el plan sí usa esos precios. No sé cómo se obtuvieron (¿a mano?). No lo doy por incumplimiento: falta registrar el método. | Revisado (2026-12-17, ver 7.4): origen rastreado y texto corregido; el propietario decide mantener o apagar |
 | H-8 | Baja | La alerta del 15 % no avisa con exactamente +15,0 % (usa "mayor que"). Coincide con "supera", pero conviene escribirlo en MASTER_SPEC. | Documentado |
 | H-9 | Baja | La actividad "recreativa" del issue no existe en la app. Se usó 1,375. | Documentado |
 
@@ -308,3 +308,17 @@ Lectura honesta:
 - El issue pedía "primero corregir solo un problema seguro y reversible". Corregí dos (H-1 y H-2) porque los dos son
   restricciones obligatorias y son cambios chicos. Si se prefiere uno solo, basta revertir el commit de H-2.
 - No se generaron imágenes. Las capturas son de pantalla, no imágenes generadas.
+
+### 7.4 Revisión de los precios de Líder (H-7, pedido del propietario)
+- Medido con script sobre `super.json` incrustado: 73 precios de Líder en 72 alimentos (68 vigentes en la app tras
+  combinar fuentes), todos del 2026-12-03; 51 alimentos solo tienen precio de Líder. Sin notas por producto.
+- Origen: el archivo original del propietario (`backups/Mi_alimentacion_v1.4_original_2026-12-03.html`) ya los traía,
+  iguales. No hay lector de Líder en `scripts/`; IMPORT_STATUS y AUDITORIA dicen "manual, sin automatización".
+  No se hicieron lecturas nuevas de Líder.
+- Corregido: la bienvenida decía "Sin precios: su sitio no permite leerlos" aunque el plan los usa. Ahora dice
+  "Solo precios de referencia del 3 de diciembre (su sitio no permite leerlos a diario)".
+- Hallazgo nuevo (H-10, TASKS 4.84, no corregido): lo que se marca en "Dónde compras" no filtra precios; el filtro real
+  es la lista de Tiendas, donde Líder viene activa por defecto.
+- Decisión del propietario pendiente: mantenerlos como referencia antigua, o apagarlos (desactivar Líder en
+  `TIENDAS_BASE`, sin borrar los datos).
+

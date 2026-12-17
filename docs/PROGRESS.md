@@ -15,7 +15,9 @@
 - Autorizado por el propietario (sin gastos) y hecho: modo seguro sin biometría también en el planificador (4.78/4.79) y
   presupuesto confirmado por caja con avisos (4.73/4.74/4.80). La caja baja en 10 de 12 perfiles, pero ninguno cabe en el
   máximo sin despensa, y la app ahora lo dice.
-- Próxima acción: el propietario revisa el PR borrador y decide sobre los precios de Líder (4.77). No hacer merge.
+- Precios de Líder revisados (4.77): venían en el archivo original del propietario (consulta manual del 3-12, sin lector
+  en el repo); registrado en SOURCES y la bienvenida ya no dice "sin precios". Nuevo: "Dónde compras" no filtra precios (4.84).
+- Próxima acción: el propietario decide si mantiene o apaga los precios de Líder, y si "Dónde compras" debe filtrar. No hacer merge.
 
 ## Estado actual (2026-12-14) — APP LIVIANA, INSTALABLE Y SIN INTERNET
 - Catálogo fuera del HTML (5,3 → 1,6 MB) + manifest, ícono y sw.js (MASTER_SPEC §66). Sin internet funciona con lo ya

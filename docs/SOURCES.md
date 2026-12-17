@@ -187,9 +187,14 @@ Una visita por sitio a robots.txt y portada desde GitHub Actions (run 4785230793
   citadas con enlace en docs/ESTUDIO_EFICIENCIA_VISUAL.md §5. No se copió contenido ni se importaron datos.
 
 ## Pendiente de confirmar (piloto QA, 2026-12-17)
-- Los **68 precios de Líder** que trae `super.json` (incluido en el HTML de la app, versión super-2026-12-03d, "consultados el
-  3 de diciembre de 2026", online) tienen **origen no confirmado**. Este archivo no registra el método (¿consulta manual?).
-  La bienvenida dice "Líder: sin precios", pero el plan sí los usa. El propietario debe confirmar fuente, método, zona y
-  formato, o dejar de usarlos. No se hicieron nuevas lecturas de Líder.
+- **Precios de Líder (revisado 2026-12-17, tarea 4.77).** Son 73 precios web de 72 alimentos (68 quedan vigentes en la
+  app; 51 alimentos solo tienen precio de Líder) en `super.json` versión super-2026-12-03d, "precios de venta online
+  consultados el 3 de diciembre de 2026", sin notas por producto. **Origen rastreado:** ya venían en el archivo original
+  del propietario (`backups/Mi_alimentacion_v1.4_original_2026-12-03.html`, idéntico en estos datos). El repositorio no
+  tiene ningún lector de Líder (su historial empieza el 2026-12-10), e IMPORT_STATUS y AUDITORIA los registran como
+  consulta **manual, sin automatización**. robots.txt limita a programas, no a una persona que mira el sitio.
+  **Sin confirmar:** quién los anotó y la zona (precio nacional online, no tienda de Temuco). Son una foto única: no se
+  actualizan. **No se hicieron nuevas lecturas de Líder.** La bienvenida decía "Líder: sin precios"; ahora dice "Solo
+  precios de referencia del 3 de diciembre". Se siguen usando hasta que el propietario decida (mantener o apagar).
 - Unimarc (7.152 de 7.177 productos) y Alvi (3.046 de 3.069) casi no traen EAN, y 27 EAN tienen formatos distintos: la
   comparación por EAN entre cadenas es parcial y no se deben unir formatos distintos automáticamente.
