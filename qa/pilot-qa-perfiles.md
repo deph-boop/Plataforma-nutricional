@@ -317,7 +317,11 @@ Lectura honesta:
   No se hicieron lecturas nuevas de Líder.
 - Corregido: la bienvenida decía "Sin precios: su sitio no permite leerlos" aunque el plan los usa. Ahora dice
   "Solo precios de referencia del 3 de diciembre (su sitio no permite leerlos a diario)".
-- Hallazgo nuevo (H-10, TASKS 4.84, no corregido): lo que se marca en "Dónde compras" no filtra precios; el filtro real
-  es la lista de Tiendas, donde Líder viene activa por defecto.
+- Hallazgo nuevo (H-10, TASKS 4.84): lo que se marcaba en "Dónde compras" no filtraba precios. **Corregido con
+  autorización del propietario:** ahora filtra los precios de referencia de las tiendas que ofrece (Feria y Mayoristas
+  agrupan sus comercios). Sin elección no filtra; carnicería, panadería y el promedio Odepa de supermercados siguen
+  dependiendo solo de la lista de Tiendas; los precios pagados nunca se filtran. Prueba (adulto ficticio, máximo
+  $40.000): sin elección la caja es $56.538 sin faltantes; sin Líder, $56.069 con 6 ingredientes sin precio
+  (la app dice "no confirmado"); solo Líder, $49.985 con 6 sin precio. Los 12 perfiles no cambian (no eligen tiendas).
 - Decisión del propietario (2026-12-17): **se mantienen** como referencia antigua, con su fecha visible.
 

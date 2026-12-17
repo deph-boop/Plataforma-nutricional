@@ -1,4 +1,8 @@
 # Cambios
+## 2026-12-17 (b)
+- Bienvenida: Líder dice "Solo precios de referencia del 3 de diciembre" (antes "sin precios").
+- "Dónde compras" filtra los precios de referencia del plan y de la lista de compras (4.84).
+
 ## 2026-12-17 · Piloto IA-QA: perfiles ficticios (issue #1)
 - Autorizado: metas() sin biometría en modo seguro; el planificador usa porciones generales (mediana del recetario)
   y no aplica estilos restrictivos a menores; la caja de envases completos cuenta en el planificador y en el resumen

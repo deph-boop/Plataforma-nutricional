@@ -135,4 +135,4 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.81 | QA ronda 2 (P1): alergias más allá de coincidencias de texto: sustituciones, ingredientes sin información nunca "seguros", etiquetas y contaminación cruzada | Pendiente | 4.70 |
 | 4.82 | QA ronda 2: bienvenida completa recorrida con clics para los 12 perfiles + accesibilidad (teclado, foco, etiquetas, contraste, lector de pantalla) | Pendiente | 4.70 |
 | 4.83 | Vista "presupuesto": `ir("presupuesto")` lanza "Invalid time value" (ya en main; revisar si un usuario llega por los menús) | Pendiente | — |
-| 4.84 | Las tiendas elegidas en la bienvenida ("Dónde compras") no filtran los precios: el plan usa la lista de Tiendas (Líder activa por defecto) | Pendiente (decidir con el propietario) | — |
+| 4.84 | Las tiendas elegidas en la bienvenida ("Dónde compras") no filtran los precios: el plan usa la lista de Tiendas (Líder activa por defecto) | Hecho 2026-12-17 (autorizado por el propietario): filtra los precios de referencia de las tiendas que ofrece; sin elección no filtra; tus precios pagados nunca se filtran | — |

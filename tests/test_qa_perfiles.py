@@ -157,6 +157,9 @@ def test_perfiles_de_punta_a_punta_en_navegador():
     ind = d["independencia"]   # modo seguro: el plan no depende de la biometría ni de estilos restrictivos guardados
     assert all(ind[k] for k in ("mismoPlanMenores", "mismoPlanSinEdad", "mismoPlanConEstiloRestrictivo",
                                 "mismasAlternativas", "metasSinNumeros", "adultosDistintos")), ind
+    dc = d["dondeCompras"]     # "Dónde compras" filtra los precios de referencia
+    assert "Líder" in dc["todas"]["tiendas"] and "Líder" not in dc["sinLider"]["tiendas"]
+    assert "Jumbo" not in dc["soloLider"]["tiendas"] and "Líder" in dc["soloLider"]["tiendas"]
     for p in d["perfiles"]:     # la app confirma el presupuesto por caja y avisa si no cabe
         b = p["presupuesto"]
         assert b["cajaGuardadaEnResumen"] == pytest.approx(b["pagasHoy"])
@@ -174,3 +177,19 @@ def test_perfiles_de_punta_a_punta_en_navegador():
     assert a15[1150] == [] and a15[1160] and a15[1300]      # alerta solo si supera el 15 % del promedio personal
     f = d["fuentes"]
     assert f["nRef"] > 0 and f["sinFecha"] == 0 and f["sinTienda"] == 0
+
+
+@pytest.mark.skipif(NODE is None, reason="node no instalado")
+def test_donde_compras_filtra_precios_de_referencia():
+    """Lo elegido en "Dónde compras" filtra las tiendas que la bienvenida ofrece; sin elección no filtra."""
+    html = HTML.read_text(encoding="utf-8")
+    fn = _bloque(html, "const DONDE_TIENDAS = {", "\n// gramos (o ml)")
+    js = fn + """
+let S = {prefs:{}, tiendas:[{nombre:"Líder", ok:true}, {nombre:"Jumbo", ok:true}, {nombre:"Tottus", ok:false}]};
+const T = ["Líder","Jumbo","Tottus","Feria (prom. Temuco)","Carnicería","Supermercado (prom. Temuco)","Ekono"];
+const corre = el => { S.prefs.superTiendas = el; return T.map(tiendaOk); };
+console.log(JSON.stringify({nada: corre([]), jumboFeria: corre(["Jumbo","Feria"]), lider: corre(["Líder","Mayoristas"])}));"""
+    r = json.loads(subprocess.run([NODE, "-e", js], check=True, capture_output=True, text=True).stdout)
+    assert r["nada"] == [True, True, False, True, True, True, True]
+    assert r["jumboFeria"] == [False, True, False, True, True, True, False]
+    assert r["lider"] == [True, False, False, False, True, True, True]

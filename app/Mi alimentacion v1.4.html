@@ -397,7 +397,23 @@ function guardar(...claves){
 /* ---------- cálculos ---------- */
 function alimento(id){ return S.alimentos.find(a=>a.id===id); }
 function receta(id){ return S.recetas.find(r=>r.id===id); }
-function tiendaOk(nombre){ const t = S.tiendas.find(t=>t.nombre===nombre); return !t || t.ok; }
+/* "Dónde compras" (bienvenida) filtra los precios de referencia de las tiendas que ofrece como opción.
+   Sin nada elegido no filtra. Las tiendas que no aparecen como opción (carnicería, panadería, promedio
+   de supermercados de Odepa…) solo dependen de la lista de Tiendas. Tus precios pagados nunca se filtran. */
+const DONDE_TIENDAS = {"Jumbo":["Jumbo"], "Santa Isabel":["Santa Isabel"], "Unimarc":["Unimarc"], "Alvi":["Alvi"],
+  "Líder":["Líder"], "Tottus":["Tottus"],
+  "Feria":["Feria Pinto","Verdulería","Feria (prom. Temuco)","Vega / mercado minorista"],
+  "Mayoristas":["Mayorista 10","Economax","Super Bodega aCuenta","Ekono","Superoferta","Vega / mercado mayorista"]};
+const DONDE_TODAS = new Set([].concat(...Object.values(DONDE_TIENDAS)));
+let DONDE_CACHE = {k:null, set:null};
+function dondeOk(nombre){
+  const el = (S.prefs && S.prefs.superTiendas) || [];
+  if(!el.length || !DONDE_TODAS.has(nombre)) return true;
+  const k = el.join("|");
+  if(DONDE_CACHE.k !== k) DONDE_CACHE = {k, set:new Set([].concat(...el.map(t=>DONDE_TIENDAS[t]||[])))};
+  return DONDE_CACHE.set.has(nombre);
+}
+function tiendaOk(nombre){ const t = S.tiendas.find(t=>t.nombre===nombre); return (!t || t.ok) && dondeOk(nombre); }
 
 // gramos (o ml) totales y útiles de un registro de precio
 function gramosDePrecio(p){

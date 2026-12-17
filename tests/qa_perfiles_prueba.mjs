@@ -228,6 +228,32 @@ async function pruebaIndependencia(navegador, base){
   return r;
 }
 
+async function pruebaDondeCompras(navegador, base){
+  const ctx = await navegador.newContext({serviceWorkers:"block"});
+  const pag = await ctx.newPage();
+  await pag.addInitScript(()=>{ localStorage.setItem("ma_prefs", JSON.stringify({bienvenida:{hecho:true}})); });
+  await pag.goto(base + HTML);
+  await pag.waitForFunction(()=>typeof planificaSemana==="function");
+  const r = await pag.evaluate(async ()=>{
+    await new Promise(ok => preparaPlanificador(ok));
+    S.perfil = {edad:30, sexo:"H", estatura:175, peso:75, actividad:1.375, objetivo:"mantener"};
+    S.prefs.presupuesto = 40000;
+    const corre = el => { S.prefs.superTiendas = el; S.plan = {};
+      const pl = conSobras(()=>planificaSemana("equilibrado")); S.plan = pl.plan;
+      const u = anotaCaja({});
+      const tiendas = new Set();
+      S.alimentos.forEach(a => Object.keys(vigentesPorTienda(a.id)).forEach(t => tiendas.add(t)));
+      return {caja: u.caja, cajaSinPrecio: u.cajaSinPrecio, tiendas: [...tiendas].sort()}; };
+    const todas = corre([]);
+    const sinLider = corre(["Jumbo","Santa Isabel","Unimarc","Alvi","Feria"]);
+    const soloLider = corre(["Líder"]);
+    S.prefs.superTiendas = [];
+    return {todas, sinLider, soloLider};
+  });
+  await ctx.close();
+  return r;
+}
+
 async function pruebaAlerta15(navegador, base){
   const ctx = await navegador.newContext({serviceWorkers:"block"});
   const pag = await ctx.newPage();
@@ -314,10 +340,11 @@ try{
   for(const p of PERFILES) perfiles.push(await evaluaPerfil(navegador, base, p));
   const menorUI = await pruebaMenorUI(navegador, base);
   const independencia = await pruebaIndependencia(navegador, base);
+  const dondeCompras = await pruebaDondeCompras(navegador, base);
   const alerta15 = await pruebaAlerta15(navegador, base);
   const fuentes = await pruebaFuentes(navegador, base);
   const capturas = await capturasBienvenida(navegador, base);
-  console.log(JSON.stringify({fecha: new Date().toISOString(), perfiles, menorUI, independencia, alerta15, fuentes, capturas}, null, 1));
+  console.log(JSON.stringify({fecha: new Date().toISOString(), perfiles, menorUI, independencia, dondeCompras, alerta15, fuentes, capturas}, null, 1));
 } finally {
   await navegador.close(); srv.close();
 }
