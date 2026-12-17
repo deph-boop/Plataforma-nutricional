@@ -1,5 +1,7 @@
 # Cambios
 ## 2026-12-17 · Piloto IA-QA: perfiles ficticios (issue #1)
+- Ronda 1 de revisión: modo seguro (menor de 18 o edad sin dato/inválida) en metas(), Mi perfil, bienvenida, Inicio,
+  Mi semana, receta y Deporte; la prueba de navegador recorre la interfaz con un menor y separa consumo/caja/precios.
 - app: metas() sin déficit ni superávit para menores de 18 + aviso en Mi perfil; "no me gusta" pescado/mariscos usa
   todas las especies. Pruebas: tests/test_qa_perfiles.py, tests/qa_perfiles_prueba.mjs. Informe: qa/pilot-qa-perfiles.md.
 

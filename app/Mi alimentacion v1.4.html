@@ -587,25 +587,27 @@ function metas(){
     ? 10*n(p.peso) + 6.25*n(p.estatura) - 5*n(p.edad) + 5
     : 10*n(p.peso) + 6.25*n(p.estatura) - 5*n(p.edad) - 161;
   const get = tmb * n(p.actividad||1.2);
-  /* Menores de 18 (issue #1, piloto QA): Mifflin-St Jeor está validada en adultos; nunca déficit ni superávit,
-     solo la referencia de mantención y el aviso de consultar a un profesional. Unas calorías fijadas a mano sí se respetan. */
-  const menor = n(p.edad) > 0 && n(p.edad) < 18;
-  const obj = menor ? "mantener" : p.objetivo;
+  /* Modo seguro (issue #1, piloto QA): menor de 18 o edad sin dato/no válida. Mifflin-St Jeor está validada en adultos:
+     nunca déficit ni superávit ni metas manuales; los números quedan solo para ajustar porciones y no se muestran como meta. */
+  const edad = n(p.edad);
+  const edadOk = !sinDato(p.edad) && edad >= 1 && edad <= 120;
+  const menor = edadOk && edad < 18, seguro = !edadOk || menor;
+  const obj = seguro ? "mantener" : p.objetivo;
   let kcal = get;
   if(obj==="bajar") kcal = get*0.8;
   else if(obj==="subir") kcal = get*1.1;
   if(kcal < tmb) kcal = tmb;           // nunca por debajo del metabolismo basal
-  if(p.kcalManual) kcal = n(p.kcalManual);
+  if(p.kcalManual && !seguro) kcal = n(p.kcalManual);
   /* §49.4 proteína según objetivo y entrenamiento de fuerza (g por kg al día). Con IMC ≥ 30 se usa el peso de referencia
      de §49.4: peso ideal (el de IMC 25 para tu estatura) + 0,25 × (peso actual − peso ideal), para no pedir de más. */
   const fuerza = p.fuerza==="si";
   const protKg = obj==="bajar" ? (fuerza ? 1.8 : 1.6) : obj==="subir" ? (fuerza ? 1.8 : 1.6) : (fuerza ? 1.6 : 1.3);
   const est = n(p.estatura)/100, imc = est>0 ? n(p.peso)/(est*est) : 0;
   const pesoRef = imc >= 30 ? Math.round(25*est*est + 0.25*(n(p.peso) - 25*est*est)) : n(p.peso);
-  const prot = p.protManual ? n(p.protManual) : pesoRef * protKg;
+  const prot = p.protManual && !seguro ? n(p.protManual) : pesoRef * protKg;
   const gras = (kcal*0.25)/9;
   const carb = Math.max(0,(kcal - prot*4 - gras*9)/4);
-  return {tmb, get, kcal, prot, carb, gras, fib: 25, protKg, pesoRef, imc, menor};
+  return {tmb, get, kcal, prot, carb, gras, fib: 25, protKg, pesoRef, imc, menor, seguro, edadOk};
 }
 
 /* ---------- plan semanal ---------- */
@@ -1063,7 +1065,7 @@ function vistaSemana(){
   const hayPlan = Object.keys(S.plan||{}).length>0;
   return `
   ${hayPlan ? "" : `<button class="btn bloque grande" id="armar-semana" style="margin-bottom:.8rem">✨ ${Object.keys(S.plan||{}).length ? "Volver a armar mi semana" : "Armar mi semana automáticamente"}</button>`}
-  <button class="btn sec bloque" data-menu-barato style="margin-bottom:.8rem">💰 Menú más barato que cumpla mis metas</button>
+  ${m.seguro ? "" : `<button class="btn sec bloque" data-menu-barato style="margin-bottom:.8rem">💰 Menú más barato que cumpla mis metas</button>`}
   ${calendarioSemana()}
   ${["quincena","mes"].includes(S.prefs.vistaCal) ? vistaCalLarga(S.prefs.vistaCal==="mes" ? 4 : 2) : DIAS.map((d,i)=>{
     if(vistaCalActual()==="dia" && i!==diaCal()) return "";
@@ -1071,7 +1073,7 @@ function vistaSemana(){
     return `<div class="tarjeta ajustada">
       <div class="fila sep">
         <strong>${esc(d)}</strong>
-        <span class="chico">${minimo(t.nut,"kcal")}${r0(t.nut.kcal)} / ${r0(m.kcal)} kcal · ${clp(t.costo)}
+        <span class="chico">${minimo(t.nut,"kcal")}${r0(t.nut.kcal)}${m.seguro ? "" : " / "+r0(m.kcal)} kcal · ${clp(t.costo)}
           <button class="btn gris chica" data-regen-dia="${i}" title="Volver a armar solo este día" aria-label="Volver a armar ${esc(d)}">↻</button></span>
       </div>
       ${S.prefs.franjas.map(f=>{
@@ -1754,7 +1756,7 @@ function vistaRecetaDetalle2(rec, avisoPrefs){
             : `<div class="chico">+ agua ≈ ${clp(ca.costo)} (${String(Math.round(ca.litros*10)/10).replace(".",",")} L)</div>`; })()}
         <div class="chico">Capa de precio: ${esc({auto:"lo último que pagaste",ref:"referencia",prom:"promedio personal",pag:"último pagado"}[S.prefs.capa])}</div>
     </div>
-    <div class="chico" style="margin-top:.3rem">${r0(c.porPorcion.kcal/m.kcal*100)}% de tus calorías del día</div>
+    ${m.seguro ? "" : `<div class="chico" style="margin-top:.3rem">${r0(c.porPorcion.kcal/m.kcal*100)}% de tus calorías del día</div>`}
   </div>`;
 }
 
@@ -4408,11 +4410,11 @@ function vistaPerfil(){
     </div>
     <div class="grid3">
       <div><label>Peso kg</label><input data-perfil="peso" type="number" inputmode="decimal" value="${esc(p.peso)}"></div>
-      <div><label>Peso objetivo</label><input data-perfil="pesoObjetivo" type="number" inputmode="decimal" value="${p.pesoObjetivo==null?"":esc(p.pesoObjetivo)}"></div>
+      ${m.seguro ? "" : `<div><label>Peso objetivo</label><input data-perfil="pesoObjetivo" type="number" inputmode="decimal" value="${p.pesoObjetivo==null?"":esc(p.pesoObjetivo)}"></div>
       <div><label>Objetivo</label><select data-perfil="objetivo">
         <option value="bajar" ${p.objetivo==="bajar"?"selected":""}>Bajar de peso</option>
         <option value="mantener" ${p.objetivo==="mantener"?"selected":""}>Mantener</option>
-        <option value="subir" ${p.objetivo==="subir"?"selected":""}>Subir</option></select></div>
+        <option value="subir" ${p.objetivo==="subir"?"selected":""}>Subir</option></select></div>`}
     </div>
     <label>Nivel de actividad</label>
     <select data-perfil="actividad">
@@ -4428,12 +4430,17 @@ function vistaPerfil(){
       <option value="no" ${p.fuerza!=="si"?"selected":""}>No</option>
       <option value="si" ${p.fuerza==="si"?"selected":""}>Sí, 2 o más días a la semana</option>
     </select>
-    ${(()=>{ const m = metas(); return p.protManual ? "" : `<div class="chico" style="margin-top:.4rem">💪 Tu meta de proteína: <strong>${r0(m.prot)} g al día</strong>
+    ${(()=>{ const m = metas(); return p.protManual || m.seguro ? "" : `<div class="chico" style="margin-top:.4rem">💪 Tu meta de proteína: <strong>${r0(m.prot)} g al día</strong>
       (${String(m.protKg).replace(".",",")} g por kg${m.pesoRef!==n(p.peso) ? ` de tu peso de referencia, ${m.pesoRef} kg` : ""}) · ${r0(m.prot*7)} g a la semana.
       ${p.objetivo==="bajar" && !m.menor ? "Al bajar de peso, más proteína y entrenar fuerza ayudan a no perder músculo." : ""}</div>`; })()}
   </div>
 
-  <div class="tarjeta">
+${m.seguro ? `  <div class="tarjeta" id="perfil-seguro">
+    <h2>Orientación general</h2>
+    <div class="aviso">⚠️ ${m.menor ? "Menor de 18 años" : "Falta tu edad (o no es válida)"}: no calculamos metas de calorías ni de proteína, ni peso objetivo, déficit o planes para cambiar de peso. Las fórmulas que usamos están pensadas para adultos.</div>
+    <p class="chico" style="margin-top:.5rem">Puedes usar todo lo demás: recetas, cocinar, organizar la semana, la despensa y el presupuesto. Las porciones se arman con una referencia general, no con una meta para ti.</p>
+    <p class="chico">Si quieres metas propias, pídeselas a un profesional de la salud (nutricionista o pediatra).${m.menor ? "" : " Si eres adulto, escribe tu edad arriba."}</p>
+  </div>` : `  <div class="tarjeta">
     <h2>Tus metas del día</h2>
     <table>
       <tr><td>Metabolismo basal</td><td class="num">${r0(m.tmb)} kcal</td></tr>
@@ -4443,14 +4450,13 @@ function vistaPerfil(){
       <tr><td>Carbohidratos</td><td class="num">${r0(m.carb)} g</td></tr>
       <tr><td>Grasas</td><td class="num">${r0(m.gras)} g</td></tr>
     </table>
-    ${m.menor ? `<div class="chico" style="margin-top:.4rem">⚠️ Menor de 18 años: esta fórmula está pensada para adultos y aquí es solo una referencia general. No aplicamos déficit ni superávit. Pide tus metas a un profesional de la salud (nutricionista o pediatra) y anótalas abajo.</div>` : ""}
     <div class="chico" style="margin-top:.4rem">Fórmula de Mifflin-St Jeor por factor de actividad. Es una estimación: ajústala con lo que veas en tu peso después de dos o tres semanas. Nunca baja de tu metabolismo basal.</div>
     <div class="grid2">
       <div><label>Fijar calorías a mano</label><input data-perfil="kcalManual" type="number" inputmode="numeric" value="${p.kcalManual==null?"":esc(p.kcalManual)}"></div>
       <div><label>Fijar proteínas a mano</label><input data-perfil="protManual" type="number" inputmode="numeric" value="${p.protManual==null?"":esc(p.protManual)}"></div>
     </div>
     <button class="btn sec bloque" data-menu-barato style="margin-top:.6rem">💰 Menú más barato que cumpla mis metas</button>
-  </div>
+  </div>`}
 
   <div class="tarjeta">
     <h2>Cómo cocinas</h2>
@@ -4679,8 +4685,9 @@ function movimientoDia(fecha){
 }
 function datosAnillos(fecha){
   const m = metas(), t = totalesRegistro(fecha).nut, mv = movimientoDia(fecha);
-  return {kcal:{v:t.kcal, meta:m.kcal, tope:true, inc:incompleto(t,"kcal")}, prot:{v:t.prot, meta:m.prot, inc:incompleto(t,"prot")},
-          carb:{v:t.carb, meta:m.carb, tope:true, inc:incompleto(t,"carb")}, mov:{v:mv.hecho, meta:mv.meta}};
+  const q = v => m.seguro ? 0 : v;   // modo seguro: se muestra lo comido, sin meta personal
+  return {kcal:{v:t.kcal, meta:q(m.kcal), tope:true, inc:incompleto(t,"kcal")}, prot:{v:t.prot, meta:q(m.prot), inc:incompleto(t,"prot")},
+          carb:{v:t.carb, meta:q(m.carb), tope:true, inc:incompleto(t,"carb")}, mov:{v:mv.hecho, meta:mv.meta}};
 }
 function anilloSVG(x, tam, grosor){
   const r = (tam-grosor)/2, c = 2*Math.PI*r, frac = x.meta>0 ? Math.min(1, x.v/x.meta) : 0;
@@ -4804,7 +4811,7 @@ function calendarioSemana(){
     const fecha = fechaDiaSemana(i), t = totalesDia(i);
     const recs = S.prefs.franjas.map(f=>slot(i,f)).filter(s=>s && receta(s.rec)).length;
     const hizo = d.log.some(x=>x.fecha===fecha), toca = d.rutina.some(x=>(x.dias||[]).includes(i));
-    const pct = m.kcal>0 && t.nut.kcal>0 ? Math.round(t.nut.kcal*100/m.kcal) : null;
+    const pct = !m.seguro && m.kcal>0 && t.nut.kcal>0 ? Math.round(t.nut.kcal*100/m.kcal) : null;
     return `<button class="cal-dia${v==="dia" && i===sel ? " on" : ""}${i===hoy ? " hoy" : ""}" data-cal-dia="${i}" aria-label="${esc(DIAS[i])} ${new Date(fecha+"T12:00:00").getDate()}: ${recs} comidas${hizo?", hiciste deporte":toca?", toca deporte":""}">
       <span class="cd-n">${DIAS_C[i]}</span><span class="cd-f">${new Date(fecha+"T12:00:00").getDate()}</span>
       <span class="cd-p" aria-hidden="true">${recs ? "●".repeat(Math.min(recs,4)) : "·"}</span>
@@ -4814,7 +4821,7 @@ function calendarioSemana(){
   return `<div class="tarjeta">
     <strong>Tu semana</strong>
     <div class="cal-grid">${celdas}</div>
-    <div class="chico" style="margin-top:.35rem">● comidas · % de tu meta de calorías · 🏃 hiciste deporte · ◌ te toca</div>
+    <div class="chico" style="margin-top:.35rem">● comidas${m.seguro ? "" : " · % de tu meta de calorías"} · 🏃 hiciste deporte · ◌ te toca</div>
     <div class="chips" style="margin-top:.6rem">${VISTAS_CAL.map(([k,t])=>`<button class="chip ${v===k?"on":""}" data-vista-cal="${k}">${k==="dia" ? "Día elegido" : t}</button>`).join("")}${Object.keys(S.plan||{}).length ? `<button class="chip" id="regen-varios">↻ Varios días</button>` : ""}</div>
   </div>`;
 }
@@ -5309,7 +5316,8 @@ function pasoBV(id){
   if(id==="vibe") return `<div class="opciones">${VIBES.map(([v,ic,t])=>opc("vibe", v, ic, t, "", (pr.vibe||[]).includes(v), true)).join("")}</div>`;
   if(id==="objetivo"){
     const p = S.perfil;
-    return `<div class="opciones lista">${OBJETIVOS.map(([v,ic,t,d])=>opc("perfil.objetivo", v, ic, t, d, (p.objetivo==="mantener" && pr.objetivoTxt==="mejorar" ? "mejorar" : p.objetivo)===v)).join("")}</div>
+    const seg = metas().seguro;   // menor o sin edad: sin opciones para cambiar de peso
+    return `${seg ? `<div class="aviso" style="margin-bottom:.5rem">⚠️ Menor de 18 años o sin edad: no ofrecemos bajar ni subir de peso. Para metas propias, consulta a un profesional de la salud.</div>` : ""}<div class="opciones lista">${OBJETIVOS.filter(o=>!seg || ["mantener","mejorar"].includes(o[0])).map(([v,ic,t,d])=>opc("perfil.objetivo", v, ic, t, d, (p.objetivo==="mantener" && pr.objetivoTxt==="mejorar" ? "mejorar" : p.objetivo)===v)).join("")}</div>
     <div class="grid3" style="margin-top:.6rem">
       <div><label>Edad</label><input data-bv-perfil="edad" type="number" inputmode="numeric" value="${esc(p.edad)}"></div>
       <div><label>Estatura (cm)</label><input data-bv-perfil="estatura" type="number" inputmode="numeric" value="${esc(p.estatura)}"></div>
@@ -5412,6 +5420,7 @@ function abreBienvenida(paso, modo){
   caja.querySelectorAll("[data-bv-pres]").forEach(b=>b.addEventListener("click", ()=>{ S.prefs.presupuesto = n(b.dataset.bvPres); $("#bv-pres").value = S.prefs.presupuesto; guardar("prefs"); objetivoBV(); }));
   caja.querySelectorAll("[data-bv-perfil]").forEach(i=>i.addEventListener("change", ()=>{
     const v = n(i.value); if(v>0){ S.perfil[i.dataset.bvPerfil] = v; guardar("perfil"); }
+    if(i.dataset.bvPerfil==="edad") abreBienvenida(BV, BV_MODO);   // muestra u oculta las opciones de peso según la edad
   }));
   if($("#bv-add-disgusto")) $("#bv-add-disgusto").addEventListener("click", ()=>{
     const v = $("#bv-disgusto").value.trim().toLowerCase(); if(!v) return;
@@ -6040,7 +6049,7 @@ function textoResumenPlan(u){
       ${ok ? '<span class="pastilla ok">dentro</span>' : enMax ? '<span class="pastilla aviso">usa la reserva</span>' : '<span class="pastilla mal">sobre el máximo</span>'}
       · ${u.distintas} recetas distintas · porciones ajustadas cada día a tu meta${u.porc!==1?` (hogar = ${String(u.porc).replace(".",",")} porciones)`:""}
     </div>
-    ${u.kcalDia!=null ? `<div class="chico">Por persona y día: ${r0(u.kcalDia)} kcal (meta ${r0(u.metaKcal)}) · ${r0(u.protDia)} g proteína (meta ${r0(u.metaProt)})</div>
+    ${u.kcalDia!=null && !metas().seguro ? `<div class="chico">Por persona y día: ${r0(u.kcalDia)} kcal (meta ${r0(u.metaKcal)}) · ${r0(u.protDia)} g proteína (meta ${r0(u.metaProt)})</div>
       ${S.prefs.bebida && S.prefs.bebida!=="agua" ? `<div class="chico">🥤 Bebestible del almuerzo: ${S.prefs.bebCosto ? `<strong>${clp(S.prefs.bebCosto)}</strong> a la semana · ${esc(S.prefs.bebTxt||"")} (ya descontado del objetivo)` : esc(S.prefs.bebTxt||"")}</div>` : ""}
       <div class="chico">💪 Proteína de la semana: <strong>${r0(u.protDia*7)} g</strong> de ${r0(u.metaProt*7)} g ${u.protDia*7 >= u.metaProt*7*0.97 ? '<span class="pastilla ok">cumple</span>' : '<span class="pastilla aviso">falta '+r0(u.metaProt*7 - u.protDia*7)+' g</span>'}</div>` : ""}
     <div class="chico">${u.compatibles} de ${u.total} recetas compatibles contigo${desc ? ` · descartadas: ${desc}` : ""}.</div>
@@ -6123,7 +6132,7 @@ function render(){
   $("#titulo").textContent = SUBVISTA==="super" ? "Supermercado" : titulos[TAB];
   const m = metas();
   $("#subtitulo").textContent = TAB==="hoy"
-    ? `Meta: ${r0(m.kcal)} kcal · ${r0(m.prot)} g de proteína`
+    ? (m.seguro ? "Comidas variadas para tu semana" : `Meta: ${r0(m.kcal)} kcal · ${r0(m.prot)} g de proteína`)
     : TAB==="semana" ? `Presupuesto ${clp(S.prefs.presupuesto)} a la semana` : "";
 
   if(TAB==="hoy") v.innerHTML = vistaInicio();
@@ -6502,7 +6511,7 @@ function vistaDeporte(){
       + `<div class="fila sep" style="margin-top:.4rem"><span>Ejercicio de la semana</span><strong>${r0(ed.semana)} kcal</strong></div>
          <div class="fila sep"><span>Promedio al día</span><strong>${r0(ed.dia)} kcal</strong></div>`
       : `<div class="vacio">Agrega lo que haces normalmente con "+ A mi rutina" y marca los días.</div>`}</div>
-  <div class="tarjeta" id="dep-deficit"><h2>⚖️ Déficit y proteína</h2>
+  ${m.seguro ? `<div class="tarjeta" id="dep-deficit"><div class="aviso">⚠️ ${m.menor ? "Menor de 18 años" : "Falta tu edad (o no es válida)"}: aquí no calculamos déficit ni metas de calorías. Para metas propias, consulta a un profesional de la salud.</div></div>` : `<div class="tarjeta" id="dep-deficit"><h2>⚖️ Déficit y proteína</h2>
     <div class="fila sep"><span>Metabolismo basal (Mifflin-St Jeor)</span><span>${r0(m.tmb)} kcal</span></div>
     <div class="fila sep"><span>Día sin ejercicio (basal × 1,2)</span><span>${r0(base)} kcal</span></div>
     <div class="fila sep"><span>+ Ejercicio de tu rutina (promedio)</span><span>${r0(ed.dia)} kcal</span></div>
@@ -6516,7 +6525,7 @@ function vistaDeporte(){
     <hr>
     <div class="chico">Nivel de actividad en tu perfil: <strong>${String(n(S.perfil.actividad||1.2)).replace(".",",")}</strong>. Con esta rutina sería <strong>${String(fSug).replace(".",",")}</strong>${Math.abs(fSug - n(S.perfil.actividad||1.2)) > 0.02 ? ": tu meta de calorías cambiaría." : " (ya coinciden)."}</div>
     ${d.rutina.length && Math.abs(fSug - n(S.perfil.actividad||1.2)) > 0.02 ? `<button class="btn sec bloque" id="dep-ajusta" style="margin-top:.5rem">Usar mi rutina como nivel de actividad</button>` : ""}
-    <div class="chico" style="margin-top:.4rem">≈ 7.700 kcal por kg es una aproximación clásica; en la práctica la baja se hace más lenta con las semanas. No es una indicación médica.</div></div>
+    <div class="chico" style="margin-top:.4rem">≈ 7.700 kcal por kg es una aproximación clásica; en la práctica la baja se hace más lenta con las semanas. No es una indicación médica.</div></div>`}
   <div class="tarjeta"><h2>📖 Guía: 30 minutos con tu peso</h2>
     ${ACTIVIDADES.flatMap(x=> x.km ? [[x, {act:x.id, min:30, km: x.id==="correr" ? 5 : 2.5}, x.id==="correr" ? "a 10 km/h" : "a 5 km/h"]]
         : x.esf ? [[x, {act:x.id, min:30}, ESFUERZO[x.esf][1].toLowerCase()]] : x.ritmo ? [[x, {act:x.id, min:30}, "moderado"]] : [[x, {act:x.id, min:30}, ""]])

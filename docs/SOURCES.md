@@ -185,3 +185,11 @@ Una visita por sitio a robots.txt y portada desde GitHub Actions (run 4785230793
 ## 2026-12-14 · Estudio de eficiencia, tipografía y color
 - Guías públicas (web.dev, W3C/WCAG 2.2, Apple HIG, MDN, Material 3, estudios de color y alimentación). Solo lectura,
   citadas con enlace en docs/ESTUDIO_EFICIENCIA_VISUAL.md §5. No se copió contenido ni se importaron datos.
+
+## Pendiente de confirmar (piloto QA, 2026-12-17)
+- Los **68 precios de Líder** que trae `super.json` (incluido en el HTML de la app, versión super-2026-12-03d, "consultados el
+  3 de diciembre de 2026", online) tienen **origen no confirmado**. Este archivo no registra el método (¿consulta manual?).
+  La bienvenida dice "Líder: sin precios", pero el plan sí los usa. El propietario debe confirmar fuente, método, zona y
+  formato, o dejar de usarlos. No se hicieron nuevas lecturas de Líder.
+- Unimarc (7.152 de 7.177 productos) y Alvi (3.046 de 3.069) casi no traen EAN, y 27 EAN tienen formatos distintos: la
+  comparación por EAN entre cadenas es parcial y no se deben unir formatos distintos automáticamente.

@@ -122,10 +122,11 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.69 | Ficha de receta con foto grande (ampliable) y abajo macros, ingredientes y preparación (pedido "como en NeatEat") | Hecho 2026-12-14 (MASTER_SPEC §62) | tests/test_db.py::test_app_ficha_receta |
 | 4.68 | Estudio visual E1–E3: precios compactos para la vitrina, miniaturas 480 px, catálogo fuera del HTML | Hecho (E2 §63, E3 §64, E1 §66) | 4.66 |
 | 4.70 | Piloto IA-QA (issue #1): perfiles ficticios A–L, prueba de punta a punta e informe qa/pilot-qa-perfiles.md | Implementado y probado (rama pilot/qa-perfiles, PR borrador; sin merge) | — |
-| 4.71 | QA H-1: menores de 18 sin déficit/superávit + aviso de profesional en Mi perfil | Implementado y probado (test_qa_perfiles.py) | 4.70 |
+| 4.71 | QA H-1/H-5: modo seguro (menor de 18 o edad sin dato/inválida): sin déficit/superávit, sin metas manuales, sin peso objetivo, metas ocultas en Perfil, bienvenida, Inicio, Mi semana, receta y Deporte | Implementado y probado (test_qa_perfiles.py + flujo por interfaz) | 4.70 |
 | 4.72 | QA H-2: "no me gusta" pescado/mariscos excluye todas las especies | Implementado y probado (test_qa_perfiles.py) | 4.70 |
 | 4.73 | QA H-3: avisar cuando el plan no alcanza las calorías con ese presupuesto (como el aviso de proteína) | Pendiente | 4.70 |
-| 4.74 | QA H-4: primera compra con envases completos sobre el presupuesto máximo | Requiere autorización (decisión del propietario) | 4.70 |
-| 4.75 | QA H-5: con edad < 18 ocultar "Bajar de peso" y "Peso objetivo" | Pendiente | 4.71 |
+| 4.74 | QA H-4: primera compra con envases completos sobre el máximo en 12 de 12 perfiles; limitar por caja + reserva (§23/§27) | Requiere autorización (bloqueo; decisión del propietario) | 4.70 |
+| 4.75 | QA H-5: con edad < 18 ocultar "Bajar de peso" y "Peso objetivo" | Implementado y probado (dentro de 4.71) | 4.71 |
 | 4.76 | QA H-6: EAN casi ausente en Unimarc/Alvi; 27 EAN con formatos distintos | Pendiente | — |
 | 4.77 | QA H-7: registrar en SOURCES.md el método de los 68 precios Líder (super.json, 2026-12-03) o dejar de usarlos | Requiere autorización (propietario confirma) | — |
+| 4.78 | QA: modo seguro también en Estadísticas, "menú más barato" y macros de la ficha del recetario | Pendiente | 4.71 |

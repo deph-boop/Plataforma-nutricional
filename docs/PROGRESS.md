@@ -7,7 +7,9 @@
   "no me gusta: pescado/mariscos" excluye todas las especies (antes quedaban 92 recetas de pescado).
 - Pendiente (informe qa/pilot-qa-perfiles.md, H-3 a H-7): aviso cuando el plan no alcanza las calorías, primera compra
   con envases completos sobre el presupuesto, EAN de Unimarc/Alvi y origen de los precios Líder del 3-12.
-- Próxima acción: revisión del PR por ChatGPT (máx. 2 rondas); luego el propietario decide H-4 y H-7.
+- Ronda 1 de ChatGPT atendida: modo seguro completo para menores y edad sin dato (H-1/H-5); presupuesto separado en
+  consumo, caja y precios faltantes → 0 de 12 perfiles confirmados dentro del máximo (H-4, bloqueo para el propietario).
+- Próxima acción: ronda 2 de ChatGPT (última); el propietario decide H-4 (motor por caja) y H-7 (precios Líder).
 
 ## Estado actual (2026-12-14) — APP LIVIANA, INSTALABLE Y SIN INTERNET
 - Catálogo fuera del HTML (5,3 → 1,6 MB) + manifest, ícono y sw.js (MASTER_SPEC §66). Sin internet funciona con lo ya

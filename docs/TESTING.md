@@ -7,3 +7,4 @@ Ejecutar: `python3 -m pytest -q tests`
 | 2026-12-03 | Prueba de humo Playwright (5 pestañas, móvil) sobre v1.4 | 0 errores (antes y después de cambiar el perfil por defecto) |
 | 2026-12-03 | tests/test_db.py (13 pruebas: importación completa, NULL≠0, claves foráneas, fórmula nutricional de recetas, precios, EAN, fotos) | 13/13 OK |
 | 2026-12-17 | Piloto QA: tests/test_qa_perfiles.py (4 en Node + 1 de punta a punta en Chromium con 12 perfiles ficticios) | 5/5 OK; suite completa 61 OK, 1 omitida (USDA). En GitHub Actions la de navegador se omite (sin Playwright) |
+| 2026-12-17 | Piloto QA ronda 2: test_qa_perfiles.py (5 en Node + 1 de punta a punta, con flujo de menor por la interfaz) | 6/6 OK; suite completa 62 OK, 1 omitida (USDA) |

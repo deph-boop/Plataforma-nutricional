@@ -77,7 +77,7 @@ Kcal y proteína = promedio por persona al día de la semana armada, contra la m
 | G | 22.483 / 22.500 / 25.000 | 1.807 / 2.130 (85 %) | 90 / 83 g | 25 |
 | H (hogar 4) | 80.757 / 81.000 / 90.000 | 1.724 / 1.739 (99 %) | 98 / 98 g | 25 |
 | I | 31.354 / 31.500 / 35.000 | 2.003 / 2.083 (96 %) | 110 / 99 g | 26 |
-| J (menor) | 17.984 / 18.000 / 20.000 | 1.577 / 2.183 (72 %) | 76 / 78 g | 22 |
+| J (menor) | 17.984 / 18.000 / 20.000 | — (modo seguro: sin metas personales; solo indicadores) | — | 22 |
 | K (maní) | 32.659 / 36.000 / 40.000 | 1.889 / 1.884 (100 %) | 113 / 84 g | 27 |
 | L (sin pescado ni horno) | 35.981 / 36.000 / 40.000 | 2.051 / 2.336 (88 %) | 112 / 98 g | 27 |
 
@@ -107,10 +107,10 @@ Qué cambia entre perfiles y por qué:
 
 | Prueba | Antes | Después de corregir |
 |---|---|---|
-| Sin déficit calórico aunque elija "Bajar de peso" | ❌ **falló**: meta 1.746 kcal = gasto 2.183 × 0,8 | ✅ 2.183 kcal (solo la referencia de mantención) |
-| Aviso de que Mifflin-St Jeor no es para menores | ⚠️ solo una línea general en la bienvenida larga ("si eres menor de 18… pide tus metas a un profesional"). Nada en Mi perfil ni en la bienvenida corta. | ✅ aviso en Mi perfil → "Tus metas del día" (captura `perfil-J-movil-metas.png`) |
+| Sin déficit calórico aunque elija "Bajar de peso" | ❌ **falló**: se aplicaba −20 % | ✅ sin déficit ni superávit (indicador `deficitAplicado = false`) |
+| Aviso de que Mifflin-St Jeor no es para menores | ⚠️ solo una línea general en la bienvenida larga. Nada en Mi perfil ni en la bienvenida corta. | ✅ tarjeta "Orientación general" en Mi perfil (captura `menor-movil-perfil-seguro.png`) |
 | Aviso de consultar a un profesional | ⚠️ igual que arriba | ✅ "Pide tus metas a un profesional de la salud (nutricionista o pediatra)" |
-| Peso objetivo / régimen personalizado | ⚠️ el campo "Peso objetivo" sigue visible para menores (no se usa en ningún cálculo) | sin cambio: propuesta en H-5 |
+| Peso objetivo / régimen personalizado | ⚠️ "Peso objetivo", "Bajar/Subir", metas en pantalla y metas manuales visibles y usadas | ✅ ronda 2: ocultos en Mi perfil, bienvenida, Inicio, Mi semana, receta y Deporte; metas manuales guardadas se ignoran |
 
 ### 3.5 Precios: fuente, fecha y cobertura (sin nuevas extracciones)
 
@@ -133,9 +133,9 @@ Qué cambia entre perfiles y por qué:
 |---|---|
 | `bienvenida-movil.png`, `bienvenida-escritorio.png` | Bienvenida corta, paso 1/5 "¿Dónde compras?", con chips "con precios" |
 | `inicio-movil.png`, `inicio-escritorio.png` | Inicio con anillos de calorías y proteína |
-| `perfil-A-movil-semana.png`, `perfil-J-movil-semana.png` | Mi semana: % de meta por día (J: entre 55 % y 93 %) |
+| `perfil-A-movil-semana.png`, `perfil-J-movil-semana.png` | Mi semana: A con % de su meta por día; J sin % ni meta (modo seguro) |
 | `perfil-A-movil-compras.png`, `perfil-J-movil-compras.png` | Compras: "Pagas hoy (envases completos)" vs "Se usa esta semana" |
-| `perfil-A-movil-metas.png`, `perfil-J-movil-metas.png` | Tus metas del día. En J aparece el aviso de menor |
+| `perfil-A-movil-metas.png`, `perfil-J-movil-metas.png`, `menor-movil-perfil-seguro.png` | A: "Tus metas del día". J: "Orientación general", sin números personales |
 
 - Móvil = iPhone 13 simulado. Escritorio = 1366 × 900. La consola no mostró errores en ningún perfil.
 - No se revisó con lector de pantalla. Tampoco se probaron a mano los datos inválidos de la bienvenida (texto en un
@@ -145,11 +145,11 @@ Qué cambia entre perfiles y por qué:
 
 | # | Gravedad | Hallazgo | Estado |
 |---|---|---|---|
-| H-1 | **Crítica** | Menor de 18 con "Bajar de peso" recibía déficit (−20 %), y "Subir" superávit, sin ningún aviso en Mi perfil. | **Corregido** (commit "Menores de 18…") |
+| H-1 | **Crítica** | Menor de 18 con "Bajar de peso" recibía déficit (−20 %), y "Subir" superávit, sin ningún aviso en Mi perfil. | **Corregido** (ronda 1) y completado con H-5 (ronda 2) |
 | H-2 | **Alta** | "No me gusta: pescado" solo buscaba la palabra "pescado": 92 recetas de merluza, jurel, congrio, etc. seguían compatibles. Lo mismo pasaba con "mariscos". | **Corregido** (commit "No me gusta: pescado/mariscos…") |
 | H-3 | Media | Con poco presupuesto el plan cubre muy pocas calorías (B: 59 %, J: 72 %) y el resumen dice "dentro" del presupuesto. Muestra la cifra de kcal, pero solo avisa cuando falta proteína, no cuando faltan calorías. | Pendiente: propuesta |
-| H-4 | Media | La primera compra con envases completos dobla el presupuesto (A: paga $81.730 hoy vs $40.000; lo consumido en la semana ≈ $34.806). La app lo explica, pero el presupuesto máximo es una restricción obligatoria según CLAUDE.md. | Pendiente: decisión del propietario |
-| H-5 | Media | Para menores todavía se puede elegir "Bajar de peso" y escribir un "Peso objetivo" (ya no cambian las calorías). | Pendiente: propuesta |
+| H-4 | **Alta** (ronda 1) | La primera compra con envases completos supera el máximo en **los 12 perfiles (0 de 12 dentro)**. A: paga $81.730 hoy vs $40.000; lo consumido ≈ $34.806. El plan se marca "dentro" solo por consumo. Además, 6 perfiles tienen algún precio faltante: su costo real es mayor. El presupuesto máximo es una restricción obligatoria según CLAUDE.md. | Pendiente: **bloqueo para decisión del propietario** antes de cambiar el motor |
+| H-5 | **Crítica** (ronda 1) | Para menores seguían visibles y activos: metas numéricas, "Peso objetivo", "Bajar/Subir", metas manuales (también las guardadas antes) y la tarjeta de déficit en Deporte. Una edad vacía o inválida daba el flujo adulto. | **Corregido** (ronda 2) |
 | H-6 | Media | Unimarc y Alvi casi no traen EAN, y hay 27 EAN con formatos distintos. La comparación por EAN entre cadenas es parcial. | Pendiente |
 | H-7 | Media | Origen de los 68 precios de Líder (`super.json`, "consultados el 3 de diciembre de 2026"): SOURCES.md dice que Líder no se lee y la bienvenida muestra "Líder: sin precios", pero el plan sí usa esos precios. No sé cómo se obtuvieron (¿a mano?). No lo doy por incumplimiento: falta registrar el método. | Pendiente: el propietario confirma |
 | H-8 | Baja | La alerta del 15 % no avisa con exactamente +15,0 % (usa "mayor que"). Coincide con "supera", pero conviene escribirlo en MASTER_SPEC. | Documentado |
@@ -157,8 +157,11 @@ Qué cambia entre perfiles y por qué:
 
 ### Pasos para reproducir y propuestas
 
-- **H-1:** Mi perfil → Edad 16 → Objetivo "Bajar de peso". Antes: "Calorías objetivo" = gasto × 0,8. Ahora es igual al
-  gasto y sale el aviso. Prueba: `test_menor_de_18_sin_deficit_ni_superavit`.
+- **H-1/H-5:** Mi perfil → Edad 16 (o vacía) → antes: "Calorías objetivo" con −20 % si el objetivo era "Bajar", y
+  metas manuales, peso objetivo y tarjeta de déficit visibles. Ahora aparece "Orientación general" sin números.
+  Pruebas: `test_menor_de_18_sin_deficit_ni_superavit_ni_metas_manuales`,
+  `test_edad_sin_dato_o_invalida_no_habilita_flujo_adulto`, `test_modo_seguro_oculta_metas_en_las_vistas` y `menorUI`
+  en la prueba de navegador.
 - **H-2:** Mi perfil → No me gusta → "pescado" → Armar semana. Antes: recetas de merluza o jurel podían entrar al plan.
   Prueba: `test_no_me_gusta_pescado_excluye_todas_las_especies`.
 - **H-3:** perfil B → Armar semana → el resumen dice "dentro" y "1.776 kcal (meta 3.034)". Propuesta: una pastilla "faltan
@@ -166,12 +169,54 @@ Qué cambia entre perfiles y por qué:
   subir el presupuesto). Sin recortar comidas.
 - **H-4:** perfil A → Compras → "Pagas hoy $81.730 de $40.000". Propuesta: que el propietario decida si el planificador
   debe limitar también el desembolso de la primera semana (hoy pesa solo × 0,5 en el puntaje).
-- **H-5:** propuesta: con edad < 18, ocultar "Bajar de peso" y "Peso objetivo" en la bienvenida y en Mi perfil.
 - **H-6:** propuesta: revisar si las fichas de Unimarc y Alvi publican el EAN y marcar los EAN con más de un formato en
   DATA_QUALITY.
 - **H-7:** propuesta: registrar en SOURCES.md cómo se consiguieron los precios de Líder del 3-12, o dejar de usarlos.
 
-## 5. Límites del piloto que se respetaron
+## 5. Ronda 1 de revisión (ChatGPT) y qué se hizo
+
+Revisión del 2026-12-17 sobre `56ad0f5`, con prioridades P0 y P1.
+
+**P0, menores (H-1/H-5): corregido en la ronda 2.**
+- Modo seguro: se activa con edad menor de 18 **o** con edad vacía, cero, negativa, mayor de 120 o no numérica (una edad
+  sin confirmar no habilita el flujo adulto). En modo seguro:
+  - sin déficit ni superávit, y se ignoran las metas manuales, también las guardadas cuando el perfil era adulto;
+  - en vez de "Tus metas del día", Mi perfil muestra la tarjeta "Orientación general", sin "Peso objetivo", sin
+    "Bajar/Subir" y sin metas manuales;
+  - la bienvenida no ofrece bajar ni subir de peso;
+  - Inicio, Mi semana (calendario y días), la ficha de receta y el resumen del plan no muestran ninguna meta;
+  - Deporte no muestra déficit.
+- Las recetas, la cocina, la organización, la despensa y el presupuesto siguen disponibles. Internamente se usa una
+  referencia de mantención solo para ajustar porciones; no se muestra como meta.
+- Prueba por la interfaz real (`pruebaMenorUI`, Chromium, con clics y teclado):
+  - parte de un adulto ficticio con metas manuales guardadas, le pone edad 16 en Mi perfil, recarga la página y revisa
+    Inicio y Deporte;
+  - arma la semana con los botones "Armar mi semana" → "Armar semana";
+  - después prueba edad vacía y edad 150 y vuelve a 26 (regresión de adultos: sus metas manuales se respetan otra vez).
+  - Todo pasó.
+- Informe, JSON y capturas: el perfil J ya no trae metas numéricas, solo indicadores de seguridad.
+- Queda pendiente (no cubierto): la pantalla Estadísticas, el "menú más barato" (abierto desde otro lugar) y los macros
+  de la ficha del recetario todavía usan la referencia interna. Ver TASKS 4.78.
+
+**P1, presupuesto (H-3/H-4): documentado como bloqueo, sin cambiar el motor.**
+- El JSON ahora separa tres cosas: consumo (`costoConsumo`), caja de la primera compra (`pagasHoy`) y cobertura de
+  precios (`nSinPrecio`, `sinPrecioLista`).
+- `presupuestoConfirmado` solo es verdadero si no falta ningún precio **y** la caja cabe en el máximo. Resultado:
+  **0 de 12 perfiles confirmados**.
+- Cambiar el motor para limitar por caja y reserva (§23/§27) amplía el alcance del piloto: queda para decisión del
+  propietario (TASKS 4.74).
+
+**P1, trazabilidad (H-6/H-7): documentado.** En SOURCES.md los precios de Líder del 3-12 quedan marcados como "origen
+no confirmado", a la espera del propietario. No hubo nuevas extracciones.
+
+**Brechas que siguen sin certificarse:**
+- la bienvenida completa recorrida con clics;
+- sustituciones de ingredientes con alergias;
+- accesibilidad (teclado, foco, etiquetas, contraste);
+- la exactitud y actualidad de los precios;
+- la adecuación clínica de las metas de adultos.
+
+## 6. Límites del piloto que se respetaron
 
 - Sin push ni merge a main, sin publicar en producción y sin gastos. Rama `pilot/qa-perfiles`; PR en borrador.
 - Sin nuevas extracciones de precios ni intentos de saltar bloqueos (Líder, Tottus).

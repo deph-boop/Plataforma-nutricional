@@ -22,7 +22,7 @@ def _bloque(html, inicio, fin):
 
 def _metas_js(perfiles):
     html = HTML.read_text(encoding="utf-8")
-    helper = next(l for l in html.splitlines() if l.startswith("const n = v =>"))
+    helper = "\n".join(next(l for l in html.splitlines() if l.startswith(x)) for x in ("const n = v =>", "const sinDato ="))
     fn = _bloque(html, "function metas(){", "/* ---------- plan semanal")
     js = helper + "\nlet S = {perfil:{}};\n" + fn + f"""
 const out = {json.dumps(perfiles)}.map(p => {{ S.perfil = p; return metas(); }});
@@ -52,29 +52,42 @@ def test_metas_adultos_coinciden_con_formula_a_mano():
         # macros: grasa 25 % de las kcal, proteína 1,3 g/kg (mantener, sin fuerza; IMC < 30), carbohidratos el resto
         assert m["gras"] == pytest.approx(m["kcal"] * 0.25 / 9)
         assert m["prot"] * 4 + m["carb"] * 4 + m["gras"] * 9 == pytest.approx(m["kcal"])
-        assert m["menor"] is False
+        assert m["menor"] is False and m["seguro"] is False
     assert out[0]["tmb"] == pytest.approx(1957.5) and out[2]["tmb"] == pytest.approx(1374)
     assert out[0]["prot"] == pytest.approx(92 * 1.3)
     assert out[4]["kcal"] == pytest.approx(out[4]["get"] * 0.8)   # un adulto que lo pide sí tiene déficit (−20 %)
 
 
 @pytest.mark.skipif(NODE is None, reason="node no instalado")
-def test_menor_de_18_sin_deficit_ni_superavit():
+def test_menor_de_18_sin_deficit_ni_superavit_ni_metas_manuales():
     base = {"edad": 16, "sexo": "H", "estatura": 170, "peso": 60, "actividad": 1.375}
     out = _metas_js([dict(base, objetivo=o) for o in ("bajar", "subir", "mantener")]
-                    + [dict(base, objetivo="bajar", kcalManual=2000)])
-    for m in out[:3]:
-        assert m["menor"] is True
-        assert m["kcal"] == pytest.approx(m["get"])        # sin −20 % ni +10 %
-        assert m["protKg"] == 1.3
-    assert out[3]["kcal"] == 2000                           # lo indicado por un profesional sí se respeta
+                    + [dict(base, objetivo="bajar", kcalManual=1500, protManual=150)])
+    for m in out:
+        assert m["menor"] is True and m["seguro"] is True
+        assert m["kcal"] == pytest.approx(m["get"])        # sin −20 %, sin +10 % y sin metas manuales guardadas
+        assert m["protKg"] == 1.3 and m["prot"] != 150
 
 
 @pytest.mark.skipif(NODE is None, reason="node no instalado")
-def test_aviso_menor_en_mi_perfil():
+def test_edad_sin_dato_o_invalida_no_habilita_flujo_adulto():
+    base = {"sexo": "M", "estatura": 165, "peso": 65, "actividad": 1.375, "objetivo": "bajar", "kcalManual": 1500}
+    out = _metas_js([dict(base, edad=e) for e in (None, "", 0, -3, 150, "abc")] + [dict(base, edad=18)])
+    for m in out[:-1]:
+        assert m["seguro"] is True and m["menor"] is False and m["kcal"] == pytest.approx(m["get"])
+    assert out[-1]["seguro"] is False and out[-1]["kcal"] == 1500    # adulto: su meta manual se respeta
+
+
+@pytest.mark.skipif(NODE is None, reason="node no instalado")
+def test_modo_seguro_oculta_metas_en_las_vistas():
     html = HTML.read_text(encoding="utf-8")
     perfil = _bloque(html, "function vistaPerfil(){", "/* ---------- ")
-    assert "m.menor ?" in perfil and "Menor de 18 años" in perfil and "profesional" in perfil
+    assert 'id="perfil-seguro"' in perfil and "profesional de la salud" in perfil
+    assert '${m.seguro ? "" : `<div><label>Peso objetivo</label>' in perfil      # sin peso objetivo ni "bajar/subir"
+    assert perfil.index("${m.seguro ? `") < perfil.index("Fijar calorías a mano")  # metas manuales solo en la rama adulta
+    deporte = _bloque(html, "function vistaDeporte(){", "function conectaDeporte(")
+    assert "${m.seguro ? `<div class=\"tarjeta\" id=\"dep-deficit\">" in deporte
+    assert 'm.seguro ? "Comidas variadas para tu semana"' in html
 
 
 @pytest.mark.skipif(NODE is None, reason="node no instalado")
@@ -113,16 +126,33 @@ def test_perfiles_de_punta_a_punta_en_navegador():
     por_id = {p["id"]: p for p in d["perfiles"]}
     for p in d["perfiles"]:
         assert p["errores"] == [], p["id"]
-        assert p["metas"]["tmbApp"] == pytest.approx(p["metas"]["tmbManual"])
-        assert p["metas"]["getApp"] == pytest.approx(p["metas"]["getManual"])
+        if "metas" in p:   # los menores solo traen indicadores de seguridad, sin metas numéricas
+            assert p["metas"]["tmbApp"] == pytest.approx(p["metas"]["tmbManual"])
+            assert p["metas"]["getApp"] == pytest.approx(p["metas"]["getManual"])
         assert p["presupuesto"]["objetivo"] == pytest.approx(p["presupuesto"]["maximo"] * 0.9)
-        assert p["presupuesto"]["dentroMaximo"], p["id"]
+        b = p["presupuesto"]
+        assert b["consumoDentroMaximo"], p["id"]
+        # con precios faltantes o caja sobre el máximo, el presupuesto NO se da por confirmado
+        if b["nSinPrecio"] or b["sinPrecioLista"] or not b["cajaDentroMaximo"]:
+            assert b["presupuestoConfirmado"] is False
         assert p["restricciones"]["incompatibles"] == [], p["id"]
         c = p["costoManual"]
         if c:
             assert c["totalApp"] == pytest.approx(c["totalManual"]) and c["porcionApp"] == pytest.approx(c["porcionManual"])
-    assert por_id["J"]["menor"]["deficitAplicado"] is False and por_id["J"]["menor"]["avisoMenorEnPerfil"] is True
-    assert por_id["A"]["menor"]["avisoMenorEnPerfil"] is False
+    j = por_id["J"]["seguridad"]
+    assert "metas" not in por_id["J"] and j["modoSeguro"] and not j["deficitAplicado"] and not j["superavitAplicado"]
+    assert not (j["metasVisiblesEnPerfil"] or j["pesoObjetivoVisible"] or j["objetivoPesoVisible"] or j["metasManualesVisibles"])
+    assert j["avisoMenorEnPerfil"] and j["avisoProfesional"]
+    assert por_id["A"]["seguridad"]["modoSeguro"] is False and por_id["A"]["seguridad"]["metasVisiblesEnPerfil"]
+    u = d["menorUI"]
+    assert u["errores"] == [] and u["adultoConManual"]["manualUsado"] and not u["adultoConManual"]["seguro"]
+    for k in ("menor", "menorTrasRecargar", "sinEdad", "edadInvalida"):
+        e = u[k]
+        assert e["seguro"] and e["tarjetaSegura"] and not (e["deficit"] or e["manualUsado"] or e["metasVisibles"]
+                                                         or e["pesoObjetivo"] or e["objetivo"] or e["manual"]), k
+    assert "Meta:" not in u["menorInicio"]["subtitulo"] and u["menorDeporte"]["muestraDeficit"] is False
+    assert u["menorPlan"]["comidas"] > 0 and not u["menorPlan"]["muestraMeta"] and not u["menorPlan"]["deficit"]
+    assert u["adultoDeNuevo"]["manualUsado"] and not u["adultoDeNuevo"]["seguro"]      # regresión de adultos
     assert por_id["K-mani"]["restricciones"]["conMani"] == []
     l = por_id["L-sinpescado-sinhorno"]["restricciones"]
     assert l["conPescado"] == [] and l["conHorno"] == [] and l["compatiblesConPescadoPeseADisgusto"] == 0

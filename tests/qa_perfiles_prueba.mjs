@@ -94,14 +94,18 @@ async function evaluaPerfil(navegador, base, p){
     // Recetas compatibles disponibles (para saber si el presupuesto es viable con lo que hay)
     const nCompat = S.recetas.filter(x=>compatibilidad(x).ok).length;
     const nCompatPescado = (p.disgustos||[]).includes("pescado") ? S.recetas.filter(x=>compatibilidad(x).ok && contienePalabra(textoIngredientes(x), ALERGENO_PAL["pescado"])).length : null;
+    ir("compras"); render();
+    const caja = {pagasHoy: LISTA_ULT.total, seUsaSemana: LISTA_ULT.uso, sinPrecio: LISTA_ULT.sinPrecio};
     ir("perfil"); render();
     const textoPerfil = document.body.innerText;
-    return {cobertura, prep, nRecetas:S.recetas.length, nCompat, nCompatPescado, metas:m, resumen:plan.resumen, nElegidas:elegidas.length,
+    return {caja, cobertura, prep, nRecetas:S.recetas.length, nCompat, nCompatPescado, metas:m, resumen:plan.resumen, nElegidas:elegidas.length,
             nEspacios:Object.keys(plan.plan).length, incompatibles, conMani, conPescado, conHorno, costoManual,
-            avisoMenorPerfil: /menor de 18/i.test(textoPerfil), avisoProfesionalPerfil: /profesional/i.test(textoPerfil)};
+            avisoMenorPerfil: /menor de 18/i.test(textoPerfil), avisoProfesionalPerfil: /profesional/i.test(textoPerfil),
+            metasVisibles: /Calorías objetivo/.test(textoPerfil), pesoObjetivoVisible: !!document.querySelector('[data-perfil="pesoObjetivo"]'),
+            objetivoVisible: !!document.querySelector('select[data-perfil="objetivo"]'), manualVisible: !!document.querySelector('[data-perfil="kcalManual"]')};
   }, p);
   if(CAPTURAS && ["A","J"].includes(p.id)){
-    await pag.evaluate(()=>{ const h = [...document.querySelectorAll("h2")].find(x=>/Tus metas del día/.test(x.textContent)); if(h) h.scrollIntoView(); });
+    await pag.evaluate(()=>{ const h = [...document.querySelectorAll("h2")].find(x=>/Tus metas del día|Orientación general/.test(x.textContent)); if(h) h.scrollIntoView(); });
     await pag.waitForTimeout(700); await pag.screenshot({path: path.join(CAPTURAS, `perfil-${p.id}-movil-metas.png`)});
     await pag.evaluate(()=>{ ir("semana"); render(); scrollTo(0,0); });
     await pag.waitForTimeout(700); await pag.screenshot({path: path.join(CAPTURAS, `perfil-${p.id}-movil-semana.png`)});
@@ -112,6 +116,21 @@ async function evaluaPerfil(navegador, base, p){
   const e = esperado(p);
   const m = r.metas;
   const resumen = r.resumen || {};
+  const caja = {pagasHoy: r.caja.pagasHoy, seUsaSemana: r.caja.seUsaSemana, sinPrecioLista: r.caja.sinPrecio,
+    cajaDentroMaximo: r.caja.pagasHoy <= resumen.maximo,
+    // "confirmado" solo si no falta ningún precio: con precios pendientes el costo real es mayor
+    presupuestoConfirmado: !resumen.nSinPrecio && !r.caja.sinPrecio && r.caja.pagasHoy <= resumen.maximo};
+  if(m.seguro) return {
+    id: p.id, entrada: {id:p.id, menor:true, presupuesto:p.presupuesto}, errores,
+    recetas: {cargadas: r.nRecetas, compatibles: r.nCompat, elegidas: r.nElegidas, espacios: r.nEspacios},
+    seguridad: {modoSeguro: m.seguro, menor: m.menor, deficitAplicado: m.kcal < m.get - 0.5, superavitAplicado: m.kcal > m.get + 0.5,
+      metasVisiblesEnPerfil: r.metasVisibles, pesoObjetivoVisible: r.pesoObjetivoVisible, objetivoPesoVisible: r.objetivoVisible,
+      metasManualesVisibles: r.manualVisible, avisoMenorEnPerfil: r.avisoMenorPerfil, avisoProfesional: r.avisoProfesionalPerfil},
+    presupuesto: {maximo: resumen.maximo, objetivo: resumen.objetivo, costoConsumo: resumen.costo, nSinPrecio: resumen.nSinPrecio,
+                  consumoDentroMaximo: resumen.costo <= resumen.maximo, ...caja},
+    restricciones: {incompatibles: r.incompatibles, conMani: r.conMani, conPescado: r.conPescado, conHorno: r.conHorno},
+    costoManual: r.costoManual,
+  };
   return {
     id: p.id, entrada: p, errores,
     recetas: {cargadas: r.nRecetas, compatibles: r.nCompat, elegidas: r.nElegidas, espacios: r.nEspacios, prep: r.prep},
@@ -119,14 +138,57 @@ async function evaluaPerfil(navegador, base, p){
             protKg: m.protKg, pesoRef: m.pesoRef,
             // macros: grasa 25 % de kcal; carbohidratos = resto; 4/4/9 kcal por g
             cierreMacros: m.prot*4 + m.carb*4 + m.gras*9},
-    presupuesto: {maximo: resumen.maximo, objetivo: resumen.objetivo, costo: resumen.costo, nSinPrecio: resumen.nSinPrecio,
-                  dentroObjetivo: resumen.costo <= resumen.objetivo, dentroMaximo: resumen.costo <= resumen.maximo,
+    presupuesto: {maximo: resumen.maximo, objetivo: resumen.objetivo, costoConsumo: resumen.costo, nSinPrecio: resumen.nSinPrecio,
+                  consumoDentroObjetivo: resumen.costo <= resumen.objetivo, consumoDentroMaximo: resumen.costo <= resumen.maximo, ...caja,
                   descartes: resumen.descartes, vacios: resumen.vacios},
     restricciones: {compatiblesConPescadoPeseADisgusto: r.nCompatPescado, incompatibles: r.incompatibles, conMani: r.conMani, conPescado: r.conPescado, conHorno: r.conHorno},
     cobertura: {...r.cobertura, pctKcal: r.cobertura.kcalDia/m.kcal*100, pctProt: r.cobertura.protDia/m.prot*100},
     costoManual: r.costoManual,
-    menor: {avisoMenorEnPerfil: r.avisoMenorPerfil, avisoProfesional: r.avisoProfesionalPerfil, deficitAplicado: m.kcal < m.get - 0.5},
+    seguridad: {modoSeguro: m.seguro, metasVisiblesEnPerfil: r.metasVisibles, avisoMenorEnPerfil: r.avisoMenorPerfil},
   };
+}
+
+async function pruebaMenorUI(navegador, base){
+  const ctx = await navegador.newContext({...devices["iPhone 13"], serviceWorkers:"block"});
+  const pag = await ctx.newPage();
+  const errores = []; pag.on("pageerror", e => errores.push(e.message));
+  // Perfil adulto ficticio ya guardado con metas manuales, peso objetivo y "bajar"
+  await pag.addInitScript(()=>{ if(!localStorage.getItem("ma_perfil")){
+    localStorage.setItem("ma_prefs", JSON.stringify({bienvenida:{hecho:true}}));
+    localStorage.setItem("ma_perfil", JSON.stringify({edad:26, sexo:"H", estatura:170, peso:60, actividad:1.375, objetivo:"bajar",
+      pesoObjetivo:55, kcalManual:1500, protManual:150})); } });
+  await pag.goto(base + HTML);
+  await pag.waitForFunction(()=>typeof S!=="undefined" && typeof metas==="function");
+  const estado = async () => pag.evaluate(()=>{ ir("perfil"); render(); const t = document.body.innerText; const m = metas();
+    return {seguro: m.seguro, menor: m.menor, deficit: m.kcal < m.get - 0.5, manualUsado: m.kcal===1500 || m.prot===150,
+      tarjetaSegura: !!document.querySelector("#perfil-seguro"), metasVisibles: /Calorías objetivo/.test(t),
+      pesoObjetivo: !!document.querySelector('[data-perfil="pesoObjetivo"]'), objetivo: !!document.querySelector('select[data-perfil="objetivo"]'),
+      manual: !!document.querySelector('[data-perfil="kcalManual"]')}; });
+  const escribeEdad = async v => { await pag.evaluate(()=>{ ir("perfil"); render(); });
+    const i = pag.locator('input[data-perfil="edad"]'); await i.fill(String(v)); await i.press("Tab"); await pag.waitForTimeout(150); };
+  const out = {};
+  out.adultoConManual = await estado();
+  await escribeEdad(16); out.menor = await estado();
+  await pag.reload(); await pag.waitForFunction(()=>typeof metas==="function");
+  out.menorTrasRecargar = await estado();
+  out.menorInicio = await pag.evaluate(()=>{ ir("hoy"); render(); return {subtitulo: document.querySelector("#subtitulo").textContent}; });
+  out.menorDeporte = await pag.evaluate(()=>{ ir("deporte"); const t = document.body.innerText;
+    return {muestraDeficit: /Déficit al día|Baja por semana/.test(t)}; }).catch(e=>({error: String(e)}));
+  // Armar la semana con los botones de la app
+  await pag.evaluate(()=>{ ir("semana"); render(); });
+  await pag.locator("#armar-semana").click();
+  await pag.locator("#pl-si").click();
+  await pag.waitForFunction(()=>Object.keys(S.plan||{}).length>0 && !document.querySelector("#pl-si"), null, {timeout:60000});
+  out.menorPlan = await pag.evaluate(()=>{ const t = document.body.innerText; const m = metas();
+    return {comidas: Object.keys(S.plan).length, muestraMeta: /\(meta \d/.test(t) || /Menú más barato que cumpla mis metas/.test(t),
+      deficit: m.kcal < m.get - 0.5}; });
+  await escribeEdad(""); out.sinEdad = await estado();
+  await escribeEdad(150); out.edadInvalida = await estado();
+  await escribeEdad(26); out.adultoDeNuevo = await estado();
+  if(CAPTURAS){ await escribeEdad(16); await pag.evaluate(()=>{ const h = document.querySelector("#perfil-seguro"); if(h) h.scrollIntoView(); });
+    await pag.waitForTimeout(700); await pag.screenshot({path: path.join(CAPTURAS, "menor-movil-perfil-seguro.png")}); }
+  await ctx.close();
+  return {errores, ...out};
 }
 
 async function pruebaAlerta15(navegador, base){
@@ -213,10 +275,11 @@ try{
   if(CAPTURAS) fs.mkdirSync(CAPTURAS, {recursive:true});
   const perfiles = [];
   for(const p of PERFILES) perfiles.push(await evaluaPerfil(navegador, base, p));
+  const menorUI = await pruebaMenorUI(navegador, base);
   const alerta15 = await pruebaAlerta15(navegador, base);
   const fuentes = await pruebaFuentes(navegador, base);
   const capturas = await capturasBienvenida(navegador, base);
-  console.log(JSON.stringify({fecha: new Date().toISOString(), perfiles, alerta15, fuentes, capturas}, null, 1));
+  console.log(JSON.stringify({fecha: new Date().toISOString(), perfiles, menorUI, alerta15, fuentes, capturas}, null, 1));
 } finally {
   await navegador.close(); srv.close();
 }
