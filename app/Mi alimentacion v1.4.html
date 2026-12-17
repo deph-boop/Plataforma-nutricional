@@ -5540,7 +5540,10 @@ function compatibilidad(rec, busca = alimento){   // busca: para revisar recetas
     const cats = (rec.ing||[]).map(i=>(busca(i.alim)||{}).cat);
     if(cats.some(c=>est.cats.includes(c)) || contienePalabra(txt, est.pal.map(sinTildes))) motivos.push("no es "+pr.estilo);
   }
-  (pr.disgustos||[]).forEach(d=>{ if(d && contienePalabra(txt, [sinTildes(d)])) motivos.push("tiene "+d+" (no te gusta)"); });
+  (pr.disgustos||[]).forEach(d=>{
+    const k = sinTildes(d||"");
+    const pal = k==="pescado" ? ALERGENO_PAL["pescado"] : k==="mariscos" ? ALERGENO_PAL["crustáceos"].concat(ALERGENO_PAL["moluscos"]) : [k];
+    if(d && contienePalabra(txt, pal.map(sinTildes).concat(k))) motivos.push("tiene "+d+" (no te gusta)"); });
   const pasos = sinTildes((rec.pasos||[]).join(" "));
   const equipoFalta = [];
   EQUIPO_PASOS.forEach(([pal, grupo])=>{
