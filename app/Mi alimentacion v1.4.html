@@ -583,28 +583,31 @@ function calculaReceta(rec, porcionesDestino){
 
 function metas(){
   const p = S.perfil;
+  /* Modo seguro (issue #1, piloto QA; autorizado 2026-12-17): menor de 18 o edad sin dato/no válida. Mifflin-St Jeor está
+     validada en adultos: en modo seguro NO se calcula nada con edad, peso, estatura, sexo ni actividad. Sin metas, sin
+     déficit/superávit y sin metas manuales; el planificador usa porciones generales del recetario (ver planificaSemana). */
+  const edad = n(p.edad);
+  const edadOk = !sinDato(p.edad) && edad >= 1 && edad <= 120;
+  const menor = edadOk && edad < 18, seguro = !edadOk || menor;
+  if(seguro) return {tmb:null, get:null, kcal:null, prot:null, carb:null, gras:null, fib:null, protKg:null, pesoRef:null, imc:null,
+                     menor, seguro, edadOk};
   const tmb = p.sexo==="H"
     ? 10*n(p.peso) + 6.25*n(p.estatura) - 5*n(p.edad) + 5
     : 10*n(p.peso) + 6.25*n(p.estatura) - 5*n(p.edad) - 161;
   const get = tmb * n(p.actividad||1.2);
-  /* Modo seguro (issue #1, piloto QA): menor de 18 o edad sin dato/no válida. Mifflin-St Jeor está validada en adultos:
-     nunca déficit ni superávit ni metas manuales; los números quedan solo para ajustar porciones y no se muestran como meta. */
-  const edad = n(p.edad);
-  const edadOk = !sinDato(p.edad) && edad >= 1 && edad <= 120;
-  const menor = edadOk && edad < 18, seguro = !edadOk || menor;
-  const obj = seguro ? "mantener" : p.objetivo;
+  const obj = p.objetivo;
   let kcal = get;
   if(obj==="bajar") kcal = get*0.8;
   else if(obj==="subir") kcal = get*1.1;
   if(kcal < tmb) kcal = tmb;           // nunca por debajo del metabolismo basal
-  if(p.kcalManual && !seguro) kcal = n(p.kcalManual);
+  if(p.kcalManual) kcal = n(p.kcalManual);
   /* §49.4 proteína según objetivo y entrenamiento de fuerza (g por kg al día). Con IMC ≥ 30 se usa el peso de referencia
      de §49.4: peso ideal (el de IMC 25 para tu estatura) + 0,25 × (peso actual − peso ideal), para no pedir de más. */
   const fuerza = p.fuerza==="si";
   const protKg = obj==="bajar" ? (fuerza ? 1.8 : 1.6) : obj==="subir" ? (fuerza ? 1.8 : 1.6) : (fuerza ? 1.6 : 1.3);
   const est = n(p.estatura)/100, imc = est>0 ? n(p.peso)/(est*est) : 0;
   const pesoRef = imc >= 30 ? Math.round(25*est*est + 0.25*(n(p.peso) - 25*est*est)) : n(p.peso);
-  const prot = p.protManual && !seguro ? n(p.protManual) : pesoRef * protKg;
+  const prot = p.protManual ? n(p.protManual) : pesoRef * protKg;
   const gras = (kcal*0.25)/9;
   const carb = Math.max(0,(kcal - prot*4 - gras*9)/4);
   return {tmb, get, kcal, prot, carb, gras, fib: 25, protKg, pesoRef, imc, menor, seguro, edadOk};
@@ -752,7 +755,7 @@ function barraMeta(valor, meta, etiqueta, unidad, falta){
   const cerca = !exceso && pct > 85;
   return `<div style="margin-bottom:.5rem">
     <div class="fila sep"><span class="chico">${esc(etiqueta)}</span>
-    <span class="chico">${falta && !(valor > 0) ? "sin dato" : `${falta?"≥ ":""}${r0(valor)}`} / ${r0(meta)} ${esc(unidad)}</span></div>
+    <span class="chico">${falta && !(valor > 0) ? "sin dato" : `${falta?"≥ ":""}${r0(valor)}`}${meta>0 ? " / "+r0(meta) : ""} ${esc(unidad)}</span></div>
     <div class="barra"><i class="${exceso||cerca?"cerca":""}" style="width:${pct}%"></i></div></div>`;   // comida: nunca rojo (estudio A3)
 }
 function selectAlimentos(idSel, valor){
@@ -1184,6 +1187,7 @@ function cantidadMenu(l){
 const REPARTO_MENU = [["Desayuno",["huevo","avena","leche"]], ["Almuerzo",["lentejas","porotos","garbanzos","arroz","papa","tomate","cebolla"]],
   ["Once",["atun","pan","platano","manzana","leche"]], ["Cena",["pollo","fideos","zanahoria"]]];
 function modalMenuBarato(){
+  if(metas().seguro){ avisa("Sin metas personales (menor de 18 años o sin edad), así que no armo un menú por metas. Usa \"Armar mi semana\": respeta tu presupuesto con porciones generales."); return; }
   cargaSuperWeb(); if(CAT_ESTADO==="sin cargar") cargaCatalogo();
   const titulo = `<h2>💰 Menú más barato que cumpla mis metas</h2>`;
   if(SW_ESTADO==="error" || CAT_ESTADO==="error"){
@@ -1273,7 +1277,7 @@ function modalMenuPorTienda(){
       <button class="btn gris bloque" id="mt-cerrar">Cerrar</button>`;
     $("#mt-cerrar").addEventListener("click", cierraModal);
     document.querySelectorAll("[data-usa-menu]").forEach(b=>b.addEventListener("click", ()=>{
-      const x = res[+b.dataset.usaMenu]; S.plan = x.plan; S.prefs.ultimoPlan = Object.assign({}, x.u, {tienda:x.t});
+      const x = res[+b.dataset.usaMenu]; S.plan = x.plan; S.prefs.ultimoPlan = anotaCaja(Object.assign({}, x.u, {tienda:x.t}));
       S.compras.tiendaTodo = x.t; guardar("plan","prefs","compras"); cierraModal(); ir("semana"); avisa(`Listo: tu semana es el menú de ${x.t}.`); }));
   }, 30); });
 }
@@ -3480,12 +3484,12 @@ function vistaEstadisticas(){
     semana = `
     <div class="chico" style="margin-bottom:.4rem">Por persona, promedio de ${nd} día${nd>1?"s":""} con comidas planificadas.</div>
     ${dias.map(x=>filaMeta(`<strong>${esc(x.d)}</strong>`, x.t.nut.kcal, m.kcal,
-      `${minimo(x.t.nut,"kcal")}${r0(x.t.nut.kcal)} de ${r0(m.kcal)} kcal · ${minimo(x.t.nut,"prot")}${r0(x.t.nut.prot)} g prot`)).join("")}
+      `${minimo(x.t.nut,"kcal")}${r0(x.t.nut.kcal)}${m.seguro ? "" : " de "+r0(m.kcal)} kcal · ${minimo(x.t.nut,"prot")}${r0(x.t.nut.prot)} g prot`)).join("")}
     <hr>
     <h3>Promedio al día</h3>
-    ${filaMeta("Calorías", prom.kcal, m.kcal, `${minimo(prom,"kcal")}${r0(prom.kcal)} / ${r0(m.kcal)} kcal`)}
-    ${filaMeta("Proteína", prom.prot, m.prot, `${minimo(prom,"prot")}${r0(prom.prot)} / ${r0(m.prot)} g`)}
-    ${filaMeta("Fibra", prom.fib, m.fib, `${total(prom,"fib",r0,"g")} / ${r0(m.fib)} g`)}
+    ${filaMeta("Calorías", prom.kcal, m.kcal, `${minimo(prom,"kcal")}${r0(prom.kcal)}${m.seguro ? "" : " / "+r0(m.kcal)} kcal`)}
+    ${filaMeta("Proteína", prom.prot, m.prot, `${minimo(prom,"prot")}${r0(prom.prot)}${m.seguro ? "" : " / "+r0(m.prot)} g`)}
+    ${filaMeta("Fibra", prom.fib, m.fib, `${total(prom,"fib",r0,"g")}${m.seguro ? "" : " / "+r0(m.fib)+" g"}`)}
     ${filaMeta("Sodio", prom.sod, 2000, `${total(prom,"sod",r0,"mg")} · límite OMS: menos de 2.000 mg`, "max")}
     <div class="chico" style="margin-top:.6rem">De dónde vienen las calorías</div>
     <div class="reparto" role="img" aria-label="Proteína ${pc(prom.prot*4)}%, carbohidratos ${pc(prom.carb*4)}%, grasa ${pc(prom.gras*9)}%">
@@ -3552,12 +3556,12 @@ function vistaEstadisticas(){
       + `<div class="chico" style="margin-top:.4rem">Registraste ${conReg.length} de 7 días · promedio ${r0(conReg.reduce((a,x)=>a+x.t.nut.kcal,0)/conReg.length)} kcal en los días registrados.</div>`;
   // evolución: últimos 30 días registrados (barras por día)
   const mes = Array.from({length:30}, (_,k)=>{ const f = fechaMenos(FECHA, 29-k); return {f, n: registroDe(f).length, kcal: registroDe(f).length ? totalesRegistro(f).nut.kcal : 0}; });
-  const conMes = mes.filter(x=>x.n), maxK = Math.max(m.kcal*1.3, ...mes.map(x=>x.kcal));
+  const conMes = mes.filter(x=>x.n), maxK = Math.max(1, (m.kcal||0)*1.3, ...mes.map(x=>x.kcal));
   const evol = conMes.length < 2 ? "" : `<div class="tarjeta"><h2>📈 Últimos 30 días</h2>
     <div class="evol" role="img" aria-label="Calorías registradas por día en los últimos 30 días">
-      ${mes.map(x=>`<i style="height:${x.n ? Math.max(4, x.kcal/maxK*100) : 0}%" class="${x.n ? (x.kcal>m.kcal*1.1 ? "alto" : x.kcal<m.kcal*0.8 ? "bajo" : "") : ""}" title="${fechaCorta(x.f)}: ${x.n ? r0(x.kcal)+" kcal" : "sin registro"}"></i>`).join("")}
-      <b style="bottom:${m.kcal/maxK*100}%"></b></div>
-    <div class="fila sep chico"><span>${fechaCorta(mes[0].f)}</span><span>meta ${r0(m.kcal)} kcal (línea)</span><span>hoy</span></div>
+      ${mes.map(x=>`<i style="height:${x.n ? Math.max(4, x.kcal/maxK*100) : 0}%" class="${x.n && !m.seguro ? (x.kcal>m.kcal*1.1 ? "alto" : x.kcal<m.kcal*0.8 ? "bajo" : "") : ""}" title="${fechaCorta(x.f)}: ${x.n ? r0(x.kcal)+" kcal" : "sin registro"}"></i>`).join("")}
+      ${m.seguro ? "" : `<b style="bottom:${m.kcal/maxK*100}%"></b>`}</div>
+    <div class="fila sep chico"><span>${fechaCorta(mes[0].f)}</span><span>${m.seguro ? "kcal por día" : `meta ${r0(m.kcal)} kcal (línea)`}</span><span>hoy</span></div>
     <div class="chico" style="margin-top:.3rem">Registraste ${conMes.length} de 30 días · promedio ${r0(conMes.reduce((a,x)=>a+x.kcal,0)/conMes.length)} kcal.</div></div>`;
   // §33 vista anual: por mes, días registrados, promedio de calorías y proteína, y gasto anotado
   const meses = Array.from({length:12}, (_,k)=>{ const d = new Date(FECHA+"T12:00:00"); d.setDate(1); d.setMonth(d.getMonth()-(11-k)); return d.toISOString().slice(0,7); });
@@ -5662,7 +5666,15 @@ function planificaSemana(modo, evita){   // evita: {k: id de receta} que no se r
   const limite = d => (d>=5 ? pr.minFinde : pr.minSemana);
   /* Porción por persona del día: se ajusta en cuartos (0,75 a 1,5) para acercarse a la meta de calorías.
      Así no queda déficit por defecto (§20.10) ni se come de más. */
-  const factorDia = kcal => kcal>0 ? Math.min(1.5, Math.max(0.75, Math.round(m.kcal/kcal*4)/4)) : 1;
+  const seg = !!m.seguro;   // modo seguro: porciones generales (las de la receta), sin metas ni biometría
+  const factorDia = kcal => seg ? 1 : kcal>0 ? Math.min(1.5, Math.max(0.75, Math.round(m.kcal/kcal*4)/4)) : 1;
+  /* Modo seguro: en vez de una meta personal, cada comida se compara con la porción típica del propio recetario para esa
+     comida (mediana de kcal por porción de las recetas compatibles). Solo evita platos muy chicos; no es una meta. */
+  const refFranja = {};
+  if(seg) pr.franjas.forEach(f=>{
+    const ks = comp.filter(x=>calzaFranja(x,f)>0 && x.kcal>0).map(x=>x.kcal).sort((a,b)=>a-b);
+    refFranja[f] = ks.length ? ks[Math.floor(ks.length/2)] : null;
+  });
   /* §49 almuerzo = plato de fondo + ensalada. Si el fondo ya trae ensalada (o ese día no hay almuerzo), la comida
      "Ensalada" queda vacía. */
   const conAlmuerzo = pr.franjas.includes("Almuerzo");
@@ -5676,7 +5688,7 @@ function planificaSemana(modo, evita){   // evita: {k: id de receta} que no se r
   const REPARTO = {"Desayuno":25, "Colación":10, "Almuerzo":40, "Once":15, "Snack":10, "Cena": liviana ? 20 : 30};
   const comidaDe = f => ACOMPANA.includes(f) && conAlmuerzo ? "Almuerzo" : f;
   const sumaRep = [...new Set(pr.franjas.map(comidaDe))].reduce((t,f)=>t+(REPARTO[f]||10), 0);
-  const peso = n((S.perfil||{}).peso), protAlm = peso>0 ? 0.4*peso : 0;   // proteína mínima del almuerzo (g/kg)
+  const peso = seg ? 0 : n((S.perfil||{}).peso), protAlm = peso>0 ? 0.4*peso : 0;   // proteína mínima del almuerzo (g/kg)
   function puntaje(){
     let p = 0, costo = 0, sinPrecio = 0, protSem = 0, diasCon = 0;
     const usos = {}, porDia = [], comido = [], compra = new Set(), envs = {};
@@ -5689,6 +5701,7 @@ function planificaSemana(modo, evita){   // evita: {k: id de receta} que no se r
         hay++; kcal += x.kcal; prot += x.prot; fib += x.fib; carb += x.carb;
         const cf = comidaDe(f); kComida[cf] = (kComida[cf]||0) + x.kcal; pComida[cf] = (pComida[cf]||0) + x.prot;
         if(f==="Almuerzo") kFondo = x.kcal;
+        if(seg && refFranja[f] && x.kcal < 0.7*refFranja[f]) p += W.nut * 6 * Math.pow((0.7*refFranja[f] - x.kcal)/refFranja[f], 2);
         costoDia += x.costo*porc; sinPrecio += x.sinPrecio;
         const propio = elegido[d+"|"+f] === x;
         if(propio){
@@ -5710,6 +5723,7 @@ function planificaSemana(modo, evita){   // evita: {k: id de receta} que no se r
       if(!hay) continue;
       const fd = factorDia(kcal);
       kcal *= fd; prot *= fd; fib *= fd; carb *= fd; costo += costoDia*fd;
+      if(seg) continue;   // modo seguro: sin metas de calorías, proteína, fibra ni estilos restrictivos
       p += W.nut * 8 * Math.pow((kcal - m.kcal)/m.kcal, 2);
       // §49.4 proteína: la meta es SEMANAL; un día puede quedar hasta 15 % abajo si otro lo compensa
       p += W.nut * 6 * Math.pow(Math.max(0, 0.85*m.prot - prot)/m.prot, 2);
@@ -5728,7 +5742,7 @@ function planificaSemana(modo, evita){   // evita: {k: id de receta} que no se r
       if(pr.estilo==="alta en proteínas") p -= W.nut * 2 * Math.min(1, prot/m.prot);
       if(pr.estilo==="baja en carbohidratos" && kcal>0) p += W.nut * 6 * Math.max(0, (carb*4/kcal) - 0.30);
     }
-    if(diasCon) p += W.nut * 6 * diasCon * Math.pow(Math.max(0, m.prot*diasCon - protSem)/(m.prot*diasCon), 2);
+    if(diasCon && !seg) p += W.nut * 6 * diasCon * Math.pow(Math.max(0, m.prot*diasCon - protSem)/(m.prot*diasCon), 2);
     // variedad: repetir una receta (fuera de las sobras planificadas) cuesta; más si es en días seguidos
     Object.values(usos).forEach(u=>{ if(u>1) p += W.varie * 1.2 * (u-1)*(u-1); });
     // comer lo mismo dos días seguidos solo vale si es la sobra planificada
@@ -5744,9 +5758,13 @@ function planificaSemana(modo, evita){   // evita: {k: id de receta} que no se r
     // §22: semana como conjunto: cada ingrediente distinto a comprar suma (menos envases, menos desperdicio).
     // Pesa poco frente a nutrición y presupuesto: nunca se sacrifica la meta por terminar un envase.
     p += (W.aprov==null ? 0.08 : W.aprov) * compra.size;
-    // §21.12 envases completos: lo que se paga de más por envases que no se terminan esta semana (aprox.)
-    if(objetivo>0){ const desembolso = Object.values(envs).reduce((a,v)=>a+v, 0);
-      if(desembolso > costo) p += W.costo * 0.5 * (desembolso - costo)/objetivo; }
+    /* §21.12/§23/§27 caja (autorizado 2026-12-17): lo que se paga hoy en envases completos también debe caber en el
+       objetivo y en el máximo. Pesa fuerte, pero menos que la nutrición del día: nunca se deja de comer para ahorrar
+       envases; si no cabe, el resumen lo dice y propone alternativas. */
+    if(objetivo>0){ const caja = Math.max(costo, Object.values(envs).reduce((a,v)=>a+v, 0)), max = n(pr.presupuesto);
+      if(caja > costo) p += W.costo * 0.5 * (caja - costo)/objetivo;
+      if(caja > objetivo) p += W.costo * 6 * (caja - objetivo)/objetivo;
+      if(max>0 && caja > max) p += W.costo * 12 * (caja - max)/max; }
     return p;
   }
   function recetasDelDia(d){ return pr.franjas.map(f=>{ const k = d+"|"+f; return elegido[k] ? elegido[k].id : null; }).filter(Boolean); }
@@ -5797,7 +5815,7 @@ function planificaSemana(modo, evita){   // evita: {k: id de receta} que no se r
     if(hay){ dias++; kcal += kd; prot += pd; }
   }
   return {plan, resumen:{modo, fecha:hoyISO(), costo, objetivo, maximo:n(pr.presupuesto), porc,
-    kcalDia: dias ? kcal/dias : null, protDia: dias ? prot/dias : null, metaKcal:m.kcal, metaProt:m.prot,
+    kcalDia: dias ? kcal/dias : null, protDia: dias ? prot/dias : null, metaKcal:m.kcal, metaProt:m.prot, seguro:seg,
     distintas: distintas.size, compatibles: comp.length, total: S.recetas.length, descartes,
     nCompra: Object.keys(usoIng).length, comparte,
     sinCocina: Object.keys(fuente).length, vacios: [...new Set(vacios.map(e=>e.f))], sinPrecio: [...sinPrecio].slice(0,8), nSinPrecio: sinPrecio.size}};
@@ -5853,12 +5871,15 @@ function alternativas(dia, franja, max){
   const k = dia+"|"+franja, actual = slot(dia,franja);
   const lista = S.recetas.filter(r=> (!actual || r.id!==actual.rec) && compatibilidad(r).ok)
     .map(r=>datosReceta(r)).filter(x=>calzaFranja(x,franja)>0);
-  const m = metas();
+  const m = metas(), seg = !!m.seguro;
+  const ks = seg ? lista.map(x=>x.kcal).filter(k=>k>0).sort((a,b)=>a-b) : [], ref = ks.length ? ks[Math.floor(ks.length/2)] : null;
   const resto = {kcal:0, prot:0};
   S.prefs.franjas.forEach(f=>{ if(f===franja) return; const s = slot(dia,f); const r = s ? receta(s.rec) : null; if(!r) return; const p = calculaReceta(r,null).porPorcion; resto.kcal += p.kcal||0; resto.prot += p.prot||0; });
   const enSemana = new Set(Object.values(S.plan||{}).map(s=>s && s.rec));
   return lista.map(x=>{
-    let p = 8*Math.pow((resto.kcal + x.kcal - m.kcal)/m.kcal,2) + 6*Math.pow(Math.max(0, m.prot-resto.prot-x.prot)/m.prot,2);
+    // modo seguro: sin metas; solo se evita un plato mucho más chico que la porción típica del recetario para esa comida
+    let p = seg ? (ref && x.kcal < 0.7*ref ? 6*Math.pow((0.7*ref - x.kcal)/ref, 2) : 0)
+      : 8*Math.pow((resto.kcal + x.kcal - m.kcal)/m.kcal,2) + 6*Math.pow(Math.max(0, m.prot-resto.prot-x.prot)/m.prot,2);
     p += x.costo*porcionesHogar()/Math.max(1, n(S.prefs.presupuesto))*14 + (enSemana.has(x.id)?1:0) + (1-calzaFranja(x,franja))*1.5 + 0.25*x.sinPrecio - 0.6*x.desp - 1.5*x.vence;
     const lim = dia>=5 ? S.prefs.minFinde : S.prefs.minSemana;
     if(lim!=null && x.min!=null && x.min>lim) p += 3*(x.min-lim)/lim;
@@ -6003,7 +6024,7 @@ function modalPlanificar(){
   const hayPlan = Object.keys(S.plan||{}).length > 0;
   const fijos = Object.values(S.plan||{}).filter(s=>s && s.fijo).length;
   abreModal(`<h2>Armar mi semana</h2>
-    <p class="chico">Elijo recetas que respeten tus alergias, estilo, equipamiento y presupuesto, y que se acerquen a tus calorías y proteínas.
+    <p class="chico">Elijo recetas que respeten tus alergias, estilo, equipamiento y presupuesto${metas().seguro ? ", con porciones generales (sin metas personales)" : ", y que se acerquen a tus calorías y proteínas"}.
     ${hayPlan ? `Reemplaza las comidas actuales${fijos?` (menos ${fijos} fijada${fijos>1?"s":""} con 📌)`:""}.` : ""}</p>
     <div class="opciones lista" style="margin:.6rem 0">${PLAN_MODOS.map(([k,ic,t,d])=>
       `<button class="opcion ${ (ult.modo||"equilibrado")===k ? "on":""}" data-plan-modo="${k}"><span class="oi">${ic}</span><span class="ot">${t}</span><span class="od">${d}</span></button>`).join("")}</div>
@@ -6031,23 +6052,38 @@ function modalPlanificar(){
         const r = conSobras(()=>planificaSemana(modo));
         r.resumen.ms = Math.round(performance.now()-t0);
         r.resumen.prep = msgPrep || "";
-        S.plan = r.plan; S.prefs.ultimoPlan = r.resumen;
+        S.plan = r.plan; S.prefs.ultimoPlan = anotaCaja(r.resumen);
         guardar("plan","prefs"); cierraModal(); ir("semana");
       }, 30);
     });
   });
 }
+/* Caja de la primera compra con el plan actual: el total de la lista de compras (envases completos, ya descontada la
+   despensa). Se guarda en el resumen al armar la semana (autorizado 2026-12-17, TASKS 4.74/4.80). */
+function anotaCaja(u){
+  if(!u) return u;
+  try{ vistaCompras(); u.caja = LISTA_ULT ? LISTA_ULT.total : null; u.cajaSinPrecio = LISTA_ULT ? LISTA_ULT.sinPrecio : 0; }
+  catch(e){ u.caja = null; }
+  return u;
+}
 function textoResumenPlan(u){
   if(!u) return "";
   const modo = (PLAN_MODOS.find(x=>x[0]===u.modo)||[])[2] || "";
   const desc = Object.entries(u.descartes||{}).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>`${esc(k)} (${v})`).join(" · ");
-  const ok = u.costo <= u.objetivo, enMax = u.costo <= u.maximo;
+  // el presupuesto se confirma con la caja (envases completos) y solo si no falta ningún precio
+  const caja = u.caja!=null ? Math.max(u.caja, u.costo) : null, base = caja!=null ? caja : u.costo;
+  const faltan = (u.nSinPrecio||0) + (u.cajaSinPrecio||0);
+  const ok = base <= u.objetivo, enMax = base <= u.maximo, seg = !!u.seguro;
+  const pastilla = !enMax ? '<span class="pastilla mal">sobre el máximo</span>' : faltan ? '<span class="pastilla aviso">no confirmado</span>'
+    : ok ? '<span class="pastilla ok">dentro</span>' : '<span class="pastilla aviso">usa la reserva</span>';
+  const cubre = !seg && u.kcalDia!=null && u.metaKcal>0 ? u.kcalDia/u.metaKcal : null;
   return `<div class="tarjeta destacada">
     <div class="fila sep"><strong>✨ Semana armada · ${esc(modo)}</strong><span class="chico">${fechaCorta(u.fecha)}</span></div>
     <div class="chico" style="margin-top:.3rem">
-      ${u.nSinPrecio ? "≥ " : ""}${clp(u.costo)} de ${clp(u.objetivo)} objetivo
-      ${ok ? '<span class="pastilla ok">dentro</span>' : enMax ? '<span class="pastilla aviso">usa la reserva</span>' : '<span class="pastilla mal">sobre el máximo</span>'}
-      · ${u.distintas} recetas distintas · porciones ajustadas cada día a tu meta${u.porc!==1?` (hogar = ${String(u.porc).replace(".",",")} porciones)`:""}
+      ${caja!=null ? `Pagas hoy (envases completos): ${faltan ? "≥ " : ""}<strong>${clp(caja)}</strong> · se come esta semana ≈ ${clp(u.costo)}`
+                   : `${u.nSinPrecio ? "≥ " : ""}${clp(u.costo)}`} · objetivo ${clp(u.objetivo)} · máximo ${clp(u.maximo)}
+      ${pastilla}
+      · ${u.distintas} recetas distintas · ${seg ? "porciones generales" : "porciones ajustadas cada día a tu meta"}${u.porc!==1?` (hogar = ${String(u.porc).replace(".",",")} porciones)`:""}
     </div>
     ${u.kcalDia!=null && !metas().seguro ? `<div class="chico">Por persona y día: ${r0(u.kcalDia)} kcal (meta ${r0(u.metaKcal)}) · ${r0(u.protDia)} g proteína (meta ${r0(u.metaProt)})</div>
       ${S.prefs.bebida && S.prefs.bebida!=="agua" ? `<div class="chico">🥤 Bebestible del almuerzo: ${S.prefs.bebCosto ? `<strong>${clp(S.prefs.bebCosto)}</strong> a la semana · ${esc(S.prefs.bebTxt||"")} (ya descontado del objetivo)` : esc(S.prefs.bebTxt||"")}</div>` : ""}
@@ -6057,7 +6093,10 @@ function textoResumenPlan(u){
     ${u.sinCocina ? `<div class="chico">En los días sin cocina se come lo preparado el día de cocina anterior (♻).</div>` : ""}
     ${u.vacios && u.vacios.length ? `<div class="aviso" style="margin:.4rem 0 0">Sin recetas compatibles para: ${esc(u.vacios.join(", "))}. Agrega recetas de ese tipo o revisa tus restricciones.</div>` : ""}
     ${u.nSinPrecio ? `<div class="chico">Falta el precio de ${u.nSinPrecio} ingrediente${u.nSinPrecio>1?"s":""} (${esc(u.sinPrecio.join(", "))}${u.nSinPrecio>u.sinPrecio.length?"…":""}); el costo real será algo mayor.</div>` : ""}
-    ${!enMax ? `<div class="aviso" style="margin:.4rem 0 0">Con estas recetas no se logra entrar en el presupuesto. Prueba el modo Económico, sube el presupuesto o agrega recetas más baratas.</div>` : ""}
+    ${!enMax ? `<div class="aviso" style="margin:.4rem 0 0">${caja!=null ? `Con envases completos, la compra de esta semana (${clp(caja)}) supera tu máximo (${clp(u.maximo)}).` : "Con estas recetas no se logra entrar en el presupuesto."}
+      No recorté comidas para lograrlo. Opciones: anota en Despensa lo que ya tienes (sale de la lista), prueba el modo Económico (repite ingredientes y termina envases), compra a granel o en feria la cantidad justa, o agrega recetas más baratas.</div>` : ""}
+    ${faltan && enMax ? `<div class="chico">El presupuesto no está confirmado: falta el precio de ${faltan} producto${faltan>1?"s":""}.</div>` : ""}
+    ${cubre!=null && cubre < 0.9 ? `<div class="aviso" style="margin:.4rem 0 0">Esta semana cubre cerca del ${r0(cubre*100)} % de tus calorías por persona al día. Con este presupuesto y estas recetas no se alcanza tu meta; no recortamos comidas en silencio. Prueba el modo Económico, anota lo que ya tienes en Despensa o revisa el presupuesto.</div>` : ""}
   </div>`;
 }
 

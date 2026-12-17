@@ -124,13 +124,14 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.70 | Piloto IA-QA (issue #1): perfiles ficticios A–L, prueba de punta a punta e informe qa/pilot-qa-perfiles.md | Implementado y probado (rama pilot/qa-perfiles, PR borrador; sin merge) | — |
 | 4.71 | QA H-1/H-5: modo seguro (menor de 18 o edad sin dato/inválida): sin déficit/superávit, sin metas manuales, sin peso objetivo, metas ocultas en Perfil, bienvenida, Inicio, Mi semana, receta y Deporte | Implementado y probado (test_qa_perfiles.py + flujo por interfaz) | 4.70 |
 | 4.72 | QA H-2: "no me gusta" pescado/mariscos excluye todas las especies | Implementado y probado (test_qa_perfiles.py) | 4.70 |
-| 4.73 | QA H-3: avisar cuando el plan no alcanza las calorías con ese presupuesto (como el aviso de proteína) | Pendiente | 4.70 |
-| 4.74 | QA H-4: primera compra con envases completos sobre el máximo en 12 de 12 perfiles; limitar por caja + reserva (§23/§27) | Requiere autorización (bloqueo; decisión del propietario) | 4.70 |
+| 4.73 | QA H-3: avisar cuando el plan no alcanza las calorías con ese presupuesto (como el aviso de proteína) | Implementado y probado (2026-12-17, aviso si la semana cubre < 90 % de las kcal) | 4.70 |
+| 4.74 | QA H-4: primera compra con envases completos sobre el máximo en 12 de 12 perfiles; limitar por caja + reserva (§23/§27) | Implementado y probado (autorizado 2026-12-17; caja en el planificador y en el resumen; 0 de 12 perfiles caben sin despensa) | 4.70 |
 | 4.75 | QA H-5: con edad < 18 ocultar "Bajar de peso" y "Peso objetivo" | Implementado y probado (dentro de 4.71) | 4.71 |
 | 4.76 | QA H-6: EAN casi ausente en Unimarc/Alvi; 27 EAN con formatos distintos | Pendiente | — |
 | 4.77 | QA H-7: registrar en SOURCES.md el método de los 68 precios Líder (super.json, 2026-12-03) o dejar de usarlos | Requiere autorización (propietario confirma) | — |
-| 4.78 | QA: modo seguro también en Estadísticas, "menú más barato" y macros de la ficha del recetario | Pendiente | 4.71 |
-| 4.79 | QA ronda 2 (P0): modo seguro independiente de la biometría también en el motor (planificaSemana, factorDia, cambio de receta) con porciones generales no personalizadas; sin hábitos restrictivos guardados; texto de "Armar semana" sin "calorías y proteínas" para menores | Requiere autorización (amplía el alcance del piloto) | 4.71 |
-| 4.80 | QA ronda 2 (P1): confirmación de presupuesto en la app por caja + reserva; costo con precios faltantes = "no confirmado"; mostrar inviabilidad con alternativas | Requiere autorización (mismo bloqueo que 4.74) | 4.74 |
+| 4.78 | QA: modo seguro también en Estadísticas, "menú más barato" y macros de la ficha del recetario | Implementado y probado (Estadísticas, barras de Hoy, menú más barato y macros de la ficha) | 4.71 |
+| 4.79 | QA ronda 2 (P0): modo seguro independiente de la biometría también en el motor (planificaSemana, factorDia, cambio de receta) con porciones generales no personalizadas; sin hábitos restrictivos guardados; texto de "Armar semana" sin "calorías y proteínas" para menores | Implementado y probado (autorizado 2026-12-17; prueba de independencia de la biometría) | 4.71 |
+| 4.80 | QA ronda 2 (P1): confirmación de presupuesto en la app por caja + reserva; costo con precios faltantes = "no confirmado"; mostrar inviabilidad con alternativas | Implementado y probado (autorizado 2026-12-17; pastillas sobre el máximo / no confirmado / usa la reserva / dentro) | 4.74 |
 | 4.81 | QA ronda 2 (P1): alergias más allá de coincidencias de texto: sustituciones, ingredientes sin información nunca "seguros", etiquetas y contaminación cruzada | Pendiente | 4.70 |
 | 4.82 | QA ronda 2: bienvenida completa recorrida con clics para los 12 perfiles + accesibilidad (teclado, foco, etiquetas, contraste, lector de pantalla) | Pendiente | 4.70 |
+| 4.83 | Vista "presupuesto": `ir("presupuesto")` lanza "Invalid time value" (ya en main; revisar si un usuario llega por los menús) | Pendiente | — |

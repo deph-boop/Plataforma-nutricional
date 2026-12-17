@@ -1,5 +1,8 @@
 # Cambios
 ## 2026-12-17 · Piloto IA-QA: perfiles ficticios (issue #1)
+- Autorizado: metas() sin biometría en modo seguro; el planificador usa porciones generales (mediana del recetario)
+  y no aplica estilos restrictivos a menores; la caja de envases completos cuenta en el planificador y en el resumen
+  (sobre el máximo / no confirmado / usa la reserva / dentro), y hay aviso de calorías insuficientes.
 - Ronda 1 de revisión: modo seguro (menor de 18 o edad sin dato/inválida) en metas(), Mi perfil, bienvenida, Inicio,
   Mi semana, receta y Deporte; la prueba de navegador recorre la interfaz con un menor y separa consumo/caja/precios.
 - app: metas() sin déficit ni superávit para menores de 18 + aviso en Mi perfil; "no me gusta" pescado/mariscos usa

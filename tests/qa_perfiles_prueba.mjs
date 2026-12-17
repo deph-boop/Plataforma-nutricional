@@ -72,7 +72,12 @@ async function evaluaPerfil(navegador, base, p){
     const prep = await new Promise(ok => preparaPlanificador(ok));
     const m = metas();
     const plan = conSobras(()=>planificaSemana("equilibrado"));
-    S.plan = plan.plan; S.prefs.ultimoPlan = plan.resumen; guardar("plan","prefs");
+    S.plan = plan.plan; S.prefs.ultimoPlan = anotaCaja(plan.resumen); guardar("plan","prefs");
+    // Lo que la app misma dice del presupuesto (pastilla del resumen y avisos)
+    const div = document.createElement("div"); div.innerHTML = textoResumenPlan(S.prefs.ultimoPlan);
+    const estadoApp = {pastilla: (div.querySelector(".pastilla")||{}).textContent || null,
+      avisoMaximo: /supera tu máximo/.test(div.textContent), avisoNoConfirmado: /no está confirmado/.test(div.textContent),
+      avisoCalorias: /cubre cerca del/.test(div.textContent), muestraMeta: /\(meta \d/.test(div.textContent)};
     // Cobertura del plan: promedio diario por persona (lo que muestra "Mi semana") vs la meta
     const dias = [0,1,2,3,4,5,6].map(d=>totalesDia(d).nut);
     const cobertura = {kcalDia: dias.reduce((t,x)=>t+x.kcal,0)/7, protDia: dias.reduce((t,x)=>t+x.prot,0)/7,
@@ -98,7 +103,7 @@ async function evaluaPerfil(navegador, base, p){
     const caja = {pagasHoy: LISTA_ULT.total, seUsaSemana: LISTA_ULT.uso, sinPrecio: LISTA_ULT.sinPrecio};
     ir("perfil"); render();
     const textoPerfil = document.body.innerText;
-    return {caja, cobertura, prep, nRecetas:S.recetas.length, nCompat, nCompatPescado, metas:m, resumen:plan.resumen, nElegidas:elegidas.length,
+    return {estadoApp, cajaApp: S.prefs.ultimoPlan.caja, caja, cobertura, prep, nRecetas:S.recetas.length, nCompat, nCompatPescado, metas:m, resumen:plan.resumen, nElegidas:elegidas.length,
             nEspacios:Object.keys(plan.plan).length, incompatibles, conMani, conPescado, conHorno, costoManual,
             avisoMenorPerfil: /menor de 18/i.test(textoPerfil), avisoProfesionalPerfil: /profesional/i.test(textoPerfil),
             metasVisibles: /Calorías objetivo/.test(textoPerfil), pesoObjetivoVisible: !!document.querySelector('[data-perfil="pesoObjetivo"]'),
@@ -119,7 +124,8 @@ async function evaluaPerfil(navegador, base, p){
   const caja = {pagasHoy: r.caja.pagasHoy, seUsaSemana: r.caja.seUsaSemana, sinPrecioLista: r.caja.sinPrecio,
     cajaDentroMaximo: r.caja.pagasHoy <= resumen.maximo,
     // "confirmado" solo si no falta ningún precio: con precios pendientes el costo real es mayor
-    presupuestoConfirmado: !resumen.nSinPrecio && !r.caja.sinPrecio && r.caja.pagasHoy <= resumen.maximo};
+    presupuestoConfirmado: !resumen.nSinPrecio && !r.caja.sinPrecio && r.caja.pagasHoy <= resumen.maximo,
+    cajaGuardadaEnResumen: r.cajaApp, estadoApp: r.estadoApp};
   if(m.seguro) return {
     id: p.id, entrada: {id:p.id, menor:true, presupuesto:p.presupuesto}, errores,
     recetas: {cargadas: r.nRecetas, compatibles: r.nCompat, elegidas: r.nElegidas, espacios: r.nEspacios},
@@ -189,6 +195,37 @@ async function pruebaMenorUI(navegador, base){
     await pag.waitForTimeout(700); await pag.screenshot({path: path.join(CAPTURAS, "menor-movil-perfil-seguro.png")}); }
   await ctx.close();
   return {errores, ...out};
+}
+
+async function pruebaIndependencia(navegador, base){
+  const ctx = await navegador.newContext({serviceWorkers:"block"});
+  const pag = await ctx.newPage();
+  await pag.addInitScript(()=>{ localStorage.setItem("ma_prefs", JSON.stringify({bienvenida:{hecho:true}})); });
+  await pag.goto(base + HTML);
+  await pag.waitForFunction(()=>typeof planificaSemana==="function");
+  const r = await pag.evaluate(async ()=>{
+    await new Promise(ok => preparaPlanificador(ok));
+    S.prefs.presupuesto = 20000;
+    const arma = perfil => { S.perfil = Object.assign({}, perfil); S.plan = {};
+      const pl = conSobras(()=>planificaSemana("equilibrado")); S.plan = pl.plan;
+      const alt = alternativas(2, "Almuerzo", 8).map(x=>x.id);
+      return {plan: JSON.stringify(Object.entries(pl.plan).sort()), alt: JSON.stringify(alt), m: metas()}; };
+    // dos menores ficticios con biometría muy distinta, mismas preferencias
+    const a = arma({edad:13, sexo:"M", estatura:150, peso:40, actividad:1.2, objetivo:"bajar", kcalManual:1200, pesoObjetivo:35});
+    const b = arma({edad:17, sexo:"H", estatura:185, peso:85, actividad:1.9, objetivo:"subir", protManual:200});
+    const c = arma({edad:null, sexo:"H", estatura:170, peso:70, actividad:1.55, objetivo:"bajar"});   // sin edad
+    S.prefs.estilo = "baja en carbohidratos";   // hábito restrictivo guardado
+    const d = arma({edad:15, sexo:"M", estatura:160, peso:55, actividad:1.375, objetivo:"bajar"});
+    S.prefs.estilo = "sin restricciones";
+    const adulto1 = arma({edad:30, sexo:"H", estatura:186, peso:92, actividad:1.55, objetivo:"mantener"});
+    const adulto2 = arma({edad:30, sexo:"M", estatura:155, peso:50, actividad:1.2, objetivo:"mantener"});
+    const sinNumeros = [a,b,c,d].every(x=>["tmb","get","kcal","prot","carb","gras"].every(k=>x.m[k]==null));
+    return {mismoPlanMenores: a.plan===b.plan, mismoPlanSinEdad: a.plan===c.plan, mismoPlanConEstiloRestrictivo: a.plan===d.plan,
+            mismasAlternativas: a.alt===b.alt && a.alt===c.alt, metasSinNumeros: sinNumeros,
+            adultosDistintos: adulto1.plan!==adulto2.plan};
+  });
+  await ctx.close();
+  return r;
 }
 
 async function pruebaAlerta15(navegador, base){
@@ -276,10 +313,11 @@ try{
   const perfiles = [];
   for(const p of PERFILES) perfiles.push(await evaluaPerfil(navegador, base, p));
   const menorUI = await pruebaMenorUI(navegador, base);
+  const independencia = await pruebaIndependencia(navegador, base);
   const alerta15 = await pruebaAlerta15(navegador, base);
   const fuentes = await pruebaFuentes(navegador, base);
   const capturas = await capturasBienvenida(navegador, base);
-  console.log(JSON.stringify({fecha: new Date().toISOString(), perfiles, menorUI, alerta15, fuentes, capturas}, null, 1));
+  console.log(JSON.stringify({fecha: new Date().toISOString(), perfiles, menorUI, independencia, alerta15, fuentes, capturas}, null, 1));
 } finally {
   await navegador.close(); srv.close();
 }

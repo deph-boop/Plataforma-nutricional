@@ -230,7 +230,76 @@ amplía el alcance y necesita la autorización del propietario.
 - **P1, fuentes y alergias:** el origen de los precios de Líder sigue sin acreditar. Las alergias se verificaron solo con
   coincidencias de texto (TASKS 4.81). Faltan la bienvenida completa con clics y la accesibilidad (4.82).
 
-## 7. Límites del piloto que se respetaron
+## 7. Cambios autorizados por el propietario (2026-12-17, "autorizo todo mientras no sea pagar extra")
+
+Costo: $0. No se usa ningún servicio, clave ni API de pago; solo cambia el código de la app y sus pruebas. Sigue sin merge
+ni producción.
+
+### 7.1 Modo seguro sin biometría (TASKS 4.78 y 4.79)
+- `metas()` en modo seguro (menor de 18, o edad vacía o inválida) devuelve **todo vacío**: no calcula nada con edad,
+  peso, estatura, sexo ni actividad, y no usa metas manuales.
+- Planificador: factor de porción fijo en 1, es decir, la porción de la propia receta. No se aplican metas de calorías,
+  proteína ni fibra, ni la proteína mínima por kg, ni los estilos restrictivos guardados ("baja en carbohidratos", "alta en
+  proteínas"). Para no armar platos muy chicos, cada comida se compara con la **porción típica del recetario** para esa
+  comida (la mediana de las recetas compatibles). Esa referencia sale de las recetas, no de la persona.
+- "Cambiar receta" usa el mismo criterio. El texto de "Armar mi semana" dice "con porciones generales (sin metas
+  personales)". El "menú más barato que cumpla mis metas" no se arma para menores.
+- Estadísticas y las barras de Hoy ya no muestran "/ meta" ni la línea de meta.
+- Prueba de independencia (`pruebaIndependencia`), todo ✅:
+  - dos menores con biometría muy distinta (13 años y 40 kg frente a 17 años y 85 kg, con objetivos y metas manuales
+    opuestos) reciben **el mismo plan y las mismas alternativas**;
+  - lo mismo pasa con un perfil sin edad y con un menor que tiene guardado "baja en carbohidratos";
+  - en todos, `metas()` no trae ningún número;
+  - dos adultos distintos sí reciben planes distintos.
+- Recorrí todas las pestañas con un menor: 0 "NaN" o "undefined", y no queda ninguna meta, salvo los avisos que explican
+  que no se calculan.
+
+### 7.2 Presupuesto según lo que se paga en caja (TASKS 4.73, 4.74 y 4.80)
+- Planificador: la caja de la primera compra (envases completos) cuenta contra el objetivo del 90 % y el máximo. Pesa
+  fuerte, pero menos que el máximo de consumo.
+- Resumen de la semana: muestra "Pagas hoy (envases completos)" y "se come esta semana". La pastilla se decide con la
+  caja: "sobre el máximo", "no confirmado" (si falta un precio), "usa la reserva" o "dentro".
+- Si la compra no cabe, la app lo dice y da opciones: anotar la despensa, modo Económico, granel o feria, recetas más
+  baratas. No recorta comidas.
+- Nuevo aviso cuando la semana cubre menos del 90 % de las calorías de la meta de un adulto (H-3).
+
+Resultado con los mismos 12 perfiles ficticios (antes = `bea012d`, después = esta versión). La caja es el total de la
+lista de compras, sin despensa inicial:
+
+| Perfil | Máximo | Caja antes | Caja después | Consumo antes | Consumo después | % kcal antes | % kcal después | Pastilla de la app |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| A | 40.000 | 81.730 | 60.089 | 35.898 | 35.936 | 75 | 70 | sobre el máximo |
+| B | 25.000 | 65.866 | 51.061 | 22.483 | 22.474 | 59 | 56 | sobre el máximo |
+| C | 40.000 | 71.717 | 56.869 | 35.989 | 35.986 | 81 | 81 | sobre el máximo |
+| D | 40.000 | 70.611 | 59.012 | 35.973 | 35.981 | 92 | 89 | sobre el máximo |
+| E | 40.000 | 78.440 | 67.859 | 35.998 | 35.888 | 76 | 68 | sobre el máximo |
+| F | 40.000 | 56.807 | 51.061 | 35.576 | 35.510 | 96 | 92 | sobre el máximo |
+| G | 25.000 | 53.907 | 44.657 | 22.483 | 22.472 | 85 | 76 | sobre el máximo |
+| H (hogar 4) | 90.000 | 102.745 | 105.760 | 80.757 | 80.657 | 99 | 98 | sobre el máximo |
+| I | 35.000 | 62.314 | 57.128 | 31.354 | 31.497 | 96 | 93 | sobre el máximo |
+| J (menor) | 20.000 | 62.335 | 33.444 | 17.984 | 17.930 | — | — | sobre el máximo |
+| K | 40.000 | 58.611 | 58.784 | 32.659 | 33.223 | 100 | 99 | sobre el máximo |
+| L | 40.000 | 68.784 | 59.845 | 35.981 | 35.870 | 88 | 89 | sobre el máximo |
+
+Lectura honesta:
+- La caja baja en 10 de 12 perfiles, en promedio un 16 % (rango −46 % a +3 %). En H y K sube un poco (+3 % y +0,3 %): la búsqueda es
+  aproximada.
+- **Ningún perfil cabe en el máximo pagando envases completos en la primera semana sin despensa.** Ahora la app lo dice,
+  en vez de marcar "dentro".
+- La cobertura de calorías baja algunos puntos en varios perfiles (E −8, G −9, A −5). Se probó bajar a la mitad el peso
+  de la caja: la caja subió y las calorías no mejoraron (A 69 %, E 66 %), así que se dejó el peso mayor. Cuando baja del
+  90 %, la app avisa. Para cubrir más hace falta un presupuesto mayor o despensa: no se recortan comidas en silencio.
+- El cambio en J también viene del modo seguro (porciones generales en vez de un factor personal).
+
+### 7.3 Lo que sigue pendiente
+- Precios de Líder (4.77): el propietario confirma su origen o se excluyen.
+- Alergias más allá del texto (4.81), y bienvenida completa con clics y accesibilidad (4.82).
+- La caja del resumen se calcula al armar la semana. Si después cambias recetas a mano, el número del resumen no se
+  actualiza; la pestaña Compras siempre muestra el valor actual.
+- Encontrado de paso, **ya existía en `main`**: abrir la vista secundaria "presupuesto" llamando a `ir("presupuesto")`
+  lanza el error "Invalid time value". No confirmé si un usuario llega ahí por los menús.
+
+## 8. Límites del piloto que se respetaron
 
 - Sin push ni merge a main, sin publicar en producción y sin gastos. Rama `pilot/qa-perfiles`; PR en borrador.
 - Sin nuevas extracciones de precios ni intentos de saltar bloqueos (Líder, Tottus).

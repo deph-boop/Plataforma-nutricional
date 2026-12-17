@@ -66,3 +66,6 @@
   todas las pruebas, no borren datos ni funciones, no gasten dinero y no toquen claves. Gastos, borrados, claves,
   terceros y fuentes bloqueadas siguen pidiendo autorización (CLAUDE.md, docs/PLAN_AUTONOMO.md).
 | 2026-12-14 | Catálogo solo en app/datos/catalogo.json; sw.js "primero internet" (no "primero copia"). | La copia en el HTML era vieja y pesaba 3,6 MB; con primero internet los precios y la sesión siempre están al día y la copia solo se usa sin conexión. |
+| 2026-12-17 | Modo seguro (menor de 18 o edad sin dato/inválida): sin ningún cálculo con biometría; porciones generales = porción de la receta, con la mediana del recetario por comida como referencia para no armar platos muy chicos. | Issue #1 y revisión del piloto: la fórmula Mifflin-St Jeor es para adultos; ocultar números no bastaba. Autorizado por el propietario (sin gastos). |
+| 2026-12-17 | El presupuesto se confirma por caja (envases completos, descontada la despensa) y solo si no falta ningún precio; si no cabe, se avisa con alternativas sin recortar comidas. | CLAUDE.md: el máximo es una restricción obligatoria; antes se marcaba "dentro" solo por consumo. Autorizado por el propietario (sin gastos). |
+
