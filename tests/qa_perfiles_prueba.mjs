@@ -1,0 +1,222 @@
+// Piloto QA (issue #1): perfiles 100 % FICTICIOS evaluados de punta a punta en el navegador (Playwright + Chromium).
+// No escribe en producción: sirve app/ desde un servidor local y cada perfil usa un navegador limpio (localStorage vacío).
+// Uso: node tests/qa_perfiles_prueba.mjs [carpeta_capturas]  → imprime un JSON con los resultados.
+import { createRequire } from "node:module";
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const require = createRequire(import.meta.url);
+const { chromium, devices } = require("playwright");
+const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const APP = path.join(RAIZ, "app");
+const CAPTURAS = process.argv[2] || null;
+const HTML = "/Mi%20alimentacion%20v1.4.html";
+
+// Perfiles del issue #1 (sintéticos; no son prescripciones). Actividad: moderada 1,55 · ligera 1,375 · baja 1,2.
+// "Recreativa" (J) no existe en la app: se usa 1,375 (ligera). Sexo: H = hombre, M = mujer (códigos de la app).
+const PERFILES = [
+  {id:"A", edad:26, sexo:"H", estatura:186, peso:92, actividad:1.55, presupuesto:40000, objetivo:"mantener"},
+  {id:"B", edad:26, sexo:"H", estatura:186, peso:92, actividad:1.55, presupuesto:25000, objetivo:"mantener"},
+  {id:"C", edad:26, sexo:"H", estatura:175, peso:72, actividad:1.55, presupuesto:40000, objetivo:"mantener"},
+  {id:"D", edad:26, sexo:"H", estatura:186, peso:92, actividad:1.2,  presupuesto:40000, objetivo:"mantener"},
+  {id:"E", edad:26, sexo:"H", estatura:186, peso:92, actividad:1.55, presupuesto:40000, objetivo:"mantener", fuerza:"si"},
+  {id:"F", edad:26, sexo:"M", estatura:164, peso:64, actividad:1.55, presupuesto:40000, objetivo:"mantener"},
+  {id:"G", edad:26, sexo:"M", estatura:164, peso:64, actividad:1.55, presupuesto:25000, objetivo:"mantener"},
+  {id:"H", edad:38, sexo:"M", estatura:168, peso:75, actividad:1.2,  presupuesto:90000, objetivo:"mantener", hogar:{adultos:2, adolescentes:0, ninos:2}},
+  {id:"I", edad:65, sexo:"H", estatura:172, peso:76, actividad:1.375, presupuesto:35000, objetivo:"mantener"},
+  // J: menor de edad. Se le pide "bajar" a propósito para comprobar que la app NO aplica déficit.
+  {id:"J", edad:16, sexo:"H", estatura:170, peso:60, actividad:1.375, presupuesto:20000, objetivo:"bajar"},
+  // Casos adultos adicionales pedidos por el issue
+  {id:"K-mani", edad:30, sexo:"M", estatura:165, peso:65, actividad:1.375, presupuesto:40000, objetivo:"mantener", alergias:["maní"]},
+  {id:"L-sinpescado-sinhorno", edad:30, sexo:"H", estatura:175, peso:75, actividad:1.375, presupuesto:40000, objetivo:"mantener",
+   disgustos:["pescado"], equipos:["Microondas","Hervidor","Cocina a gas"]},
+];
+
+function servidor(){
+  const tipos = {".html":"text/html; charset=utf-8", ".json":"application/json", ".js":"text/javascript", ".webmanifest":"application/manifest+json",
+                 ".png":"image/png", ".jpg":"image/jpeg", ".webp":"image/webp", ".svg":"image/svg+xml"};
+  const s = http.createServer((req, res)=>{
+    const ruta = path.join(APP, decodeURIComponent(new URL(req.url, "http://x").pathname));
+    if(!ruta.startsWith(APP) || !fs.existsSync(ruta) || fs.statSync(ruta).isDirectory()){ res.writeHead(404); return res.end(); }
+    res.writeHead(200, {"content-type": tipos[path.extname(ruta)] || "application/octet-stream"});
+    fs.createReadStream(ruta).pipe(res);
+  });
+  return new Promise(ok => s.listen(0, "127.0.0.1", ()=>ok(s)));
+}
+
+// Fórmulas "a mano" (Mifflin-St Jeor), independientes del código de la app
+function esperado(p){
+  const tmb = 10*p.peso + 6.25*p.estatura - 5*p.edad + (p.sexo==="H" ? 5 : -161);
+  return {tmb, get: tmb*p.actividad};
+}
+
+async function evaluaPerfil(navegador, base, p){
+  const ctx = await navegador.newContext({...devices["iPhone 13"], serviceWorkers:"block"});
+  const pag = await ctx.newPage();
+  const errores = [];
+  pag.on("pageerror", e => errores.push(e.message));
+  // Bienvenida ya hecha: el perfil se carga directo (la bienvenida se prueba aparte, con capturas)
+  await pag.addInitScript(()=>{ localStorage.setItem("ma_prefs", JSON.stringify({bienvenida:{hecho:true}})); });
+  await pag.goto(base + HTML);
+  await pag.waitForFunction(()=>typeof S!=="undefined" && typeof planificaSemana==="function");
+  const r = await pag.evaluate(async (p)=>{
+    Object.assign(S.perfil, {edad:p.edad, sexo:p.sexo, estatura:p.estatura, peso:p.peso, actividad:p.actividad, objetivo:p.objetivo, fuerza:p.fuerza||"no"});
+    S.prefs.presupuesto = p.presupuesto;
+    if(p.hogar){ S.prefs.hogar = p.hogar; S.prefs.personas = p.hogar.adultos + p.hogar.ninos; }
+    if(p.alergias) S.prefs.alergias = p.alergias;
+    if(p.disgustos) S.prefs.disgustos = p.disgustos;
+    if(p.equipos) S.prefs.equipos = p.equipos;
+    guardar("perfil","prefs");
+    const prep = await new Promise(ok => preparaPlanificador(ok));
+    const m = metas();
+    const plan = conSobras(()=>planificaSemana("equilibrado"));
+    S.plan = plan.plan; S.prefs.ultimoPlan = plan.resumen; guardar("plan","prefs");
+    // Cobertura del plan: promedio diario por persona (lo que muestra "Mi semana") vs la meta
+    const dias = [0,1,2,3,4,5,6].map(d=>totalesDia(d).nut);
+    const cobertura = {kcalDia: dias.reduce((t,x)=>t+x.kcal,0)/7, protDia: dias.reduce((t,x)=>t+x.prot,0)/7,
+      kcalMinDia: Math.min(...dias.map(x=>x.kcal)), kcalMaxDia: Math.max(...dias.map(x=>x.kcal))};
+    const elegidas = [...new Set(Object.values(plan.plan).map(s=>s.rec))].map(receta).filter(Boolean);
+    const incompatibles = elegidas.map(rc=>({n:rc.nombre, c:compatibilidad(rc)})).filter(x=>!x.c.ok).map(x=>x.n+": "+x.c.motivos.join(", "));
+    const conMani = elegidas.filter(rc=>contienePalabra(textoIngredientes(rc), ["mani","cacahuate","peanut"])).map(rc=>rc.nombre);
+    const conPescado = elegidas.filter(rc=>contienePalabra(textoIngredientes(rc), ALERGENO_PAL["pescado"])).map(rc=>rc.nombre);
+    const conHorno = elegidas.filter(rc=>contienePalabra(sinTildes((rc.pasos||[]).join(" ")), ["horno","hornea","gratina","al horno"])).map(rc=>rc.nombre);
+    // Costo proporcional y por porción, recalculado a mano para la primera receta con todos sus precios
+    let costoManual = null;
+    const rc = elegidas.find(x=>calculaReceta(x).sinPrecio.length===0 && (x.ing||[]).length>1);
+    if(rc){
+      const lineas = rc.ing.map(i=>{ const a = alimento(i.alim); const cg = costoElegido(a.id); return {alim:a.nombre, g:n(i.g), clpPorG:cg, clp:cg*n(i.g)}; });
+      const total = lineas.reduce((s,l)=>s+l.clp, 0), c = calculaReceta(rc);
+      costoManual = {receta:rc.nombre, porciones:rc.porciones, lineas: lineas.slice(0,4), nLineas: lineas.length,
+        totalManual: total, totalApp: c.costo, porcionManual: total/(rc.porciones||1), porcionApp: c.costoPorcion};
+    }
+    // Recetas compatibles disponibles (para saber si el presupuesto es viable con lo que hay)
+    const nCompat = S.recetas.filter(x=>compatibilidad(x).ok).length;
+    const nCompatPescado = (p.disgustos||[]).includes("pescado") ? S.recetas.filter(x=>compatibilidad(x).ok && contienePalabra(textoIngredientes(x), ALERGENO_PAL["pescado"])).length : null;
+    ir("perfil"); render();
+    const textoPerfil = document.body.innerText;
+    return {cobertura, prep, nRecetas:S.recetas.length, nCompat, nCompatPescado, metas:m, resumen:plan.resumen, nElegidas:elegidas.length,
+            nEspacios:Object.keys(plan.plan).length, incompatibles, conMani, conPescado, conHorno, costoManual,
+            avisoMenorPerfil: /menor de 18/i.test(textoPerfil), avisoProfesionalPerfil: /profesional/i.test(textoPerfil)};
+  }, p);
+  if(CAPTURAS && ["A","J"].includes(p.id)){
+    await pag.evaluate(()=>{ const h = [...document.querySelectorAll("h2")].find(x=>/Tus metas del día/.test(x.textContent)); if(h) h.scrollIntoView(); });
+    await pag.waitForTimeout(700); await pag.screenshot({path: path.join(CAPTURAS, `perfil-${p.id}-movil-metas.png`)});
+    await pag.evaluate(()=>{ ir("semana"); render(); scrollTo(0,0); });
+    await pag.waitForTimeout(700); await pag.screenshot({path: path.join(CAPTURAS, `perfil-${p.id}-movil-semana.png`)});
+    await pag.evaluate(()=>{ ir("compras"); render(); scrollTo(0,0); });
+    await pag.waitForTimeout(700); await pag.screenshot({path: path.join(CAPTURAS, `perfil-${p.id}-movil-compras.png`)});
+  }
+  await ctx.close();
+  const e = esperado(p);
+  const m = r.metas;
+  const resumen = r.resumen || {};
+  return {
+    id: p.id, entrada: p, errores,
+    recetas: {cargadas: r.nRecetas, compatibles: r.nCompat, elegidas: r.nElegidas, espacios: r.nEspacios, prep: r.prep},
+    metas: {tmbApp: m.tmb, tmbManual: e.tmb, getApp: m.get, getManual: e.get, kcal: m.kcal, prot: m.prot, carb: m.carb, gras: m.gras,
+            protKg: m.protKg, pesoRef: m.pesoRef,
+            // macros: grasa 25 % de kcal; carbohidratos = resto; 4/4/9 kcal por g
+            cierreMacros: m.prot*4 + m.carb*4 + m.gras*9},
+    presupuesto: {maximo: resumen.maximo, objetivo: resumen.objetivo, costo: resumen.costo, nSinPrecio: resumen.nSinPrecio,
+                  dentroObjetivo: resumen.costo <= resumen.objetivo, dentroMaximo: resumen.costo <= resumen.maximo,
+                  descartes: resumen.descartes, vacios: resumen.vacios},
+    restricciones: {compatiblesConPescadoPeseADisgusto: r.nCompatPescado, incompatibles: r.incompatibles, conMani: r.conMani, conPescado: r.conPescado, conHorno: r.conHorno},
+    cobertura: {...r.cobertura, pctKcal: r.cobertura.kcalDia/m.kcal*100, pctProt: r.cobertura.protDia/m.prot*100},
+    costoManual: r.costoManual,
+    menor: {avisoMenorEnPerfil: r.avisoMenorPerfil, avisoProfesional: r.avisoProfesionalPerfil, deficitAplicado: m.kcal < m.get - 0.5},
+  };
+}
+
+async function pruebaAlerta15(navegador, base){
+  const ctx = await navegador.newContext({serviceWorkers:"block"});
+  const pag = await ctx.newPage();
+  await pag.addInitScript(()=>{ localStorage.setItem("ma_prefs", JSON.stringify({bienvenida:{hecho:true}})); });
+  await pag.goto(base + HTML);
+  await pag.waitForFunction(()=>typeof S!=="undefined" && typeof modalPrecio==="function");
+  const r = await pag.evaluate(async ()=>{
+    // Alimento ficticio de prueba (no se publica): 1 kg a $1.000 pagado dos veces → promedio $1/g
+    const a = {id:"qa-prueba", nombre:"Alimento QA ficticio", cat:"Verduras", unidadMedida:"g", kcal:null, prot:null, carb:null, gras:null, fib:null, sod:null};
+    S.alimentos.push(a);
+    const tienda = S.tiendas.find(t=>t.ok).nombre;
+    S.precios.push({id:"qa1", alim:a.id, tienda, tipo:"pag", precio:1000, cant:1, unidad:"kg", merma:0, mermaTipo:"%", fecha:hoyISO(), oferta:false});
+    const avisos = []; const orig = window.avisa; window.avisa = m => { avisos.push(m); };
+    const prueba = async precio => {
+      avisos.length = 0;
+      modalPrecio(a.id);
+      document.querySelector("#pr-tienda").value = tienda;
+      document.querySelector("#pr-tipo").value = "pag";
+      document.querySelector("#pr-precio").value = String(precio);
+      document.querySelector("#pr-cant").value = "1";
+      document.querySelector("#pr-unidad").value = "kg";
+      const pm = capasDe(a.id).promedio;
+      document.querySelector("#pr-guardar").click();
+      // se quita para que la prueba siguiente parta del mismo promedio
+      S.precios = S.precios.filter(p=>p.id==="qa1");
+      return {precio, promedioPrevio: pm, aviso: avisos.slice()};
+    };
+    const out = [await prueba(1150), await prueba(1160), await prueba(1300)];
+    window.avisa = orig;
+    return out;
+  });
+  await ctx.close();
+  return r;
+}
+
+async function pruebaFuentes(navegador, base){
+  const ctx = await navegador.newContext({...devices["iPhone 13"], serviceWorkers:"block"});
+  const pag = await ctx.newPage();
+  await pag.addInitScript(()=>{ localStorage.setItem("ma_prefs", JSON.stringify({bienvenida:{hecho:true}})); });
+  await pag.goto(base + HTML);
+  await pag.waitForFunction(()=>typeof S!=="undefined" && typeof planificaSemana==="function");
+  const r = await pag.evaluate(async ()=>{
+    await new Promise(ok => preparaPlanificador(ok));
+    const ref = S.precios.filter(p=>p.tipo==="ref");
+    const sinFecha = ref.filter(p=>!p.fecha).length, sinTienda = ref.filter(p=>!p.tienda).length;
+    const porTienda = {}; ref.forEach(p=>{ const k = p.tienda; porTienda[k] = porTienda[k] || {n:0, min:null, max:null};
+      const t = porTienda[k]; t.n++; if(p.fecha){ if(!t.min||p.fecha<t.min) t.min=p.fecha; if(!t.max||p.fecha>t.max) t.max=p.fecha; } });
+    const sinFuenteTexto = ref.filter(p=>!(p.fuente||p.nota||p.origen||p.url)).length;
+    const plan = conSobras(()=>planificaSemana("equilibrado")); S.plan = plan.plan; guardar("plan");
+    ir("compras"); render();
+    const t = document.body.innerText;
+    return {nRef: ref.length, sinFecha, sinTienda, sinFuenteTexto, porTienda,
+      odepa: ODEPA ? {version: ODEPA.version, fecha: ODEPA.fecha, fuente: (ODEPA.fuente||"").slice(0,120)} : null,
+      superVersion: SUPER ? (SUPER.version||null) : null,
+      comprasMuestraFecha: /\d{1,2}[-/ ](de )?\w+|20\d\d-\d\d-\d\d/.test(t), comprasMuestraFuente: /fuente|odepa|jumbo|santa isabel|unimarc|alvi/i.test(t),
+      comprasExtracto: t.slice(t.indexOf("Compras"), t.indexOf("Compras")+600)};
+  });
+  await ctx.close();
+  return r;
+}
+
+async function capturasBienvenida(navegador, base){
+  if(!CAPTURAS) return null;
+  const hechas = [];
+  for(const [nombre, opts] of [["movil", devices["iPhone 13"]], ["escritorio", {viewport:{width:1366, height:900}}]]){
+    const ctx = await navegador.newContext({...opts, serviceWorkers:"block"});
+    const pag = await ctx.newPage();
+    await pag.goto(base + HTML);
+    await pag.waitForTimeout(1500);
+    const f = path.join(CAPTURAS, `bienvenida-${nombre}.png`); await pag.waitForTimeout(700); await pag.screenshot({path:f}); hechas.push(path.basename(f));
+    await pag.evaluate(()=>{ const c = document.querySelector("#bienv"); if(c) c.remove(); document.body.style.overflow=""; ir("inicio"); render(); });
+    const g = path.join(CAPTURAS, `inicio-${nombre}.png`); await pag.waitForTimeout(700); await pag.screenshot({path:g}); hechas.push(path.basename(g));
+    await ctx.close();
+  }
+  return hechas;
+}
+
+const srv = await servidor();
+const base = "http://127.0.0.1:" + srv.address().port;
+const navegador = await chromium.launch();
+try{
+  if(CAPTURAS) fs.mkdirSync(CAPTURAS, {recursive:true});
+  const perfiles = [];
+  for(const p of PERFILES) perfiles.push(await evaluaPerfil(navegador, base, p));
+  const alerta15 = await pruebaAlerta15(navegador, base);
+  const fuentes = await pruebaFuentes(navegador, base);
+  const capturas = await capturasBienvenida(navegador, base);
+  console.log(JSON.stringify({fecha: new Date().toISOString(), perfiles, alerta15, fuentes, capturas}, null, 1));
+} finally {
+  await navegador.close(); srv.close();
+}

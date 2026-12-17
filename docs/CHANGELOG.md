@@ -1,4 +1,8 @@
 # Cambios
+## 2026-12-17 · Piloto IA-QA: perfiles ficticios (issue #1)
+- app: metas() sin déficit ni superávit para menores de 18 + aviso en Mi perfil; "no me gusta" pescado/mariscos usa
+  todas las especies. Pruebas: tests/test_qa_perfiles.py, tests/qa_perfiles_prueba.mjs. Informe: qa/pilot-qa-perfiles.md.
+
 ## 2026-12-14 · App liviana, instalable y sin internet
 - app: catálogo fuera del HTML (5,3 → 1,6 MB); manifest.webmanifest, iconos/, sw.js (primero internet, copia para
   usar sin conexión). scripts: extract_html_data.py, agrega_recetas_propias.py y tabla_nutricional_recetas.py leen

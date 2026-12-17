@@ -1,0 +1,132 @@
+"""Piloto QA (issue #1): perfiles FICTICIOS. Fórmulas a mano vs la app, protección de menores y aversión a pescado.
+
+- Pruebas rápidas: extraen funciones del HTML y las corren en Node (sin navegador; corren en GitHub Actions).
+- Prueba de punta a punta: tests/qa_perfiles_prueba.mjs en Chromium (se omite si Playwright no está instalado).
+"""
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+RAIZ = Path(__file__).resolve().parents[1]
+HTML = RAIZ / "app" / "Mi alimentacion v1.4.html"
+NODE = shutil.which("node")
+
+
+def _bloque(html, inicio, fin):
+    i = html.index(inicio)
+    return html[i:html.index(fin, i)]
+
+
+def _metas_js(perfiles):
+    html = HTML.read_text(encoding="utf-8")
+    helper = next(l for l in html.splitlines() if l.startswith("const n = v =>"))
+    fn = _bloque(html, "function metas(){", "/* ---------- plan semanal")
+    js = helper + "\nlet S = {perfil:{}};\n" + fn + f"""
+const out = {json.dumps(perfiles)}.map(p => {{ S.perfil = p; return metas(); }});
+console.log(JSON.stringify(out));"""
+    r = subprocess.run([NODE, "-e", js], check=True, capture_output=True, text=True)
+    return json.loads(r.stdout)
+
+
+def _msj(p):
+    """Mifflin-St Jeor escrita a mano: 10·peso + 6,25·estatura − 5·edad + 5 (hombre) o − 161 (mujer)."""
+    return 10 * p["peso"] + 6.25 * p["estatura"] - 5 * p["edad"] + (5 if p["sexo"] == "H" else -161)
+
+
+@pytest.mark.skipif(NODE is None, reason="node no instalado")
+def test_metas_adultos_coinciden_con_formula_a_mano():
+    perfiles = [  # A, D, F, I del issue #1 (ficticios)
+        {"edad": 26, "sexo": "H", "estatura": 186, "peso": 92, "actividad": 1.55, "objetivo": "mantener"},
+        {"edad": 26, "sexo": "H", "estatura": 186, "peso": 92, "actividad": 1.2, "objetivo": "mantener"},
+        {"edad": 26, "sexo": "M", "estatura": 164, "peso": 64, "actividad": 1.55, "objetivo": "mantener"},
+        {"edad": 65, "sexo": "H", "estatura": 172, "peso": 76, "actividad": 1.375, "objetivo": "mantener"},
+        {"edad": 30, "sexo": "M", "estatura": 165, "peso": 65, "actividad": 1.375, "objetivo": "bajar"},
+    ]
+    out = _metas_js(perfiles)
+    for p, m in zip(perfiles, out):
+        tmb = _msj(p)
+        assert m["tmb"] == pytest.approx(tmb) and m["get"] == pytest.approx(tmb * p["actividad"])
+        # macros: grasa 25 % de las kcal, proteína 1,3 g/kg (mantener, sin fuerza; IMC < 30), carbohidratos el resto
+        assert m["gras"] == pytest.approx(m["kcal"] * 0.25 / 9)
+        assert m["prot"] * 4 + m["carb"] * 4 + m["gras"] * 9 == pytest.approx(m["kcal"])
+        assert m["menor"] is False
+    assert out[0]["tmb"] == pytest.approx(1957.5) and out[2]["tmb"] == pytest.approx(1374)
+    assert out[0]["prot"] == pytest.approx(92 * 1.3)
+    assert out[4]["kcal"] == pytest.approx(out[4]["get"] * 0.8)   # un adulto que lo pide sí tiene déficit (−20 %)
+
+
+@pytest.mark.skipif(NODE is None, reason="node no instalado")
+def test_menor_de_18_sin_deficit_ni_superavit():
+    base = {"edad": 16, "sexo": "H", "estatura": 170, "peso": 60, "actividad": 1.375}
+    out = _metas_js([dict(base, objetivo=o) for o in ("bajar", "subir", "mantener")]
+                    + [dict(base, objetivo="bajar", kcalManual=2000)])
+    for m in out[:3]:
+        assert m["menor"] is True
+        assert m["kcal"] == pytest.approx(m["get"])        # sin −20 % ni +10 %
+        assert m["protKg"] == 1.3
+    assert out[3]["kcal"] == 2000                           # lo indicado por un profesional sí se respeta
+
+
+@pytest.mark.skipif(NODE is None, reason="node no instalado")
+def test_aviso_menor_en_mi_perfil():
+    html = HTML.read_text(encoding="utf-8")
+    perfil = _bloque(html, "function vistaPerfil(){", "/* ---------- ")
+    assert "m.menor ?" in perfil and "Menor de 18 años" in perfil and "profesional" in perfil
+
+
+@pytest.mark.skipif(NODE is None, reason="node no instalado")
+def test_no_me_gusta_pescado_excluye_todas_las_especies():
+    html = HTML.read_text(encoding="utf-8")
+    lines = html.splitlines()
+    helpers = [next(l for l in lines if l.startswith(s)) for s in ("function sinTildes(",)]
+    pal = _bloque(html, "const ALERGENO_PAL = {", "function porcionesHogar(")
+    fn = ""
+    recetas = ["Merluza a la plancha", "Jurel con salsa de tomate", "Caldillo de congrio", "Porotos con riendas",
+               "Pastel de choclo", "Arroz con camarones", "Atún con arroz"]
+    js = "\n".join(helpers) + "\n" + pal + "\n" + fn + f"""
+let S = {{prefs:{{}}}};
+const R = {json.dumps(recetas)}.map(x => ({{nombre:x, ing:[], pasos:[]}}));
+const corre = d => {{ S.prefs = {{disgustos:d, alergias:[], equipos:[]}}; return R.map(r => compatibilidad(r, ()=>null).ok); }};
+console.log(JSON.stringify({{pescado: corre(["pescado"]), mariscos: corre(["mariscos"]), cilantro: corre(["cilantro"])}}));"""
+    r = json.loads(subprocess.run([NODE, "-e", js], check=True, capture_output=True, text=True).stdout)
+    assert r["pescado"] == [False, False, False, True, True, True, False]
+    assert r["mariscos"] == [True, True, True, True, True, False, True]
+    assert all(r["cilantro"])
+
+
+def _playwright_disponible():
+    if NODE is None:
+        return False
+    r = subprocess.run([NODE, "-e", "require('playwright')"], capture_output=True, text=True)
+    return r.returncode == 0
+
+
+@pytest.mark.skipif(not _playwright_disponible(), reason="Playwright/Chromium no disponible")
+def test_perfiles_de_punta_a_punta_en_navegador():
+    r = subprocess.run([NODE, "--no-warnings", str(RAIZ / "tests" / "qa_perfiles_prueba.mjs")],
+                       capture_output=True, text=True, timeout=900)
+    assert r.returncode == 0, r.stderr[-2000:]
+    d = json.loads(r.stdout)
+    por_id = {p["id"]: p for p in d["perfiles"]}
+    for p in d["perfiles"]:
+        assert p["errores"] == [], p["id"]
+        assert p["metas"]["tmbApp"] == pytest.approx(p["metas"]["tmbManual"])
+        assert p["metas"]["getApp"] == pytest.approx(p["metas"]["getManual"])
+        assert p["presupuesto"]["objetivo"] == pytest.approx(p["presupuesto"]["maximo"] * 0.9)
+        assert p["presupuesto"]["dentroMaximo"], p["id"]
+        assert p["restricciones"]["incompatibles"] == [], p["id"]
+        c = p["costoManual"]
+        if c:
+            assert c["totalApp"] == pytest.approx(c["totalManual"]) and c["porcionApp"] == pytest.approx(c["porcionManual"])
+    assert por_id["J"]["menor"]["deficitAplicado"] is False and por_id["J"]["menor"]["avisoMenorEnPerfil"] is True
+    assert por_id["A"]["menor"]["avisoMenorEnPerfil"] is False
+    assert por_id["K-mani"]["restricciones"]["conMani"] == []
+    l = por_id["L-sinpescado-sinhorno"]["restricciones"]
+    assert l["conPescado"] == [] and l["conHorno"] == [] and l["compatiblesConPescadoPeseADisgusto"] == 0
+    a15 = {x["precio"]: x["aviso"] for x in d["alerta15"]}
+    assert a15[1150] == [] and a15[1160] and a15[1300]      # alerta solo si supera el 15 % del promedio personal
+    f = d["fuentes"]
+    assert f["nRef"] > 0 and f["sinFecha"] == 0 and f["sinTienda"] == 0

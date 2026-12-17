@@ -1,5 +1,14 @@
 # Progreso
 
+## Estado actual (2026-12-17) — PILOTO IA-QA: PERFILES FICTICIOS (issue #1, rama pilot/qa-perfiles, PR borrador)
+- 12 perfiles ficticios probados en Chromium (tests/qa_perfiles_prueba.mjs). Metabolismo basal, gasto diario, macros,
+  costo por ingrediente y por porción, presupuesto al 90 % y alerta del 15 %: coinciden con el cálculo a mano.
+- Corregido: menores de 18 ya no reciben déficit ni superávit y ven el aviso de consultar a un profesional;
+  "no me gusta: pescado/mariscos" excluye todas las especies (antes quedaban 92 recetas de pescado).
+- Pendiente (informe qa/pilot-qa-perfiles.md, H-3 a H-7): aviso cuando el plan no alcanza las calorías, primera compra
+  con envases completos sobre el presupuesto, EAN de Unimarc/Alvi y origen de los precios Líder del 3-12.
+- Próxima acción: revisión del PR por ChatGPT (máx. 2 rondas); luego el propietario decide H-4 y H-7.
+
 ## Estado actual (2026-12-14) — APP LIVIANA, INSTALABLE Y SIN INTERNET
 - Catálogo fuera del HTML (5,3 → 1,6 MB) + manifest, ícono y sw.js (MASTER_SPEC §66). Sin internet funciona con lo ya
   usado. Auditoría: LCP 0,96 s.
