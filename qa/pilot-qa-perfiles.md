@@ -319,6 +319,5 @@ Lectura honesta:
   "Solo precios de referencia del 3 de diciembre (su sitio no permite leerlos a diario)".
 - Hallazgo nuevo (H-10, TASKS 4.84, no corregido): lo que se marca en "Dónde compras" no filtra precios; el filtro real
   es la lista de Tiendas, donde Líder viene activa por defecto.
-- Decisión del propietario pendiente: mantenerlos como referencia antigua, o apagarlos (desactivar Líder en
-  `TIENDAS_BASE`, sin borrar los datos).
+- Decisión del propietario (2026-12-17): **se mantienen** como referencia antigua, con su fecha visible.
 

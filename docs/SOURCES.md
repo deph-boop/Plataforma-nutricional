@@ -195,6 +195,6 @@ Una visita por sitio a robots.txt y portada desde GitHub Actions (run 4785230793
   consulta **manual, sin automatización**. robots.txt limita a programas, no a una persona que mira el sitio.
   **Sin confirmar:** quién los anotó y la zona (precio nacional online, no tienda de Temuco). Son una foto única: no se
   actualizan. **No se hicieron nuevas lecturas de Líder.** La bienvenida decía "Líder: sin precios"; ahora dice "Solo
-  precios de referencia del 3 de diciembre". Se siguen usando hasta que el propietario decida (mantener o apagar).
+  precios de referencia del 3 de diciembre". **Decisión del propietario (2026-12-17): se mantienen** como referencia antigua, mostrando su fecha.
 - Unimarc (7.152 de 7.177 productos) y Alvi (3.046 de 3.069) casi no traen EAN, y 27 EAN tienen formatos distintos: la
   comparación por EAN entre cadenas es parcial y no se deben unir formatos distintos automáticamente.
