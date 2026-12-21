@@ -1141,3 +1141,26 @@ Pedido: "quiero empezar a crear todas las imágenes… por tandas… ChatGPT va 
   que ingresar y, para traer el plan, usar Mi perfil → Sincronizar con el mismo código.
 - Verificado en iPhone simulado: sin internet abre, carga 13.097 alimentos, precios, recetas y fotos ya vistas.
   Auditoría: página 1,5 MB, LCP 0,96 s (antes 1,7 s).
+
+## 67. DICTAR LA DESPENSA, COLACIÓN DE PROTEÍNA, VISTA DIARIO/SEMANAL Y COSTO EN CAJA (2026-12-21, pedido del propietario)
+- Despensa → "🎤 Dictar o escribir lo que tengo": "tengo 160 huevos, 2 kilos de lentejas, medio kilo de arroz, comino,
+  canela y sal". Lector local (sin internet ni IA, `leeDespensaTexto`): separa por comas, "y", puntos y líneas;
+  cantidad en número (coma decimal), palabra, docena o "medio kilo"; unidades kg/g/l/ml/unidades/paquetes. Sin cantidad
+  queda "cantidad sin anotar" (null, nunca 0). Busca el alimento que más usan las recetas (así se descuenta de la
+  lista): "porotos" no son porotos verdes ni granados si no se dice; "pimienta" no es "pimientos". Se revisa antes de
+  guardar; lo que ya estaba se suma.
+- Lista de compras: lo anotado en la despensa sin cantidad se da por tenido ("revisa que alcance") y no se pide.
+- Costo en caja (`cajaPorcion`): lo que ya tienes en la despensa no se vuelve a pagar. El planificador compara el
+  presupuesto con lo que pagas en caja; así, con un tope de plata, aprovecha lo que hay en casa (huevos, legumbres…).
+  Mi semana e Inicio muestran lo que pagas en caja y, aparte, el valor total de la comida.
+- Colación de proteína: al armar la semana, si un día queda bajo 97 % de la meta de proteína, la colación se elige y se
+  agranda (hasta 2 porciones) con la proteína más barata en caja, sin pasar las calorías del día en más de 5 %. Si no
+  había "Colación" y faltaba proteína, se agrega a las comidas una vez (se avisa; se quita en Mi perfil → Comidas).
+- Mi semana → "📋 Diario y semanal": por comida el plato, sus ingredientes principales con gramos, proteína, kcal y
+  costo en caja; total del día frente a las metas; la semana día por día; semana, día y mes (4,3 semanas); lo que se
+  paga en el super con envases completos. Botón para copiar o compartir el texto en ese mismo formato.
+- Simulación con un perfil de prueba de meta alta (180 g de proteína, 2.457 kcal, déficit), 4 comidas, despensa dictada
+  con 160 huevos, avena, leche y condimentos, modo Económico: tope $52.500 → 182 g de proteína al día, $51.111 en caja
+  (≈ $7.302 al día), Colación agregada; tope $35.000 → 174 g, $37.816 (≈ $5.402 al día; 2 días bajo la meta).
+- Pendiente: las claras de las recetas son otro alimento ("Huevos, clara") y no se descuentan de los huevos enteros.
+- Pruebas: test_dictar_despensa, test_colacion_de_proteina_y_costo_en_caja, test_despensa_sin_cantidad_no_se_compra.

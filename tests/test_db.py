@@ -1258,3 +1258,92 @@ def test_app_instalable_y_sin_internet():
     assert "!r.redirected" in sw and 'r.type === "basic"' in sw and "r.status === 200" in sw
     assert "k !== VERSION" in sw                                   # versiones viejas se borran al activar
     subprocess.run(["node", "--check", str(ROOT / "app" / "sw.js")], check=True)
+
+
+@pytest.mark.skipif(__import__("shutil").which("node") is None, reason="node no instalado")
+def test_dictar_despensa():
+    """§67 Dictar la despensa: separa por comas, "y" y líneas; reconoce cantidad (número, palabra, docena, medio kilo,
+    coma decimal) y unidad; sin cantidad queda null (nunca 0); busca el alimento que usan las recetas y no confunde
+    "porotos" con porotos verdes."""
+    html = HTML.read_text(encoding="utf-8")
+    block = html[html.index("// DESPENSA-TEXTO-INICIO"):html.index("// DESPENSA-TEXTO-FIN")]
+    js = """
+const plano = t => String(t==null?"":t).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+const palabrasDe = t => plano(t).match(/[a-z0-9]+/g) || [];
+const raizDe = w => w.length > 4 ? w.replace(/(es|s)$/,"").replace(/[ao]$/,"") : w;
+const IMP_RUIDO = new Set(["de","del","la","el","y","un","una"]);
+const buscaAlimImp = () => null;
+const AL = [{id:"hv",nombre:"Huevo, entero, crudo"}, {id:"pv",nombre:"Porotos, verde, crudo"}, {id:"pn",nombre:"Porotos, negro, granos secos, crudo"},
+  {id:"co",nombre:"Especias, comino"}, {id:"pm",nombre:"Pimientos, rojo"}, {id:"pi",nombre:"Especias, pimienta, negra"}, {id:"le",nombre:"Lentejas, crudo"}, {id:"ar",nombre:"Arroz, blanco"}, {id:"lc",nombre:"Leche, entera"}];
+const S = {alimentos: AL, recetas: [{ing:[{alim:"hv"},{alim:"pv"},{alim:"pv"},{alim:"pv"},{alim:"pn"},{alim:"co"},{alim:"pm"},{alim:"pm"},{alim:"pi"},{alim:"le"},{alim:"ar"},{alim:"lc"}]}]};
+""" + block + """
+console.log(JSON.stringify(leeDespensaTexto("Tengo 160 huevos, 2 kilos de lentejas, medio kilo de arroz, 1,5 litros de leche, comino y porotos. Pimienta\\nuna docena de huevos")
+  .map(f=>[f.nombre, f.cantidad, f.unidad, f.enc ? f.enc.a.id : null])));"""
+    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    assert r == [["huevos", 160, "un", "hv"], ["lentejas", 2, "kg", "le"], ["arroz", 0.5, "kg", "ar"], ["leche", 1.5, "l", "lc"],
+                 ["comino", None, "un", "co"], ["porotos", None, "un", "pn"], ["pimienta", None, "un", "pi"], ["huevos", 12, "un", "hv"]]
+
+
+@pytest.mark.skipif(__import__("shutil").which("node") is None, reason="node no instalado")
+def test_colacion_de_proteina_y_costo_en_caja():
+    """§67 Si a un día le falta proteína, la colación se elige para cubrirla con lo más barato en caja (lo que ya tienes
+    en la despensa cuenta $0), sin pasar las calorías del día en más de 5 %; el resumen informa lo que pagas en caja."""
+    html = HTML.read_text(encoding="utf-8")
+    block = html[html.index("// PLANIFICADOR-INICIO"):html.index("// PLANIFICADOR-FIN")]
+    js = """
+const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };
+const sinTildes = t => String(t||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+const DIAS = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+const hoyISO = () => "2026-12-21";
+const A = {huevo:{id:"huevo",nombre:"Huevo",cat:"Huevos"}, fruta:{id:"fruta",nombre:"Manzana",cat:"Frutas"}, atun:{id:"atun",nombre:"Atún",cat:"Pescados"},
+  avena:{id:"avena",nombre:"Avena",cat:"Cereales"}, pollo:{id:"pollo",nombre:"Pollo",cat:"Carnes"}, arroz:{id:"arroz",nombre:"Arroz",cat:"Cereales"}};
+const PRECIO = {huevo:2, fruta:1, atun:8, avena:1, pollo:6, arroz:1};
+const R = [];
+const mk = (id, momento, ing, kcal, prot, costo) => R.push({id, nombre:id, momento, porciones:1, ing:ing.map(a=>({alim:a,g:100})),
+  pasos:["Mezcla."], minPrep:10, minCoc:0, _k:kcal, _p:prot, _c:costo});
+for(let i=0;i<7;i++) mk("des"+i, "desayuno", ["avena","huevo"], 500, 20, 500+i*10);
+for(let i=0;i<7;i++) mk("alm"+i, "almuerzo", ["pollo","arroz"], 800, 45, 1500+i*10);
+for(let i=0;i<7;i++) mk("cen"+i, "cena", ["pollo","arroz"], 700, 40, 1400+i*10);
+mk("fruta", "colacion", ["fruta"], 150, 1, 100);
+mk("huevos-duros", "colacion", ["huevo"], 150, 13, 200);
+mk("atun-lata", "colacion", ["atun"], 150, 25, 800);
+const S = {recetas:R, plan:{}, despensa:[], perfil:{peso:80},
+  prefs:{franjas:["Desayuno","Colación","Almuerzo","Cena"], alergias:[], estilo:"", disgustos:[], equipos:["Microondas"],
+    diasCocina:[0,1,2,3,4,5,6], presupuesto:60000, reserva:10, minSemana:30, minFinde:60}};
+const alimento = id => A[id];
+const receta = id => R.find(r=>r.id===id);
+const hogar = () => ({adultos:1, adolescentes:0, ninos:0});
+const minutosReceta = r => (n(r.minPrep)||0)+(n(r.minCoc)||0) || null;
+const despensaPorVencer = () => [];
+const metas = () => ({kcal:2300, prot:150, fib:25});
+const calculaReceta = r => ({porPorcion:{kcal:r._k, prot:r._p, carb:50, fib:8}, costoPorcion:r._c, sinPrecio:[], faltan:[]});
+const costoElegido = id => PRECIO[id];
+const tengoEnCasa = id => { const x = S.despensa.find(d=>d.alim===id); return {hay: !!x, g: x ? x.g : null}; };
+""" + block + """
+const a = planificaSemana("equilibrado");
+S.despensa = [{alim:"huevo", g:null}];
+const b = planificaSemana("equilibrado");
+console.log(JSON.stringify({a, b}));"""
+    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    for k in ("a", "b"):
+        plan, res = r[k]["plan"], r[k]["resumen"]
+        cols = [plan[f"{d}|Colación"] for d in range(7)]
+        assert all(c["rec"] != "fruta" for c in cols), cols                        # la fruta no cubre la proteína
+        assert res["colProt"] >= 1 and any(c.get("protCol") for c in cols)
+        for d in range(7):                                                          # nunca +5 % sobre las calorías
+            kc = sum({"des": 500, "alm": 800, "cen": 700}.get(s["rec"][:3], 150) * s["porciones"]
+                     for kk, s in plan.items() if kk.startswith(f"{d}|"))
+            assert kc <= 2300 * 1.05 + 1, (d, kc)
+            pr = sum({"des": 20, "alm": 45, "cen": 40, "fru": 1, "hue": 13, "atu": 25}[s["rec"][:3]] * s["porciones"]
+                     for kk, s in plan.items() if kk.startswith(f"{d}|"))
+            assert pr >= 150 * 0.97, (d, pr)                                        # la colación completa la proteína
+    assert r["a"]["resumen"]["caja"] == pytest.approx(r["a"]["resumen"]["costo"])  # sin despensa: caja = valor
+    rb = r["b"]["resumen"]
+    assert rb["caja"] < rb["costo"] - 7 * 150                                      # tus huevos no se vuelven a pagar
+
+
+def test_despensa_sin_cantidad_no_se_compra():
+    """§67 Lo anotado en la despensa sin cantidad ("tengo avena") cuenta como que lo tienes: no va a la lista de compras."""
+    html = HTML.read_text(encoding="utf-8")
+    assert html.count("if(t.hay && t.g==null)") == 2                                # lista de compras y resumen de la compra
+    assert 'id="dicta-desp"' in html and 'id="ver-diario"' in html

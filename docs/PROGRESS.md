@@ -1,5 +1,10 @@
 # Progreso
 
+## Estado actual (2026-12-21) — DICTAR DESPENSA, COLACIÓN DE PROTEÍNA, DIARIO/SEMANAL
+- Dictar la despensa, colación de proteína automática, vista Diario/Semanal y costo en caja (MASTER_SPEC §67).
+- Pendiente: descontar claras desde los huevos enteros de la despensa (TASKS 4.71). Fotos: el propietario genera más
+  (desde N° 189). Próxima acción: PLAN_AUTONOMO §3 n.º 8 — sellos "ALTO EN" (Ley 20.606) y nota simple (TASKS 4.65).
+
 ## Estado actual (2026-12-14) — APP LIVIANA, INSTALABLE Y SIN INTERNET
 - Catálogo fuera del HTML (5,3 → 1,6 MB) + manifest, ícono y sw.js (MASTER_SPEC §66). Sin internet funciona con lo ya
   usado. Auditoría: LCP 0,96 s.

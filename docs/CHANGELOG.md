@@ -1,4 +1,10 @@
 # Cambios
+## 2026-12-21 · Dictar la despensa, colación de proteína, Diario/Semanal y costo en caja
+- app: Despensa → dictar o escribir lo que tengo (lector local); lo anotado sin cantidad no se compra; el planificador
+  cuenta lo de la despensa como $0 en caja y arma una colación de proteína en los días que faltan; Mi semana →
+  "📋 Diario y semanal" con plato, ingredientes, proteína, kcal y costo por comida (MASTER_SPEC §67).
+  Pruebas: test_dictar_despensa, test_colacion_de_proteina_y_costo_en_caja, test_despensa_sin_cantidad_no_se_compra.
+
 ## 2026-12-14 · App liviana, instalable y sin internet
 - app: catálogo fuera del HTML (5,3 → 1,6 MB); manifest.webmanifest, iconos/, sw.js (primero internet, copia para
   usar sin conexión). scripts: extract_html_data.py, agrega_recetas_propias.py y tabla_nutricional_recetas.py leen
