@@ -1,8 +1,9 @@
 # Progreso
 
-## Estado actual (2026-12-21) — SELLOS «ALTO EN»
+## Estado actual (2026-12-21) — SELLOS «ALTO EN» Y MENÚ BARATO A LA SEMANA
 - Productos del supermercado (con su tabla) y recetas muestran los sellos de la Ley 20.606 y una nota 🟢🟡🔴 (§71).
-- Próxima acción: PLAN_AUTONOMO §3 n.º 10 — menú más barato → pasarlo a la semana; luego n.º 11 «proteína más barata hoy».
+- Menú barato → «Pasar este menú a mi semana» y mínimos por alimento (§72).
+- Próxima acción: PLAN_AUTONOMO §3 n.º 11 — «proteína más barata hoy» (TASKS 4.14).
 
 ## Estado actual (2026-12-21) — CLARAS DESDE TUS HUEVOS
 - La lista de compras ya no pide claras/yemas si tus huevos alcanzan (MASTER_SPEC §70).

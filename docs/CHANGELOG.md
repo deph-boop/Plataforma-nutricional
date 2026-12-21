@@ -1,4 +1,8 @@
 # Cambios
+## 2026-12-21 · Menú barato a la semana
+- app: botón «Pasar este menú a mi semana» (4 recetas «Menú barato · …», 7 días, lista de compras al día) y mínimo
+  al día por alimento. Prueba: test_menu_barato_minimos_y_reparto_en_la_semana (MASTER_SPEC §72).
+
 ## 2026-12-21 · Sellos «ALTO EN»
 - app: sellos de la Ley 20.606 en productos del supermercado con tabla propia y en las fichas de recetas (por 100 g, con
   nota 🟢/🟡/🔴/⚪); dato faltante = «sin dato», nunca 0. Prueba: test_sellos_alto_en (MASTER_SPEC §71).

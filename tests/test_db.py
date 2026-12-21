@@ -1440,3 +1440,35 @@ console.log(JSON.stringify({
     assert r["ensalada"]["altos"] == [] and r["ensalada"]["sinDato"] == []
     a = r["arroz"]                                            # 291 kcal/100 g con peso crudo, pero el arroz absorbe agua
     assert a["altos"] == [] and a["quizas"] == ["k"] and a["sinDato"] == ["az"] and a["faltan"] == ["Arroz"]
+
+
+def test_menu_barato_minimos_y_reparto_en_la_semana():
+    """§72 Menú barato: un mínimo por alimento («quiero huevos») se respeta sin pasar su tope, y al pasarlo a la semana
+    cada alimento cae en su comida; si la persona no usa «Once», va a la comida más cercana (almuerzo)."""
+    html = HTML.read_text(encoding="utf-8")
+    block = html[html.index("// MENU-BARATO-INICIO"):html.index("// MENU-BARATO-FIN")]
+    i = html.index("const REPARTO_MENU")
+    reparto = html[i:html.index("\n", html.index("]];", i))]
+    js = reparto + """
+const n = v => { const x = parseFloat(String(v==null?"":v).replace(",", ".")); return isFinite(x) ? x : 0; };
+const normaliza = t => String(t).toLowerCase(); const medidaDe = () => "kg";
+""" + block + """
+const fila = (k, grupo, max, nut, pg) => ({it:{k, nombre:k, grupo, max}, c:{nut, pg, x:{}}});
+const filas = [fila("lentejas","leg",150,{k:350,p:24,g:1,fi:11,h:50},0.002), fila("huevo","huevo",204,{k:143,p:12.6,g:9.5,fi:0,h:0.7},0.006),
+  fila("arroz","cer",300,{k:360,p:7,g:0.6,fi:1,h:80},0.0012), fila("aceite","grasa",40,{k:884,p:0,g:100,fi:0,h:0},0.003),
+  fila("tomate","verd",400,{k:18,p:0.9,g:0.2,fi:1.2,h:3.9},0.0015), fila("platano","fruta",300,{k:89,p:1.1,g:0.3,fi:2.6,h:23},0.0011)];
+const meta = {kcal:2000, prot:80, fib:25};
+const libre = armaMenuBarato(meta, filas), conMin = armaMenuBarato(Object.assign({min:{huevo:150, platano:9999}}, meta), filas);
+const g = (r,k) => (r.lineas.find(l=>l.it.k===k)||{g:0}).g;
+const lineas = ["huevo","avena","lentejas","pan","pollo","aceite"].map(k=>({it:{k}, g:100}));
+const rep = f => Object.fromEntries(Object.entries(repartoMenuSemana(lineas, f)).map(([c, ls])=>[c, ls.map(x=>x.l.it.k+":"+x.g)]));
+console.log(JSON.stringify({huevoLibre:g(libre,"huevo"), huevoMin:g(conMin,"huevo"), platanoMin:g(conMin,"platano"), costoLibre:libre.costo, costoMin:conMin.costo,
+  protMin:conMin.prot, todas:rep(["Desayuno","Almuerzo","Once","Cena"]), sinOnce:rep(["Desayuno","Almuerzo","Ensalada","Cena"]), nada:repartoMenuSemana(lineas, ["Ensalada"])}));"""
+    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    assert r["huevoMin"] >= 150 - 1e-6 and r["huevoMin"] > r["huevoLibre"]
+    assert abs(r["platanoMin"] - 300) < 1e-6                       # un mínimo mayor que el tope queda en el tope
+    assert r["costoMin"] >= r["costoLibre"] - 1e-9 and r["protMin"] >= 80 - 1e-6
+    assert r["todas"] == {"Desayuno": ["huevo:100", "avena:100"], "Almuerzo": ["lentejas:100", "aceite:50"],
+                          "Once": ["pan:100"], "Cena": ["pollo:100", "aceite:50"]}
+    assert r["sinOnce"]["Almuerzo"] == ["lentejas:100", "pan:100", "aceite:50"] and "Once" not in r["sinOnce"]
+    assert r["nada"] is None

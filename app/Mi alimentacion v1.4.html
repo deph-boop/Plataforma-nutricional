@@ -1208,7 +1208,8 @@ function modalMenuBarato(){
     if(!cs.length) return;
     usados.push({it, c: cs.find(c=>c.x.url===elegidos[it.k]) || cs[0], cs});
   });
-  const r = usados.length ? armaMenuBarato({kcal, prot, fib:m.fib}, usados) : null;
+  const minimos = S.prefs.menuMin || {};
+  const r = usados.length ? armaMenuBarato({kcal, prot, fib:m.fib, min:minimos}, usados) : null;
   const fechas = Object.entries(SW.tiendas||{}).map(([t,v])=>`${t} ${fechaCorta(v.fecha)}`).join(" · ");
   let cuerpo;
   if(!r) cuerpo = `<div class="tarjeta ajustada">Con estos alimentos no se puede llegar a <strong>${prot} g de proteína</strong> con
@@ -1226,6 +1227,8 @@ function modalMenuBarato(){
       <div class="fila sep" style="margin-top:.4rem"><span>Semana (7 días)</span><span>${clp(r.costo*7)}</span></div>
       <div class="fila sep"><span>Mes (30 días)</span><span>${clp(r.costo*30)}</span></div>
       <div class="fila sep"><span>Primera compra (envases enteros; lo que sobra queda para la otra semana)</span><span>${clp(semana)}</span></div>
+      <button class="btn bloque" id="mb-semana" style="margin-top:.6rem">📅 Pasar este menú a mi semana</button>
+      <div id="mb-sem-res" class="chico"></div>
       ${pres>0 ? `<div class="chico" style="margin-top:.3rem">Es para 1 persona. Tu presupuesto semanal es ${clp(pres)} para ${pers} persona${pers>1?"s":""}.${r.costo*7*pers > pres ? " ⚠ Este menú lo supera." : ""}</div>` : ""}
     </div>
     <div class="tarjeta ajustada"><strong>Repartido en el día</strong><div class="chico" style="margin-top:.3rem">${porComida}
@@ -1235,6 +1238,8 @@ function modalMenuBarato(){
         <div class="fila sep"><strong>${esc(u.it.nombre)}</strong><span>${l ? clp(l.costo)+" al día" : "no entra"}</span></div>
         <div class="chico">${l ? `${cantidadMenu(l)} · ${r0(l.g*n(l.c.nut.p)/100)} g de proteína · semana: ${cw.envases ? cw.envases+" × " : ""}${clp(cw.costo)}`
           : "Con este precio, otros alimentos cumplen lo mismo por menos."}</div>
+        <div class="fila" style="gap:.4rem;margin-top:.3rem"><label for="mbmin-${u.it.k}" class="chico" style="margin:0">Mínimo al día${u.it.unidad==="huevo" ? " (huevos)" : u.it.ml ? " (ml)" : " (g)"}</label>
+          <input id="mbmin-${u.it.k}" data-mbmin="${u.it.k}" type="number" inputmode="decimal" min="0" style="width:5.5rem" value="${minimos[u.it.k] ? (u.it.unidad==="huevo" && u.c.gPieza ? r1(minimos[u.it.k]/u.c.gPieza) : r0(minimos[u.it.k])) : ""}" placeholder="—"></div>
         <select data-mb="${u.it.k}" style="margin-top:.3rem">${u.cs.slice(0,8).concat(u.cs.slice(0,8).includes(u.c) ? [] : [u.c]).map(c=>`<option value="${esc(c.x.url)}" ${c===u.c?"selected":""}>${esc(c.x.nombre)} · ${esc(c.x.tienda)} · ${clp(c.x.precio)}</option>`).join("")}</select>
       </div>`; }).join("")}`;
   }
@@ -1249,6 +1254,26 @@ function modalMenuBarato(){
     <button class="btn gris bloque" id="mb-cerrar">Cerrar</button>`);
   $("#mb-cerrar").addEventListener("click", cierraModal);
   $("#mb-calc").addEventListener("click", ()=>{ MB.kcal = n($("#mb-kcal").value) || null; MB.prot = n($("#mb-prot").value) || null; modalMenuBarato(); });
+  // Mínimos: se guardan al escribir (sin redibujar, para no perder el toque siguiente) y se aplican al calcular
+  let minCambio = false;
+  document.querySelectorAll("[data-mbmin]").forEach(e=> e.addEventListener("input", ev=>{
+    const k = ev.currentTarget.dataset.mbmin, u = usados.find(u=>u.it.k===k), v = n(ev.currentTarget.value);
+    const g = !(v > 0) ? 0 : u && u.it.unidad==="huevo" ? (u.c.gPieza ? v*u.c.gPieza : 0) : v;
+    const mm = Object.assign({}, S.prefs.menuMin || {}); if(g > 0) mm[k] = g; else delete mm[k];
+    S.prefs.menuMin = mm; guardar("prefs"); minCambio = true;
+    if($("#mb-sem-res")) $("#mb-sem-res").textContent = "Cambiaste un mínimo: toca «Calcular» para ver el menú nuevo.";
+  }));
+  if($("#mb-semana")) $("#mb-semana").addEventListener("click", ()=>{
+    if(minCambio){ modalMenuBarato(); avisa("Recalculé el menú con tus mínimos. Revísalo y toca de nuevo «Pasar este menú a mi semana»."); return; }
+    const hazlo = ()=>{ const t = pasaMenuASemana(r);
+      if(!t.ok){ if($("#mb-sem-res")) $("#mb-sem-res").textContent = t.msg; else avisa(t.msg); return; }
+      cierraModal(); ir("semana");
+      const otras = [...new Set(Object.keys(S.plan).filter(k=>S.plan[k] && S.plan[k].rec && !MB_ORDEN.includes(k.split("|")[1])).map(k=>k.split("|")[1]))];
+      avisa(`📅 Listo: ${t.comidas.join(", ")} con el menú barato, los 7 días. La lista de compras ya lo incluye.${otras.length ? ` ${otras.join(" y ")} quedó como estaba: quítala si quieres el costo del menú tal cual.` : ""}`); };
+    const ocupadas = Object.keys(S.plan||{}).filter(k=>S.plan[k] && S.plan[k].rec && MB_ORDEN.includes(k.split("|")[1])).length;
+    if(ocupadas) confirma(`Tu semana ya tiene ${ocupadas} comida(s) en desayuno, almuerzo, once o cena. ¿Cambiarlas por este menú los 7 días? Tus recetas no se borran.`, hazlo, "Cambiar");
+    else hazlo();
+  });
   document.querySelectorAll("[data-mb]").forEach(s=> s.addEventListener("change", e=>{
     S.prefs.menuProd = Object.assign({}, S.prefs.menuProd || {}, {[e.currentTarget.dataset.mb]: e.currentTarget.value});
     guardar("prefs"); modalMenuBarato();
@@ -2860,6 +2885,8 @@ function armaMenuBarato(meta, filas){
   if(hay("verd")) R.push({a:grupo("verd"), op:">=", b:300});
   if(hay("fruta")) R.push({a:grupo("fruta"), op:">=", b:200});
   if(hay("leg")) R.push({a:grupo("leg"), op:"<=", b:150});
+  const mins = meta.min || {};                          // mínimos por alimento («quiero huevos»), sin pasar su tope
+  filas.forEach((f,i)=>{ const m = Math.min(n(mins[f.it.k]), f.it.max); if(m > 0) R.push({a:filas.map((_,j)=>j===i?1:0), op:">=", b:m}); });
   const x = simplexMin(filas.map(f=>f.c.pg), R, filas.map(f=>f.it.max));
   if(!x) return null;
   const tot = a => a.reduce((s,ai,i)=> s + ai*x[i], 0);
@@ -2875,6 +2902,64 @@ function compraSemanaMenu(l, dias){
     return {envases:env, costo: env * x.precio};
   }
   return {envases:null, costo: need * l.c.pg};
+}
+/* §72 Pasar el menú barato a la semana (TASKS 4.57): una receta por comida («Menú barato · Desayuno»…), los 7 días,
+   con el producto elegido como alimento y su precio de referencia; la lista de compras sale sola de la semana. */
+const MB_ORDEN = ["Desayuno","Almuerzo","Once","Cena"];
+const MB_MOMENTO = {Desayuno:"desayuno", Almuerzo:"almuerzo", Once:"colacion", Cena:"cena"};
+/* Reparte las líneas del menú en las comidas que la persona usa (si no usa «Once», va a la más cercana). */
+function repartoMenuSemana(lineas, franjas){
+  const usa = MB_ORDEN.filter(f=>franjas.includes(f));
+  if(!usa.length) return null;
+  const cercana = f => { if(usa.includes(f)) return f; const i = MB_ORDEN.indexOf(f);
+    return usa.slice().sort((a,b)=> Math.abs(MB_ORDEN.indexOf(a)-i) - Math.abs(MB_ORDEN.indexOf(b)-i) || MB_ORDEN.indexOf(a)-MB_ORDEN.indexOf(b))[0]; };
+  const out = {};
+  lineas.forEach(l=>{
+    const fs = REPARTO_MENU.filter(([, ks])=>ks.includes(l.it.k)).map(x=>x[0]);
+    const lugares = fs.length ? fs : ["Almuerzo","Cena"];           // aceite: para cocinar almuerzo y cena
+    lugares.forEach(f=>{ const d = cercana(f); (out[d] = out[d] || []).push({l, g: l.g/lugares.length}); });
+  });
+  return out;
+}
+function alimDeLineaMenu(l){
+  const x = l.c.x; if(x.et) return desdeEtiqueta(x);
+  const c = catPorId(x.al); return c ? desdeCatalogo(c) : null;
+}
+function pasaMenuASemana(r){
+  const rep = repartoMenuSemana(r.lineas, S.prefs.franjas || []);
+  if(!rep) return {ok:false, msg:"Tu semana no tiene desayuno, almuerzo, once ni cena: agrégalos en Mi perfil."};
+  const ids = new Map(), fecha = x => (SW && SW.tiendas && (SW.tiendas[x.tienda]||{}).fecha) || hoyISO();
+  r.lineas.forEach(l=>{
+    const id = alimDeLineaMenu(l); if(!id) return; ids.set(l.it.k, id);
+    const x = l.c.x, f = fecha(x);
+    const ya = S.precios.some(p=>p.alim===id && p.url===x.url && p.origen==="menu-barato" && p.fecha===f && p.precio===x.precio);
+    if(!ya) S.precios.push({id:uid(), alim:id, tienda:x.tienda, tipo:"ref",
+      precio: l.c.gCompra > 0 ? x.precio : Math.round(l.c.pg*1000), cant: l.c.gCompra > 0 ? l.c.gCompra : 1000, unidad:"g",
+      merma:0, mermaTipo:"pct", fecha:f, oferta:!!x.normal, origen:"menu-barato", nota:x.nombre, url:x.url});
+  });
+  const pers = Math.max(1, n(S.prefs.personas)||1), recetas = {};
+  Object.entries(rep).forEach(([f, ls])=>{
+    const ing = [];
+    ls.forEach(({l, g})=>{ const id = ids.get(l.it.k); if(!id) return;
+      const ya = ing.find(i=>i.alim===id); if(ya) ya.g += g; else ing.push({alim:id, g}); });
+    ing.forEach(i=>{ i.g = Math.round(i.g); });
+    if(!ing.length) return;
+    let rec = S.recetas.find(x=>x.origen==="menu-barato" && x.nombre==="Menú barato · "+f);
+    const datos = {porciones:1, ing, momento:MB_MOMENTO[f], pasos:["Cantidades en crudo para 1 persona.",
+      "Cuece en agua el arroz, los fideos o las legumbres; lo demás, como te guste."],
+      nota:`Armado por «Menú más barato» con precios online del ${fechaCorta(hoyISO())}.`};
+    if(rec) Object.assign(rec, datos);
+    else { rec = Object.assign({id:uid(), ref:null, nombre:"Menú barato · "+f, minPrep:null, minCoc:null, pesoFinal:null,
+      foto:"", img:"", credito:null, cocina:"", origen:"menu-barato", revisada:true}, datos); S.recetas.push(rec); }
+    recetas[f] = rec.id;
+  });
+  let reemplazadas = 0;
+  DIAS.forEach((_,d)=> Object.entries(recetas).forEach(([f, id])=>{
+    const k = d+"|"+f; if(S.plan[k] && S.plan[k].rec !== id) reemplazadas++;
+    S.plan[k] = {rec:id, porciones:pers};
+  }));
+  guardar("alimentos"); guardar("precios"); guardar("recetas"); guardar("plan");
+  return {ok:true, comidas:MB_ORDEN.filter(f=>recetas[f]), reemplazadas};
 }
 // MENU-BARATO-FIN
 const etiquetaMedida = x => {

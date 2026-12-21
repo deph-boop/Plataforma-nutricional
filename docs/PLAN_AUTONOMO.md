@@ -50,9 +50,9 @@ después funciones nuevas. Todas 🟢 salvo que se indique.
 | 5 | ✅ Miniaturas 480 px para la vitrina (E3) | fotos de ~250 KB en tarjetas chicas | tarjetas usan miniatura; vista previa la grande | 4.68 |
 | 6 | ✅ Catálogo fuera del HTML (E1) 🟡 | página de 5,35 MB | página < 2 MB, todas las pruebas pasan | 4.68 |
 | 7 | ✅ App instalable (manifest + service worker) | ícono en el iPhone, abre sin internet | Safari ofrece "Agregar a inicio" con ícono | 4.65 |
-| 8 | Sellos "ALTO EN" y nota simple en recetas y productos | lo que la gente entiende en Chile | sellos según Ley 20.606 con prueba | 4.65 |
+| 8 | ✅ Sellos "ALTO EN" y nota simple en recetas y productos | lo que la gente entiende en Chile | sellos según Ley 20.606 con prueba | 4.65 |
 | 9 | Ahorro como cifra estrella; modo tienda; compartir menú como imagen | estudio B7, B8, B10 | probado en iPhone simulado | 4.65 |
-| 10 | Menú barato → semana y lista de compras, con mínimos por alimento | pedido anterior | botón pasa el menú a la semana | 4.57 |
+| 10 | ✅ Menú barato → semana y lista de compras, con mínimos por alimento | pedido anterior | botón pasa el menú a la semana | 4.57 |
 | 11 | "Proteína más barata hoy" y comparar carrito entre supermercados | pedido anterior | lista diaria con precio por 10 g de proteína | 4.14 |
 | 12 | Etiqueta del supermercado como alimento | 22.700 productos con tabla | se pueden usar en recetas y registro | 4.22 |
 | 13 | Saciedad (agua, fibra, proteína) y "¿quedaste con hambre?" | §48 | índice visible en recetas | 4.13, 4.16 |

@@ -108,7 +108,7 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.54 | §55 Botón "Menú más barato que cumpla mis metas" (símplex con precios online sin tarjeta) | Hecho | tests/test_db.py::test_app_menu_mas_barato |
 | 4.55 | §55.4 Precio por kilo de Jumbo venía con precio de tarjeta → precio normal | Hecho | tests/test_db.py::test_app_menu_mas_barato |
 | 4.56 | Enlaces malos: código de barras con ficha de Open Food Facts que no cuadra (agua Aquarius → "Pera" 457 kcal) y legumbres/pasta "drenado" enlazadas a secas | Hecho | tests/test_db.py::test_supermarket_matching_links_without_guessing |
-| 4.57 | §55 Pasar el menú barato a la semana y a la lista de compras; mínimos por alimento (p. ej. "quiero huevos") | Pendiente | — |
+| 4.57 | §55 Pasar el menú barato a la semana y a la lista de compras; mínimos por alimento (p. ej. "quiero huevos") | **Hecho 2026-12-21** (§72) | — |
 | 4.58 | §53 Piloto IA sin fotos: errores guardados y visibles, respaldo FLUX.1 schnell, cola sin recetas vacías | Hecho (probado con IA simulada; falta ver el mensaje real en el sitio) | tests/test_worker.py::test_fotos_ia_piloto_con_ficha_visual |
 | 4.59 | §56 Modo OpenAI automático (de pago, apagado): clave en Cloudflare + modo + tope US$; 1 imagen por receta con el prompt del propietario | Hecho (probado con OpenAI simulado; falta que el propietario ponga su clave y autorice el gasto) | tests/test_worker.py::test_fotos_ia_piloto_con_ficha_visual |
 | 4.60 | §57 Fotos de ChatGPT por tandas: Excel con mensaje y nombre de archivo, importador de .zip, hoja de contacto y flujo automático desde data/fotos/entrada/ | Hecho (probado con zip de prueba; falta la primera tanda real) | tests/test_db.py::test_importa_fotos_del_propietario, test_excel_prompts_fotos |

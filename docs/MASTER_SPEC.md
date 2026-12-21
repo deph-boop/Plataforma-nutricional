@@ -1227,3 +1227,18 @@ Pedido: "quiero empezar a crear todas las imágenes… por tandas… ChatGPT va 
   Supermercado: 18.994 productos con tabla propia evaluados → 12.872 con algún sello, 5.510 sin sellos, 612 sin dato;
   los otros 22.536 no tienen tabla propia, solo un genérico, o están excluidos.
 - Prueba: test_sellos_alto_en.
+
+## 72. MENÚ BARATO → MI SEMANA Y LISTA DE COMPRAS; MÍNIMOS POR ALIMENTO (2026-12-21, TASKS 4.57, PLAN_AUTONOMO n.º 10)
+- En «💰 Menú más barato que cumpla mis metas», cada alimento tiene «Mínimo al día» (g, ml o huevos). El programa
+  lineal agrega gramos ≥ mínimo (nunca más que el tope del alimento). Se guarda en S.prefs.menuMin. El mínimo se
+  aplica al tocar «Calcular» (o al tocar «Pasar…», que primero recalcula y pide revisar).
+- Botón «📅 Pasar este menú a mi semana»: crea o actualiza 4 recetas «Menú barato · Desayuno / Almuerzo / Once / Cena»
+  (origen "menu-barato", 1 porción = 1 persona, gramos en crudo), las pone los 7 días con porciones = personas, y la
+  lista de compras sale de la semana como siempre. Comidas que la persona no usa (p. ej. sin «Once») van a la más
+  cercana; el aceite se reparte entre almuerzo y cena. Si la semana ya tenía comidas, pide confirmar; no borra recetas
+  ni toca otras comidas (p. ej. Ensalada), y lo avisa.
+- Cada producto elegido pasa a «mis alimentos» con su etiqueta (o el alimento enlazado) y su precio de referencia
+  (origen "menu-barato"), para que el costo de la semana use el mismo precio que el menú.
+- Simulación en iPhone (perfil de prueba, mínimo 4 huevos): menú $2.755 al día (sin mínimo $2.606); en la semana
+  queda en caja $19.005 (≈ 7 × $2.715), primera compra $26.007 con envases completos. Sin errores.
+- Prueba: test_menu_barato_minimos_y_reparto_en_la_semana.
