@@ -1,6 +1,6 @@
 # Progreso
 
-## Estado actual (2026-12-21) — QA FASE 2 (rama qa/auditoria-consumidor-fase-2, sin publicar)
+## Estado actual (2026-12-21) — QA FASE 2 (rama qa/auditoria-consumidor-fase-2, PR #3 borrador, sin publicar)
 - 17 perfiles sintéticos, semana de 7 días, casos límite y 7 tamaños de pantalla (docs/QA_FASE_2.md, MASTER_SPEC §73).
 - Integra el piloto QA (PR #2): en producción un menor de 16 que pide «bajar» recibe −20 % de calorías (P0).
 - Corregido en la rama: alergias por sobre comidas fijadas, 1.452 → 11 falsos negativos de alérgenos, «Me sobró»
