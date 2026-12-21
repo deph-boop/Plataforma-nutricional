@@ -1,4 +1,7 @@
 # Cambios
+## 2026-12-21 · Lote recuperado N° 820–859
+- datos: 40 fotos (1250×1000) → 1.022 de 1.560 recetas con foto; data/fotos/faltantes.csv queda con 538 por generar.
+
 ## 2026-12-21 · Lista exacta de fotos que faltan
 - scripts/fotos_faltantes.py → data/fotos/faltantes.csv, faltantes_prompts.csv y FALTANTES.md (578: 40 por recuperar,
   538 por generar); importa_fotos.py la actualiza sola. Prueba: test_lista_de_fotos_faltantes_al_dia (MASTER_SPEC §69).

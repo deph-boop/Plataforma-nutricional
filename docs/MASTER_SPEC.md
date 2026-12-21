@@ -1189,3 +1189,5 @@ Pedido: "quiero empezar a crear todas las imágenes… por tandas… ChatGPT va 
   390 puntos = 1.170 px: una foto de 570 px se agranda ≈ 2 veces y se ve algo suave. Para las que faltan conviene
   entregarlas de 1250×1000 (mínimo 1000×800); las de 565 px se pueden cambiar después con --reemplazar.
 - Prueba: test_lista_de_fotos_faltantes_al_dia.
+- Actualización 2026-12-21: llegó el lote recuperado N° 820–859 (40 fotos de 1250×1000, inventario con id_app y
+  sha256; 0 errores). 1.022 de 1.560 con foto; faltan 538, todas por generar (N° 1020–1549, 1552–1559).
