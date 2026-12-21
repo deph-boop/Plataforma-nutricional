@@ -1376,3 +1376,30 @@ def test_lista_de_fotos_faltantes_al_dia():
     assert len({x["id_app"] for x in filas}) == len(filas) == len({x["archivo_jpg"] for x in filas})
     assert all(x["numero"].isdigit() and x["receta"] and x["estado"] in ("recuperar", "generar") for x in filas)
     assert not any((ROOT / "app" / "datos" / "fotos_propias" / x["archivo_jpg"]).exists() for x in filas)
+
+
+@pytest.mark.skipif(__import__("shutil").which("node") is None, reason="node no instalado")
+def test_claras_desde_huevos_de_la_despensa():
+    """§70 Si tienes huevos enteros, las claras (y yemas) de las recetas salen de ellos (clara = 66 % del huevo, del
+    catálogo USDA) y no se compran; si no alcanzan, se compran como siempre."""
+    html = HTML.read_text(encoding="utf-8")
+    block = html[html.index("// HUEVOS-INICIO"):html.index("// HUEVOS-FIN")]
+    js = """
+const plano = t => String(t==null?"":t).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+const A = {h:{id:"h", nombre:"Huevo, entero, crudo, fresco", cat:"Huevos", gramosPorUnidad:44}, c:{id:"c", nombre:"Huevos, grado A, grande, clara", cat:"Huevos"},
+  y:{id:"y", nombre:"Huevo, yema, crudo, fresco", cat:"Huevos"}, d:{id:"d", nombre:"Huevo, entero, deshidratado", cat:"Huevos"}, p:{id:"p", nombre:"Pollo", cat:"Carnes"}};
+const alimento = id => A[id];
+const S = {despensa: []};
+const tengoEnCasa = id => { const x = S.despensa.find(d=>d.alim===id); return {hay: !!x, g: x ? x.g : null}; };
+""" + block + """
+const mapa = {h: 500, c: 660, p: 300};
+const sin = conHuevosEnCasa(mapa);
+S.despensa = [{alim:"h", g: 2000}]; const con = conHuevosEnCasa(mapa);
+S.despensa = [{alim:"h", g: 1000}]; const poco = conHuevosEnCasa(mapa);
+console.log(JSON.stringify({sin, con, poco, partes: ["c","y","d","p"].map(i=>parteDeHuevo(A[i])), entero: ["h","d"].map(i=>esHuevoEntero(A[i]))}));"""
+    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    assert r["sin"]["mapa"] == {"h": 500, "c": 660, "p": 300} and r["sin"]["desde"] == {}
+    assert "c" not in r["con"]["mapa"] and r["con"]["mapa"]["h"] == pytest.approx(500 + 660 / (1 - 17 / 50.3))
+    assert r["poco"]["mapa"] == {"h": 500, "c": 660, "p": 300}                    # 1 kg no alcanza: se compran claras
+    assert r["partes"][0] == pytest.approx(1 - 17 / 50.3) and r["partes"][1] == pytest.approx(17 / 50.3)
+    assert r["partes"][2:] == [None, None] and r["entero"] == [True, False]

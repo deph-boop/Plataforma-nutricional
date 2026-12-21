@@ -1,4 +1,8 @@
 # Cambios
+## 2026-12-21 · Claras desde tus huevos
+- app: la lista de compras no pide claras ni yemas si tus huevos enteros alcanzan (clara 66 % del huevo, USDA); el
+  costo en caja las cuenta $0. Prueba: test_claras_desde_huevos_de_la_despensa (MASTER_SPEC §70).
+
 ## 2026-12-21 · Lote recuperado N° 820–859
 - datos: 40 fotos (1250×1000) → 1.022 de 1.560 recetas con foto; data/fotos/faltantes.csv queda con 538 por generar.
 

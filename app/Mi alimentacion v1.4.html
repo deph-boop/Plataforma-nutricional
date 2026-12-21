@@ -1364,6 +1364,33 @@ function tengoEnCasa(id){
   (S.despensa||[]).forEach(x=>{ if(x.alim!==id) return; hay = true; const v = gramosDespensa(x); if(v!=null){ g += v; conocido = true; } });
   return {hay, g: conocido ? g : null};
 }
+// HUEVOS-INICIO (bloque probado en tests/test_db.py)
+/* §70 Claras y yemas desde los huevos enteros de la despensa. Proporción del catálogo (USDA FoodData Central):
+   huevo grande entero 50,3 g (fdc:748967) y su yema 17 g (fdc:172184) → clara 33,3 g = 66 % del huevo, yema 34 %. */
+const YEMA_HUEVO = 17/50.3, CLARA_HUEVO = 1 - YEMA_HUEVO;
+function parteDeHuevo(a){
+  if(!a || a.cat!=="Huevos") return null; const t = plano(a.nombre);
+  if(/(deshidrat|congel|polvo|codorniz|pato|ganso|pavo)/.test(t)) return null;
+  return /\bclaras?\b/.test(t) ? CLARA_HUEVO : /\byemas?\b/.test(t) ? YEMA_HUEVO : null;
+}
+function esHuevoEntero(a){ if(!a || a.cat!=="Huevos") return false; const t = plano(a.nombre);
+  return /\bentero\b/.test(t) && !/(deshidrat|congel|polvo|cocid|frito|codorniz|pato|ganso|pavo)/.test(t); }
+function huevoEnCasa(){ const x = (S.despensa||[]).find(d=>d.alim && esHuevoEntero(alimento(d.alim))); return x ? x.alim : null; }
+/* ¿Esta clara o yema sale de los huevos que tienes? (para el costo en caja; la lista de compras usa conHuevosEnCasa) */
+function parteDeMisHuevos(id){ return !!(parteDeHuevo(alimento(id)) && huevoEnCasa()); }
+/* La lista de compras pide claras/yemas solo si tus huevos enteros no alcanzan: las pasa a gramos de huevo entero. */
+function conHuevosEnCasa(mapa){
+  const h = huevoEnCasa(); if(!h) return {mapa, desde: {}};
+  const t = tengoEnCasa(h); let libre = t.g==null ? Infinity : t.g - (mapa[h]||0);
+  const m = Object.assign({}, mapa), desde = {};
+  Object.keys(mapa).sort().forEach(id=>{
+    if(id===h) return; const f = parteDeHuevo(alimento(id)); if(!f) return;
+    const gH = mapa[id]/f; if(!(gH <= libre)) return;
+    libre -= gH; m[h] = (m[h]||0) + gH; delete m[id]; desde[id] = {huevo: h, g: mapa[id], gH};
+  });
+  return {mapa: m, desde};
+}
+// HUEVOS-FIN
 /* Lo comprado pasa a la despensa (y "Deshacer" lo saca) */
 function compraADespensa(id, gramos){
   const a = alimento(id); if(!a) return;
@@ -1447,7 +1474,7 @@ function tarjetaExtras(quitados){
 function vistaCompras(){
   if(SW_ESTADO==="sin cargar"){ cargaSuperWeb(); const t = setInterval(()=>{ if(SW_ESTADO==="listo" || SW_ESTADO==="error"){ clearInterval(t);
     if((TAB==="compras" || SUBVISTA==="compras") && !$("#modal")) render(); } }, 400); }
-  const mapa = ingredientesSemana();
+  const hv = conHuevosEnCasa(ingredientesSemana()), mapa = hv.mapa;   // §70 claras de tus huevos
   const quit = S.compras.quitados || [];
   const quitados = Object.keys(mapa).filter(id=>quit.includes(id)).map(alimento).filter(Boolean);
   const ids = Object.keys(mapa).filter(id=>!quit.includes(id));
@@ -1578,7 +1605,9 @@ function vistaCompras(){
     </div>`).join("")}
   ${enCasa.length ? `<div class="tarjeta"><div class="franja-tit" style="margin-top:0">🏠 Ya lo tienes en casa</div>
     ${enCasa.map(x=>`<div class="item"><div class="crece"><div class="tit">${esc(x.a.nombre)}</div>
-      <div class="chico">necesitas ${r0(x.g)} g · ${x.tengo==null ? "lo tienes (sin cantidad anotada: revisa que alcance)" : `tienes ${r0(x.tengo)} g`}</div></div><span class="pastilla ok">no comprar</span></div>`).join("")}</div>` : ""}
+      <div class="chico">necesitas ${r0(x.g)} g · ${x.tengo==null ? "lo tienes (sin cantidad anotada: revisa que alcance)" : `tienes ${r0(x.tengo)} g`}</div>
+      ${Object.entries(hv.desde).filter(([,d])=>d.huevo===x.a.id).map(([id,d])=>{ const pu = n(x.a.gramosPorUnidad);
+        return `<div class="chico">🥚 Incluye ${r0(d.g)} g de ${esc(String((alimento(id)||{}).nombre||"").match(/yema/i) ? "yemas" : "claras")}: salen de ${pu ? "≈ " + Math.ceil(d.gH/pu) + " huevos" : r0(d.gH) + " g de huevo"} (la otra parte te queda para otra preparación)</div>`; }).join("")}</div><span class="pastilla ok">no comprar</span></div>`).join("")}</div>` : ""}
   ${tarjetaExtras(quitados)}`;
 }
 
@@ -4005,7 +4034,7 @@ function lunesDe(iso){ const d = new Date(iso+"T12:00:00"); return fechaMenos(is
    total = lo que pagas hoy · uso = la parte de los envases que se come esta semana (costo de consumo) · el resto queda como sobrante.
    Se cuenta una sola vez: el consumo es parte de la compra, no se suma aparte. */
 function resumenCompra(){
-  const mapa = ingredientesSemana(), quit = S.compras.quitados || [], marc = S.compras.marcados || [];
+  const mapa = conHuevosEnCasa(ingredientesSemana()).mapa, quit = S.compras.quitados || [], marc = S.compras.marcados || [];
   let total = 0, uso = 0, sinPrecio = 0, confirmada = 0, antiguos = 0; const lugares = new Set(), necesita = {};
   Object.keys(mapa).filter(id=>!quit.includes(id)).forEach(id=>{
     const t = marc.includes(id) ? {g:null} : tengoEnCasa(id);
@@ -5696,9 +5725,9 @@ function cajaPorcion(rec, c){
   const porc = rec.porciones||1, hog = porcionesHogar();
   let menos = 0;
   (rec.ing||[]).forEach(i=>{
-    const t = tengoEnCasa(i.alim); if(!t.hay) return;
-    const g = n(i.g)/porc;
-    if(t.g!=null && t.g < g*hog) return;   // queda muy poco: se compra
+    const t = tengoEnCasa(i.alim), g = n(i.g)/porc;
+    if(!t.hay){ if(!(typeof parteDeMisHuevos==="function" && parteDeMisHuevos(i.alim))) return; }   // §70 claras de tus huevos
+    else if(t.g!=null && t.g < g*hog) return;   // queda muy poco: se compra
     const k = costoElegido(i.alim); if(k!=null) menos += k*g;
   });
   return Math.max(0, base - menos);
@@ -6214,7 +6243,7 @@ function comidaDS(d, f){
   const c = calculaReceta(rec,null), por = n(s.porciones)||1, fac = por/(rec.porciones||1), hog = porcionesHogar();
   const ings = (rec.ing||[]).map(i=>{ const a = alimento(i.alim); return a ? {a, g: n(i.g)*fac} : null; })
     .filter(x=>x && x.g>=5 && x.a.cat!=="Condimentos" && x.a.cat!=="Aceites").sort((x,y)=>y.g-x.g).slice(0,5);
-  const casa = [...new Set((rec.ing||[]).filter(i=>{ const a = alimento(i.alim); return a && a.cat!=="Condimentos" && tengoEnCasa(i.alim).hay; })
+  const casa = [...new Set((rec.ing||[]).filter(i=>{ const a = alimento(i.alim); return a && a.cat!=="Condimentos" && (tengoEnCasa(i.alim).hay || parteDeMisHuevos(i.alim)); })
     .map(i=>nomCorto(alimento(i.alim)).toLowerCase()))];
   const nut = escalaNut(c.porPorcion, por/hog);
   return {f, s, rec, por, ings, casa, nut, prot: nut.prot, kcal: nut.kcal, valor: s.sobraCasa ? 0 : c.costoPorcion*por, caja: cajaSlot(s)};

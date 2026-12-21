@@ -124,6 +124,6 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.72 | Fotos del propietario: N° 189–1019 (786) | Hecho 2026-12-21 (MASTER_SPEC §68) + lote 820–859; faltan N° 1020–1549, 1552–1559 | tests/test_db.py::test_detalle_recetas_con_nombres_de_ingredientes |
 | 4.73 | Lista exacta de recetas sin foto (N°, ID, nombre) para ChatGPT, al día tras cada importación | Hecho 2026-12-21 (MASTER_SPEC §69) | tests/test_db.py::test_lista_de_fotos_faltantes_al_dia |
 | 4.74 | Reemplazar las 820 fotos de menos de 700 px por su original más grande (si ChatGPT lo tiene) | Pendiente (propietario) | 4.73 |
-| 4.71 | Descontar las claras de las recetas desde los huevos enteros de la despensa | Pendiente | 4.70 |
+| 4.71 | Descontar las claras de las recetas desde los huevos enteros de la despensa | Hecho 2026-12-21 (MASTER_SPEC §70) | tests/test_db.py::test_claras_desde_huevos_de_la_despensa |
 | 4.68 | Estudio visual E1–E3: precios compactos para la vitrina, miniaturas 480 px, catálogo fuera del HTML | Hecho (E2 §63, E3 §64, E1 §66) | 4.66 |
 

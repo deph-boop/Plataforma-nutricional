@@ -1191,3 +1191,16 @@ Pedido: "quiero empezar a crear todas las imágenes… por tandas… ChatGPT va 
 - Prueba: test_lista_de_fotos_faltantes_al_dia.
 - Actualización 2026-12-21: llegó el lote recuperado N° 820–859 (40 fotos de 1250×1000, inventario con id_app y
   sha256; 0 errores). 1.022 de 1.560 con foto; faltan 538, todas por generar (N° 1020–1549, 1552–1559).
+
+## 70. CLARAS Y YEMAS DESDE LOS HUEVOS DE LA DESPENSA (2026-12-21, TASKS 4.71)
+- Las recetas usan "Huevos, grado A, grande, clara" (otro alimento). Si en la despensa hay huevos enteros, la lista de
+  compras (y el resumen de la compra) pasa las claras y yemas a gramos de huevo entero y no las pide, siempre que los
+  huevos alcancen; si no alcanzan, se compran como antes. "Ya lo tienes en casa" dice cuántos huevos se usan.
+- Proporción del catálogo (USDA FoodData Central): huevo grande 50,3 g (fdc:748967), yema 17 g (fdc:172184) →
+  clara 66 %, yema 34 %. No se usan huevos deshidratados, congelados, cocidos ni de otras aves.
+- Costo en caja: esas claras cuentan $0 si tienes huevos. Simulación (perfil de prueba, 160 huevos, tope $52.500):
+  182 g de proteína al día, $38.986 en caja (≈ $5.569 al día; antes $51.111), primera compra $64.117 (antes $81.223).
+  La semana usa ≈ 2,2 kg de huevo entero y ≈ 2,8 kg de claras (≈ 133 huevos de 160): las yemas sobrantes quedan.
+- Límite: el costo en caja revisa que alcance para cada porción, no el total de la semana; la lista de compras sí
+  descuenta el total (compra lo que falte).
+- Prueba: test_claras_desde_huevos_de_la_despensa.

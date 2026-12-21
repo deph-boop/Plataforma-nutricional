@@ -1,5 +1,9 @@
 # Progreso
 
+## Estado actual (2026-12-21) — CLARAS DESDE TUS HUEVOS
+- La lista de compras ya no pide claras/yemas si tus huevos alcanzan (MASTER_SPEC §70).
+- Próxima acción: PLAN_AUTONOMO §3 n.º 8 — sellos "ALTO EN" (Ley 20.606) y nota simple (TASKS 4.65).
+
 ## Estado actual (2026-12-21) — 982 RECETAS CON FOTO PROPIA
 - +786 fotos (N° 189–1019, MASTER_SPEC §68). Faltan 578: lote N° 820–859 y N° 1020–1549, 1552–1559.
 - Lista exacta para ChatGPT: data/fotos/faltantes.csv y FALTANTES.md (§69). Lote 820–859 recuperado: 1.022 con foto;
