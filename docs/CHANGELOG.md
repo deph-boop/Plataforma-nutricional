@@ -1,4 +1,7 @@
 # Cambios
+## 2026-12-21 · 440 fotos más (N° 1020–1459)
+- app: 440 recetas pasan a foto propia (1.462 de 1.560). Importadas con scripts/importa_fotos.py --indice (id_app
+  exacto y sha256 del inventario de ChatGPT). Faltan 98 (data/fotos/FALTANTES.md). MASTER_SPEC §74.
 ## 2026-12-21 · Menú barato a la semana
 - app: botón «Pasar este menú a mi semana» (4 recetas «Menú barato · …», 7 días, lista de compras al día) y mínimo
   al día por alimento. Prueba: test_menu_barato_minimos_y_reparto_en_la_semana (MASTER_SPEC §72).

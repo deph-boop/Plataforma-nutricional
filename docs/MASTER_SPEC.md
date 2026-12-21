@@ -1242,3 +1242,11 @@ Pedido: "quiero empezar a crear todas las imágenes… por tandas… ChatGPT va 
 - Simulación en iPhone (perfil de prueba, mínimo 4 huevos): menú $2.755 al día (sin mínimo $2.606); en la semana
   queda en caja $19.005 (≈ 7 × $2.715), primera compra $26.007 con envases completos. Sin errores.
 - Prueba: test_menu_barato_minimos_y_reparto_en_la_semana.
+
+## 74. 440 FOTOS MÁS: N° 1020–1459 (2026-12-21, pedido del propietario)
+- Origen: 3 zips de ChatGPT (recetas_nuevas_1020_a_1179, 1180_a_1339, 1340_a_1459), cada uno con inventario_archivos.csv
+  (lote, archivo_jpg, sha256). El índice para importar se arma uniendo archivo_jpg con data/fotos/faltantes.csv (id_app).
+- Controles: 440 de 440 con sha256 igual al inventario, 0 repetidos, 0 fuera de la lista, 0 imágenes en blanco o negras.
+- Tamaño de llegada: 192 de 560×448, 172 de 690×552, 72 de 550×440 y 4 de 1390×1112; no se agrandan (quedan así).
+- Resultado: 1.462 de 1.560 recetas con foto propia; faltan 98 (N° 1460–1549, 1552–1559).
+(§73 es la auditoría QA fase 2, en la rama qa/auditoria-consumidor-fase-2.)

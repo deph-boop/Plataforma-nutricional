@@ -7,10 +7,10 @@ Generado por `scripts/fotos_faltantes.py` desde la app (no editar a mano). Se ac
 | | Recetas |
 |---|---|
 | Total del recetario | 1560 |
-| Con foto propia en la app | 1022 |
-| **Faltan** | **538** |
+| Con foto propia en la app | 1462 |
+| **Faltan** | **98** |
 | — por recuperar (N° antes del último entregado, 1019: ya generadas, no llegaron) | 0 · N° — |
-| — por generar | 538 · N° 1020–1549, 1552–1559 |
+| — por generar | 98 · N° 1460–1549, 1552–1559 |
 
 ## Cómo entregar las fotos
 - Una foto por receta de esta lista; **solo estas** (las demás ya están en la app).

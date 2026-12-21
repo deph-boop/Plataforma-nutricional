@@ -1,5 +1,12 @@
 # Progreso
 
+## Estado actual (2026-12-21) — 1.462 RECETAS CON FOTO PROPIA
+- +440 fotos (N° 1020–1459, 3 zips de ChatGPT; MASTER_SPEC §74). Revisadas: hash del inventario, sin repetidos, todas de
+  la lista de faltantes; hojas de contacto revisadas a ojo (≈ 140 de 440), sin fotos cambiadas de receta.
+- Faltan 98: N° 1460–1549 y 1552–1559 (data/fotos/faltantes.csv). 436 de las 440 llegaron de 550–690 px de ancho
+  (bajo los 1250 × 1000 recomendados): se ven bien en el teléfono, algo suaves en pantallas grandes.
+- Sigue pendiente: rehacer los 7 smoothie bowl en vaso. Rama QA fase 2 (PR #3) espera la autorización del propietario.
+
 ## Estado actual (2026-12-21) — SELLOS «ALTO EN» Y MENÚ BARATO A LA SEMANA
 - Productos del supermercado (con su tabla) y recetas muestran los sellos de la Ley 20.606 y una nota 🟢🟡🔴 (§71).
 - Menú barato → «Pasar este menú a mi semana» y mínimos por alimento (§72).
