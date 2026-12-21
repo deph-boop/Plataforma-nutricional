@@ -122,6 +122,8 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.69 | Ficha de receta con foto grande (ampliable) y abajo macros, ingredientes y preparación (pedido "como en NeatEat") | Hecho 2026-12-14 (MASTER_SPEC §62) | tests/test_db.py::test_app_ficha_receta |
 | 4.70 | Dictar la despensa, colación de proteína automática, vista Diario/Semanal con costo por comida y costo en caja (despensa = $0) | Hecho 2026-12-21 (MASTER_SPEC §67) | tests/test_db.py::test_dictar_despensa, test_colacion_de_proteina_y_costo_en_caja |
 | 4.72 | Fotos del propietario: N° 189–1019 (786) | Hecho 2026-12-21 (MASTER_SPEC §68); faltan N° 820–859 y 1020–1559 | tests/test_db.py::test_detalle_recetas_con_nombres_de_ingredientes |
+| 4.73 | Lista exacta de recetas sin foto (N°, ID, nombre) para ChatGPT, al día tras cada importación | Hecho 2026-12-21 (MASTER_SPEC §69) | tests/test_db.py::test_lista_de_fotos_faltantes_al_dia |
+| 4.74 | Reemplazar las 820 fotos de menos de 700 px por su original más grande (si ChatGPT lo tiene) | Pendiente (propietario) | 4.73 |
 | 4.71 | Descontar las claras de las recetas desde los huevos enteros de la despensa | Pendiente | 4.70 |
 | 4.68 | Estudio visual E1–E3: precios compactos para la vitrina, miniaturas 480 px, catálogo fuera del HTML | Hecho (E2 §63, E3 §64, E1 §66) | 4.66 |
 

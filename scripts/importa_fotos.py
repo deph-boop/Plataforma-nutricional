@@ -201,6 +201,7 @@ def main(argv=None):
         html.write_text(s[:i] + json.dumps(datos, ensure_ascii=False, separators=(",", ":")) + s[fin:], encoding="utf-8")
         if html.resolve() == HTML.resolve():       # la lista de fotos del servidor deja estas recetas al final de la cola
             subprocess.run([sys.executable, str(RAIZ / "scripts" / "exporta_recetas_fotos.py")], check=True)
+            subprocess.run([sys.executable, str(RAIZ / "scripts" / "fotos_faltantes.py")], check=True)   # lista de las que faltan
     if a.hoja: hoja_contacto(hoja, a.hoja)
     antiguas = 0 if a.probar else miniaturas_faltantes(destino)   # fotos de antes que aún no tenían miniatura
     total = sum(1 for r in recetas if str(r.get("img", "")).startswith("datos/fotos_propias/"))

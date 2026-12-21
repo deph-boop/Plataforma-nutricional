@@ -1174,3 +1174,18 @@ Pedido: "quiero empezar a crear todas las imágenes… por tandas… ChatGPT va 
 - Arreglo: scripts/exporta_recetas_fotos.py leía los nombres de ingredientes del catálogo dentro del HTML, que ya no
   está ahí (§66); al rehacer recetas_detalle quedaban como "?". Ahora lee app/datos/catalogo.json. Prueba:
   test_detalle_recetas_con_nombres_de_ingredientes.
+
+## 69. LISTA EXACTA DE FOTOS QUE FALTAN (2026-12-21, pedido del propietario)
+- scripts/fotos_faltantes.py escribe data/fotos/faltantes.csv (N°, id_app, nombre original del CSV de prompts,
+  categoría, estado, archivo_jpg), data/fotos/faltantes_prompts.csv (lo mismo + prompt) y data/fotos/FALTANTES.md.
+  Lo corre importa_fotos.py después de cada importación, así la lista queda siempre al día.
+- estado: "recuperar" = N° antes del último entregado (1019): ya se generó y no llegó; "generar" = después.
+  Hoy: 578 faltan = 40 por recuperar (N° 820–859) + 538 por generar (N° 1020–1549, 1552–1559).
+  Cuadra con ChatGPT: 1.022 generadas − 982 en la app = 40 (el lote 820–859).
+- archivo_jpg = ID sin prefijo: con ese nombre la foto se asocia sola; ninguno pisa una foto existente.
+- Calidad (medida): 982 fotos 5:4 en JPEG calidad 80, a lo más 1000×800 (no se agrandan). 805 llegaron de 550–699 px
+  de ancho, 55 de 700–999, 107 de ≥ 1000 y 15 de menos de 550. Promedio 66 KB; miniaturas 480×384, 31 KB.
+  En iPhone (3 px por punto) la cuadrícula usa 171 puntos = 513 px: la miniatura de 480 px se ve nítida. La ficha usa
+  390 puntos = 1.170 px: una foto de 570 px se agranda ≈ 2 veces y se ve algo suave. Para las que faltan conviene
+  entregarlas de 1250×1000 (mínimo 1000×800); las de 565 px se pueden cambiar después con --reemplazar.
+- Prueba: test_lista_de_fotos_faltantes_al_dia.

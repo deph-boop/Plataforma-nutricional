@@ -1,4 +1,8 @@
 # Cambios
+## 2026-12-21 · Lista exacta de fotos que faltan
+- scripts/fotos_faltantes.py → data/fotos/faltantes.csv, faltantes_prompts.csv y FALTANTES.md (578: 40 por recuperar,
+  538 por generar); importa_fotos.py la actualiza sola. Prueba: test_lista_de_fotos_faltantes_al_dia (MASTER_SPEC §69).
+
 ## 2026-12-21 · 786 fotos más del propietario
 - datos: 786 fotos + miniaturas (982 de 1.560 recetas con foto); índice data/fotos/indices/indice_2026-12-21.csv; 6 hojas de contacto.
 - scripts/exporta_recetas_fotos.py lee app/datos/catalogo.json (antes dejaba ingredientes "?"). Prueba nueva (MASTER_SPEC §68).

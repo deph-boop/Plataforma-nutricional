@@ -1360,3 +1360,19 @@ def test_detalle_recetas_con_nombres_de_ingredientes():
                 n += 1; malos += i.get("n") in (None, "", "?")
     assert n > 10000 and malos == 0, (n, malos)
     assert "catalogo.json" in (ROOT / "scripts" / "exporta_recetas_fotos.py").read_text(encoding="utf-8")
+
+
+def test_lista_de_fotos_faltantes_al_dia():
+    """§69 data/fotos/faltantes.csv = exactamente las recetas sin foto propia (N°, ID, nombre original), sin repetidos;
+    el archivo sugerido no pisa ninguna foto que ya está en la app."""
+    import csv
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import fotos_faltantes
+    r = fotos_faltantes.calcula()
+    with open(ROOT / "data" / "fotos" / "faltantes.csv", encoding="utf-8", newline="") as f:
+        filas = list(csv.DictReader(f, delimiter=";"))
+    assert [x["id_app"] for x in filas] == [x["id_app"] for x in r["faltantes"]]     # al día con la app
+    assert len(filas) + r["con_foto"] == r["total"]
+    assert len({x["id_app"] for x in filas}) == len(filas) == len({x["archivo_jpg"] for x in filas})
+    assert all(x["numero"].isdigit() and x["receta"] and x["estado"] in ("recuperar", "generar") for x in filas)
+    assert not any((ROOT / "app" / "datos" / "fotos_propias" / x["archivo_jpg"]).exists() for x in filas)

@@ -2,6 +2,8 @@
 
 ## Estado actual (2026-12-21) — 982 RECETAS CON FOTO PROPIA
 - +786 fotos (N° 189–1019, MASTER_SPEC §68). Faltan 578: lote N° 820–859 y N° 1020–1549, 1552–1559.
+- Lista exacta para ChatGPT: data/fotos/faltantes.csv y FALTANTES.md (§69): 40 por recuperar + 538 por generar.
+  Recomendación: entregar las nuevas de 1250×1000 px; 805 de las actuales llegaron de 550–699 px.
 - Pendiente del propietario: rehacer los 7 smoothie bowl en vaso. Próxima acción: sellos "ALTO EN" (TASKS 4.65).
 
 ## Estado actual (2026-12-21) — DICTAR DESPENSA, COLACIÓN DE PROTEÍNA, DIARIO/SEMANAL
