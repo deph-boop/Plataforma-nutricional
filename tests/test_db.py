@@ -439,6 +439,10 @@ def test_supermarket_product_page_label(built, tmp_path):
     assert fila["ean"] == "7807910006596"
     assert fila["etiqueta"] == [363, 6.4, 79.7, None, None, None, None, 1250, 50, 20]
     assert data["p"][1][-1] is None and data["p"][2][-2:] == [None, None]
+    # QA 4.76: las filas de tiendas sin lector de fichas (Unimarc, Alvi) conservan su código de barras
+    data["p"].append(["Unimarc", "/u/p", "U", "7801234567890", None])
+    X.anexar_etiquetas(data, a)
+    assert data["p"][3][data["campos"].index("ean")] == "7801234567890"
 
     # carga a la base
     _, _, extracted = built
@@ -466,6 +470,7 @@ def test_app_planner_respects_constraints():
     html = HTML.read_text(encoding="utf-8")
     block = html[html.index("// PLANIFICADOR-INICIO"):html.index("// PLANIFICADOR-FIN")]
     js = """
+function vencidoDesp(){ return false; } function despensaUtil(){ return S.despensa||[]; }   // QA fase 2: lo vencido no cuenta (stub)
 const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };
 const sinTildes = t => String(t||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
 const DIAS = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
@@ -523,6 +528,7 @@ def test_app_planner_almuerzo_con_ensalada_y_reparto():
     html = HTML.read_text(encoding="utf-8")
     block = html[html.index("// PLANIFICADOR-INICIO"):html.index("// PLANIFICADOR-FIN")]
     js = """
+function vencidoDesp(){ return false; } function despensaUtil(){ return S.despensa||[]; }   // QA fase 2: lo vencido no cuenta (stub)
 const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };
 const sinTildes = t => String(t||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
 const DIAS = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
@@ -1291,6 +1297,7 @@ def test_colacion_de_proteina_y_costo_en_caja():
     html = HTML.read_text(encoding="utf-8")
     block = html[html.index("// PLANIFICADOR-INICIO"):html.index("// PLANIFICADOR-FIN")]
     js = """
+function vencidoDesp(){ return false; } function despensaUtil(){ return S.despensa||[]; }   // QA fase 2: lo vencido no cuenta (stub)
 const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };
 const sinTildes = t => String(t||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
 const DIAS = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
@@ -1385,6 +1392,7 @@ def test_claras_desde_huevos_de_la_despensa():
     html = HTML.read_text(encoding="utf-8")
     block = html[html.index("// HUEVOS-INICIO"):html.index("// HUEVOS-FIN")]
     js = """
+function vencidoDesp(){ return false; } function despensaUtil(){ return S.despensa||[]; }   // QA fase 2: lo vencido no cuenta (stub)
 const plano = t => String(t==null?"":t).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
 const A = {h:{id:"h", nombre:"Huevo, entero, crudo, fresco", cat:"Huevos", gramosPorUnidad:44}, c:{id:"c", nombre:"Huevos, grado A, grande, clara", cat:"Huevos"},
   y:{id:"y", nombre:"Huevo, yema, crudo, fresco", cat:"Huevos"}, d:{id:"d", nombre:"Huevo, entero, deshidratado", cat:"Huevos"}, p:{id:"p", nombre:"Pollo", cat:"Carnes"}};
@@ -1472,3 +1480,39 @@ console.log(JSON.stringify({huevoLibre:g(libre,"huevo"), huevoMin:g(conMin,"huev
                           "Once": ["pan:100"], "Cena": ["pollo:100", "aceite:50"]}
     assert r["sinOnce"]["Almuerzo"] == ["lentejas:100", "pan:100", "aceite:50"] and "Once" not in r["sinOnce"]
     assert r["nada"] is None
+
+
+def test_alergias_sin_falsos_negativos_conocidos():
+    """§73 QA fase 2: nombres que llevan el alérgeno aunque no lo digan (especies de pescado, «Moluscos, …», hummus,
+    pesto, lasaña, mayonnaise…) se detectan; los platos compuestos se buscan en los ingredientes y no en el nombre de una
+    receta casera; un producto envasado no se da por seguro hasta revisar su etiqueta; «tamari» no calza con «tamarindo»."""
+    html = HTML.read_text(encoding="utf-8")
+    tr = lambda a, b: html[html.index(a):html.index(b, html.index(a))]
+    js = """
+const sinTildes = t => String(t==null?"":t).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+const S = {prefs:{alergias:[], equipos:["Horno"]}};
+""" + tr("const ALERGENO_PAL", "const CARNE_PAL") + "const ESTILO_EXCLUYE = {};" + tr("const EQUIPO_PASOS", "function porcionesHogar") + """
+const A = {}; let n = 0;
+const rec = (nombre, ...ing) => ({nombre, pasos:[], ing: ing.map(x=>{ const id = "a"+(n++); A[id] = typeof x === "string" ? {nombre:x} : x; return {alim:id}; })});
+const prueba = (al, r) => { S.prefs.alergias = [al]; return compatibilidad(r, id=>A[id]); };
+const casos = {
+  pescado: prueba("pescado", rec("Pescado al horno", "Abadejo de Alaska, crudo")).ok,
+  moluscos: prueba("moluscos", rec("Salteado", "Moluscos, jibia, especies mixtas, crudo")).ok,
+  mariscos: prueba("crustáceos", rec("Arroz", "Surtido de mariscos al agua")).ok,
+  hummus: prueba("sésamo", rec("Tostada", "Hummus, comercial")).ok,
+  pesto: prueba("frutos secos", rec("Fideos", "Pesto, listo para servir")).ok,
+  lasana: prueba("trigo", rec("Almuerzo", "Lasaña vegetal, congelado")).ok,
+  mayo: prueba("huevo", rec("Sándwich", {nombre:"Aderezo", nombreOriginal:"Real Mayo Mayonnaise"})).ok,
+  panqueCasero: prueba("trigo", rec("Panqueques de avena y plátano", "Avena", "Plátanos, crudo", "Huevo, entero, crudo")).ok,
+  envasado: prueba("maní", rec("Colación", {nombre:"Barra Quinoa Cacao", ref:"ean:7801234567890"})).motivos.join(" "),
+  envasadoRevisado: prueba("maní", rec("Colación", {nombre:"Barra Quinoa Cacao", ref:"ean:7801234567891", etiquetaOk:{alergias:["maní"], fecha:"2026-12-21"}})).ok,
+  revisadoOtraAlergia: prueba("leche", rec("Colación", {nombre:"Barra Quinoa Cacao", ref:"ean:7801234567892", etiquetaOk:{alergias:["maní"]}})).ok,
+  tamarindo: prueba("soya", rec("Jugo", "Tamarindos, crudo")).ok,
+  sinAlergia: (S.prefs.alergias = [], compatibilidad(rec("Colación", {nombre:"Barra", ref:"ean:1"}), id=>A[id]).ok)
+};
+console.log(JSON.stringify(casos));"""
+    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    for k in ["pescado", "moluscos", "mariscos", "hummus", "pesto", "lasana", "mayo", "revisadoOtraAlergia"]:
+        assert r[k] is False, k
+    assert r["panqueCasero"] is True and r["tamarindo"] is True and r["envasadoRevisado"] is True and r["sinAlergia"] is True
+    assert "producto envasado sin revisar" in r["envasado"]
