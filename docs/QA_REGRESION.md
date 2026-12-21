@@ -36,6 +36,6 @@ quedaron en tests/test_db.py y tests/test_qa_perfiles.py.
 ## Lo que NO se probó
 - Teléfonos reales (solo emulación de Chromium); Safari/WebKit no está instalado en este entorno.
 - Sincronización entre dos teléfonos (necesita la cuenta y la base de producción).
-- Lector de pantalla real y contraste de colores con herramienta (solo nombres, etiquetas, alt e idioma).
+- Lector de pantalla real y navegación solo con teclado (se revisaron nombres, etiquetas, alt, idioma y contraste automático).
 - Rendimiento con usuarios reales (solo laboratorio: red lenta y CPU ×4 simuladas).
 - Precios en vivo de supermercados (no se hicieron nuevas extracciones).
