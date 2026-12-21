@@ -1164,3 +1164,13 @@ Pedido: "quiero empezar a crear todas las imágenes… por tandas… ChatGPT va 
   (≈ $7.302 al día), Colación agregada; tope $35.000 → 174 g, $37.816 (≈ $5.402 al día; 2 días bajo la meta).
 - Pendiente: las claras de las recetas son otro alimento ("Huevos, clara") y no se descuentan de los huevos enteros.
 - Pruebas: test_dictar_despensa, test_colacion_de_proteina_y_costo_en_caja, test_despensa_sin_cantidad_no_se_compra.
+
+## 68. 786 FOTOS MÁS DEL PROPIETARIO (2026-12-21)
+- 6 zips (40 lotes, N° 189 a 1019) con inventario_maestro.csv (lote, archivo, sha256), sin columna id_app. El ID se
+  tomó del nombre del archivo: casa:<nombre>, o fit:/rec:<nombre> en 28 casos; siempre un solo ID posible. Control
+  cruzado: el N° de cada receta (CSV de prompts) cae dentro del rango de su lote en las 786. Índice guardado en
+  data/fotos/indices/indice_2026-12-21.csv; hojas de contacto data/fotos/hojas/2026-12-21_parte_1..6.jpg.
+- Resultado: 982 de 1.560 recetas con foto propia. Faltan 578: el lote N° 820–859 (40) y N° 1020–1549 y 1552–1559 (538).
+- Arreglo: scripts/exporta_recetas_fotos.py leía los nombres de ingredientes del catálogo dentro del HTML, que ya no
+  está ahí (§66); al rehacer recetas_detalle quedaban como "?". Ahora lee app/datos/catalogo.json. Prueba:
+  test_detalle_recetas_con_nombres_de_ingredientes.

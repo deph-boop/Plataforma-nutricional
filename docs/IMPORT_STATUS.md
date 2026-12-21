@@ -26,6 +26,7 @@ Punto de recuperación: la importación es idempotente; volver a ejecutarla cont
 | 2026-12-03 | Jumbo, catálogo online (páginas de categoría, schema.org) | lectura del día | 23.335 productos, 20 categorías | — | — | — | 0 (0 sin precio) | Completado: 770 visitas, sin bloqueos | `scripts/import_supermercado.py … --tiendas jumbo` |
 | 2026-12-03 | Santa Isabel, catálogo online | lectura del día | 8.957 productos, 13 categorías | — | — | — | 0 | Completado: 237 visitas, sin bloqueos | `scripts/import_supermercado.py … --tiendas santaisabel` |
 | 2026-12-14 | Fotos del propietario (ChatGPT), 2 zips + índice CSV | parte 1 (N° 1–135) y parte 2 (N° 136–188) | 186 JPG | 186 recetas con foto nueva (+10 originales = 196) | — | — | 0 (0 hash distinto, 0 ID sin receta, 0 duplicados) | Completado | `scripts/importa_fotos.py <zip> --indice data/fotos/indices/indice_parte_N.csv` |
+| 2026-12-21 | Fotos del propietario (ChatGPT), 6 zips + inventario_maestro.csv (lote, archivo, sha256) | 40 lotes, N° 189–1019 (falta el lote 820–859) | 786 JPG | 786 recetas con foto nueva (total 982 de 1.560) | — | — | 0 (0 hash distinto, 0 sin receta, 0 duplicados, 0 fuera del rango de su lote) | Completado | índice armado con id = nombre de archivo (casa:/fit:/rec:, único): data/fotos/indices/indice_2026-12-21.csv; `scripts/importa_fotos.py <carpeta> --indice …` |
 
 Supermercados online (2026-12-03): con precio por kilo/litro/unidad de la tienda 21.002 (Jumbo) y 7.907 (Santa Isabel);
 en oferta 5.320 / 2.288; con precio tarjeta 772 / 131; agotados 1.565 / 53; sin tamaño 377 / 87.

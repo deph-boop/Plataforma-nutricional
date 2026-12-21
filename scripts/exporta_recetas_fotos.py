@@ -12,6 +12,7 @@ HTML = RAIZ / "app" / "Mi alimentacion v1.4.html"
 SALIDA = RAIZ / "app" / "datos" / "recetas_fotos.json"
 DETALLE = RAIZ / "app" / "datos" / "recetas_detalle"   # bloques de 100 recetas con ingredientes completos y pasos (ficha visual)
 BLOQUE = 100
+CATALOGO = RAIZ / "app" / "datos" / "catalogo.json"
 PROMPTS = RAIZ / "data" / "fotos" / "recetas_prompts.csv"   # prompts del propietario (hechos con ChatGPT, 2026-12-10), por nombre de receta
 
 def prompts_propietario():
@@ -36,6 +37,8 @@ NO_SE_VE = re.compile(r"^(sal|aceite|agua|especias|pimienta|oregano|comino|vinag
 def main():
     html = HTML.read_text(encoding="utf-8")
     cat = {m.group(1): m.group(2) for m in re.finditer(r'\{"i":"([^"]+)","n":"([^"]+)"', html)}
+    if CATALOGO.exists():   # desde 2026-12-14 (§66) el catálogo ya no va dentro del HTML: app/datos/catalogo.json
+        cat.update({x["i"]: x["n"] for x in json.loads(CATALOGO.read_text(encoding="utf-8")) if x.get("i") and x.get("n")})
     alims = {m.group(1): m.group(2) for m in re.finditer(r'\{"id":"([^"]+)","nombre":"([^"]+)","cat"', html)}
     rs = recetas(html)
     def ings(r):

@@ -1,5 +1,9 @@
 # Progreso
 
+## Estado actual (2026-12-21) — 982 RECETAS CON FOTO PROPIA
+- +786 fotos (N° 189–1019, MASTER_SPEC §68). Faltan 578: lote N° 820–859 y N° 1020–1549, 1552–1559.
+- Pendiente del propietario: rehacer los 7 smoothie bowl en vaso. Próxima acción: sellos "ALTO EN" (TASKS 4.65).
+
 ## Estado actual (2026-12-21) — DICTAR DESPENSA, COLACIÓN DE PROTEÍNA, DIARIO/SEMANAL
 - Dictar la despensa, colación de proteína automática, vista Diario/Semanal y costo en caja (MASTER_SPEC §67).
 - Pendiente: descontar claras desde los huevos enteros de la despensa (TASKS 4.71). Fotos: el propietario genera más

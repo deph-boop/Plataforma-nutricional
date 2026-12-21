@@ -1,4 +1,8 @@
 # Cambios
+## 2026-12-21 · 786 fotos más del propietario
+- datos: 786 fotos + miniaturas (982 de 1.560 recetas con foto); índice data/fotos/indices/indice_2026-12-21.csv; 6 hojas de contacto.
+- scripts/exporta_recetas_fotos.py lee app/datos/catalogo.json (antes dejaba ingredientes "?"). Prueba nueva (MASTER_SPEC §68).
+
 ## 2026-12-21 · Dictar la despensa, colación de proteína, Diario/Semanal y costo en caja
 - app: Despensa → dictar o escribir lo que tengo (lector local); lo anotado sin cantidad no se compra; el planificador
   cuenta lo de la despensa como $0 en caja y arma una colación de proteína en los días que faltan; Mi semana →

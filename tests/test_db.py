@@ -1347,3 +1347,16 @@ def test_despensa_sin_cantidad_no_se_compra():
     html = HTML.read_text(encoding="utf-8")
     assert html.count("if(t.hay && t.g==null)") == 2                                # lista de compras y resumen de la compra
     assert 'id="dicta-desp"' in html and 'id="ver-diario"' in html
+
+
+def test_detalle_recetas_con_nombres_de_ingredientes():
+    """§66/§68: el catálogo ya no va en el HTML; exporta_recetas_fotos.py debe leer app/datos/catalogo.json para que la
+    ficha de cada receta muestre el nombre de sus ingredientes (nunca "?")."""
+    import glob
+    n = malos = 0
+    for f in glob.glob(str(ROOT / "app" / "datos" / "recetas_detalle" / "*.json")):
+        for r in json.loads(pathlib.Path(f).read_text(encoding="utf-8")).values():
+            for i in r.get("ing", []):
+                n += 1; malos += i.get("n") in (None, "", "?")
+    assert n > 10000 and malos == 0, (n, malos)
+    assert "catalogo.json" in (ROOT / "scripts" / "exporta_recetas_fotos.py").read_text(encoding="utf-8")

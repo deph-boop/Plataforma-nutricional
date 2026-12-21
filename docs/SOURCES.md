@@ -168,6 +168,9 @@ Una visita por sitio a robots.txt y portada desde GitHub Actions (run 4785230793
 - 2026-12-14: +186 imágenes del propietario (ChatGPT), entregadas en 2 zips con índice (data/fotos/indices/: N°, receta,
   id_app, archivo, sha256). Mismo uso y crédito. Asociadas por id_app exacto con hash verificado
   (`scripts/importa_fotos.py <zip> --indice <csv>`). Total: 196 recetas con foto propia.
+- 2026-12-21: +786 imágenes del propietario (ChatGPT), 6 zips con inventario_maestro.csv (lote, archivo, sha256).
+  El ID de la receta es el nombre del archivo (casa:, fit: o rec:, único en el recetario) y el N° de cada receta cae
+  dentro del rango de su lote. Hash verificado. Mismo uso y crédito. Total: 982 recetas con foto propia.
 
 
 ## 2026-12-10 · Dictado de comidas
