@@ -190,3 +190,14 @@ Una visita por sitio a robots.txt y portada desde GitHub Actions (run 4785230793
 ## 2026-12-14 · Estudio de eficiencia, tipografía y color
 - Guías públicas (web.dev, W3C/WCAG 2.2, Apple HIG, MDN, Material 3, estudios de color y alimentación). Solo lectura,
   citadas con enlace en docs/ESTUDIO_EFICIENCIA_VISUAL.md §5. No se copió contenido ni se importaron datos.
+
+## 2026-12-21 · Sellos «ALTO EN» (§71)
+- Ley 20.606 (BCN): https://www.bcn.cl/leychile/navegar?idLey=20606 — y DS 13/2015, que agrega el art. 120 bis y la
+  Tabla N°1 al DS 977: https://www.bcn.cl/leychile/navegar?i=1078836 . bcn.cl y minsal.cl no se pueden abrir desde
+  esta sesión (red limitada); los límites se confirmaron con una búsqueda web: borrador de la tabla
+  (https://ciperchile.cl/pdfs/2014/11/alimentos/PRIMER-BORRADOR-DE-REGLAMENTO.pdf) y resumen de las etapas del
+  decreto publicado (https://www.carey.cl/api/archivo/nuevo-decreto-que-modifica-el-reglamento-sanitario-de-los-alimentos?lang=es):
+  etapa final sólidos 275 kcal / 400 mg / 10 g / 4 g, líquidos 70 kcal / 100 mg / 5 g / 3 g por 100 g o ml.
+  Pendiente: cotejar con el texto oficial en BCN cuando haya acceso.
+- Datos usados: tabla de la ficha de Jumbo / Santa Isabel (x.et), etiquetas Open Food Facts y USDA FoodData Central
+  del catálogo (m.az, m.sat, s, k). No se agregaron fuentes nuevas.

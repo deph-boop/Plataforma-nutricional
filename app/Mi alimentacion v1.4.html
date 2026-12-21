@@ -98,6 +98,10 @@ details>summary{padding:.6rem 0;cursor:pointer}
 .barra > i.cerca{background:var(--ambar)}
 .pastilla{display:inline-block;font-size:var(--t2);padding:.12rem .45rem;border-radius:99px;background:var(--suave);color:var(--gris);margin-right:.25rem}
 .pastilla.ok{background:var(--verde-cl);color:var(--verde)}
+.sellos{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem;margin:.3rem 0}
+.sello{display:inline-block;background:#141414;color:#fff;border:1px solid #fff;outline:1px solid #141414;border-radius:6px;padding:.15rem .45rem;font-size:var(--t1);font-weight:800;letter-spacing:.02em}
+.sello.quizas{background:transparent;color:var(--tinta);outline:none;border:1px dashed var(--gris)}
+.sellos-caja{margin:.6rem 0;padding:.6rem .75rem;border:1px solid var(--linea);border-radius:var(--radio);background:var(--blanco)}
 .pastilla.aviso{background:var(--aviso-bg);color:var(--ambar)}
 .item{display:flex;gap:.7rem;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--linea)}
 .item:last-child{border-bottom:0}
@@ -1724,6 +1728,7 @@ function vistaRecetaDetalle2(rec, avisoPrefs){
   ${avisoPrefs||""}
   <h3 class="ficha-h">Por porción${c.pesoPorcion>0 ? ` · ${r0(c.pesoPorcion)} g` : ""}</h3>
   ${macrosFicha(c.porPorcion, m, k=>minimo(c.porPorcion,k))}${avisoIncompleto(c.porPorcion)}
+  ${bloqueSellos(sellosMiReceta(rec, c))}
   <div class="ficha-costo">💰 <strong>${clp(c.costoPorcion)}</strong> por porción · ${clp(c.costo)} en total</div>
     ${c.faltan.length?`<div class="aviso" style="margin-top:.6rem">Receta incompleta: faltan los valores nutricionales de ${esc(c.faltan.join(", "))}.</div>`:""}
     ${c.sinPrecio.length?`<div class="aviso" style="margin-top:.6rem">Costo incompleto: falta el precio de ${esc(c.sinPrecio.join(", "))}.</div>`:""}
@@ -2215,6 +2220,7 @@ function vistaFichaRecetario(){
   <h3 class="ficha-h">Por porción</h3>
   ${macrosFicha({kcal:x.kcal, prot:x.prot, carb:x.carb, gras:x.gras}, metas(), ()=>x.sinDato ? "≥ " : "")}
   ${x.sinDato ? `<div class="chico">A algún ingrediente le faltan datos: las cifras son un mínimo.</div>` : ""}
+  ${bloqueSellos(sellosRecetario(r))}
   <div class="ficha-costo">💰 ${costo ? `<strong>${costo}</strong> · precio online sin tarjeta` : (hayPrecios() || PA_ESTADO==="error" ? "sin precio" : "cargando precios…")}${x.sinPrecio.length ? `<div class="chico">sin precio: ${esc(x.sinPrecio.slice(0,4).join(", "))}</div>` : ""}</div>
   ${boton}
   <div class="tarjeta" style="margin-top:.9rem">
@@ -2492,20 +2498,120 @@ const ET = ["k","p","h","g","sat","az","fi","s","porcion","porciones"];
 function nutSuper(x){
   if(x.et){ const o = Object.fromEntries(ET.map((c,i)=>[c, x.et[i]])); o.tipo = "ficha"; return o; }
   const c = catPorId(x.al); if(!c) return null;
-  return {k:c.k, p:c.p, h:c.h, g:c.g, fi:c.fi, s:c.s, tipo: x.en==="e" ? "off" : "generico", nombre:c.n};
+  const m = c.m || {};
+  return {k:c.k, p:c.p, h:c.h, g:c.g, sat:m.sat, az:m.az, fi:c.fi, s:c.s, tipo: x.en==="e" ? "off" : "generico", nombre:c.n};
 }
 function protPorMil(x){           // gramos de proteína por cada $1.000 (solo productos por kilo o litro con nutrición)
   const c = nutSuper(x);
   if(!c || c.p == null || !(x.pk > 0) || medidaDe(x) === "un") return null;
   return c.p * 10 / x.pk * 1000;
 }
+/* ---------- SELLOS-INICIO ---------- */
+/* §71 Sellos «ALTO EN» (Ley 20.606 y DS 977 art. 120 bis, límites vigentes desde 2019), por 100 g o 100 ml.
+   Se calculan con la tabla nutricional que tiene la app: son una referencia. En un envase manda lo que dice el envase,
+   y la ley no los exige a preparaciones caseras. Dato que falta no se inventa: si no se puede descartar, «sin dato». */
+const SELLOS_LIM = {solido:{az:10, sat:4, s:400, k:275}, liquido:{az:5, sat:3, s:100, k:70}};
+const SELLOS_TXT = {az:"AZÚCARES", sat:"GRASAS SATURADAS", s:"SODIO", k:"CALORÍAS"};
+const SELLOS_Q = ["az","sat","s","k"];
+/* n100: valores por 100 (null = sin dato). min100: lo ya sumado aunque falte algún ingrediente (si supera, es alto igual).
+   cota: lo máximo posible (azúcares ≤ hidratos, saturadas ≤ grasas): si queda bajo el límite, no lleva ese sello. */
+function sellosAltoEn(n100, liquido, cota, min100){
+  const L = SELLOS_LIM[liquido ? "liquido" : "solido"], altos = [], sinDato = [];
+  SELLOS_Q.forEach(q=>{
+    const v = n100 ? n100[q] : null;
+    if(v != null && isFinite(v)){ if(v > L[q]) altos.push(q); return; }
+    const m = min100 ? min100[q] : null, c = cota ? cota[q] : null;
+    if(m != null && isFinite(m) && m > L[q]) altos.push(q);
+    else if(!(c != null && isFinite(c) && c <= L[q])) sinDato.push(q);
+  });
+  return {altos, sinDato};
+}
+const numS = v => (v == null || v === "" || !isFinite(parseFloat(String(v).replace(",",".")))) ? null : parseFloat(String(v).replace(",","."));
+/* Plato: items = [{g, n, k, s, az, sat, h, gr}] de la receta entera; peso = gramos del plato.
+   dudaPeso = el plato gana agua al cocer (arroz, fideos, legumbres secas…) y el peso es el crudo: un «alto» puede no serlo. */
+function sellosPlato(items, peso, liquido, dudaPeso){
+  if(!(peso > 0)) return null;
+  const t = {k:0, s:0, az:0, sat:0}, cota = {az:0, sat:0}, falta = {k:[], s:[], az:[], sat:[]};
+  items.forEach(i=>{
+    const f = (+i.g||0)/100; if(!(f > 0)) return;
+    SELLOS_Q.forEach(q=>{ const v = numS(i[q]); if(v != null) t[q] += v*f; else falta[q].push(i.n); });
+    const az = numS(i.az), h = numS(i.h), sat = numS(i.sat), gr = numS(i.gr);
+    cota.az += (az != null ? az : h != null ? Math.max(0, h) : Infinity)*f;
+    cota.sat += (sat != null ? sat : gr != null ? gr : Infinity)*f;
+  });
+  const p = 100/peso, n100 = {}, min100 = {};
+  SELLOS_Q.forEach(q=>{ min100[q] = t[q]*p; n100[q] = falta[q].length ? null : t[q]*p; });
+  const r = sellosAltoEn(n100, liquido, {az:cota.az*p, sat:cota.sat*p, s:null, k:null}, min100);
+  r.quizas = dudaPeso ? r.altos.splice(0) : [];
+  r.faltan = [...new Set(r.sinDato.flatMap(q=>falta[q]))];
+  r.n100 = min100;
+  return r;
+}
+const SELLO_SECO = /\b(arroz|mote|fideos?|pastas?|spaghetti|espagueti|tallarines?|macarrones?|quinoa|lentejas?|porotos?|garbanzos?|arvejas?|cuscus|trigo|cebada|polenta|semola|chuchoca|avena)\b/;
+const esSecoQueRinde = nombre => { const t = sinTildes(String(nombre||"")); return SELLO_SECO.test(t) && /\b(crud|sec)/.test(t) && !/cocid|hervid|enlatad|conserva/.test(t); };
+const pasosConAgua = pasos => /agua|caldo|hierv|cuec|cocer|cocina/.test(sinTildes((pasos||[]).join(" ")));
+const esLiquidoPlato = nombre => /^(batido|jugo|licuado|limonada|leche|te |infusion|smoothie(?! bowl))/.test(sinTildes(String(nombre||"")));
+/* Recetario: ingredientes desde el catálogo; el peso es el crudo (el catálogo no trae rendimiento al cocer). */
+function sellosRecetario(r){
+  if(CAT_ESTADO !== "listo") return null;
+  let peso = 0, seco = 0;
+  const items = (r.ing||[]).map(i=>{ const c = catPorId(i.ref), g = +i.g||0; peso += g;
+    if(!c) return {g, n:i.ref};
+    if(esSecoQueRinde(c.n)) seco += g;
+    const m = c.m || {};
+    return {g, n:c.n.split(",")[0], k:c.k, s:c.s, az:m.az, sat:m.sat, h:c.h, gr:c.g}; });
+  return sellosPlato(items, peso, esLiquidoPlato(r.nombre), seco >= 0.1*peso && pasosConAgua(r.pasos));
+}
+/* Mis recetas: peso pesado por la persona o crudo × rendimiento (calculaReceta). */
+function sellosMiReceta(rec, c){
+  let seco = 0, crudo = 0;
+  const items = (rec.ing||[]).map(i=>{ const a = alimento(i.alim), g = +i.g||0; crudo += g;
+    if(!a) return {g, n:"ingrediente eliminado"};
+    if(esSecoQueRinde(a.nombre) && !(numS(a.factorCocido) > 0)) seco += g;
+    const m = a.micro || {};
+    return {g, n:a.nombre.split(",")[0], k:a.kcal, s:a.sod, az:m.az, sat:m.sat, h:a.carb, gr:a.gras}; });
+  const f = c && c.porciones && rec.porciones ? (rec.porciones/c.porciones) : 1;   // peso de la receta base
+  const peso = c ? c.pesoFinal*f : crudo;
+  return sellosPlato(items, peso, esLiquidoPlato(rec.nombre), !(c && c.pesado) && seco >= 0.1*crudo && pasosConAgua(rec.pasos));
+}
+const selloHtml = (q, clase) => `<span class="sello${clase?" "+clase:""}">ALTO EN ${SELLOS_TXT[q]}</span>`;
+function bloqueSellos(res){
+  if(!res) return "";
+  const n = res.altos.length, txtSD = res.sinDato.map(q=>SELLOS_TXT[q].toLowerCase()).join(" y ");
+  const nota = n >= 2 ? `🔴 ${n} sellos: mejor como algo ocasional.` : n === 1 ? "🟡 1 sello: ojo con la cantidad." :
+    res.quizas.length ? "🟡 Podría llevar sello (ver abajo)." : res.sinDato.length ? `⚪ Sin sellos en lo revisado · ${esc(txtSD)} sin dato.` : "🟢 Sin sellos: bajo todos los límites.";
+  return `<div class="sellos-caja"><div class="sellos">${res.altos.map(q=>selloHtml(q)).join("")}${res.quizas.map(q=>selloHtml(q,"quizas")).join("")}</div>
+    <div class="chico"><strong>${nota}</strong></div>
+    ${res.quizas.length ? `<div class="chico">Calculado con el peso crudo: al cocer, el arroz, los fideos o las legumbres absorben agua y la cifra baja, así que quizás no llegue al límite.</div>` : ""}
+    ${res.altos.includes("az") || res.quizas.includes("az") ? `<div class="chico">Cuenta todo el azúcar, también el natural de la fruta, la leche o la miel.</div>` : ""}
+    ${res.sinDato.length && res.faltan.length ? `<div class="chico">Sin dato de ${esc(txtSD)} en: ${esc(res.faltan.slice(0,4).join(", "))}.</div>` : ""}
+    <div class="chico">Referencia por 100 g del plato con los límites de la Ley 20.606 para envases (la ley no se aplica a lo casero).</div></div>`;
+}
+/* Producto del supermercado: con su tabla propia (ficha o etiqueta Open Food Facts); nunca con un genérico aproximado. */
+/* Sin sellos: bebidas alcohólicas (tienen su propia norma), fórmulas infantiles (exentas) y lo que no es alimento. */
+const SELLO_NO_CAT = ["botilleria","belleza-y-cuidado-personal","electro-y-tecnologia","farmacia","hogar","jugueteria","limpieza","mascotas","cuidado-personal-y-bebe","hogar-jugueteria-y-libreria"];
+const SELLO_NO_NOM = /\b(vinos?|cervezas?|aguardiente|pisco|whisky|vodka|ron|gin|licor|espumante|champana|sidra|cognac|amaretto|tequila|brandy|vermouth|mezcal|baileys|sake|fo?r?mula infantil|formula lactea)\b|\d\s*°/;
+const esLiquidoProducto = x => x.u === "ml" || /\b\d+([.,]\d+)?\s*(ml|cc|l|lt|lts|litros?)\b/.test(sinTildes(x.nombre||"")) ||
+  /^(leche|bebida|jugo|nectar|agua|kefir|yogur(t)? (batido|bebible|liquido)|te helado|refresco)\b/.test(sinTildes(x.nombre||""));
+function sellosProducto(x, c){
+  if(SELLO_NO_CAT.includes(x.cat) || SELLO_NO_NOM.test(sinTildes(x.nombre||""))) return null;
+  c = c || nutSuper(x);
+  if(!c || (c.tipo !== "ficha" && c.tipo !== "off")) return null;
+  return sellosAltoEn({k:numS(c.k), s:numS(c.s), az:numS(c.az), sat:numS(c.sat)}, esLiquidoProducto(x), {az:numS(c.h), sat:numS(c.g)});
+}
+function lineaSellosProducto(x, c){
+  const r = sellosProducto(x, c); if(!r) return "";
+  if(!r.altos.length) return r.sinDato.length ? "" : `<div class="chico">✓ Sin sellos «ALTO EN» según su tabla</div>`;
+  return `<div class="sellos">${r.altos.map(q=>selloHtml(q)).join("")}<span class="chico">según su tabla · manda el envase</span></div>`;
+}
+/* ---------- SELLOS-FIN ---------- */
 function lineaNutSuper(x){
   if(!x.et && !x.al) return "";
   if(!x.et && CAT_ESTADO !== "listo") return `<div class="chico">${CAT_ESTADO==="error" ? "" : "Nutrición: cargando…"}</div>`;
   const c = nutSuper(x); if(!c) return "";
   const pr = protPorMil(x);
   const origen = c.tipo==="ficha" ? "🏷 Etiqueta (ficha del supermercado)" : c.tipo==="off" ? "🥗 Etiqueta del producto" : `🥗 Como «${esc(c.nombre)}» (aprox.)`;
-  return `<div class="chico">${origen}: ${c.k!=null ? r0(c.k)+" kcal" : "kcal sin dato"}${c.p!=null ? " · "+r1(c.p)+" g prot" : ""} por 100 g${c.porcion ? ` · porción ${r0(c.porcion)} g` : ""}${pr ? ` · ${r1(pr)} g prot por $1.000` : ""}</div>`;
+  return `<div class="chico">${origen}: ${c.k!=null ? r0(c.k)+" kcal" : "kcal sin dato"}${c.p!=null ? " · "+r1(c.p)+" g prot" : ""} por 100 g${c.porcion ? ` · porción ${r0(c.porcion)} g` : ""}${pr ? ` · ${r1(pr)} g prot por $1.000` : ""}</div>${lineaSellosProducto(x, c)}`;
 }
 const CAT_SUPER = {"despensa":"Abarrotes","lacteos-y-quesos":"Lácteos","lacteos-huevos-y-congelados":"Lácteos","quesos-y-fiambres":"Lácteos",
   "carniceria":"Carnes","carnes-y-pescados":"Carnes","fiambreria-y-encurtidos":"Carnes","frutas-y-verduras":"Verduras",

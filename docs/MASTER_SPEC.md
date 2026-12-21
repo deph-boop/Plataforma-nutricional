@@ -1204,3 +1204,26 @@ Pedido: "quiero empezar a crear todas las imágenes… por tandas… ChatGPT va 
 - Límite: el costo en caja revisa que alcance para cada porción, no el total de la semana; la lista de compras sí
   descuenta el total (compra lo que falte).
 - Prueba: test_claras_desde_huevos_de_la_despensa.
+
+## 71. SELLOS «ALTO EN» Y NOTA SIMPLE (2026-12-21, TASKS 4.65, PLAN_AUTONOMO n.º 8)
+- Límites (Ley 20.606; DS 13/2015 que agrega el art. 120 bis al DS 977, Tabla N°1, etapa final vigente desde
+  junio de 2019): sólidos por 100 g → 275 kcal, 400 mg sodio, 10 g azúcares, 4 g grasas saturadas; líquidos por
+  100 ml → 70 kcal, 100 mg, 5 g, 3 g. Ver SOURCES (fuentes revisadas y lo que no se pudo abrir desde esta sesión).
+- Productos del supermercado: solo con su propia tabla (ficha del sitio o etiqueta Open Food Facts), nunca con un
+  genérico aproximado. Se muestran como etiquetas negras «ALTO EN …» (no imitan el octógono oficial) con la nota
+  «según su tabla · manda el envase», o «✓ Sin sellos según su tabla». Líquido = unidad ml o «1,5 L / 500 cc» en el
+  nombre, o leche, bebida, jugo, néctar, agua, kéfir. Sin sellos: alcohol (norma propia), fórmulas infantiles
+  (exentas) y lo que no es alimento.
+- Recetas (recetario y mis recetas): referencia por 100 g del plato, con nota simple 🟢 sin sellos / 🟡 1 / 🔴 2 o más,
+  ⚪ si falta un dato. Se avisa que la ley no se aplica a lo casero y que el azúcar incluye el natural.
+- Dato que falta no se inventa: si lo ya sumado supera el límite, es «alto»; si no, se usa el tope seguro
+  (azúcares ≤ hidratos, saturadas ≤ grasas); si el tope tampoco lo descarta, queda «sin dato» y se nombra el
+  ingrediente (p. ej. Avena, Arroz crudo: sin dato de azúcares en USDA).
+- Peso del plato: mis recetas usan el peso pesado o crudo × rendimiento; el recetario, el crudo. Si un 10 % o más
+  del peso es arroz, fideos, legumbres, mote, etc. crudos y los pasos lo cuecen en agua, un «alto» pasa a «quizás»
+  (etiqueta punteada): con el agua la cifra baja.
+- Recuento (scripts en el momento del cambio): recetario 1.560 → 1.042 🟢 sin sellos, 96 con 1, 32 con 2, 1 con 3,
+  6 solo «quizás», 383 ⚪ sin sellos en lo revisado pero con un dato faltante (casi siempre azúcares de avena o arroz).
+  Supermercado: 18.994 productos con tabla propia evaluados → 12.872 con algún sello, 5.510 sin sellos, 612 sin dato;
+  los otros 22.536 no tienen tabla propia, solo un genérico, o están excluidos.
+- Prueba: test_sellos_alto_en.

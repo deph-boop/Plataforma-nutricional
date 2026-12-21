@@ -1403,3 +1403,40 @@ console.log(JSON.stringify({sin, con, poco, partes: ["c","y","d","p"].map(i=>par
     assert r["poco"]["mapa"] == {"h": 500, "c": 660, "p": 300}                    # 1 kg no alcanza: se compran claras
     assert r["partes"][0] == pytest.approx(1 - 17 / 50.3) and r["partes"][1] == pytest.approx(17 / 50.3)
     assert r["partes"][2:] == [None, None] and r["entero"] == [True, False]
+
+
+def test_sellos_alto_en():
+    """§71 Sellos «ALTO EN» (Ley 20.606): límites por 100 g / 100 ml, dato que falta no se inventa (azúcares ≤ hidratos y
+    saturadas ≤ grasas sirven de tope), y un plato con arroz o legumbres crudas que se cuecen en agua queda en «quizás»."""
+    html = HTML.read_text(encoding="utf-8")
+    block = html[html.index("/* ---------- SELLOS-INICIO"):html.index("/* ---------- SELLOS-FIN")]
+    js = """
+const sinTildes = t => String(t==null?"":t).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+const esc = s => s; const CAT_ESTADO = "listo";
+const CAT = {q:{i:"q", n:"Queso fresco", k:250, s:600, h:3, g:18, m:{az:null, sat:11}}, p:{i:"p", n:"Pan, marraqueta", k:270, s:550, h:55, g:2, m:{az:2, sat:0.4}},
+  t:{i:"t", n:"Tomate, crudo", k:18, s:5, h:3.9, g:0.2, m:{az:2.6, sat:0.03}}, a:{i:"a", n:"Arroz, blanco, crudo", k:360, s:1, h:80, g:0.6, m:{sat:0.2}}};
+const catPorId = i => CAT[i];
+""" + block + """
+const prod = (et, nombre, u) => sellosProducto({nombre, u, cat:"despensa"}, {k:et[0], s:et[1], az:et[2], sat:et[3], h:et[4], g:et[5], tipo:"ficha"});
+console.log(JSON.stringify({
+  galleta: prod([447, 700, 8, 9, 70, 17], "Galletas 140 g", "g"),
+  bebida: prod([42, 10, 10.6, 0, 10.6, 0], "Bebida cola 1,5 L", "g"),
+  sinAz: prod([380, 5, null, 0.5, 8, 1], "Maní 200 g", "g"),
+  azSD: prod([360, 5, null, 0.5, 70, 1], "Harina 1 kg", "g"),
+  vino: prod([81, null, null, null, null, null], "Vino Malbec 13,5° 750 cc", "ml"),
+  generico: sellosProducto({nombre:"Pan", u:"g"}, {k:270, tipo:"generico"}),
+  tostada: sellosRecetario({nombre:"Tostada con queso", ing:[{ref:"p", g:60}, {ref:"q", g:50}], pasos:["Tuesta el pan"]}),
+  ensalada: sellosRecetario({nombre:"Ensalada de tomate", ing:[{ref:"t", g:200}], pasos:["Corta"]}),
+  arroz: sellosRecetario({nombre:"Arroz", ing:[{ref:"a", g:80}, {ref:"t", g:20}], pasos:["Cuece el arroz en agua"]})
+}));"""
+    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    assert r["galleta"] == {"altos": ["sat", "s", "k"], "sinDato": []}
+    assert r["bebida"]["altos"] == ["az"]                     # líquido por el «1,5 L»: límite 5 g, 70 kcal
+    assert r["sinAz"] == {"altos": ["k"], "sinDato": []}     # 8 g de hidratos: el azúcar no puede pasar de 10
+    assert r["azSD"]["sinDato"] == ["az"] and "az" not in r["azSD"]["altos"]
+    assert r["vino"] is None and r["generico"] is None
+    t = r["tostada"]                                          # queso sin dato de azúcar, pero 3 g de hidratos: se descarta
+    assert t["altos"] == ["sat", "s"] and t["sinDato"] == [] and t["quizas"] == []
+    assert r["ensalada"]["altos"] == [] and r["ensalada"]["sinDato"] == []
+    a = r["arroz"]                                            # 291 kcal/100 g con peso crudo, pero el arroz absorbe agua
+    assert a["altos"] == [] and a["quizas"] == ["k"] and a["sinDato"] == ["az"] and a["faltan"] == ["Arroz"]

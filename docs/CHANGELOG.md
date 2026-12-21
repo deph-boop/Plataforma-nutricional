@@ -1,4 +1,8 @@
 # Cambios
+## 2026-12-21 · Sellos «ALTO EN»
+- app: sellos de la Ley 20.606 en productos del supermercado con tabla propia y en las fichas de recetas (por 100 g, con
+  nota 🟢/🟡/🔴/⚪); dato faltante = «sin dato», nunca 0. Prueba: test_sellos_alto_en (MASTER_SPEC §71).
+
 ## 2026-12-21 · Claras desde tus huevos
 - app: la lista de compras no pide claras ni yemas si tus huevos enteros alcanzan (clara 66 % del huevo, USDA); el
   costo en caja las cuenta $0. Prueba: test_claras_desde_huevos_de_la_despensa (MASTER_SPEC §70).
