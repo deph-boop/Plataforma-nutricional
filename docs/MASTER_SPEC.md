@@ -1242,3 +1242,16 @@ Pedido: "quiero empezar a crear todas las imágenes… por tandas… ChatGPT va 
 - Simulación en iPhone (perfil de prueba, mínimo 4 huevos): menú $2.755 al día (sin mínimo $2.606); en la semana
   queda en caja $19.005 (≈ 7 × $2.715), primera compra $26.007 con envases completos. Sin errores.
 - Prueba: test_menu_barato_minimos_y_reparto_en_la_semana.
+
+## 73. QA FASE 2: AUDITORÍA DEL CONSUMIDOR (2026-12-21, rama qa/auditoria-consumidor-fase-2)
+- Hallazgos, perfiles, pruebas y puntaje: docs/QA_FASE_2.md, QA_HALLAZGOS.md, QA_PERFILES.md, QA_REGRESION.md.
+- Reglas nuevas (obligatorias):
+  1. Una alergia manda sobre una comida fijada (📌) o una sobra: si choca, sale del plan y el resumen avisa.
+  2. Lo vencido se muestra («N vencidos») pero no cuenta como disponible: ni lista, ni costo en caja, ni cocina.
+  3. Un costo con un precio faltante se muestra «≥ $X» o «sin precio», nunca como exacto ni $0.
+  4. Montos en pesos «40.000» = cuarenta mil. Negativo o 0 personas no se guardan; presupuesto 0 = «sin presupuesto».
+  5. Producto envasado (supermercado/OFF) con alergias: no es seguro hasta que la persona revise el envase y lo marque.
+  6. Modo seguro (menores): sin metas personales; si el día queda bajo la referencia general de 2.000 kcal de las
+     etiquetas, las porciones se agrandan (hasta 1,5), nunca se achican. (Pendiente de confirmación del propietario.)
+  7. Al re-armar después de marcar compras, «Te falta comprar» cuenta lo marcado como ya en la despensa.
+

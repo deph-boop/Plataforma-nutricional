@@ -1,5 +1,14 @@
 # Progreso
 
+## Estado actual (2026-12-21) — QA FASE 2 (rama qa/auditoria-consumidor-fase-2, PR #3 borrador, sin publicar)
+- 17 perfiles sintéticos, semana de 7 días, casos límite y 7 tamaños de pantalla (docs/QA_FASE_2.md, MASTER_SPEC §73).
+- Integra el piloto QA (PR #2): en producción un menor de 16 que pide «bajar» recibe −20 % de calorías (P0).
+- Corregido en la rama: alergias por sobre comidas fijadas, 1.452 → 11 falsos negativos de alérgenos, «Me sobró»
+  rompía Armar semana, vencidos contaban como disponibles, recobro tras comprar, «$0» con precio faltante,
+  «40.000» = $40, presupuesto 0/negativo. Puntaje 58 → 86 (qa/fase2/puntaje.py).
+- Esperando al propietario: autorizar publicar/fusionar; decidir QA2-02 (piso general para menores), QA2-09
+  (primera compra) y QA2-10 (penalización de envases vs calorías). Próxima acción: según esa decisión.
+
 ## Estado actual (2026-12-21) — SELLOS «ALTO EN» Y MENÚ BARATO A LA SEMANA
 - Productos del supermercado (con su tabla) y recetas muestran los sellos de la Ley 20.606 y una nota 🟢🟡🔴 (§71).
 - Menú barato → «Pasar este menú a mi semana» y mínimos por alimento (§72).
@@ -20,6 +29,31 @@
 - Dictar la despensa, colación de proteína automática, vista Diario/Semanal y costo en caja (MASTER_SPEC §67).
 - Pendiente: descontar claras desde los huevos enteros de la despensa (TASKS 4.71). Fotos: el propietario genera más
   (desde N° 189). Próxima acción: PLAN_AUTONOMO §3 n.º 8 — sellos "ALTO EN" (Ley 20.606) y nota simple (TASKS 4.65).
+
+## Estado actual (2026-12-17) — PILOTO IA-QA: PERFILES FICTICIOS (issue #1, rama pilot/qa-perfiles, PR borrador)
+- 12 perfiles ficticios probados en Chromium (tests/qa_perfiles_prueba.mjs). Metabolismo basal, gasto diario, macros,
+  costo por ingrediente y por porción, presupuesto al 90 % y alerta del 15 %: coinciden con el cálculo a mano.
+- Corregido: menores de 18 ya no reciben déficit ni superávit y ven el aviso de consultar a un profesional;
+  "no me gusta: pescado/mariscos" excluye todas las especies (antes quedaban 92 recetas de pescado).
+- Pendiente (informe qa/pilot-qa-perfiles.md, H-3 a H-7): aviso cuando el plan no alcanza las calorías, primera compra
+  con envases completos sobre el presupuesto, EAN de Unimarc/Alvi y origen de los precios Líder del 3-12.
+- Ronda 1 de ChatGPT atendida: modo seguro completo para menores y edad sin dato (H-1/H-5); presupuesto separado en
+  consumo, caja y precios faltantes → 0 de 12 perfiles confirmados dentro del máximo (H-4, bloqueo para el propietario).
+- Ronda 2 (final) recibida: sin más cambios de código. Quedan para autorización del propietario: el motor en modo seguro
+  independiente de la biometría (4.79), el presupuesto por caja en la app (4.80/4.74) y los precios de Líder (4.77);
+  también alergias más allá del texto (4.81) y la bienvenida y accesibilidad (4.82).
+- Autorizado por el propietario (sin gastos) y hecho: modo seguro sin biometría también en el planificador (4.78/4.79) y
+  presupuesto confirmado por caja con avisos (4.73/4.74/4.80). La caja baja en 10 de 12 perfiles, pero ninguno cabe en el
+  máximo sin despensa, y la app ahora lo dice.
+- Precios de Líder revisados (4.77): venían en el archivo original del propietario (consulta manual del 3-12, sin lector
+  en el repo); registrado en SOURCES y la bienvenida ya no dice "sin precios". Nuevo: "Dónde compras" no filtra precios (4.84).
+- El propietario decidió mantener los precios de Líder del 3-12 como referencia antigua.
+- "Dónde compras" ahora filtra los precios de referencia (4.84, autorizado). Sin elección no cambia nada; con una
+  elección, los alimentos sin precio en esas tiendas quedan "sin precio" y el presupuesto dice "no confirmado".
+- Observaciones restantes atendidas: vista Presupuesto arreglada (4.83), alergias con "puede contener" (4.81, avance),
+  bienvenida por teclado y accesibilidad (4.82) y EAN de Unimarc/Alvi recuperados (4.76).
+- Próxima acción: el propietario revisa el PR borrador. No hacer merge. Pendiente: alérgenos de etiqueta y trazas (4.81)
+  y probar con un lector de pantalla real (4.82). No hacer merge.
 
 ## Estado actual (2026-12-14) — APP LIVIANA, INSTALABLE Y SIN INTERNET
 - Catálogo fuera del HTML (5,3 → 1,6 MB) + manifest, ícono y sw.js (MASTER_SPEC §66). Sin internet funciona con lo ya
