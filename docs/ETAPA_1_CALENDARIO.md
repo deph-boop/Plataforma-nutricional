@@ -4,6 +4,8 @@ Encargo: «Prompt maestro complementario — Mi alimentación», del propietario
 sobre `qa/fase-3-p0` (PR #4). PR en borrador, **sin fusionar ni publicar**. Se trabaja por etapas sobre el código
 existente, sin duplicar funciones.
 
+> **Etapa 2 (respuesta a la auditoría E1 del PR #5):** ver docs/ETAPA_2_AUDITORIA_E1.md.
+
 ## 1. Estado de cada punto del encargo
 | § | Tema | Estado | Dónde / nota |
 |---|---|---|---|

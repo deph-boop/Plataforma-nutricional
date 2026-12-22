@@ -1,4 +1,17 @@
 # Cambios
+## 2026-12-22 · Etapa 2 · auditoría E1 del PR #5 (rama fase-4-calendario-panel, borrador, sin publicar)
+- worker: /api/sync2 con revisiones y escritura condicional (409). La API v1 solo lee una vez que la cuenta usa la v2.
+- app: sincronización por registro con sellos de Lamport, lápidas, mezcla a tres vías, subida de lo combinado y
+  cancelación al cambiar de cuenta o código. Botón para recuperar lo que había en el equipo. Un cambio de cuenta ya
+  no copia el código de sincronización a la otra cuenta.
+- app: inventario acumulado por fecha (también lo cocinado); validador único de precios; precio mayorista con mínimo;
+  historial de precios quitados; una sola cuenta del mes civil (panel del día y Presupuesto).
+- app: comidas que chocan con el perfil se avisan en el mes y se reemplazan al completar; «No se encontró una
+  alternativa adecuada dentro del presupuesto»; el botón «Completar» cuenta solo las comidas obligatorias.
+- app: la migración no revive borrados; «Lo comí» con porción consumida; el aviso deja el foco en «Entendido» y el foco
+  vuelve al botón tras redibujar.
+- qa: qa/etapa2/etapa2.mjs (25 grupos); la captura de etapa 1 ya no oculta la barra de pestañas; tope de tiempo por
+  prueba.
 ## 2026-12-22 · QA fase 3 · P0, 3.ª ronda (rama qa/fase-3-p0, borrador, sin publicar)
 - app: motor financiero único (F3.finanzas) en Inicio, Mi semana, Compras, Presupuesto, resumen y menús alternativos;
   plan atado a su versión e invalidado por peso, estatura, actividad, objetivo, metas, hogar, integrantes y más; importar

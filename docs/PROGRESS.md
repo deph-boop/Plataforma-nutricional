@@ -1,5 +1,27 @@
 # Progreso
 
+## Estado actual (2026-12-22) — ETAPA 2 · AUDITORÍA E1 DEL PR #5 (rama fase-4-calendario-panel, PR #5 borrador, sin publicar)
+- Correcciones de los 5 bloques de la auditoría (docs/ETAPA_2_AUDITORIA_E1.md):
+  - sincronización por revisiones del servidor (409 si otro equipo escribió antes), sellos de Lamport, lápidas y aislamiento en curso;
+  - inventario acumulado por fecha y validador único de precios;
+  - mayorista con mínimo e historial de precios; una sola cuenta del mes civil;
+  - reemplazo de comidas que chocan (también fijadas) y «No se encontró una alternativa adecuada dentro del presupuesto»;
+  - «84 contra 73» explicado: eran ensaladas incluidas en el almuerzo;
+  - la migración ya no revive borrados; porciones consumidas aparte de las planificadas;
+  - el panel práctico se verificó en pantalla.
+- Hallazgo nuevo corregido: al cambiar de cuenta, un guardado tardío copiaba el código de sincronización a la otra cuenta.
+- Pruebas (commit 9980c38, html cdbf83b1d259):
+  - etapa 2: 24 PASS, 1 NOT_RUN (125/126); antes, con 41ffd82: 2 PASS, 21 FAIL;
+  - etapa 1: 144/146;
+  - matriz: 29 PASS, 4 NOT_RUN, 1 BLOCKED (264/269);
+  - ronda 3: 99/101;
+  - auditoría: 0 errores;
+  - pytest: 96 OK, 1 omitida (USDA, sin red).
+- Pendiente:
+  - D1 real y lector de pantalla real;
+  - el HTML queda a 1,1 KB del tope de 2 MiB (siguiente paso: sacar recetario.json del HTML).
+- Próxima acción: nueva auditoría independiente del PR #5. No fusionar, publicar ni desplegar.
+
 ## Estado actual (2026-12-22) — QA FASE 3 · P0, 3.ª RONDA (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
 - 2.ª auditoría independiente (ChatGPT) → 8 correcciones: motor financiero único en todas las pantallas (regresión
   40.000/30.000/20.000 → exceso 10.000), plan atado a su versión e invalidado por cualquier dato de planificación,

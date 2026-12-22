@@ -1,0 +1,2695 @@
+{
+ "etapa": 2,
+ "auditoria": "E1 (PR #5, c4b4b11 / 41ffd82)",
+ "html_sha": "cdbf83b1d259",
+ "base_commit": "9980c38",
+ "html_igual_a_commit": true,
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "reloj": "2027-01-04T10:00:00-03:00",
+ "zona": "America/Santiago",
+ "navegador": "Chromium 158.0.8127.36",
+ "resumen": {
+  "PASS": 24,
+  "NOT_RUN": 1
+ },
+ "comprobaciones": {
+  "total": 126,
+  "PASS": 125,
+  "NOT_RUN": 1
+ },
+ "pruebas": [
+  {
+   "id": "e2_b1_relojes_identicos",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "crear la cuenta (A) y conectar el segundo equipo (B) con el servidor real del repositorio",
+     "ok": true,
+     "detalle": [
+      {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 9,
+       "conflictos": 0,
+       "pendiente": false
+      },
+      {
+       "ok": true,
+       "bajadas": 9,
+       "subidas": 0,
+       "conflictos": 0,
+       "pendiente": false
+      }
+     ]
+    },
+    {
+     "nombre": "tres sincronizaciones sin error",
+     "ok": true,
+     "detalle": [
+      {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 2,
+       "conflictos": 0,
+       "pendiente": false
+      },
+      {
+       "ok": true,
+       "bajadas": 2,
+       "subidas": 2,
+       "conflictos": 0,
+       "pendiente": false
+      },
+      {
+       "ok": true,
+       "bajadas": 2,
+       "subidas": 1,
+       "conflictos": 0,
+       "pendiente": false
+      }
+     ]
+    },
+    {
+     "nombre": "los dos equipos tienen exactamente el mismo plan por fecha, gastos y registro de comidas",
+     "ok": true,
+     "detalle": {
+      "nA": 2,
+      "nB": 2
+     }
+    },
+    {
+     "nombre": "se conservan las dos ediciones (11/01 de A, 18/01 de B) y el borrado del 05/01 hecho en B",
+     "ok": true,
+     "detalle": {}
+    },
+    {
+     "nombre": "gastos: 7.000 de A y 3.000 de B, una vez cada uno; registro de comidas: el de A y el de B (no se reemplazó la sección)",
+     "ok": true,
+     "detalle": {
+      "A": [
+       "qa-A",
+       "qa-B"
+      ],
+      "reg": [
+       "reg-A",
+       "reg-B"
+      ]
+     }
+    },
+    {
+     "nombre": "cada equipo sigue mirando su semana (la vista no viaja)",
+     "ok": true,
+     "detalle": [
+      "2027-01-04",
+      "2027-01-04"
+     ]
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "fA": {
+     "gastos": [
+      "qa-A",
+      "qa-B"
+     ],
+     "registro": [
+      "reg-A",
+      "reg-B"
+     ],
+     "vivos": {
+      "2027-01-11|Almuerzo": "myhaed3u3c6g1m4x313v0r2q",
+      "2027-01-18|Cena": "myhaed4e6e1f4d6j2o6b0f1q"
+     },
+     "pres": {},
+     "lunes": "2027-01-04",
+     "L": 2131,
+     "rev": {
+      "perfil": 1,
+      "prefs": 4,
+      "tiendas": 1,
+      "alimentos": 1,
+      "precios": 1,
+      "recetas": 1,
+      "registro": 3,
+      "compras": 1,
+      "despensa": 1
+     }
+    },
+    "fB": {
+     "gastos": [
+      "qa-A",
+      "qa-B"
+     ],
+     "registro": [
+      "reg-A",
+      "reg-B"
+     ],
+     "vivos": {
+      "2027-01-11|Almuerzo": "myhaed3u3c6g1m4x313v0r2q",
+      "2027-01-18|Cena": "myhaed4e6e1f4d6j2o6b0f1q"
+     },
+     "pres": {},
+     "lunes": "2027-01-04",
+     "L": 2131,
+     "rev": {
+      "perfil": 1,
+      "prefs": 3,
+      "tiendas": 1,
+      "alimentos": 1,
+      "precios": 1,
+      "recetas": 1,
+      "registro": 3,
+      "compras": 1,
+      "despensa": 1
+     }
+    },
+    "ss": [
+     {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 2,
+      "conflictos": 0,
+      "pendiente": false
+     },
+     {
+      "ok": true,
+      "bajadas": 2,
+      "subidas": 2,
+      "conflictos": 0,
+      "pendiente": false
+     },
+     {
+      "ok": true,
+      "bajadas": 2,
+      "subidas": 1,
+      "conflictos": 0,
+      "pendiente": false
+     }
+    ]
+   },
+   "ms": 4362
+  },
+  {
+   "id": "e2_b1_relojes_desfasados",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "el reloj de B está 3 días atrás del de A",
+     "ok": true,
+     "detalle": {
+      "hA": "2027-01-04T13:00:04.643Z",
+      "hB": "2027-01-01T13:00:04.313Z"
+     }
+    },
+    {
+     "nombre": "B recibió los 300.000 de A antes de corregir",
+     "ok": true,
+     "detalle": 300000
+    },
+    {
+     "nombre": "gana la corrección de B (250.000) en los dos equipos, aunque la hora de B sea 3 días menor (con la hora del equipo habría ganado A)",
+     "ok": true,
+     "detalle": {
+      "A": 250000,
+      "B": 250000,
+      "tB": 1798808404369,
+      "tA": 1799067604651,
+      "horaGanaria": "A (300.000)"
+     }
+    },
+    {
+     "nombre": "B adelantado 5 días cambia el 20/01; A (hora menor) lo cambia después de verlo: queda el de A en los dos",
+     "ok": true,
+     "detalle": {
+      "A": {
+       "rec": "myhaed315d58264y19282g01",
+       "porciones": 2,
+       "t": 1799067604934
+      },
+      "B": {
+       "rec": "myhaed315d58264y19282g01",
+       "porciones": 2,
+       "t": 1799067604934
+      }
+     }
+    },
+    {
+     "nombre": "todas las sincronizaciones sin error",
+     "ok": true,
+     "detalle": []
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "fA": {
+     "2027-01": {
+      "monto": 250000,
+      "reserva": 10,
+      "t": 1798808404369
+     }
+    },
+    "fB": {
+     "2027-01": {
+      "monto": 250000,
+      "reserva": 10,
+      "t": 1798808404369
+     }
+    }
+   },
+   "ms": 5067
+  },
+  {
+   "id": "e2_b1_reloj_cambia_en_sesion",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "el reloj de A retrocedió a 02/01 durante la sesión",
+     "ok": true,
+     "detalle": "2027-01-02T13:00:00.006Z"
+    },
+    {
+     "nombre": "el último cambio (A: 180.000, hecho con la hora atrasada) gana sobre el anterior de B (210.000) en los dos equipos",
+     "ok": true,
+     "detalle": {
+      "A": {
+       "monto": 180000,
+       "reserva": 10,
+       "t": 1798894800005
+      },
+      "B": {
+       "monto": 180000,
+       "reserva": 10,
+       "t": 1798894800005
+      }
+     }
+    },
+    {
+     "nombre": "contador de Lamport: nunca baja aunque el reloj baje (A y B iguales tras sincronizar)",
+     "ok": true,
+     "detalle": {
+      "LA": 2131,
+      "LB": 2131
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "fA": {
+     "2027-02": {
+      "monto": 180000,
+      "reserva": 10,
+      "t": 1798894800005
+     }
+    },
+    "fB": {
+     "2027-02": {
+      "monto": 180000,
+      "reserva": 10,
+      "t": 1798894800005
+     }
+    }
+   },
+   "ms": 4546
+  },
+  {
+   "id": "e2_b1_simultaneo_mismo_registro",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "misma hora en los dos equipos",
+     "ok": true,
+     "detalle": {
+      "tA": 1799071200000,
+      "tB": 1799071200000
+     }
+    },
+    {
+     "nombre": "los dos equipos terminan con el MISMO valor, el del equipo de identificador mayor (regla determinista, no la hora)",
+     "ok": true,
+     "detalle": {
+      "A": 111000,
+      "B": 111000,
+      "esperado": 111000,
+      "devs": [
+       "eda71ee1d95b09095",
+       "ebac3d4737bbd406c"
+      ]
+     }
+    },
+    {
+     "nombre": "el valor que perdió queda anotado como conflicto (no se pierde en silencio)",
+     "ok": true,
+     "detalle": [
+      222000
+     ]
+    },
+    {
+     "nombre": "sincronizaciones sin error",
+     "ok": true,
+     "detalle": [
+      {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 1,
+       "conflictos": 0,
+       "pendiente": false
+      },
+      {
+       "ok": true,
+       "bajadas": 1,
+       "subidas": 0,
+       "conflictos": 1,
+       "pendiente": false
+      },
+      {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 0,
+       "conflictos": 0,
+       "pendiente": false
+      },
+      {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 0,
+       "conflictos": 0,
+       "pendiente": false
+      }
+     ]
+    }
+   ],
+   "actual": {
+    "fA": {
+     "2027-03": {
+      "monto": 111000,
+      "reserva": 10,
+      "t": 1799071200000
+     }
+    },
+    "fB": {
+     "2027-03": {
+      "monto": 111000,
+      "reserva": 10,
+      "t": 1799071200000
+     }
+    },
+    "conf": [
+     222000
+    ]
+   },
+   "ms": 3941
+  },
+  {
+   "id": "e2_b1_combinado_se_sube",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "la subida de B falló (sin internet) y B ya tenía lo combinado (gasto de A + el suyo)",
+     "ok": true,
+     "detalle": {
+      "sFalla": {
+       "ok": false,
+       "error": "Failed to fetch",
+       "cancelada": false
+      },
+      "g": [
+       "qa-A1",
+       "qa-B1"
+      ]
+     }
+    },
+    {
+     "nombre": "después de recargar, B sabe que tiene algo sin subir",
+     "ok": true,
+     "detalle": true
+    },
+    {
+     "nombre": "en la siguiente sincronización B sube lo combinado y A recibe el gasto de B (los dos con 10.000)",
+     "ok": true,
+     "detalle": {
+      "ss": [
+       {
+        "ok": true,
+        "bajadas": 0,
+        "subidas": 0,
+        "conflictos": 0,
+        "pendiente": false
+       },
+       {
+        "ok": true,
+        "bajadas": 1,
+        "subidas": 1,
+        "conflictos": 0,
+        "pendiente": false
+       }
+      ],
+      "A": [
+       "qa-A1",
+       "qa-B1"
+      ],
+      "B": [
+       "qa-A1",
+       "qa-B1"
+      ]
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "fA": [
+     "qa-A1",
+     "qa-B1"
+    ],
+    "fB": [
+     "qa-A1",
+     "qa-B1"
+    ]
+   },
+   "ms": 5089
+  },
+  {
+   "id": "e2_b1_borrados_persistentes",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "antes: B tenía el gasto, la comida registrada y la comida del 13/01",
+     "ok": true,
+     "detalle": [
+      "qa-borra"
+     ]
+    },
+    {
+     "nombre": "después: lo borrado en A no vuelve en ninguno de los dos (ni tras recargar B)",
+     "ok": true,
+     "detalle": {
+      "A": [
+       "reg-B2"
+      ],
+      "B": [
+       "reg-B2"
+      ]
+     }
+    },
+    {
+     "nombre": "lo que B cambió mientras tanto (presupuesto de enero y su once) sí llegó a A",
+     "ok": true,
+     "detalle": {
+      "2027-01": {
+       "monto": 150000,
+       "reserva": 10,
+       "t": 1799067604117
+      }
+     }
+    },
+    {
+     "nombre": "sincronizaciones sin error",
+     "ok": true,
+     "detalle": []
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "fA": {
+     "gastos": [],
+     "registro": [
+      "reg-B2"
+     ],
+     "vivos": {},
+     "pres": {
+      "2027-01": {
+       "monto": 150000,
+       "reserva": 10,
+       "t": 1799067604117
+      }
+     },
+     "lunes": "2027-01-04",
+     "L": 2134,
+     "rev": {
+      "perfil": 1,
+      "prefs": 5,
+      "tiendas": 1,
+      "alimentos": 1,
+      "precios": 1,
+      "recetas": 1,
+      "registro": 4,
+      "compras": 1,
+      "despensa": 1
+     }
+    },
+    "fB": {
+     "gastos": [],
+     "registro": [
+      "reg-B2"
+     ],
+     "vivos": {},
+     "pres": {
+      "2027-01": {
+       "monto": 150000,
+       "reserva": 10,
+       "t": 1799067604117
+      }
+     },
+     "lunes": "2027-01-04",
+     "L": 2134,
+     "rev": {
+      "perfil": 1,
+      "prefs": 5,
+      "tiendas": 1,
+      "alimentos": 1,
+      "precios": 1,
+      "recetas": 1,
+      "registro": 4,
+      "compras": 1,
+      "despensa": 1
+     }
+    }
+   },
+   "ms": 5496
+  },
+  {
+   "id": "e2_b1_aislamiento_en_curso",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "la sincronización en curso se canceló al cambiar de usuario",
+     "ok": true,
+     "detalle": {
+      "ok": false,
+      "cancelada": true,
+      "error": "La sincronización se canceló porque cambió la cuenta o el código."
+     }
+    },
+    {
+     "nombre": "nada de la cuenta sincronizada cayó en los datos del usuario que entró (beto): ni gastos ni código",
+     "ok": true,
+     "detalle": {
+      "betoPrefs": null,
+      "sync": null
+     }
+    },
+    {
+     "nombre": "los datos de ana quedaron guardados aparte, sin la respuesta a medias",
+     "ok": true,
+     "detalle": {
+      "ana": 596
+     }
+    },
+    {
+     "nombre": "un guardado tardío de la cuenta que salió no escribe en la que entró (ni preferencias ni código de sincronización)",
+     "ok": true,
+     "detalle": {
+      "sync": null,
+      "igual": true,
+      "codigoEnMemoria": false
+     }
+    },
+    {
+     "nombre": "con otro código conectado a mitad de camino, lo que llega de la cuenta anterior se descarta",
+     "ok": true,
+     "detalle": {
+      "r2": {
+       "ok": false,
+       "cancelada": true
+      },
+      "g2": []
+     }
+    },
+    {
+     "nombre": "el código 2 sincroniza su propia cuenta y no recibe nada de la del código 1",
+     "ok": true,
+     "detalle": {
+      "s3": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 9,
+       "conflictos": 0,
+       "pendiente": false
+      },
+      "g3": []
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "r1": {
+     "ok": false,
+     "cancelada": true,
+     "error": "La sincronización se canceló porque cambió la cuenta o el código."
+    },
+    "r2": {
+     "ok": false,
+     "cancelada": true
+    },
+    "g3": []
+   },
+   "ms": 8578
+  },
+  {
+   "id": "e2_b1_paso_v1_a_v2",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "la cuenta tenía datos de la versión 1 (2 secciones subidas con hora)",
+     "ok": true,
+     "detalle": [
+      200,
+      200
+     ]
+    },
+    {
+     "nombre": "el equipo nuevo recibe los datos de la versión 1 y los guarda en la 2",
+     "ok": true,
+     "detalle": {
+      "sB": {
+       "ok": true,
+       "bajadas": 2,
+       "subidas": 9,
+       "conflictos": 0,
+       "pendiente": false
+      },
+      "g": [
+       "qa-v1"
+      ],
+      "r": [
+       "reg-v1"
+      ]
+     }
+    },
+    {
+     "nombre": "la app vieja recibe 410 «Actualiza la app» y no borra el registro de comidas de la cuenta",
+     "ok": true,
+     "detalle": {
+      "viejo": {
+       "status": 410,
+       "error": "Actualiza la app (recarga la página) para seguir sincronizando."
+      },
+      "r": [
+       "reg-v1"
+      ]
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "fB": {
+     "gastos": [
+      "qa-v1"
+     ],
+     "registro": [
+      "reg-v1"
+     ],
+     "vivos": {},
+     "pres": {},
+     "lunes": "2027-01-04",
+     "L": 54,
+     "rev": {
+      "perfil": 1,
+      "prefs": 1,
+      "tiendas": 1,
+      "alimentos": 1,
+      "precios": 1,
+      "recetas": 1,
+      "registro": 1,
+      "compras": 1,
+      "despensa": 1
+     }
+    },
+    "viejo": {
+     "status": 410,
+     "error": "Actualiza la app (recarga la página) para seguir sincronizando."
+    }
+   },
+   "ms": 2594
+  },
+  {
+   "id": "e2_b1_respaldos_tras_recargar",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "revertir la migración responde ok",
+     "ok": true,
+     "detalle": {
+      "ok": true,
+      "posteriores": 2
+     }
+    },
+    {
+     "nombre": "tras recargar sigue el aviso con el botón «Recuperar»",
+     "ok": true,
+     "detalle": {
+      "aviso": true,
+      "boton": true
+     }
+    },
+    {
+     "nombre": "recuperar DESPUÉS de recargar devuelve las dos ediciones (cena del 20/01 y almuerzo del 07/01 para 2) y persiste",
+     "ok": true,
+     "detalle": {
+      "c": {
+       "cena": "mylkpwum2l5n711v6n1k3u0z",
+       "alm": {
+        "rec": "mylkpwu26i146n6z0c6z3l1f",
+        "porciones": 2
+       },
+       "pendiente": false
+      },
+      "a": {
+       "cena": "mylkpwum2l5n711v6n1k3u0z",
+       "alm": "mylkpwu26i146n6z0c6z3l1f"
+      }
+     }
+    },
+    {
+     "nombre": "al conectar, lo que había en B se reemplaza por lo de la cuenta (queda respaldado)",
+     "ok": true,
+     "detalle": {
+      "reg": false,
+      "gasto": false,
+      "msg": "Equipo conectado: 9 sección(es) recibida(s). Lo que había antes en este equipo quedó respaldado.",
+      "codigo": true
+     }
+    },
+    {
+     "nombre": "tras recargar, Sincronizar ofrece «Recuperar lo que había en este equipo» y lo devuelve (once y gasto)",
+     "ok": true,
+     "detalle": {
+      "hay": true,
+      "reg": true,
+      "gasto": true,
+      "msg": "Recuperé: 1 comida(s) registrada(s), 1 gasto(s). Se sincroniza enseguida."
+     }
+    },
+    {
+     "nombre": "lo recuperado se sincroniza: el otro equipo también lo recibe",
+     "ok": true,
+     "detalle": {
+      "ss": [
+       {
+        "ok": true,
+        "bajadas": 0,
+        "subidas": 2,
+        "conflictos": 0,
+        "pendiente": false
+       },
+       {
+        "ok": true,
+        "bajadas": 2,
+        "subidas": 1,
+        "conflictos": 0,
+        "pendiente": false
+       }
+      ],
+      "enA": {
+       "reg": true,
+       "gasto": true
+      }
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "a": {
+     "cena": "mylkpwum2l5n711v6n1k3u0z",
+     "alm": "mylkpwu26i146n6z0c6z3l1f"
+    },
+    "b": {
+     "aviso": true,
+     "boton": true
+    },
+    "c": {
+     "cena": "mylkpwum2l5n711v6n1k3u0z",
+     "alm": {
+      "rec": "mylkpwu26i146n6z0c6z3l1f",
+      "porciones": 2
+     },
+     "pendiente": false
+    },
+    "d": {
+     "hay": true,
+     "reg": true,
+     "gasto": true,
+     "msg": "Recuperé: 1 comida(s) registrada(s), 1 gasto(s). Se sincroniza enseguida."
+    }
+   },
+   "ms": 7732
+  },
+  {
+   "id": "e2_b1_d1_real",
+   "status": "NOT_RUN",
+   "checks": [
+    {
+     "nombre": "sincronización contra el D1 real de Cloudflare con dos equipos físicos",
+     "ok": null,
+     "detalle": "NOT_RUN: este entorno no llega a Cloudflare; las pruebas e2_b1_* usan el código real del servidor (worker/index.js) con SQLite en memoria y dos navegadores independientes"
+    }
+   ],
+   "actual": null,
+   "ms": 0
+  },
+  {
+   "id": "e2_b2_inventario_entre_semanas",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "lote de 500 g: semana 2 usa 200 g y compra 200 g (cálculo independiente FIFO por fecha); la semana 1 ya usó lo suyo antes",
+     "ok": true,
+     "detalle": {
+      "s1": {
+       "usa": 300,
+       "comprar": 0,
+       "antes": 0,
+       "pideEnLista": false,
+       "pasos": [
+        "04:100",
+        "05:100",
+        "06:100"
+       ]
+      },
+      "s2": {
+       "usa": 200,
+       "comprar": 200,
+       "antes": 300,
+       "pideEnLista": true,
+       "pasos": [
+        "11:100",
+        "12:100",
+        "13:0",
+        "14:0"
+       ]
+      },
+      "e2": {
+       "usa": 200,
+       "comprar": 200
+      }
+     }
+    },
+    {
+     "nombre": "lote de 500 g que vence el 11/01: semana 2 usa 100 g y compra 300 g (cálculo independiente FIFO por fecha); la semana 1 ya usó lo suyo antes",
+     "ok": true,
+     "detalle": {
+      "s1": {
+       "usa": 300,
+       "comprar": 0,
+       "antes": 0,
+       "pideEnLista": false,
+       "pasos": [
+        "04:100",
+        "05:100",
+        "06:100"
+       ]
+      },
+      "s2": {
+       "usa": 100,
+       "comprar": 300,
+       "antes": 300,
+       "pideEnLista": true,
+       "pasos": [
+        "11:100",
+        "12:0",
+        "13:0",
+        "14:0"
+       ]
+      },
+      "e2": {
+       "usa": 100,
+       "comprar": 300
+      }
+     }
+    },
+    {
+     "nombre": "lote de 500 g con 100 g reservados para otra cosa: semana 2 usa 100 g y compra 300 g (cálculo independiente FIFO por fecha); la semana 1 ya usó lo suyo antes",
+     "ok": true,
+     "detalle": {
+      "s1": {
+       "usa": 300,
+       "comprar": 0,
+       "antes": 0,
+       "pideEnLista": false,
+       "pasos": [
+        "04:100",
+        "05:100",
+        "06:100"
+       ]
+      },
+      "s2": {
+       "usa": 100,
+       "comprar": 300,
+       "antes": 300,
+       "pideEnLista": true,
+       "pasos": [
+        "11:100",
+        "12:0",
+        "13:0",
+        "14:0"
+       ]
+      },
+      "e2": {
+       "usa": 100,
+       "comprar": 300
+      }
+     }
+    },
+    {
+     "nombre": "500 g hoy + compra futura de 1 kg que llega el 13/01: semana 2 usa 400 g y compra 0 g (cálculo independiente FIFO por fecha); la semana 1 ya usó lo suyo antes",
+     "ok": true,
+     "detalle": {
+      "s1": {
+       "usa": 300,
+       "comprar": 0,
+       "antes": 0,
+       "pideEnLista": false,
+       "pasos": [
+        "04:100",
+        "05:100",
+        "06:100"
+       ]
+      },
+      "s2": {
+       "usa": 400,
+       "comprar": 0,
+       "antes": 300,
+       "pideEnLista": false,
+       "pasos": [
+        "11:100",
+        "12:100",
+        "13:100",
+        "14:100"
+       ]
+      },
+      "e2": {
+       "usa": 400,
+       "comprar": 0
+      }
+     }
+    },
+    {
+     "nombre": "la misma cantidad no se usa en dos semanas: uso semana 1 + uso semana 2 ≤ stock (500 g)",
+     "ok": true,
+     "detalle": {
+      "s1": 300,
+      "s2": 200
+     }
+    },
+    {
+     "nombre": "la lista de compras de la semana 2 pide el arroz que falta (interfaz real, Compras)",
+     "ok": true,
+     "detalle": {
+      "usa": 200,
+      "comprar": 200,
+      "antes": 300,
+      "pideEnLista": true,
+      "pasos": [
+       "11:100",
+       "12:100",
+       "13:0",
+       "14:0"
+      ]
+     }
+    },
+    {
+     "nombre": "cocinar el almuerzo del lunes deja 400 g en la despensa y la semana 2 sigue viendo 200 g (no 100): lo cocinado no se pide otra vez",
+     "ok": true,
+     "detalle": {
+      "coc": {
+       "hechos": 1,
+       "queda": 400
+      },
+      "s2c": {
+       "usa": 200,
+       "comprar": 200,
+       "antes": 200,
+       "pideEnLista": true,
+       "pasos": [
+        "11:100",
+        "12:100",
+        "13:0",
+        "14:0"
+       ]
+      }
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "base": {
+     "s1": {
+      "usa": 300,
+      "comprar": 0,
+      "antes": 0,
+      "pideEnLista": false,
+      "pasos": [
+       "04:100",
+       "05:100",
+       "06:100"
+      ]
+     },
+     "s2": {
+      "usa": 200,
+      "comprar": 200,
+      "antes": 300,
+      "pideEnLista": true,
+      "pasos": [
+       "11:100",
+       "12:100",
+       "13:0",
+       "14:0"
+      ]
+     },
+     "e1": [
+      {
+       "fecha": "2027-01-04",
+       "usa": 100,
+       "comprar": 0
+      },
+      {
+       "fecha": "2027-01-05",
+       "usa": 100,
+       "comprar": 0
+      },
+      {
+       "fecha": "2027-01-06",
+       "usa": 100,
+       "comprar": 0
+      }
+     ],
+     "e2": {
+      "usa": 200,
+      "comprar": 200
+     }
+    },
+    "vence": {
+     "s1": {
+      "usa": 300,
+      "comprar": 0,
+      "antes": 0,
+      "pideEnLista": false,
+      "pasos": [
+       "04:100",
+       "05:100",
+       "06:100"
+      ]
+     },
+     "s2": {
+      "usa": 100,
+      "comprar": 300,
+      "antes": 300,
+      "pideEnLista": true,
+      "pasos": [
+       "11:100",
+       "12:0",
+       "13:0",
+       "14:0"
+      ]
+     },
+     "e1": [
+      {
+       "fecha": "2027-01-04",
+       "usa": 100,
+       "comprar": 0
+      },
+      {
+       "fecha": "2027-01-05",
+       "usa": 100,
+       "comprar": 0
+      },
+      {
+       "fecha": "2027-01-06",
+       "usa": 100,
+       "comprar": 0
+      }
+     ],
+     "e2": {
+      "usa": 100,
+      "comprar": 300
+     }
+    },
+    "reserva": {
+     "s1": {
+      "usa": 300,
+      "comprar": 0,
+      "antes": 0,
+      "pideEnLista": false,
+      "pasos": [
+       "04:100",
+       "05:100",
+       "06:100"
+      ]
+     },
+     "s2": {
+      "usa": 100,
+      "comprar": 300,
+      "antes": 300,
+      "pideEnLista": true,
+      "pasos": [
+       "11:100",
+       "12:0",
+       "13:0",
+       "14:0"
+      ]
+     },
+     "e1": [
+      {
+       "fecha": "2027-01-04",
+       "usa": 100,
+       "comprar": 0
+      },
+      {
+       "fecha": "2027-01-05",
+       "usa": 100,
+       "comprar": 0
+      },
+      {
+       "fecha": "2027-01-06",
+       "usa": 100,
+       "comprar": 0
+      }
+     ],
+     "e2": {
+      "usa": 100,
+      "comprar": 300
+     }
+    },
+    "futura": {
+     "s1": {
+      "usa": 300,
+      "comprar": 0,
+      "antes": 0,
+      "pideEnLista": false,
+      "pasos": [
+       "04:100",
+       "05:100",
+       "06:100"
+      ]
+     },
+     "s2": {
+      "usa": 400,
+      "comprar": 0,
+      "antes": 300,
+      "pideEnLista": false,
+      "pasos": [
+       "11:100",
+       "12:100",
+       "13:100",
+       "14:100"
+      ]
+     },
+     "e1": [
+      {
+       "fecha": "2027-01-04",
+       "usa": 100,
+       "comprar": 0
+      },
+      {
+       "fecha": "2027-01-05",
+       "usa": 100,
+       "comprar": 0
+      },
+      {
+       "fecha": "2027-01-06",
+       "usa": 100,
+       "comprar": 0
+      }
+     ],
+     "e2": {
+      "usa": 400,
+      "comprar": 0
+     }
+    }
+   },
+   "ms": 1012
+  },
+  {
+   "id": "e2_b2_validador_precios",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "validador único: «1000abc», «1,5», 0, negativo, vacío, null y «1e3» se rechazan; «1.990», «$ 1.990» y «1990» = 1.990",
+     "ok": true,
+     "detalle": [
+      [
+       "1000abc",
+       false,
+       null
+      ],
+      [
+       "1.990",
+       true,
+       1990
+      ],
+      [
+       "$ 1.990",
+       true,
+       1990
+      ],
+      [
+       "1990",
+       true,
+       1990
+      ],
+      [
+       "1,5",
+       false,
+       null
+      ],
+      [
+       "0",
+       false,
+       null
+      ],
+      [
+       "-500",
+       false,
+       null
+      ],
+      [
+       "",
+       false,
+       null
+      ],
+      [
+       "abc",
+       false,
+       null
+      ],
+      [
+       null,
+       false,
+       null
+      ],
+      [
+       "1e3",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "nombre": "cantidad: «500abc», 0, vacío, null y negativo se rechazan; «0,5» = 0,5 y «1.5» = 1,5",
+     "ok": true,
+     "detalle": [
+      [
+       "500abc",
+       null
+      ],
+      [
+       "0,5",
+       0.5
+      ],
+      [
+       "1.5",
+       1.5
+      ],
+      [
+       "0",
+       null
+      ],
+      [
+       "",
+       null
+      ],
+      [
+       null,
+       null
+      ],
+      [
+       "-1",
+       null
+      ]
+     ]
+    },
+    {
+     "nombre": "interfaz: $1.990 por 1 kg se guarda (anotado por ti); $0 no se guarda y avisa",
+     "ok": true,
+     "detalle": {
+      "u1": 1,
+      "u2": {
+       "n": 1,
+       "av": [
+        "El precio debe ser mayor que $0."
+       ],
+       "ult": {
+        "id": "myhaecz43o1i27505g1u4d3k",
+        "alim": "qa-p",
+        "tienda": "Líder",
+        "tipo": "pag",
+        "precio": 1990,
+        "cant": 1,
+        "unidad": "kg",
+        "merma": 0,
+        "mermaTipo": "pct",
+        "fecha": "2027-01-04",
+        "oferta": false,
+        "origen": "manual",
+        "registrado": "2027-01-04T13:00:00.688Z"
+       }
+      }
+     }
+    },
+    {
+     "nombre": "lista pegada «nombre;precio;cantidad;unidad»: la línea «1000abc» no entra; la de 2.500 sí",
+     "ok": true,
+     "detalle": {
+      "vp": false,
+      "lista": [
+       1990,
+       2500
+      ],
+      "nuevos": 1
+     }
+    },
+    {
+     "nombre": "al cargar o sincronizar: precio «1000abc», null o ausente se aparta (3 inválidos, avisados); «2.990» por «0,5» kg se lee bien",
+     "ok": true,
+     "detalle": {
+      "malos": [
+       "3 precio(s) inválido(s)"
+      ],
+      "quedan": [
+       "qa-ok-txt:2990:0.5"
+      ],
+      "invalidos": 3
+     }
+    },
+    {
+     "nombre": "ingrediente sin precio y otro que no existe: costo por gramo desconocido (null), los dos quedan «sin precio» y la receta NO se muestra como $0",
+     "ok": true,
+     "detalle": {
+      "cpg": null,
+      "costo": 0,
+      "sinPrecio": [
+       "Sin precio QA",
+       "ingrediente eliminado"
+      ],
+      "txt": "sin precio"
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "validador": [
+     [
+      "1000abc",
+      false,
+      null
+     ],
+     [
+      "1.990",
+      true,
+      1990
+     ],
+     [
+      "$ 1.990",
+      true,
+      1990
+     ],
+     [
+      "1990",
+      true,
+      1990
+     ],
+     [
+      "1,5",
+      false,
+      null
+     ],
+     [
+      "0",
+      false,
+      null
+     ],
+     [
+      "-500",
+      false,
+      null
+     ],
+     [
+      "",
+      false,
+      null
+     ],
+     [
+      "abc",
+      false,
+      null
+     ],
+     [
+      null,
+      false,
+      null
+     ],
+     [
+      "1e3",
+      false,
+      null
+     ]
+    ],
+    "lista": {
+     "vp": false,
+     "lista": [
+      1990,
+      2500
+     ],
+     "nuevos": 1
+    }
+   },
+   "ms": 1115
+  },
+  {
+   "id": "e2_b2_mayorista_e_historial",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "2 kg: el mayorista exige 6 envases (desembolso $9.000) y conviene el minorista (2 × $2.000 = $4.000)",
+     "ok": true,
+     "detalle": [
+      {
+       "t": "Unimarc",
+       "env": 2,
+       "costo": 4000,
+       "min": null
+      },
+      {
+       "t": "Mayorista 10",
+       "env": 6,
+       "costo": 9000,
+       "min": 6
+      }
+     ]
+    },
+    {
+     "nombre": "10 kg: mayorista 10 × $1.500 = $15.000 frente a $20.000; conviene el mayorista",
+     "ok": true,
+     "detalle": [
+      {
+       "t": "Mayorista 10",
+       "env": 10,
+       "costo": 15000,
+       "min": 6
+      },
+      {
+       "t": "Unimarc",
+       "env": 10,
+       "costo": 20000,
+       "min": null
+      }
+     ]
+    },
+    {
+     "nombre": "quitar el precio (botón real) lo saca de los vigentes y lo deja en el historial con precio, fecha, fecha de retiro y motivo; sigue tras recargar",
+     "ok": true,
+     "detalle": {
+      "activo": false,
+      "hist": [
+       {
+        "precio": 2000,
+        "fecha": "2027-01-04",
+        "retirado": "2027-01-04",
+        "motivo": "quitado por ti"
+       }
+      ],
+      "enPantalla": 1,
+      "minimoVisible": true
+     }
+    },
+    {
+     "nombre": "la ficha muestra el mínimo de compra del precio mayorista",
+     "ok": true,
+     "detalle": true
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "r": {
+     "dos": [
+      {
+       "t": "Unimarc",
+       "env": 2,
+       "costo": 4000,
+       "min": null
+      },
+      {
+       "t": "Mayorista 10",
+       "env": 6,
+       "costo": 9000,
+       "min": 6
+      }
+     ],
+     "diez": [
+      {
+       "t": "Mayorista 10",
+       "env": 10,
+       "costo": 15000,
+       "min": 6
+      },
+      {
+       "t": "Unimarc",
+       "env": 10,
+       "costo": 20000,
+       "min": null
+      }
+     ]
+    },
+    "h": {
+     "activo": false,
+     "hist": [
+      {
+       "precio": 2000,
+       "fecha": "2027-01-04",
+       "retirado": "2027-01-04",
+       "motivo": "quitado por ti"
+      }
+     ],
+     "enPantalla": 1,
+     "minimoVisible": true
+    }
+   },
+   "ms": 1556
+  },
+  {
+   "id": "e2_b2_presupuesto_mes_anio",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "31/12/2027 usa diciembre (310.000 − 10 % en 31 días) y 01/01/2028 usa enero 2028 (248.000 sin reserva en 31 días)",
+     "ok": true,
+     "detalle": {
+      "d31": "9000",
+      "e31": 9000,
+      "d01": "8000",
+      "e01": 8000
+     }
+    },
+    {
+     "nombre": "cada pago cuenta en el mes de su fecha: diciembre 20.000 (el repetido no suma) y enero 15.000",
+     "ok": true,
+     "detalle": {
+      "c12": {
+       "pagado": 20000,
+       "saldo": 259000,
+       "op": 279000
+      },
+      "c01": {
+       "pagado": 15000,
+       "saldo": 233000,
+       "op": 248000
+      }
+     }
+    },
+    {
+     "nombre": "febrero 2028 sin monto: no hereda el de enero (se avisa «sin presupuesto»)",
+     "ok": true,
+     "detalle": {
+      "dia": null,
+      "pagado": null,
+      "saldo": null,
+      "sinMes": "2028-02",
+      "pend": null
+     }
+    },
+    {
+     "nombre": "el panel del día y la tarjeta de Presupuesto muestran el MISMO saldo de diciembre (una sola cuenta del mes)",
+     "ok": true,
+     "detalle": {
+      "panel": "259000",
+      "cuenta": 259000,
+      "tarjeta": 259000
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "r": {
+     "d31": {
+      "dia": "9000",
+      "pagado": "20000",
+      "saldo": "259000",
+      "sinMes": null,
+      "pend": "NaN"
+     },
+     "d01": {
+      "dia": "8000",
+      "pagado": "15000",
+      "saldo": "233000",
+      "sinMes": null,
+      "pend": null
+     },
+     "d0202": {
+      "dia": null,
+      "pagado": null,
+      "saldo": null,
+      "sinMes": "2028-02",
+      "pend": null
+     },
+     "c12": {
+      "pagado": 20000,
+      "saldo": 259000,
+      "op": 279000
+     },
+     "c01": {
+      "pagado": 15000,
+      "saldo": 233000,
+      "op": 248000
+     },
+     "tarjetaSaldo": 259000,
+     "repetidos": 1
+    }
+   },
+   "ms": 2040
+  },
+  {
+   "id": "e2_b2_boleta_dos_equipos",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "misma identidad de boleta en los dos equipos",
+     "ok": true,
+     "detalle": "boleta|2027-01-04|unimarc|folio|778899"
+    },
+    {
+     "nombre": "tras sincronizar queda UNA boleta, con el mismo id en los dos equipos, y se cuenta una vez ($12.340)",
+     "ok": true,
+     "detalle": {
+      "a": {
+       "ids": [
+        "myhaefh22m1r150t451x7229"
+       ],
+       "pagado": 12340
+      },
+      "b": {
+       "ids": [
+        "myhaefh22m1r150t451x7229"
+       ],
+       "pagado": 12340
+      }
+     }
+    },
+    {
+     "nombre": "sincronizaciones sin error",
+     "ok": true,
+     "detalle": [
+      {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 1,
+       "conflictos": 0,
+       "pendiente": false
+      },
+      {
+       "ok": true,
+       "bajadas": 1,
+       "subidas": 1,
+       "conflictos": 0,
+       "pendiente": false
+      },
+      {
+       "ok": true,
+       "bajadas": 1,
+       "subidas": 1,
+       "conflictos": 0,
+       "pendiente": false
+      },
+      {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 0,
+       "conflictos": 0,
+       "pendiente": false
+      }
+     ]
+    }
+   ],
+   "actual": {
+    "a": {
+     "ids": [
+      "myhaefh22m1r150t451x7229"
+     ],
+     "pagado": 12340
+    },
+    "b": {
+     "ids": [
+      "myhaefh22m1r150t451x7229"
+     ],
+     "pagado": 12340
+    }
+   },
+   "ms": 4552
+  },
+  {
+   "id": "e2_b3_alergia_y_fijadas_en_calendario",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "tras agregar la alergia al huevo, el mes avisa las 3 comidas futuras con huevo (2 fijadas 📌); el 2 de enero (pasado) no cuenta",
+     "ok": true,
+     "detalle": {
+      "E": "myhaecx5093b1y2x0r3d003f",
+      "nombre": "Ensalada tibia de quinoa, palta y huevo",
+      "aviso": 3,
+      "enPanel": true,
+      "comp": true
+     }
+    },
+    {
+     "nombre": "el panel del día 19 (otra semana) marca la fijada como «ya no cumple tus restricciones»",
+     "ok": true,
+     "detalle": true
+    },
+    {
+     "nombre": "«Completar» reemplaza las 3 (también las fijadas) por recetas compatibles; ninguna comida futura de enero choca",
+     "ok": true,
+     "detalle": {
+      "slots": [
+       {
+        "k": "2027-01-05|Almuerzo",
+        "rec": "myhaed2c35693t0v4n6t1y3n",
+        "choca": false
+       },
+       {
+        "k": "2027-01-19|Cena",
+        "rec": "myhaednq3b400b4i3r303a31",
+        "choca": false
+       },
+       {
+        "k": "2027-01-26|Almuerzo",
+        "rec": "myhaednz3i58506j0s0n1o6u",
+        "choca": false
+       }
+      ],
+      "pasado": "myhaecx5093b1y2x0r3d003f",
+      "reemplazos": [
+       {
+        "fecha": "2027-01-05",
+        "franja": "Almuerzo",
+        "fijo": true,
+        "rec": "myhaecx5093b1y2x0r3d003f"
+       },
+       {
+        "fecha": "2027-01-19",
+        "franja": "Cena",
+        "fijo": true,
+        "rec": "myhaecx5093b1y2x0r3d003f"
+       },
+       {
+        "fecha": "2027-01-26",
+        "franja": "Almuerzo",
+        "fijo": false,
+        "rec": "myhaecx5093b1y2x0r3d003f"
+       }
+      ],
+      "chocanQuedan": 0,
+      "incompatiblesEnMes": 0
+     }
+    },
+    {
+     "nombre": "las 3 originales quedan en el historial de reemplazos (2 fijadas), no se pierden en silencio",
+     "ok": true,
+     "detalle": [
+      {
+       "fecha": "2027-01-05",
+       "franja": "Almuerzo",
+       "fijo": true,
+       "rec": "myhaecx5093b1y2x0r3d003f"
+      },
+      {
+       "fecha": "2027-01-19",
+       "franja": "Cena",
+       "fijo": true,
+       "rec": "myhaecx5093b1y2x0r3d003f"
+      },
+      {
+       "fecha": "2027-01-26",
+       "franja": "Almuerzo",
+       "fijo": false,
+       "rec": "myhaecx5093b1y2x0r3d003f"
+      }
+     ]
+    },
+    {
+     "nombre": "el 2 de enero (ya pasó) no se toca",
+     "ok": true,
+     "detalle": "myhaecx5093b1y2x0r3d003f"
+    },
+    {
+     "nombre": "el aviso informa el reemplazo",
+     "ok": true,
+     "detalle": "Listo: 108 comidas nuevas en enero; 3 que ya no cumplían tus restricciones se reemplazó (quedan en el historial); todas las comidas obligatorias quedaron con plan (la ensalada no se agrega aparte cuando el almuerzo ya la trae). Lo que ya tenías y los otros meses no se tocaron. Ojo: 4 de 4 semana(s) quedan «no confirmadas»: no se puede asegurar que cubran tus necesidades (no es un plan aprobado)."
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "a": {
+     "E": "myhaecx5093b1y2x0r3d003f",
+     "nombre": "Ensalada tibia de quinoa, palta y huevo",
+     "aviso": 3,
+     "enPanel": true,
+     "comp": true
+    },
+    "b": {
+     "slots": [
+      {
+       "k": "2027-01-05|Almuerzo",
+       "rec": "myhaed2c35693t0v4n6t1y3n",
+       "choca": false
+      },
+      {
+       "k": "2027-01-19|Cena",
+       "rec": "myhaednq3b400b4i3r303a31",
+       "choca": false
+      },
+      {
+       "k": "2027-01-26|Almuerzo",
+       "rec": "myhaednz3i58506j0s0n1o6u",
+       "choca": false
+      }
+     ],
+     "pasado": "myhaecx5093b1y2x0r3d003f",
+     "reemplazos": [
+      {
+       "fecha": "2027-01-05",
+       "franja": "Almuerzo",
+       "fijo": true,
+       "rec": "myhaecx5093b1y2x0r3d003f"
+      },
+      {
+       "fecha": "2027-01-19",
+       "franja": "Cena",
+       "fijo": true,
+       "rec": "myhaecx5093b1y2x0r3d003f"
+      },
+      {
+       "fecha": "2027-01-26",
+       "franja": "Almuerzo",
+       "fijo": false,
+       "rec": "myhaecx5093b1y2x0r3d003f"
+      }
+     ],
+     "chocanQuedan": 0,
+     "incompatiblesEnMes": 0
+    },
+    "aviso": "Listo: 108 comidas nuevas en enero; 3 que ya no cumplían tus restricciones se reemplazó (quedan en el historial); todas las comidas obligatorias quedaron con plan (la ensalada no se agrega aparte cuando el almuerzo ya la trae). Lo que ya tenías y los otros meses no se tocaron. Ojo: 4 de 4 semana(s) quedan «no confirmadas»: no se puede asegurar que cubran tus necesidades (no es un plan aprobado)."
+   },
+   "ms": 17127
+  },
+  {
+   "id": "e2_b3_presupuesto_no_recorta_suficiencia",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "con un máximo de $8.000 por semana (imposible para una persona adulta) el aviso dice «No se encontró una alternativa adecuada dentro del presupuesto»",
+     "ok": true,
+     "detalle": {
+      "aviso": "No se encontró una alternativa adecuada dentro del presupuesto para las semanas del 01/02, 08/02, 15/02, 22/02. Dejé la propuesta que cumple tu nutrición y tus restricciones (no se recortó para cuadrar el precio); revísala. 109 comidas nuevas en febrero; todas las comidas obligatorias quedaron con plan (la ensalada no se agrega aparte cuando el almuerzo ya la trae).",
+      "semanas": [
+       [
+        "2027-02-01",
+        "no_confirmado",
+        true
+       ],
+       [
+        "2027-02-08",
+        "no_confirmado",
+        true
+       ],
+       [
+        "2027-02-15",
+        "no_confirmado",
+        true
+       ],
+       [
+        "2027-02-22",
+        "no_confirmado",
+        true
+       ]
+      ]
+     }
+    },
+    {
+     "nombre": "la suficiencia NO se recorta para cuadrar el precio: kcal y proteína promedio por día con el máximo ≥ 98 % de las del plan sin límite",
+     "ok": true,
+     "detalle": {
+      "kcalLibre": 2231,
+      "kcalMax": 2231,
+      "protLibre": 133.3,
+      "protMax": 133.3
+     }
+    },
+    {
+     "nombre": "en ninguno de los dos casos el estado se informa como «apto» (no hay protocolo nutricional validado: fail-closed)",
+     "ok": true,
+     "detalle": [
+      [
+       "no_confirmado",
+       "no_confirmado",
+       "no_confirmado",
+       "no_confirmado"
+      ],
+      [
+       "no_confirmado",
+       "no_confirmado",
+       "no_confirmado",
+       "no_confirmado"
+      ]
+     ]
+    },
+    {
+     "nombre": "sin límite no aparece el mensaje de presupuesto y todas las comidas obligatorias de febrero quedan con plan",
+     "ok": true,
+     "detalle": {
+      "aviso": "Listo: 109 comidas nuevas en febrero; todas las comidas obligatorias quedaron con plan (la ensalada no se agrega aparte cuando el almuerzo ya la trae). Lo que ya tenías y los otros meses no se tocaron. Ojo: 4 de 4 semana(s) quedan «no confirmadas»: no se puede asegurar que cubran tus necesidades (no es un plan aprobado).",
+      "pend": {
+       "ob": 0,
+       "ens": 0
+      }
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "libre": {
+     "aviso": "Listo: 109 comidas nuevas en febrero; todas las comidas obligatorias quedaron con plan (la ensalada no se agrega aparte cuando el almuerzo ya la trae). Lo que ya tenías y los otros meses no se tocaron. Ojo: 4 de 4 semana(s) quedan «no confirmadas»: no se puede asegurar que cubran tus necesidades (no es un plan aprobado).",
+     "pend": {
+      "ob": 0,
+      "ens": 0
+     }
+    },
+    "justo": {
+     "aviso": "No se encontró una alternativa adecuada dentro del presupuesto para las semanas del 01/02, 08/02, 15/02, 22/02. Dejé la propuesta que cumple tu nutrición y tus restricciones (no se recortó para cuadrar el precio); revísala. 109 comidas nuevas en febrero; todas las comidas obligatorias quedaron con plan (la ensalada no se agrega aparte cuando el almuerzo ya la trae)."
+    }
+   },
+   "ms": 51997
+  },
+  {
+   "id": "e2_b3_perfil_protegido_en_calendario",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "perfil de 15 años con objetivo «bajar»: modo seguro, sin meta de calorías (no hay déficit para menores)",
+     "ok": true,
+     "detalle": {
+      "seguro": true,
+      "meta": null
+     }
+    },
+    {
+     "nombre": "todas las comidas de febrero son compatibles con el perfil y la alergia al maní",
+     "ok": true,
+     "detalle": {
+      "n": 96,
+      "chocan": 0
+     }
+    },
+    {
+     "nombre": "ninguna semana se declara «apto»; el aviso no promete adecuación",
+     "ok": true,
+     "detalle": {
+      "estados": [
+       "no_confirmado",
+       "no_confirmado",
+       "no_confirmado",
+       "no_confirmado"
+      ],
+      "aviso": "Listo: 96 comidas nuevas en febrero; todas las comidas obligatorias quedaron con plan (la ensalada no se agrega aparte cuando el almuerzo ya la trae). Lo que ya tenías y los otros meses no se tocaron. Ojo: 4 de 4 semana(s) quedan «no confirmadas»: no se puede asegurar que cubran tus necesidades (no es un plan aprobado)."
+     }
+    },
+    {
+     "nombre": "el panel del día muestra el modo seguro y no muestra % de meta",
+     "ok": true,
+     "detalle": " ‹ miércoles 3 de febrero2027 › Planificado Consumido 🔥1055kcal sin meta personal 💪69g proteína sin meta personal ⚖️Macros% energía P 26% · C 36% · G 38% Proteínas 69 g26 %Carbohidratos 96 g36 %Grasas 45 g38 % Fibra10 g Modo seguro: se muestra lo que hay, sin metas personales. 💰 Presupuesto del d"
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "r": {
+     "n": 96,
+     "chocan": 0,
+     "seguro": true,
+     "kcalMeta": null,
+     "estados": [
+      "no_confirmado",
+      "no_confirmado",
+      "no_confirmado",
+      "no_confirmado"
+     ],
+     "textoPanel": " ‹ miércoles 3 de febrero2027 › Planificado Consumido 🔥1055kcal sin meta personal 💪69g proteína sin meta personal ⚖️Macros% energía P 26% · C 36% · G 38% Proteínas 69 g26 %Carbohidratos 96 g36 %Grasas 45 g38 % Fibra10 g Modo seguro: se muestra lo que hay, sin metas personales. 💰 Presupuesto del d"
+    },
+    "aviso": "Listo: 96 comidas nuevas en febrero; todas las comidas obligatorias quedaron con plan (la ensalada no se agrega aparte cuando el almuerzo ya la trae). Lo que ya tenías y los otros meses no se tocaron. Ojo: 4 de 4 semana(s) quedan «no confirmadas»: no se puede asegurar que cubran tus necesidades (no es un plan aprobado)."
+   },
+   "ms": 11123
+  },
+  {
+   "id": "e2_b4_84_contra_73",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "el botón cuenta solo las comidas obligatorias (cálculo independiente): 62",
+     "ok": true,
+     "detalle": {
+      "boton": "✨ Completar 62 comidas sin plan de enero",
+      "app": [
+       62,
+       20
+      ],
+      "indep": {
+       "ob": 62,
+       "ens": 20
+      },
+      "espaciosVacios": 86
+     }
+    },
+    {
+     "nombre": "después de completar no queda ninguna comida obligatoria vacía (cálculo independiente y de la app)",
+     "ok": true,
+     "detalle": {
+      "indep": {
+       "ob": 0,
+       "ens": 0
+      },
+      "app": {
+       "ob": 0,
+       "ens": 0
+      }
+     }
+    },
+    {
+     "nombre": "cada espacio que queda vacío está explicado: es la Ensalada de un almuerzo que ya trae ensalada (§49)",
+     "ok": true,
+     "detalle": {
+      "vacias": [
+       "2027-01-06|Ensalada ← Reineta al ajo con mote y ensalada de tomate",
+       "2027-01-07|Ensalada ← Ensalada de garbanzos con atún",
+       "2027-01-09|Ensalada ← Pollo al ajillo y cilantro con mote y ensalada de tomate",
+       "2027-01-10|Ensalada ← Pollo al ají de color y comino con mote y ensalada de tomate",
+       "2027-01-13|Ensalada ← Ensalada de garbanzos con atún",
+       "2027-01-14|Ensalada ← Reineta al ajo con mote y ensalada de tomate",
+       "2027-01-17|Ensalada ← Pollo al ajillo y cilantro con mote y ensalada de tomate",
+       "2027-01-20|Ensalada ← Jurel a la plancha con ensalada chilena y papas",
+       "2027-01-22|Ensalada ← Ensalada de garbanzos con atún",
+       "2027-01-23|Ensalada ← Ensalada de quínoa con tofu",
+       "2027-01-27|Ensalada ← Tofu salteado a la soya con camote al horno y ensalada verde"
+      ]
+     }
+    },
+    {
+     "nombre": "cuadra: comidas nuevas = obligatorias + ensaladas agregadas; vacíos antes = nuevas + ensaladas incluidas en el almuerzo",
+     "ok": true,
+     "detalle": {
+      "vacios0": 86,
+      "nuevas": 75,
+      "quedanVacias": 11,
+      "aviso": "Listo: 75 comidas nuevas en enero; todas las comidas obligatorias quedaron con plan (la ensalada no se agrega aparte cuando el almuerzo ya la trae). Lo que ya tenías y los otros meses no se tocaron. Ojo: 3 de 3 semana(s) quedan «no confirmadas»: no se puede asegurar que cubran tus necesidades (no es un plan aprobado)."
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "a": {
+     "boton": "✨ Completar 62 comidas sin plan de enero",
+     "ob": 62,
+     "ens": 20
+    },
+    "e0": {
+     "ob": 62,
+     "ens": 20
+    },
+    "vacios0": 86,
+    "nuevas": 75,
+    "vacias": [
+     "2027-01-06|Ensalada",
+     "2027-01-07|Ensalada",
+     "2027-01-09|Ensalada",
+     "2027-01-10|Ensalada",
+     "2027-01-13|Ensalada",
+     "2027-01-14|Ensalada",
+     "2027-01-17|Ensalada",
+     "2027-01-20|Ensalada",
+     "2027-01-22|Ensalada",
+     "2027-01-23|Ensalada",
+     "2027-01-27|Ensalada"
+    ],
+    "aviso": "Listo: 75 comidas nuevas en enero; todas las comidas obligatorias quedaron con plan (la ensalada no se agrega aparte cuando el almuerzo ya la trae). Lo que ya tenías y los otros meses no se tocaron. Ojo: 3 de 3 semana(s) quedan «no confirmadas»: no se puede asegurar que cubran tus necesidades (no es un plan aprobado)."
+   },
+   "ms": 16861
+  },
+  {
+   "id": "e2_b4_calendario_civil",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "febrero 2028 y 2000 con 29 días, febrero 2027 y 2100 con 28; diciembre 2027→enero 2028, abril y septiembre 2027 (cambios de hora): mismas fechas y filas lun→dom que el cálculo independiente, también en la pantalla",
+     "ok": true,
+     "detalle": {
+      "malos": [],
+      "dias": [
+       "2028-02:29",
+       "2027-02:28",
+       "2100-02:28",
+       "2000-02:29",
+       "2027-12:31",
+       "2028-01:31",
+       "2027-04:30",
+       "2027-09:30"
+      ]
+     }
+    },
+    {
+     "nombre": "la semana que cruza el año: lunes 27/12/2027 a domingo 02/01/2028",
+     "ok": true,
+     "detalle": {
+      "fs": [
+       "2027-12-27",
+       "2027-12-28",
+       "2027-12-29",
+       "2027-12-30",
+       "2027-12-31",
+       "2028-01-01",
+       "2028-01-02"
+      ],
+      "lunes": "2027-12-27"
+     }
+    },
+    {
+     "nombre": "«hoy» es la fecha civil de Santiago (también cuando UTC ya cambió de día y en los cambios de hora)",
+     "ok": true,
+     "detalle": [
+      {
+       "reloj": "2027-12-31T22:30:00-03:00",
+       "esperado": "2027-12-31",
+       "app": "2027-12-31",
+       "utc": "2028-01-01"
+      },
+      {
+       "reloj": "2028-01-01T00:30:00-03:00",
+       "esperado": "2028-01-01",
+       "app": "2028-01-01",
+       "utc": "2028-01-01"
+      },
+      {
+       "reloj": "2027-04-03T23:30:00-03:00",
+       "esperado": "2027-04-03",
+       "app": "2027-04-03",
+       "utc": "2027-04-04"
+      },
+      {
+       "reloj": "2027-04-04T00:30:00-04:00",
+       "esperado": "2027-04-04",
+       "app": "2027-04-04",
+       "utc": "2027-04-04"
+      },
+      {
+       "reloj": "2027-09-05T01:30:00-03:00",
+       "esperado": "2027-09-05",
+       "app": "2027-09-05",
+       "utc": "2027-09-05"
+      }
+     ]
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "app": [
+     {
+      "ym": "2028-02",
+      "dias": 29,
+      "nUi": 29
+     },
+     {
+      "ym": "2027-02",
+      "dias": 28,
+      "nUi": 28
+     },
+     {
+      "ym": "2100-02",
+      "dias": 28,
+      "nUi": 28
+     },
+     {
+      "ym": "2000-02",
+      "dias": 29,
+      "nUi": 29
+     },
+     {
+      "ym": "2027-12",
+      "dias": 31,
+      "nUi": 31
+     },
+     {
+      "ym": "2028-01",
+      "dias": 31,
+      "nUi": 31
+     },
+     {
+      "ym": "2027-04",
+      "dias": 30,
+      "nUi": 30
+     },
+     {
+      "ym": "2027-09",
+      "dias": 30,
+      "nUi": 30
+     }
+    ],
+    "hoy": [
+     {
+      "reloj": "2027-12-31T22:30:00-03:00",
+      "esperado": "2027-12-31",
+      "app": "2027-12-31",
+      "utc": "2028-01-01"
+     },
+     {
+      "reloj": "2028-01-01T00:30:00-03:00",
+      "esperado": "2028-01-01",
+      "app": "2028-01-01",
+      "utc": "2028-01-01"
+     },
+     {
+      "reloj": "2027-04-03T23:30:00-03:00",
+      "esperado": "2027-04-03",
+      "app": "2027-04-03",
+      "utc": "2027-04-04"
+     },
+     {
+      "reloj": "2027-04-04T00:30:00-04:00",
+      "esperado": "2027-04-04",
+      "app": "2027-04-04",
+      "utc": "2027-04-04"
+     },
+     {
+      "reloj": "2027-09-05T01:30:00-03:00",
+      "esperado": "2027-09-05",
+      "app": "2027-09-05",
+      "utc": "2027-09-05"
+     }
+    ]
+   },
+   "ms": 2069
+  },
+  {
+   "id": "e2_b4_migracion_no_revive_borrados",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "A) primera migración con borrados ya sincronizados: el 6 y el 7 siguen vacíos; los demás días se llenan con la plantilla (1100111)",
+     "ok": true,
+     "detalle": {
+      "a1": "1100111",
+      "a2": "1100111"
+     }
+    },
+    {
+     "nombre": "B) cambio de semana con la semana nueva borrada en otro equipo: queda vacía (0000000), también tras recargar",
+     "ok": true,
+     "detalle": {
+      "b1": "0000000",
+      "b2": "0000000"
+     }
+    },
+    {
+     "nombre": "B) la semana anterior queda guardada con sus fechas (1111111)",
+     "ok": true,
+     "detalle": "1111111"
+    },
+    {
+     "nombre": "C) control: sin datos de la semana nueva se sigue la anterior como plantilla (1111111)",
+     "ok": true,
+     "detalle": "1111111"
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "a1": "1100111",
+    "a2": "1100111",
+    "b1": "0000000",
+    "b2": "0000000",
+    "prev": "1111111",
+    "c1": "1111111"
+   },
+   "ms": 2377
+  },
+  {
+   "id": "e2_b4_porciones_consumidas",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "«la mitad» + «Lo comí»: consumido 1 porción (350 kcal) de 2 planificadas (700 kcal); lo planificado sigue en 2",
+     "ok": true,
+     "detalle": {
+      "n": 1,
+      "kcal": 350,
+      "plan": 2,
+      "comido": 1,
+      "ui": [
+       2,
+       1
+      ],
+      "porcionesPlan": 2,
+      "id": "myhaefak2r6f1w691e2r5w6z"
+     }
+    },
+    {
+     "nombre": "cambiar a «1½» corrige el MISMO registro (no duplica): 3 porciones, 1.050 kcal; el panel «Consumido» muestra 1050 kcal",
+     "ok": true,
+     "detalle": {
+      "n": 1,
+      "kcal": 1050,
+      "comido": 3,
+      "id": "myhaefak2r6f1w691e2r5w6z",
+      "aria": "Calorías consumidas: 1050 kcal, 46 % de la meta estimada"
+     }
+    },
+    {
+     "nombre": "«Deshacer» quita lo consumido y deja intacto lo planificado",
+     "ok": true,
+     "detalle": {
+      "n": 0,
+      "plan": 2
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "r1": {
+     "n": 1,
+     "kcal": 350,
+     "plan": 2,
+     "comido": 1,
+     "ui": [
+      2,
+      1
+     ],
+     "porcionesPlan": 2,
+     "id": "myhaefak2r6f1w691e2r5w6z"
+    },
+    "r2": {
+     "n": 1,
+     "kcal": 1050,
+     "comido": 3,
+     "id": "myhaefak2r6f1w691e2r5w6z",
+     "aria": "Calorías consumidas: 1050 kcal, 46 % de la meta estimada"
+    },
+    "r3": {
+     "n": 0,
+     "plan": 2
+    }
+   },
+   "ms": 4532
+  },
+  {
+   "id": "e2_b4_panel_practico_en_pantalla",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "datos completos para el cálculo independiente (4 recetas, sin nutrientes ni precios faltantes)",
+     "ok": true,
+     "detalle": {
+      "faltan": [],
+      "tot": {
+       "kcal": 2647.9724999999994,
+       "prot": 198.72305,
+       "costo": 5842.686888021227,
+       "faltaPrecio": 0,
+       "faltaNut": 0
+      }
+     }
+    },
+    {
+     "nombre": "pantalla: calorías 2648 = cálculo independiente 2648 = 2.648 (prompt)",
+     "ok": true,
+     "detalle": {
+      "ui": "Calorías planificadas: 2648 kcal, 115 % de la meta estimada",
+      "indep": 2647.9724999999994
+     }
+    },
+    {
+     "nombre": "pantalla: proteína 199 g (círculo) y 199 g (detalle) = cálculo independiente 198.7 g ≈ 198,7",
+     "ok": true,
+     "detalle": {
+      "circ": "Proteínas: 199 g, 212 % de la meta estimada",
+      "mac": "199 g",
+      "indep": 198.72305
+     }
+    },
+    {
+     "nombre": "pantalla: costo del día 5843 = cálculo independiente 5843 = $5.843 (prompt)",
+     "ok": true,
+     "detalle": {
+      "ui": "5843",
+      "txt": "$5.843",
+      "indep": 5842.686888021227
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "ui": {
+     "circ": [
+      "Calorías planificadas: 2648 kcal, 115 % de la meta estimada",
+      "Proteínas: 199 g, 212 % de la meta estimada",
+      "Reparto de energía: proteínas 30 %, carbohidratos 44 %, grasas 26 %"
+     ],
+     "macs": [
+      "Proteínas 199 g30 %",
+      "Carbohidratos 294 g44 %",
+      "Grasas 77 g26 %",
+      "Fibra42 g"
+     ],
+     "costo": "5843",
+     "costoTxt": "$5.843"
+    },
+    "tot": {
+     "kcal": 2647.9724999999994,
+     "prot": 198.72305,
+     "costo": 5842.686888021227,
+     "faltaPrecio": 0,
+     "faltaNut": 0
+    }
+   },
+   "ms": 1552
+  },
+  {
+   "id": "e2_b5_teclado_calendario",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "con Tab se llega a «día siguiente» y Enter cambia al martes 5",
+     "ok": true,
+     "detalle": {
+      "tabs": 20,
+      "dia": {
+       "fecha": "2027-01-05",
+       "tit": "martes 5 de enero2027"
+      }
+     }
+    },
+    {
+     "nombre": "el control con foco se ve (contorno o sombra de foco visibles)",
+     "ok": true,
+     "detalle": {
+      "outline": "auto",
+      "ancho": "1px",
+      "sombra": "none"
+     }
+    },
+    {
+     "nombre": "con Tab se llega a «✓ Lo comí» y la barra espaciadora lo anota; si sale el aviso, el foco está en «Entendido» y Enter lo cierra",
+     "ok": true,
+     "detalle": {
+      "tabs": 23,
+      "comido": true,
+      "av": {
+       "abierto": true,
+       "foco": "av-ok"
+      }
+     }
+    },
+    {
+     "nombre": "«Mover» se abre con Enter, el foco entra a la ventana y Esc la cierra devolviendo el foco al botón",
+     "ok": true,
+     "detalle": {
+      "tabs": 26,
+      "abierto": {
+       "modal": true,
+       "focoDentro": true
+      },
+      "cerrado": {
+       "modal": false,
+       "foco": "2027-01-05|Almuerzo"
+      }
+     }
+    },
+    {
+     "nombre": "todos los botones y listas del panel tienen nombre accesible",
+     "ok": true,
+     "detalle": []
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "t1": 20,
+    "t2": 23,
+    "t3": 26,
+    "foco": {
+     "outline": "auto",
+     "ancho": "1px",
+     "sombra": "none"
+    },
+    "dia": {
+     "fecha": "2027-01-05",
+     "tit": "martes 5 de enero2027"
+    },
+    "av": {
+     "abierto": true,
+     "foco": "av-ok"
+    },
+    "abierto": {
+     "modal": true,
+     "focoDentro": true
+    },
+    "cerrado": {
+     "modal": false,
+     "foco": "2027-01-05|Almuerzo"
+    }
+   },
+   "ms": 3254
+  },
+  {
+   "id": "e2_b5_foto_faltante",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "la foto que no existe no queda como imagen rota: se cambia por un marcador neutro (no la foto de otra receta)",
+     "ok": true,
+     "detalle": {
+      "rotas": [],
+      "sinFoto": 1,
+      "marcadores": 2,
+      "nombres": [
+       "Receta QA con foto que no existe",
+       "360",
+       "7",
+       "79"
+      ],
+      "texto": true
+     }
+    },
+    {
+     "nombre": "las dos comidas se muestran con su nombre y marcador (con y sin foto)",
+     "ok": true,
+     "detalle": {
+      "rotas": [],
+      "sinFoto": 1,
+      "marcadores": 2,
+      "nombres": [
+       "Receta QA con foto que no existe",
+       "360",
+       "7",
+       "79"
+      ],
+      "texto": true
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "rotas": [],
+    "sinFoto": 1,
+    "marcadores": 2,
+    "nombres": [
+     "Receta QA con foto que no existe",
+     "360",
+     "7",
+     "79"
+    ],
+    "texto": true
+   },
+   "ms": 2876
+  }
+ ]
+}

@@ -164,6 +164,8 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.109 | Menús individuales por integrante del hogar; vida útil abierta por producto para granel | Pendiente (P1) | 4.107 |
 | 4.109 | Etapa 1: calendario civil, plan por fecha, panel del día, presupuesto del día, caso práctico | Hecho (rama fase-4-calendario-panel, PR borrador) | 4.103 |
 | 4.110 | Etapa 1 · auditoría E1: rango acotado, migración/reversión, precios desconocidos, costos separados, consumo ligado a receta, presupuesto por mes | Hecho en PR #5 (142/144 PASS; NOT_RUN servidor D1, BLOCKED Safari/VoiceOver), sin publicar; espera auditoría | 4.109 |
-| 4.111 | Probar sincronización real con dos cuentas en el servidor (D1) y relojes desfasados | Pendiente (requiere servidor y dos cuentas) | 4.110 |
+| 4.111 | Probar sincronización real con dos cuentas en el servidor (D1) y relojes desfasados | Parcial: relojes desfasados, iguales y cambiados en la sesión probados con el código real del servidor sobre SQLite (etapa 2); falta el D1 real de Cloudflare | 4.110 |
+| 4.112 | Etapa 2 · auditoría E1 del PR #5: sincronización por revisiones, inventario acumulado, validador de precios, mayorista e historial, mes civil único, comidas que chocan, 84 contra 73, migración sin revivir borrados, porciones consumidas | Implementado y probado (etapa 2: 24 PASS, 1 NOT_RUN), sin publicar; espera auditoría | 4.110 |
+| 4.113 | Sacar recetario.json (1,3 MB) del HTML, como el catálogo (§66): el HTML está a 1,1 KB del tope de 2 MiB | Pendiente | 4.112 |
 | 4.107 | Etapa 2: compra manual única (precio + lote + gasto), descuento al marcar «Lo comí», hidratación, frutas/verduras, alertas con alternativas | Pendiente | 4.106 |
 | 4.108 | Etapa 3: fuentes de micronutrientes (SOURCES.md), barras solo con datos y referencias aplicables, optimizador con las 9 prioridades | Pendiente | 4.107 |
