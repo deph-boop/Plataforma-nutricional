@@ -19,6 +19,14 @@
   (pagado + pendiente); presupuesto por mes civil con navegación; reserva una sola vez; stock por fecha de consumo y
   sin cantidad = se compra; guardado inmediato al cerrar/recargar; foto rota → marcador 🍲.
 - qa/fase3: matriz con 260 comprobaciones desde la UI real; tabla_md.py genera «esperado vs obtenido».
+## 2026-12-22 · Etapa 1: calendario civil y panel del día (rama fase-4-calendario-panel, borrador, sin publicar)
+- app: vista Mes con fechas reales (selector de mes y año, ‹ ›, 12 meses, semanas del mes, planificar semana o mes
+  sin repetir la semana anterior). Plan guardado por fecha en prefs.planFechas (S.plan = semana que se ve);
+  migración con respaldo, idempotente y reversible, sin inventar fechas pasadas. Navegar semanas ‹ ›.
+- app: panel del día con fecha centrada, 3 círculos (calorías, proteínas, torta de macros 4/4/9), Planificado /
+  Consumido, presupuesto del día (estimado, pagado, ahorro, desembolso, proyecciones semana/mes, saldo) y tarjetas
+  por comida (foto, hora, porciones, macros, tiempo, precios, ingredientes, Lo comí, Cambiar, Mover, Preparación).
+- qa/etapa1/etapa1.mjs (6 grupos) + tests/test_etapa1_calendario.py (4). Matriz fase 3: C01–C04 actualizados.
 ## 2026-12-22 · QA fase 3 · P0 (rama qa/fase-3-p0, borrador, sin publicar)
 - app: motor puro F3 (dinero CLP, envases/desembolso, estados de compra, pagos idempotentes, fechas civiles, perfiles
   protegidos, estados del plan). Presupuesto con validador único («$ 40.000» ok; negativo, NaN, ∞, decimales no),

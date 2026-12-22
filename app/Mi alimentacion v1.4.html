@@ -275,6 +275,35 @@ body.en-ficha header.top{display:none}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:.15rem;margin-top:.5rem}
 .cal-dia{display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.45rem 0;border:1px solid var(--linea);border-radius:12px;background:var(--fondo);color:inherit;font:inherit;cursor:pointer;min-width:0}
 .cal-dia.hoy{border-color:var(--verde)}.cal-dia.on{background:var(--verde);color:var(--sobre-verde);border-color:var(--verde)}
+/* Etapa 1: calendario civil y panel del día */
+:root{--mac-p:#2f7a3e;--mac-c:#d08a1c;--mac-g:#4a78b8}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--mac-p:#6fcf86;--mac-c:#e6b65e;--mac-g:#8fb4ea} }
+:root[data-theme="dark"]{--mac-p:#6fcf86;--mac-c:#e6b65e;--mac-g:#8fb4ea}
+.mc-nav{display:flex;align-items:center;justify-content:space-between;gap:.4rem}.mc-tit{margin:0;text-align:center;flex:1}.mc-tit::first-letter{text-transform:uppercase}
+.mc-anio{flex-wrap:wrap;margin:.3rem 0}
+.mc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.15rem;margin-top:.4rem}
+.mc-cab{text-align:center;font-size:var(--t1);color:var(--gris);font-weight:700}
+.mc-dia{display:flex;flex-direction:column;align-items:center;gap:0;min-height:44px;padding:.25rem 0;border:1px solid var(--linea);border-radius:10px;background:var(--fondo);color:inherit;font:inherit;cursor:pointer;min-width:0}
+.mc-dia.fuera{opacity:.35;border-style:dashed;cursor:default;justify-content:center;font-size:var(--t2)}
+.mc-dia.hoy{border-color:var(--verde);border-width:2px}.mc-dia.on{background:var(--verde);color:var(--sobre-verde);border-color:var(--verde)}
+.mc-n{font-weight:800;font-size:var(--t4);line-height:1.1}.mc-p{font-size:.5rem;letter-spacing:1px;color:var(--verde)}.mc-dia.on .mc-p{color:inherit}.mc-k{font-size:var(--t1)}
+.pd-cab{display:flex;align-items:center;justify-content:space-between;gap:.4rem}.pd-fecha{text-align:center;flex:1}
+.pd-dia{font-size:var(--t6);font-weight:800;line-height:1.2}.pd-dia::first-letter{text-transform:uppercase}
+.pd-modo{display:flex;justify-content:center;gap:.4rem;margin:.5rem 0}
+.pd-modo .chip{min-height:44px;padding:0 1.1rem;font-size:var(--t3)}
+.pd-circulos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem;justify-items:center;margin:.4rem 0}
+.pd-circ{display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center}
+.pd-svg{position:relative;width:100%;max-width:118px;aspect-ratio:1}.pd-svg svg{width:100%;height:100%}
+.pd-centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.pd-v{font-size:var(--t5);font-weight:800}.pd-centro .chico{font-size:var(--t1)}.pd-v-txt{font-size:var(--t3)}.pd-sub{margin-top:.2rem}
+.pd-macs{display:grid;gap:.2rem;margin:.4rem auto;max-width:420px}
+.pd-mac{display:grid;grid-template-columns:12px 1fr auto 3.2rem;gap:.4rem;align-items:center}.pd-mac i{width:12px;height:12px;border-radius:3px;display:block}
+.pd-mac .chico{text-align:right}
+.pd-pres{border:2px solid var(--verde-b);border-radius:var(--radio);padding:.8rem;margin:.7rem auto 0;max-width:560px;background:var(--verde-cl)}
+.pd-pres h3{text-align:center;margin:0}.pd-grande{text-align:center;font-size:var(--t8);font-weight:800;line-height:1.1;margin:.2rem 0}
+.pd-com{margin-top:.5rem}.pd-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.2rem;margin:.4rem 0;text-align:center;font-size:var(--t2)}
+.pd-botones{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.3rem;margin-top:.4rem}
+@media (max-width:360px){.pd-nums{grid-template-columns:repeat(2,1fr)}.pd-v{font-size:var(--t4)}}
 .cd-n{font-size:var(--t1);opacity:.8}.cd-f{font-size:var(--t6);font-weight:800;line-height:1.1}.cd-p{font-size:.5rem;letter-spacing:1px;color:var(--verde)}.cal-dia.on .cd-p{color:inherit}
 .cd-k{font-size:var(--t1)}.cd-d{font-size:var(--t2);line-height:1}
 .dep-sem{display:grid;grid-template-columns:repeat(7,1fr);gap:.25rem;text-align:center;margin-top:.4rem}
@@ -754,6 +783,9 @@ async function escribir(clave){
 }
 function guardar(...claves){
   if(typeof COMPRA_MEMO!=="undefined") COMPRA_MEMO = null;   // QA fase 3: la compra estimada se recalcula tras cualquier cambio
+  if(typeof CAL_MEMO!=="undefined") CAL_MEMO = new Map();   // Etapa 1: costos por receta del calendario
+  // Etapa 1: cada cambio del plan queda también guardado por fecha civil (S.prefs.planFechas)
+  if(claves.includes("plan") && typeof archivaPlan==="function" && S.prefs && !(typeof SIN_ARCHIVO!=="undefined" && SIN_ARCHIVO)){ try{ archivaPlan(); }catch(e){} if(!claves.includes("prefs")) claves.push("prefs"); }
   claves.forEach(c => sucio[c]=true);
   if(typeof marcaCambioSync === "function") marcaCambioSync(claves);
   if(guardando) return;
@@ -1076,6 +1108,7 @@ function pintaTabs(){
     `<button data-tab="${t.id}" class="${(TAB===t.id||SECUNDARIAS[TAB]===t.id)?"on":""}" ${TAB===t.id?'aria-current="page"':""}><span class="ic" aria-hidden="true">${t.ic}</span>${esc(t.t)}</button>`).join("");
 }
 function ir(tab){
+  if(tab!=="semana" && typeof volverSemanaActual==="function") volverSemanaActual();   // fuera de Mi semana, S.plan = esta semana
   TAB = tab; SUBVISTA = null; pintaTabs(); render(); window.scrollTo(0,0);
   const v = $("#vista"); v.classList.remove("entra"); void v.offsetWidth; v.classList.add("entra");
 }
@@ -1522,9 +1555,10 @@ function vistaSemana(){
   ${m.seguro ? "" : `<button class="btn sec bloque" data-menu-barato style="margin-bottom:.8rem">💰 Menú simple de menor costo para tus metas estimadas</button>`}
   ${hayPlan ? `<button class="btn sec bloque" id="ver-diario" style="margin-bottom:.8rem">📋 Diario y semanal: qué como, proteína y costo</button>` : ""}
   ${hayPlan && S.prefs.ultimoPlan ? avisoEstadoPlan(estadoPlanActual()) : ""}
+  ${S.prefs.planCopiaDe && semanaLunes()===lunesHoy() ? `<div class="aviso" style="margin-bottom:.6rem">Esta semana sigue el plan de la semana del ${esc(fechaCorta(S.prefs.planCopiaDe))} (tu plantilla de siempre). Puedes cambiarlo o volver a armarlo.
+    <button class="btn gris chica" data-cierra-copia style="margin-left:.3rem">Entendido</button></div>` : ""}
   ${calendarioSemana()}
-  ${["quincena","mes"].includes(S.prefs.vistaCal) ? vistaCalLarga(S.prefs.vistaCal==="mes" ? 4 : 2) : DIAS.map((d,i)=>{
-    if(vistaCalActual()==="dia" && i!==diaCal()) return "";
+  ${S.prefs.vistaCal==="mes" ? vistaMesCivil() + panelDia(fechaCalSel()) : vistaCalActual()==="dia" ? panelDia(fechaDiaSemana(diaCal())) : S.prefs.vistaCal==="quincena" ? vistaCalLarga(2) : DIAS.map((d,i)=>{
     const t = totalesDia(i);
     return `<div class="tarjeta ajustada">
       <div class="fila sep">
@@ -1601,6 +1635,335 @@ function compraEstimadaSemana(){
 }
 /* §24 vistas del calendario: día · semana · quincena · mes. La quincena y el mes muestran la semana actual y, para
    las siguientes, una semana guardada elegida por la persona (o repetir la actual). No se inventan comidas. */
+/* CALENDARIO-INICIO · Etapa 1 del prompt maestro complementario (docs/ETAPA_1_CALENDARIO.md).
+   Plan por fecha civil. S.plan sigue siendo «la semana que estás viendo» (su lunes = S.prefs.planLunes), así todo lo de
+   siempre funciona igual en cualquier semana (cambiar, fijar, mover, volver a armar, lista de compras). Cada semana queda
+   guardada por fecha real en S.prefs.planFechas {"AAAA-MM-DD|Franja": comida}; va dentro de prefs para no cambiar el
+   servidor de sincronización. Antes de migrar se respalda el plan (localStorage ma_plan_respaldo_f4); la migración es
+   idempotente, no inventa fechas pasadas y se puede revertir (revierteMigracionPlan). */
+const lunesHoy = () => F3.lunesDeISO(hoyISO());
+function planFechas(){ const p = S.prefs; if(!p.planFechas || typeof p.planFechas!=="object" || Array.isArray(p.planFechas)) p.planFechas = {}; return p.planFechas; }
+Object.defineProperty(S, "planFechas", {get: planFechas, enumerable:false, configurable:true});
+function semanaLunes(){ return S.prefs.planLunes || lunesHoy(); }
+const fechasSemana = l => Array.from({length:7}, (_,i)=>F3.sumaDias(l, i));
+function archivaPlan(){
+  const l = semanaLunes(), pf = planFechas(), fs = new Set(fechasSemana(l));
+  Object.keys(pf).forEach(k=>{ if(fs.has(k.slice(0,10))) delete pf[k]; });
+  Object.entries(S.plan||{}).forEach(([k,s])=>{ if(!s) return; const j = k.indexOf("|"), i = +k.slice(0,j); if(!(i>=0 && i<7)) return;
+    const c = Object.assign({}, s); delete c._tmp; pf[F3.sumaDias(l,i)+"|"+k.slice(j+1)] = c; });
+  S.prefs.planLunes = l;
+}
+function semanaDesdeFechas(l){
+  const pf = planFechas(), idx = {}, o = {};
+  fechasSemana(l).forEach((fe,i)=>{ idx[fe] = i; });
+  Object.keys(pf).forEach(k=>{ const i = idx[k.slice(0,10)]; if(i!=null) o[i+"|"+k.slice(11)] = Object.assign({}, pf[k]); });
+  return o;
+}
+function cargaSemana(l){
+  if(l===semanaLunes()) return;
+  archivaPlan();
+  S.plan = semanaDesdeFechas(l); S.prefs.planLunes = l;
+  if(typeof COMPRA_MEMO!=="undefined") COMPRA_MEMO = null;
+  guardar("plan","prefs");
+}
+function volverSemanaActual(){ if(S.prefs && semanaLunes()!==lunesHoy()) cargaSemana(lunesHoy()); }
+/* comida planificada de una fecha cualquiera (de la semana cargada o del archivo por fecha) */
+function planDeFecha(fecha, f){
+  if(F3.lunesDeISO(fecha)===semanaLunes()) return S.plan[F3.diaSemana(fecha)+"|"+f] || null;
+  return planFechas()[fecha+"|"+f] || null;
+}
+function ponPlanFecha(fecha, f, s){
+  if(F3.lunesDeISO(fecha)===semanaLunes()){ const k = F3.diaSemana(fecha)+"|"+f; if(s) S.plan[k] = s; else delete S.plan[k]; guardar("plan"); }
+  else { const pf = planFechas(), k = fecha+"|"+f; if(s) pf[k] = s; else delete pf[k]; guardar("prefs"); }
+}
+function migraPlanFechas(){
+  try{ if(!localStorage.getItem("ma_plan_respaldo_f4"))
+    localStorage.setItem("ma_plan_respaldo_f4", JSON.stringify({fecha:hoyISO(), plan:S.plan||{}, planLunes:S.prefs.planLunes||null, tenia:!!S.prefs.planFechas})); }catch(e){}
+  planFechas();
+  const hoyL = lunesHoy(), antes = S.prefs.planLunes;
+  if(!antes) S.prefs.planLunes = hoyL;            // tu semana de siempre = esta semana; no se inventan fechas pasadas
+  else if(antes !== hoyL){
+    archivaPlan();                                // la semana que estaba cargada queda guardada con sus fechas
+    const nueva = semanaDesdeFechas(hoyL);
+    if(Object.keys(nueva).length || antes > hoyL){ S.plan = nueva; delete S.prefs.planCopiaDe; }
+    else S.prefs.planCopiaDe = antes;             // semana nueva sin plan: sigue la anterior como plantilla (como siempre)
+    S.prefs.planLunes = hoyL;
+  }
+  archivaPlan();
+}
+let SIN_ARCHIVO = false;
+function revierteMigracionPlan(){
+  let r = null; try{ r = JSON.parse(localStorage.getItem("ma_plan_respaldo_f4")||"null"); }catch(e){}
+  if(!r) return false;
+  S.plan = r.plan || {}; if(!r.tenia) delete S.prefs.planFechas;
+  if(r.planLunes) S.prefs.planLunes = r.planLunes; else delete S.prefs.planLunes;
+  delete S.prefs.planCopiaDe; SIN_ARCHIVO = true; try{ guardar("plan","prefs"); } finally { SIN_ARCHIVO = false; } return true;
+}
+const MESES_C = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const DIAS_L = ["lunes","martes","miércoles","jueves","viernes","sábado","domingo"];
+const fechaLarga = iso => { const [y,m,d] = iso.split("-").map(Number); return `${DIAS_L[F3.diaSemana(iso)]} ${d} de ${MESES[m-1]}`; };
+function tituloSemana(l){
+  const f = F3.sumaDias(l, 6), [, m1, d1] = l.split("-").map(Number), [y2, m2, d2] = f.split("-").map(Number);
+  return m1===m2 ? `${d1} al ${d2} de ${MESES[m2-1]} ${y2}` : `${d1} de ${MESES[m1-1]} al ${d2} de ${MESES[m2-1]} ${y2}`;
+}
+/* --- costos de una receta: estimado por la plataforma (solo precios de referencia) y con tus precios pagados --- */
+let CAL_MEMO = new Map();
+function costosReceta(rec, factor){
+  const k = rec.id+"|"+factor+"|"+(S.prefs.capa||"")+"|"+(S.precios||[]).length;
+  if(CAL_MEMO.has(k)) return CAL_MEMO.get(k);
+  let ref = 0, real = 0, faltaRef = 0, faltaReal = 0, usaPagado = false;
+  (rec.ing||[]).forEach(i=>{ const a = alimento(i.alim); if(!a) return; const g = n(i.g)*factor, c = capasDe(a.id);
+    if(c.referencia!=null) ref += c.referencia*g; else faltaRef++;
+    const rl = costoElegido(a.id); if(rl!=null){ real += rl*g; if(c.pagado!=null || c.promedio!=null) usaPagado = true; } else faltaReal++; });
+  const r = {ref, real, faltaRef, faltaReal, usaPagado}; CAL_MEMO.set(k, r); return r;
+}
+const HORA_FRANJA = {Desayuno:"08:00", Colación:"11:00", Entrada:"13:30", Almuerzo:"13:30", Ensalada:"13:30", Postre:"14:00", Snack:"16:30", Once:"18:00", Cena:"20:30"};
+const horaFranja = f => (S.prefs.horas||{})[f] || HORA_FRANJA[f] || "";
+const franjasOrden = () => (S.prefs.franjas||[]).slice().sort((a,b)=> (horaFranja(a)||"99") < (horaFranja(b)||"99") ? -1 : (horaFranja(a)||"99") > (horaFranja(b)||"99") ? 1 : FRANJAS.indexOf(a)-FRANJAS.indexOf(b));
+/* Totales planificados de una fecha: nutrientes POR PERSONA (como totalesDia) y costo del HOGAR (proporcional a lo usado) */
+function totalesFecha(fecha){
+  const ph = porcionesHogar(); let nut = nutCero(), costo = 0, costoRef = 0, faltaReal = 0, faltaRef = 0, nCom = 0, usaPagado = false;
+  const items = franjasOrden().map(f=>{
+    const s = planDeFecha(fecha, f), rec = s ? receta(s.rec) : null; if(!rec) return {f, s:null, rec:null};
+    nCom++;
+    const c = calculaReceta(rec, null), por = n(s.porciones)||1, cs = costosReceta(rec, por/(rec.porciones||1));
+    const pp = escalaNut(c.porPorcion, por/ph);
+    nut = sumaNut(nut, pp);
+    if(!s.sobraCasa){ costo += cs.real; costoRef += cs.ref; faltaReal += cs.faltaReal; faltaRef += cs.faltaRef; usaPagado = usaPagado || cs.usaPagado; }
+    return {f, s, rec, c, por, pp, cs};
+  });
+  return {nut, costo, costoRef, faltaReal, faltaRef, nCom, usaPagado, items};
+}
+const regPlan = (fecha, f) => S.registro.find(r=>r.planRef===fecha+"|"+f);
+/* --- dibujo: torta de macronutrientes (energía de proteínas 4, carbohidratos 4 y grasas 9 kcal/g) --- */
+function repartoMacros(nut){
+  const e = {p:(nut.prot||0)*4, c:(nut.carb||0)*4, g:(nut.gras||0)*9}, t = e.p + e.c + e.g;
+  if(!(t>0)) return null;
+  const p = Math.round(e.p/t*100), g = Math.round(e.g/t*100);
+  return {p, c: 100 - p - g, g, t};
+}
+function tortaSVG(rm, tam, grosor){
+  const r = (tam-grosor)/2, c = 2*Math.PI*r, cx = tam/2;
+  if(!rm) return `<svg width="${tam}" height="${tam}" viewBox="0 0 ${tam} ${tam}" aria-hidden="true"><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="var(--suave)" stroke-width="${grosor}"/></svg>`;
+  let ac = 0;
+  const arcos = [["p","var(--mac-p)"],["c","var(--mac-c)"],["g","var(--mac-g)"]].map(([k,col])=>{
+    const largo = c*rm[k]/100, o = `<circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="${col}" stroke-width="${grosor}"
+      stroke-dasharray="${Math.max(0, largo-2).toFixed(1)} ${(c-Math.max(0, largo-2)).toFixed(1)}" stroke-dashoffset="${(-ac).toFixed(1)}" transform="rotate(-90 ${cx} ${cx})"/>`;
+    ac += largo; return rm[k]>0 ? o : ""; }).join("");
+  return `<svg width="${tam}" height="${tam}" viewBox="0 0 ${tam} ${tam}" aria-hidden="true"><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="var(--suave)" stroke-width="${grosor}"/>${arcos}</svg>`;
+}
+/* --- vista Mes: calendario civil (fechas reales; enero 2027 = 5 filas; febrero 28 o 29 días) --- */
+function mesCalActual(){ const v = S.prefs.mesCal; return /^\d{4}-\d{2}$/.test(v||"") ? v : (S.prefs.fechaCal||hoyISO()).slice(0,7); }
+function fechaCalSel(){ const f = S.prefs.fechaCal; return /^\d{4}-\d{2}-\d{2}$/.test(f||"") ? f : hoyISO(); }
+function diasConPlan(){
+  const set = new Set(); Object.keys(planFechas()).forEach(k=>set.add(k.slice(0,10)));
+  const l = semanaLunes(); Object.keys(S.plan||{}).forEach(k=>{ const i = +k.split("|")[0]; if(i>=0 && i<7) set.add(F3.sumaDias(l,i)); });
+  return set;
+}
+function vistaMesCivil(){
+  const ym = mesCalActual(), [y, m] = ym.split("-").map(Number), mc = F3.mesCivil(y, m), sel = fechaCalSel(), hoy = hoyISO(), mt = metas();
+  const conPlan = diasConPlan(), aHoy = Number(hoy.slice(0,4));
+  const anios = []; for(let a = aHoy-1; a <= aHoy+2; a++) anios.push(a); if(!anios.includes(y)) anios.push(y); anios.sort();
+  const cab = ["L","M","M","J","V","S","D"].map((d,i)=>`<span class="mc-cab" aria-hidden="true" title="${DIAS_L[i]}">${d}</span>`).join("");
+  const celdas = mc.filas.flat().map(c=>{
+    if(!c.enMes) return `<span class="mc-dia fuera" aria-hidden="true">${+c.fecha.slice(8)}</span>`;
+    const nCom = S.prefs.franjas.filter(f=>{ const s = planDeFecha(c.fecha, f); return s && receta(s.rec); }).length, com = registroDe(c.fecha).length;
+    const t = nCom && !mt.seguro && mt.kcal>0 ? totalesFecha(c.fecha) : null, pct = t && t.nut.kcal>0 ? Math.round(t.nut.kcal*100/mt.kcal) : null;
+    return `<button class="mc-dia${c.fecha===sel?" on":""}${c.fecha===hoy?" hoy":""}" data-fecha-cal="${c.fecha}" aria-pressed="${c.fecha===sel}"
+      aria-label="${esc(fechaLarga(c.fecha))}: ${nCom} comida${nCom===1?"":"s"} planificada${nCom===1?"":"s"}${com?", anotaste lo que comiste":""}">
+      <span class="mc-n">${+c.fecha.slice(8)}</span><span class="mc-p" aria-hidden="true">${nCom ? "●".repeat(Math.min(nCom,4)) : "·"}</span>
+      <span class="mc-k" aria-hidden="true">${com ? "✓" : pct!=null ? pct+"%" : "&nbsp;"}</span></button>`; }).join("");
+  const semanas = mc.filas.map(f=>{
+    const l = f[0].fecha, fs = f.filter(c=>c.enMes).map(c=>c.fecha), conP = fs.filter(x=>conPlan.has(x)).length;
+    return `<div class="item"><div class="crece"><div class="tit chico">Semana del ${esc(tituloSemana(l))}</div>
+      <div class="chico">${fs.length} día${fs.length>1?"s":""} de ${MESES[m-1]} · ${conP ? `${conP} con plan` : "sin plan"}${l===semanaLunes() ? " · <strong>la estás viendo</strong>" : ""}</div></div>
+      ${conP ? `<button class="btn gris chica" data-sem-ir="${l}">Ver semana</button>` : `<button class="btn sec chica" data-sem-planifica="${l}">Planificar</button>`}</div>`; }).join("");
+  const sinPlanFut = mc.filas.filter(f=>f[0].fecha >= lunesHoy() && !f.some(c=>c.enMes && conPlan.has(c.fecha))).length;
+  const meses = MESES.map((nm,i)=>{ const k = `${y}-${String(i+1).padStart(2,"0")}`, nd = [...conPlan].filter(x=>x.startsWith(k)).length;
+    return `<button class="chip ${k===ym?"on":""}" data-mes-ir="${k}" aria-label="${nm} ${y}: ${nd} días con plan">${MESES_C[i]}${nd ? ` <span class="chico">${nd}</span>` : ""}</button>`; }).join("");
+  return `<div class="tarjeta" id="mes-civil">
+    <div class="mc-nav">
+      <button class="btn gris chica" data-mes-nav="-1" aria-label="Mes anterior">‹</button>
+      <h2 class="mc-tit" aria-live="polite">${MESES[m-1]} ${y}</h2>
+      <button class="btn gris chica" data-mes-nav="1" aria-label="Mes siguiente">›</button>
+    </div>
+    <div class="grid2" style="margin:.3rem 0">
+      <div><label for="mes-cal">Mes</label><select id="mes-cal">${MESES.map((nm,i)=>`<option value="${i+1}" ${i+1===m?"selected":""}>${nm}</option>`).join("")}</select></div>
+      <div><label for="anio-cal">Año</label><select id="anio-cal">${anios.map(a=>`<option ${a===y?"selected":""}>${a}</option>`).join("")}</select></div>
+    </div>
+    <div class="chips mc-anio" aria-label="Meses de ${y}">${meses}</div>
+    <div class="mc-grid" role="group" aria-label="Días de ${MESES[m-1]} ${y}">${cab}${celdas}</div>
+    <div class="chico" style="margin-top:.35rem">● comidas planificadas · ✓ anotaste lo que comiste${mt.seguro ? "" : " · % de tu meta estimada de calorías"} · ${mc.dias} días · fechas reales</div>
+    ${fechaCalSel().slice(0,7)!==hoy.slice(0,7) || ym!==hoy.slice(0,7) ? `<button class="btn gris chica" data-mes-hoy style="margin-top:.4rem">Ir a hoy</button>` : ""}
+    <div class="franja-tit" style="margin-top:.7rem">Semanas de ${MESES[m-1]}</div>${semanas}
+    ${sinPlanFut ? `<button class="btn sec bloque" data-mes-planifica="${ym}" style="margin-top:.5rem">✨ Planificar las ${sinPlanFut} semana${sinPlanFut>1?"s":""} sin plan de este mes</button>
+      <div class="chico">Arma cada semana por separado, evitando repetir las recetas de la semana anterior. Lo que ya está planificado no se toca.</div>` : ""}
+  </div>`;
+}
+/* --- panel del día: fecha centrada, 3 círculos, presupuesto del día y tarjetas de cada comida --- */
+function panelDia(fecha){
+  const modo = S.prefs.modoDia==="cons" ? "cons" : "plan", m = metas(), tp = totalesFecha(fecha), tr = totalesRegistro(fecha);
+  const nut = modo==="plan" ? tp.nut : tr.nut, ph = porcionesHogar();
+  const [y] = fecha.split("-");
+  const meta = (v, mt) => !m.seguro && mt>0 ? Math.round(v/mt*100) : null;
+  const pk = meta(nut.kcal, m.kcal), pp = meta(nut.prot, m.prot), rm = repartoMacros(nut);
+  const circ = (svg, ic, val, u, sub, aria) => `<div class="pd-circ" role="img" aria-label="${esc(aria)}">
+      <div class="pd-svg">${svg}<div class="pd-centro"><div aria-hidden="true">${ic}</div><div class="pd-v${String(val).length>5 ? " pd-v-txt" : ""}">${val}</div><div class="chico">${u}</div></div></div>
+      <div class="chico pd-sub">${sub}</div></div>`;
+  const vk = `${minimo(nut,"kcal")}${r0(nut.kcal)}`, vp = `${minimo(nut,"prot")}${r0(nut.prot)}`;
+  const subMeta = (pct, mt, u) => m.seguro ? "sin meta personal" : mt>0 ? `meta estimada ${r0(mt)} ${u} · <strong>${pct}%</strong>` : "sin meta";
+  const fila = (k, et, col) => `<div class="pd-mac"><i style="background:var(${col})" aria-hidden="true"></i><span>${et}</span>
+      <strong>${incompleto(nut,k) && !(nut[k]>0) ? "sin dato" : minimo(nut,k)+r0(nut[k])+" g"}</strong><span class="chico">${rm ? rm[{prot:"p",carb:"c",gras:"g"}[k]]+" %" : "—"}</span></div>`;
+  const vacio = modo==="plan" ? !tp.nCom : !registroDe(fecha).length;
+  return `<div class="tarjeta" id="panel-dia">
+    <div class="pd-cab">
+      <button class="btn gris chica" data-dia-nav="-1" aria-label="Día anterior">‹</button>
+      <div class="pd-fecha"><div class="pd-dia">${esc(fechaLarga(fecha))}</div><div class="chico">${y}${fecha===hoyISO() ? " · hoy" : ""}</div></div>
+      <button class="btn gris chica" data-dia-nav="1" aria-label="Día siguiente">›</button>
+    </div>
+    <div class="pd-modo" role="radiogroup" aria-label="Qué mostrar">
+      <button class="chip ${modo==="plan"?"on":""}" data-modo-dia="plan" role="radio" aria-checked="${modo==="plan"}">Planificado</button>
+      <button class="chip ${modo==="cons"?"on":""}" data-modo-dia="cons" role="radio" aria-checked="${modo==="cons"}">Consumido</button>
+    </div>
+    ${vacio ? `<div class="vacio" style="margin:.4rem 0">${modo==="plan" ? "Este día no tiene comidas planificadas." : "Aún no anotas lo que comiste este día."}</div>` : ""}
+    <div class="pd-circulos">
+      ${circ(anilloSVG({v:nut.kcal, meta: m.seguro ? 0 : m.kcal, tope:true}, 118, 12), "🔥", vk, "kcal", subMeta(pk, m.kcal, "kcal"),
+        `Calorías ${modo==="plan"?"planificadas":"consumidas"}: ${vk} kcal${pk!=null ? `, ${pk} % de la meta estimada` : ""}`)}
+      ${circ(anilloSVG({v:nut.prot, meta: m.seguro ? 0 : m.prot}, 118, 12), "💪", vp, "g proteína", subMeta(pp, m.prot, "g"),
+        `Proteínas: ${vp} g${pp!=null ? `, ${pp} % de la meta estimada` : ""}`)}
+      ${circ(tortaSVG(rm, 118, 22), "⚖️", "Macros", "% energía", rm ? `P ${rm.p}% · C ${rm.c}% · G ${rm.g}%` : "sin datos",
+        rm ? `Reparto de energía: proteínas ${rm.p} %, carbohidratos ${rm.c} %, grasas ${rm.g} %` : "Reparto de macronutrientes sin datos")}
+    </div>
+    <div class="pd-macs">${fila("prot","Proteínas","--mac-p")}${fila("carb","Carbohidratos","--mac-c")}${fila("gras","Grasas","--mac-g")}
+      <div class="pd-mac"><i aria-hidden="true"></i><span>Fibra</span><strong>${incompleto(nut,"fib") && !(nut.fib>0) ? "sin dato" : minimo(nut,"fib")+r0(nut.fib)+" g"}</strong><span class="chico"></span></div></div>
+    <div class="chico" style="text-align:center">${m.seguro ? "Modo seguro: se muestra lo que hay, sin metas personales. " : "Por persona. Las metas son estimaciones generales para adultos, no una evaluación profesional. "}${avisoIncompleto(nut) ? "≥ = falta el dato de algún alimento." : ""}</div>
+    ${presupuestoDia(fecha, tp, tr, modo)}
+    <div class="franja-tit" style="margin-top:.6rem">Comidas del día</div>
+    ${tp.items.map(it=>tarjetaComidaDia(fecha, it, ph)).join("")}
+    <div class="grid2" style="margin-top:.5rem">
+      <button class="btn sec" data-cal-regen="${fecha}">↻ Volver a armar este día</button>
+      <button class="btn gris" data-sem-ir="${F3.lunesDeISO(fecha)}">Ver la semana</button>
+    </div>
+    <div class="chico" style="margin-top:.3rem">Volver a armar cambia solo este día; lo fijado con 📌 se conserva.</div>
+  </div>`;
+}
+function tarjetaComidaDia(fecha, it, ph){
+  const {f, s, rec} = it, k = fecha+"|"+f;
+  if(!rec) return `<div class="item pd-com"><div class="crece"><div class="chico">${esc(f)} · ${esc(horaFranja(f))}</div><div class="chico">Sin receta</div></div>
+    <button class="btn sec chica" data-cal-cambia="${k}">+ Poner</button></div>`;
+  const pp = it.pp, cs = it.cs, comido = regPlan(fecha, f), min = r0(rec.minPrep||0) + r0(rec.minCoc||0);
+  const estado = comido ? '<span class="pastilla ok">✓ consumido</span>' : '<span class="pastilla">planificado</span>';
+  const precio = (v, falta) => falta ? (v>0 ? "≥ "+clp(v) : "sin precio") : clp(v);
+  return `<div class="pd-com tarjeta ajustada">
+    <div class="item" style="border:0;padding:0">
+      <span data-ver-receta="${esc(rec.id)}" style="cursor:pointer">${fotoReceta(rec)}</span>
+      <div class="crece">
+        <div class="chico">${esc(f)} · ${esc(horaFranja(f))} · ${estado}</div>
+        <div class="tit" data-ver-receta="${esc(rec.id)}" style="cursor:pointer">${s.fijo?"📌 ":""}${esc(rec.nombre)}</div>
+        <div class="chico">${String(it.por).replace(".",",")} porción(es) del hogar${ph!==1 ? ` · ${String(Math.round(it.por/ph*100)/100).replace(".",",")} por persona` : ""} · ${min ? min+" min" : "tiempo sin dato"}${rec.minCoc ? ` (${r0(rec.minPrep||0)} prep. + ${r0(rec.minCoc)} cocción)` : ""}</div>
+      </div>
+    </div>
+    <div class="pd-nums">
+      <span><strong>${minimo(pp,"kcal")}${r0(pp.kcal)}</strong> kcal</span><span><strong>${minimo(pp,"prot")}${String(r1(pp.prot)).replace(".",",")}</strong> g prot.</span>
+      <span><strong>${minimo(pp,"carb")}${r0(pp.carb)}</strong> g carb.</span><span><strong>${minimo(pp,"gras")}${r0(pp.gras)}</strong> g grasas</span>
+    </div>
+    <div class="chico">${s.sobraCasa ? "♻ sobra que ya tienes: no se vuelve a pagar" : `Precio estimado ${precio(cs.ref, cs.faltaRef)} · con tus precios ${precio(cs.real, cs.faltaReal)}${cs.usaPagado ? " (usa lo que pagaste)" : ""}`}</div>
+    <details><summary class="chico" style="cursor:pointer">Ingredientes (${(rec.ing||[]).length})</summary>
+      <ul class="chico" style="margin:.3rem 0 .3rem 1rem">${(rec.ing||[]).map(i=>{ const a = alimento(i.alim); return `<li>${esc(a ? a.nombre : "ingrediente eliminado")} · ${r0(n(i.g)*it.por/(rec.porciones||1))} g</li>`; }).join("")}</ul></details>
+    <div class="pd-botones">
+      <button class="btn ${comido?"gris":"sec"} chica" data-cal-comi="${k}">${comido ? "Deshacer «lo comí»" : "✓ Lo comí"}</button>
+      <button class="btn gris chica" data-cal-cambia="${k}">Cambiar</button>
+      <button class="btn gris chica" data-cal-mueve="${k}">Mover</button>
+      <button class="btn gris chica" data-ver-receta="${esc(rec.id)}">Preparación</button>
+    </div>
+  </div>`;
+}
+/* --- presupuesto del día: tres conceptos que no se mezclan --- */
+function presupuestoDia(fecha, tp, tr, modo){
+  const gs = gastos(), suma = arr => arr.reduce((a,g)=>a+n(g.monto), 0);
+  const desemb = suma(gs.filter(g=>g.fecha===fecha));
+  const l = F3.lunesDeISO(fecha), ym = fecha.slice(0,7), [y, mm] = ym.split("-").map(Number);
+  const proy = fs => { let c = 0, falta = 0, sinPlan = 0; fs.forEach(x=>{ const t = totalesFecha(x); if(!t.nCom) sinPlan++; c += t.costo; falta += t.faltaReal; }); return {c, falta, sinPlan, n:fs.length}; };
+  const ps = proy(fechasSemana(l)), pm = proy(F3.diasEntre(`${ym}-01`, F3.mesCivil(y, mm).fin));
+  const comparar = !tp.faltaReal && !tp.faltaRef && tp.nCom, dif = Math.round(tp.costo - tp.costoRef);
+  const pmes = (S.prefs.presMes||{}).monto, maxS = maxSemana();
+  let disp = "";
+  if(pmes!=null){ const r = F3.repartePresupuesto({inicio:`${ym}-01`, fin:F3.mesCivil(y, mm).fin, monto:pmes, reservaPct:(S.prefs.presMes||{}).reserva ?? 10});
+    const g = suma(gs.filter(x=>String(x.fecha).startsWith(ym)));
+    disp = `<div class="fila sep"><span>Presupuesto de ${MESES[mm-1]} (sin la reserva)</span><strong>${clp(r.operativo)}</strong></div>
+      <div class="fila sep"><span>Gastado en ${MESES[mm-1]}</span><span>${clp(g)}</span></div>
+      <div class="fila sep"><span>Saldo del mes</span><strong class="${r.operativo-g<0?"mal-tx":""}">${clp(r.operativo - g)}</strong></div>`; }
+  else if(maxS!=null){ const g = suma(gs.filter(x=>x.fecha && F3.lunesDeISO(x.fecha)===l));
+    disp = `<div class="fila sep"><span>Máximo de la semana</span><strong>${clp(maxS)}</strong></div>
+      <div class="fila sep"><span>Gastado esa semana</span><span>${clp(g)}</span></div>
+      <div class="fila sep"><span>Saldo de la semana</span><strong>${clp(maxS - g)}</strong></div>`; }
+  else disp = `<div class="fila sep"><span>Presupuesto</span><span>sin límite</span></div>`;
+  const cm = (v, falta) => (falta ? "≥ " : "") + clp(v);
+  return `<div class="pd-pres" id="pres-dia">
+    <h3>💰 Presupuesto del día</h3>
+    <div class="pd-grande">${tp.nCom ? cm(tp.costo, tp.faltaReal) : "—"}</div>
+    <div class="chico" style="text-align:center">Costo de lo que se come este día (todo el hogar, proporcional a lo usado)</div>
+    <div class="fila sep"><span>Estimado por la plataforma (precios de referencia)</span><span>${tp.nCom ? cm(tp.costoRef, tp.faltaRef) : "—"}</span></div>
+    <div class="fila sep"><span>Recalculado con tus precios pagados</span><span>${tp.nCom ? cm(tp.costo, tp.faltaReal) : "—"}${tp.usaPagado ? "" : ' <span class="chico">(aún sin precios pagados)</span>'}</span></div>
+    <div class="fila sep"><span>${comparar ? (dif<=0 ? "Ahorro frente a la estimación" : "Gasto adicional frente a la estimación") : "Ahorro o gasto adicional"}</span>
+      <strong>${!tp.nCom ? "—" : !comparar ? "no se puede comparar: faltan precios" : !tp.usaPagado ? "aún no anotas precios pagados" : clp(Math.abs(dif))}</strong></div>
+    <div class="fila sep"><span>Desembolso efectivo del día (compras anotadas)</span><strong>${clp(desemb)}</strong></div>
+    ${modo==="cons" ? `<div class="fila sep"><span>Valor de lo que anotaste como comido</span><span>${clp(tr.costo)}</span></div>` : ""}
+    <div class="fila sep"><span>Proyección de la semana (${ps.n - ps.sinPlan} de ${ps.n} días con plan)</span><span>${cm(ps.c, ps.falta)}</span></div>
+    <div class="fila sep"><span>Proyección de ${MESES[mm-1]} (${pm.n - pm.sinPlan} de ${pm.n} días con plan)</span><span>${cm(pm.c, pm.falta)}</span></div>
+    ${disp}
+    <div class="chico" style="margin-top:.3rem">El costo del día es el valor proporcional de los ingredientes que se usan; no es lo que pagas en caja. Lo pagado son tus compras anotadas (Presupuesto y gastos), y cada compra se cuenta una sola vez.${pm.sinPlan ? " Los días sin plan no suman a la proyección." : ""}</div>
+  </div>`;
+}
+/* --- acciones del calendario --- */
+function comiPlan(fecha, f){
+  const ya = regPlan(fecha, f);
+  if(ya){ S.registro = S.registro.filter(r=>r!==ya); guardar("registro"); return false; }
+  const s = planDeFecha(fecha, f), rec = s && receta(s.rec); if(!rec) return null;
+  const ph = porcionesHogar(), por = n(s.porciones)||1, c = calculaReceta(rec, null), cs = costosReceta(rec, por/(rec.porciones||1));
+  const porPersona = por/ph;
+  S.registro.push({id:uid(), fecha, franja:f, nombre:rec.nombre, cantidad:`${String(Math.round(porPersona*100)/100).replace(".",",")} porción(es)`,
+    nut: escalaNut(c.porPorcion, porPersona), costo: s.sobraCasa ? 0 : cs.real/ph, costoRef: s.sobraCasa ? 0 : cs.ref/ph, rec:rec.id, planRef: fecha+"|"+f});
+  guardar("registro"); return true;
+}
+function modalMoverComida(fecha, f){
+  const s = planDeFecha(fecha, f), rec = s && receta(s.rec); if(!rec) return;
+  abreModal(`<h2>Mover «${esc(rec.nombre)}»</h2>
+    <p class="chico">Si ya hay una comida en el destino, se intercambian.</p>
+    <label for="mv-fecha">Nueva fecha</label><input id="mv-fecha" type="date" value="${fecha}">
+    <label for="mv-franja">Comida</label><select id="mv-franja">${S.prefs.franjas.map(x=>`<option ${x===f?"selected":""}>${esc(x)}</option>`).join("")}</select>
+    <div class="grid2" style="margin-top:.9rem"><button class="btn gris" id="mv-no">Cancelar</button><button class="btn" id="mv-si">Mover</button></div>`);
+  $("#mv-no").addEventListener("click", cierraModal);
+  $("#mv-si").addEventListener("click", ()=>{
+    const fd = $("#mv-fecha").value, ff = $("#mv-franja").value;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(fd)){ avisa("Elige una fecha."); return; }
+    if(fd===fecha && ff===f){ cierraModal(); return; }
+    const otro = planDeFecha(fd, ff), a = Object.assign({}, s), b = otro ? Object.assign({}, otro) : null;
+    if(F3.lunesDeISO(fd)!==F3.lunesDeISO(fecha)){ delete a.sobraDe; if(b) delete b.sobraDe; }
+    ponPlanFecha(fd, ff, a); ponPlanFecha(fecha, f, b);
+    S.prefs.fechaCal = fd; guardar("prefs"); cierraModal(); render(); avisa(`Movida al ${fechaLarga(fd)}.`);
+  });
+}
+function planificaSemanasDelMes(ym){
+  const [y, m] = ym.split("-").map(Number), conPlan = diasConPlan(), volver = semanaLunes();
+  const ls = F3.mesCivil(y, m).filas.map(f=>f[0].fecha).filter(l=>l >= lunesHoy() && !fechasSemana(l).some(x=>x.startsWith(ym) && conPlan.has(x)));
+  if(!ls.length){ avisa("Todas las semanas de este mes ya tienen plan."); return; }
+  preparaPlanificador(()=>{ setTimeout(()=>{
+    let hechas = 0;
+    try{
+      ls.forEach(l=>{
+        const prev = semanaDesdeFechas(F3.sumaDias(l, -7)), evita = {};
+        Object.entries(prev).forEach(([k,s])=>{ if(s && s.rec) evita[k] = s.rec; });   // no repetir lo de la semana anterior
+        cargaSemana(l);
+        const r = planificaSemana((S.prefs.ultimoPlan||{}).modo || "equilibrado", evita);
+        Object.values(r.plan).forEach(s=>{ if(s && s._tmp){ delete s.fijo; delete s._tmp; } });
+        S.plan = r.plan; guardar("plan"); hechas++;
+      });
+    } finally { cargaSemana(volver); render(); }
+    avisa(`Listo: ${hechas} semana${hechas>1?"s":""} planificada${hechas>1?"s":""} en ${MESES[m-1]}.`);
+  }, 30); });
+}
+/* CALENDARIO-FIN */
 const VISTAS_CAL = [["dia","Día"],["semana","Semana"],["quincena","Quincena"],["mes","Mes"]];
 function diaCal(){ const d = S.prefs.diaCal; return d!=null ? d : (new Date().getDay()+6)%7; }
 function selectorVistaCal(){
@@ -5735,7 +6098,7 @@ function indiceHoy(){ return (new Date().getDay()+6)%7; }
 const ANILLOS = [["kcal","Calorías","kcal","🔥"],["prot","Proteína","g","💪"],["carb","Carbohidratos","g","🍚"],["mov","Movimiento","kcal","🏃"]];
 function isoDe(d){ return d.toLocaleDateString("sv-SE"); }
 function lunesDe(fecha){ const d = new Date(fecha+"T12:00:00"); d.setDate(d.getDate() - (d.getDay()+6)%7); return d; }
-function fechaDiaSemana(i, base){ const d = lunesDe(base || hoyISO()); d.setDate(d.getDate()+i); return isoDe(d); }
+function fechaDiaSemana(i, base){ return F3.sumaDias(base ? F3.lunesDeISO(base) : semanaLunes(), i); }   // Etapa 1: la semana que estás viendo
 /* Calorías extra del deporte anotado ese día y las de la rutina que tocaba (null si ese día no tiene rutina) */
 function movimientoDia(fecha){
   const d = deporte(), dow = (new Date(fecha+"T12:00:00").getDay()+6)%7;
@@ -5867,7 +6230,7 @@ function tarjetaGastoHoy(){
 /* SEMANA-CAL-INICIO — Mi semana: calendario grande arriba; al tocar un día se ve y se edita ese día */
 function vistaCalActual(){ return S.prefs.vistaCal || "dia"; }
 function calendarioSemana(){
-  const sel = diaCal(), hoy = indiceHoy(), m = metas(), d = deporte(), v = vistaCalActual();
+  const sel = diaCal(), hoy = semanaLunes()===lunesHoy() ? indiceHoy() : -1, m = metas(), d = deporte(), v = vistaCalActual();
   const celdas = DIAS.map((dd,i)=>{
     const fecha = fechaDiaSemana(i), t = totalesDia(i);
     const recs = S.prefs.franjas.map(f=>slot(i,f)).filter(s=>s && receta(s.rec)).length;
@@ -5880,7 +6243,12 @@ function calendarioSemana(){
       <span class="cd-d" aria-hidden="true">${hizo ? "🏃" : toca ? "◌" : "&nbsp;"}</span></button>`;
   }).join("");
   return `<div class="tarjeta">
-    <strong>Tu semana</strong>
+    <div class="mc-nav">
+      <button class="btn gris chica" data-sem-nav="-1" aria-label="Semana anterior">‹</button>
+      <div style="text-align:center;flex:1"><strong>${semanaLunes()===lunesHoy() ? "Tu semana" : "Semana del"}</strong><div class="chico">${esc(tituloSemana(semanaLunes()))}</div></div>
+      <button class="btn gris chica" data-sem-nav="1" aria-label="Semana siguiente">›</button>
+    </div>
+    ${semanaLunes()!==lunesHoy() ? `<button class="btn sec chica bloque" data-sem-hoy style="margin-top:.3rem">Volver a esta semana</button>` : ""}
     <div class="cal-grid">${celdas}</div>
     <div class="chico" style="margin-top:.35rem">● comidas${m.seguro ? "" : " · % de tu meta de calorías"} · 🏃 hiciste deporte · ◌ te toca</div>
     <div class="chips" style="margin-top:.6rem">${VISTAS_CAL.map(([k,t])=>`<button class="chip ${v===k?"on":""}" data-vista-cal="${k}">${k==="dia" ? "Día elegido" : t}</button>`).join("")}${Object.keys(S.plan||{}).length ? `<button class="chip" id="regen-varios">↻ Varios días</button>` : ""}</div>
@@ -7856,6 +8224,33 @@ function conecta(){
   if($("#anota-traslado")) $("#anota-traslado").addEventListener("click", ()=>pideNumero("¿Cuánto te cuesta ir a otro lugar a comprar? (micro, bencina o despacho, en pesos)", S.prefs.traslado || 0, v=>{ S.prefs.traslado = v; guardar("prefs"); render(); }));
   on("[data-vista-cal]","click", e=>{ S.prefs.vistaCal = e.currentTarget.dataset.vistaCal; guardar("prefs"); render(); });
   on("[data-anillo]","click", e=>{ S.prefs.anillo = e.currentTarget.dataset.anillo; guardar("prefs"); render(); });
+  /* Etapa 1: calendario civil, panel del día */
+  const fijaFecha = f => { S.prefs.fechaCal = f; S.prefs.mesCal = f.slice(0,7); if(F3.lunesDeISO(f)===semanaLunes()) S.prefs.diaCal = F3.diaSemana(f); guardar("prefs"); render(); };
+  on("[data-sem-nav]","click", e=>{ cargaSemana(F3.sumaDias(semanaLunes(), 7*parseInt(e.currentTarget.dataset.semNav,10))); render(); });
+  on("[data-sem-hoy]","click", ()=>{ volverSemanaActual(); render(); });
+  on("[data-cierra-copia]","click", ()=>{ delete S.prefs.planCopiaDe; guardar("prefs"); render(); });
+  on("[data-fecha-cal]","click", e=>fijaFecha(e.currentTarget.dataset.fechaCal));
+  on("[data-dia-nav]","click", e=>{ const base = S.prefs.vistaCal==="mes" ? fechaCalSel() : fechaDiaSemana(diaCal());
+    const f = F3.sumaDias(base, parseInt(e.currentTarget.dataset.diaNav,10));
+    if(S.prefs.vistaCal!=="mes" && F3.lunesDeISO(f)!==semanaLunes()) cargaSemana(F3.lunesDeISO(f));
+    fijaFecha(f); });
+  const ponMes = (y, m) => { if(m<1){ y--; m = 12; } if(m>12){ y++; m = 1; } S.prefs.mesCal = `${y}-${String(m).padStart(2,"0")}`;
+    const f = fechaCalSel(); if(f.slice(0,7)!==S.prefs.mesCal) S.prefs.fechaCal = S.prefs.mesCal + "-01"; guardar("prefs"); render(); };
+  on("[data-mes-nav]","click", e=>{ const [y,m] = mesCalActual().split("-").map(Number); ponMes(y, m + parseInt(e.currentTarget.dataset.mesNav,10)); });
+  on("[data-mes-ir]","click", e=>{ const [y,m] = e.currentTarget.dataset.mesIr.split("-").map(Number); ponMes(y, m); });
+  if($("#mes-cal")) $("#mes-cal").addEventListener("change", e=>{ ponMes(+mesCalActual().slice(0,4), +e.target.value); });
+  if($("#anio-cal")) $("#anio-cal").addEventListener("change", e=>{ ponMes(+e.target.value, +mesCalActual().slice(5,7)); });
+  on("[data-mes-hoy]","click", ()=>{ fijaFecha(hoyISO()); });
+  on("[data-modo-dia]","click", e=>{ S.prefs.modoDia = e.currentTarget.dataset.modoDia; guardar("prefs"); render(); });
+  on("[data-sem-ir]","click", e=>{ cargaSemana(e.currentTarget.dataset.semIr); S.prefs.vistaCal = "semana"; guardar("prefs"); render(); window.scrollTo(0,0); });
+  on("[data-sem-planifica]","click", e=>{ cargaSemana(e.currentTarget.dataset.semPlanifica); S.prefs.vistaCal = "semana"; guardar("prefs"); render(); modalPlanificar(); });
+  on("[data-mes-planifica]","click", e=>planificaSemanasDelMes(e.currentTarget.dataset.mesPlanifica));
+  const deK = k => { const j = k.indexOf("|"); return [k.slice(0,j), k.slice(j+1)]; };
+  on("[data-cal-cambia]","click", e=>{ const [fe, f] = deK(e.currentTarget.dataset.calCambia); cargaSemana(F3.lunesDeISO(fe)); modalCambiar(F3.diaSemana(fe), f); });
+  on("[data-cal-regen]","click", e=>{ const fe = e.currentTarget.dataset.calRegen; cargaSemana(F3.lunesDeISO(fe)); regeneraDias([F3.diaSemana(fe)]); });
+  on("[data-cal-mueve]","click", e=>{ const [fe, f] = deK(e.currentTarget.dataset.calMueve); modalMoverComida(fe, f); });
+  on("[data-cal-comi]","click", e=>{ const [fe, f] = deK(e.currentTarget.dataset.calComi); const r = comiPlan(fe, f); render();
+    avisa(r ? "Anotado como comido. Ver «Consumido»." : r===false ? "Quitado de lo comido." : "No encontré la receta."); });
   on("[data-cal-dia]","click", e=>{ S.prefs.diaCal = parseInt(e.currentTarget.dataset.calDia,10); S.prefs.vistaCal = "dia"; guardar("prefs"); render(); });
   on("[data-dia-cal]","click", e=>{ S.prefs.diaCal = parseInt(e.currentTarget.dataset.diaCal,10); guardar("prefs"); render(); });
   on("[data-regen-dia]","click", e=>{ e.stopPropagation(); regeneraDia(parseInt(e.currentTarget.dataset.regenDia,10)); });
@@ -8422,6 +8817,7 @@ async function iniciar(){
       S.prefs.franjas = FRANJAS.filter(f=>f==="Ensalada" || S.prefs.franjas.includes(f));
     guardar("prefs");
   }
+  migraPlanFechas(); guardar("plan","prefs");   // Etapa 1: plan por fecha civil (idempotente, con respaldo)
   aplicaTema();
   render();
   cargaCuenta().then(()=>{ if(TAB==="perfil") render(); });

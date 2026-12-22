@@ -25,6 +25,15 @@
   desactivar builds de ramas (decisión del propietario, QA3-05).
 - Próxima acción: segunda auditoría independiente (ChatGPT); luego rebasar PR #5 sobre esta rama. No fusionar ni
   publicar sin autorización.
+## Estado actual (2026-12-22) — ETAPA 1: CALENDARIO CIVIL Y PANEL DEL DÍA (rama fase-4-calendario-panel, PR borrador, sin publicar)
+- Encargo «Prompt maestro complementario» (docs/ETAPA_1_CALENDARIO.md, MASTER_SPEC §77). Apilada sobre qa/fase-3-p0.
+- Hecho: vista Mes con fechas reales (cualquier mes y año), plan guardado por fecha (migración con respaldo, sin
+  inventar fechas, reversible), panel del día con 3 círculos y Planificado/Consumido, presupuesto del día (estimado,
+  pagado, desembolso, proyecciones, saldo), tarjetas por comida con Lo comí/Cambiar/Mover/Preparación.
+- Caso práctico §8 verificado: 2.648 kcal, 198,7 g prot., $5.843, 30/44/26 %.
+- Pruebas: etapa 1 6/6 PASS; matriz 27 PASS (antes 24); pytest 96 + 1 omitida; auditoría 0 errores.
+- Próxima acción (si el propietario aprueba): etapa 2 (compra manual única + congeladora + descuento al comer,
+  hidratación, frutas/verduras, alertas con alternativas).
 
 ## Estado actual (2026-12-22) — QA FASE 3 · P0 (rama qa/fase-3-p0, PR borrador, sin publicar)
 - Matriz de 34 casos del propietario (docs/QA_FASE_3.md, MASTER_SPEC §76). main y PR #3: 0 PASS. Esta rama: 24 PASS,

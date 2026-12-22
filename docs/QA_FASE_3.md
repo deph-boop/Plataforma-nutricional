@@ -351,3 +351,5 @@ Resumen: BLOCKED 1 · FAIL 2 · NOT_RUN 5 · PASS 26
 | T01 | P2 | NOT_RUN | No usar oferta exclusiva ni precio ajeno como local sin validar; incluir fuente, fecha, canal, estado de stock y elegibilidad. | falla: app: precios de oferta condicionada / otra comuna etiquetados en el catálogo | 2/3 |
 | T02 | P2 | NOT_RUN | Etiquetar proyección de precio, no garantía; último snapshot visible con aviso de vigencia; no inventar stock ni actualizar pago histórico. | falla: app: proyección de precio etiquetada y último snapshot con aviso ante error de red | 1/2 |
 | T03 | P2 | NOT_RUN | Comparar precio/kg y desembolso real: A=3000, B=1700; no declarar A más conveniente para esa compra sólo por precio/kg; incluir restriccione | falla: app: comparación por tienda en la lista de compras | 2/3 |
+## Actualización (etapa 1, rama fase-4-calendario-panel)
+Con la etapa 1 (docs/ETAPA_1_CALENDARIO.md) la matriz queda en 27 PASS, 2 FAIL (P06, P15), 4 NOT_RUN (C04 dos cuentas reales, T01–T03), 1 BLOCKED (C06). C01–C03 pasan; C04 prueba la migración.

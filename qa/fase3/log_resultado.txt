@@ -23,13 +23,13 @@ F07  PASS
 N01  PASS     
 N02  PASS     
 N03  PASS     
-C01  FAIL     app: vista mensual con fechas civiles (selector de mes, enero 2027), sin repetir semanas por defecto
-C02  FAIL     app: vista mensual con fechas civiles (selector de mes, enero 2027), sin repetir semanas por defecto
-C03  NOT_RUN  plan por fecha civil persistente / migración de plantillas
-C04  NOT_RUN  plan por fecha civil persistente / migración de plantillas
+C01  PASS     
+C02  PASS     
+C03  PASS     
+C04  NOT_RUN  usuario B no lee/escribe el plan de A (datos por navegador y por código de cuenta)
 C05  PASS     
 C06  BLOCKED  lector de pantalla y Safari real
 T01  NOT_RUN  app: precios de oferta condicionada / otra comuna etiquetados en el catálogo
 T02  NOT_RUN  app: proyección de precio etiquetada y último snapshot con aviso ante error de red
 T03  NOT_RUN  app: comparación por tienda en la lista de compras
-{"PASS":24,"FAIL":4,"NOT_RUN":5,"BLOCKED":1}
+{"PASS":27,"FAIL":2,"NOT_RUN":4,"BLOCKED":1}
