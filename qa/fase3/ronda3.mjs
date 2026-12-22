@@ -382,7 +382,8 @@ const PRUEBAS = {
     for(let k=0; k<2; k++){ const e = await abre(nav, base); await conServidorSync(e.ctx, DB); eq.push(e); }
     const [EA, EB] = eq.map(e=>e.pag);
     const sync = p => p.evaluate(async ()=>{ try{ await sincroniza(); return {ok:true}; }catch(e){ return {ok:false, error:String(e.message||e)}; } });
-    const conecta = (p, primero) => p.evaluate(async primero=>{ SYNC.codigo = "QA-SYNC-R3-7F2K"; SYNC.t = {}; if(primero) CLAVES.forEach(k=>SYNC.t[k] = Date.now()); guardaSync(); }, primero);
+    // Etapa 2: protocolo v2 (revisiones del servidor); el primer equipo crea la cuenta y el segundo se conecta a ella
+    const conecta = (p, primero) => p.evaluate(async primero=>{ SYNC = primero ? {codigo:"QA-SYNC-R3-7F2K"} : {codigo:"QA-SYNC-R3-7F2K", inicial:true}; SYNC_GEN++; guardaSync(); }, primero);
     await EA.evaluate(()=>{ S.prefs.gastos = []; guardar("prefs"); }); await conecta(EA, true); act.s1 = await sync(EA);
     await conecta(EB, false); act.s2 = await sync(EB);
     await EA.evaluate(()=>{ registraGasto({fecha:"2027-01-04", tienda:"QA", monto:5000, origen:"manual", ref:"qa-sync-A", t:Date.now()}); guardar("prefs"); });

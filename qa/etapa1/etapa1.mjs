@@ -11,6 +11,8 @@ import crypto from "node:crypto";
 import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
+import { DatabaseSync } from "node:sqlite";
+import { api as apiWorker } from "../../worker/index.js";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -69,6 +71,19 @@ async function recarga(pag){
 // ok: true = pasa · false = falla · null = no se pudo ejecutar aquí (el detalle dice BLOCKED o NOT_RUN y por qué)
 // recetas sintéticas «del usuario» (con ingredientes reales del catálogo) para los planes heredados de las pruebas
 const RECETAS_QA = [{id:"qa-rec-alm", nombre:"Almuerzo QA de siempre", momento:"almuerzo", porciones:1, ing:[]}, {id:"qa-rec-cena", nombre:"Cena QA de siempre", momento:"cena", porciones:1, ing:[]}];
+// Servidor de sincronización REAL del repositorio (worker/index.js) sobre SQLite en memoria (imita a D1; no es Cloudflare)
+const D1 = (()=>{ const sql = new DatabaseSync(":memory:");
+  const stmt = (q, args = []) => ({ bind: (...a) => stmt(q, a), all: async () => ({ results: sql.prepare(q).all(...args) }),
+    first: async () => sql.prepare(q).get(...args) ?? null, run: async () => { sql.prepare(q).run(...args); return { success: true }; }, _run(){ sql.prepare(q).run(...args); } });
+  return { prepare: q => stmt(q), batch: async l => { sql.exec("BEGIN"); try { l.forEach(x => x._run()); sql.exec("COMMIT"); } catch (e) { sql.exec("ROLLBACK"); throw e; } return []; } }; })();
+async function conServidorSync(ctx){
+  await ctx.route(/\/api\/(sync|estado)/, async route=>{ const rq = route.request();
+    try{ const r = await apiWorker(new Request(rq.url(), {method: rq.method(), headers: rq.headers(), body: ["GET","HEAD"].includes(rq.method()) ? undefined : rq.postData()}), {DB: D1});
+      await route.fulfill({status: r.status, headers: {"content-type":"application/json"}, body: await r.text()}); }
+    catch(e){ await route.fulfill({status: 500, headers: {"content-type":"application/json"}, body: JSON.stringify({error: String(e.message||e)})}); } });
+}
+const codigoQA = () => [...crypto.randomBytes(20)].map(x=>"23456789ABCDEFGHJKLMNPQRSTUVWXYZ"[x%32]).join("").match(/.{5}/g).join("-");
+const syncQA = p => p.evaluate(async ()=>{ try{ const r = await sincroniza(); return {ok:true, ...r}; }catch(e){ return {ok:false, error:String(e.message||e)}; } });
 const chk = (nombre, ok, detalle) => ({nombre, ok: ok===null ? null : !!ok, detalle: detalle===undefined ? null : detalle});
 const arma = pag => pag.evaluate(()=>new Promise(ok=>preparaPlanificador(()=>{ const r = planificaSemana("equilibrado"); S.plan = r.plan; guardar("plan"); ok(Object.keys(r.plan).length); })));
 
@@ -468,13 +483,14 @@ const PRUEBAS = {
 
   async e1_p0_sincronizacion_y_cuentas(nav, base){
     const cs = [];
-    // 1) dos equipos de la MISMA cuenta editan fechas distintas a la vez; se intercambian las preferencias (como hace la sincronización)
-    const ctxA = await contexto(nav); const A = await abre(ctxA, base);
+    // 1) dos equipos de la MISMA cuenta, con el servidor real del repositorio (D1 imitado en SQLite) y el reloj de B
+    //    3 días ATRASADO (Etapa 2: la hora del equipo ya no decide; antes esta prueba suponía relojes iguales)
+    const ctxA = await contexto(nav); await conServidorSync(ctxA); const A = await abre(ctxA, base);
     await arma(A.pag);
-    const ini = await A.pag.evaluate(()=>{ guardaPendienteYa(); return {ma_prefs: JSON.parse(localStorage.getItem("ma_prefs")), ma_plan: JSON.parse(localStorage.getItem("ma_plan"))}; });
-    // el reloj de B sigue al de A (dos equipos reales tienen la hora sincronizada; un reloj atrasado es una limitación documentada)
-    const ahoraA = await A.pag.evaluate(()=>Date.now());
-    const ctxB = await contexto(nav, null, ini); const B = await abre(ctxB, base, new Date(ahoraA + 60000).toISOString());
+    const cod = codigoQA();
+    await A.pag.evaluate(c=>{ SYNC = {codigo:c}; SYNC_GEN++; guardaSync(); }, cod); const s0 = await syncQA(A.pag);
+    const ctxB = await contexto(nav); await conServidorSync(ctxB); const B = await abre(ctxB, base, "2027-01-01T10:00:00-03:00");
+    await B.pag.evaluate(c=>{ SYNC = {codigo:c, inicial:true}; SYNC_GEN++; guardaSync(); }, cod); const s1 = await syncQA(B.pag);
     const eA = await A.pag.evaluate(()=>{ const x = S.recetas.find(r=>r.momento==="almuerzo" && compatibilidad(r).ok); ponPlanFecha("2027-01-11", "Almuerzo", {rec:x.id, porciones:1});
       registraGasto({fecha:"2027-01-04", monto:7000, ref:"boleta:EQUIPO-A"}); guardar("prefs"); return x.id; });
     await A.pag.waitForTimeout(5);
@@ -482,11 +498,12 @@ const PRUEBAS = {
     const eB = await B.pag.evaluate(()=>{ const x = S.recetas.filter(r=>r.momento==="cena" && compatibilidad(r).ok)[2]; ponPlanFecha("2027-01-18", "Cena", {rec:x.id, porciones:1});
       const borra = S.prefs.franjas.find(f=>planDeFecha("2027-01-05", f)); ponPlanFecha("2027-01-05", borra, null);
       registraGasto({fecha:"2027-01-04", monto:3000, ref:"boleta:EQUIPO-B"}); guardar("prefs"); cargaSemana("2027-01-18"); return {rec:x.id, borra}; });
-    const pA = await A.pag.evaluate(()=>JSON.parse(JSON.stringify(S.prefs))), pB = await B.pag.evaluate(()=>JSON.parse(JSON.stringify(S.prefs)));
-    const mezcla = async (pag, v) => pag.evaluate(v=>{ aplicaSeccion("prefs", v); const pf = planFechas(), vivos = {};
+    const ss = [s0, s1, await syncQA(A.pag), await syncQA(B.pag), await syncQA(A.pag)];
+    const lee = pag => pag.evaluate(()=>{ const pf = planFechas(), vivos = {};
       Object.keys(pf).sort().forEach(k=>{ if(vivoPF(pf[k])) vivos[k] = pf[k].rec; });
-      return {vivos, lunes: S.prefs.planLunes, pagado: pagosConfirmados("2027-01-04","2027-01-04").pagado, gastos: gastos().map(g=>g.ref).sort()}; }, v);
-    const mA = await mezcla(A.pag, pB), mB = await mezcla(B.pag, pA);
+      return {vivos, lunes: S.prefs.planLunes, pagado: pagosConfirmados("2027-01-04","2027-01-04").pagado, gastos: gastos().map(g=>g.ref).sort()}; });
+    const mA = await lee(A.pag), mB = await lee(B.pag);
+    cs.push(chk("cinco sincronizaciones reales (crear, conectar, A, B, A) sin error; reloj de B 3 días atrás", ss.every(x=>x.ok), ss));
     cs.push(chk("tras sincronizar, los dos equipos tienen exactamente el mismo plan por fecha", JSON.stringify(mA.vivos)===JSON.stringify(mB.vivos), {nA:Object.keys(mA.vivos).length, nB:Object.keys(mB.vivos).length}));
     cs.push(chk("se conservan las dos ediciones (11/01 de A y 18/01 de B) y el borrado del 05/01 de B", mA.vivos["2027-01-11|Almuerzo"]===eA && mA.vivos["2027-01-18|Cena"]===eB.rec && !mA.vivos["2027-01-05|"+eB.borra], {eA, eB}));
     cs.push(chk("cada equipo sigue mirando su semana (A 04/01, B 18/01): la vista no se copia", mA.lunes==="2027-01-04" && mB.lunes==="2027-01-18", {A:mA.lunes, B:mB.lunes}));
@@ -509,7 +526,7 @@ const PRUEBAS = {
     cs.push(chk("cuenta ana: es dueña de los datos del equipo y ve su plan y sus gastos", ana.dueno==="ana" && ana.alm11===eA && ana.gastos===2, ana));
     cs.push(chk("entra beto en el mismo equipo: no ve nada de ana (plan ni gastos); lo de ana queda guardado aparte con su respaldo", beto.dueno==="beto" && beto.alm11===null && beto.gastos===0 && beto.anaGuardada>0 && beto.respaldoAna, beto));
     cs.push(chk("vuelve ana: recupera exactamente lo suyo y no ve la cena que planificó beto", ana2.dueno==="ana" && ana2.alm11===eA && ana2.cena12===null && ana2.gastos===2 && ana2.betoGuardado>0, ana2));
-    cs.push(chk("sincronización real con el servidor (Cloudflare D1) entre dos cuentas", null, "NOT_RUN: el servidor de sincronización no corre en este entorno; se probó la mezcla que hace la app con los datos ya bajados"));
+    cs.push(chk("sincronización con el D1 REAL de Cloudflare", null, "NOT_RUN: este entorno no llega a Cloudflare; la parte 1 usa el código real del servidor (worker/index.js) con SQLite en memoria"));
     cs.push(chk("sin errores de página", !A.errores.length && !B.errores.length, [...A.errores, ...B.errores].slice(0,3)));
     await ctxA.close(); return {checks:cs, actual:{mA:{n:Object.keys(mA.vivos).length, lunes:mA.lunes, pagado:mA.pagado}, mB:{lunes:mB.lunes, pagado:mB.pagado}, ana, beto, ana2}};
   },
@@ -783,7 +800,7 @@ const PRUEBAS = {
   },
 
   async e1_p2_capturas(nav, base){
-    const cs = [], hecho = [], carpeta = path.join(RAIZ, "qa/etapa1/capturas"); fs.mkdirSync(carpeta, {recursive:true});
+    const cs = [], hecho = [], tapa = [], carpeta = path.join(RAIZ, "qa/etapa1/capturas"); fs.mkdirSync(carpeta, {recursive:true});
     fs.readdirSync(carpeta).filter(f=>f.endsWith(".png")).forEach(f=>fs.unlinkSync(path.join(carpeta, f)));   // solo las de esta corrida
     for(const [w, h] of [[390, 844], [1280, 900]]){
       const ctx = await nav.newContext({viewport:{width:w, height:h}, deviceScaleFactor:2, timezoneId:"America/Santiago", locale:"es-CL", serviceWorkers:"block"});
@@ -792,15 +809,22 @@ const PRUEBAS = {
       for(const v of ["dia", "mes", "quincena"]){
         await pag.evaluate(v=>{ S.prefs.vistaCal = v; S.prefs.diaCal = 0; S.prefs.fechaCal = "2027-01-04"; S.prefs.mesCal = "2027-01"; S.prefs.modoDia = "plan"; ir("semana"); render(); window.scrollTo(0,0); }, v);
         await pag.waitForTimeout(1200);
-        // en la captura la barra de pestañas y el encabezado fijos no tapan el panel (solo en la captura)
-        await pag.addStyleTag({content:"#tabs,header.top,nav{position:static !important}"});
+        /* Etapa 2 (auditoría E1 · bloque 5): la captura NO oculta ni cambia nada de la interfaz (antes se dejaba la barra de
+           pestañas «static» solo para la foto). Se fotografía la pantalla tal como la ve la persona, con la barra fija encima,
+           y se mide aparte si la barra tapa contenido al llegar al final de la página. */
         const sel = v==="dia" ? "#panel-dia" : v==="mes" ? "#mes-civil" : "#quincena", nombre = `${HTML_SHA}_${v}_${w}.png`;
-        await pag.locator(sel).screenshot({path: path.join(carpeta, nombre)}); hecho.push(nombre);
+        await pag.evaluate(sel=>{ const e = document.querySelector(sel); window.scrollTo(0, Math.max(0, e.getBoundingClientRect().top + scrollY - 70)); }, sel);
+        await pag.screenshot({path: path.join(carpeta, nombre)}); hecho.push(nombre);
+        tapa.push(await pag.evaluate(([v, w])=>{ window.scrollTo(0, document.documentElement.scrollHeight); const t = document.querySelector("#tabs"), hijos = [...document.querySelectorAll("#vista > *")].filter(x=>x.getBoundingClientRect().height>0);
+          const ult = hijos[hijos.length-1], tb = t ? t.getBoundingClientRect() : null, ub = ult ? ult.getBoundingClientRect() : null;
+          return {v, w, fija: t ? getComputedStyle(t).position : null, finContenido: ub ? Math.round(ub.bottom) : null, inicioBarra: tb ? Math.round(tb.top) : null,
+            tapa: !!(tb && ub && getComputedStyle(t).position==="fixed" && ub.bottom > tb.top + 1)}; }, [v, w]));
       }
       await ctx.close();
     }
-    cs.push(chk("capturas regeneradas con el hash del HTML probado en el nombre", hecho.length===6 && hecho.every(f=>f.startsWith(HTML_SHA)), hecho));
-    return {checks:cs, actual:{capturas: hecho.map(f=>"qa/etapa1/capturas/"+f)}};
+    cs.push(chk("capturas regeneradas con el hash del HTML probado en el nombre, sin ocultar ni mover la barra de pestañas", hecho.length===6 && hecho.every(f=>f.startsWith(HTML_SHA)), hecho));
+    cs.push(chk("al final de la página la barra fija de pestañas no tapa el último contenido (móvil y escritorio)", tapa.length===6 && tapa.every(x=>!x.tapa), tapa));
+    return {checks:cs, actual:{capturas: hecho.map(f=>"qa/etapa1/capturas/"+f), tapa}};
   },
 };
 
