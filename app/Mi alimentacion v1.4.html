@@ -1093,19 +1093,28 @@ function abreModal(html){
   if(tit){ tit.id = tit.id || "modal-titulo"; hoja.setAttribute("aria-labelledby", tit.id); }
   else hoja.setAttribute("aria-label", "Ventana");
   if(!yaAbierto){ const f = tit || hoja; f.setAttribute("tabindex","-1"); try{ f.focus({preventScroll:true}); }catch(e){} }
-  ponDictado($("#capa"));
+  ponDictado($("#capa")); enlazaEtiquetas();
 }
 function cierraModal(){ if(DICTADO) try{ DICTADO.abort(); }catch(e){} DICTADO = null; $("#capa").innerHTML = "";
   const o = MODAL_ORIGEN; MODAL_ORIGEN = null; if(o && o.isConnected && o.focus) try{ o.focus({preventScroll:true}); }catch(e){} }
 document.addEventListener("keydown", e => { if(e.key==="Escape" && $("#modal")) { e.preventDefault(); cierraModal(); } });
+/* QA fase 3 · 3.ª ronda (C8): con una ventana abierta, Tab y Mayús+Tab recorren solo sus controles (no se escapa al fondo) */
+document.addEventListener("keydown", e => { if(e.key!=="Tab" || !$("#modal")) return;
+  const hoja = $("#modal .hoja"); if(!hoja) return;
+  const fs = [...hoja.querySelectorAll('button, [href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled && x.offsetParent!==null);
+  if(!fs.length) return; const i = fs.indexOf(document.activeElement);
+  if(e.shiftKey && (i<=0)){ e.preventDefault(); fs[fs.length-1].focus(); }
+  else if(!e.shiftKey && (i===-1 || i===fs.length-1)){ e.preventDefault(); fs[0].focus(); } });
 /* Une cada <label> con el campo que le sigue (sin "for"), para que el lector de pantalla diga su nombre */
 let ETQ_N = 0, ETQ_PEND = false;
 function enlazaEtiquetas(){
   ETQ_PEND = false;
   document.querySelectorAll("label:not([for])").forEach(l=>{
     if(l.querySelector("input,select,textarea")) return;
-    const c = l.nextElementSibling;
-    if(!c || !/^(INPUT|SELECT|TEXTAREA)$/.test(c.tagName) || c.getAttribute("aria-label")) return;
+    let c = l.nextElementSibling;
+    /* 3.ª ronda (C8): también cuando el campo viene dentro de un contenedor justo después de la etiqueta */
+    if(c && !/^(INPUT|SELECT|TEXTAREA)$/.test(c.tagName)) c = /^(DIV|SPAN)$/.test(c.tagName) ? c.querySelector("input,select,textarea") : null;
+    if(!c || (c.labels && c.labels.length) || c.getAttribute("aria-label")) return;
     if(!c.id) c.id = "campo-" + (++ETQ_N);
     l.htmlFor = c.id;
   });
@@ -5388,6 +5397,41 @@ function htmlLoBuenoReceta(rec){
 }
 // APORTES-FIN
 /* ---------- vista: PERFIL ---------- */
+const NOM_ETAPA = {"":"", embarazo:"embarazo", lactancia:"lactancia", condicion:"condición de salud", tca:"antecedente de TCA"};
+function tarjetaHogar(){
+  const ms = miembrosHogar(), h = hogar(), tot = h.adultos + h.adolescentes + h.ninos;
+  const fila = m => { const e = edadMiembro(m), et = etapaMiembro(m), rs = m.titular ? [] : [...(m.alergias||[]).map(a=>"alergia: "+a), ...(m.estilo ? [m.estilo] : []), ...(m.excluye||[]).map(x=>"no come "+x)];
+    return `<div class="item" data-miembro="${esc(m.id)}"><div class="crece"><div class="tit">${esc(m.titular ? "Tú (tu perfil)" : nombreMiembro(m))}</div>
+      <div class="chico">${e==null ? "edad sin anotar" : e+" años"}${et ? " · "+esc(NOM_ETAPA[et]||et) : ""}${m.titular ? " · tus restricciones están en «Cómo cocinas»" : rs.length ? " · "+esc(rs.join(" · ")) : " · sin restricciones"}</div></div>
+      ${m.titular ? "" : `<button class="btn sec chica" data-miembro-edita="${esc(m.id)}" aria-label="Editar a ${esc(nombreMiembro(m))}">Editar</button>`}
+      <button class="btn gris chica" data-miembro-quita="${esc(m.id)}" aria-label="Quitar a ${esc(m.titular ? "ti del hogar" : nombreMiembro(m))}">Quitar</button></div>`; };
+  return `<div class="tarjeta" id="tarjeta-hogar" data-personas="${tot}"><h2>👪 Quiénes comen en casa</h2>
+    ${ms.length ? ms.map(fila).join("") : `<div class="chico">Planificas para ${tot} persona${tot===1?"":"s"} (${h.adultos} adulto${h.adultos===1?"":"s"}${h.adolescentes ? `, ${h.adolescentes} adolescente${h.adolescentes>1?"s":""}` : ""}${h.ninos ? `, ${h.ninos} niño${h.ninos>1?"s":""}` : ""}). Si alguien tiene alergias, una dieta o algo que no come, agrégalo aquí.</div>`}
+    <button class="btn sec bloque" id="miembro-nuevo" style="margin-top:.5rem">+ Agregar integrante</button>
+    <div class="chico" style="margin-top:.4rem">Las comidas son compartidas: cada comida del plan cumple las alergias, dietas y exclusiones de todos. A los integrantes no se les calculan metas de calorías ni proteínas; para menores, embarazo o lactancia se usan porciones generales y se recomienda orientación profesional.</div></div>`;
+}
+function modalMiembro(id){
+  const m = miembrosHogar().find(x=>x.id===id) || {id:null, nombre:"", edad:null, etapa:"", alergias:[], estilo:"", excluye:[]};
+  abreModal(`<h2>${m.id ? "Editar integrante" : "Agregar integrante"}</h2>
+    <label for="mi-nombre">Nombre o apodo (opcional)</label><input id="mi-nombre" value="${esc(m.nombre||"")}" autocomplete="off">
+    <div class="grid2"><div><label for="mi-edad">Edad</label><input id="mi-edad" type="number" inputmode="numeric" min="0" max="120" value="${m.edad==null ? "" : esc(m.edad)}"></div>
+      <div><label for="mi-etapa">Situación (opcional)</label><select id="mi-etapa">${Object.entries(NOM_ETAPA).map(([k,t])=>`<option value="${k}" ${(m.etapa||"")===k?"selected":""}>${k ? esc(t) : "ninguna"}</option>`).join("")}</select></div></div>
+    <label for="mi-alergias">Alergias, separadas por coma</label><input id="mi-alergias" value="${esc((m.alergias||[]).join(", "))}" placeholder="ej. maní, leche">
+    <label for="mi-estilo">Dieta</label><select id="mi-estilo"><option value="">come de todo</option>${Object.keys(ESTILO_EXCLUYE).map(k=>`<option value="${k}" ${m.estilo===k?"selected":""}>${k}</option>`).join("")}</select>
+    <label for="mi-excluye">No come (nunca), separado por coma</label><input id="mi-excluye" value="${esc((m.excluye||[]).join(", "))}">
+    <div id="mi-msg" class="chico" role="status"></div>
+    <div class="grid2" style="margin-top:.7rem"><button class="btn gris" id="mi-cancela">Cancelar</button><button class="btn" id="mi-guarda">Guardar</button></div>`);
+  $("#mi-cancela").addEventListener("click", cierraModal);
+  $("#mi-guarda").addEventListener("click", ()=>{
+    const t = $("#mi-edad").value.trim(), e = t==="" ? null : Number(t);
+    if(e!=null && !(Number.isInteger(e) && e>=0 && e<=120)){ $("#mi-msg").textContent = "Escribe la edad en años (0 a 120), o déjala vacía."; return; }
+    const lista = v => [...new Set(String(v||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean))];
+    const d = {id: m.id || uid(), nombre: $("#mi-nombre").value.trim(), edad: e, etapa: $("#mi-etapa").value, alergias: lista($("#mi-alergias").value), estilo: $("#mi-estilo").value, excluye: lista($("#mi-excluye").value)};
+    let ms = miembrosHogar(); if(!ms.length) ms = [{id:"titular", titular:true}];   // el primero que agregas: el hogar pasa a contarse por integrantes, contigo incluido
+    S.prefs.miembros = ms.some(x=>x.id===d.id) ? ms.map(x=>x.id===d.id ? d : x) : ms.concat(d);
+    sincronizaHogar(); guardar("prefs"); cierraModal(); render(); avisa("Guardado. Las comidas del plan cumplirán también sus restricciones.");
+  });
+}
 function vistaPerfil(){
   const p = S.perfil, pr = S.prefs, m = metas();
   return `
@@ -5469,6 +5513,7 @@ ${m.seguro ? `  <div class="tarjeta" id="perfil-seguro">
     <button class="btn sec bloque" data-menu-barato style="margin-top:.6rem">💰 Menú simple de menor costo para tus metas estimadas</button>
   </div>`}
 
+  ${tarjetaHogar()}
   <div class="tarjeta">
     <h2>Cómo cocinas</h2>
     <div class="grid2">
@@ -6370,7 +6415,23 @@ function pasosBV(){
   return BV_PASOS;
 }
 function modoBV(bv){ return bv.modo || (bv.paso ? "completa" : "corta"); }   // quien iba en la larga sigue en la larga
-function hogar(){ return S.prefs.hogar || {adultos: Math.max(1, S.prefs.personas||1), adolescentes:0, ninos:0}; }
+/* QA fase 3 · 3.ª ronda (C7): integrantes del hogar (S.prefs.miembros), cada uno con su edad, su etapa y sus
+   restricciones. «titular» = tú (sus datos se leen de tu perfil, no se copian). Si hay integrantes, el hogar se
+   cuenta con ellos: menor de 12 = niño, 12 a 17 = adolescente, 18 o más (o sin edad) = porción de adulto.
+   A NINGÚN integrante se le calculan metas: las comidas son compartidas y cada una cumple las restricciones de todos. */
+function miembrosHogar(){ return Array.isArray(S.prefs.miembros) ? S.prefs.miembros.filter(m=>m && typeof m==="object") : []; }
+function edadMiembro(m){ const e = parseFloat(m.titular ? S.perfil.edad : m.edad); return isFinite(e) && e>=0 && e<=120 ? e : null; }
+function etapaMiembro(m){ return m.titular ? (S.perfil.etapa||"") : (m.etapa||""); }
+function nombreMiembro(m){ return m.titular ? "tú" : (String(m.nombre||"").trim() || `integrante de ${edadMiembro(m)!=null ? edadMiembro(m)+" años" : "edad sin anotar"}`); }
+function hogar(){
+  const ms = miembrosHogar();
+  if(ms.length){ const c = {adultos:0, adolescentes:0, ninos:0};
+    ms.forEach(m=>{ const e = edadMiembro(m); if(e!=null && e<12) c.ninos++; else if(e!=null && e<18) c.adolescentes++; else c.adultos++; });
+    if(c.adultos + c.adolescentes + c.ninos > 0) return c; }
+  return S.prefs.hogar || {adultos: Math.max(1, S.prefs.personas||1), adolescentes:0, ninos:0};
+}
+function sincronizaHogar(){ if(!miembrosHogar().length) return; const h = hogar(); S.prefs.hogar = h; S.prefs.personas = h.adultos + h.adolescentes + h.ninos; }
+function protegidosHogar(){ return miembrosHogar().filter(m=>!m.titular && F3.perfilProtegido({edad: edadMiembro(m), etapa: etapaMiembro(m)}).protegido); }
 function opc(k, v, ic, t, d, on, multi){
   return `<button class="opcion ${on?"on":""}" data-bvk="${esc(k)}" data-bvv="${esc(JSON.stringify(v))}" ${multi?'data-multi="1"':""} aria-pressed="${on?"true":"false"}">
     <span class="oi">${ic}</span><span class="ot">${esc(t)}</span>${d?`<span class="od">${esc(d)}</span>`:""}</button>`;
@@ -6697,28 +6758,33 @@ function compatibilidad(rec, busca = alimento){   // busca: para revisar recetas
   const pr = S.prefs, motivos = [];
   const txt = textoIngredientes(rec, busca), txtIng = textoIngredientes(rec, busca, false);
   const faltaIng = (rec.ing||[]).some(i=>!busca(i.alim));
-  (pr.alergias||[]).forEach(al=>{
+  /* QA fase 3 · 3.ª ronda (C7): tus restricciones y las de cada integrante (se dice de quién es cada una) */
+  const quienes = [{nombre:null, alergias: pr.alergias||[], estilo: pr.estilo||"", excluye: pr.disgustos||[]}]
+    .concat((typeof miembrosHogar==="function" ? miembrosHogar() : []).filter(m=>!m.titular).map(m=>({nombre: nombreMiembro(m), alergias: m.alergias||[], estilo: m.estilo||"", excluye: m.excluye||[]})));
+  const de = q => q.nombre ? ` (${q.nombre})` : "";
+  const todasAl = [...new Set(quienes.flatMap(q=>q.alergias).filter(Boolean))];
+  quienes.forEach(q=>(q.alergias||[]).forEach(al=>{
     const k = sinTildes(al);
     const pal = ALERGENO_PAL[al] || ALERGENO_PAL[k] || [k], platos = ALERGENO_PLATOS[al] || ALERGENO_PLATOS[k] || [];
-    if(contienePalabra(txt, pal.map(sinTildes)) || contienePalabra(txtIng, platos)) motivos.push("contiene "+al);
+    if(contienePalabra(txt, pal.map(sinTildes)) || contienePalabra(txtIng, platos)) motivos.push("contiene "+al+de(q));
     else PUEDE_CONTENER.forEach(([pp, als, nota, conNombre])=>{   // conNombre: la palabra también vale en el nombre del plato
-      if(als.includes(k) && contienePalabra(conNombre ? txt : txtIng, pp)) motivos.push("puede contener "+al+" ("+nota+"; revisa la etiqueta)"); });
-  });
-  if((pr.alergias||[]).length && faltaIng) motivos.push("ingrediente desconocido (no se puede asegurar que no tenga alérgenos)");
-  if((pr.alergias||[]).length){
-    const env = (rec.ing||[]).map(i=>busca(i.alim)).filter(a=>esEnvasado(a) && (pr.alergias||[]).some(al=>!etiquetaCubre(a, al)));
+      if(als.includes(k) && contienePalabra(conNombre ? txt : txtIng, pp)) motivos.push("puede contener "+al+" ("+nota+"; revisa la etiqueta)"+de(q)); });
+  }));
+  if(todasAl.length && faltaIng) motivos.push("ingrediente desconocido (no se puede asegurar que no tenga alérgenos)");
+  if(todasAl.length){
+    const env = (rec.ing||[]).map(i=>busca(i.alim)).filter(a=>esEnvasado(a) && todasAl.some(al=>!etiquetaCubre(a, al)));
     if(env.length) motivos.push(`producto envasado sin revisar (${[...new Set(env.map(a=>String(a.nombre).split(",")[0]))].slice(0,2).join(", ")}): revisa su etiqueta y las trazas y márcalo en Alimentos`);
   }
   const alergia = motivos.length > 0;   // QA fase 2: lo de arriba es solo por alergias (restricción obligatoria)
-  const est = ESTILO_EXCLUYE[pr.estilo];
-  if(est){
-    const cats = (rec.ing||[]).map(i=>(busca(i.alim)||{}).cat);
-    if(cats.some(c=>est.cats.includes(c)) || contienePalabra(txt, est.pal.map(sinTildes))) motivos.push("no es "+pr.estilo);
-  }
-  (pr.disgustos||[]).forEach(d=>{
+  quienes.forEach(q=>{ const est = ESTILO_EXCLUYE[q.estilo];
+    if(est){
+      const cats = (rec.ing||[]).map(i=>(busca(i.alim)||{}).cat);
+      if(cats.some(c=>est.cats.includes(c)) || contienePalabra(txt, est.pal.map(sinTildes))) motivos.push("no es "+q.estilo+de(q));
+    } });
+  quienes.forEach(q=>(q.excluye||[]).forEach(d=>{
     const k = sinTildes(d||"");
     const pal = k==="pescado" ? ALERGENO_PAL["pescado"] : k==="mariscos" ? ALERGENO_PAL["crustáceos"].concat(ALERGENO_PAL["moluscos"]) : [k];
-    if(d && contienePalabra(txt, pal.map(sinTildes).concat(k))) motivos.push("tiene "+d+" (no te gusta)"); });
+    if(d && contienePalabra(txt, pal.map(sinTildes).concat(k))) motivos.push("tiene "+d+(q.nombre ? ` (${q.nombre} no lo come)` : " (no te gusta)")); }));
   const pasos = sinTildes((rec.pasos||[]).join(" "));
   const equipoFalta = [];
   EQUIPO_PASOS.forEach(([pal, grupo])=>{
@@ -7497,6 +7563,8 @@ function textoResumenPlan(u){
       · ${u.distintas} recetas distintas · ${seg ? "porciones generales" : "porciones ajustadas cada día a tu meta"}${u.porc!==1?` (hogar = ${String(u.porc).replace(".",",")} porciones)`:""}
     </div>
     ${u.kcalDia!=null && !metas().seguro ? `<div class="chico">Tu estimación por día (adulto que usa la app): ${r0(u.kcalDia)} kcal (meta ${r0(u.metaKcal)}, estimada) · ${r0(u.protDia)} g proteína (meta ${r0(u.metaProt)})</div>
+      ${(()=>{ const pz = protegidosHogar().filter(m=>{ const e = edadMiembro(m); return !(e!=null && e<18); });
+        return pz.length ? `<div class="chico" data-integrantes-protegidos="${pz.length}">🤰 ${pz.length===1 ? "Un integrante" : pz.length+" integrantes"} con embarazo, lactancia o una condición de salud: porciones generales de cada receta, sin metas personales; su alimentación conviene revisarla con un profesional de salud (matrona, nutricionista o médico).</div>` : ""; })()}
       ${(()=>{ const h = hogar(); return h.adolescentes + h.ninos > 0 ? `<div class="chico">👧 Menores del hogar: porciones generales de cada receta, sin metas personales; esta estimación de adulto no aplica a ellos ni suma metas del hogar.</div>` : ""; })()}
       ${S.prefs.bebida && S.prefs.bebida!=="agua" ? `<div class="chico">🥤 Bebestible del almuerzo: ${S.prefs.bebCosto ? `<strong>${clp(S.prefs.bebCosto)}</strong> a la semana · ${esc(S.prefs.bebTxt||"")} (ya descontado del objetivo)` : esc(S.prefs.bebTxt||"")}</div>` : ""}
       <div class="chico">💪 Proteína de la semana: <strong>${r0(u.protDia*7)} g</strong> de ${r0(u.metaProt*7)} g estimados (${r0(u.protDia/u.metaProt*100)} %; una estimación, no una certificación)</div>` : ""}
@@ -7726,9 +7794,9 @@ function render(){
     `<button class="btn gris chica" data-ir="perfil" style="margin-bottom:.6rem">‹ Mi perfil</button>`) + vistaAlimentos();
   else v.innerHTML = vistaPerfil();
   document.body.classList.toggle("en-ficha", TAB==="recetas" && !!(RECETA_ABIERTA || FICHA_REC));
+  enlazaEtiquetas();   // QA fase 3 · 3.ª ronda (C8): al tiro, no solo en el próximo cuadro (un lector puede leer antes)
   conecta();
 }
-
 function conecta(){
   const on = (sel, ev, fn) => document.querySelectorAll(sel).forEach(e=>e.addEventListener(ev,fn));
 
@@ -7951,6 +8019,12 @@ function conecta(){
     const id = e.currentTarget.dataset.energiaFuente, a = energia().art[id] = energia().art[id] || {};
     a.fuente = e.currentTarget.value; guardar("prefs"); render();
   });
+  if($("#miembro-nuevo")) $("#miembro-nuevo").addEventListener("click", ()=>modalMiembro(null));
+  on("[data-miembro-edita]","click", e=>modalMiembro(e.currentTarget.dataset.miembroEdita));
+  on("[data-miembro-quita]","click", e=>{ const id = e.currentTarget.dataset.miembroQuita, m = miembrosHogar().find(x=>x.id===id); if(!m) return;
+    confirma(m.titular ? "¿Quitarte del hogar? (por ejemplo, si cocinas para otros y no comes en casa)" : `¿Quitar a ${nombreMiembro(m)} del hogar?`, ()=>{
+      S.prefs.miembros = miembrosHogar().filter(x=>x.id!==id); if(!S.prefs.miembros.some(x=>!x.titular)) S.prefs.miembros = [];
+      sincronizaHogar(); guardar("prefs"); render(); }, "Quitar"); });
   on("[data-perfil]","change", e=>{
     const k = e.currentTarget.dataset.perfil, v = e.currentTarget.value;
     S.perfil[k] = (v==="" ? null : (["sexo","objetivo","fuerza","etapa"].includes(k) ? v : n(v)));

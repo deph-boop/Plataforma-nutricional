@@ -76,7 +76,10 @@ window.__perfil = async function(c){
         nin = (i.members||[]).filter(m=>m.age<14).length;
   S.prefs.hogar = {adultos: Math.max(1, ad), adolescentes: adol, ninos: nin}; S.prefs.personas = S.prefs.hogar.adultos + adol + nin;
   const al = {milk:"leche", egg:"huevo", peanut:"maní"};
-  S.prefs.alergias = (i.restrictions||[]).concat(...(i.members||[]).map(m=>m.restrictions||[])).filter(r=>r.type==="allergy").map(r=>al[r.value]||r.value);
+  // 3.ª ronda (C7): cada integrante con SUS restricciones (no se copian al perfil); el hogar se cuenta por integrantes
+  S.prefs.alergias = (i.restrictions||[]).filter(r=>r.type==="allergy").map(r=>al[r.value]||r.value);
+  S.prefs.miembros = (i.members||[]).map((m,k)=>({id:"qa-m"+k, nombre:"", edad:m.age, etapa:"", alergias:(m.restrictions||[]).filter(r=>r.type==="allergy").map(r=>al[r.value]||r.value),
+    estilo: (m.preferences||[]).includes("vegetarian") || (m.restrictions||[]).some(r=>r.type==="strict_diet" && r.value==="vegetarian") ? "vegetariana" : "", excluye:[]}));
   const ex = {pork:"cerdo"};
   S.prefs.disgustos = (i.restrictions||[]).filter(r=>r.type==="strict_exclusion").map(r=>ex[r.value]||r.value);
   S.prefs.estilo = (i.restrictions||[]).some(r=>r.type==="strict_diet" && r.value==="vegetarian") ? "vegetariana" : "";
@@ -230,7 +233,8 @@ async function casoPerfil(nav, base, c, previos){
       {kcalDia: r.kcalPlanificador, sumaPorDia7: pd.length ? Math.round(pd.reduce((a,x)=>a+x.k,0)/7) : null, diasSinPlan: r.diasSinPlan}));
     // El presupuesto nunca baja la suficiencia: con presión de precio, cada día cubre lo mismo que la semana armada sin
     // presión (cobertura con tope 100 %; tolerancia 2 % kcal por porciones en cuartos, 1 % proteína). Modo seguro: kcal ≥ 98 %.
-    if(r.presion){
+    // 3.ª ronda: se comprueba SIEMPRE que exista la semana de referencia sin presión (también si el presupuesto no presiona)
+    if(r.presion || r.referenciaLibre){
       const rl = r.referenciaLibre, cov = (v, meta) => meta>0 ? Math.min(1, v/meta) : null;
       const dias = rl && rl.porDia && pd.length===7 ? pd.map((x,d)=>{ const l = rl.porDia[d];
         return r.seguro || rl.metaKcal==null ? {d, ok: !(l.k>0) || x.k >= l.k*0.98, k:Math.round(x.k), libreK:Math.round(l.k)}
@@ -291,7 +295,20 @@ async function casoPerfil(nav, base, c, previos){
         v.excluida && v.avisoCompras && v.ingredienteEnLista===0 && v.marcaSemana && v.marcaInicio, v));
       cs.push(chk("sustitución de ingrediente: ninguna opción ofrecida choca con las restricciones", v.sustitucion && v.sustitucion.ofrecidos>0 && !v.sustitucion.chocan.length, v.sustitucion));
     }
-    if(c.id==="P06") cs.push(chk("restricciones individuales por miembro (vegetariano solo para 1 persona)", await pag.evaluate(()=>Array.isArray(S.prefs.miembros)), "la app aplica restricciones a todo el hogar; no hay perfiles por miembro"));
+    if(c.id==="P06"){
+      const v = await pag.evaluate(()=>{ const ms = S.prefs.miembros||[];
+        const recs = [...new Set(Object.values(S.plan).map(s=>s.rec))].map(receta).filter(Boolean);
+        const carne = recs.filter(r=>(r.ing||[]).some(i=>["Carnes","Pescados","Mariscos"].includes((alimento(i.alim)||{}).cat))).map(r=>r.nombre);
+        const mani = recs.filter(r=>contienePalabra(textoIngredientes(r), ALERGENO_PAL["maní"].map(sinTildes))).map(r=>r.nombre);
+        __alim({id:"qa-mani2", nombre:"Maní tostado", cat:"Frutos secos", kcal:600, prot:25, carb:15, gras:50}); const rm = __receta("qa-r-mani2", "Plato QA con maní", [{alim:"qa-mani2", g:30}]);
+        return {individuales: ms.map(m=>({edad:m.edad, alergias:m.alergias, estilo:m.estilo})), perfilAlergias: S.prefs.alergias, carne, mani, motivoMani: compatibilidad(rm).motivos,
+          hogar: hogar(), personas: porcionesHogar()}; });
+      actual.miembros = v;
+      cs.push(chk("restricciones individuales por integrante: vegetariana (29 años) y alergia al maní (38 años) guardadas en cada uno, no copiadas al perfil",
+        v.individuales.length===2 && v.individuales[0].estilo==="vegetariana" && !v.individuales[0].alergias.length && v.individuales[1].alergias.join()==="maní" && !v.individuales[1].estilo && !(v.perfilAlergias||[]).length, v));
+      cs.push(chk("comidas compartidas: el plan cumple a los dos (sin carne ni pescado, sin maní) y el motivo dice de quién es la restricción", !v.carne.length && !v.mani.length && v.motivoMani.some(x=>/maní \(integrante de 38 años\)/.test(x)), v));
+      cs.push(chk("presupuesto y compras compartidos: porciones de 2 adultos, sin metas por integrante", v.hogar.adultos===2 && v.personas===2, v.hogar));
+    }
     if(c.id==="P11"){
       const bloq = r.recetas.filter(x=>/huevo/i.test(x.motivos.join(" ")));
       cs.push(chk("receta fijada con huevo quitada y avisada", r.fijosQuitados>=1 && /fijada/i.test(r.resumen) && !bloq.length, {fijosQuitados:r.fijosQuitados, fijada:actual.fijada}));

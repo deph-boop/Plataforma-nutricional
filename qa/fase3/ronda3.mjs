@@ -533,6 +533,126 @@ const PRUEBAS = {
     cs.push(chk("sin errores de página", !errores.length, errores.slice(0,3)));
     await ctx.close(); return {checks: cs, actual: act};
   },
+  // C7 — perfiles protegidos y hogar, desde la interfaz real y tras recargar
+  async r3_c7_hogar_y_protegidos(nav, base){
+    const {ctx, pag, errores} = await abre(nav, base); const cs = []; const act = {};
+    await pag.evaluate(()=>{ __adulto(); S.prefs.miembros = []; S.prefs.hogar = {adultos:1, adolescentes:0, ninos:0}; S.prefs.personas = 1; guardar("perfil","prefs");
+      __alim({id:"qa-mani", nombre:"Maní tostado QA", cat:"Frutos secos", kcal:600, prot:25, carb:15, gras:50}); __receta("qa-r-mani", "Ensalada QA con maní", [{alim:"qa-mani", g:30}]);
+      __alim({id:"qa-pollo", nombre:"Pollo QA, pechuga", cat:"Carnes", kcal:165, prot:31, carb:0, gras:4}); __receta("qa-r-pollo", "Pollo QA", [{alim:"qa-pollo", g:150}]); guardar("alimentos","recetas");
+      SUBVISTA = null; ir("perfil"); render(); });
+    // agregar un integrante por la interfaz: Ana, 11 años, alergia al maní; Beto, 40 años, vegetariano
+    // (teclado: foco + Enter sobre el botón real; la barra inferior fija tapa el botón para un clic simulado)
+    const agrega = async (nombre, edad, alergias, estilo) => { await pag.focus("#vista #miembro-nuevo"); await pag.keyboard.press("Enter"); await pag.fill("#mi-nombre", nombre); await pag.fill("#mi-edad", String(edad));
+      if(alergias) await pag.fill("#mi-alergias", alergias); if(estilo) await pag.selectOption("#mi-estilo", estilo); await pag.click("#mi-guarda"); await pag.waitForTimeout(50); };
+    await agrega("Ana", 11, "maní", null); await agrega("Beto", 40, null, "vegetariana");
+    await recarga(pag);
+    act.tras = await pag.evaluate(()=>{ SUBVISTA = null; ir("perfil"); render();
+      return {miembros: (S.prefs.miembros||[]).map(m=>m.titular ? "titular" : m.nombre+":"+m.edad+":"+(m.alergias||[]).join("|")+":"+(m.estilo||"")), hogar: hogar(), personas: S.prefs.personas,
+        tarjeta: document.querySelectorAll("#vista #tarjeta-hogar [data-miembro]").length, mani: compatibilidad(receta("qa-r-mani")).motivos, pollo: compatibilidad(receta("qa-r-pollo")).motivos,
+        metasAdulto: metas().kcal!=null, kcalMiembros: (S.prefs.miembros||[]).some(m=>m.kcal!=null || m.prot!=null)}; });
+    const T = act.tras;
+    cs.push(chk("integrantes agregados desde Perfil y conservados al recargar: tú + Ana (11, maní) + Beto (40, vegetariano); hogar = 2 adultos y 1 niño",
+      T.miembros.join()==="titular,Ana:11:maní:,Beto:40::vegetariana" && T.hogar.adultos===2 && T.hogar.ninos===1 && T.personas===3 && T.tarjeta===3, T));
+    cs.push(chk("restricciones individuales aplicadas a las comidas compartidas y atribuidas: «contiene maní (Ana)», «no es vegetariana (Beto)»",
+      T.mani.some(x=>/maní \(Ana\)/.test(x)) && T.pollo.some(x=>/vegetariana \(Beto\)/.test(x)), {mani: T.mani, pollo: T.pollo}));
+    cs.push(chk("sin metas para los integrantes (solo el titular adulto tiene metas estimadas)", T.metasAdulto && !T.kcalMiembros, T));
+    act.plan = await pag.evaluate(async ()=>{ const r = await __arma(); const recs = [...new Set(Object.values(S.plan).map(s=>s.rec))].map(receta).filter(Boolean);
+      return {n: r.n, conMani: recs.filter(x=>compatibilidad(x).alergia).map(x=>x.nombre), conCarne: recs.filter(x=>(x.ing||[]).some(i=>["Carnes","Pescados"].includes((alimento(i.alim)||{}).cat))).map(x=>x.nombre),
+        resumen: __t(textoResumenPlan(S.prefs.ultimoPlan))}; });
+    cs.push(chk("plan armado del hogar: sin maní ni carne, y el resumen dice que los menores reciben porciones generales sin metas",
+      act.plan.n>0 && !act.plan.conMani.length && !act.plan.conCarne.length && /Menores del hogar: porciones generales/.test(act.plan.resumen), {...act.plan, resumen: act.plan.resumen.slice(0, 300)}));
+    // integrante en embarazo (editar por la interfaz)
+    await pag.evaluate(()=>{ SUBVISTA = null; ir("perfil"); render(); });
+    const idBeto = await pag.evaluate(()=>S.prefs.miembros.find(m=>m.nombre==="Beto").id);
+    await pag.focus(`#vista [data-miembro-edita="${idBeto}"]`); await pag.keyboard.press("Enter"); await pag.fill("#mi-nombre", "Carla"); await pag.fill("#mi-edad", "31"); await pag.selectOption("#mi-etapa", "embarazo"); await pag.selectOption("#mi-estilo", ""); await pag.click("#mi-guarda");
+    await recarga(pag);
+    act.embarazo = await pag.evaluate(async ()=>{ await __arma(); const t = __t(textoResumenPlan(S.prefs.ultimoPlan));
+      return {miembro: S.prefs.miembros.find(m=>m.id && m.nombre==="Carla"), protegidos: /integrante con embarazo, lactancia o una condición de salud/i.test(t) && /profesional/.test(t), deficit: /déficit|bajar de peso/i.test(t), huella: JSON.parse(F3.huellaPerfil(S.perfil, S.prefs)).miembros.length}; });
+    cs.push(chk("integrante editado a «embarazo» por la interfaz y tras recargar: porciones generales, sin metas, orientación profesional, sin déficit; la huella del plan lo incluye",
+      act.embarazo.miembro && act.embarazo.miembro.etapa==="embarazo" && act.embarazo.protegidos && !act.embarazo.deficit && act.embarazo.huella===3, act.embarazo));
+    // titular adolescente (edad 15 por la interfaz) que pide bajar de peso
+    await pag.evaluate(()=>{ S.prefs.miembros = []; S.prefs.hogar = {adultos:1, adolescentes:0, ninos:0}; S.prefs.personas = 1; S.perfil.objetivo = "bajar"; guardar("perfil","prefs"); SUBVISTA = null; ir("perfil"); render(); });
+    await pag.fill('#vista [data-perfil="edad"]', "15"); await pag.dispatchEvent('#vista [data-perfil="edad"]', "change");
+    await recarga(pag);
+    act.adol = await pag.evaluate(async ()=>{ SUBVISTA = null; ir("perfil"); render(); const seguro = !!document.querySelector("#vista #perfil-seguro"), metasTxt = /Tus metas del día/.test(document.querySelector("#vista").textContent);
+      const r = await __arma(); const t = __t(textoResumenPlan(S.prefs.ultimoPlan));
+      return {edad: S.perfil.edad, seguro, metasTxt, kcal: metas().kcal, n: r.n, deficit: /déficit|bajar de peso|-20 ?%/i.test(t), orienta: /profesional|adulto de confianza|pediatra|nutricionista/i.test(t)}; });
+    cs.push(chk("titular de 15 años que pidió bajar de peso (edad cambiada en Perfil, tras recargar): modo seguro, sin metas ni déficit, orientación profesional, y la organización neutral de comidas sigue disponible",
+      String(act.adol.edad)==="15" && act.adol.seguro && !act.adol.metasTxt && act.adol.kcal==null && act.adol.n>0 && !act.adol.deficit && act.adol.orienta, act.adol));
+    // titular adulta en embarazo (selector de Perfil)
+    await pag.evaluate(()=>{ S.perfil.objetivo = "mantener"; guardar("perfil"); SUBVISTA = null; ir("perfil"); render(); });
+    await pag.fill('#vista [data-perfil="edad"]', "30"); await pag.dispatchEvent('#vista [data-perfil="edad"]', "change");
+    await pag.selectOption("#vista #perfil-etapa", "embarazo");
+    await recarga(pag);
+    act.emb = await pag.evaluate(async ()=>{ SUBVISTA = null; ir("perfil"); render(); const seguro = !!document.querySelector("#vista #perfil-seguro"); const r = await __arma(); const t = __t(textoResumenPlan(S.prefs.ultimoPlan));
+      return {etapa: S.perfil.etapa, seguro, kcal: metas().kcal, n: r.n, orienta: /profesional|matrona|nutricionista/i.test(t), deficit: /déficit/i.test(t)}; });
+    cs.push(chk("titular en embarazo (selector de Perfil, tras recargar): modo seguro, sin metas automáticas, orientación profesional, organización neutral disponible",
+      act.emb.etapa==="embarazo" && act.emb.seguro && act.emb.kcal==null && act.emb.n>0 && act.emb.orienta && !act.emb.deficit, act.emb));
+    // quitar integrantes por la interfaz
+    await pag.evaluate(()=>{ S.perfil.etapa = ""; guardar("perfil"); S.prefs.miembros = [{id:"titular", titular:true}, {id:"qa-x", nombre:"Ana", edad:11, etapa:"", alergias:["maní"], estilo:"", excluye:[]}]; sincronizaHogar(); guardar("prefs"); SUBVISTA = null; ir("perfil"); render(); });
+    await pag.focus('#vista [data-miembro-quita="qa-x"]'); await pag.keyboard.press("Enter"); await pag.click("#cf-si");
+    act.quita = await pag.evaluate(()=>({miembros: (S.prefs.miembros||[]).length, mani: compatibilidad(receta("qa-r-mani")).alergia}));
+    cs.push(chk("quitar al último integrante por la interfaz: vuelve al hogar simple y su alergia deja de aplicarse", act.quita.miembros===0 && act.quita.mani===false, act.quita));
+    cs.push(chk("sin errores de página", !errores.length, errores.slice(0,3)));
+    await ctx.close(); return {checks: cs, actual: act};
+  },
+  // C8 — accesibilidad con una semana LLENA de recetas: zoom real 200 %, reflujo a 320 px, teclado completo y nombres
+  // accesibles calculados por el propio navegador (árbol de accesibilidad de Chromium). Lector de pantalla real: BLOCKED.
+  async r3_c8_accesibilidad(nav, base){
+    const prep = await abre(nav, base); const cs = []; const act = {};
+    await prep.pag.evaluate(async ()=>{ __adulto(); S.prefs.franjas = ["Desayuno","Almuerzo","Once","Cena"]; S.prefs.presupuesto = 80000; S.prefs.sinLimite = false; guardar("prefs"); await __arma(); });
+    await prep.pag.waitForTimeout(600);
+    const ls = await prep.pag.evaluate(()=>Object.fromEntries(Object.keys(localStorage).filter(k=>k.startsWith("ma_")).map(k=>[k, localStorage.getItem(k)])));
+    act.llena = await prep.pag.evaluate(()=>({espacios: 7*S.prefs.franjas.length, conReceta: Object.values(S.plan).filter(s=>s && receta(s.rec)).length}));
+    await prep.ctx.close();
+    cs.push(chk("semana llena de recetas para la prueba (28 espacios)", act.llena.conReceta===act.llena.espacios && act.llena.espacios===28, act.llena));
+    const ctx = await nav.newContext({viewport:{width:640, height:400}, deviceScaleFactor:2, timezoneId:"America/Santiago", locale:"es-CL", serviceWorkers:"block"});
+    await ctx.addInitScript(ls=>{ if(!localStorage.getItem("ma_prefs")) for(const [k,v] of Object.entries(ls)) localStorage.setItem(k, v); }, ls);
+    const pag = await ctx.newPage(); const errores = []; pag.on("pageerror", e=>errores.push(e.message));
+    const r = new Date(RELOJ); await pag.clock.install({time:r}); await pag.clock.pauseAt(r); await pag.clock.resume();
+    await pag.goto(base + HTML); await pag.waitForFunction(()=>typeof S!=="undefined" && typeof render==="function");
+    const vistas = ["hoy","semana","compras","presupuesto","perfil"];
+    const mide = () => pag.evaluate(vs=>vs.map(v=>{ SUBVISTA = null; ir(v); render(); scrollTo(0,0);
+      const fuera = [...document.querySelectorAll("#vista button, #vista input, #vista select, #vista a")].filter(e=>e.offsetParent!==null).filter(e=>{ const b = e.getBoundingClientRect(); return b.width>0 && (b.left < -1 || b.right > innerWidth + 1); });
+      return {v, ancho: innerWidth, dpr: devicePixelRatio, hScroll: document.documentElement.scrollWidth > innerWidth + 1, fuera: fuera.length, ejemplo: fuera.slice(0,2).map(e=>e.outerHTML.slice(0,80))}; }), vistas);
+    act.z200 = await mide();
+    cs.push(chk("zoom real 200 % (dpr 2, 640 px CSS) con la semana llena: sin scroll horizontal ni controles cortados en Inicio, Mi semana, Compras, Presupuesto y Perfil",
+      act.z200.every(x=>x.dpr===2 && !x.hScroll && !x.fuera), act.z200.filter(x=>x.hScroll || x.fuera)));
+    await pag.setViewportSize({width:320, height:256}); act.z400 = await mide();
+    cs.push(chk("reflujo a 320 px CSS (≈ 400 %): sin scroll horizontal ni controles cortados en las 5 pantallas", act.z400.every(x=>!x.hScroll && !x.fuera), act.z400.filter(x=>x.hScroll || x.fuera)));
+    await pag.setViewportSize({width:640, height:400});
+    // nombres accesibles calculados por Chromium (CDP Accessibility.getFullAXTree)
+    const cdp = await ctx.newCDPSession(pag); act.nombres = {};
+    for(const v of vistas){ await pag.evaluate(v=>{ SUBVISTA = null; ir(v); render(); }, v);
+      const {nodes} = await cdp.send("Accessibility.getFullAXTree");
+      const ctrl = nodes.filter(nd=>!nd.ignored && ["button","textbox","combobox","checkbox","link","spinbutton","searchbox","radio","switch","slider","listbox"].includes(nd.role && nd.role.value));
+      const sin = ctrl.filter(nd=>!String((nd.name && nd.name.value) || "").trim());
+      act.nombres[v] = {controles: ctrl.length, sinNombre: sin.length, ejemplo: sin.slice(0,3).map(nd=>nd.role.value)}; }
+    cs.push(chk("nombre accesible (calculado por el navegador) en todos los controles de las 5 pantallas", Object.values(act.nombres).every(x=>x.controles>0 && x.sinNombre===0), act.nombres));
+    // teclado: Tab recorre TODOS los controles visibles de Mi semana, cada uno con foco visible; Enter abre «Armar», Tab no se escapa de la ventana, Escape la cierra
+    await pag.evaluate(()=>{ SUBVISTA = null; ir("semana"); render(); document.activeElement && document.activeElement.blur(); scrollTo(0,0); });
+    const total = await pag.evaluate(()=>[...document.querySelectorAll("#vista button, #vista input, #vista select, #vista a[href], #vista summary")].filter(e=>!e.disabled && e.offsetParent!==null && e.tabIndex>=0).length);
+    const vistos = new Set(); let sinFoco = [], fuera = 0;
+    for(let t=0; t<total + 40; t++){ await pag.keyboard.press("Tab");
+      const f = await pag.evaluate(()=>{ const e = document.activeElement; if(!e || e===document.body) return null; const st = getComputedStyle(e);
+        if(!e.dataset.qaK) e.dataset.qaK = Math.random().toString(36).slice(2);
+        return {k: e.dataset.qaK, enVista: !!e.closest("#vista"), visible: (st.outlineStyle!=="none" && parseFloat(st.outlineWidth)>0) || st.boxShadow!=="none", html: e.outerHTML.slice(0,70)}; });
+      if(!f) continue; if(f.enVista){ vistos.add(f.k); if(!f.visible) sinFoco.push(f.html); } else fuera++; }
+    act.teclado = {controles: total, alcanzados: vistos.size, sinFocoVisible: [...new Set(sinFoco)].slice(0,5), nSinFoco: new Set(sinFoco).size};
+    cs.push(chk("teclado: con Tab se alcanzan todos los controles visibles de Mi semana (semana llena), cada uno con foco visible", vistos.size>=total && total>20 && act.teclado.nSinFoco===0, act.teclado));
+    await pag.evaluate(()=>{ SUBVISTA = null; ir("semana"); render(); const b = document.querySelector("#vista #armar-semana"); b && b.focus(); });
+    await pag.keyboard.press("Enter"); await pag.waitForTimeout(80);
+    const modal = await pag.evaluate(()=>!!document.querySelector("#modal"));
+    let escapa = false; for(let t=0; t<40; t++){ await pag.keyboard.press("Tab"); if(await pag.evaluate(()=>!document.activeElement || !document.activeElement.closest("#modal"))) { escapa = true; break; } }
+    for(let t=0; t<5; t++){ await pag.keyboard.press("Shift+Tab"); if(await pag.evaluate(()=>!document.activeElement || !document.activeElement.closest("#modal"))) { escapa = true; break; } }
+    await pag.keyboard.press("Escape"); await pag.waitForTimeout(50);
+    const tras = await pag.evaluate(()=>({cerrado: !document.querySelector("#modal"), foco: document.activeElement && document.activeElement.id}));
+    act.modal = {abre: modal, escapa, ...tras};
+    cs.push(chk("teclado: Enter abre «Armar semana», Tab y Mayús+Tab no se escapan de la ventana, Escape la cierra y el foco vuelve al botón", modal && !escapa && tras.cerrado && tras.foco==="armar-semana", act.modal));
+    cs.push(chk("lector de pantalla real (VoiceOver en iPhone / NVDA) y Safari", null, "BLOCKED: no hay iPhone ni Windows en este entorno; queda como prueba manual pendiente (docs/QA_FASE_3.md)"));
+    cs.push(chk("sin errores de página", !errores.length, errores.slice(0,3)));
+    await ctx.close(); return {checks: cs, actual: act};
+  },
   async r3_c4_d1_real(){
     return {checks: [chk("sincronización con el D1 real de Cloudflare entre dos equipos", null, "NOT_RUN: este entorno no llega a Cloudflare; r3_c4_boletas_y_pagos usa el código real del servidor (worker/index.js) con una base SQLite en memoria")], actual: null};
   },
