@@ -133,12 +133,12 @@ const PRUEBAS = {
     cs.push(chk("tras recargar vuelve a la semana actual (4/01) con su plan intacto", c.lunes==="2027-01-04" && c.nEne4===a.plan, c));
     // regenerar solo el 31/01: lo fijado se conserva; el resto de la semana no cambia
     const d = await pag.evaluate(async ()=>{ S.prefs.vistaCal = "mes"; S.prefs.mesCal = "2027-01"; S.prefs.fechaCal = "2027-01-31"; ir("semana"); render();
-      cargaSemana("2027-01-25"); const antes = JSON.parse(JSON.stringify(S.plan)), espera = __espera("^(Listo|No pude)");
+      cargaSemana("2027-01-25"); const antes = JSON.parse(JSON.stringify(S.plan)), espera = __espera("^(Listo|No pude|No se encontró)");
       document.querySelector('[data-cal-regen="2027-01-31"]').click(); const aviso = await espera;
       const otrosIguales = Object.keys(antes).filter(k=>!k.startsWith("6|")).every(k=>JSON.stringify(antes[k])===JSON.stringify(S.plan[k]));
       return {aviso, otrosIguales, cenaFija: !!(S.plan["6|Cena"] && S.plan["6|Cena"].fijo && S.plan["6|Cena"].rec===antes["6|Cena"].rec),
         cambio: Object.keys(antes).filter(k=>k.startsWith("6|") && !antes[k].fijo).some(k=>(S.plan[k]||{}).rec!==antes[k].rec)}; });
-    cs.push(chk("regenerar el 31/01 con el botón del panel: los otros 6 días no cambian, la cena fijada se conserva y el resto del día cambia", /^Listo/.test(d.aviso) && d.otrosIguales && d.cenaFija && d.cambio, d));
+    cs.push(chk("regenerar el 31/01 con el botón del panel: los otros 6 días no cambian, la cena fijada se conserva y el resto del día cambia", /Listo: .*armado de nuevo/.test(d.aviso) && d.otrosIguales && d.cenaFija && d.cambio, d));
     // el mes y el día leen el mismo dato
     const e = await pag.evaluate(()=>{ S.prefs.vistaCal = "mes"; S.prefs.mesCal = "2027-01"; S.prefs.fechaCal = "2027-01-31"; ir("semana"); render();
       const b = document.querySelector('[data-fecha-cal="2027-01-31"]'); const n = (b.querySelector(".mc-p").textContent.match(/●/g)||[]).length;
@@ -368,7 +368,7 @@ const PRUEBAS = {
       volverSemanaActual();
       const pf = planFechas(), foto = {}; Object.keys(pf).forEach(k=>{ foto[k] = JSON.stringify(pf[k]); });
       ok({foto, n: Object.keys(foto).length, mayo: Object.keys(foto).filter(k=>k.startsWith("2027-05")).length}); })));
-    const aviso = await pag.evaluate(()=>{ const p = __espera("^(Listo|Todos|No pude)"); planificaSemanasDelMes("2027-04"); return p; });
+    const aviso = await pag.evaluate(()=>{ const p = __espera("^(Listo|Todos|No pude|No se encontró)"); planificaSemanasDelMes("2027-04"); return p; });
     const mira = foto => { const pf = planFechas(), vivo = k => pf[k] && !pf[k].borrado;
       const cambiadas = Object.keys(foto).filter(k=>JSON.stringify(pf[k])!==foto[k]), nuevas = Object.keys(pf).filter(k=>!(k in foto) && vivo(k));
       const dias = new Set(Object.keys(pf).filter(k=>k.startsWith("2027-04") && vivo(k)).map(k=>k.slice(0,10)));
@@ -378,7 +378,7 @@ const PRUEBAS = {
     const b = await pag.evaluate(`(${mira.toString()})(${JSON.stringify(a.foto)})`);
     await recarga(pag);
     const c = await pag.evaluate(`(${mira.toString()})(${JSON.stringify(a.foto)})`);
-    cs.push(chk("planificar abril termina con aviso «Listo»", /^Listo/.test(aviso), aviso));
+    cs.push(chk("planificar abril termina con aviso «Listo» (o, si ninguna semana cabe en el presupuesto, «No se encontró…» con las comidas puestas)", /^Listo: \d+ comidas? nuevas?|^No se encontró una alternativa adecuada dentro del presupuesto.* \d+ comidas? nuevas?/.test(aviso), aviso));
     cs.push(chk(`ninguna de las ${a.n} comidas guardadas antes cambia (mayo, marzo, la fijada y la ya planificada de abril)`, b.cambiadas.length===0, b.cambiadas.slice(0,8)));
     cs.push(chk("todo lo nuevo cae en abril (0 comidas nuevas en marzo o mayo; 31/03 y 02/05 siguen vacíos)", b.nNuevas>0 && b.nuevasFuera.length===0 && b.may2===0 && b.mar31===0, {nuevas:b.nNuevas, fuera:b.nuevasFuera.slice(0,5), may2:b.may2, mar31:b.mar31}));
     cs.push(chk("los 30 días de abril quedan con al menos una comida", b.diasAbril===30, b.diasAbril));
@@ -540,7 +540,7 @@ const PRUEBAS = {
       const pf = planFechas(), foto = {}; Object.keys(pf).forEach(k=>{ foto[k] = JSON.stringify(pf[k]); });
       S.prefs.vistaCal = "mes"; S.prefs.mesCal = "2027-01"; S.prefs.fechaCal = "2027-01-04"; ir("semana"); render();
       const b = document.querySelector("[data-mes-planifica]"); return {foto, boton: b ? b.textContent.trim() : null}; });
-    const aviso = await pag.evaluate(()=>{ const p = __espera("^(Listo|Todos|No pude)"); document.querySelector("[data-mes-planifica]").click(); return p; });
+    const aviso = await pag.evaluate(()=>{ const p = __espera("^(Listo|Todos|No pude|No se encontró)"); document.querySelector("[data-mes-planifica]").click(); return p; });
     const b = await pag.evaluate(foto=>{ const pf = planFechas(), vivo = k => pf[k] && !pf[k].borrado;
       const cambiadas = Object.keys(foto).filter(k=>JSON.stringify(pf[k])!==foto[k]), nuevas = Object.keys(pf).filter(k=>!(k in foto) && vivo(k));
       const dias = new Set(Object.keys(pf).filter(k=>k>="2027-01-04" && k<"2027-02" && vivo(k)).map(k=>k.slice(0,10)));
@@ -563,13 +563,13 @@ const PRUEBAS = {
       const antes = JSON.parse(JSON.stringify(S.plan));
       S.prefs.vistaCal = "dia"; S.prefs.diaCal = 1; S.prefs.modoDia = "plan"; ir("semana"); render();
       return {antes, boton: !!document.querySelector('[data-cal-regen="2027-01-05"]')}; });
-    const aviso = await pag.evaluate(()=>{ const p = __espera("^(Listo|No pude)"); document.querySelector('[data-cal-regen="2027-01-05"]').click(); return p; });
+    const aviso = await pag.evaluate(()=>{ const p = __espera("^(Listo|No pude|No se encontró)"); document.querySelector('[data-cal-regen="2027-01-05"]').click(); return p; });
     const b = await pag.evaluate(antes=>{ const ahora = S.plan, dia = k => +k.split("|")[0];
       const otros = Object.keys(antes).filter(k=>dia(k)!==1).every(k=>JSON.stringify(antes[k])===JSON.stringify(ahora[k])) && Object.keys(ahora).filter(k=>dia(k)!==1).length===Object.keys(antes).filter(k=>dia(k)!==1).length;
       const vacios = Object.keys(ahora).filter(k=>dia(k)>=4).length;
       const cambiados = Object.keys(antes).filter(k=>dia(k)===1 && !antes[k].fijo).filter(k=>(ahora[k]||{}).rec!==antes[k].rec).length;
       return {otros, vacios, fija: antes["1|Cena"] ? (ahora["1|Cena"]||{}).rec===antes["1|Cena"].rec && ahora["1|Cena"].fijo : null, cambiados, noFijos: Object.keys(antes).filter(k=>dia(k)===1 && !antes[k].fijo).length}; }, a.antes);
-    cs.push(chk("el botón del panel «Volver a armar este día» funciona (aviso «Listo»)", a.boton && /^Listo/.test(aviso), aviso));
+    cs.push(chk("el botón del panel «Volver a armar este día» funciona (aviso «Listo»)", a.boton && /Listo: .*armado de nuevo/.test(aviso), aviso));
     cs.push(chk("los otros días planificados no cambian", b.otros, b));
     cs.push(chk("viernes a domingo (vacíos) siguen vacíos: regenerar un día no llena otros", b.vacios===0, b.vacios));
     cs.push(chk("la cena fijada 📌 del martes se conserva y el resto del martes cambia", b.fija===true && b.cambiados>0, b));
@@ -836,7 +836,10 @@ const SOLO = arg("solo") ? arg("solo").split(",") : null;   // --solo=id1,id2 (d
 for(const [id, fn] of Object.entries(PRUEBAS)){
   if(SOLO && !SOLO.includes(id)) continue;
   const t0 = Date.now(); let r;
-  try{ r = await fn(nav, base); } catch(e){ r = {checks:[chk("ejecución", false, String(e).slice(0,400))], actual:null}; }
+  // Etapa 2: tope por prueba (4 min); una prueba colgada es FAIL y no detiene la corrida
+  let reloj; const tope = new Promise((_, no)=>{ reloj = setTimeout(()=>no(new Error("tiempo agotado (240 s): la prueba no terminó")), 240000); });
+  try{ r = await Promise.race([fn(nav, base), tope]); } catch(e){ r = {checks:[chk("ejecución", false, String(e && e.stack || e).replace(/\u001b\[\d+m/g,"").slice(0,900))], actual:null}; for(const c of nav.contexts()) await c.close().catch(()=>{}); }
+  finally{ clearTimeout(reloj); }
   const status = r.checks.some(c=>c.ok===false) ? "FAIL" : r.checks.some(c=>c.ok===null) ? (r.checks.some(c=>c.ok===null && /^BLOCKED/.test(c.detalle||"")) ? "BLOCKED" : "NOT_RUN") : "PASS";
   salida.pruebas.push({id, status, ms: Date.now()-t0, checks:r.checks, actual:r.actual});
   console.log(id.padEnd(38), status, `${r.checks.filter(c=>c.ok).length}/${r.checks.length}`, r.checks.filter(c=>c.ok===false).map(c=>c.nombre).join(" | "));

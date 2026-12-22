@@ -411,6 +411,8 @@ const PRUEBAS = {
       __receta("qa-r-arroz", "Arroz QA 100 g", [{alim:"qa-arroz", g:100}]);
       S.despensa = (lotes||[]).map((l,k)=>({id:"lote-"+k, nombre:"Arroz QA", alim:"qa-arroz", cantidad:l.g, unidad:"g", vence:l.vence||null, lugar:l.lugar||"despensa", ...l.extra}));
       S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"]; S.prefs.sinLimite = false; S.prefs.presupuesto = 50000; S.prefs.gastos = [];
+      // Etapa 2: S.plan es la semana cargada (S.prefs.planLunes); el fixture la alinea con FECHA (antes se suponía que S.plan era la semana de FECHA)
+      S.prefs.planLunes = F3.lunesDeISO(FECHA); S.prefs.planFechas = {};
       S.plan = {}; for(let d=0; d<7; d++) S.plan[d+"|Almuerzo"] = {rec:"qa-r-arroz", porciones:1}; COMPRA_MEMO = null; ASIG_MEMO = null; guardar("alimentos","precios","recetas","plan","prefs","despensa");
       const mapa = ingredientesSemana(), t = tengoEnCasaPara("qa-arroz", demandasDe("qa-arroz", mapa["qa-arroz"])), as = asignacionStock();
       const porSlot = DIAS.map((_,d)=>Math.round(((as.porSlot[d+"|Almuerzo"])||{})["qa-arroz"]||0));

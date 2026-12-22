@@ -308,6 +308,10 @@ const B1 = {
     cs.push(chk("nada de la cuenta sincronizada cayó en los datos del usuario que entró (beto): ni gastos ni código", ls.dueno==="beto" && !String(ls.beto||"").includes("qa-de-la-cuenta") && !ls.sync,
       {betoPrefs: ls.beto ? ls.beto.length : null, sync: ls.sync}));
     cs.push(chk("los datos de ana quedaron guardados aparte, sin la respuesta a medias", !!ls.ana && !String(ls.ana).includes("qa-de-la-cuenta"), {ana: ls.ana ? ls.ana.length : null}));
+    // escritura TARDÍA (un guardar() de la pantalla anterior que llega después del cambio, antes de recargar): no cae en beto
+    const tarde = await A.pag.evaluate(async ()=>{ const antes = localStorage.getItem("ma_prefs"); S.prefs.qaTardia = 1; guardar("prefs"); marcaCambioSync(["prefs"]); await new Promise(ok=>setTimeout(ok, 700));
+      return {sync: localStorage.getItem("ma_sync"), igual: localStorage.getItem("ma_prefs")===antes, codigoEnMemoria: !!(SYNC && SYNC.codigo)}; });
+    cs.push(chk("un guardado tardío de la cuenta que salió no escribe en la que entró (ni preferencias ni código de sincronización)", !tarde.sync && tarde.igual && !tarde.codigoEnMemoria, tarde));
     await A.ctx.close();
     // 2) cambio de CÓDIGO (otra cuenta de sincronización) durante la bajada
     const C = await abre(nav, base); await conServidorSync(C.ctx, DB);

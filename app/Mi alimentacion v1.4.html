@@ -304,8 +304,7 @@ body.en-ficha header.top{display:none}
 .pd-com{margin-top:.5rem}.pd-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.2rem;margin:.4rem 0;text-align:center;font-size:var(--t2)}
 .pd-botones{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.3rem;margin-top:.4rem}
 @media (max-width:360px){.pd-nums{grid-template-columns:repeat(2,1fr)}.pd-v{font-size:var(--t4)}}
-/* Etapa 1 (auditoría E1, P2): lectura con zoom 200 % en el teléfono (≈195 px de ancho). El diseño normal no cambia;
-   solo se reacomoda lo que se salía de la pantalla. El nombre de la receta del panel ya no se corta con «…». */
+/* Etapa 1 (auditoría E1, P2): lectura con zoom 200 % en el teléfono (≈195 px de ancho). */
 .pd-com .tit{white-space:normal;overflow-wrap:anywhere}
 @media (max-width:300px){
   .pd-cab{flex-wrap:wrap}.pd-fecha{order:-1;flex-basis:100%}
@@ -349,8 +348,7 @@ window.__DATOS={"odepa.json":{"version":"2026-s48","fecha":"2026-11-27","periodo
 /* ---------- utilidades ---------- */
 const $ = s => document.querySelector(s);
 const esc = v => String(v==null?"":v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-/* Etapa 2 (bloque 1): identificador único por registro: hora + 64 bits al azar del navegador (antes 5 letras al azar:
-   dos equipos podían repetir un id el mismo milisegundo) */
+/* Etapa 2 (bloque 1): identificador único por registro: hora + 64 bits al azar del navegador (antes 5 letras al azar: dos equipos podían… */
 const uid = () => Date.now().toString(36) + ((typeof crypto!=="undefined" && crypto.getRandomValues) ? [...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(36).padStart(2,"0")).join("") : Math.random().toString(36).slice(2,12));
 const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };
 /* QA fase 2: montos en pesos escritos a la chilena ("40.000", "$40.000") no se leen como $40 */
@@ -854,10 +852,7 @@ function gramosDePrecio(p){
   if(!(utiles>0)) utiles = base;
   return {base, utiles};
 }
-/* Etapa 2 (auditoría E1 · bloque 2): validador ÚNICO de precios para todas las entradas (registrar precio, carga rápida,
-   importar lista, boleta, respaldo, sincronización). Precio: F3.leeCLP (entero CLP: «1.990», «$ 1.990», «1990»; NO «1000abc»,
-   «1,5», 0, negativo, vacío, NaN). Cantidad: número positivo con coma o punto («0,5», «1.5», «500»; NO «500abc», 0, vacío).
-   Unidad: g, kg, ml, l o un. Mínimo de compra (precio mayorista): entero ≥ 1 o vacío. Lo inválido NO se guarda como $0. */
+/* Etapa 2 (B2): validador ÚNICO de precios para todas las entradas (registrar precio, carga rápida, importar lista, boleta,… */
 const UNIDADES_PRECIO = ["g","kg","ml","l","un"];
 function leeCantidad(v){
   if(typeof v==="number") return Number.isFinite(v) && v>0 ? v : null;
@@ -1136,8 +1131,7 @@ function ingredientesSemana(){
 }
 
 /* ---------- registro diario ---------- */
-/* Etapa 2: una comida registrada sin nutrientes (de otro equipo, de un respaldo) queda con nutrientes DESCONOCIDOS («≥»),
-   nunca 0 ni un error de pantalla */
+/* Etapa 2: una comida registrada sin nutrientes (de otro equipo, de un respaldo) queda con nutrientes DESCONOCIDOS («≥»),… */
 function normalizaRegistro(){ if(!Array.isArray(S.registro)) S.registro = [];
   S.registro = S.registro.filter(r=>r && typeof r==="object" && typeof r.fecha==="string");
   S.registro.forEach(r=>{ if(!r.nut || typeof r.nut!=="object") r.nut = Object.assign(nutCero(), {falta: NUT_K.slice()}); }); }
@@ -1178,8 +1172,7 @@ function ir(tab){
 /* Accesibilidad (4.82): la hoja es un diálogo con nombre, el foco entra al abrir, Esc cierra y el foco vuelve
    al botón que la abrió. */
 let MODAL_ORIGEN = null, MODAL_ORIGEN_SEL = null;
-/* Etapa 2 (bloque 5, teclado): si la pantalla se volvió a dibujar mientras la ventana estaba abierta, el foco vuelve al
-   botón equivalente (mismo id o mismos data-*), no se pierde al principio de la página */
+/* Etapa 2 (bloque 5, teclado): si la pantalla se volvió a dibujar mientras la ventana estaba abierta, el foco vuelve al botón equivalente (mismo… */
 function selectorDe(e){ if(!e || !e.getAttribute || e===document.body) return null; if(e.id) return "#"+CSS.escape(e.id);
   const d = [...e.attributes].filter(a=>a.name.startsWith("data-")).map(a=>`[${a.name}="${CSS.escape(a.value)}"]`).join(""); return d ? e.tagName.toLowerCase()+d : null; }
 function abreModal(html){
@@ -1710,23 +1703,16 @@ function compraEstimadaSemana(){
 }
 /* §24 vistas del calendario: día · semana · quincena · mes. La quincena y el mes muestran la semana actual y, para
    las siguientes, una semana guardada elegida por la persona (o repetir la actual). No se inventan comidas. */
-/* CALENDARIO-INICIO · Etapa 1 del prompt maestro complementario (docs/ETAPA_1_CALENDARIO.md).
-   Plan por fecha civil. S.plan sigue siendo «la semana que estás viendo» (su lunes = S.prefs.planLunes), así todo lo de
-   siempre funciona igual en cualquier semana (cambiar, fijar, mover, volver a armar, lista de compras). Cada semana queda
-   guardada por fecha real en S.prefs.planFechas {"AAAA-MM-DD|Franja": comida}; va dentro de prefs para no cambiar el
-   servidor de sincronización. Antes de migrar se respalda el plan (localStorage ma_plan_respaldo_f4); la migración es
-   idempotente, no inventa fechas pasadas y se puede revertir (revierteMigracionPlan). */
+/* CALENDARIO-INICIO · Etapa 1 del prompt maestro complementario (docs/ETAPA_1_CALENDARIO.md). Plan por fecha civil. */
 const lunesHoy = () => F3.lunesDeISO(hoyISO());
 function planFechas(){ const p = S.prefs; if(!p.planFechas || typeof p.planFechas!=="object" || Array.isArray(p.planFechas)) p.planFechas = {}; return p.planFechas; }
 Object.defineProperty(S, "planFechas", {get: planFechas, enumerable:false, configurable:true});
 function semanaLunes(){ return S.prefs.planLunes || lunesHoy(); }
 const fechasSemana = l => Array.from({length:7}, (_,i)=>F3.sumaDias(l, i));
-/* Etapa 1 (auditoría E1): cada comida por fecha guarda cuándo cambió (t) y lo borrado queda como lápida {borrado, t},
-   así dos equipos o cuentas que editan fechas distintas se combinan sin perder nada al sincronizar. */
+/* Etapa 1 (E1): cada comida por fecha guarda cuándo cambió (t) y lo borrado queda como lápida {borrado, t}, así dos equipos o… */
 const vivoPF = x => !!(x && !x.borrado);
 const sinT = x => { const c = Object.assign({}, x); delete c.t; delete c._tmp; delete c.mig; return c; };
-/* Etapa 2: lo que escribe la MIGRACIÓN queda marcado (mig), así «Recuperar» distingue lo que volvió a fechar la app al
-   recargar (se reemplaza por lo guardado) de lo que la persona editó después de revertir (se conserva). */
+/* Etapa 2: lo que escribe la MIGRACIÓN queda marcado (mig), así «Recuperar» distingue lo que volvió a fechar la app al… */
 let MIGRANDO = false;
 function archivaPlan(){
   const l = semanaLunes(), pf = planFechas(), fs = fechasSemana(l), ahora = Date.now(), nuevo = {}, marca = MIGRANDO ? {mig:1} : {};
@@ -1759,14 +1745,11 @@ function ponPlanFecha(fecha, f, s){
   if(F3.lunesDeISO(fecha)===semanaLunes()){ const k = F3.diaSemana(fecha)+"|"+f; if(s) S.plan[k] = s; else delete S.plan[k]; guardar("plan"); }
   else { const pf = planFechas(), k = fecha+"|"+f; pf[k] = s ? Object.assign(sinT(s), {t:Date.now()}) : {borrado:true, t:Date.now()}; guardar("prefs"); }
 }
-/* Etapa 1 (auditoría E1): la migración NO pone fecha a días ya pasados (no se sabe si se comieron): esos quedan solo en
-   la plantilla (S.prefs.planPlantilla). Lo mismo al seguir una semana anterior como plantilla. El respaldo lleva el dueño
-   de los datos (cuenta) y la hora; revertir no borra lo editado después: lo guarda aparte y se puede recuperar. */
+/* Etapa 1 (E1): la migración NO pone fecha a días ya pasados (no se sabe si se comieron): esos quedan solo en la plantilla… */
 const quitaDiasPasados = (plan, l) => { const hoy = hoyISO(), o = {}; let n = 0;
   Object.entries(plan||{}).forEach(([k,s])=>{ if(F3.sumaDias(l, +k.split("|")[0]) < hoy) n++; else o[k] = s; }); return {plan:o, quitados:n}; };
 function duenoDatos(){ try{ return localStorage.getItem("ma_dueno") || null; }catch(e){ return null; } }
-/* Etapa 2 (auditoría E1 · bloque 4): ¿el archivo por fecha ya sabe algo de esa semana (una comida o un BORRADO)? Si sabe,
-   la migración no la rellena con la plantilla ni con la semana anterior: un borrado no vuelve a aparecer. */
+/* Etapa 2 (B4): ¿el archivo por fecha ya sabe algo de esa semana (una comida o un BORRADO)? Si sabe, la migración no la rellena… */
 function sabeSemana(l){ const pf = planFechas(), fs = new Set(fechasSemana(l)); return Object.keys(pf).some(k=>fs.has(k.slice(0,10))); }
 function rellenaSinPisar(l, plan){ const pf = planFechas(), fs = fechasSemana(l), o = semanaDesdeFechas(l);
   Object.entries(plan||{}).forEach(([k,s])=>{ const [d, f] = k.split("|"); if(!((fs[+d]+"|"+f) in pf) && !(k in o)) o[k] = s; }); return o; }
@@ -1812,8 +1795,7 @@ function revierteMigracionPlan(){
 function recuperaPlanRevertido(){
   const x = S.prefs.planFechasRevertido; if(!x) return false;
   const pf = planFechas(); let conservadas = 0;
-  /* Etapa 2: lo guardado vuelve aunque la app haya recargado y vuelto a fechar la semana (eso queda marcado «mig»);
-     lo que la persona editó DESPUÉS de revertir se conserva y se cuenta. */
+  /* Etapa 2: lo guardado vuelve aunque la app haya recargado y vuelto a fechar la semana (eso queda marcado «mig»); */
   Object.entries(x.planFechas||{}).forEach(([k,v])=>{ const c = pf[k];
     if(!c || c.mig || n(c.t) <= n(x.t) || n(v.t) >= n(c.t)) pf[k] = v; else conservadas++; });
   S.prefs.planRecuperado = {fecha:hoyISO(), conservadas};
@@ -1861,8 +1843,7 @@ function totalesFecha(fecha){
   });
   return {nut, costo, costoRef, faltaReal, faltaRef, nCom, usaPagado, items};
 }
-/* Etapa 1 (auditoría E1): un registro de «lo comí» queda ligado a la RECETA que se comió; si después se cambia la receta de
-   ese espacio, la nueva no aparece consumida (el registro anterior queda intacto en el historial). */
+/* Etapa 1 (auditoría E1): un registro de «lo comí» queda ligado a la RECETA que se comió; */
 const regPlan = (fecha, f) => { const s = planDeFecha(fecha, f); return S.registro.find(r=>r.planRef===fecha+"|"+f && (!s || !r.rec || r.rec===s.rec)) || null; };
 const regOtro = (fecha, f) => { const s = planDeFecha(fecha, f); return s ? S.registro.find(r=>r.planRef===fecha+"|"+f && r.rec && r.rec!==s.rec) || null : null; };
 /* --- dibujo: torta de macronutrientes (energía de proteínas 4, carbohidratos 4 y grasas 9 kcal/g) --- */
@@ -2017,10 +1998,7 @@ function tarjetaComidaDia(fecha, it, ph){
     </div>
   </div>`;
 }
-/* --- presupuesto del día. Etapa 1 (auditoría E1): cuatro conceptos que no se mezclan:
-   1) costo de referencia (precios de la plataforma), 2) costo proporcional real (con tus precios), 3) valor de lo que sale
-   de tu despensa ya pagada, 4) desembolso: lo que falta comprar para el día (proporcional) y lo pagado ese día.
-   Precio desconocido = «sin precio» o «≥», nunca $0 ni total exacto. Presupuesto: el del mes civil (S.prefs.presMeses). */
+/* --- presupuesto del día. */
 const montoTxt = (v, falta) => falta ? (v>0 ? "≥ "+clp(v) : "sin precio") : clp(v);
 function inventarioDia(fecha){
   const l = F3.lunesDeISO(fecha), dem = {};
@@ -2080,8 +2058,7 @@ function presupuestoDia(fecha, tp, tr, modo){
   </div>`;
 }
 /* --- acciones del calendario --- */
-/* Etapa 2 (auditoría E1 · bloque 4): lo PLANIFICADO y lo CONSUMIDO son cantidades distintas. «Lo comí» anota la parte que
-   comiste de lo planificado por persona (factor: ½, ¾, 1, 1¼, 1½); lo planificado no cambia. El registro guarda las dos. */
+/* Etapa 2 (auditoría E1 · bloque 4): lo PLANIFICADO y lo CONSUMIDO son cantidades distintas. */
 const FACTORES_COMIDO = [[0.5,"la mitad"],[0.75,"¾"],[1,"lo planificado"],[1.25,"1¼"],[1.5,"1½"]];
 function comiPlan(fecha, f, factor){
   const ya = regPlan(fecha, f);
@@ -2115,12 +2092,8 @@ function modalMoverComida(fecha, f){
     S.prefs.fechaCal = fd; guardar("prefs"); cierraModal(); render(); avisa(`Movida al ${fechaLarga(fd)}.`);
   });
 }
-/* Etapa 1 (auditoría E1): genera SOLO en las fechas pedidas. Lo que está fuera del rango queda exactamente igual
-   (los espacios vacíos siguen vacíos y otro mes no se toca). Modo «completar»: solo los espacios vacíos del rango (lo ya
-   planificado y lo fijado se conservan). Modo «regenera»: cambia lo no fijado de esas fechas. */
-/* Etapa 2 (auditoría E1 · bloque 3): una comida planificada (también una fijada 📌) que choca con una alergia o una
-   restricción estricta del perfil ACTUAL no se conserva al completar o regenerar: se reemplaza por una compatible y la
-   original queda en el historial (S.prefs.planReemplazos). Fuera de las fechas que se planifican, se marca ⚠ y no se compra. */
+/* Etapa 1 (auditoría E1): genera SOLO en las fechas pedidas. */
+/* Etapa 2 (B3): una comida planificada (también una fijada 📌) que choca con una alergia o una restricción estricta del perfil… */
 const chocaPlan = s => { const r = s && s.rec ? receta(s.rec) : null; return !!(r && !s.sobraCasa && compatibilidad(r).estricta); };
 function chocanDesdeHoy(desde, hasta){ const pf = planFechas(), hoy = hoyISO(), out = [];
   Object.keys(pf).sort().forEach(k=>{ const fe = k.slice(0,10); if(fe < (desde||hoy) || (hasta && fe > hasta) || !vivoPF(pf[k]) || !chocaPlan(pf[k])) return;
@@ -2157,10 +2130,7 @@ function estadoSemanaCal(resumen){
     return {estado:e.estado, texto:e.texto||"", aprobado:!!e.aprobado, excede:ex, adecuada: ["insuficiente","incompatible","incompleto"].includes(e.estado) ? false : e.estado==="no_confirmado" ? null : true}; }
   catch(err){ return {estado:"no_confirmado", texto:"No se pudo evaluar la semana: " + (err && err.message || err), aprobado:false}; }
 }
-/* Etapa 2 (auditoría E1 · bloque 4, «84 contra 73»): qué comidas son OBLIGATORIAS en una fecha. La misma regla del
-   planificador (§49): Entrada/Postre «algunos días» solo lun-mié-vie; la Ensalada acompaña al almuerzo y no se pide aparte
-   si el almuerzo ya trae ensalada. Antes el botón contaba esas ensaladas como «sin plan» (84) y el planificador, con razón,
-   no las llenaba (73): las 11 que faltaban eran todas ensaladas incluidas en el almuerzo. */
+/* Etapa 2 (auditoría E1 · bloque 4, «84 contra 73»): qué comidas son OBLIGATORIAS en una fecha. */
 function comidaPendiente(fecha, f){
   const pr = S.prefs; if(!(pr.franjas||[]).includes(f) || planDeFecha(fecha, f)) return null;
   const d = F3.diaSemana(fecha);
@@ -2206,18 +2176,6 @@ function planificaSemanasDelMes(ym){
 /* CALENDARIO-FIN */
 const VISTAS_CAL = [["dia","Día"],["semana","Semana"],["quincena","Quincena"],["mes","Mes"]];
 function diaCal(){ const d = S.prefs.diaCal; return d!=null ? d : (new Date().getDay()+6)%7; }
-function selectorVistaCal(){
-  const v = S.prefs.vistaCal || "semana";
-  return `<div class="chips" style="margin-bottom:.6rem">${VISTAS_CAL.map(([k,t])=>`<button class="chip ${v===k?"on":""}" data-vista-cal="${k}">${t}</button>`).join("")}${Object.keys(S.plan||{}).length ? `<button class="chip" id="regen-varios">↻ Varios días</button>` : ""}</div>
-  ${v==="dia" ? `<div class="chips" style="margin-bottom:.6rem">${DIAS_C.map((d,i)=>`<button class="chip ${diaCal()===i?"on":""}" data-dia-cal="${i}">${d}</button>`).join("")}</div>` : ""}`;
-}
-function totalesDePlan(plan){ const bak = S.plan; S.plan = plan || {}; try{ return totalesSemana(); } finally { S.plan = bak; } }
-function planSemanaCal(w){
-  if(w===0) return {plan:S.plan, nombre:"Esta semana"};
-  const id = (S.prefs.calSemanas||{})[w] || "repite";
-  const g = semanasG().find(x=>x.id===id);
-  return g ? {plan:g.plan, nombre:g.nombre, id} : {plan:S.plan, nombre:"Repetir esta semana", id:"repite"};
-}
 function vistaCalLarga(nSem){
   // Etapa 1 (auditoría E1): semanas REALES por fecha (ya no «repetir esta semana»), con ‹ › para moverse
   const l0 = semanaLunes(); let total = 0, faltaT = 0;
@@ -2476,9 +2434,7 @@ function lotesDe(id){ return (S.despensa||[]).filter(x=>x.alim===id && x.tipo!==
   return {id:x.id, g: g==null ? null : Math.max(0, g - res), vence: x.vence || null, verificado: x.verificado, desde: x.desde || null, lugar: x.lugar || "despensa", reservadoG: res}; }); }
 /* QA fase 3 (auditoría): para la compra solo se descuenta stock CUANTIFICADO, verificado y apto en la fecha de cada
    consumo (un lote que vence el miércoles no cubre la cena del viernes). Lo que está sin cantidad se compra y se avisa. */
-/* Etapa 2 (auditoría E1 · bloque 2): inventario ACUMULADO por fecha. Las comidas planificadas desde hoy hasta antes de la
-   semana que se mira (otras semanas del calendario) usan la despensa PRIMERO, en orden de fecha; esta semana solo ve el
-   saldo. Así la misma cantidad no se cuenta en dos semanas distintas. */
+/* Etapa 2 (auditoría E1 · bloque 2): inventario ACUMULADO por fecha. */
 /* parte de una comida que ya se cocinó (y se descontó de la despensa) ese día: no se vuelve a pedir */
 function restaCocinado(coc, fecha, rec, factor){ const k = fecha+"|"+rec.id, ya = Math.min(n(coc[k]), factor); if(ya>0) coc[k] = n(coc[k]) - ya; return factor - ya; }
 function demandasPrevias(id){
@@ -2571,8 +2527,7 @@ function descuentaReceta(rec, factor){
       hechos.push(`${Math.round(usa)} g de ${x.nombre}`);
     });
   });
-  /* Etapa 2 (bloque 2): lo cocinado queda anotado por fecha y receta; la lista y el inventario acumulado ya no vuelven a
-     pedir esa comida (antes la despensa bajaba Y la comida seguía pidiendo lo mismo: se contaba dos veces) */
+  /* Etapa 2 (bloque 2): lo cocinado queda anotado por fecha y receta; */
   if(hechos.length){ S.compras = S.compras || {}; const c = S.compras.cocinadas = S.compras.cocinadas || {}, k = FECHA+"|"+rec.id; c[k] = Math.round(((c[k]||0) + factor)*1000)/1000; }
   const sinConfirmar = [...new Set((rec.ing||[]).map(i=>i.alim))].filter(id=>(S.despensa||[]).some(x=>x.alim===id && x.tipo!=="sobra" && !loteAptoHoy(x) && !vencidoDesp(x)));
   if(sinConfirmar.length) hechos.sinConfirmar = sinConfirmar.map(id=>nomCorto(alimento(id)||{nombre:id}));
@@ -5658,12 +5613,7 @@ function tarjetaGastoAnual(){
    por día en pesos enteros que suman exacto (F3.repartePresupuesto) y cada semana suma solo sus días de ese mes. */
 const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 let PM_VER = null;   // mes que se está viendo en la tarjeta (AAAA-MM); no se guarda
-/* Etapa 2 (auditoría E1 · bloque 2): UNA cuenta por mes civil para el panel del día del calendario y la tarjeta de
-   Presupuesto (antes el panel mostraba un saldo «sin lo pendiente» distinto del de Presupuesto).
-   QA fase 3 · 3.ª ronda (C6): tres fechas distintas. PAGO: cada pago cuenta en el mes de su fecha de pago.
-   COMPRA pendiente: cuenta en el mes en que se va a comprar (hoy). Lo marcado como comprado sin pago anotado cuenta
-   una vez, como compromiso del mes de hoy. CONSUMO: lo planificado se informa por la fecha de cada comida (no es un pago).
-   Cada hogar (cuenta) tiene sus meses; un mes u año sin monto no hereda el de otro. */
+/* Etapa 2 (B2): UNA cuenta por mes civil para el panel del día del calendario y la tarjeta de Presupuesto (antes el panel mostraba… */
 function cuentaMes(ym){
   migraPresMeses();
   const [y, mm] = ym.split("-").map(Number), pm = S.prefs.presMeses[ym] || null;
@@ -5791,7 +5741,7 @@ const SYNC_PARTE = 900000;
 let SYNC = (()=>{ try{ return JSON.parse(localStorage.getItem("ma_sync")) || {}; }catch(e){ return {}; } })();
 let SYNC_CORRE = null, SYNC_PROG = null;
 const SYNC_LLAVES = {};
-function guardaSync(){ try{ localStorage.setItem("ma_sync", JSON.stringify(SYNC)); }catch(e){} }
+function guardaSync(){ if(typeof CAMBIANDO_DUENO!=="undefined" && CAMBIANDO_DUENO) return; try{ localStorage.setItem("ma_sync", JSON.stringify(SYNC)); }catch(e){} }   // Etapa 2: no escribe durante un cambio de cuenta
 function nuevoCodigo(){ return [...crypto.getRandomValues(new Uint8Array(20))].map(x=>SYNC_ALFA[x%32]).join("").match(/.{5}/g).join("-"); }
 function limpiaCodigo(t){
   const c = String(t||"").toUpperCase().replace(/[\s\-_.]/g,"");
@@ -5833,20 +5783,7 @@ async function syncActiva(){
   if(location.protocol==="file:") return false;
   try{ const r = await fetch("api/estado", {cache:"no-store"}); return r.ok && (await r.json()).activa === true; }catch(e){ return false; }
 }
-/* ---------- Etapa 2 (auditoría E1 · bloque 1): sincronización por REGISTRO con revisiones del servidor ----------
-   Antes: cada sección completa ganaba por la hora (Date.now) del equipo que la cambió; un reloj adelantado o atrasado
-   decidía qué datos se perdían, y lo combinado en un equipo podía quedar sin subir.
-   Ahora:
-   · El servidor numera cada sección (rev) y solo acepta guardar sobre la revisión vigente (si no, 409: se baja, se
-     combina y se vuelve a subir). La hora del equipo no se usa para decidir.
-   · Cada sección se divide en registros con identificador (gasto, comida registrada, comida por fecha, lote, precio,
-     receta, presupuesto de un mes, campo del perfil…). Cada cambio local recibe un sello de Lamport [contador, equipo]:
-     el contador sube por encima de todo lo visto, así un cambio hecho DESPUÉS de ver otro siempre le gana, aunque el
-     reloj del equipo esté atrasado días. Empate exacto (cambios simultáneos): decide el identificador del equipo, igual
-     en los dos equipos (ambos terminan con lo mismo).
-   · Lo borrado queda como lápida sellada: una copia vieja no lo trae de vuelta.
-   · Lo combinado se sube siempre que el servidor no lo tenga (si falla la red, se reintenta en la próxima vez).
-   · Si mientras se sincroniza cambia la cuenta o el código, la respuesta se descarta (nada cae en otra cuenta). */
+/* ---------- Etapa 2 (B1): sincronización por REGISTRO con revisiones del servidor ---------- Antes: cada sección completa ganaba por la hora… */
 const PREF_LOCALES = ["planLunes","fechaCal","mesCal","vistaCal","modoDia","diaCal","planCopiaDe","planMigrado","planFechasRevertido"];
 const SYNC_CLAVES2 = CLAVES.filter(k=>k!=="plan");   // la semana que se mira sale de prefs.planFechas (cada equipo mira la suya)
 const SYNC_ARR = ["tiendas","alimentos","precios","recetas","registro","despensa"];
@@ -5953,7 +5890,7 @@ function aplicaSeccion(k, v){
   try{ localStorage.setItem("ma_"+k, JSON.stringify(S[k])); }catch(e){}
 }
 function marcaCambioSync(claves){
-  if(!SYNC.codigo) return;
+  if(!SYNC.codigo || (typeof CAMBIANDO_DUENO!=="undefined" && CAMBIANDO_DUENO)) return;
   SYNC.sucio = SYNC.sucio || {};
   claves.forEach(c=>{ SYNC.sucio[c] = 1; });
   guardaSync();
@@ -6051,9 +5988,7 @@ async function apiSync2(ruta, codigo, opts){
   let j = {}; try{ j = await r.json(); }catch(e){}
   return {ok:r.ok, status:r.status, j};
 }
-/* Etapa 2 (bloque 1): el respaldo de lo que había en este equipo antes de conectarlo a una cuenta se puede recuperar
-   cuando sea (también después de recargar). Se SUMA lo que falta (comidas registradas, gastos, recetas, alimentos, precios,
-   lotes, comidas por fecha); no reemplaza nada de la cuenta ni revive lo que se borró después. */
+/* Etapa 2 (bloque 1): el respaldo de lo que había en este equipo antes de conectarlo a una cuenta se puede recuperar cuando sea (también… */
 function respaldoSync(){ try{ return JSON.parse(localStorage.getItem("ma_respaldo_antes_sync")||"null"); }catch(e){ return null; } }
 function recuperaRespaldoSync(){
   const r = respaldoSync(); if(!r || !r.datos) return null;
@@ -6533,7 +6468,6 @@ ${m.seguro ? `  <div class="tarjeta" id="perfil-seguro">
 function indiceHoy(){ return (new Date().getDay()+6)%7; }
 /* INICIO-DISENO-INICIO — Inicio: anillos del día, mensaje del día y gasto de hoy */
 const ANILLOS = [["kcal","Calorías","kcal","🔥"],["prot","Proteína","g","💪"],["carb","Carbohidratos","g","🍚"],["mov","Movimiento","kcal","🏃"]];
-function isoDe(d){ return d.toLocaleDateString("sv-SE"); }
 function lunesDe(fecha){ const d = new Date(fecha+"T12:00:00"); d.setDate(d.getDate() - (d.getDay()+6)%7); return d; }
 function fechaDiaSemana(i, base){ return F3.sumaDias(base ? F3.lunesDeISO(base) : semanaLunes(), i); }   // Etapa 1: la semana que estás viendo
 /* Calorías extra del deporte anotado ese día y las de la rutina que tocaba (null si ese día no tiene rutina) */
@@ -9114,15 +9048,14 @@ async function apiCuenta(ruta, metodo, cuerpo){
   if(!r.ok) throw new Error(j.error || ("Error " + r.status));
   return j;
 }
-/* Etapa 1 (auditoría E1): aislamiento por usuario en un mismo equipo. Los datos activos (ma_*) son de UNA cuenta
-   (ma_dueno). Si entra otra cuenta, los de la anterior se guardan aparte (ma@<cuenta>|…) y se cargan los suyos; nada se
-   borra ni se mezcla (plan, gastos, respaldo de la migración y código de sincronización incluidos). */
+/* Etapa 1 (auditoría E1): aislamiento por usuario en un mismo equipo. */
 function cambiaDuenoDatos(usuario){
   if(!usuario) return false;
   let dueno = null; try{ dueno = localStorage.getItem("ma_dueno"); }catch(e){ return false; }
   if(!dueno){ try{ localStorage.setItem("ma_dueno", usuario); }catch(e){} return false; }   // lo de este equipo pasa a ser de esta cuenta
   if(dueno===usuario) return false;
   guardaPendienteYa(); CAMBIANDO_DUENO = true; if(typeof SYNC_GEN!=="undefined") SYNC_GEN++;   // una sincronización en curso se descarta
+  if(typeof SYNC!=="undefined"){ SYNC = {}; if(typeof SYNC_PROG!=="undefined") clearTimeout(SYNC_PROG); }   // Etapa 2: ni se programa otra con el código anterior
   const llaves = pre => { const r = []; for(let i=0; i<localStorage.length; i++){ const k = localStorage.key(i); if(k && k.startsWith(pre)) r.push(k); } return r; };
   llaves("ma_").filter(k=>k!=="ma_dueno").forEach(k=>{ localStorage.setItem("ma@"+dueno+"|"+k.slice(3), localStorage.getItem(k)); localStorage.removeItem(k); });
   const pre = "ma@"+usuario+"|";
