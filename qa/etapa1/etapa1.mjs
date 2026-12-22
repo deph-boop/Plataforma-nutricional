@@ -792,6 +792,8 @@ const PRUEBAS = {
       for(const v of ["dia", "mes", "quincena"]){
         await pag.evaluate(v=>{ S.prefs.vistaCal = v; S.prefs.diaCal = 0; S.prefs.fechaCal = "2027-01-04"; S.prefs.mesCal = "2027-01"; S.prefs.modoDia = "plan"; ir("semana"); render(); window.scrollTo(0,0); }, v);
         await pag.waitForTimeout(1200);
+        // en la captura la barra de pestañas y el encabezado fijos no tapan el panel (solo en la captura)
+        await pag.addStyleTag({content:"#tabs,header.top,nav{position:static !important}"});
         const sel = v==="dia" ? "#panel-dia" : v==="mes" ? "#mes-civil" : "#quincena", nombre = `${HTML_SHA}_${v}_${w}.png`;
         await pag.locator(sel).screenshot({path: path.join(carpeta, nombre)}); hecho.push(nombre);
       }

@@ -11,6 +11,16 @@
 - app: integrantes del hogar con sus alergias, dieta y exclusiones; accesibilidad (etiquetas unidas al renderizar,
   Tab atrapado en ventanas).
 - qa/fase3: ronda3.mjs (101 comprobaciones) y matriz con 268.
+## 2026-12-22 · Etapa 1, auditoría E1 (rama fase-4-calendario-panel, PR #5 borrador, sin publicar)
+- app: planificar el mes / volver a armar un día tocan solo las fechas pedidas (solo espacios vacíos de hoy en
+  adelante y del mes elegido); migración sin fechas pasadas, con plantilla y aviso; revertir guarda aparte lo editado
+  («Recuperar»); datos aislados por cuenta en un mismo equipo; sincronización que combina plan por fecha,
+  presupuestos por mes y gastos entrada por entrada.
+- app: precio desconocido, inválido o de ingrediente eliminado = «≥»/«sin precio» en todas las vistas (nunca $0);
+  presupuesto del día con referencia, costo real, despensa ya pagada y por comprar; origen de precios por receta;
+  presupuesto del mes civil; «Lo comí» ligado a la receta; Quincena con fechas reales; aviso de receta que ya no
+  cumple restricciones en la tarjeta del día; lectura con zoom 200 %.
+- qa/etapa1: 25 grupos y 144 comprobaciones por valores (19 grupos nuevos de pruebas negativas), capturas con hash.
 ## 2026-12-22 · QA fase 3 · P0, 2.ª ronda (rama qa/fase-3-p0, borrador, sin publicar)
 - app: estado efectivo del plan en Inicio, Mi semana, Compras y resumen; invalidación por cambio de perfil protegido;
   semana sin presión de precio como referencia de suficiencia; restricciones estrictas en fijadas, sobras, elección

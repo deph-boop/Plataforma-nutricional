@@ -163,5 +163,7 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.108 | Pruebas manuales: VoiceOver/Safari en iPhone, zoom del sistema iOS, sincronización real entre dos equipos contra D1 | Pendiente (propietario) | 4.107 |
 | 4.109 | Menús individuales por integrante del hogar; vida útil abierta por producto para granel | Pendiente (P1) | 4.107 |
 | 4.109 | Etapa 1: calendario civil, plan por fecha, panel del día, presupuesto del día, caso práctico | Hecho (rama fase-4-calendario-panel, PR borrador) | 4.103 |
+| 4.110 | Etapa 1 · auditoría E1: rango acotado, migración/reversión, precios desconocidos, costos separados, consumo ligado a receta, presupuesto por mes | Hecho en PR #5 (142/144 PASS; NOT_RUN servidor D1, BLOCKED Safari/VoiceOver), sin publicar; espera auditoría | 4.109 |
+| 4.111 | Probar sincronización real con dos cuentas en el servidor (D1) y relojes desfasados | Pendiente (requiere servidor y dos cuentas) | 4.110 |
 | 4.107 | Etapa 2: compra manual única (precio + lote + gasto), descuento al marcar «Lo comí», hidratación, frutas/verduras, alertas con alternativas | Pendiente | 4.106 |
 | 4.108 | Etapa 3: fuentes de micronutrientes (SOURCES.md), barras solo con datos y referencias aplicables, optimizador con las 9 prioridades | Pendiente | 4.107 |

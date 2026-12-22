@@ -12,6 +12,14 @@
   1 omitida. Auditoría 0 errores. Detalle: docs/QA_FASE_3.md §9.
 - Próxima acción: 3.ª auditoría independiente; después rebasar PR #5 (calendario 2027) sobre estos commits. No fusionar
   ni publicar sin autorización.
+## Estado actual (2026-12-22) — ETAPA 1 · AUDITORÍA E1 (rama fase-4-calendario-panel, PR #5 borrador, sin publicar)
+- Rebasada sobre qa/fase-3-p0 (PR #4, 2.ª ronda). Corregidas las 7 correcciones de la auditoría (docs/ETAPA_1_CALENDARIO.md §8):
+  rango acotado, migración sin fechas pasadas y reversión sin pérdidas, aislamiento por cuenta, precios desconocidos
+  en todas las rutas, 4 costos separados, «Lo comí» ligado a la receta, presupuesto por mes civil.
+- Pruebas (commit c4b4b11, html 5c1a4f82afba): etapa 1 142/144 PASS (1 NOT_RUN servidor D1, 1 BLOCKED Safari/VoiceOver);
+  matriz 27 PASS, 2 FAIL (P06, P15, pendientes del PR #4), 4 NOT_RUN, 1 BLOCKED; pytest 96 OK, 1 omitida (USDA); auditoría 0 errores.
+- Los textos E1-01…E1-14 no llegaron; se mapeó por la lista de 7 correcciones.
+- Próxima acción: auditoría independiente del PR #5. No fusionar ni publicar sin autorización.
 
 ## Estado actual (2026-12-22) — QA FASE 3 · P0, 2.ª RONDA (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
 - La auditoría externa aceptó solo F02–F04 de la 1.ª ronda. Corregido según la decisión del propietario: estado

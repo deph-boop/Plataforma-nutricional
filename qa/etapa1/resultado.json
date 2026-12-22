@@ -1,7 +1,8 @@
 {
  "fecha": "2026-12-22",
- "commit": "cbb5b7e",
- "html_sha": "1483ffee6dab",
+ "commit": "c4b4b11",
+ "html_igual_a_commit": "igual al commit",
+ "html_sha": "5c1a4f82afba",
  "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
  "reloj": "2027-01-04T10:00:00-03:00",
  "zona": "America/Santiago",
@@ -10,7 +11,7 @@
   {
    "id": "calendario_enero_2027",
    "status": "PASS",
-   "ms": 432,
+   "ms": 411,
    "checks": [
     {
      "nombre": "título «enero 2027»",
@@ -157,7 +158,7 @@
   {
    "id": "plan_por_fecha_persistencia",
    "status": "PASS",
-   "ms": 11336,
+   "ms": 15759,
    "checks": [
     {
      "nombre": "la semana armada queda guardada por fecha (4–10 de enero), sin fechas pasadas inventadas",
@@ -173,16 +174,17 @@
      "nombre": "tras recargar: el almuerzo cambiado del 31/01 y la cena fijada (📌) siguen ahí",
      "ok": true,
      "detalle": {
-      "antes": "myhaecqeb5ptx",
+      "antes": "myhaecq419rt8",
       "despues": {
        "lunes": "2027-01-04",
-       "alm": "myhaecqeb5ptx",
+       "alm": "myhaecq419rt8",
        "cena": {
-        "rec": "myhaecuap5f79",
+        "rec": "myhaecwcxgpaq",
         "porciones": 1.5,
         "auto": "equilibrado",
         "ajuste": 1.5,
-        "fijo": true
+        "fijo": true,
+        "t": 1799067613528
        },
        "nEne4": 26
       }
@@ -193,21 +195,23 @@
      "ok": true,
      "detalle": {
       "lunes": "2027-01-04",
-      "alm": "myhaecqeb5ptx",
+      "alm": "myhaecq419rt8",
       "cena": {
-       "rec": "myhaecuap5f79",
+       "rec": "myhaecwcxgpaq",
        "porciones": 1.5,
        "auto": "equilibrado",
        "ajuste": 1.5,
-       "fijo": true
+       "fijo": true,
+       "t": 1799067613528
       },
       "nEne4": 26
      }
     },
     {
-     "nombre": "regenerar el 31/01: los otros 6 días no cambian y la cena fijada se conserva",
+     "nombre": "regenerar el 31/01 con el botón del panel: los otros 6 días no cambian, la cena fijada se conserva y el resto del día cambia",
      "ok": true,
      "detalle": {
+      "aviso": "Listo: domingo armado de nuevo.",
       "otrosIguales": true,
       "cenaFija": true,
       "cambio": true
@@ -217,9 +221,9 @@
      "nombre": "mes, día y semana comparten el mismo plan",
      "ok": true,
      "detalle": {
-      "puntos": 3,
-      "panel": 3,
-      "plan": 3
+      "puntos": 4,
+      "panel": 4,
+      "plan": 4
      }
     },
     {
@@ -236,36 +240,38 @@
      "fuera": 0
     },
     "b": {
-     "alm": "myhaecqeb5ptx"
+     "alm": "myhaecq419rt8"
     },
     "c": {
      "lunes": "2027-01-04",
-     "alm": "myhaecqeb5ptx",
+     "alm": "myhaecq419rt8",
      "cena": {
-      "rec": "myhaecuap5f79",
+      "rec": "myhaecwcxgpaq",
       "porciones": 1.5,
       "auto": "equilibrado",
       "ajuste": 1.5,
-      "fijo": true
+      "fijo": true,
+      "t": 1799067613528
      },
      "nEne4": 26
     },
     "d": {
+     "aviso": "Listo: domingo armado de nuevo.",
      "otrosIguales": true,
      "cenaFija": true,
      "cambio": true
     },
     "e": {
-     "puntos": 3,
-     "panel": 3,
-     "plan": 3
+     "puntos": 4,
+     "panel": 4,
+     "plan": 4
     }
    }
   },
   {
    "id": "migracion_plantilla",
    "status": "PASS",
-   "ms": 272,
+   "ms": 261,
    "checks": [
     {
      "nombre": "plantilla conservada y asignada solo a la semana actual (sin fechas pasadas inventadas)",
@@ -278,7 +284,10 @@
       ],
       "plantilla": true,
       "respaldo": true,
-      "rev": true,
+      "rev": {
+       "ok": true,
+       "posteriores": 2
+      },
       "tras": {
        "plan": true,
        "pf": true,
@@ -329,7 +338,10 @@
      ],
      "plantilla": true,
      "respaldo": true,
-     "rev": true,
+     "rev": {
+      "ok": true,
+      "posteriores": 2
+     },
      "tras": {
       "plan": true,
       "pf": true,
@@ -351,7 +363,7 @@
   {
    "id": "panel_dia_y_presupuesto",
    "status": "PASS",
-   "ms": 5663,
+   "ms": 7804,
    "checks": [
     {
      "nombre": "fecha centrada «lunes 4 de enero» y 3 círculos (calorías, proteínas, macros)",
@@ -366,22 +378,22 @@
      "ok": true,
      "detalle": {
       "vs": [
-       "1883",
-       "129",
+       "1915",
+       "116",
        "Macros"
       ],
-      "kcal": 1883,
-      "prot": 129
+      "kcal": 1915,
+      "prot": 116
      }
     },
     {
      "nombre": "reparto de macros suma 100 % y coincide con 4/4/9 kcal por gramo",
      "ok": true,
      "detalle": {
-      "p": 27,
-      "c": 41,
-      "g": 32,
-      "t": 1898.7888749999997
+      "p": 24,
+      "c": 51,
+      "g": 25,
+      "t": 1910.226975
      }
     },
     {
@@ -391,24 +403,62 @@
       "Desayuno",
       "Ingredientes (4)",
       "Almuerzo",
-      "Ingredientes (9)",
+      "Ingredientes (7)",
       "Ensalada",
+      "Ingredientes (6)",
       "Cena",
-      "Ingredientes (5)"
+      "Ingredientes (6)"
      ]
     },
     {
-     "nombre": "recuadro de presupuesto con estimado, pagado, desembolso y proyecciones semana/mes",
+     "nombre": "recuadro de presupuesto: costo real, referencia, despensa, por comprar y pagado = valores calculados (no solo textos)",
      "ok": true,
-     "detalle": "💰 Presupuesto del día\n$5.221\nCosto de lo que se come este día (todo el hogar, proporcional a lo usado)\nEstimado por la plataforma (precios de referencia)\n$5.221\nRecalculado con tus precios pagados\n$5.221 (aún sin precios pagados)\nAhorro frente a la estimación\naún no anotas precios pagados\nDesembolso efectivo del día (compras anotadas)\n$0\nProyección de la semana (7 de 7 días con plan)\n$35.939\nProy"
+     "detalle": {
+      "num": {
+       "real": 5435,
+       "inv": 0,
+       "nuevo": 5435,
+       "pagado": 0,
+       "ref": 5435,
+       "semana": 35686,
+       "mes": 35686
+      },
+      "esp": {
+       "ref": 5435,
+       "pagado": 0,
+       "semana": 35686,
+       "mes": 35686
+      }
+     }
+    },
+    {
+     "nombre": "proyecciones semana y enero = suma de totalesFecha de cada día (cifras en pantalla)",
+     "ok": true,
+     "detalle": {
+      "num": {
+       "real": 5435,
+       "inv": 0,
+       "nuevo": 5435,
+       "pagado": 0,
+       "ref": 5435,
+       "semana": 35686,
+       "mes": 35686
+      },
+      "esp": {
+       "ref": 5435,
+       "pagado": 0,
+       "semana": 35686,
+       "mes": 35686
+      }
+     }
     },
     {
      "nombre": "«Lo comí» suma esa comida a Consumido; el círculo cambia; lo planificado no se toca",
      "ok": true,
      "detalle": {
-      "comidaKcal": 510,
-      "consKcal": 510,
-      "v": "510",
+      "comidaKcal": 466,
+      "consKcal": 466,
+      "v": "466",
       "planIgual": true,
       "deshacer": true,
       "idemp": 0
@@ -418,9 +468,9 @@
      "nombre": "«Deshacer» la quita (sin duplicados)",
      "ok": true,
      "detalle": {
-      "comidaKcal": 510,
-      "consKcal": 510,
-      "v": "510",
+      "comidaKcal": 466,
+      "consKcal": 466,
+      "v": "466",
       "planIgual": true,
       "deshacer": true,
       "idemp": 0
@@ -430,27 +480,35 @@
      "nombre": "precio pagado más barato: baja el costo recalculado; el estimado y los nutrientes no cambian",
      "ok": true,
      "detalle": {
-      "alim": "Huevo, entero, crudo, fresco",
+      "alim": "Pan, 100% integral, comercial",
       "antes": {
-       "ref": 5220.707990064973,
-       "real": 5220.707990064973,
-       "kcal": 1883.2875,
-       "prot": 128.84024999999997
+       "ref": 5435.1134130704295,
+       "real": 5435.1134130704295,
+       "kcal": 1915.1737500000004,
+       "prot": 116.25442500000001
       },
       "despues": {
-       "ref": 5220.707990064973,
-       "real": 4965.094353701337,
-       "kcal": 1883.2875,
-       "prot": 128.84024999999997
+       "ref": 5435.1134130704295,
+       "real": 5272.983068242843,
+       "kcal": 1915.1737500000004,
+       "prot": 116.25442500000001
       },
-      "otras": 227,
-      "ahorro": true
+      "otras": 78,
+      "comparable": true,
+      "ahorroTxt": "Ahorro frente a la referencia\n      $162",
+      "ahorroNum": 162,
+      "ahorroEsp": 162
      }
     },
     {
-     "nombre": "el recuadro muestra el ahorro (o dice que faltan precios para comparar)",
+     "nombre": "ahorro = |costo real − referencia| en pantalla (o «faltan precios» solo si de verdad faltan)",
      "ok": true,
-     "detalle": null
+     "detalle": {
+      "txt": "Ahorro frente a la referencia\n      $162",
+      "num": 162,
+      "esp": 162,
+      "comparable": true
+     }
     },
     {
      "nombre": "sin errores de página",
@@ -463,64 +521,88 @@
      "circ": 3,
      "fecha": "lunes 4 de enero",
      "vs": [
-      "1883",
-      "129",
+      "1915",
+      "116",
       "Macros"
      ],
-     "kcal": 1883,
-     "prot": 129,
+     "kcal": 1915,
+     "prot": 116,
      "rm": {
-      "p": 27,
-      "c": 41,
-      "g": 32,
-      "t": 1898.7888749999997
+      "p": 24,
+      "c": 51,
+      "g": 25,
+      "t": 1910.226975
      },
-     "manualP": 27,
-     "comidas": 3,
-     "nCom": 3,
+     "manualP": 24,
+     "comidas": 4,
+     "nCom": 4,
      "orden": [
       "Desayuno",
       "Ingredientes (4)",
       "Almuerzo",
-      "Ingredientes (9)",
+      "Ingredientes (7)",
       "Ensalada",
+      "Ingredientes (6)",
       "Cena",
-      "Ingredientes (5)"
+      "Ingredientes (6)"
      ],
      "pres": true,
-     "presTxt": "💰 Presupuesto del día\n$5.221\nCosto de lo que se come este día (todo el hogar, proporcional a lo usado)\nEstimado por la plataforma (precios de referencia)\n$5.221\nRecalculado con tus precios pagados\n$5.221 (aún sin precios pagados)\nAhorro frente a la estimación\naún no anotas precios pagados\nDesembolso efectivo del día (compras anotadas)\n$0\nProyección de la semana (7 de 7 días con plan)\n$35.939\nProyección de enero (7 de 31 días con plan)\n$35.939\nMáximo de la semana\n$40.000\nGastado esa semana\n$0\nSaldo de la semana\n$40.000\nEl costo del día es el valor proporcional de los ingredientes que se usan; "
+     "presTxt": "💰 Presupuesto del día\n$5.435\nCosto proporcional de lo que se come este día, con tus precios (todo el hogar)\n1 · Costo de referencia (precios de la plataforma)\n$5.435\n2 · Costo proporcional con tus precios\n$5.435 (aún sin precios pagados)\nAhorro frente a la referencia\naún no anotas precios pagados\n3 · Sale de tu despensa (ya pagado)\n$0\n4 · Por comprar para este día (proporcional)\n$5.435\nPagado este día (compras anotadas)\n$0\nProyección de la semana (7 de 7 días con plan)\n$35.686\nProyección de enero (7 de 31 días con plan)\n$35.686\nSin presupuesto para enero 2027: se usa el máximo semanal.\nMáximo",
+     "t": {
+      "costo": 5435.1134130704295,
+      "costoRef": 5435.1134130704295,
+      "faltaReal": 0
+     },
+     "num": {
+      "real": 5435,
+      "inv": 0,
+      "nuevo": 5435,
+      "pagado": 0,
+      "ref": 5435,
+      "semana": 35686,
+      "mes": 35686
+     },
+     "esp": {
+      "ref": 5435,
+      "pagado": 0,
+      "semana": 35686,
+      "mes": 35686
+     }
     },
     "c": {
-     "comidaKcal": 510,
-     "consKcal": 510,
-     "v": "510",
+     "comidaKcal": 466,
+     "consKcal": 466,
+     "v": "466",
      "planIgual": true,
      "deshacer": true,
      "idemp": 0
     },
     "p": {
-     "alim": "Huevo, entero, crudo, fresco",
+     "alim": "Pan, 100% integral, comercial",
      "antes": {
-      "ref": 5220.707990064973,
-      "real": 5220.707990064973,
-      "kcal": 1883.2875,
-      "prot": 128.84024999999997
+      "ref": 5435.1134130704295,
+      "real": 5435.1134130704295,
+      "kcal": 1915.1737500000004,
+      "prot": 116.25442500000001
      },
      "despues": {
-      "ref": 5220.707990064973,
-      "real": 4965.094353701337,
-      "kcal": 1883.2875,
-      "prot": 128.84024999999997
+      "ref": 5435.1134130704295,
+      "real": 5272.983068242843,
+      "kcal": 1915.1737500000004,
+      "prot": 116.25442500000001
      },
-     "otras": 227,
-     "ahorro": true
+     "otras": 78,
+     "comparable": true,
+     "ahorroTxt": "Ahorro frente a la referencia\n      $162",
+     "ahorroNum": 162,
+     "ahorroEsp": 162
     }
    }
   },
   {
    "id": "caso_practico_seccion_8",
    "status": "PASS",
-   "ms": 1527,
+   "ms": 1214,
    "checks": [
     {
      "nombre": "las 4 recetas existen en el recetario (2 con nombre abreviado en el prompt)",
@@ -699,7 +781,7 @@
       "encontrada": true,
       "nombreExacto": true,
       "nombreRecetario": "Tortilla de avena, huevo y queso",
-      "id": "myhaecwan79jp",
+      "id": "myhaectmghnab",
       "porcionesReceta": 1,
       "kcalApp": 777.04,
       "protApp": 48.221999999999994,
@@ -722,7 +804,7 @@
       "encontrada": true,
       "nombreExacto": false,
       "nombreRecetario": "Yogur griego proteico con damasco y avena",
-      "id": "myhaed4hcm185",
+      "id": "myhaecyh6yore",
       "porcionesReceta": 1,
       "kcalApp": 185.25,
       "protApp": 18.955,
@@ -744,7 +826,7 @@
       "encontrada": true,
       "nombreExacto": true,
       "nombreRecetario": "Lentejas con arroz y huevo frito",
-      "id": "myhaecuojuaow",
+      "id": "myhaecsdx8ovv",
       "porcionesReceta": 4,
       "kcalApp": 1060.2350000000001,
       "protApp": 60.964000000000006,
@@ -767,7 +849,7 @@
       "encontrada": true,
       "nombreExacto": false,
       "nombreRecetario": "Pechuga de pollo al limón y orégano con lentejas y ensalada de pepino",
-      "id": "myhaed4usrhqo",
+      "id": "myhaecys2cwbd",
       "porcionesReceta": 4,
       "kcalApp": 625.4475,
       "protApp": 70.58205000000001,
@@ -841,7 +923,7 @@
   {
    "id": "movil_centrado",
    "status": "PASS",
-   "ms": 21145,
+   "ms": 27590,
    "checks": [
     {
      "nombre": "sin scroll horizontal en 320–1280 px (día y mes)",
@@ -1154,9 +1236,2322 @@
      }
     ]
    }
+  },
+  {
+   "id": "e1_p0_migracion_cualquier_dia",
+   "status": "PASS",
+   "ms": 1858,
+   "checks": [
+    {
+     "nombre": "migrar en cualquier día (lunes a domingo): 0 fechas pasadas planificadas (ni en el archivo ni en la semana cargada)",
+     "ok": true,
+     "detalle": [
+      {
+       "dia": 0,
+       "hoy": "2027-01-04",
+       "pasados": 0,
+       "planPasado": 0
+      },
+      {
+       "dia": 1,
+       "hoy": "2027-01-05",
+       "pasados": 0,
+       "planPasado": 0
+      },
+      {
+       "dia": 2,
+       "hoy": "2027-01-06",
+       "pasados": 0,
+       "planPasado": 0
+      },
+      {
+       "dia": 3,
+       "hoy": "2027-01-07",
+       "pasados": 0,
+       "planPasado": 0
+      },
+      {
+       "dia": 4,
+       "hoy": "2027-01-08",
+       "pasados": 0,
+       "planPasado": 0
+      },
+      {
+       "dia": 5,
+       "hoy": "2027-01-09",
+       "pasados": 0,
+       "planPasado": 0
+      },
+      {
+       "dia": 6,
+       "hoy": "2027-01-10",
+       "pasados": 0,
+       "planPasado": 0
+      }
+     ]
+    },
+    {
+     "nombre": "se planifican exactamente hoy y los días que vienen (7 − días pasados, fechas exactas)",
+     "ok": true,
+     "detalle": [
+      {
+       "dia": 0,
+       "futuros": [
+        "2027-01-04",
+        "2027-01-05",
+        "2027-01-06",
+        "2027-01-07",
+        "2027-01-08",
+        "2027-01-09",
+        "2027-01-10"
+       ]
+      },
+      {
+       "dia": 1,
+       "futuros": [
+        "2027-01-05",
+        "2027-01-06",
+        "2027-01-07",
+        "2027-01-08",
+        "2027-01-09",
+        "2027-01-10"
+       ]
+      },
+      {
+       "dia": 2,
+       "futuros": [
+        "2027-01-06",
+        "2027-01-07",
+        "2027-01-08",
+        "2027-01-09",
+        "2027-01-10"
+       ]
+      },
+      {
+       "dia": 3,
+       "futuros": [
+        "2027-01-07",
+        "2027-01-08",
+        "2027-01-09",
+        "2027-01-10"
+       ]
+      },
+      {
+       "dia": 4,
+       "futuros": [
+        "2027-01-08",
+        "2027-01-09",
+        "2027-01-10"
+       ]
+      },
+      {
+       "dia": 5,
+       "futuros": [
+        "2027-01-09",
+        "2027-01-10"
+       ]
+      },
+      {
+       "dia": 6,
+       "futuros": [
+        "2027-01-10"
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "la plantilla completa queda guardada sin fecha y se cuenta lo no fechado (= días pasados)",
+     "ok": true,
+     "detalle": [
+      {
+       "dia": 0,
+       "plantilla": true,
+       "quitados": 0
+      },
+      {
+       "dia": 1,
+       "plantilla": true,
+       "quitados": 1
+      },
+      {
+       "dia": 2,
+       "plantilla": true,
+       "quitados": 2
+      },
+      {
+       "dia": 3,
+       "plantilla": true,
+       "quitados": 3
+      },
+      {
+       "dia": 4,
+       "plantilla": true,
+       "quitados": 4
+      },
+      {
+       "dia": 5,
+       "plantilla": true,
+       "quitados": 5
+      },
+      {
+       "dia": 6,
+       "plantilla": true,
+       "quitados": 6
+      }
+     ]
+    },
+    {
+     "nombre": "el aviso dice cuántas no se fecharon; un día pasado sale sin comidas y nada aparece consumido",
+     "ok": true,
+     "detalle": [
+      {
+       "dia": 0,
+       "aviso": 0,
+       "panel": null
+      },
+      {
+       "dia": 1,
+       "aviso": 1,
+       "panel": {
+        "vacio": true,
+        "tarjetas": 0,
+        "consumido": 0
+       }
+      },
+      {
+       "dia": 2,
+       "aviso": 2,
+       "panel": {
+        "vacio": true,
+        "tarjetas": 0,
+        "consumido": 0
+       }
+      },
+      {
+       "dia": 3,
+       "aviso": 3,
+       "panel": {
+        "vacio": true,
+        "tarjetas": 0,
+        "consumido": 0
+       }
+      },
+      {
+       "dia": 4,
+       "aviso": 4,
+       "panel": {
+        "vacio": true,
+        "tarjetas": 0,
+        "consumido": 0
+       }
+      },
+      {
+       "dia": 5,
+       "aviso": 5,
+       "panel": {
+        "vacio": true,
+        "tarjetas": 0,
+        "consumido": 0
+       }
+      },
+      {
+       "dia": 6,
+       "aviso": 6,
+       "panel": {
+        "vacio": true,
+        "tarjetas": 0,
+        "consumido": 0
+       }
+      }
+     ]
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "res": [
+     {
+      "dia": 0,
+      "hoy": "2027-01-04",
+      "pasados": 0,
+      "futuros": [
+       "2027-01-04",
+       "2027-01-05",
+       "2027-01-06",
+       "2027-01-07",
+       "2027-01-08",
+       "2027-01-09",
+       "2027-01-10"
+      ],
+      "plantilla": true,
+      "quitados": 0,
+      "registro": 0,
+      "avisoN": 0,
+      "panelPasado": null,
+      "planPasado": 0,
+      "errores": []
+     },
+     {
+      "dia": 1,
+      "hoy": "2027-01-05",
+      "pasados": 0,
+      "futuros": [
+       "2027-01-05",
+       "2027-01-06",
+       "2027-01-07",
+       "2027-01-08",
+       "2027-01-09",
+       "2027-01-10"
+      ],
+      "plantilla": true,
+      "quitados": 1,
+      "registro": 0,
+      "avisoN": 1,
+      "panelPasado": {
+       "vacio": true,
+       "tarjetas": 0,
+       "consumido": 0
+      },
+      "planPasado": 0,
+      "errores": []
+     },
+     {
+      "dia": 2,
+      "hoy": "2027-01-06",
+      "pasados": 0,
+      "futuros": [
+       "2027-01-06",
+       "2027-01-07",
+       "2027-01-08",
+       "2027-01-09",
+       "2027-01-10"
+      ],
+      "plantilla": true,
+      "quitados": 2,
+      "registro": 0,
+      "avisoN": 2,
+      "panelPasado": {
+       "vacio": true,
+       "tarjetas": 0,
+       "consumido": 0
+      },
+      "planPasado": 0,
+      "errores": []
+     },
+     {
+      "dia": 3,
+      "hoy": "2027-01-07",
+      "pasados": 0,
+      "futuros": [
+       "2027-01-07",
+       "2027-01-08",
+       "2027-01-09",
+       "2027-01-10"
+      ],
+      "plantilla": true,
+      "quitados": 3,
+      "registro": 0,
+      "avisoN": 3,
+      "panelPasado": {
+       "vacio": true,
+       "tarjetas": 0,
+       "consumido": 0
+      },
+      "planPasado": 0,
+      "errores": []
+     },
+     {
+      "dia": 4,
+      "hoy": "2027-01-08",
+      "pasados": 0,
+      "futuros": [
+       "2027-01-08",
+       "2027-01-09",
+       "2027-01-10"
+      ],
+      "plantilla": true,
+      "quitados": 4,
+      "registro": 0,
+      "avisoN": 4,
+      "panelPasado": {
+       "vacio": true,
+       "tarjetas": 0,
+       "consumido": 0
+      },
+      "planPasado": 0,
+      "errores": []
+     },
+     {
+      "dia": 5,
+      "hoy": "2027-01-09",
+      "pasados": 0,
+      "futuros": [
+       "2027-01-09",
+       "2027-01-10"
+      ],
+      "plantilla": true,
+      "quitados": 5,
+      "registro": 0,
+      "avisoN": 5,
+      "panelPasado": {
+       "vacio": true,
+       "tarjetas": 0,
+       "consumido": 0
+      },
+      "planPasado": 0,
+      "errores": []
+     },
+     {
+      "dia": 6,
+      "hoy": "2027-01-10",
+      "pasados": 0,
+      "futuros": [
+       "2027-01-10"
+      ],
+      "plantilla": true,
+      "quitados": 6,
+      "registro": 0,
+      "avisoN": 6,
+      "panelPasado": {
+       "vacio": true,
+       "tarjetas": 0,
+       "consumido": 0
+      },
+      "planPasado": 0,
+      "errores": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "e1_p0_revertir_tras_editar",
+   "status": "PASS",
+   "ms": 2991,
+   "checks": [
+    {
+     "nombre": "respaldo previo con hora y plan original",
+     "ok": true,
+     "detalle": {
+      "resp": true,
+      "cena": "mylkpwpa62tny",
+      "alm": "mylkpwp2nhl2a"
+     }
+    },
+    {
+     "nombre": "ediciones posteriores (otra semana y hoy) persisten tras recargar",
+     "ok": true,
+     "detalle": null
+    },
+    {
+     "nombre": "revertir: vuelve la plantilla original y cuenta las comidas editadas después (≥ 2)",
+     "ok": true,
+     "detalle": {
+      "ok": true,
+      "posteriores": 3
+     }
+    },
+    {
+     "nombre": "revertir no pierde nada en silencio: lo editado queda guardado aparte y se avisa en pantalla",
+     "ok": true,
+     "detalle": {
+      "aviso": "Guardé aparte tu plan por fecha de antes de revertir (3 comida(s) editadas después de la migración).\n      Recuperar"
+     }
+    },
+    {
+     "nombre": "«Recuperar» devuelve lo editado después y sigue ahí tras recargar (porciones incluidas)",
+     "ok": true,
+     "detalle": {
+      "b": {
+       "cena": true,
+       "alm": true,
+       "pendiente": false
+      },
+      "c": {
+       "cena": true,
+       "alm": true,
+       "porciones": 2,
+       "pasados": 0
+      }
+     }
+    },
+    {
+     "nombre": "nunca aparecen fechas pasadas planificadas (lunes a miércoles)",
+     "ok": true,
+     "detalle": {
+      "cena": true,
+      "alm": true,
+      "porciones": 2,
+      "pasados": 0
+     }
+    },
+    {
+     "nombre": "un respaldo de otra cuenta no se aplica y no cambia nada",
+     "ok": true,
+     "detalle": {
+      "x": {
+       "ok": false,
+       "motivo": "el respaldo es de otra cuenta"
+      },
+      "igual": true
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "a": {
+     "resp": true,
+     "cena": "mylkpwpa62tny",
+     "alm": "mylkpwp2nhl2a"
+    },
+    "b": {
+     "persiste": true,
+     "r": {
+      "ok": true,
+      "posteriores": 3
+     },
+     "enGuardado": true,
+     "volvio": true,
+     "aviso": true,
+     "avisoTxt": "Guardé aparte tu plan por fecha de antes de revertir (3 comida(s) editadas después de la migración).\n      Recuperar",
+     "recuperado": {
+      "cena": true,
+      "alm": true,
+      "pendiente": false
+     }
+    },
+    "c": {
+     "cena": true,
+     "alm": true,
+     "porciones": 2,
+     "pasados": 0
+    },
+    "d": {
+     "x": {
+      "ok": false,
+      "motivo": "el respaldo es de otra cuenta"
+     },
+     "igual": true
+    }
+   }
+  },
+  {
+   "id": "e1_p0_abril_conserva_mayo",
+   "status": "PASS",
+   "ms": 36009,
+   "checks": [
+    {
+     "nombre": "planificar abril termina con aviso «Listo»",
+     "ok": true,
+     "detalle": "Listo: 108 comidas nuevas en abril. Lo que ya tenías y los otros meses no se tocaron."
+    },
+    {
+     "nombre": "ninguna de las 30 comidas guardadas antes cambia (mayo, marzo, la fijada y la ya planificada de abril)",
+     "ok": true,
+     "detalle": []
+    },
+    {
+     "nombre": "todo lo nuevo cae en abril (0 comidas nuevas en marzo o mayo; 31/03 y 02/05 siguen vacíos)",
+     "ok": true,
+     "detalle": {
+      "nuevas": 108,
+      "fuera": [],
+      "may2": 0,
+      "mar31": 0
+     }
+    },
+    {
+     "nombre": "los 30 días de abril quedan con al menos una comida",
+     "ok": true,
+     "detalle": 30
+    },
+    {
+     "nombre": "vuelve a la semana actual y la fijada 📌 sigue fijada",
+     "ok": true,
+     "detalle": {
+      "semana": "2027-01-04",
+      "fijada": true
+     }
+    },
+    {
+     "nombre": "tras recargar: lo mismo (nada de mayo ni marzo cambió, abril sigue completo)",
+     "ok": true,
+     "detalle": {
+      "cambiadas": [],
+      "nuevasFuera": [],
+      "nNuevas": 108,
+      "diasAbril": 30,
+      "may2": 0,
+      "mar31": 0,
+      "semana": "2027-01-04",
+      "fijada": true
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "a": {
+     "n": 30,
+     "mayo": 27
+    },
+    "aviso": "Listo: 108 comidas nuevas en abril. Lo que ya tenías y los otros meses no se tocaron.",
+    "b": {
+     "cambiadas": [],
+     "nuevasFuera": [],
+     "nNuevas": 108,
+     "diasAbril": 30,
+     "may2": 0,
+     "mar31": 0,
+     "semana": "2027-01-04",
+     "fijada": true
+    },
+    "c": {
+     "cambiadas": [],
+     "nuevasFuera": [],
+     "nNuevas": 108,
+     "diasAbril": 30,
+     "may2": 0,
+     "mar31": 0,
+     "semana": "2027-01-04",
+     "fijada": true
+    }
+   }
+  },
+  {
+   "id": "e1_p0_receta_sin_precio",
+   "status": "PASS",
+   "ms": 1434,
+   "checks": [
+    {
+     "nombre": "Planificado: el costo del día dice «≥» y no tiene valor exacto (data vacío)",
+     "ok": true,
+     "detalle": {
+      "grande": "≥ $3.315",
+      "attr": ""
+     }
+    },
+    {
+     "nombre": "ninguna cifra de costo del día ni proyección muestra $0 ni un total exacto",
+     "ok": true,
+     "detalle": {
+      "ref": "≥ $3.315",
+      "semana": "≥ $3.315",
+      "mes": "≥ $3.315"
+     }
+    },
+    {
+     "nombre": "tarjeta de la receta sin precio: «sin precio» en referencia y en tus precios; la mixta «≥»",
+     "ok": true,
+     "detalle": {
+      "A": "Referencia sin precio · con tus precios sin precio (hogar)",
+      "C": "Referencia ≥ $3.315 · con tus precios ≥ $3.315 (hogar)"
+     }
+    },
+    {
+     "nombre": "origen del precio visible: «1 sin precio» en la receta sin precio",
+     "ok": true,
+     "detalle": {
+      "A": "Precios: 1 sin precio",
+      "C": "Precios: 9 de referencia · 1 sin precio"
+     }
+    },
+    {
+     "nombre": "Consumido: el registro queda marcado incompleto y se muestra «≥», no $0",
+     "ok": true,
+     "detalle": {
+      "valor": "≥ $3.315",
+      "reg": [
+       {
+        "rec": "qa:sin-precio",
+        "costo": 0,
+        "falta": true
+       },
+       {
+        "rec": "qa:mixta",
+        "costo": 3315.179717344841,
+        "falta": true
+       }
+      ]
+     }
+    },
+    {
+     "nombre": "pantalla Hoy (registro del día): «≥», no exacto",
+     "ok": true,
+     "detalle": "≥ $3.315"
+    },
+    {
+     "nombre": "vista Semana (costo del martes) y Estadísticas: «≥», no exacto",
+     "ok": true,
+     "detalle": {
+      "semana": "≥ $3.315",
+      "est": "≥ $3.315"
+     }
+    },
+    {
+     "nombre": "compra/presupuesto: lo pendiente avisa precio faltante («≥» o sin calcular)",
+     "ok": true,
+     "detalle": {
+      "pendiente": "≥ $9.424",
+      "sinPrecio": 1
+     }
+    },
+    {
+     "nombre": "ficha de la receta: «sin precio», no $0",
+     "ok": true,
+     "detalle": "💰 sin precio por porción · sin precio en total · falta el precio de Ingrediente QA sin precio"
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "plan": {
+     "grande": "≥ $3.315",
+     "realAttr": "",
+     "ref": "≥ $3.315",
+     "semana": "≥ $3.315",
+     "mes": "≥ $3.315",
+     "comA": "Referencia sin precio · con tus precios sin precio (hogar)",
+     "comC": "Referencia ≥ $3.315 · con tus precios ≥ $3.315 (hogar)",
+     "origenA": "Precios: 1 sin precio",
+     "origenC": "Precios: 9 de referencia · 1 sin precio"
+    },
+    "cons": {
+     "valor": "≥ $3.315",
+     "reg": [
+      {
+       "rec": "qa:sin-precio",
+       "costo": 0,
+       "falta": true
+      },
+      {
+       "rec": "qa:mixta",
+       "costo": 3315.179717344841,
+       "falta": true
+      }
+     ]
+    },
+    "hoy": "≥ $3.315",
+    "semana": "≥ $3.315",
+    "est": "≥ $3.315",
+    "ficha": "💰 sin precio por porción · sin precio en total · falta el precio de Ingrediente QA sin precio",
+    "pendiente": "≥ $9.424",
+    "sinPrecioCompra": 1
+   }
+  },
+  {
+   "id": "e1_p0_eliminados_y_precios_invalidos",
+   "status": "PASS",
+   "ms": 1099,
+   "checks": [
+    {
+     "nombre": "ingrediente eliminado: el costo queda incompleto (no se salta en silencio) y su origen dice «1 ingrediente eliminado»",
+     "ok": true,
+     "detalle": {
+      "ce": {
+       "ref": 3315.179717344841,
+       "real": 3315.179717344841,
+       "faltaRef": 1,
+       "faltaReal": 1,
+       "usaPagado": false,
+       "origen": {
+        "pagado": 0,
+        "referencia": 9,
+        "sinPrecio": 0,
+        "eliminado": 1
+       }
+      },
+      "origen": "Precios: 9 de referencia · 1 ingrediente eliminado"
+     }
+    },
+    {
+     "nombre": "ingrediente eliminado: calorías y macros del día marcados «≥» y la lista lo muestra",
+     "ok": true,
+     "detalle": {
+      "falta": [
+       "kcal",
+       "prot",
+       "carb",
+       "gras",
+       "fib",
+       "sod"
+      ],
+      "kcal": "≥ 465",
+      "lista": [
+       "ingrediente eliminado · 20 g"
+      ]
+     }
+    },
+    {
+     "nombre": "6 precios inválidos (texto, 0, negativo, cantidad 0, NaN, «$») = desconocidos, nunca $0",
+     "ok": true,
+     "detalle": {
+      "porGramo": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      "cap": {
+       "referencia": null,
+       "promedio": null,
+       "pagado": null,
+       "nPagos": 4,
+       "nOfertas": 0
+      }
+     }
+    },
+    {
+     "nombre": "receta con solo precios inválidos: «sin precio» en sus dos costos",
+     "ok": true,
+     "detalle": {
+      "ci": {
+       "ref": 0,
+       "real": 0,
+       "faltaRef": 1,
+       "faltaReal": 1,
+       "usaPagado": false,
+       "origen": {
+        "pagado": 0,
+        "referencia": 0,
+        "sinPrecio": 1,
+        "eliminado": 0
+       }
+      },
+      "C": "Referencia sin precio · con tus precios sin precio (hogar)"
+     }
+    },
+    {
+     "nombre": "el día dice «≥» y no aparece NaN, undefined ni Infinity",
+     "ok": true,
+     "detalle": {
+      "grande": "≥ $3.315",
+      "nan": false
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "ce": {
+     "ref": 3315.179717344841,
+     "real": 3315.179717344841,
+     "faltaRef": 1,
+     "faltaReal": 1,
+     "usaPagado": false,
+     "origen": {
+      "pagado": 0,
+      "referencia": 9,
+      "sinPrecio": 0,
+      "eliminado": 1
+     }
+    },
+    "ci": {
+     "ref": 0,
+     "real": 0,
+     "faltaRef": 1,
+     "faltaReal": 1,
+     "usaPagado": false,
+     "origen": {
+      "pagado": 0,
+      "referencia": 0,
+      "sinPrecio": 1,
+      "eliminado": 0
+     }
+    },
+    "cap": {
+     "referencia": null,
+     "promedio": null,
+     "pagado": null,
+     "nPagos": 4,
+     "nOfertas": 0
+    },
+    "falta": [
+     "kcal",
+     "prot",
+     "carb",
+     "gras",
+     "fib",
+     "sod"
+    ],
+    "kcal": "≥ 465",
+    "lista": [
+     "ingrediente eliminado · 20 g"
+    ],
+    "comA": "Referencia ≥ $3.315 · con tus precios ≥ $3.315 (hogar)",
+    "comC": "Referencia sin precio · con tus precios sin precio (hogar)",
+    "origenA": "Precios: 9 de referencia · 1 ingrediente eliminado",
+    "nan": false,
+    "grande": "≥ $3.315",
+    "porGramo": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "id": "e1_p0_compras_sin_duplicar",
+   "status": "PASS",
+   "ms": 982,
+   "checks": [
+    {
+     "nombre": "la misma boleta dos veces se rechaza; dos compras a mano iguales sí se anotan",
+     "ok": true,
+     "detalle": [
+      true,
+      true,
+      false,
+      true,
+      true
+     ]
+    },
+    {
+     "nombre": "pagado del día = 12.000 + 8.000 + 500 + 500 = 21.000 (tras recargar)",
+     "ok": true,
+     "detalle": {
+      "dia": 21000,
+      "mes": 21000,
+      "saldo": 249000,
+      "gastos": 4,
+      "repetidos": 1,
+      "semana": 21000,
+      "otroDia": 0
+     }
+    },
+    {
+     "nombre": "pagado de enero = 21.000 y saldo = 270.000 − 21.000 = 249.000; otro día = 0",
+     "ok": true,
+     "detalle": {
+      "dia": 21000,
+      "mes": 21000,
+      "saldo": 249000,
+      "gastos": 4,
+      "repetidos": 1,
+      "semana": 21000,
+      "otroDia": 0
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "a": [
+     true,
+     true,
+     false,
+     true,
+     true
+    ],
+    "b": {
+     "dia": 21000,
+     "mes": 21000,
+     "saldo": 249000,
+     "gastos": 4,
+     "repetidos": 1,
+     "semana": 21000,
+     "otroDia": 0
+    }
+   }
+  },
+  {
+   "id": "e1_p0_sincronizacion_y_cuentas",
+   "status": "NOT_RUN",
+   "ms": 14003,
+   "checks": [
+    {
+     "nombre": "tras sincronizar, los dos equipos tienen exactamente el mismo plan por fecha",
+     "ok": true,
+     "detalle": {
+      "nA": 27,
+      "nB": 27
+     }
+    },
+    {
+     "nombre": "se conservan las dos ediciones (11/01 de A y 18/01 de B) y el borrado del 05/01 de B",
+     "ok": true,
+     "detalle": {
+      "eA": "myhaecp57odu1",
+      "eB": {
+       "rec": "myhafsc64g9z8",
+       "borra": "Desayuno"
+      }
+     }
+    },
+    {
+     "nombre": "cada equipo sigue mirando su semana (A 04/01, B 18/01): la vista no se copia",
+     "ok": true,
+     "detalle": {
+      "A": "2027-01-04",
+      "B": "2027-01-18"
+     }
+    },
+    {
+     "nombre": "gastos de los dos equipos se suman sin duplicar ni perder (7.000 + 3.000)",
+     "ok": true,
+     "detalle": {
+      "A": {
+       "vivos": {
+        "2027-01-04|Almuerzo": "myhaed01h1dt5",
+        "2027-01-04|Cena": "myhaect15bkfb",
+        "2027-01-04|Desayuno": "myhaecx134aaq",
+        "2027-01-04|Ensalada": "myhaed1qidklx",
+        "2027-01-05|Almuerzo": "myhaecsey7c2l",
+        "2027-01-05|Cena": "myhaecq8awewj",
+        "2027-01-05|Ensalada": "myhaed1q68xo4",
+        "2027-01-06|Almuerzo": "myhaect6r0rvj",
+        "2027-01-06|Cena": "myhaect22qljv",
+        "2027-01-06|Desayuno": "myhaecrx89c47",
+        "2027-01-07|Almuerzo": "myhaecql6cxyk",
+        "2027-01-07|Cena": "myhaecv648iyc",
+        "2027-01-07|Desayuno": "myhaecx254ki3",
+        "2027-01-08|Almuerzo": "myhaed07aqwn0",
+        "2027-01-08|Cena": "myhaecrukvvy3",
+        "2027-01-08|Desayuno": "myhaecp2c0yji",
+        "2027-01-08|Ensalada": "myhaed1tzdfjz",
+        "2027-01-09|Almuerzo": "myhaecpc1u7nv",
+        "2027-01-09|Cena": "myhaectkrdsnc",
+        "2027-01-09|Desayuno": "myhaecx1xoo05",
+        "2027-01-09|Ensalada": "myhaed1ot21s2",
+        "2027-01-10|Almuerzo": "myhaed0bjp11o",
+        "2027-01-10|Cena": "myhaecswgzxej",
+        "2027-01-10|Desayuno": "myhaecpm00flq",
+        "2027-01-10|Ensalada": "myhaed1tnv8ig",
+        "2027-01-11|Almuerzo": "myhaecp57odu1",
+        "2027-01-18|Cena": "myhafsc64g9z8"
+       },
+       "lunes": "2027-01-04",
+       "pagado": 10000,
+       "gastos": [
+        "boleta:EQUIPO-A",
+        "boleta:EQUIPO-B"
+       ]
+      },
+      "B": [
+       "boleta:EQUIPO-A",
+       "boleta:EQUIPO-B"
+      ]
+     }
+    },
+    {
+     "nombre": "cuenta ana: es dueña de los datos del equipo y ve su plan y sus gastos",
+     "ok": true,
+     "detalle": {
+      "dueno": "ana",
+      "alm11": "myhaecp57odu1",
+      "gastos": 2
+     }
+    },
+    {
+     "nombre": "entra beto en el mismo equipo: no ve nada de ana (plan ni gastos); lo de ana queda guardado aparte con su respaldo",
+     "ok": true,
+     "detalle": {
+      "dueno": "beto",
+      "alm11": null,
+      "gastos": 0,
+      "anaGuardada": 7,
+      "respaldoAna": true,
+      "cena12": "myhael7l0w14k"
+     }
+    },
+    {
+     "nombre": "vuelve ana: recupera exactamente lo suyo y no ve la cena que planificó beto",
+     "ok": true,
+     "detalle": {
+      "dueno": "ana",
+      "alm11": "myhaecp57odu1",
+      "cena12": null,
+      "gastos": 2,
+      "betoGuardado": 7
+     }
+    },
+    {
+     "nombre": "sincronización real con el servidor (Cloudflare D1) entre dos cuentas",
+     "ok": null,
+     "detalle": "NOT_RUN: el servidor de sincronización no corre en este entorno; se probó la mezcla que hace la app con los datos ya bajados"
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "mA": {
+     "n": 27,
+     "lunes": "2027-01-04",
+     "pagado": 10000
+    },
+    "mB": {
+     "lunes": "2027-01-18",
+     "pagado": 10000
+    },
+    "ana": {
+     "dueno": "ana",
+     "alm11": "myhaecp57odu1",
+     "gastos": 2
+    },
+    "beto": {
+     "dueno": "beto",
+     "alm11": null,
+     "gastos": 0,
+     "anaGuardada": 7,
+     "respaldoAna": true,
+     "cena12": "myhael7l0w14k"
+    },
+    "ana2": {
+     "dueno": "ana",
+     "alm11": "myhaecp57odu1",
+     "cena12": null,
+     "gastos": 2,
+     "betoGuardado": 7
+    }
+   }
+  },
+  {
+   "id": "e1_p1_completar_mes_parcial",
+   "status": "PASS",
+   "ms": 27926,
+   "checks": [
+    {
+     "nombre": "el botón dice cuántas comidas faltan y solo del mes",
+     "ok": true,
+     "detalle": "✨ Completar 84 comidas sin plan de enero"
+    },
+    {
+     "nombre": "completar: nada de lo ya planificado cambia (la fijada 📌, la de 2 porciones, la semana armada, diciembre y febrero)",
+     "ok": true,
+     "detalle": []
+    },
+    {
+     "nombre": "solo se agregan comidas del 4 al 31 de enero; del 1 al 3 (ya pasaron), diciembre y febrero quedan igual",
+     "ok": true,
+     "detalle": {
+      "nuevas": 73,
+      "fuera": [],
+      "ene1a3": 0
+     }
+    },
+    {
+     "nombre": "los 28 días que vienen de enero quedan con plan",
+     "ok": true,
+     "detalle": 28
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "aviso": "Listo: 73 comidas nuevas en enero. Lo que ya tenías y los otros meses no se tocaron.",
+    "boton": "✨ Completar 84 comidas sin plan de enero",
+    "b": {
+     "cambiadas": [],
+     "nuevas": 73,
+     "fuera": [],
+     "dias": 28,
+     "ene1a3": 0,
+     "fija": true,
+     "boton": "✨ Completar 11 comidas sin plan de enero"
+    }
+   }
+  },
+  {
+   "id": "e1_p1_regenera_un_dia_con_vacios",
+   "status": "PASS",
+   "ms": 10181,
+   "checks": [
+    {
+     "nombre": "el botón del panel «Volver a armar este día» funciona (aviso «Listo»)",
+     "ok": true,
+     "detalle": "Listo: martes armado de nuevo."
+    },
+    {
+     "nombre": "los otros días planificados no cambian",
+     "ok": true,
+     "detalle": {
+      "otros": true,
+      "vacios": 0,
+      "fija": true,
+      "cambiados": 3,
+      "noFijos": 3
+     }
+    },
+    {
+     "nombre": "viernes a domingo (vacíos) siguen vacíos: regenerar un día no llena otros",
+     "ok": true,
+     "detalle": 0
+    },
+    {
+     "nombre": "la cena fijada 📌 del martes se conserva y el resto del martes cambia",
+     "ok": true,
+     "detalle": {
+      "otros": true,
+      "vacios": 0,
+      "fija": true,
+      "cambiados": 3,
+      "noFijos": 3
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "aviso": "Listo: martes armado de nuevo.",
+    "b": {
+     "otros": true,
+     "vacios": 0,
+     "fija": true,
+     "cambiados": 3,
+     "noFijos": 3
+    }
+   }
+  },
+  {
+   "id": "e1_p1_mover_entre_meses_y_anios",
+   "status": "PASS",
+   "ms": 11220,
+   "checks": [
+    {
+     "nombre": "mover a otro año (29/02/2028) y recargar: está en el destino y ya no en el origen",
+     "ok": true,
+     "detalle": {
+      "r1": "myhaecz1904z9",
+      "b": {
+       "feb29": "myhaecz1904z9",
+       "ene6": null,
+       "dic31": "myhaed32klrec",
+       "ene7": null,
+       "punto": 1,
+       "tarjeta": 1,
+       "sobra": false
+      }
+     }
+    },
+    {
+     "nombre": "mover a otro mes (31/12/2027) y recargar: está en el destino y ya no en el origen",
+     "ok": true,
+     "detalle": {
+      "r2": "myhaed32klrec",
+      "b": {
+       "feb29": "myhaecz1904z9",
+       "ene6": null,
+       "dic31": "myhaed32klrec",
+       "ene7": null,
+       "punto": 1,
+       "tarjeta": 1,
+       "sobra": false
+      }
+     }
+    },
+    {
+     "nombre": "el mes de febrero 2028 muestra el punto y el panel la tarjeta del 29",
+     "ok": true,
+     "detalle": {
+      "feb29": "myhaecz1904z9",
+      "ene6": null,
+      "dic31": "myhaed32klrec",
+      "ene7": null,
+      "punto": 1,
+      "tarjeta": 1,
+      "sobra": false
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "r1": "myhaecz1904z9",
+    "r2": "myhaed32klrec",
+    "b": {
+     "feb29": "myhaecz1904z9",
+     "ene6": null,
+     "dic31": "myhaed32klrec",
+     "ene7": null,
+     "punto": 1,
+     "tarjeta": 1,
+     "sobra": false
+    }
+   }
+  },
+  {
+   "id": "e1_p1_cambiar_receta_consumida",
+   "status": "PASS",
+   "ms": 7443,
+   "checks": [
+    {
+     "nombre": "la receta nueva en el mismo espacio NO aparece consumida (botón «✓ Lo comí»)",
+     "ok": true,
+     "detalle": {
+      "consumido": false,
+      "otro": true,
+      "boton": "✓ Lo comí",
+      "reg": true,
+      "cons": true,
+      "regPlan": null
+     }
+    },
+    {
+     "nombre": "el registro histórico de la receta anterior queda intacto y se avisa en la tarjeta",
+     "ok": true,
+     "detalle": {
+      "consumido": false,
+      "otro": true,
+      "boton": "✓ Lo comí",
+      "reg": true,
+      "cons": true,
+      "regPlan": null
+     }
+    },
+    {
+     "nombre": "comer la nueva suma un segundo registro; «Deshacer» quita solo el de la nueva",
+     "ok": true,
+     "detalle": {
+      "dos": [
+       "myhaeczs6qr59",
+       "myhaecqr2yg5g"
+      ],
+      "fin": [
+       "myhaeczs6qr59"
+      ]
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "vieja": "myhaeczs6qr59",
+    "nueva": "myhaecqr2yg5g",
+    "tras": {
+     "consumido": false,
+     "otro": true,
+     "boton": "✓ Lo comí",
+     "reg": true,
+     "cons": true,
+     "regPlan": null
+    },
+    "dos": [
+     "myhaeczs6qr59",
+     "myhaecqr2yg5g"
+    ],
+    "fin": [
+     "myhaeczs6qr59"
+    ]
+   }
+  },
+  {
+   "id": "e1_p1_presupuesto_enero_febrero",
+   "status": "PASS",
+   "ms": 1130,
+   "checks": [
+    {
+     "nombre": "se ingresan en pantalla dos presupuestos distintos (enero 300.000 y febrero 200.000)",
+     "ok": true,
+     "detalle": {
+      "m1": "enero 2027",
+      "m2": "febrero 2027",
+      "pm": {
+       "2027-01": {
+        "monto": 300000,
+        "reserva": 10,
+        "t": 1799067600237
+       },
+       "2027-02": {
+        "monto": 200000,
+        "reserva": 10,
+        "t": 1799067600245
+       }
+      }
+     }
+    },
+    {
+     "nombre": "10/01/2027: 270.000 ÷ 31 días = 8.709 (+1 por el resto) → 8.710",
+     "ok": true,
+     "detalle": {
+      "monto": 8710,
+      "sinMes": false
+     }
+    },
+    {
+     "nombre": "10/02/2027: 180.000 ÷ 28 días = 6.428 (+1 por el resto) → 6.429",
+     "ok": true,
+     "detalle": {
+      "monto": 6429,
+      "sinMes": false
+     }
+    },
+    {
+     "nombre": "marzo 2027 y enero 2028 no heredan presupuesto (se usa el semanal y se avisa)",
+     "ok": true,
+     "detalle": {
+      "mar": {
+       "monto": null,
+       "sinMes": true
+      },
+      "ene28": {
+       "monto": null,
+       "sinMes": true
+      }
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "a": {
+     "m1": "enero 2027",
+     "m2": "febrero 2027",
+     "pm": {
+      "2027-01": {
+       "monto": 300000,
+       "reserva": 10,
+       "t": 1799067600237
+      },
+      "2027-02": {
+       "monto": 200000,
+       "reserva": 10,
+       "t": 1799067600245
+      }
+     }
+    },
+    "b": {
+     "ene": {
+      "monto": 8710,
+      "sinMes": false
+     },
+     "feb": {
+      "monto": 6429,
+      "sinMes": false
+     },
+     "mar": {
+      "monto": null,
+      "sinMes": true
+     },
+     "ene28": {
+      "monto": null,
+      "sinMes": true
+     },
+     "pm": {
+      "2027-01": {
+       "monto": 300000,
+       "reserva": 10,
+       "t": 1799067600237
+      },
+      "2027-02": {
+       "monto": 200000,
+       "reserva": 10,
+       "t": 1799067600245
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "e1_p1_costo_historico",
+   "status": "PASS",
+   "ms": 7320,
+   "checks": [
+    {
+     "nombre": "un precio nuevo baja el costo planificado de ese día",
+     "ok": true,
+     "detalle": {
+      "antes": {
+       "costo": 956.0863163560578,
+       "ref": 956.0863163560578,
+       "plan": 5435.1134130704295,
+       "nPrecios": 375
+      },
+      "despues": {
+       "costo": 956.0863163560578,
+       "ref": 956.0863163560578,
+       "plan": 5240.493068242843,
+       "nPrecios": 376
+      },
+      "cons": "$956",
+      "esperadoCons": "$956",
+      "origen": "Precios: 1 pagado por ti · 3 de referencia"
+     }
+    },
+    {
+     "nombre": "el costo ya anotado como comido NO cambia (histórico) y la pantalla muestra ese mismo valor",
+     "ok": true,
+     "detalle": {
+      "antes": {
+       "costo": 956.0863163560578,
+       "ref": 956.0863163560578,
+       "plan": 5435.1134130704295,
+       "nPrecios": 375
+      },
+      "despues": {
+       "costo": 956.0863163560578,
+       "ref": 956.0863163560578,
+       "plan": 5240.493068242843,
+       "nPrecios": 376
+      },
+      "cons": "$956",
+      "esperadoCons": "$956",
+      "origen": "Precios: 1 pagado por ti · 3 de referencia"
+     }
+    },
+    {
+     "nombre": "el precio anterior se conserva (se agrega uno, no se reemplaza) y el origen dice «pagado por ti»",
+     "ok": true,
+     "detalle": {
+      "origen": "Precios: 1 pagado por ti · 3 de referencia"
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "antes": {
+     "costo": 956.0863163560578,
+     "ref": 956.0863163560578,
+     "plan": 5435.1134130704295,
+     "nPrecios": 375
+    },
+    "despues": {
+     "costo": 956.0863163560578,
+     "ref": 956.0863163560578,
+     "plan": 5240.493068242843,
+     "nPrecios": 376
+    },
+    "cons": "$956",
+    "esperadoCons": "$956",
+    "origen": "Precios: 1 pagado por ti · 3 de referencia"
+   }
+  },
+  {
+   "id": "e1_p1_costos_separados",
+   "status": "PASS",
+   "ms": 8187,
+   "checks": [
+    {
+     "nombre": "1 · costo de referencia = suma con precios de la plataforma (mismo valor en pantalla)",
+     "ok": true,
+     "detalle": {
+      "ref": "$10.277",
+      "esperado": "$10.277"
+     }
+    },
+    {
+     "nombre": "2 · costo proporcional real del hogar = totales del día; por persona = ÷ 2",
+     "ok": true,
+     "detalle": {
+      "real": 10277,
+      "costo": 10277,
+      "per": "Costo proporcional de lo que se come este día, con tus precios (todo el hogar) · $5.138 por persona"
+     }
+    },
+    {
+     "nombre": "3 · lo que sale de la despensa ya pagada es > 0 y menor o igual al costo real",
+     "ok": true,
+     "detalle": {
+      "inv": 757,
+      "real": 10277
+     }
+    },
+    {
+     "nombre": "4 · por comprar = costo real − despensa (±1 por redondeo)",
+     "ok": true,
+     "detalle": {
+      "nuevo": 9520,
+      "real": 10277,
+      "inv": 757
+     }
+    },
+    {
+     "nombre": "el desembolso (15.000 pagados ese día) va aparte y no cambia los costos",
+     "ok": true,
+     "detalle": {
+      "pagado": 15000
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "fe": "2027-01-05",
+    "real": 10277,
+    "costo": 10277,
+    "ref": 10276.912007328789,
+    "inv": 757,
+    "nuevo": 9520,
+    "pagado": 15000,
+    "ph": 2,
+    "perTxt": "Costo proporcional de lo que se come este día, con tus precios (todo el hogar) · $5.138 por persona",
+    "porPersona": "$5.138",
+    "refTxt": "$10.277",
+    "refEsperado": "$10.277"
+   }
+  },
+  {
+   "id": "e1_p1_horario_verano_y_quincena",
+   "status": "PASS",
+   "ms": 9252,
+   "checks": [
+    {
+     "nombre": "«hoy» es el día civil de Santiago en el cambio de hora (23:30 del 03/04 tras volver la hora; 05/09 tras adelantarla)",
+     "ok": true,
+     "detalle": [
+      {
+       "hoy": "2027-04-03",
+       "esperado": "2027-04-03"
+      },
+      {
+       "hoy": "2027-09-05",
+       "esperado": "2027-09-05"
+      },
+      {
+       "hoy": "2027-09-04",
+       "esperado": "2027-09-04"
+      }
+     ]
+    },
+    {
+     "nombre": "abril 2027 = 30 días y septiembre 2027 = 30 días, sin fechas repetidas ni saltadas; domingos 4/04 y 5/09 en la columna 7",
+     "ok": true,
+     "detalle": [
+      {
+       "abr": {
+        "n": 30,
+        "unicos": 30
+       },
+       "sep": {
+        "n": 30,
+        "unicos": 30
+       }
+      },
+      {
+       "abr": {
+        "n": 30,
+        "unicos": 30
+       },
+       "sep": {
+        "n": 30,
+        "unicos": 30
+       }
+      },
+      {
+       "abr": {
+        "n": 30,
+        "unicos": 30
+       },
+       "sep": {
+        "n": 30,
+        "unicos": 30
+       }
+      }
+     ]
+    },
+    {
+     "nombre": "sumar un día cruzando el cambio de hora da la fecha siguiente exacta",
+     "ok": true,
+     "detalle": [
+      "2027-04-04",
+      "2027-04-05",
+      "2027-09-05",
+      "2027-09-06"
+     ]
+    },
+    {
+     "nombre": "Quincena: 14 fechas reales seguidas desde el lunes 29/03 (cruza el cambio de hora del 04/04)",
+     "ok": true,
+     "detalle": [
+      "2027-03-29",
+      "2027-03-30",
+      "2027-03-31",
+      "2027-04-01",
+      "2027-04-02",
+      "2027-04-03",
+      "2027-04-04",
+      "2027-04-05",
+      "2027-04-06",
+      "2027-04-07",
+      "2027-04-08",
+      "2027-04-09",
+      "2027-04-10",
+      "2027-04-11"
+     ]
+    },
+    {
+     "nombre": "Quincena ›: avanza 14 días (12/04); ‹ vuelve al 29/03",
+     "ok": true,
+     "detalle": {
+      "b": "2027-04-12",
+      "c": "2027-03-29"
+     }
+    },
+    {
+     "nombre": "Quincena del 04/01: total = suma de los 14 días con tus precios; sin «Repetir esta semana»",
+     "ok": true,
+     "detalle": {
+      "total": "$35.686",
+      "esperado": "$35.686"
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "res": {
+     "fin_verano": {
+      "hoy": "2027-04-03",
+      "esp": "2027-04-03",
+      "lunes": "2027-03-29",
+      "abr": {
+       "n": 30,
+       "unicos": 30
+      },
+      "sep": {
+       "n": 30,
+       "unicos": 30
+      },
+      "col4abr": 6,
+      "col5sep": 6,
+      "suma": [
+       "2027-04-04",
+       "2027-04-05",
+       "2027-09-05",
+       "2027-09-06"
+      ],
+      "errores": []
+     },
+     "inicio_verano": {
+      "hoy": "2027-09-05",
+      "esp": "2027-09-05",
+      "lunes": "2027-08-30",
+      "abr": {
+       "n": 30,
+       "unicos": 30
+      },
+      "sep": {
+       "n": 30,
+       "unicos": 30
+      },
+      "col4abr": 6,
+      "col5sep": 6,
+      "suma": [
+       "2027-04-04",
+       "2027-04-05",
+       "2027-09-05",
+       "2027-09-06"
+      ],
+      "errores": []
+     },
+     "inicio_verano_antes": {
+      "hoy": "2027-09-04",
+      "esp": "2027-09-04",
+      "lunes": "2027-08-30",
+      "abr": {
+       "n": 30,
+       "unicos": 30
+      },
+      "sep": {
+       "n": 30,
+       "unicos": 30
+      },
+      "col4abr": 6,
+      "col5sep": 6,
+      "suma": [
+       "2027-04-04",
+       "2027-04-05",
+       "2027-09-05",
+       "2027-09-06"
+      ],
+      "errores": []
+     }
+    },
+    "q": {
+     "a": {
+      "f": [
+       "2027-03-29",
+       "2027-03-30",
+       "2027-03-31",
+       "2027-04-01",
+       "2027-04-02",
+       "2027-04-03",
+       "2027-04-04",
+       "2027-04-05",
+       "2027-04-06",
+       "2027-04-07",
+       "2027-04-08",
+       "2027-04-09",
+       "2027-04-10",
+       "2027-04-11"
+      ],
+      "lunes": "2027-03-29",
+      "tit": "29 de marzo al 11 de abril 2027",
+      "total": "$0"
+     },
+     "b": {
+      "f": [
+       "2027-04-12",
+       "2027-04-13",
+       "2027-04-14",
+       "2027-04-15",
+       "2027-04-16",
+       "2027-04-17",
+       "2027-04-18",
+       "2027-04-19",
+       "2027-04-20",
+       "2027-04-21",
+       "2027-04-22",
+       "2027-04-23",
+       "2027-04-24",
+       "2027-04-25"
+      ],
+      "lunes": "2027-04-12",
+      "tit": "12 al 25 de abril 2027",
+      "total": "$0"
+     },
+     "c": {
+      "f": [
+       "2027-03-29",
+       "2027-03-30",
+       "2027-03-31",
+       "2027-04-01",
+       "2027-04-02",
+       "2027-04-03",
+       "2027-04-04",
+       "2027-04-05",
+       "2027-04-06",
+       "2027-04-07",
+       "2027-04-08",
+       "2027-04-09",
+       "2027-04-10",
+       "2027-04-11"
+      ],
+      "lunes": "2027-03-29",
+      "tit": "29 de marzo al 11 de abril 2027",
+      "total": "$0"
+     },
+     "d": {
+      "f": [
+       "2027-01-04",
+       "2027-01-05",
+       "2027-01-06",
+       "2027-01-07",
+       "2027-01-08",
+       "2027-01-09",
+       "2027-01-10",
+       "2027-01-11",
+       "2027-01-12",
+       "2027-01-13",
+       "2027-01-14",
+       "2027-01-15",
+       "2027-01-16",
+       "2027-01-17"
+      ],
+      "lunes": "2027-01-04",
+      "tit": "4 al 17 de enero 2027",
+      "total": "$35.686"
+     },
+     "esperado": "$35.686",
+     "repite": false
+    }
+   }
+  },
+  {
+   "id": "e1_p1_cambiar_porciones",
+   "status": "PASS",
+   "ms": 9506,
+   "checks": [
+    {
+     "nombre": "1 → 2 porciones: kcal, proteína, carbohidratos, grasas, fibra y sodio se duplican",
+     "ok": true,
+     "detalle": {
+      "kcal": [
+       310.40000000000003,
+       620.8000000000001
+      ],
+      "prot": [
+       20.868,
+       41.736
+      ],
+      "carb": [
+       29.753999999999998,
+       59.507999999999996
+      ],
+      "gras": [
+       11.729999999999999,
+       23.459999999999997
+      ],
+      "fib": [
+       4.26,
+       8.52
+      ],
+      "sod": [
+       506.07399999999996,
+       1012.1479999999999
+      ]
+     }
+    },
+    {
+     "nombre": "1 → 2 porciones: costo de referencia y costo real se duplican (o siguen «sin precio»)",
+     "ok": true,
+     "detalle": {
+      "uno": {
+       "nut": {
+        "falta": [],
+        "kcal": 310.40000000000003,
+        "prot": 20.868,
+        "carb": 29.753999999999998,
+        "gras": 11.729999999999999,
+        "fib": 4.26,
+        "sod": 506.07399999999996
+       },
+       "ref": 637.3908775707051,
+       "real": 637.3908775707051,
+       "faltaRef": 0,
+       "faltaReal": 0
+      },
+      "dos": {
+       "nut": {
+        "falta": [],
+        "kcal": 620.8000000000001,
+        "prot": 41.736,
+        "carb": 59.507999999999996,
+        "gras": 23.459999999999997,
+        "fib": 8.52,
+        "sod": 1012.1479999999999
+       },
+       "ref": 1274.7817551414103,
+       "real": 1274.7817551414103,
+       "faltaRef": 0,
+       "faltaReal": 0
+      }
+     }
+    },
+    {
+     "nombre": "gramos de cada ingrediente en la tarjeta ×2 (±1 g) y círculo de calorías = total del día",
+     "ok": true,
+     "detalle": {
+      "g1": [
+       60,
+       0,
+       100,
+       60
+      ],
+      "g2": [
+       120,
+       1,
+       200,
+       120
+      ],
+      "vk": "2070",
+      "total": 2070
+     }
+    },
+    {
+     "nombre": "«Lo comí» con 2 porciones registra 2 ÷ personas del hogar",
+     "ok": true,
+     "detalle": {
+      "reg": 620.8000000000001,
+      "plan": 620.8000000000001
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "uno": {
+     "nut": {
+      "falta": [],
+      "kcal": 310.40000000000003,
+      "prot": 20.868,
+      "carb": 29.753999999999998,
+      "gras": 11.729999999999999,
+      "fib": 4.26,
+      "sod": 506.07399999999996
+     },
+     "ref": 637.3908775707051,
+     "real": 637.3908775707051,
+     "faltaRef": 0,
+     "faltaReal": 0
+    },
+    "dos": {
+     "nut": {
+      "falta": [],
+      "kcal": 620.8000000000001,
+      "prot": 41.736,
+      "carb": 59.507999999999996,
+      "gras": 23.459999999999997,
+      "fib": 8.52,
+      "sod": 1012.1479999999999
+     },
+     "ref": 1274.7817551414103,
+     "real": 1274.7817551414103,
+     "faltaRef": 0,
+     "faltaReal": 0
+    },
+    "dia1": 1759.97375,
+    "dia2": 2070.37375,
+    "g1": [
+     60,
+     0,
+     100,
+     60
+    ],
+    "g2": [
+     120,
+     1,
+     200,
+     120
+    ],
+    "vk": "2070",
+    "kcalDia2": 2070,
+    "regKcal": 620.8000000000001,
+    "regCosto": 1274.7817551414103,
+    "ph": 1
+   }
+  },
+  {
+   "id": "e1_p2_fotos_por_id",
+   "status": "PASS",
+   "ms": 17414,
+   "checks": [
+    {
+     "nombre": "cada foto propia del panel corresponde al id real de su receta (id del recetario) y carga",
+     "ok": true,
+     "detalle": {
+      "propias": 11,
+      "bien": 11,
+      "mal": []
+     }
+    },
+    {
+     "nombre": "ninguna foto se repite entre recetas distintas; sin foto → 🍲",
+     "ok": true,
+     "detalle": {
+      "total": 11,
+      "sinFoto": 0
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "r": [
+     {
+      "fe": "2027-01-04",
+      "id": "myhaed7rbo89v",
+      "ref": "casa:fit-tostada-integral-con-huevo-duro-y-tomate",
+      "src": "datos/fotos_propias/min/fit-tostada-integral-con-huevo-duro-y-tomate.jpg",
+      "cargada": true,
+      "respaldo": false,
+      "propia": true
+     },
+     {
+      "fe": "2027-01-04",
+      "id": "myhaeddyd6am0",
+      "ref": "casa:fit2-salteado-de-pollo-con-brocoli-y-zanahoria",
+      "src": "datos/fotos_propias/min/fit2-salteado-de-pollo-con-brocoli-y-zanahoria.jpg",
+      "cargada": true,
+      "respaldo": false,
+      "propia": true
+     },
+     {
+      "fe": "2027-01-04",
+      "id": "myhaedhya7zq6",
+      "ref": "casa:ens-tomate-pepino",
+      "src": "datos/fotos_propias/min/ens-tomate-pepino.jpg",
+      "cargada": true,
+      "respaldo": false,
+      "propia": true
+     },
+     {
+      "fe": "2027-01-04",
+      "id": "myhaeczhrlodt",
+      "ref": "casa:arroz-frito-brocoli-huevo",
+      "src": "datos/fotos_propias/min/arroz-frito-brocoli-huevo.jpg",
+      "cargada": true,
+      "respaldo": false,
+      "propia": true
+     },
+     {
+      "fe": "2027-01-05",
+      "id": "myhaecxgv6uda",
+      "ref": "casa:pan-tomate-oliva-queso",
+      "src": "datos/fotos_propias/min/pan-tomate-oliva-queso.jpg",
+      "cargada": true,
+      "respaldo": false,
+      "propia": true
+     },
+     {
+      "fe": "2027-01-05",
+      "id": "myhaecydsxfvi",
+      "ref": "casa:fideos-brocoli-ajo",
+      "src": "datos/fotos_propias/min/fideos-brocoli-ajo.jpg",
+      "cargada": true,
+      "respaldo": false,
+      "propia": true
+     },
+     {
+      "fe": "2027-01-05",
+      "id": "myhaedhxwfijq",
+      "ref": "casa:ens-pepino",
+      "src": "datos/fotos_propias/min/ens-pepino.jpg",
+      "cargada": true,
+      "respaldo": false,
+      "propia": true
+     },
+     {
+      "fe": "2027-01-05",
+      "id": "myhaecu3tyn3w",
+      "ref": "casa:huevos-pericos-pan",
+      "src": "datos/fotos_propias/min/huevos-pericos-pan.jpg",
+      "cargada": true,
+      "respaldo": false,
+      "propia": true
+     },
+     {
+      "fe": "2027-01-06",
+      "id": "myhaecxffovil",
+      "ref": "casa:tortilla-avena-queso",
+      "src": "datos/fotos_propias/min/tortilla-avena-queso.jpg",
+      "cargada": true,
+      "respaldo": false,
+      "propia": true
+     },
+     {
+      "fe": "2027-01-06",
+      "id": "myhaeczq7exqa",
+      "ref": "casa:tofu-plancha-pepino",
+      "src": "datos/fotos_propias/min/tofu-plancha-pepino.jpg",
+      "cargada": true,
+      "respaldo": false,
+      "propia": true
+     },
+     {
+      "fe": "2027-01-06",
+      "id": "myhaeczi3m781",
+      "ref": "casa:papas-pebre-huevo",
+      "src": "datos/fotos_propias/min/papas-pebre-huevo.jpg",
+      "cargada": true,
+      "respaldo": false,
+      "propia": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "e1_p2_zoom_teclado",
+   "status": "BLOCKED",
+   "ms": 17197,
+   "checks": [
+    {
+     "nombre": "zoom 200 % (195 px): sin scroll horizontal ni elementos fuera de la pantalla en día y mes",
+     "ok": true,
+     "detalle": [
+      {
+       "v": "dia",
+       "hScroll": false,
+       "sale": [],
+       "cortados": [],
+       "chicos": 0,
+       "panel": true
+      },
+      {
+       "v": "mes",
+       "hScroll": false,
+       "sale": [],
+       "cortados": [],
+       "chicos": 0,
+       "panel": true
+      }
+     ]
+    },
+    {
+     "nombre": "zoom 200 %: títulos sin cortar (fecha, mes, recetas, presupuesto)",
+     "ok": true,
+     "detalle": [
+      [],
+      []
+     ]
+    },
+    {
+     "nombre": "zoom 200 %: botones de al menos 24 × 24 px",
+     "ok": true,
+     "detalle": [
+      0,
+      0
+     ]
+    },
+    {
+     "nombre": "teclado: Enter en «Día siguiente» pasa al 05/01; Espacio en «Consumido» cambia el modo",
+     "ok": true,
+     "detalle": {
+      "k1": "2027-01-05",
+      "k2": "cons"
+     }
+    },
+    {
+     "nombre": "cada tarjeta tiene botones reales (Preparación, Lo comí) y Tab llega al panel",
+     "ok": true,
+     "detalle": {
+      "k3": {
+       "cards": 4,
+       "conBoton": 4,
+       "circulos": [
+        true,
+        true,
+        true
+       ],
+       "diasMes": true
+      },
+      "foco": 70
+     }
+    },
+    {
+     "nombre": "lector de pantalla: círculos con rol imagen y cifra; cada día del mes con fecha larga",
+     "ok": true,
+     "detalle": {
+      "cards": 4,
+      "conBoton": 4,
+      "circulos": [
+       true,
+       true,
+       true
+      ],
+      "diasMes": true
+     }
+    },
+    {
+     "nombre": "Safari (WebKit) y VoiceOver reales",
+     "ok": null,
+     "detalle": "BLOCKED: este entorno solo tiene Chromium (sin WebKit) y no tiene macOS/iOS con VoiceOver; requiere prueba humana en iPhone"
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "z": [
+     {
+      "v": "dia",
+      "hScroll": false,
+      "sale": [],
+      "cortados": [],
+      "chicos": 0,
+      "panel": true
+     },
+     {
+      "v": "mes",
+      "hScroll": false,
+      "sale": [],
+      "cortados": [],
+      "chicos": 0,
+      "panel": true
+     }
+    ],
+    "k1": "2027-01-05",
+    "k2": "cons",
+    "k3": {
+     "cards": 4,
+     "conBoton": 4,
+     "circulos": [
+      true,
+      true,
+      true
+     ],
+     "diasMes": true
+    },
+    "foco": 70
+   }
+  },
+  {
+   "id": "e1_p2_capturas",
+   "status": "PASS",
+   "ms": 25179,
+   "checks": [
+    {
+     "nombre": "capturas regeneradas con el hash del HTML probado en el nombre",
+     "ok": true,
+     "detalle": [
+      "5c1a4f82afba_dia_390.png",
+      "5c1a4f82afba_mes_390.png",
+      "5c1a4f82afba_quincena_390.png",
+      "5c1a4f82afba_dia_1280.png",
+      "5c1a4f82afba_mes_1280.png",
+      "5c1a4f82afba_quincena_1280.png"
+     ]
+    }
+   ],
+   "actual": {
+    "capturas": [
+     "qa/etapa1/capturas/5c1a4f82afba_dia_390.png",
+     "qa/etapa1/capturas/5c1a4f82afba_mes_390.png",
+     "qa/etapa1/capturas/5c1a4f82afba_quincena_390.png",
+     "qa/etapa1/capturas/5c1a4f82afba_dia_1280.png",
+     "qa/etapa1/capturas/5c1a4f82afba_mes_1280.png",
+     "qa/etapa1/capturas/5c1a4f82afba_quincena_1280.png"
+    ]
+   }
   }
  ],
  "resumen": {
-  "PASS": 6
+  "PASS": 23,
+  "NOT_RUN": 1,
+  "BLOCKED": 1
+ },
+ "comprobaciones": {
+  "total": 144,
+  "PASS": 142,
+  "NOT_RUN": 1,
+  "BLOCKED": 1
  }
 }
