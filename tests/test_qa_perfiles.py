@@ -24,7 +24,8 @@ def _metas_js(perfiles):
     html = HTML.read_text(encoding="utf-8")
     helper = "\n".join(next(l for l in html.splitlines() if l.startswith(x)) for x in ("const n = v =>", "const sinDato ="))
     fn = _bloque(html, "function metas(){", "/* ---------- plan semanal")
-    js = helper + "\nlet S = {perfil:{}};\n" + fn + f"""
+    motor = _bloque(html, "/* FASE3-MOTOR-INICIO", "/* FASE3-MOTOR-FIN */")   # QA fase 3: metas() usa F3.perfilProtegido
+    js = helper + "\nlet S = {perfil:{}};\n" + motor + "\n" + fn + f"""
 const out = {json.dumps(perfiles)}.map(p => {{ S.perfil = p; return metas(); }});
 console.log(JSON.stringify(out));"""
     r = subprocess.run([NODE, "-e", js], check=True, capture_output=True, text=True)

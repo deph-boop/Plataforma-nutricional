@@ -1271,5 +1271,23 @@ Pedido: "quiero empezar a crear todas las imágenes… por tandas… ChatGPT va 
   5. Producto envasado (supermercado/OFF) con alergias: no es seguro hasta que la persona revise el envase y lo marque.
   6. Modo seguro (menores): sin metas personales; si el día queda bajo la referencia general de 2.000 kcal de las
      etiquetas, las porciones se agrandan (hasta 1,5), nunca se achican. (Pendiente de confirmación del propietario.)
+     → REEMPLAZADO en §76 (QA fase 3): sin piso universal; porciones generales de cada receta.
   7. Al re-armar después de marcar compras, «Te falta comprar» cuenta lo marcado como ya en la despensa.
 
+## 76. QA FASE 3 · P0 (2026-12-22, rama qa/fase-3-p0, PR borrador)
+Detalle, evidencia y resultados: docs/QA_FASE_3.md. Reglas nuevas:
+  1. Pesos chilenos = enteros, un solo validador (F3.leeCLP): «40.000», «$ 40.000», «40000» y «0» válidos; negativo,
+     NaN, Infinity, decimales y texto inválidos (no se guardan, se avisa). «Sin límite» = casilla explícita (null).
+     0 = sin dinero nuevo: nunca ilimitado; con $0 el plan no se abarata hasta quedar insuficiente y se avisa que no
+     se puede confirmar un plan adecuado.
+  2. Compra (desembolso, envases enteros, sin lo de la despensa verificada y vigente) ≠ costo consumido. El estado
+     frente al máximo sale del desembolso, nunca se topa con el máximo, y con precios faltantes es «≥» / «estimación
+     incompleta» (jamás «dentro»).
+  3. Presupuesto del mes = mes civil; reserva % aparte; reparto diario en enteros que suman exacto; las semanas que
+     cruzan de mes suman solo sus días.
+  4. Gastos con referencia (boletas) son idempotentes. Un lote con verificado:false no cuenta como disponible.
+  5. Modo seguro (sin metas, sin déficit, porciones generales, orientación profesional): menor de 18, sin edad válida,
+     embarazo, lactancia, condición de salud con control o antecedente de TCA (campo opcional «Situación de salud»).
+  6. Sin protocolo nutricional validado el plan nunca se declara suficiente (texto NO_CONFIRMA). «No encontrado» no
+     es «no existe».
+  7. «Tiempo estricto» = límite de minutos duro. «Evitar si se puede» = preferencia flexible (no es alergia).

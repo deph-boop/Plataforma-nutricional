@@ -10,3 +10,4 @@ Ejecutar: `python3 -m pytest -q tests`
 | 2026-12-17 | Piloto QA ronda 2: test_qa_perfiles.py (5 en Node + 1 de punta a punta, con flujo de menor por la interfaz) | 6/6 OK; suite completa 62 OK, 1 omitida (USDA) |
 | 2026-12-17 | Piloto QA, cambios autorizados: test_qa_perfiles.py (5 en Node + 1 de punta a punta con independencia de biometría y estado de caja) | 6/6 OK; suite completa 62 OK, 1 omitida (USDA) |
 | 2026-12-17 | Piloto QA, observaciones restantes: test_qa_perfiles.py (7 en Node + 1 de punta a punta: Dónde compras, vista Presupuesto, bienvenida solo con teclado ×12, accesibilidad en 10 vistas) y test_db.py (EAN de Unimarc/Alvi se conservan) | 8/8 OK; suite completa 64 OK, 1 omitida (USDA) |
+| 2026-12-22 | QA fase 3 · P0: tests/test_qa_fase3.py (12, Node) + matriz qa/fase3/matriz.mjs (34 casos, Chromium, reloj fijo) | 12/12 OK; suite completa 92 OK, 1 omitida (USDA); matriz 24 PASS, 4 FAIL, 5 NOT_RUN, 1 BLOCKED (docs/QA_FASE_3.md) |

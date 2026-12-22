@@ -496,6 +496,7 @@ const hogar = () => ({adultos:1, adolescentes:0, ninos:0});
 const minutosReceta = r => (n(r.minPrep)||0)+(n(r.minCoc)||0) || null;
 const despensaPorVencer = () => [];
 const metas = () => ({kcal:2000, prot:110, fib:25});
+const maxSemana = () => S.prefs.sinLimite ? null : Math.max(0, n(S.prefs.presupuesto));   // QA fase 3 (stub)
 const calculaReceta = r => ({porPorcion:{kcal:r._k, prot:r._p, carb:50, fib:8}, costoPorcion:r._c, sinPrecio:[], faltan:[]});
 """ + block + """
 const a = planificaSemana("equilibrado"), b = planificaSemana("equilibrado"), e = planificaSemana("economico");
@@ -555,6 +556,7 @@ const hogar = () => ({adultos:1, adolescentes:0, ninos:0});
 const minutosReceta = r => (n(r.minPrep)||0)+(n(r.minCoc)||0) || null;
 const despensaPorVencer = () => [];
 const metas = () => ({kcal:2000, prot:110, fib:25});
+const maxSemana = () => S.prefs.sinLimite ? null : Math.max(0, n(S.prefs.presupuesto));   // QA fase 3 (stub)
 const calculaReceta = r => ({porPorcion:{kcal:r._k, prot:r._p, carb:50, fib:8}, costoPorcion:r._c, sinPrecio:[], faltan:[]});
 """ + block + """
 const p1 = planificaSemana("equilibrado").plan;
@@ -1325,6 +1327,7 @@ const hogar = () => ({adultos:1, adolescentes:0, ninos:0});
 const minutosReceta = r => (n(r.minPrep)||0)+(n(r.minCoc)||0) || null;
 const despensaPorVencer = () => [];
 const metas = () => ({kcal:2300, prot:150, fib:25});
+const maxSemana = () => S.prefs.sinLimite ? null : Math.max(0, n(S.prefs.presupuesto));   // QA fase 3 (stub)
 const calculaReceta = r => ({porPorcion:{kcal:r._k, prot:r._p, carb:50, fib:8}, costoPorcion:r._c, sinPrecio:[], faltan:[]});
 const costoElegido = id => PRECIO[id];
 const tengoEnCasa = id => { const x = S.despensa.find(d=>d.alim===id); return {hay: !!x, g: x ? x.g : null}; };

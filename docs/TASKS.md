@@ -143,7 +143,7 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.83 | Vista "presupuesto": `ir("presupuesto")` lanza "Invalid time value" (ya en main; revisar si un usuario llega por los menús) | Corregido 2026-12-17: había dos funciones `lunesDe`; la de texto pasa a `lunesISO`. La vista abre y los gastos de la semana ya se suman (antes daban $0 también en la tarjeta de ahorro) | — |
 | 4.84 | Las tiendas elegidas en la bienvenida ("Dónde compras") no filtran los precios: el plan usa la lista de Tiendas (Líder activa por defecto) | Hecho 2026-12-17 (autorizado por el propietario): filtra los precios de referencia de las tiendas que ofrece; sin elección no filtra; tus precios pagados nunca se filtran | — |
 | 4.90 | QA fase 2: auditoría integral, 17 perfiles sintéticos, semana de 7 días, casos límite, pantallas, puntaje (docs/QA_FASE_2.md) | Hecho en la rama, sin publicar (MASTER_SPEC §73) | piloto 4.70 |
-| 4.91 | QA2-02: piso general de 2.000 kcal en modo seguro (menores) | Implementado; espera confirmación del propietario | 4.90 |
+| 4.91 | QA2-02: piso general de 2.000 kcal en modo seguro (menores) | Reemplazado en QA fase 3 (el mandato prohíbe un piso universal; ver 4.99) | 4.90 |
 | 4.92 | QA2-09: primera compra con envases completos sobre el máximo en los 17 perfiles (separar «compra de arranque») | Pendiente (decisión del propietario) | 4.90 |
 | 4.93 | QA2-10: penalización de envases del piloto baja las calorías del plan frente a main (A −205, M −500 kcal/día) | Pendiente (decisión del propietario) | 4.90 |
 | 4.94 | QA2-11: enlazar más productos de supermercado (19,4 %) e ingredientes del recetario (91 de 141) | Pendiente | 4.90 |
@@ -151,3 +151,10 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.96 | QA2-16: sugerir «Colación» cuando la meta es alta o falta proteína | Pendiente | 4.90 |
 | 4.97 | QA2-17: borrar cuenta y datos sincronizados (worker + app) | Pendiente (requiere autorización: toca producción) | 4.90 |
 | 4.98 | QA2-18: costo del día en Mi semana con «≥» si falta un precio | Pendiente | 4.90 |
+| 4.99 | QA fase 3 · P0: dinero, perfiles protegidos y estados del plan (docs/QA_FASE_3.md, matriz 34 casos) | Hecho en la rama qa/fase-3-p0 (24 PASS de 34; P0 23 de 25), sin publicar | 4.90 |
+| 4.100 | QA3-01: presupuesto ajustado deja la semana en 65–74 % de la meta estimada (se avisa) | Pendiente (decisión del propietario) | 4.99 |
+| 4.101 | QA3-02: restricciones y perfiles por persona del hogar (P06) | Pendiente (P1) | 4.99 |
+| 4.102 | QA3-03: capacidad del congelador (P15) | Pendiente (P1) | 4.99 |
+| 4.103 | QA3-04: vista mensual civil y plan por fecha con migración (C01–C04) | Pendiente (P1) | 4.99 |
+| 4.104 | QA3-05: vista previa de Cloudflare del PR #3 fallida (registro solo en el panel) | Bloqueado (acceso del propietario) | 4.99 |
+| 4.105 | QA3-06: Safari real y VoiceOver (C06) | Pendiente (prueba manual en iPhone) | 4.99 |

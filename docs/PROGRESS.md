@@ -1,5 +1,15 @@
 # Progreso
 
+## Estado actual (2026-12-22) — QA FASE 3 · P0 (rama qa/fase-3-p0, PR borrador, sin publicar)
+- Matriz de 34 casos del propietario (docs/QA_FASE_3.md, MASTER_SPEC §76). main y PR #3: 0 PASS. Esta rama: 24 PASS,
+  4 FAIL (P06 miembros del hogar, P15 congelador, C01–C02 vista mensual), 5 NOT_RUN (C03–C04, T01–T03), 1 BLOCKED
+  (Safari/VoiceOver). Los 25 casos P0: 23 PASS, 2 FAIL.
+- Corregido: tarjeta semanal decía «dentro» con compra sobre el máximo; «$ 40.000»/NaN/∞ guardados como 0; menor de
+  15 con déficit (producción); piso universal de 2.000 kcal; 0 = ilimitado; boleta sumada dos veces; lote no
+  verificado contado; sin presupuesto mensual civil; suficiencia nunca confirmada sin protocolo.
+- Esperando al propietario: revisar el PR borrador y autorizar fusión/publicación; decidir QA3-01 (suficiencia vs
+  presupuesto ajustado). Próxima acción: P1 (vista mensual civil, QA3-04) si el propietario lo aprueba.
+
 ## Estado actual (2026-12-22) — LAS 1.560 RECETAS CON FOTO PROPIA
 - +98 fotos (N° 1460–1549 y 1552–1559, 2 zips de ChatGPT de 1250×1000; MASTER_SPEC §75). Faltan 0, rotas 0.
 - Revisadas: sha256 de cada inventario_maestro.csv por separado (50/50 y 48/48), 0 repetidos, 0 fuera de la lista,

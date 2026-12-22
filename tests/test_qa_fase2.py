@@ -43,7 +43,10 @@ def test_campo_presupuesto_valida_negativos_y_personas():
     html = HTML.read_text(encoding="utf-8")
     h = _bloque(html, 'on("[data-prefs]","change", e=>{', 'on("[data-prefs-texto]"')
     assert "x < 0" in h and 'k==="personas"' in h and "no puede ser negativo" in h
-    assert "montoCLP(v)" in h and "Si quisiste escribir" in h
+    # QA fase 3 (F01): el presupuesto ya no usa n()/montoCLP sino el validador único leeMontoUI → F3.leeCLP
+    # (negativo, NaN, Infinity y decimales se rechazan; ver tests/test_qa_fase3.py)
+    assert "leeMontoUI(v)" in h and "Si quisiste escribir" in h
+    assert "no puede ser negativo" in html[html.index("const MSG_MONTO"):html.index("function leeMontoUI")]
 
 
 @pytest.mark.skipif(NODE is None, reason="node no instalado")
@@ -81,13 +84,16 @@ def test_fijada_que_choca_con_alergia_no_se_respeta():
 
 
 def test_modo_seguro_no_deja_dias_muy_chicos_y_sin_presupuesto_no_es_exceso():
-    """Menores: referencia GENERAL de 2.000 kcal (no personal) para no dejar días muy chicos; nunca achica porciones.
-    Sin presupuesto (0) el resumen no dice «sobre el máximo»."""
+    """ACTUALIZADA en QA fase 3 (el mandato de fase 3 prohíbe «un piso universal de kcal» y pide 0 ≠ ilimitado):
+    - modo seguro: SIN el piso REF_GENERAL de 2.000 kcal; porciones generales (factor 1) y solo se evita un plato
+      mucho más chico que la porción típica del recetario para esa comida (refFranja);
+    - «sin límite» solo si la persona lo elige (maximo null); 0 es un máximo real (sin dinero nuevo)."""
     html = HTML.read_text(encoding="utf-8")
     p = _bloque(html, "function planificaSemana(modo, evita){", "function recetasDelDia(d)")
-    assert "const REF_GENERAL = 2000;" in p and "Math.max(1, Math.round(REF_GENERAL/kcal*4)/4)" in p
+    assert "REF_GENERAL" not in p and "const factorDia = kcal => seg ? 1 :" in p and "0.7*refFranja[f]" in p
     t = _bloque(html, "function textoResumenPlan(u){", "/* §67 Vista")
-    assert "const sinMax = !(u.maximo > 0);" in t and "sin presupuesto" in t and "quedan chicas para alguien en crecimiento" in t
+    assert "const sinMax = u.maximo==null || u.sinLimite===true;" in t and "sin presupuesto" not in t
+    assert "quedan chicas para alguien en crecimiento" not in t and "F3.NO_CONFIRMA" in t and "profesional de salud" in t
 
 
 @pytest.mark.skipif(NODE is None, reason="node no instalado")

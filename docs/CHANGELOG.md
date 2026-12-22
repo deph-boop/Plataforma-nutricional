@@ -1,4 +1,14 @@
 # Cambios
+## 2026-12-22 · QA fase 3 · P0 (rama qa/fase-3-p0, borrador, sin publicar)
+- app: motor puro F3 (dinero CLP, envases/desembolso, estados de compra, pagos idempotentes, fechas civiles, perfiles
+  protegidos, estados del plan). Presupuesto con validador único («$ 40.000» ok; negativo, NaN, ∞, decimales no),
+  «Sin límite» explícito y 0 = sin dinero nuevo. Tarjeta semanal/inicio/lista comparan la compra con envases con el
+  máximo (sin tope Math.min; «≥» si faltan precios). Boletas idempotentes. Lote no verificado no cuenta. Presupuesto
+  del mes civil. Situación de salud opcional (embarazo, lactancia, condición, TCA) → modo seguro. Sin piso de 2.000
+  kcal. Aviso «No podemos confirmar que este plan cubra tus necesidades…». Tiempo estricto y «evitar si se puede».
+- qa/fase3: matriz de 34 casos en Chromium (reloj fijo, snapshot de precios) con líneas base de main y PR #3.
+- tests: test_qa_fase3.py (12). Actualizadas 2 pruebas de fase 2 que fijaban el piso de 2.000 kcal y «0 = sin
+  presupuesto» (docs/QA_FASE_3.md §6).
 ## 2026-12-22 · Últimas 98 fotos: 1.560 de 1.560
 - app: 98 recetas pasan a foto propia (N° 1460–1549, 1552–1559); ya no falta ninguna. Importadas con
   scripts/importa_fotos.py --indice, sin --reemplazar. Índices guardados en data/fotos/indices/. MASTER_SPEC §75.
