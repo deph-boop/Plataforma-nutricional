@@ -1261,3 +1261,15 @@ Pedido: "quiero empezar a crear todas las imágenes… por tandas… ChatGPT va 
   el del §74: indice_2026-12-21_1020_a_1459.csv).
 - Resultado: 1.560 de 1.560 recetas con foto propia, 0 rutas rotas, 1.560 archivos distintos. Solo cambiaron img y
   credito de esas 98 recetas; los bloques de app/datos/recetas_detalle se reordenan (mismo contenido).
+## 73. QA FASE 2: AUDITORÍA DEL CONSUMIDOR (2026-12-21, rama qa/auditoria-consumidor-fase-2)
+- Hallazgos, perfiles, pruebas y puntaje: docs/QA_FASE_2.md, QA_HALLAZGOS.md, QA_PERFILES.md, QA_REGRESION.md.
+- Reglas nuevas (obligatorias):
+  1. Una alergia manda sobre una comida fijada (📌) o una sobra: si choca, sale del plan y el resumen avisa.
+  2. Lo vencido se muestra («N vencidos») pero no cuenta como disponible: ni lista, ni costo en caja, ni cocina.
+  3. Un costo con un precio faltante se muestra «≥ $X» o «sin precio», nunca como exacto ni $0.
+  4. Montos en pesos «40.000» = cuarenta mil. Negativo o 0 personas no se guardan; presupuesto 0 = «sin presupuesto».
+  5. Producto envasado (supermercado/OFF) con alergias: no es seguro hasta que la persona revise el envase y lo marque.
+  6. Modo seguro (menores): sin metas personales; si el día queda bajo la referencia general de 2.000 kcal de las
+     etiquetas, las porciones se agrandan (hasta 1,5), nunca se achican. (Pendiente de confirmación del propietario.)
+  7. Al re-armar después de marcar compras, «Te falta comprar» cuenta lo marcado como ya en la despensa.
+

@@ -52,6 +52,9 @@ def anexar_etiquetas(data, fichas_path=FICHAS):
     for f in data["p"]:
         while len(f) < len(data["campos"]):
             f.append(None)
+        if f[k["tienda"]] not in BASES:   # Unimarc y Alvi traen su EAN de su propio lector: no se tocan (QA 4.76)
+            n += f[k["etiqueta"]] is not None
+            continue
         fi = fichas.get(f[k["ruta"]])
         f[k["ean"]] = fi.get("gtin") if fi else None
         f[k["etiqueta"]] = F.etiqueta_app(fi) if fi and not fi.get("sin_ficha") else None

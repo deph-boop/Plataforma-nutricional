@@ -6,6 +6,13 @@
 ## 2026-12-21 · 440 fotos más (N° 1020–1459)
 - app: 440 recetas pasan a foto propia (1.462 de 1.560). Importadas con scripts/importa_fotos.py --indice (id_app
   exacto y sha256 del inventario de ChatGPT). Faltan 98 (data/fotos/FALTANTES.md). MASTER_SPEC §74.
+## 2026-12-21 · QA fase 2 (rama qa/auditoria-consumidor-fase-2, sin publicar)
+- Integra el piloto QA (PR #2): modo seguro para menores, pescado por especie, «puede contener», caja de la compra.
+- app: alergias por sobre comidas fijadas y sobras; más palabras y platos compuestos; envasados sin revisar no son
+  seguros («Revisé el envase…»); «Me sobró» ya no rompe Armar mi semana; lo vencido no cuenta; tras comprar se
+  calcula lo que falta; «≥ $X»/«sin precio»; presupuesto «40.000», negativo, 0 personas y «sin presupuesto»;
+  menores: piso general de 2.000 kcal (solo agranda porciones) y aviso. Pruebas: tests/test_qa_fase2.py (7).
+- qa/fase2: simulación de 17 perfiles (perfiles_fase2.mjs), puntaje, auditorías de alérgenos y recetas.
 ## 2026-12-21 · Menú barato a la semana
 - app: botón «Pasar este menú a mi semana» (4 recetas «Menú barato · …», 7 días, lista de compras al día) y mínimo
   al día por alimento. Prueba: test_menu_barato_minimos_y_reparto_en_la_semana (MASTER_SPEC §72).
@@ -34,6 +41,23 @@
   cuenta lo de la despensa como $0 en caja y arma una colación de proteína en los días que faltan; Mi semana →
   "📋 Diario y semanal" con plato, ingredientes, proteína, kcal y costo por comida (MASTER_SPEC §67).
   Pruebas: test_dictar_despensa, test_colacion_de_proteina_y_costo_en_caja, test_despensa_sin_cantidad_no_se_compra.
+
+## 2026-12-17 (b)
+- Bienvenida: Líder dice "Solo precios de referencia del 3 de diciembre" (antes "sin precios").
+- "Dónde compras" filtra los precios de referencia del plan y de la lista de compras (4.84).
+- Vista Presupuesto: ya no falla ("Invalid time value") y suma los gastos de la semana (4.83).
+- Alergias: bulgur, espelta, kamut y farro cuentan como trigo; salsa de soya y embutidos "pueden contener" (4.81).
+- Accesibilidad: diálogos con nombre, foco y Esc; etiquetas unidas a campos; el foco no se pierde en la bienvenida (4.82).
+- Datos: los EAN de Unimarc y Alvi ya no se borran al anexar fichas (`scripts/export_app_supermercados.py`) (4.76).
+
+## 2026-12-17 · Piloto IA-QA: perfiles ficticios (issue #1)
+- Autorizado: metas() sin biometría en modo seguro; el planificador usa porciones generales (mediana del recetario)
+  y no aplica estilos restrictivos a menores; la caja de envases completos cuenta en el planificador y en el resumen
+  (sobre el máximo / no confirmado / usa la reserva / dentro), y hay aviso de calorías insuficientes.
+- Ronda 1 de revisión: modo seguro (menor de 18 o edad sin dato/inválida) en metas(), Mi perfil, bienvenida, Inicio,
+  Mi semana, receta y Deporte; la prueba de navegador recorre la interfaz con un menor y separa consumo/caja/precios.
+- app: metas() sin déficit ni superávit para menores de 18 + aviso en Mi perfil; "no me gusta" pescado/mariscos usa
+  todas las especies. Pruebas: tests/test_qa_perfiles.py, tests/qa_perfiles_prueba.mjs. Informe: qa/pilot-qa-perfiles.md.
 
 ## 2026-12-14 · App liviana, instalable y sin internet
 - app: catálogo fuera del HTML (5,3 → 1,6 MB); manifest.webmanifest, iconos/, sw.js (primero internet, copia para

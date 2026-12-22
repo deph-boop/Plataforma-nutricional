@@ -185,6 +185,7 @@ a{color:var(--verde)}
 nav.tabs button{font-size:var(--t1);padding-left:0;padding-right:0}   /* 11 px: mínimo de Apple */
 nav.tabs button span.ic{filter:grayscale(1);opacity:.65}
 nav.tabs button.on span.ic{filter:none;opacity:1}
+[tabindex="-1"]:focus{outline:none}
 @media (prefers-reduced-motion: reduce){#bienv .bv-cuerpo{animation:none}#bienv .bv-prog i{transition:none}}
 
 /* ---------- estilo visual (fase 3.3) ---------- */
@@ -309,9 +310,13 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v==null?"":v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };
+/* QA fase 2: montos en pesos escritos a la chilena ("40.000", "$40.000") no se leen como $40 */
+const montoCLP = v => { const t = String(v==null ? "" : v).replace(/[$\s]/g, ""); return /^-?\d{1,3}(\.\d{3})+$/.test(t) ? Number(t.replace(/\./g, "")) : n(t); };
 const r0 = v => Math.round(v||0);
 const r1 = v => Math.round((v||0)*10)/10;
 const clp = v => "$" + r0(v).toLocaleString("es-CL");
+/* QA fase 2: un costo con precios faltantes no se muestra como si fuera exacto (ni como $0): «≥ $X» o «sin precio» */
+const clpMin = (v, faltan) => faltan ? (v > 0 ? "≥ " + clp(v) : "sin precio") : clp(v);
 const hoyISO = () => new Date().toLocaleDateString("sv-SE");
 const fechaCorta = iso => { const [a,m,d] = iso.split("-"); return d+"/"+m; };
 const CATS = ["Verduras","Frutas","Legumbres","Cereales","Carnes","Pescados","Lácteos","Huevos","Aceites","Frutos secos","Condimentos","Abarrotes","Bebidas","Otros"];
@@ -401,7 +406,23 @@ function guardar(...claves){
 /* ---------- cálculos ---------- */
 function alimento(id){ return S.alimentos.find(a=>a.id===id); }
 function receta(id){ return S.recetas.find(r=>r.id===id); }
-function tiendaOk(nombre){ const t = S.tiendas.find(t=>t.nombre===nombre); return !t || t.ok; }
+/* "Dónde compras" (bienvenida) filtra los precios de referencia de las tiendas que ofrece como opción.
+   Sin nada elegido no filtra. Las tiendas que no aparecen como opción (carnicería, panadería, promedio
+   de supermercados de Odepa…) solo dependen de la lista de Tiendas. Tus precios pagados nunca se filtran. */
+const DONDE_TIENDAS = {"Jumbo":["Jumbo"], "Santa Isabel":["Santa Isabel"], "Unimarc":["Unimarc"], "Alvi":["Alvi"],
+  "Líder":["Líder"], "Tottus":["Tottus"],
+  "Feria":["Feria Pinto","Verdulería","Feria (prom. Temuco)","Vega / mercado minorista"],
+  "Mayoristas":["Mayorista 10","Economax","Super Bodega aCuenta","Ekono","Superoferta","Vega / mercado mayorista"]};
+const DONDE_TODAS = new Set([].concat(...Object.values(DONDE_TIENDAS)));
+let DONDE_CACHE = {k:null, set:null};
+function dondeOk(nombre){
+  const el = (S.prefs && S.prefs.superTiendas) || [];
+  if(!el.length || !DONDE_TODAS.has(nombre)) return true;
+  const k = el.join("|");
+  if(DONDE_CACHE.k !== k) DONDE_CACHE = {k, set:new Set([].concat(...el.map(t=>DONDE_TIENDAS[t]||[])))};
+  return DONDE_CACHE.set.has(nombre);
+}
+function tiendaOk(nombre){ const t = S.tiendas.find(t=>t.nombre===nombre); return (!t || t.ok) && dondeOk(nombre); }
 
 // gramos (o ml) totales y útiles de un registro de precio
 function gramosDePrecio(p){
@@ -587,25 +608,34 @@ function calculaReceta(rec, porcionesDestino){
 
 function metas(){
   const p = S.perfil;
+  /* Modo seguro (issue #1, piloto QA; autorizado 2026-12-17): menor de 18 o edad sin dato/no válida. Mifflin-St Jeor está
+     validada en adultos: en modo seguro NO se calcula nada con edad, peso, estatura, sexo ni actividad. Sin metas, sin
+     déficit/superávit y sin metas manuales; el planificador usa porciones generales del recetario (ver planificaSemana). */
+  const edad = n(p.edad);
+  const edadOk = !sinDato(p.edad) && edad >= 1 && edad <= 120;
+  const menor = edadOk && edad < 18, seguro = !edadOk || menor;
+  if(seguro) return {tmb:null, get:null, kcal:null, prot:null, carb:null, gras:null, fib:null, protKg:null, pesoRef:null, imc:null,
+                     menor, seguro, edadOk};
   const tmb = p.sexo==="H"
     ? 10*n(p.peso) + 6.25*n(p.estatura) - 5*n(p.edad) + 5
     : 10*n(p.peso) + 6.25*n(p.estatura) - 5*n(p.edad) - 161;
   const get = tmb * n(p.actividad||1.2);
+  const obj = p.objetivo;
   let kcal = get;
-  if(p.objetivo==="bajar") kcal = get*0.8;
-  else if(p.objetivo==="subir") kcal = get*1.1;
+  if(obj==="bajar") kcal = get*0.8;
+  else if(obj==="subir") kcal = get*1.1;
   if(kcal < tmb) kcal = tmb;           // nunca por debajo del metabolismo basal
   if(p.kcalManual) kcal = n(p.kcalManual);
   /* §49.4 proteína según objetivo y entrenamiento de fuerza (g por kg al día). Con IMC ≥ 30 se usa el peso de referencia
      de §49.4: peso ideal (el de IMC 25 para tu estatura) + 0,25 × (peso actual − peso ideal), para no pedir de más. */
   const fuerza = p.fuerza==="si";
-  const protKg = p.objetivo==="bajar" ? (fuerza ? 1.8 : 1.6) : p.objetivo==="subir" ? (fuerza ? 1.8 : 1.6) : (fuerza ? 1.6 : 1.3);
+  const protKg = obj==="bajar" ? (fuerza ? 1.8 : 1.6) : obj==="subir" ? (fuerza ? 1.8 : 1.6) : (fuerza ? 1.6 : 1.3);
   const est = n(p.estatura)/100, imc = est>0 ? n(p.peso)/(est*est) : 0;
   const pesoRef = imc >= 30 ? Math.round(25*est*est + 0.25*(n(p.peso) - 25*est*est)) : n(p.peso);
   const prot = p.protManual ? n(p.protManual) : pesoRef * protKg;
   const gras = (kcal*0.25)/9;
   const carb = Math.max(0,(kcal - prot*4 - gras*9)/4);
-  return {tmb, get, kcal, prot, carb, gras, fib: 25, protKg, pesoRef, imc};
+  return {tmb, get, kcal, prot, carb, gras, fib: 25, protKg, pesoRef, imc, menor, seguro, edadOk};
 }
 
 /* ---------- plan semanal ---------- */
@@ -676,13 +706,37 @@ function ir(tab){
 }
 
 /* ---------- modal ---------- */
+/* Accesibilidad (4.82): la hoja es un diálogo con nombre, el foco entra al abrir, Esc cierra y el foco vuelve
+   al botón que la abrió. */
+let MODAL_ORIGEN = null;
 function abreModal(html){
   const yaAbierto = !!$("#modal"); // al refrescar un modal abierto no se repite la animación
-  $("#capa").innerHTML = `<div class="modal${yaAbierto?" quieto":""}" id="modal"><div class="hoja"><div class="agarre"></div>${html}</div></div>`;
+  if(!yaAbierto) MODAL_ORIGEN = document.activeElement;
+  $("#capa").innerHTML = `<div class="modal${yaAbierto?" quieto":""}" id="modal"><div class="hoja" role="dialog" aria-modal="true"><div class="agarre"></div>${html}</div></div>`;
   $("#modal").addEventListener("click", e => { if(e.target.id==="modal") cierraModal(); });
+  const hoja = $("#modal .hoja"), tit = hoja.querySelector("h1,h2,h3");
+  if(tit){ tit.id = tit.id || "modal-titulo"; hoja.setAttribute("aria-labelledby", tit.id); }
+  else hoja.setAttribute("aria-label", "Ventana");
+  if(!yaAbierto){ const f = tit || hoja; f.setAttribute("tabindex","-1"); try{ f.focus({preventScroll:true}); }catch(e){} }
   ponDictado($("#capa"));
 }
-function cierraModal(){ if(DICTADO) try{ DICTADO.abort(); }catch(e){} DICTADO = null; $("#capa").innerHTML = ""; }
+function cierraModal(){ if(DICTADO) try{ DICTADO.abort(); }catch(e){} DICTADO = null; $("#capa").innerHTML = "";
+  const o = MODAL_ORIGEN; MODAL_ORIGEN = null; if(o && o.isConnected && o.focus) try{ o.focus({preventScroll:true}); }catch(e){} }
+document.addEventListener("keydown", e => { if(e.key==="Escape" && $("#modal")) { e.preventDefault(); cierraModal(); } });
+/* Une cada <label> con el campo que le sigue (sin "for"), para que el lector de pantalla diga su nombre */
+let ETQ_N = 0, ETQ_PEND = false;
+function enlazaEtiquetas(){
+  ETQ_PEND = false;
+  document.querySelectorAll("label:not([for])").forEach(l=>{
+    if(l.querySelector("input,select,textarea")) return;
+    const c = l.nextElementSibling;
+    if(!c || !/^(INPUT|SELECT|TEXTAREA)$/.test(c.tagName) || c.getAttribute("aria-label")) return;
+    if(!c.id) c.id = "campo-" + (++ETQ_N);
+    l.htmlFor = c.id;
+  });
+}
+new MutationObserver(()=>{ if(!ETQ_PEND){ ETQ_PEND = true; requestAnimationFrame(enlazaEtiquetas); } })
+  .observe(document.documentElement, {childList:true, subtree:true});
 /* 🎤 Dictado con el reconocimiento de voz del navegador (Web Speech API; en iPhone, Safari). El audio lo procesa el
    servicio de voz del teléfono o del navegador (Apple o Google), no esta app. Sin soporte no aparece el botón: el
    micrófono del teclado sigue sirviendo. Palabras dictadas "coma", "punto", "dos puntos" y "nueva línea" se convierten. */
@@ -750,7 +804,7 @@ function barraMeta(valor, meta, etiqueta, unidad, falta){
   const cerca = !exceso && pct > 85;
   return `<div style="margin-bottom:.5rem">
     <div class="fila sep"><span class="chico">${esc(etiqueta)}</span>
-    <span class="chico">${falta && !(valor > 0) ? "sin dato" : `${falta?"≥ ":""}${r0(valor)}`} / ${r0(meta)} ${esc(unidad)}</span></div>
+    <span class="chico">${falta && !(valor > 0) ? "sin dato" : `${falta?"≥ ":""}${r0(valor)}`}${meta>0 ? " / "+r0(meta) : ""} ${esc(unidad)}</span></div>
     <div class="barra"><i class="${exceso||cerca?"cerca":""}" style="width:${pct}%"></i></div></div>`;   // comida: nunca rojo (estudio A3)
 }
 function selectAlimentos(idSel, valor){
@@ -1064,7 +1118,7 @@ function vistaSemana(){
   const hayPlan = Object.keys(S.plan||{}).length>0;
   return `
   ${hayPlan ? "" : `<button class="btn bloque grande" id="armar-semana" style="margin-bottom:.8rem">✨ ${Object.keys(S.plan||{}).length ? "Volver a armar mi semana" : "Armar mi semana automáticamente"}</button>`}
-  <button class="btn sec bloque" data-menu-barato style="margin-bottom:.8rem">💰 Menú más barato que cumpla mis metas</button>
+  ${m.seguro ? "" : `<button class="btn sec bloque" data-menu-barato style="margin-bottom:.8rem">💰 Menú más barato que cumpla mis metas</button>`}
   ${hayPlan ? `<button class="btn sec bloque" id="ver-diario" style="margin-bottom:.8rem">📋 Diario y semanal: qué como, proteína y costo</button>` : ""}
   ${calendarioSemana()}
   ${["quincena","mes"].includes(S.prefs.vistaCal) ? vistaCalLarga(S.prefs.vistaCal==="mes" ? 4 : 2) : DIAS.map((d,i)=>{
@@ -1073,7 +1127,7 @@ function vistaSemana(){
     return `<div class="tarjeta ajustada">
       <div class="fila sep">
         <strong>${esc(d)}</strong>
-        <span class="chico">${minimo(t.nut,"kcal")}${r0(t.nut.kcal)} / ${r0(m.kcal)} kcal · ${clp(t.costo)}
+        <span class="chico">${minimo(t.nut,"kcal")}${r0(t.nut.kcal)}${m.seguro ? "" : " / "+r0(m.kcal)} kcal · ${clp(t.costo)}
           <button class="btn gris chica" data-regen-dia="${i}" title="Volver a armar solo este día" aria-label="Volver a armar ${esc(d)}">↻</button></span>
       </div>
       ${S.prefs.franjas.map(f=>{
@@ -1093,8 +1147,9 @@ function vistaSemana(){
             <div class="tit" data-ver-receta="${esc(rec.id)}" style="cursor:pointer">${s.fijo?"📌 ":""}${esc(rec.nombre)}</div>
             ${s.sobraDe!=null ? `<div class="chico">♻ preparado el ${esc(DIAS[s.sobraDe])}</div>` : ""}
             ${s.sobraCasa ? `<div class="chico">♻ sobra que tienes en casa · no se compra</div>` : ""}
+            ${(S.prefs.alergias||[]).length && compatibilidad(rec).alergia ? `<div class="chico"><span class="pastilla mal">⚠️ choca con tus alergias: cámbiala</span></div>` : ""}
             ${s.protCol ? `<div class="chico">💪 colación de proteína · ${r0(c.porPorcion.prot*por/porcionesHogar())} g</div>` : ""}
-            <div class="chico">${String(por).replace(".",",")} porción(es) · ${r0(rec.minPrep||0)+r0(rec.minCoc||0)} min · ${minimo(c.porPorcion,"kcal")}${r0(c.porPorcion.kcal*por)} kcal · ${clp(c.costoPorcion*por)}</div>
+            <div class="chico">${String(por).replace(".",",")} porción(es) · ${r0(rec.minPrep||0)+r0(rec.minCoc||0)} min · ${minimo(c.porPorcion,"kcal")}${r0(c.porPorcion.kcal*por)} kcal · ${clpMin(c.costoPorcion*por, c.sinPrecio.length)}</div>
           </div>
           <button class="btn gris chica" data-slot="${i}|${f}">Cambiar</button>
         </div>`;
@@ -1186,6 +1241,7 @@ function cantidadMenu(l){
 const REPARTO_MENU = [["Desayuno",["huevo","avena","leche"]], ["Almuerzo",["lentejas","porotos","garbanzos","arroz","papa","tomate","cebolla"]],
   ["Once",["atun","pan","platano","manzana","leche"]], ["Cena",["pollo","fideos","zanahoria"]]];
 function modalMenuBarato(){
+  if(metas().seguro){ avisa("Sin metas personales (menor de 18 años o sin edad), así que no armo un menú por metas. Usa \"Armar mi semana\": respeta tu presupuesto con porciones generales."); return; }
   cargaSuperWeb(); if(CAT_ESTADO==="sin cargar") cargaCatalogo();
   const titulo = `<h2>💰 Menú más barato que cumpla mis metas</h2>`;
   if(SW_ESTADO==="error" || CAT_ESTADO==="error"){
@@ -1300,7 +1356,7 @@ function modalMenuPorTienda(){
       <button class="btn gris bloque" id="mt-cerrar">Cerrar</button>`;
     $("#mt-cerrar").addEventListener("click", cierraModal);
     document.querySelectorAll("[data-usa-menu]").forEach(b=>b.addEventListener("click", ()=>{
-      const x = res[+b.dataset.usaMenu]; S.plan = x.plan; S.prefs.ultimoPlan = Object.assign({}, x.u, {tienda:x.t});
+      const x = res[+b.dataset.usaMenu]; S.plan = x.plan; S.prefs.ultimoPlan = anotaCaja(Object.assign({}, x.u, {tienda:x.t}));
       S.compras.tiendaTodo = x.t; guardar("plan","prefs","compras"); cierraModal(); ir("semana"); avisa(`Listo: tu semana es el menú de ${x.t}.`); }));
   }, 30); });
 }
@@ -1388,9 +1444,13 @@ function gramosDespensa(x){
   if(x.unidad==="un" && a && a.gramosPorUnidad) return c*a.gramosPorUnidad;
   return null;
 }
+/* QA fase 2: lo vencido sigue en la lista de la despensa (para que lo veas y lo botes), pero no cuenta como disponible:
+   no saca el producto de la lista de compras, no baja el costo en caja y no se descuenta al cocinar. */
+function vencidoDesp(x){ const k = x && x.vence ? diasHasta(x.vence) : null; return k!==null && k < 0; }
+function despensaUtil(){ return (S.despensa||[]).filter(x=>!vencidoDesp(x)); }
 function tengoEnCasa(id){
   let g = 0, conocido = false, hay = false;
-  (S.despensa||[]).forEach(x=>{ if(x.alim!==id) return; hay = true; const v = gramosDespensa(x); if(v!=null){ g += v; conocido = true; } });
+  despensaUtil().forEach(x=>{ if(x.alim!==id) return; hay = true; const v = gramosDespensa(x); if(v!=null){ g += v; conocido = true; } });
   return {hay, g: conocido ? g : null};
 }
 // HUEVOS-INICIO (bloque probado en tests/test_db.py)
@@ -1404,7 +1464,7 @@ function parteDeHuevo(a){
 }
 function esHuevoEntero(a){ if(!a || a.cat!=="Huevos") return false; const t = plano(a.nombre);
   return /\bentero\b/.test(t) && !/(deshidrat|congel|polvo|cocid|frito|codorniz|pato|ganso|pavo)/.test(t); }
-function huevoEnCasa(){ const x = (S.despensa||[]).find(d=>d.alim && esHuevoEntero(alimento(d.alim))); return x ? x.alim : null; }
+function huevoEnCasa(){ const x = despensaUtil().find(d=>d.alim && esHuevoEntero(alimento(d.alim))); return x ? x.alim : null; }
 /* ¿Esta clara o yema sale de los huevos que tienes? (para el costo en caja; la lista de compras usa conHuevosEnCasa) */
 function parteDeMisHuevos(id){ return !!(parteDeHuevo(alimento(id)) && huevoEnCasa()); }
 /* La lista de compras pide claras/yemas solo si tus huevos enteros no alcanzan: las pasa a gramos de huevo entero. */
@@ -1438,7 +1498,7 @@ function descuentaReceta(rec, factor){
   const hechos = [];
   (rec.ing||[]).forEach(i=>{
     let falta = n(i.g)*factor;
-    const items = (S.despensa||[]).filter(x=>x.alim===i.alim && gramosDespensa(x)!=null)
+    const items = despensaUtil().filter(x=>x.alim===i.alim && gramosDespensa(x)!=null)
       .sort((p,q)=> (p.vence||"9999") < (q.vence||"9999") ? -1 : 1);   // primero lo que vence antes
     items.forEach(x=>{
       if(falta<=0) return;
@@ -1754,7 +1814,7 @@ function vistaRecetaDetalle2(rec, avisoPrefs){
   <h3 class="ficha-h">Por porción${c.pesoPorcion>0 ? ` · ${r0(c.pesoPorcion)} g` : ""}</h3>
   ${macrosFicha(c.porPorcion, m, k=>minimo(c.porPorcion,k))}${avisoIncompleto(c.porPorcion)}
   ${bloqueSellos(sellosMiReceta(rec, c))}
-  <div class="ficha-costo">💰 <strong>${clp(c.costoPorcion)}</strong> por porción · ${clp(c.costo)} en total</div>
+  <div class="ficha-costo">💰 <strong>${clpMin(c.costoPorcion, c.sinPrecio.length)}</strong> por porción · ${clpMin(c.costo, c.sinPrecio.length)} en total${c.sinPrecio.length ? ` · falta el precio de ${esc(c.sinPrecio.slice(0,3).join(", "))}` : ""}</div>
     ${c.faltan.length?`<div class="aviso" style="margin-top:.6rem">Receta incompleta: faltan los valores nutricionales de ${esc(c.faltan.join(", "))}.</div>`:""}
     ${c.sinPrecio.length?`<div class="aviso" style="margin-top:.6rem">Costo incompleto: falta el precio de ${esc(c.sinPrecio.join(", "))}.</div>`:""}
   <div class="tarjeta">
@@ -1805,7 +1865,7 @@ function vistaRecetaDetalle2(rec, avisoPrefs){
     ${(!rec.foto && !FOTOS_OK[rec.id] && rec.img && rec.credito)?`<div class="chico" style="margin-top:.25rem">Foto: ${esc(rec.credito.autor)}, ${esc(rec.credito.licencia)}${rec.credito.url ? `, vía <a href="${esc(rec.credito.url)}" target="_blank" rel="noopener">${esc(fuenteFoto(rec.credito.url))}</a>` : ""}. Cámbiala por la tuya al editar la receta.</div>`:""}
     <hr>
     <div><div class="chico">Costo</div>
-      <div><strong>${clp(c.costoPorcion)}</strong> por porción · ${clp(c.costo)} en total</div>
+      <div><strong>${clpMin(c.costoPorcion, c.sinPrecio.length)}</strong> por porción · ${clpMin(c.costo, c.sinPrecio.length)} en total</div>
         ${(()=>{ const ce = costoEnergiaReceta(rec); const nom = (ENERGIA_ART.find(x=>x[0]===ce.id)||[])[2]||"";
           return !ce.min ? "" : ce.costo==null
             ? `<div class="chico">+ gas/luz: <a href="#" data-ir="perfil">configúralo</a></div>`
@@ -1815,7 +1875,7 @@ function vistaRecetaDetalle2(rec, avisoPrefs){
             : `<div class="chico">+ agua ≈ ${clp(ca.costo)} (${String(Math.round(ca.litros*10)/10).replace(".",",")} L)</div>`; })()}
         <div class="chico">Capa de precio: ${esc({auto:"lo último que pagaste",ref:"referencia",prom:"promedio personal",pag:"último pagado"}[S.prefs.capa])}</div>
     </div>
-    <div class="chico" style="margin-top:.3rem">${r0(c.porPorcion.kcal/m.kcal*100)}% de tus calorías del día</div>
+    ${m.seguro ? "" : `<div class="chico" style="margin-top:.3rem">${r0(c.porPorcion.kcal/m.kcal*100)}% de tus calorías del día</div>`}
   </div>`;
 }
 
@@ -2085,7 +2145,7 @@ function precioGramoRef(ref){
 }
 /* Ingredientes del recetario como si fueran alimentos (para revisar alergias, estilo y gustos sin agregarlos). */
 function compatRecetario(r){
-  const als = (r.ing||[]).map(i=>{ const c = catPorId(i.ref); return c ? {nombre:c.n, nombreOriginal:c.o||"", cat:c.c} : null; });
+  const als = (r.ing||[]).map(i=>{ const c = catPorId(i.ref); return c ? {nombre:c.n, nombreOriginal:c.o||"", cat:c.c, ref:c.i} : null; });
   return compatibilidad({nombre:r.nombre, pasos:r.pasos||[], ing:als.map((a,k)=>({alim:k}))}, k => als[k] || undefined);
 }
 let EXP_CACHE = null, EXP_CLAVE = "";
@@ -3151,6 +3211,19 @@ async function cargaNutCompleto(el){
   }catch(e){ caja.textContent = "No se pudieron cargar: se necesita conexión a internet."; }
 }
 
+/* §73 Alergias y productos envasados: la app no tiene su lista de ingredientes ni de trazas. La persona revisa el
+   envase y lo marca; queda la fecha. Si cambian sus alergias, se vuelve a pedir para las nuevas. */
+function bloqueEtiquetaAlergias(a){
+  const als = S.prefs.alergias || [];
+  if(!esEnvasado(a) || !als.length) return "";
+  const ok = als.filter(al=>etiquetaCubre(a, al)), falta = als.filter(al=>!etiquetaCubre(a, al));
+  return `<div class="${falta.length ? "aviso" : "chico"}" style="margin-top:.6rem">
+    ${falta.length ? `⚠ Producto envasado: no conozco sus ingredientes ni sus trazas. Mientras no revises el envase, las recetas con este producto no se usan con tu alergia a <strong>${esc(falta.join(", "))}</strong>.`
+      : `✓ Revisaste la etiqueta (${esc(fechaCorta(a.etiquetaOk.fecha||hoyISO()))}): sin ${esc(ok.join(", "))} ni trazas según el envase.`}
+    <div style="margin-top:.4rem">${falta.length
+      ? `<button class="btn sec chica" data-etiqueta-ok="${a.id}">Revisé el envase: no tiene ${esc(falta.join(", "))} ni «puede contener»</button>`
+      : `<button class="btn gris chica" data-etiqueta-no="${a.id}">Deshacer</button>`}</div></div>`;
+}
 function vistaAlimentoDetalle(){
   const a = alimento(ALIM_ABIERTO);
   if(!a){ ALIM_ABIERTO=null; return vistaAlimentos(); }
@@ -3173,6 +3246,7 @@ function vistaAlimentoDetalle(){
         ${a.fuente?`<div class="chico">Fuente: ${esc(a.fuente)}</div>`:'<div class="chico"><span class="pastilla aviso">sin fuente</span></div>'}
       </div>
     </div>
+    ${bloqueEtiquetaAlergias(a)}
     <hr>
     <table>
       <tr><th>Por 100 ${esc(a.unidadMedida||"g")}</th><th class="num"></th></tr>
@@ -3700,12 +3774,12 @@ function vistaEstadisticas(){
     semana = `
     <div class="chico" style="margin-bottom:.4rem">Por persona, promedio de ${nd} día${nd>1?"s":""} con comidas planificadas.</div>
     ${dias.map(x=>filaMeta(`<strong>${esc(x.d)}</strong>`, x.t.nut.kcal, m.kcal,
-      `${minimo(x.t.nut,"kcal")}${r0(x.t.nut.kcal)} de ${r0(m.kcal)} kcal · ${minimo(x.t.nut,"prot")}${r0(x.t.nut.prot)} g prot`)).join("")}
+      `${minimo(x.t.nut,"kcal")}${r0(x.t.nut.kcal)}${m.seguro ? "" : " de "+r0(m.kcal)} kcal · ${minimo(x.t.nut,"prot")}${r0(x.t.nut.prot)} g prot`)).join("")}
     <hr>
     <h3>Promedio al día</h3>
-    ${filaMeta("Calorías", prom.kcal, m.kcal, `${minimo(prom,"kcal")}${r0(prom.kcal)} / ${r0(m.kcal)} kcal`)}
-    ${filaMeta("Proteína", prom.prot, m.prot, `${minimo(prom,"prot")}${r0(prom.prot)} / ${r0(m.prot)} g`)}
-    ${filaMeta("Fibra", prom.fib, m.fib, `${total(prom,"fib",r0,"g")} / ${r0(m.fib)} g`)}
+    ${filaMeta("Calorías", prom.kcal, m.kcal, `${minimo(prom,"kcal")}${r0(prom.kcal)}${m.seguro ? "" : " / "+r0(m.kcal)} kcal`)}
+    ${filaMeta("Proteína", prom.prot, m.prot, `${minimo(prom,"prot")}${r0(prom.prot)}${m.seguro ? "" : " / "+r0(m.prot)} g`)}
+    ${filaMeta("Fibra", prom.fib, m.fib, `${total(prom,"fib",r0,"g")}${m.seguro ? "" : " / "+r0(m.fib)+" g"}`)}
     ${filaMeta("Sodio", prom.sod, 2000, `${total(prom,"sod",r0,"mg")} · límite OMS: menos de 2.000 mg`, "max")}
     <div class="chico" style="margin-top:.6rem">De dónde vienen las calorías</div>
     <div class="reparto" role="img" aria-label="Proteína ${pc(prom.prot*4)}%, carbohidratos ${pc(prom.carb*4)}%, grasa ${pc(prom.gras*9)}%">
@@ -3772,12 +3846,12 @@ function vistaEstadisticas(){
       + `<div class="chico" style="margin-top:.4rem">Registraste ${conReg.length} de 7 días · promedio ${r0(conReg.reduce((a,x)=>a+x.t.nut.kcal,0)/conReg.length)} kcal en los días registrados.</div>`;
   // evolución: últimos 30 días registrados (barras por día)
   const mes = Array.from({length:30}, (_,k)=>{ const f = fechaMenos(FECHA, 29-k); return {f, n: registroDe(f).length, kcal: registroDe(f).length ? totalesRegistro(f).nut.kcal : 0}; });
-  const conMes = mes.filter(x=>x.n), maxK = Math.max(m.kcal*1.3, ...mes.map(x=>x.kcal));
+  const conMes = mes.filter(x=>x.n), maxK = Math.max(1, (m.kcal||0)*1.3, ...mes.map(x=>x.kcal));
   const evol = conMes.length < 2 ? "" : `<div class="tarjeta"><h2>📈 Últimos 30 días</h2>
     <div class="evol" role="img" aria-label="Calorías registradas por día en los últimos 30 días">
-      ${mes.map(x=>`<i style="height:${x.n ? Math.max(4, x.kcal/maxK*100) : 0}%" class="${x.n ? (x.kcal>m.kcal*1.1 ? "alto" : x.kcal<m.kcal*0.8 ? "bajo" : "") : ""}" title="${fechaCorta(x.f)}: ${x.n ? r0(x.kcal)+" kcal" : "sin registro"}"></i>`).join("")}
-      <b style="bottom:${m.kcal/maxK*100}%"></b></div>
-    <div class="fila sep chico"><span>${fechaCorta(mes[0].f)}</span><span>meta ${r0(m.kcal)} kcal (línea)</span><span>hoy</span></div>
+      ${mes.map(x=>`<i style="height:${x.n ? Math.max(4, x.kcal/maxK*100) : 0}%" class="${x.n && !m.seguro ? (x.kcal>m.kcal*1.1 ? "alto" : x.kcal<m.kcal*0.8 ? "bajo" : "") : ""}" title="${fechaCorta(x.f)}: ${x.n ? r0(x.kcal)+" kcal" : "sin registro"}"></i>`).join("")}
+      ${m.seguro ? "" : `<b style="bottom:${m.kcal/maxK*100}%"></b>`}</div>
+    <div class="fila sep chico"><span>${fechaCorta(mes[0].f)}</span><span>${m.seguro ? "kcal por día" : `meta ${r0(m.kcal)} kcal (línea)`}</span><span>hoy</span></div>
     <div class="chico" style="margin-top:.3rem">Registraste ${conMes.length} de 30 días · promedio ${r0(conMes.reduce((a,x)=>a+x.kcal,0)/conMes.length)} kcal.</div></div>`;
   // §33 vista anual: por mes, días registrados, promedio de calorías y proteína, y gasto anotado
   const meses = Array.from({length:12}, (_,k)=>{ const d = new Date(FECHA+"T12:00:00"); d.setDate(1); d.setMonth(d.getMonth()-(11-k)); return d.toISOString().slice(0,7); });
@@ -4220,7 +4294,8 @@ function modalImportaReceta(texto, fuente){
 /* ---------- vista: PRESUPUESTO (§27) ----------
    Gastos reales = totales de boletas cargadas + gastos que anota la persona (S.prefs.gastos). No se estiman. */
 function gastos(){ return S.prefs.gastos = S.prefs.gastos || []; }
-function lunesDe(iso){ const d = new Date(iso+"T12:00:00"); return fechaMenos(iso, (d.getDay()+6)%7); }
+/* lunes de la semana como texto AAAA-MM-DD (lunesDe, más abajo, devuelve un Date) */
+function lunesISO(iso){ const d = new Date(iso+"T12:00:00"); return fechaMenos(iso, (d.getDay()+6)%7); }
 /* §27 resumen de la compra de la semana (misma regla que la lista: tienda elegida o la más barata, envases enteros).
    total = lo que pagas hoy · uso = la parte de los envases que se come esta semana (costo de consumo) · el resto queda como sobrante.
    Se cuenta una sola vez: el consumo es parte de la compra, no se suma aparte. */
@@ -4292,8 +4367,8 @@ function tarjetaPanelSemana(pres, gastado){
 }
 /* §27 cuatro tipos de "ahorro", separados; el presupuesto no usado NO es ahorro real */
 function tarjetaAhorro(pres, rc, restante){
-  const lun = lunesDe(FECHA), gs = gastos();
-  const deSemana = l => gs.filter(g=>lunesDe(g.fecha)===l).reduce((a,g)=>a+n(g.monto),0);
+  const lun = lunesISO(FECHA), gs = gastos();
+  const deSemana = l => gs.filter(g=>lunesISO(g.fecha)===l).reduce((a,g)=>a+n(g.monto),0);
   const prev = [1,2,3,4].map(k=>deSemana(fechaMenos(lun, 7*k))).filter(v=>v>0);
   const promPrev = prev.length ? prev.reduce((a,b)=>a+b,0)/prev.length : null;
   const plan = rc.total;
@@ -4323,9 +4398,9 @@ function tarjetaGastoAnual(){
 }
 function vistaPresupuesto(){
   const pres = n(S.prefs.presupuesto), res = S.prefs.reserva==null ? 10 : n(S.prefs.reserva), obj = pres*(1-res/100);
-  const plan = totalesSemana().costo, lun = lunesDe(FECHA);
+  const plan = totalesSemana().costo, lun = lunesISO(FECHA);
   const gs = gastos().slice().sort((a,b)=> a.fecha<b.fecha ? 1 : -1);
-  const deSemana = l => gs.filter(g=>lunesDe(g.fecha)===l).reduce((a,g)=>a+n(g.monto),0);
+  const deSemana = l => gs.filter(g=>lunesISO(g.fecha)===l).reduce((a,g)=>a+n(g.monto),0);
   const gastado = deSemana(lun), queda = pres - gastado;
   const conComida = DIAS.filter((_,i)=>S.prefs.franjas.some(f=>slot(i,f))).length;
   const comidas = DIAS.reduce((a,_,i)=>a + S.prefs.franjas.filter(f=>slot(i,f)).length, 0);
@@ -4631,11 +4706,11 @@ function vistaPerfil(){
     </div>
     <div class="grid3">
       <div><label>Peso kg</label><input data-perfil="peso" type="number" inputmode="decimal" value="${esc(p.peso)}"></div>
-      <div><label>Peso objetivo</label><input data-perfil="pesoObjetivo" type="number" inputmode="decimal" value="${p.pesoObjetivo==null?"":esc(p.pesoObjetivo)}"></div>
+      ${m.seguro ? "" : `<div><label>Peso objetivo</label><input data-perfil="pesoObjetivo" type="number" inputmode="decimal" value="${p.pesoObjetivo==null?"":esc(p.pesoObjetivo)}"></div>
       <div><label>Objetivo</label><select data-perfil="objetivo">
         <option value="bajar" ${p.objetivo==="bajar"?"selected":""}>Bajar de peso</option>
         <option value="mantener" ${p.objetivo==="mantener"?"selected":""}>Mantener</option>
-        <option value="subir" ${p.objetivo==="subir"?"selected":""}>Subir</option></select></div>
+        <option value="subir" ${p.objetivo==="subir"?"selected":""}>Subir</option></select></div>`}
     </div>
     <label>Nivel de actividad</label>
     <select data-perfil="actividad">
@@ -4651,12 +4726,17 @@ function vistaPerfil(){
       <option value="no" ${p.fuerza!=="si"?"selected":""}>No</option>
       <option value="si" ${p.fuerza==="si"?"selected":""}>Sí, 2 o más días a la semana</option>
     </select>
-    ${(()=>{ const m = metas(); return p.protManual ? "" : `<div class="chico" style="margin-top:.4rem">💪 Tu meta de proteína: <strong>${r0(m.prot)} g al día</strong>
+    ${(()=>{ const m = metas(); return p.protManual || m.seguro ? "" : `<div class="chico" style="margin-top:.4rem">💪 Tu meta de proteína: <strong>${r0(m.prot)} g al día</strong>
       (${String(m.protKg).replace(".",",")} g por kg${m.pesoRef!==n(p.peso) ? ` de tu peso de referencia, ${m.pesoRef} kg` : ""}) · ${r0(m.prot*7)} g a la semana.
-      ${p.objetivo==="bajar" ? "Al bajar de peso, más proteína y entrenar fuerza ayudan a no perder músculo." : ""}</div>`; })()}
+      ${p.objetivo==="bajar" && !m.menor ? "Al bajar de peso, más proteína y entrenar fuerza ayudan a no perder músculo." : ""}</div>`; })()}
   </div>
 
-  <div class="tarjeta">
+${m.seguro ? `  <div class="tarjeta" id="perfil-seguro">
+    <h2>Orientación general</h2>
+    <div class="aviso">⚠️ ${m.menor ? "Menor de 18 años" : "Falta tu edad (o no es válida)"}: no calculamos metas de calorías ni de proteína, ni peso objetivo, déficit o planes para cambiar de peso. Las fórmulas que usamos están pensadas para adultos.</div>
+    <p class="chico" style="margin-top:.5rem">Puedes usar todo lo demás: recetas, cocinar, organizar la semana, la despensa y el presupuesto. Las porciones se arman con una referencia general, no con una meta para ti.</p>
+    <p class="chico">Si quieres metas propias, pídeselas a un profesional de la salud (nutricionista o pediatra).${m.menor ? "" : " Si eres adulto, escribe tu edad arriba."}</p>
+  </div>` : `  <div class="tarjeta">
     <h2>Tus metas del día</h2>
     <table>
       <tr><td>Metabolismo basal</td><td class="num">${r0(m.tmb)} kcal</td></tr>
@@ -4672,7 +4752,7 @@ function vistaPerfil(){
       <div><label>Fijar proteínas a mano</label><input data-perfil="protManual" type="number" inputmode="numeric" value="${p.protManual==null?"":esc(p.protManual)}"></div>
     </div>
     <button class="btn sec bloque" data-menu-barato style="margin-top:.6rem">💰 Menú más barato que cumpla mis metas</button>
-  </div>
+  </div>`}
 
   <div class="tarjeta">
     <h2>Cómo cocinas</h2>
@@ -4719,7 +4799,7 @@ function vistaPerfil(){
       ${S.tiendas.map(t=>`<button data-tienda="${esc(t.nombre)}" class="${t.ok?"on":""}">${esc(t.nombre)}</button>`).join("")}
     </div>
     <div class="fila" style="margin-top:.6rem">
-      <input id="nueva-tienda" placeholder="Agregar otra tienda">
+      <input id="nueva-tienda" placeholder="Agregar otra tienda" aria-label="Agregar otra tienda">
       <button class="btn sec chica" id="add-tienda">Agregar</button>
     </div>
   </div>
@@ -4901,8 +4981,9 @@ function movimientoDia(fecha){
 }
 function datosAnillos(fecha){
   const m = metas(), t = totalesRegistro(fecha).nut, mv = movimientoDia(fecha);
-  return {kcal:{v:t.kcal, meta:m.kcal, tope:true, inc:incompleto(t,"kcal")}, prot:{v:t.prot, meta:m.prot, inc:incompleto(t,"prot")},
-          carb:{v:t.carb, meta:m.carb, tope:true, inc:incompleto(t,"carb")}, mov:{v:mv.hecho, meta:mv.meta}};
+  const q = v => m.seguro ? 0 : v;   // modo seguro: se muestra lo comido, sin meta personal
+  return {kcal:{v:t.kcal, meta:q(m.kcal), tope:true, inc:incompleto(t,"kcal")}, prot:{v:t.prot, meta:q(m.prot), inc:incompleto(t,"prot")},
+          carb:{v:t.carb, meta:q(m.carb), tope:true, inc:incompleto(t,"carb")}, mov:{v:mv.hecho, meta:mv.meta}};
 }
 function anilloSVG(x, tam, grosor){
   const r = (tam-grosor)/2, c = 2*Math.PI*r, frac = x.meta>0 ? Math.min(1, x.v/x.meta) : 0;
@@ -5026,7 +5107,7 @@ function calendarioSemana(){
     const fecha = fechaDiaSemana(i), t = totalesDia(i);
     const recs = S.prefs.franjas.map(f=>slot(i,f)).filter(s=>s && receta(s.rec)).length;
     const hizo = d.log.some(x=>x.fecha===fecha), toca = d.rutina.some(x=>(x.dias||[]).includes(i));
-    const pct = m.kcal>0 && t.nut.kcal>0 ? Math.round(t.nut.kcal*100/m.kcal) : null;
+    const pct = !m.seguro && m.kcal>0 && t.nut.kcal>0 ? Math.round(t.nut.kcal*100/m.kcal) : null;
     return `<button class="cal-dia${v==="dia" && i===sel ? " on" : ""}${i===hoy ? " hoy" : ""}" data-cal-dia="${i}" aria-label="${esc(DIAS[i])} ${new Date(fecha+"T12:00:00").getDate()}: ${recs} comidas${hizo?", hiciste deporte":toca?", toca deporte":""}">
       <span class="cd-n">${DIAS_C[i]}</span><span class="cd-f">${new Date(fecha+"T12:00:00").getDate()}</span>
       <span class="cd-p" aria-hidden="true">${recs ? "●".repeat(Math.min(recs,4)) : "·"}</span>
@@ -5036,7 +5117,7 @@ function calendarioSemana(){
   return `<div class="tarjeta">
     <strong>Tu semana</strong>
     <div class="cal-grid">${celdas}</div>
-    <div class="chico" style="margin-top:.35rem">● comidas · % de tu meta de calorías · 🏃 hiciste deporte · ◌ te toca</div>
+    <div class="chico" style="margin-top:.35rem">● comidas${m.seguro ? "" : " · % de tu meta de calorías"} · 🏃 hiciste deporte · ◌ te toca</div>
     <div class="chips" style="margin-top:.6rem">${VISTAS_CAL.map(([k,t])=>`<button class="chip ${v===k?"on":""}" data-vista-cal="${k}">${k==="dia" ? "Día elegido" : t}</button>`).join("")}${Object.keys(S.plan||{}).length ? `<button class="chip" id="regen-varios">↻ Varios días</button>` : ""}</div>
   </div>`;
 }
@@ -5119,7 +5200,7 @@ function vistaInicio(){
     <div class="tarjeta ajustada" data-ir="despensa" style="cursor:pointer">
       <div class="chico">Despensa</div>
       <div style="font-size:var(--t5);font-weight:700">${(S.despensa||[]).length} productos</div>
-      <div class="chico" style="margin-top:.35rem">${vence.length ? `<span class="pastilla aviso">${vence.length} por vencer</span>` : "Nada por vencer"}</div>
+      <div class="chico" style="margin-top:.35rem">${vence.length ? `<span class="pastilla aviso">${vence.length} por vencer</span>` : "Nada por vencer"}${(S.despensa||[]).filter(vencidoDesp).length ? ` <span class="pastilla mal">${(S.despensa||[]).filter(vencidoDesp).length} vencido${(S.despensa||[]).filter(vencidoDesp).length>1?"s":""}</span>` : ""}</div>
     </div>
   </div>
   ${tarjetaLoBueno()}
@@ -5131,7 +5212,7 @@ function vistaInicio(){
 /* §29 ¿Qué puedo cocinar? — recetas compatibles ordenadas por cuántos ingredientes ya tienes */
 const BASICOS = ["sal","agua","aceite","pimienta","oregano","especias","comino","ajo en polvo","merken","aji de color","vinagre"];
 function quePuedoCocinar(max){
-  const tengo = new Set((S.despensa||[]).filter(x=>x.alim).map(x=>x.alim));
+  const tengo = new Set(despensaUtil().filter(x=>x.alim).map(x=>x.alim));
   // lo anotado sin enlazar se compara por la primera palabra, sin plural ("huevos" → "huevo", "tomates" → "tomat")
   const nombres = (S.despensa||[]).filter(x=>!x.alim).map(x=>sinTildes(x.nombre).split(/[ ,]/)[0].replace(/e?s$/,"")).filter(w=>w.length>=3);
   if(!tengo.size && !nombres.length) return [];
@@ -5182,7 +5263,7 @@ function diasHasta(iso){
   const a = new Date(iso+"T12:00:00"), b = new Date(hoyISO()+"T12:00:00");
   return isFinite(a) ? Math.round((a-b)/864e5) : null;
 }
-function despensaPorVencer(d){ return (S.despensa||[]).filter(x=>{ const k = diasHasta(x.vence); return k!==null && k<=d; }); }
+function despensaPorVencer(d){ return (S.despensa||[]).filter(x=>{ const k = diasHasta(x.vence); return k!==null && k>=0 && k<=d; }); }   // lo vencido va aparte
 function etiquetaVence(iso){
   const k = diasHasta(iso);
   if(k===null) return "";
@@ -5313,7 +5394,7 @@ function conSobras(fn){
   const quitar = {}; Object.entries(S.plan||{}).forEach(([k,s])=>{ if(s && s.sobraCasa && !s.fijo) quitar[k] = true; });
   Object.keys(quitar).forEach(k=>delete S.plan[k]);
   const hoyIdx = (new Date(FECHA+"T12:00:00").getDay()+6)%7;
-  colocaSobras(S.plan, sobrasEnCasa(), S.prefs.franjas||[], hoyIdx, lunesDe(FECHA), porcionesHogar());
+  colocaSobras(S.plan, sobrasEnCasa(), S.prefs.franjas||[], hoyIdx, lunesISO(FECHA), porcionesHogar());   // QA fase 2: lunesDe devuelve un Date; colocaSobras espera "AAAA-MM-DD"
   const r = fn();
   Object.values(r.plan||{}).forEach(s=>{ if(s && s._tmp){ delete s.fijo; delete s._tmp; } });
   Object.values(S.plan||{}).forEach(s=>{ if(s && s._tmp){ delete s.fijo; delete s._tmp; } });
@@ -5347,7 +5428,7 @@ function vistaDespensa(){
   return `
   <div class="tarjeta">
     <div class="fila sep"><div><strong>Lo que tienes en casa</strong>
-      <div class="chico">${lista.length} producto${lista.length===1?"":"s"}${pronto ? ` · ${pronto} por vencer` : ""}</div></div>
+      <div class="chico">${lista.length} producto${lista.length===1?"":"s"}${pronto ? ` · ${pronto} por vencer` : ""}${(S.despensa||[]).some(vencidoDesp) ? ` · ${(S.despensa||[]).filter(vencidoDesp).length} vencido(s): no se cuentan como disponibles` : ""}</div></div>
       <div class="fila" style="gap:.3rem"><button class="btn sec chica" id="add-sobra">♻ Me sobró</button><button class="btn chica" id="add-desp">+ Agregar</button></div></div>
     <button class="btn sec bloque" id="dicta-desp" style="margin-top:.5rem">🎤 Dictar o escribir lo que tengo</button>
     ${(S.despensa||[]).length ? `<div class="chips" style="margin-top:.5rem"><button data-desp-lugar="" class="${!DESP_LUGAR?"on":""}">Todo</button>${LUGARES.map(([k,ic,t])=>{ const c = (S.despensa||[]).filter(x=>(x.lugar||"despensa")===k).length;
@@ -5501,7 +5582,7 @@ const BV_TIENDAS = [
   ["Unimarc","🛒","Precios online cada día",true],
   ["Alvi","📦","Mayorista · precios online cada día",true],
   ["Feria","🥬","Precios de referencia ODEPA (Temuco)",true],
-  ["Líder","🛒","Sin precios: su sitio no permite leerlos",false],
+  ["Líder","🛒","Solo precios de referencia del 3 de diciembre (su sitio no permite leerlos a diario)",false],
   ["Tottus","🛒","Sin precios: falta su permiso",false],
   ["Mayoristas","📦","Otros mayoristas: sin precios todavía",false]
 ];
@@ -5603,7 +5684,7 @@ function pasoBV(id){
   if(id==="personas"){
     const h = hogar();
     const fila = (k, t, d) => `<div class="item"><div class="crece"><div class="tit">${t}</div><div class="chico">${d}</div></div>
-      <div class="stepper"><button data-bv-menos="${k}" aria-label="Menos ${t}">−</button><span id="bv-n-${k}">${h[k]}</span><button data-bv-mas="${k}" aria-label="Más ${t}">+</button></div></div>`;
+      <div class="stepper"><button data-bv-menos="${k}" aria-label="Menos ${t}">−</button><span id="bv-n-${k}" aria-live="polite">${h[k]}</span><button data-bv-mas="${k}" aria-label="Más ${t}">+</button></div></div>`;
     return `<div class="tarjeta">${fila("adultos","Adultos","18 años o más")}${fila("adolescentes","Adolescentes","12 a 17 años")}${fila("ninos","Niños","menores de 12")}</div>`;
   }
   if(id==="comidas") return `<div class="opciones">${FRANJAS.map(f=>opc("franjas", f, FRANJA_IC[f]||"🍽", f, ({Ensalada:"Acompaña al almuerzo (plato de fondo + ensalada)", Entrada:"Sopa o crema antes del almuerzo", Postre:"Fruta o postre liviano después del almuerzo"})[f] || "", pr.franjas.includes(f), true)).join("")}</div>`;
@@ -5618,7 +5699,8 @@ function pasoBV(id){
   if(id==="vibe") return `<div class="opciones">${VIBES.map(([v,ic,t])=>opc("vibe", v, ic, t, "", (pr.vibe||[]).includes(v), true)).join("")}</div>`;
   if(id==="objetivo"){
     const p = S.perfil;
-    return `<div class="opciones lista">${OBJETIVOS.map(([v,ic,t,d])=>opc("perfil.objetivo", v, ic, t, d, (p.objetivo==="mantener" && pr.objetivoTxt==="mejorar" ? "mejorar" : p.objetivo)===v)).join("")}</div>
+    const seg = metas().seguro;   // menor o sin edad: sin opciones para cambiar de peso
+    return `${seg ? `<div class="aviso" style="margin-bottom:.5rem">⚠️ Menor de 18 años o sin edad: no ofrecemos bajar ni subir de peso. Para metas propias, consulta a un profesional de la salud.</div>` : ""}<div class="opciones lista">${OBJETIVOS.filter(o=>!seg || ["mantener","mejorar"].includes(o[0])).map(([v,ic,t,d])=>opc("perfil.objetivo", v, ic, t, d, (p.objetivo==="mantener" && pr.objetivoTxt==="mejorar" ? "mejorar" : p.objetivo)===v)).join("")}</div>
     <div class="grid3" style="margin-top:.6rem">
       <div><label>Edad</label><input data-bv-perfil="edad" type="number" inputmode="numeric" value="${esc(p.edad)}"></div>
       <div><label>Estatura (cm)</label><input data-bv-perfil="estatura" type="number" inputmode="numeric" value="${esc(p.estatura)}"></div>
@@ -5629,7 +5711,7 @@ function pasoBV(id){
   if(id==="disgustos"){
     const propios = (pr.disgustos||[]).filter(d=>!DISGUSTOS_COMUNES.includes(d));
     return `<div class="opciones">${DISGUSTOS_COMUNES.concat(propios).map(d=>opc("disgustos", d, "🙅", d.charAt(0).toUpperCase()+d.slice(1), "", (pr.disgustos||[]).includes(d), true)).join("")}</div>
-    <label>¿Otro? Escríbelo</label><div class="fila"><input id="bv-disgusto" placeholder="Ej.: coliflor"><button class="btn sec" id="bv-add-disgusto">Agregar</button></div>`;
+    <label>¿Otro? Escríbelo</label><div class="fila"><input id="bv-disgusto" placeholder="Ej.: coliflor" aria-label="Otro ingrediente que no te gusta"><button class="btn sec" id="bv-add-disgusto">Agregar</button></div>`;
   }
   if(id==="casa") return `<div class="opciones lista">${CASA.map(([v,ic,t,d])=>opc("casa", v, ic, t, d, pr.casa===v)).join("")}</div>
     <p class="chico" style="margin-top:.7rem">"Lo básico" anota en tu despensa ${esc(BASICOS_CASA.join(", ").toLowerCase())}, sin cantidad. Puedes corregirlo cuando quieras en Despensa.</p>`;
@@ -5637,7 +5719,7 @@ function pasoBV(id){
   if(id==="alergias"){
     const propias = (pr.alergias||[]).filter(a=>!ALERGENOS.includes(a));
     return `<div class="opciones">${ALERGENOS.concat(propias).map(a=>opc("alergias", a, "⚠️", a.charAt(0).toUpperCase()+a.slice(1), "", (pr.alergias||[]).includes(a), true)).join("")}</div>
-    <label>¿Otra? Escríbela</label><div class="fila"><input id="bv-alergia" placeholder="Ej.: kiwi"><button class="btn sec" id="bv-add-alergia">Agregar</button></div>
+    <label>¿Otra? Escríbela</label><div class="fila"><input id="bv-alergia" placeholder="Ej.: kiwi" aria-label="Otra alergia"><button class="btn sec" id="bv-add-alergia">Agregar</button></div>
     <p class="chico" style="margin-top:.8rem">El plan nunca te sugiere recetas con estos ingredientes. Si a un ingrediente le falta información, no se marca como seguro.</p>`;
   }
   if(id==="presupuesto"){
@@ -5670,7 +5752,12 @@ function abreBienvenida(paso, modo){
   const PS = pasosBV();
   BV = Math.max(0, Math.min(PS.length-1, paso||0));
   let caja = $("#bienv");
-  if(!caja){ caja = document.createElement("div"); caja.id = "bienv"; caja.setAttribute("role","dialog"); caja.setAttribute("aria-modal","true"); document.body.appendChild(caja); }
+  if(!caja){ caja = document.createElement("div"); caja.id = "bienv"; caja.setAttribute("role","dialog"); caja.setAttribute("aria-modal","true"); caja.setAttribute("aria-labelledby","bv-titulo"); document.body.appendChild(caja); }
+  const pasoNuevo = caja.dataset.paso !== BV_MODO+":"+BV; caja.dataset.paso = BV_MODO+":"+BV;
+  // al redibujar la misma pregunta (marcar una opción, cambiar la edad…) el foco vuelve al mismo control
+  const ae = document.activeElement, focoSel = (!pasoNuevo && ae && caja.contains(ae)) ?
+    (ae.id ? "#"+CSS.escape(ae.id) : ["data-bvk","data-bvv","data-bv-perfil","data-bv-mas","data-bv-menos","data-bv-pres"]
+      .filter(a=>ae.hasAttribute(a)).map(a=>`[${a}="${CSS.escape(ae.getAttribute(a))}"]`).join("") || null) : null;
   document.body.style.overflow = "hidden";
   const p = PS[BV], ultimo = BV===PS.length-1;
   caja.innerHTML = `
@@ -5682,7 +5769,7 @@ function abreBienvenida(paso, modo){
     </div>
     <div class="bv-cuerpo">
       <div class="bv-ilus" aria-hidden="true">${p.ilus}</div>
-      <h2>${esc(p.t)}</h2><p class="bv-sub">${esc(p.s)}</p>
+      <h2 id="bv-titulo" tabindex="-1">${esc(p.t)}</h2><p class="bv-sub">${esc(p.s)}</p>
       ${pasoBV(p.id)}
     </div>
     <div class="bv-pie">
@@ -5691,6 +5778,8 @@ function abreBienvenida(paso, modo){
     </div>`;
   guardaBV();
   objetivoBV();
+  try{ const f = focoSel && caja.querySelector(focoSel);
+    if(f) f.focus({preventScroll:true}); else if(pasoNuevo) $("#bv-titulo").focus({preventScroll:true}); }catch(e){}   // el lector anuncia la nueva pregunta
   caja.querySelectorAll(".opcion").forEach(b=>b.addEventListener("click", ()=>{
     const k = b.dataset.bvk, v = JSON.parse(b.dataset.bvv);
     if(b.dataset.multi){
@@ -5717,10 +5806,12 @@ function abreBienvenida(paso, modo){
     $("#bv-n-"+k).textContent = h[k]; guardar("prefs");
   }));
   if($("#bv-comuna")) $("#bv-comuna").addEventListener("change", e=>{ S.prefs.comuna = e.target.value.trim(); guardar("prefs"); });
-  if($("#bv-pres")) $("#bv-pres").addEventListener("input", e=>{ const v = n(e.target.value); if(v>0){ S.prefs.presupuesto = v; guardar("prefs"); objetivoBV(); } });
+  if($("#bv-pres")) $("#bv-pres").addEventListener("input", e=>{ const v = montoCLP(e.target.value); if(v>0){ S.prefs.presupuesto = v; guardar("prefs"); objetivoBV(); }
+    else if(v<0 && $("#bv-obj")) $("#bv-obj").textContent = "El presupuesto no puede ser negativo: escribe cuánto puedes gastar a la semana."; });
   caja.querySelectorAll("[data-bv-pres]").forEach(b=>b.addEventListener("click", ()=>{ S.prefs.presupuesto = n(b.dataset.bvPres); $("#bv-pres").value = S.prefs.presupuesto; guardar("prefs"); objetivoBV(); }));
   caja.querySelectorAll("[data-bv-perfil]").forEach(i=>i.addEventListener("change", ()=>{
     const v = n(i.value); if(v>0){ S.perfil[i.dataset.bvPerfil] = v; guardar("perfil"); }
+    if(i.dataset.bvPerfil==="edad") abreBienvenida(BV, BV_MODO);   // muestra u oculta las opciones de peso según la edad
   }));
   if($("#bv-add-disgusto")) $("#bv-add-disgusto").addEventListener("click", ()=>{
     const v = $("#bv-disgusto").value.trim().toLowerCase(); if(!v) return;
@@ -5790,18 +5881,46 @@ const SOPA_RE = /\b(sopa|crema de|caldo|consom|cazuela|pantrucas)/i;
 /* Palabras que delatan un alérgeno en el nombre del ingrediente (español e inglés de USDA).
    Preferimos equivocarnos descartando de más. */
 const ALERGENO_PAL = {
-  "leche":["leche","queso","quesillo","yogur","yoghurt","mantequilla","crema","manjar","cottage","ricotta","kefir","suero de leche","milk","cheese","butter","cream","yogurt","whey"],
-  "huevo":["huevo","clara","yema","mayonesa","egg"],
-  "trigo":["trigo","harina","pan","fideo","pasta","tallarin","cuscus","semola","galleta","masa","wheat","flour","bread","noodle","spaghetti","macaroni","couscous"],
-  "gluten":["trigo","harina","pan","fideo","pasta","tallarin","cuscus","semola","galleta","masa","cebada","centeno","avena","seitan","wheat","flour","bread","noodle","spaghetti","macaroni","couscous","barley","rye","oat"],
+  "leche":["leche","queso","quesillo","yogur","yoghurt","mantequilla","crema","manjar","cottage","ricotta","kefir","suero de leche","lactosa","lactose","caseina","casein","ghee","milk","cheese","butter","cream","yogurt","whey"],
+  "huevo":["huevo","clara","yema","mayonesa","mayonnaise","mayo=","egg"],
+  "trigo":["trigo","harina","pan","fideo","pasta","tallarin","cuscus","semola","bulgur","freekeh","espelta","spelt","kamut","farro","galleta","masa","seitan","wheat","flour","bread","noodle","spaghetti","macaroni","couscous"],
+  "gluten":["trigo","harina","pan","fideo","pasta","tallarin","cuscus","semola","bulgur","freekeh","espelta","spelt","kamut","farro","galleta","masa","cebada","centeno","avena","seitan","wheat","flour","bread","noodle","spaghetti","macaroni","couscous","barley","rye","oat"],
   "maní":["mani","cacahuate","peanut"],
-  "frutos secos":["nuez","nueces","almendra","avellana","castana de caju","caju","pistacho","pecana","macadamia","walnut","almond","hazelnut","cashew","pistachio","pecan","nuts"],
-  "soya":["soya","soja","tofu","tempeh","miso","edamame","soy","soybean"],
-  "pescado":["pescado","jurel","atun","salmon","merluza","congrio","reineta","corvina","sardina","anchoa","bacalao","tilapia","trucha","fish","tuna","salmon","hake","sardine","anchov","cod","trout"],
-  "crustáceos":["camaron","langostino","jaiba","centolla","langosta","cangrejo","shrimp","prawn","crab","lobster"],
-  "moluscos":["chorito","almeja","macha","calamar","pulpo","ostion","ostra","loco","clam","mussel","squid","octopus","oyster","scallop"],
-  "sésamo":["sesamo","tahini","tahina","sesame"]
+  "frutos secos":["frutos secos","pinon","pine nut","nuez","nueces","almendra","avellana","castana de caju","caju","pistacho","pecana","macadamia","walnut","almond","hazelnut","cashew","pistachio","pecan","nuts"],
+  "soya":["soya","soja","tofu","tempeh","miso","edamame","soy","soybean","lecitina","lecithin","proteina vegetal texturizada","textured vegetable protein","natto","shoyu","tamari="],
+  "pescado":["pescado","abadejo","halibut","pargo","lenguado","pejerrey","albacora","caballa","mackerel","arenque","herring","pollock","bagre","catfish","carpa","carp","perch","snapper","mero","grouper","whiting","surimi","kanikama","salsa inglesa","worcestershire","caviar","huevas","roe","palometa","cojinova","blanquillo","jurel","atun","salmon","merluza","congrio","reineta","corvina","sardina","anchoa","bacalao","tilapia","trucha","fish","tuna","salmon","hake","sardine","anchov","cod","trout"],
+  "crustáceos":["crustaceo","marisco","seafood","surimi","kanikama","krill","cigala","crawfish","crayfish","camaron","langostino","jaiba","centolla","langosta","cangrejo","shrimp","prawn","crab","lobster"],
+  "moluscos":["molusco","marisco","seafood","caracol","snail","escargot","jibia","cuttlefish","abalon","abalone","whelk","navaja","choro","cholga","lapa","chorito","almeja","macha","calamar","pulpo","ostion","ostra","loco","clam","mussel","squid","octopus","oyster","scallop"],
+  "sésamo":["sesamo","tahini","tahina","sesame","hummus","humus","gomasio","halva","halvah"]
 };
+/* Preparaciones y productos que llevan el alérgeno aunque su nombre no lo diga. Se buscan solo en los INGREDIENTES
+   (un producto «Lasaña congelada»), no en el nombre de la receta: una receta casera «Panqueques de avena» dice lo que lleva. */
+const ALERGENO_PLATOS = {
+  "leche":["helado","ice cream","flan","bechamel","salsa blanca"],
+  "huevo":["souffle","quiche","tostada francesa","french toast","merengue","meringue","flan","alioli","aioli","custard","natilla"],
+  "trigo":["barquillo","lasana","lasagna","noqui","gnocchi","raviol","ravioli","tortellini","empanada","pizza","sopaipilla","crutones","crouton","pretzel","cracker","croissant","bagel","biscuit","cookie","brownie","donut","doughnut","waffle","pancake","panqueque","queque","bizcocho","muffin","cerveza","beer","malta","malt"],
+  "gluten":["barquillo","lasana","lasagna","noqui","gnocchi","raviol","ravioli","tortellini","empanada","pizza","sopaipilla","crutones","crouton","pretzel","cracker","croissant","bagel","biscuit","cookie","brownie","donut","doughnut","waffle","pancake","panqueque","queque","bizcocho","muffin","cerveza","beer","malta","malt"],
+  "frutos secos":["pesto","mazapan","marzipan","praline","nutella","turron","nougat","baklava"],
+  "soya":["teriyaki"]
+};
+/* "Puede contener": alimentos procesados cuya receta comercial suele llevar el alérgeno aunque el nombre no lo diga.
+   Sin la etiqueta del producto no se pueden dar por seguros; con alergia, la receta se descarta y se dice por qué. */
+const PUEDE_CONTENER = [
+  [["salsa de soya","salsa de soja","soy sauce","tamari=","shoyu"], ["trigo","gluten"], "la salsa de soya suele llevar trigo", true],
+  [["jamon","longaniza","salchicha","vienesa","chorizo","mortadela","pate","ham","sausage"], ["leche","soya","trigo","gluten"], "los embutidos pueden llevar leche, soya o trigo", true],
+  [["chocolate","bombon","golosina","dulces","candy","candies"], ["leche","soya","maní","frutos secos","trigo","gluten","huevo"], "los chocolates y dulces suelen llevar leche, soya o trazas de maní y frutos secos"],
+  [["galleta","cookie","cracker","barra de cereal","barra de granola","barras de desayuno","granola","muesli","cereal"], ["leche","huevo","soya","maní","frutos secos","trigo","gluten","sésamo"], "galletas, barras y cereales suelen llevar trigo, leche o trazas de frutos secos"],
+  [["panqueque","pancake","waffle","queque","bizcocho","muffin","brioche","pastel","torta","kuchen","pie=","pudin","pudding","budin","postre"], ["leche","huevo","frutos secos","soya","trigo","gluten"], "la pastelería suele llevar harina, huevo y leche"],
+  [["caldo en cubo","cubo de caldo","caldo deshidratado","sopa deshidratada","sopa instantanea","bouillon"], ["trigo","gluten","leche","soya","sésamo"], "los caldos y sopas en polvo pueden llevar trigo, leche o soya"],
+  [["helado","ice cream"], ["huevo","maní","frutos secos","soya"], "los helados pueden llevar huevo y trazas de maní o frutos secos"],
+  [["lasana","lasagna","pizza","gratinado","gratin","alfajor","souffle","turron"], ["leche","huevo","trigo","gluten","frutos secos","maní"], "suele llevar queso, leche, huevo o harina"],
+  [["teriyaki"], ["trigo","gluten"], "la salsa teriyaki se hace con salsa de soya, que suele llevar trigo", true],
+  [["satay","pad thai"], ["maní"], "suele llevar maní", true]
+];
+/* Producto envasado (etiqueta de supermercado u Open Food Facts): la app no tiene su lista de ingredientes ni de
+   trazas. Con alergias no se da por seguro hasta que la persona revise el envase y lo marque en el alimento. */
+const esEnvasado = a => !!a && /^(ean:|sw:|off:)/.test(String(a.ref||""));
+const etiquetaCubre = (a, al) => !!(a && a.etiquetaOk && (a.etiquetaOk.alergias||[]).map(sinTildes).includes(sinTildes(al)));
 const CARNE_PAL = ["pollo","carne","vacuno","cerdo","jamon","tocino","pavo","cordero","chorizo","longaniza","salchicha","vienesa","lomo","posta","pechuga","trutro","charqui","chicken","beef","pork","ham","hamburg","bacon","turkey","lamb","sausage"];
 const ESTILO_EXCLUYE = {
   "vegetariana": {cats:["Carnes","Pescados"], pal: CARNE_PAL.concat(ALERGENO_PAL["pescado"], ALERGENO_PAL["crustáceos"], ALERGENO_PAL["moluscos"])},
@@ -5823,40 +5942,51 @@ const EQUIPO_PASOS = [
 /* Palabras cortas (≤ 4 letras) se buscan completas (con plural): así "egg" no calza con "eggplant".
    Las largas, como comienzo de palabra: "almendra" calza con "almendras". */
 function contienePalabra(texto, pal){
-  return pal.some(p=>{
+  return pal.some(p0=>{
+    const entera = p0.endsWith("="), p = entera ? p0.slice(0,-1) : p0;   // "tamari=": no calza con "tamarindo"
     const e = p.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-    const re = p.length<=4 ? "(^|[^a-z])"+e+"(s|es)?([^a-z]|$)" : "(^|[^a-z])"+e;
+    const re = p.length<=4 || entera ? "(^|[^a-z])"+e+"(s|es)?([^a-z]|$)" : "(^|[^a-z])"+e;
     return new RegExp(re).test(texto);
   });
 }
-function textoIngredientes(rec, busca = alimento){
-  const t = [rec.nombre].concat((rec.ing||[]).map(i=>{ const a = busca(i.alim); return a ? a.nombre+" "+(a.nombreOriginal||"") : ""; })).join(" | ");
+function textoIngredientes(rec, busca = alimento, conNombre = true){
+  const t = (conNombre ? [rec.nombre] : []).concat((rec.ing||[]).map(i=>{ const a = busca(i.alim); return a ? a.nombre+" "+(a.nombreOriginal||"") : ""; })).join(" | ");
   return sinTildes(t).replace(/pasta de (tomate|aji|curry|pimenton)/g, "salsa de $1").replace(/tomato paste/g, "tomato puree");
 }
 /* Devuelve {ok, motivos:[...], equipoFalta:[...]} para una receta según tus preferencias */
 function compatibilidad(rec, busca = alimento){   // busca: para revisar recetas del recetario sin agregarlas
   const pr = S.prefs, motivos = [];
-  const txt = textoIngredientes(rec, busca);
+  const txt = textoIngredientes(rec, busca), txtIng = textoIngredientes(rec, busca, false);
   const faltaIng = (rec.ing||[]).some(i=>!busca(i.alim));
   (pr.alergias||[]).forEach(al=>{
     const k = sinTildes(al);
-    const pal = ALERGENO_PAL[al] || ALERGENO_PAL[k] || [k];
-    if(contienePalabra(txt, pal.map(sinTildes))) motivos.push("contiene "+al);
+    const pal = ALERGENO_PAL[al] || ALERGENO_PAL[k] || [k], platos = ALERGENO_PLATOS[al] || ALERGENO_PLATOS[k] || [];
+    if(contienePalabra(txt, pal.map(sinTildes)) || contienePalabra(txtIng, platos)) motivos.push("contiene "+al);
+    else PUEDE_CONTENER.forEach(([pp, als, nota, conNombre])=>{   // conNombre: la palabra también vale en el nombre del plato
+      if(als.includes(k) && contienePalabra(conNombre ? txt : txtIng, pp)) motivos.push("puede contener "+al+" ("+nota+"; revisa la etiqueta)"); });
   });
   if((pr.alergias||[]).length && faltaIng) motivos.push("ingrediente desconocido (no se puede asegurar que no tenga alérgenos)");
+  if((pr.alergias||[]).length){
+    const env = (rec.ing||[]).map(i=>busca(i.alim)).filter(a=>esEnvasado(a) && (pr.alergias||[]).some(al=>!etiquetaCubre(a, al)));
+    if(env.length) motivos.push(`producto envasado sin revisar (${[...new Set(env.map(a=>String(a.nombre).split(",")[0]))].slice(0,2).join(", ")}): revisa su etiqueta y las trazas y márcalo en Alimentos`);
+  }
+  const alergia = motivos.length > 0;   // QA fase 2: lo de arriba es solo por alergias (restricción obligatoria)
   const est = ESTILO_EXCLUYE[pr.estilo];
   if(est){
     const cats = (rec.ing||[]).map(i=>(busca(i.alim)||{}).cat);
     if(cats.some(c=>est.cats.includes(c)) || contienePalabra(txt, est.pal.map(sinTildes))) motivos.push("no es "+pr.estilo);
   }
-  (pr.disgustos||[]).forEach(d=>{ if(d && contienePalabra(txt, [sinTildes(d)])) motivos.push("tiene "+d+" (no te gusta)"); });
+  (pr.disgustos||[]).forEach(d=>{
+    const k = sinTildes(d||"");
+    const pal = k==="pescado" ? ALERGENO_PAL["pescado"] : k==="mariscos" ? ALERGENO_PAL["crustáceos"].concat(ALERGENO_PAL["moluscos"]) : [k];
+    if(d && contienePalabra(txt, pal.map(sinTildes).concat(k))) motivos.push("tiene "+d+" (no te gusta)"); });
   const pasos = sinTildes((rec.pasos||[]).join(" "));
   const equipoFalta = [];
   EQUIPO_PASOS.forEach(([pal, grupo])=>{
     if(contienePalabra(pasos, pal) && !grupo.some(g=>(pr.equipos||[]).includes(g))) equipoFalta.push(grupo[0]);
   });
   if(equipoFalta.length) motivos.push("necesita "+[...new Set(equipoFalta)].join(", ").toLowerCase());
-  return {ok: !motivos.length, motivos};
+  return {ok: !motivos.length, motivos, alergia};
 }
 function porcionesHogar(){
   const h = hogar();
@@ -5894,7 +6024,7 @@ function envaseMinDe(id){
 }
 function datosReceta(rec){
   const c = calculaReceta(rec, null), p = c.porPorcion;
-  const enDesp = new Set((S.despensa||[]).filter(x=>x.alim).map(x=>x.alim));
+  const enDesp = new Set(despensaUtil().filter(x=>x.alim).map(x=>x.alim));
   const vence = new Set(despensaPorVencer(3).filter(x=>x.alim).map(x=>x.alim));
   const ids = (rec.ing||[]).map(i=>i.alim);
   const d = {rec, id:rec.id, kcal:p.kcal||0, prot:p.prot||0, carb:p.carb||0, fib:p.fib||0,
@@ -5912,7 +6042,7 @@ function datosReceta(rec){
    hogar, o anotado sin cantidad) no se vuelve a pagar. Así, con un tope de plata, el plan aprovecha tus huevos o legumbres. */
 function cajaPorcion(rec, c){
   const base = c.costoPorcion||0;
-  if(!(S.despensa||[]).some(x=>x.alim)) return base;
+  if(!despensaUtil().some(x=>x.alim)) return base;
   const porc = rec.porciones||1, hog = porcionesHogar();
   let menos = 0;
   (rec.ing||[]).forEach(i=>{
@@ -5950,8 +6080,11 @@ function planificaSemana(modo, evita){   // evita: {k: id de receta} que no se r
   const fuente = fuenteCocina();
   const descartes = {};
   const comp = S.recetas.map(r=>{ const c = compatibilidad(r); if(!c.ok) c.motivos.forEach(x=>{ descartes[x]=(descartes[x]||0)+1; }); return c.ok ? datosReceta(r) : null; }).filter(Boolean);
-  const fijos = {};
-  Object.entries(S.plan||{}).forEach(([k,s])=>{ if(s && s.fijo && receta(s.rec)) fijos[k] = s; });
+  const fijos = {}, fijosQuitados = [];
+  /* QA fase 2 (P0): una comida fijada (📌) o una sobra se respeta, salvo que choque con una alergia anotada después */
+  Object.entries(S.plan||{}).forEach(([k,s])=>{ if(!(s && s.fijo && receta(s.rec))) return;
+    if(compatibilidad(receta(s.rec)).alergia){ fijosQuitados.push(receta(s.rec).nombre); return; }
+    fijos[k] = s; });
   // espacios a decidir (los de días sin cocina se copian de su día de cocina)
   const espacios = [];
   DIAS.forEach((_,d)=> pr.franjas.forEach(f=>{
@@ -5974,7 +6107,19 @@ function planificaSemana(modo, evita){   // evita: {k: id de receta} que no se r
   const limite = d => (d>=5 ? pr.minFinde : pr.minSemana);
   /* Porción por persona del día: se ajusta en cuartos (0,75 a 1,5) para acercarse a la meta de calorías.
      Así no queda déficit por defecto (§20.10) ni se come de más. */
-  const factorDia = kcal => kcal>0 ? Math.min(1.5, Math.max(0.75, Math.round(m.kcal/kcal*4)/4)) : 1;
+  const seg = !!m.seguro;   // modo seguro: porciones generales (las de la receta), sin metas ni biometría
+  /* QA fase 2 (P0 menores): en modo seguro tampoco se deja un día muy chico. Se usa la referencia GENERAL de 2.000 kcal de
+     las etiquetas nutricionales (no es una meta personal ni usa edad, peso ni estatura): las porciones solo se agrandan
+     (hasta 1,5) cuando el día queda bajo esa referencia; nunca se achican. */
+  const REF_GENERAL = 2000;
+  const factorDia = kcal => seg ? (kcal>0 && kcal < REF_GENERAL ? Math.min(1.5, Math.max(1, Math.round(REF_GENERAL/kcal*4)/4)) : 1) : kcal>0 ? Math.min(1.5, Math.max(0.75, Math.round(m.kcal/kcal*4)/4)) : 1;
+  /* Modo seguro: en vez de una meta personal, cada comida se compara con la porción típica del propio recetario para esa
+     comida (mediana de kcal por porción de las recetas compatibles). Solo evita platos muy chicos; no es una meta. */
+  const refFranja = {};
+  if(seg) pr.franjas.forEach(f=>{
+    const ks = comp.filter(x=>calzaFranja(x,f)>0 && x.kcal>0).map(x=>x.kcal).sort((a,b)=>a-b);
+    refFranja[f] = ks.length ? ks[Math.floor(ks.length/2)] : null;
+  });
   /* §49 almuerzo = plato de fondo + ensalada. Si el fondo ya trae ensalada (o ese día no hay almuerzo), la comida
      "Ensalada" queda vacía. */
   const conAlmuerzo = pr.franjas.includes("Almuerzo");
@@ -5988,7 +6133,7 @@ function planificaSemana(modo, evita){   // evita: {k: id de receta} que no se r
   const REPARTO = {"Desayuno":25, "Colación":10, "Almuerzo":40, "Once":15, "Snack":10, "Cena": liviana ? 20 : 30};
   const comidaDe = f => ACOMPANA.includes(f) && conAlmuerzo ? "Almuerzo" : f;
   const sumaRep = [...new Set(pr.franjas.map(comidaDe))].reduce((t,f)=>t+(REPARTO[f]||10), 0);
-  const peso = n((S.perfil||{}).peso), protAlm = peso>0 ? 0.4*peso : 0;   // proteína mínima del almuerzo (g/kg)
+  const peso = seg ? 0 : n((S.perfil||{}).peso), protAlm = peso>0 ? 0.4*peso : 0;   // proteína mínima del almuerzo (g/kg)
   function puntaje(){
     let p = 0, costo = 0, sinPrecio = 0, protSem = 0, diasCon = 0;
     const usos = {}, porDia = [], comido = [], compra = new Set(), envs = {};
@@ -6001,6 +6146,7 @@ function planificaSemana(modo, evita){   // evita: {k: id de receta} que no se r
         hay++; kcal += x.kcal; prot += x.prot; fib += x.fib; carb += x.carb;
         const cf = comidaDe(f); kComida[cf] = (kComida[cf]||0) + x.kcal; pComida[cf] = (pComida[cf]||0) + x.prot;
         if(f==="Almuerzo") kFondo = x.kcal;
+        if(seg && refFranja[f] && x.kcal < 0.7*refFranja[f]) p += W.nut * 6 * Math.pow((0.7*refFranja[f] - x.kcal)/refFranja[f], 2);
         costoDia += (x.caja!=null ? x.caja : x.costo)*porc; sinPrecio += x.sinPrecio;   // §67 lo que pagas en caja
         const propio = elegido[d+"|"+f] === x;
         if(propio){
@@ -6022,6 +6168,7 @@ function planificaSemana(modo, evita){   // evita: {k: id de receta} que no se r
       if(!hay) continue;
       const fd = factorDia(kcal);
       kcal *= fd; prot *= fd; fib *= fd; carb *= fd; costo += costoDia*fd;
+      if(seg){ if(kcal < 0.9*REF_GENERAL) p += W.nut * 8 * Math.pow((0.9*REF_GENERAL - kcal)/REF_GENERAL, 2); continue; }   // modo seguro: sin metas personales
       p += W.nut * 8 * Math.pow((kcal - m.kcal)/m.kcal, 2);
       // §49.4 proteína: la meta es SEMANAL; un día puede quedar hasta 15 % abajo si otro lo compensa
       p += W.nut * 6 * Math.pow(Math.max(0, 0.85*m.prot - prot)/m.prot, 2);
@@ -6040,7 +6187,7 @@ function planificaSemana(modo, evita){   // evita: {k: id de receta} que no se r
       if(pr.estilo==="alta en proteínas") p -= W.nut * 2 * Math.min(1, prot/m.prot);
       if(pr.estilo==="baja en carbohidratos" && kcal>0) p += W.nut * 6 * Math.max(0, (carb*4/kcal) - 0.30);
     }
-    if(diasCon) p += W.nut * 6 * diasCon * Math.pow(Math.max(0, m.prot*diasCon - protSem)/(m.prot*diasCon), 2);
+    if(diasCon && !seg) p += W.nut * 6 * diasCon * Math.pow(Math.max(0, m.prot*diasCon - protSem)/(m.prot*diasCon), 2);
     // variedad: repetir una receta (fuera de las sobras planificadas) cuesta; más si es en días seguidos
     Object.values(usos).forEach(u=>{ if(u>1) p += W.varie * 1.2 * (u-1)*(u-1); });
     // comer lo mismo dos días seguidos solo vale si es la sobra planificada
@@ -6056,9 +6203,13 @@ function planificaSemana(modo, evita){   // evita: {k: id de receta} que no se r
     // §22: semana como conjunto: cada ingrediente distinto a comprar suma (menos envases, menos desperdicio).
     // Pesa poco frente a nutrición y presupuesto: nunca se sacrifica la meta por terminar un envase.
     p += (W.aprov==null ? 0.08 : W.aprov) * compra.size;
-    // §21.12 envases completos: lo que se paga de más por envases que no se terminan esta semana (aprox.)
-    if(objetivo>0){ const desembolso = Object.values(envs).reduce((a,v)=>a+v, 0);
-      if(desembolso > costo) p += W.costo * 0.5 * (desembolso - costo)/objetivo; }
+    /* §21.12/§23/§27 caja (autorizado 2026-12-17): lo que se paga hoy en envases completos también debe caber en el
+       objetivo y en el máximo. Pesa fuerte, pero menos que la nutrición del día: nunca se deja de comer para ahorrar
+       envases; si no cabe, el resumen lo dice y propone alternativas. */
+    if(objetivo>0){ const caja = Math.max(costo, Object.values(envs).reduce((a,v)=>a+v, 0)), max = n(pr.presupuesto);
+      if(caja > costo) p += W.costo * 0.5 * (caja - costo)/objetivo;
+      if(caja > objetivo) p += W.costo * 6 * (caja - objetivo)/objetivo;
+      if(max>0 && caja > max) p += W.costo * 12 * (caja - max)/max; }
     return p;
   }
   function recetasDelDia(d){ return pr.franjas.map(f=>{ const k = d+"|"+f; return elegido[k] ? elegido[k].id : null; }).filter(Boolean); }
@@ -6145,9 +6296,9 @@ function planificaSemana(modo, evita){   // evita: {k: id de receta} que no se r
       distintas.add(s.rec); calculaReceta(receta(s.rec),null).sinPrecio.forEach(z=>sinPrecio.add(z)); });
     if(hay){ dias++; kcal += kd; prot += pd; }
   }
-  return {plan, resumen:{modo, fecha:hoyISO(), costo, caja, objetivo, maximo:n(pr.presupuesto), porc,
+  return {plan, resumen:{modo, fecha:hoyISO(), fijosQuitados, costo, caja, objetivo, maximo:n(pr.presupuesto), porc,
     colProt: colProt.length, faltaProtDias, conColacion: pr.franjas.includes("Colación"),
-    kcalDia: dias ? kcal/dias : null, protDia: dias ? prot/dias : null, metaKcal:m.kcal, metaProt:m.prot,
+    kcalDia: dias ? kcal/dias : null, protDia: dias ? prot/dias : null, metaKcal:m.kcal, metaProt:m.prot, seguro:seg,
     distintas: distintas.size, compatibles: comp.length, total: S.recetas.length, descartes,
     nCompra: Object.keys(usoIng).length, comparte,
     sinCocina: Object.keys(fuente).length, vacios: [...new Set(vacios.map(e=>e.f))], sinPrecio: [...sinPrecio].slice(0,8), nSinPrecio: sinPrecio.size}};
@@ -6203,12 +6354,15 @@ function alternativas(dia, franja, max){
   const k = dia+"|"+franja, actual = slot(dia,franja);
   const lista = S.recetas.filter(r=> (!actual || r.id!==actual.rec) && compatibilidad(r).ok)
     .map(r=>datosReceta(r)).filter(x=>calzaFranja(x,franja)>0);
-  const m = metas();
+  const m = metas(), seg = !!m.seguro;
+  const ks = seg ? lista.map(x=>x.kcal).filter(k=>k>0).sort((a,b)=>a-b) : [], ref = ks.length ? ks[Math.floor(ks.length/2)] : null;
   const resto = {kcal:0, prot:0};
   S.prefs.franjas.forEach(f=>{ if(f===franja) return; const s = slot(dia,f); const r = s ? receta(s.rec) : null; if(!r) return; const p = calculaReceta(r,null).porPorcion; resto.kcal += p.kcal||0; resto.prot += p.prot||0; });
   const enSemana = new Set(Object.values(S.plan||{}).map(s=>s && s.rec));
   return lista.map(x=>{
-    let p = 8*Math.pow((resto.kcal + x.kcal - m.kcal)/m.kcal,2) + 6*Math.pow(Math.max(0, m.prot-resto.prot-x.prot)/m.prot,2);
+    // modo seguro: sin metas; solo se evita un plato mucho más chico que la porción típica del recetario para esa comida
+    let p = seg ? (ref && x.kcal < 0.7*ref ? 6*Math.pow((0.7*ref - x.kcal)/ref, 2) : 0)
+      : 8*Math.pow((resto.kcal + x.kcal - m.kcal)/m.kcal,2) + 6*Math.pow(Math.max(0, m.prot-resto.prot-x.prot)/m.prot,2);
     p += x.costo*porcionesHogar()/Math.max(1, n(S.prefs.presupuesto))*14 + (enSemana.has(x.id)?1:0) + (1-calzaFranja(x,franja))*1.5 + 0.25*x.sinPrecio - 0.6*x.desp - 1.5*x.vence;
     const lim = dia>=5 ? S.prefs.minFinde : S.prefs.minSemana;
     if(lim!=null && x.min!=null && x.min>lim) p += 3*(x.min-lim)/lim;
@@ -6353,7 +6507,7 @@ function modalPlanificar(){
   const hayPlan = Object.keys(S.plan||{}).length > 0;
   const fijos = Object.values(S.plan||{}).filter(s=>s && s.fijo).length;
   abreModal(`<h2>Armar mi semana</h2>
-    <p class="chico">Elijo recetas que respeten tus alergias, estilo, equipamiento y presupuesto, y que se acerquen a tus calorías y proteínas.
+    <p class="chico">Elijo recetas que respeten tus alergias, estilo, equipamiento y presupuesto${metas().seguro ? ", con porciones generales (sin metas personales)" : ", y que se acerquen a tus calorías y proteínas"}.
     ${hayPlan ? `Reemplaza las comidas actuales${fijos?` (menos ${fijos} fijada${fijos>1?"s":""} con 📌)`:""}.` : ""}</p>
     <div class="opciones lista" style="margin:.6rem 0">${PLAN_MODOS.map(([k,ic,t,d])=>
       `<button class="opcion ${ (ult.modo||"equilibrado")===k ? "on":""}" data-plan-modo="${k}"><span class="oi">${ic}</span><span class="ot">${t}</span><span class="od">${d}</span></button>`).join("")}</div>
@@ -6389,37 +6543,66 @@ function modalPlanificar(){
         }
         r.resumen.ms = Math.round(performance.now()-t0);
         r.resumen.prep = msgPrep || "";
-        S.plan = r.plan; S.prefs.ultimoPlan = r.resumen;
+        S.plan = r.plan; S.prefs.ultimoPlan = anotaCaja(r.resumen);
         guardar("plan","prefs"); cierraModal(); ir("semana");
       }, 30);
     });
   });
 }
+/* Caja de la primera compra con el plan actual: el total de la lista de compras (envases completos, ya descontada la
+   despensa). Se guarda en el resumen al armar la semana (autorizado 2026-12-17, TASKS 4.74/4.80). */
+function anotaCaja(u){
+  if(!u) return u;
+  /* QA fase 2: si ya marcaste productos como comprados, están en tu despensa: lo que falta pagar se calcula con ellos
+     en casa (antes se volvían a contar enteros y, justo después de comprar, la semana salía «sobre el máximo»). */
+  const marc = (S.compras||{}).marcados || [];
+  try{ if(marc.length) S.compras.marcados = [];
+    vistaCompras(); u.compra = LISTA_ULT ? LISTA_ULT.total : null; u.compraSinPrecio = LISTA_ULT ? LISTA_ULT.sinPrecio : 0; u.yaComprados = marc.length; }
+  catch(e){ u.compra = null; }
+  finally{ if(marc.length) S.compras.marcados = marc; }
+  return u;
+}
 function textoResumenPlan(u){
   if(!u) return "";
   const modo = (PLAN_MODOS.find(x=>x[0]===u.modo)||[])[2] || "";
   const desc = Object.entries(u.descartes||{}).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>`${esc(k)} (${v})`).join(" · ");
-  const gasto = u.caja!=null ? u.caja : u.costo;   // §67 con tope de plata cuenta lo que pagas en caja
-  const ok = gasto <= u.objetivo, enMax = gasto <= u.maximo;
+  /* Dos cifras que no se mezclan: lo que cuesta en caja comer esta semana (§67, con lo que ya tienes) y lo que pagas hoy
+     con envases completos (TASKS 4.74/4.80; lo que sobra queda en la despensa). Falta un precio → «no confirmado». */
+  const gasto = u.caja!=null ? u.caja : u.costo, compra = u.compra!=null ? u.compra : null;
+  const faltan = (u.nSinPrecio||0) + (u.compraSinPrecio||0);
+  // QA fase 2: sin presupuesto (0 o vacío) no es «sobre el máximo»: el plan simplemente no se limita por precio
+  const sinMax = !(u.maximo > 0);
+  const ok = sinMax || gasto <= u.objetivo, enMax = sinMax || gasto <= u.maximo, seg = !!u.seguro, compraSobre = !sinMax && compra!=null && compra > u.maximo;
+  // Si lo que pagas hoy no cabe en el máximo, la semana no es viable con esa plata aunque el consumo sí quepa
+  const pastilla = sinMax ? '<span class="pastilla aviso">sin presupuesto</span>' : !enMax || compraSobre ? '<span class="pastilla mal">sobre el máximo</span>' : faltan ? '<span class="pastilla aviso">no confirmado</span>'
+    : ok ? '<span class="pastilla ok">dentro</span>' : '<span class="pastilla aviso">usa la reserva</span>';
+  const cubre = !seg && u.kcalDia!=null && u.metaKcal>0 ? u.kcalDia/u.metaKcal : null;
   return `<div class="tarjeta destacada">
     <div class="fila sep"><strong>✨ Semana armada · ${esc(modo)}</strong><span class="chico">${fechaCorta(u.fecha)}</span></div>
     <div class="chico" style="margin-top:.3rem">
-      ${u.nSinPrecio ? "≥ " : ""}${clp(gasto)}${u.caja!=null && u.caja < u.costo - 500 ? ` en caja (≈ ${clp(u.caja/7)} al día; con lo que ya tienes, la comida vale ${clp(u.costo)})` : ""} de ${clp(u.objetivo)} objetivo
-      ${ok ? '<span class="pastilla ok">dentro</span>' : enMax ? '<span class="pastilla aviso">usa la reserva</span>' : '<span class="pastilla mal">sobre el máximo</span>'}
-      · ${u.distintas} recetas distintas · porciones ajustadas cada día a tu meta${u.porc!==1?` (hogar = ${String(u.porc).replace(".",",")} porciones)`:""}
+      Esta semana: ${u.nSinPrecio ? "≥ " : ""}<strong>${clp(gasto)}</strong>${u.caja!=null && u.caja < u.costo - 500 ? ` en caja (≈ ${clp(u.caja/7)} al día; con lo que ya tienes, la comida vale ${clp(u.costo)})` : ""} · ${sinMax ? "no escribiste un presupuesto: el plan no se limita por precio (escríbelo en Mi perfil)" : `objetivo ${clp(u.objetivo)} · máximo ${clp(u.maximo)}`}
+      ${pastilla}
+      ${compra!=null ? `<br>${u.yaComprados ? `Te falta comprar (ya marcaste ${u.yaComprados} producto${u.yaComprados>1?"s":""}; están en tu despensa)` : "Pagas hoy (envases completos)"}: ${u.compraSinPrecio ? "≥ " : ""}<strong>${clp(compra)}</strong>${compra > gasto + 500 ? " · lo que sobra queda en tu despensa" : ""}` : ""}
+      · ${u.distintas} recetas distintas · ${seg ? "porciones generales" : "porciones ajustadas cada día a tu meta"}${u.porc!==1?` (hogar = ${String(u.porc).replace(".",",")} porciones)`:""}
     </div>
-    ${u.kcalDia!=null ? `<div class="chico">Por persona y día: ${r0(u.kcalDia)} kcal (meta ${r0(u.metaKcal)}) · ${r0(u.protDia)} g proteína (meta ${r0(u.metaProt)})</div>
+    ${u.kcalDia!=null && !metas().seguro ? `<div class="chico">Por persona y día: ${r0(u.kcalDia)} kcal (meta ${r0(u.metaKcal)}) · ${r0(u.protDia)} g proteína (meta ${r0(u.metaProt)})</div>
       ${S.prefs.bebida && S.prefs.bebida!=="agua" ? `<div class="chico">🥤 Bebestible del almuerzo: ${S.prefs.bebCosto ? `<strong>${clp(S.prefs.bebCosto)}</strong> a la semana · ${esc(S.prefs.bebTxt||"")} (ya descontado del objetivo)` : esc(S.prefs.bebTxt||"")}</div>` : ""}
       <div class="chico">💪 Proteína de la semana: <strong>${r0(u.protDia*7)} g</strong> de ${r0(u.metaProt*7)} g ${u.protDia*7 >= u.metaProt*7*0.97 ? '<span class="pastilla ok">cumple</span>' : '<span class="pastilla aviso">falta '+r0(u.metaProt*7 - u.protDia*7)+' g</span>'}</div>` : ""}
     ${u.colAgregada ? `<div class="chico">💪 Agregué <strong>Colación</strong> a tus comidas porque con ${u.colAgregada} comidas no llegabas a tu proteína. Si no la quieres, quítala en Mi perfil → Comidas.</div>` : ""}
     ${u.colProt ? `<div class="chico">💪 Colación de proteína elegida para ${u.colProt} día${u.colProt>1?"s":""}: la que cubre lo que falta al menor costo${(S.despensa||[]).length ? ", primero con lo que tienes en casa" : ""}.</div>` : ""}
     ${u.faltaProtDias ? `<div class="aviso" style="margin:.4rem 0 0">${u.faltaProtDias} día${u.faltaProtDias>1?"s quedan":" queda"} bajo tu meta de proteína sin pasarte de calorías. ${u.conColacion ? "Prueba el estilo «Alta en proteínas» o agrega recetas con más proteína." : "Agrega «Colación» a tus comidas para que la app la arme."}</div>` : ""}
+    ${u.fijosQuitados && u.fijosQuitados.length ? `<div class="aviso" style="margin:.4rem 0 0">⚠️ Cambié ${u.fijosQuitados.length} comida${u.fijosQuitados.length>1?"s":""} fijada${u.fijosQuitados.length>1?"s":""} (📌) porque choca${u.fijosQuitados.length>1?"n":""} con tus alergias: ${esc(u.fijosQuitados.slice(0,3).join(", "))}.</div>` : ""}
     <div class="chico">${u.compatibles} de ${u.total} recetas compatibles contigo${desc ? ` · descartadas: ${desc}` : ""}.</div>
     ${u.comparte && u.comparte.length ? `<div class="chico">♻ Aprovecha ingredientes entre recetas: ${esc(u.comparte.map(([nm,v])=>`${nm.toLowerCase()} en ${v}`).join(", "))} · ${u.nCompra} ingredientes distintos por comprar.</div>` : ""}
     ${u.sinCocina ? `<div class="chico">En los días sin cocina se come lo preparado el día de cocina anterior (♻).</div>` : ""}
     ${u.vacios && u.vacios.length ? `<div class="aviso" style="margin:.4rem 0 0">Sin recetas compatibles para: ${esc(u.vacios.join(", "))}. Agrega recetas de ese tipo o revisa tus restricciones.</div>` : ""}
     ${u.nSinPrecio ? `<div class="chico">Falta el precio de ${u.nSinPrecio} ingrediente${u.nSinPrecio>1?"s":""} (${esc(u.sinPrecio.join(", "))}${u.nSinPrecio>u.sinPrecio.length?"…":""}); el costo real será algo mayor.</div>` : ""}
-    ${!enMax ? `<div class="aviso" style="margin:.4rem 0 0">Con estas recetas no se logra entrar en el presupuesto. Prueba el modo Económico, sube el presupuesto o agrega recetas más baratas.</div>` : ""}
+    ${!enMax || compraSobre ? `<div class="aviso" style="margin:.4rem 0 0">${!enMax ? `Lo que se come esta semana (${clp(gasto)}) supera tu máximo (${clp(u.maximo)}): con estas recetas no se logra entrar en el presupuesto.` : `La compra de hoy con envases completos (${clp(compra)}) supera tu máximo (${clp(u.maximo)}), aunque lo que se come esta semana sí cabe: lo que sobra queda para las próximas.`}
+      No recorté comidas para lograrlo. Opciones: anota en Despensa lo que ya tienes (sale de la lista), prueba el modo Económico (repite ingredientes y termina envases), compra a granel o en feria la cantidad justa, o agrega recetas más baratas.</div>` : ""}
+    ${faltan && enMax ? `<div class="chico">El presupuesto no está confirmado: falta el precio de ${faltan} producto${faltan>1?"s":""}.</div>` : ""}
+    ${seg && u.kcalDia!=null && u.kcalDia < 1600 ? `<div class="aviso" style="margin:.4rem 0 0">Con este presupuesto y estas recetas las porciones de la semana quedan chicas para alguien en crecimiento. No te saltes comidas: prueba el modo Económico, anota en Despensa lo que ya hay en casa o conversa el presupuesto con tu familia. Para una pauta propia, consulta a un profesional de la salud.</div>` : ""}
+    ${cubre!=null && cubre < 0.9 ? `<div class="aviso" style="margin:.4rem 0 0">Esta semana cubre cerca del ${r0(cubre*100)} % de tus calorías por persona al día. Con este presupuesto y estas recetas no se alcanza tu meta; no recortamos comidas en silencio. Prueba el modo Económico, anota lo que ya tienes en Despensa, revisa el presupuesto o mira el «Menú más barato que cumpla mis metas» (con alimentos simples).
+      <button class="btn sec bloque" data-menu-barato style="margin-top:.5rem">💰 Ver el menú más barato que cumpla mis metas</button></div>` : ""}
   </div>`;
 }
 
@@ -6578,7 +6761,7 @@ function render(){
   $("#titulo").textContent = SUBVISTA==="super" ? "Supermercado" : titulos[TAB];
   const m = metas();
   $("#subtitulo").textContent = TAB==="hoy"
-    ? `Meta: ${r0(m.kcal)} kcal · ${r0(m.prot)} g de proteína`
+    ? (m.seguro ? "Comidas variadas para tu semana" : `Meta: ${r0(m.kcal)} kcal · ${r0(m.prot)} g de proteína`)
     : TAB==="semana" ? `Presupuesto ${clp(S.prefs.presupuesto)} a la semana` : "";
 
   if(TAB==="hoy") v.innerHTML = vistaInicio();
@@ -6736,6 +6919,10 @@ function conecta(){
   const nc = $("#nut-completo");
   if(nc) nc.addEventListener("toggle", ()=>{ if(nc.open && !nc.dataset.ok){ nc.dataset.ok = "1"; cargaNutCompleto(nc); } });
   if($("#editar-alimento")) $("#editar-alimento").addEventListener("click", ()=>modalAlimento(ALIM_ABIERTO));
+  on("[data-etiqueta-ok]","click", e=>{ const a = alimento(e.currentTarget.dataset.etiquetaOk); if(!a) return;
+    confirma(`¿Leíste el envase de «${a.nombre}» y no dice ${(S.prefs.alergias||[]).join(", ")} en ingredientes ni en «puede contener»? Si cambias de marca, vuelve a revisarlo.`,
+      ()=>{ a.etiquetaOk = {alergias:(S.prefs.alergias||[]).slice(), fecha:hoyISO()}; guardar("alimentos"); render(); }, "Sí, lo revisé"); });
+  on("[data-etiqueta-no]","click", e=>{ const a = alimento(e.currentTarget.dataset.etiquetaNo); if(!a) return; delete a.etiquetaOk; guardar("alimentos"); render(); });
   if($("#nuevo-precio")) $("#nuevo-precio").addEventListener("click", ()=>modalPrecio(ALIM_ABIERTO));
   on("[data-borra-precio]","click", e=>{ const id=e.currentTarget.dataset.borraPrecio; S.precios=S.precios.filter(p=>p.id!==id); guardar("precios"); render(); });
 
@@ -6805,7 +6992,17 @@ function conecta(){
   });
   on("[data-prefs]","change", e=>{
     const k = e.currentTarget.dataset.prefs, v = e.currentTarget.value;
-    S.prefs[k] = (k==="capa") ? v : n(v);
+    /* QA fase 2: un valor inválido (negativo, 0 personas) no se guarda; uno posible pero raro se guarda y se avisa */
+    const x = k==="presupuesto" ? montoCLP(v) : n(v), antes = S.prefs[k];
+    if(k!=="capa" && x < 0 || k==="personas" && String(v).trim()!=="" && x < 1){
+      e.currentTarget.value = antes==null ? "" : antes;
+      avisa(k==="presupuesto" ? "El presupuesto no puede ser negativo. Escribe cuánto puedes gastar a la semana, por ejemplo 40000. Si lo dejas en 0, el plan no se limita por precio."
+        : k==="personas" ? "Debe haber al menos 1 persona." : "Ese valor no puede ser negativo.");
+      return;
+    }
+    S.prefs[k] = (k==="capa") ? v : x;
+    if(k==="presupuesto" && x > 0 && x < 1000) setTimeout(()=>avisa(`Anoté ${clp(x)} a la semana. Si quisiste escribir ${clp(x*1000)}, escríbelo sin puntos: ${x*1000}.`), 0);
+    if(k==="presupuesto" && x > 5000000) setTimeout(()=>avisa(`Anoté ${clp(x)} a la semana: es un monto muy alto. Revisa que no sobre un cero.`), 0);
     guardar("prefs"); render();
   });
   on("[data-prefs-texto]","change", e=>{
@@ -6959,7 +7156,7 @@ function vistaDeporte(){
       + `<div class="fila sep" style="margin-top:.4rem"><span>Ejercicio de la semana</span><strong>${r0(ed.semana)} kcal</strong></div>
          <div class="fila sep"><span>Promedio al día</span><strong>${r0(ed.dia)} kcal</strong></div>`
       : `<div class="vacio">Agrega lo que haces normalmente con "+ A mi rutina" y marca los días.</div>`}</div>
-  <div class="tarjeta" id="dep-deficit"><h2>⚖️ Déficit y proteína</h2>
+  ${m.seguro ? `<div class="tarjeta" id="dep-deficit"><div class="aviso">⚠️ ${m.menor ? "Menor de 18 años" : "Falta tu edad (o no es válida)"}: aquí no calculamos déficit ni metas de calorías. Para metas propias, consulta a un profesional de la salud.</div></div>` : `<div class="tarjeta" id="dep-deficit"><h2>⚖️ Déficit y proteína</h2>
     <div class="fila sep"><span>Metabolismo basal (Mifflin-St Jeor)</span><span>${r0(m.tmb)} kcal</span></div>
     <div class="fila sep"><span>Día sin ejercicio (basal × 1,2)</span><span>${r0(base)} kcal</span></div>
     <div class="fila sep"><span>+ Ejercicio de tu rutina (promedio)</span><span>${r0(ed.dia)} kcal</span></div>
@@ -6973,7 +7170,7 @@ function vistaDeporte(){
     <hr>
     <div class="chico">Nivel de actividad en tu perfil: <strong>${String(n(S.perfil.actividad||1.2)).replace(".",",")}</strong>. Con esta rutina sería <strong>${String(fSug).replace(".",",")}</strong>${Math.abs(fSug - n(S.perfil.actividad||1.2)) > 0.02 ? ": tu meta de calorías cambiaría." : " (ya coinciden)."}</div>
     ${d.rutina.length && Math.abs(fSug - n(S.perfil.actividad||1.2)) > 0.02 ? `<button class="btn sec bloque" id="dep-ajusta" style="margin-top:.5rem">Usar mi rutina como nivel de actividad</button>` : ""}
-    <div class="chico" style="margin-top:.4rem">≈ 7.700 kcal por kg es una aproximación clásica; en la práctica la baja se hace más lenta con las semanas. No es una indicación médica.</div></div>
+    <div class="chico" style="margin-top:.4rem">≈ 7.700 kcal por kg es una aproximación clásica; en la práctica la baja se hace más lenta con las semanas. No es una indicación médica.</div></div>`}
   <div class="tarjeta"><h2>📖 Guía: 30 minutos con tu peso</h2>
     ${ACTIVIDADES.flatMap(x=> x.km ? [[x, {act:x.id, min:30, km: x.id==="correr" ? 5 : 2.5}, x.id==="correr" ? "a 10 km/h" : "a 5 km/h"]]
         : x.esf ? [[x, {act:x.id, min:30}, ESFUERZO[x.esf][1].toLowerCase()]] : x.ritmo ? [[x, {act:x.id, min:30}, "moderado"]] : [[x, {act:x.id, min:30}, ""]])
