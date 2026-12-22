@@ -481,7 +481,10 @@ async function casoMotor(nav, base, c){
         sels.forEach((sl,k)=>{ const id = ids[k]; if(id && ![...sl.options].some(o=>o.value===id)){ const o = document.createElement("option"); o.value = id; o.textContent = id; sl.appendChild(o); } if(id) sl.value = id;
           const c = document.querySelector("#bo-c-"+k), u = document.querySelector("#bo-u-"+k); if(c && !(Number(c.value)>0)) c.value = 1; if(u) u.value = "kg"; });
         const b = document.querySelector("#bo-guardar"); if(b) b.click();
-        await new Promise(ok=>setTimeout(ok, 30)); if(document.querySelector("#modal")) cierraModal();
+        await new Promise(ok=>setTimeout(ok, 30));
+        // 3.ª ronda: una boleta sin folio parecida a otra del mismo día y tienda pregunta; aquí es otra compra (líneas distintas)
+        const otra = document.querySelector("#bq-otra"); if(otra){ window.__preguntas = (window.__preguntas||0) + 1; otra.click(); await new Promise(ok=>setTimeout(ok, 30)); }
+        if(document.querySelector("#modal")) cierraModal();
         return {lineas: sels.length, gastos: gastos().length, precios: S.precios.filter(p=>p.origen==="boleta").length};
       }, [texto, ids]);
       const A = "SUPERMERCADO QA\nARROZ QA 1KG 2.000\nFIDEOS QA 400G 1.000\nTOTAL 3.000\nFOLIO: 100001";
@@ -562,13 +565,13 @@ async function casoMotor(nav, base, c){
       // Plan sintético de 1 receta con precio conocido; el protocolo nutricional es un FIXTURE marcado «solo prueba»
       const arma = (adecuacion, presupuesto) => pag.evaluate(async ([adecuacion, presupuesto, i])=>{
         __alim({id:"qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:100, prot:5, carb:10, gras:1}); __precio("qa-k", 5000, 1);
-        __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:1000}]);
-        S.despensa = []; S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"]; S.prefs.presupuesto = presupuesto; S.prefs.sinLimite = false;
-        S.prefs.personas = 1; S.prefs.hogar = {adultos:1, adolescentes:0, ninos:0}; S.plan = {"0|Almuerzo": {rec:"qa-rk", porciones:1}};
+        // 3.ª ronda: semana COMPLETA (7 almuerzos de 140 g → 1 envase de $5.000); la evaluación queda atada a esta versión del plan
+        __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:140}]);
+        S.despensa = []; S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"]; S.prefs.presupuesto = presupuesto; S.prefs.sinLimite = false; S.prefs.gastos = [];
+        S.prefs.personas = 1; S.prefs.hogar = {adultos:1, adolescentes:0, ninos:0}; S.plan = {}; for(let d=0; d<7; d++) S.plan[d+"|Almuerzo"] = {rec:"qa-rk", porciones:1};
         PROTOCOLO_NUTRICIONAL = adecuacion==null ? null : {id:"fixture-"+adecuacion, soloPrueba:true,
           evalua: ()=>({adecuacion, meta: i.optional_goal_units, logrado: i.candidate_units, nombreMeta:"unidades de prueba"})};
-        S.prefs.ultimoPlan = {modo:"equilibrado", fecha:hoyISO(), costo:5000, caja:5000, compra:5000, objetivo:presupuesto*0.9, maximo:presupuesto, compatibles:1, total:1, distintas:1,
-          huella: F3.huellaPerfil(S.perfil, S.prefs), protocolo: PROTOCOLO_NUTRICIONAL && PROTOCOLO_NUTRICIONAL.id, diasSinPlan:6};
+        revalidaPlan("matriz");
         guardar("plan","prefs");
         const e = __estados(); SUBVISTA = null; ir("semana"); render();
         return {estados: e, fixtureVisible: /fixture de prueba/.test(document.querySelector("#vista").innerText), pastillaApto: /Plan apto/.test(document.querySelector("#vista").innerText)};

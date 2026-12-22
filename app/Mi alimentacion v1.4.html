@@ -555,6 +555,31 @@ const F3 = (()=>{
     let h = 2166136261; for(let i=0;i<txt.length;i++){ h ^= txt.charCodeAt(i); h = Math.imul(h, 16777619); }
     return ["boleta", fecha, String(tienda).trim().toLowerCase(), total==null ? "" : Math.round(total), String(folio||"").trim(), items.length, (h>>>0).toString(36)].join("|");
   }
+  /* QA fase 3 · 3.ª ronda (C4): IDENTIDAD de una boleta, sin depender del orden de sus líneas.
+     · con folio: la identidad es fecha + tienda + folio; si cambian sus líneas o su total es una CORRECCIÓN de la misma
+       boleta (no un gasto nuevo).
+     · sin folio: la identidad es fecha + tienda + total + líneas ordenadas; si otra boleta sin folio o con folio del mismo
+       día y tienda coincide en productos o en total pero no en todo, es AMBIGUA y se pide revisión.
+     contenido = huella de líneas ordenadas + total (detecta correcciones de precio). */
+  function identidadBoleta({fecha = "", tienda = "", total = null, folio = "", items = []}){
+    const tn = String(tienda||"").trim().toLowerCase(), fo = String(folio||"").trim();
+    const lineas = items.map(i=>({desc: String(i.desc||"").trim().toLowerCase().replace(/\s+/g," "), total: Math.round(Number(i.total)||0), cant: Math.round(Number(i.cant)||0)}))
+      .sort((a,b)=> a.desc.localeCompare(b.desc) || a.total-b.total || a.cant-b.cant);
+    const fnv = t => { let h = 2166136261; for(let i=0;i<t.length;i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h>>>0).toString(36); };
+    const hl = fnv(lineas.map(l=>[l.desc, l.total, l.cant].join("~")).join("|")), tot = total==null ? "" : Math.round(total);
+    const productos = fnv(lineas.map(l=>l.desc).join("|"));
+    return {clave: fo ? ["boleta", fecha, tn, "folio", fo].join("|") : ["boleta-sf", fecha, tn, tot, lineas.length, hl].join("|"),
+      contenido: hl + "|" + tot, productos, fecha, tienda: tn, folio: fo || null, total: tot==="" ? null : tot, lineas};
+  }
+  /* Decide qué hacer con una boleta frente a las ya anotadas (gastos con .boleta): nueva, repetida, corrección o revisión. */
+  function clasificaBoleta(id, anotadas){
+    const misma = anotadas.find(g=>g.boleta && g.boleta.clave===id.clave);
+    if(misma) return misma.boleta.contenido===id.contenido ? {accion:"repetida", gasto:misma} : {accion:"correccion", gasto:misma};
+    const dudosa = anotadas.find(g=>g.boleta && !g.anulado && g.boleta.fecha===id.fecha && g.boleta.tienda===id.tienda && (!id.folio || !g.boleta.folio)
+      && (g.boleta.productos===id.productos || (id.total!=null && g.boleta.total===id.total)));
+    if(dudosa) return {accion:"revision", gasto:dudosa};
+    return {accion:"nueva", gasto:null};
+  }
   /* Asignar lotes a demandas con fecha (primero lo que vence antes). Un lote sirve para una demanda solo si su cantidad
      es conocida (> 0), está verificado y no vence antes de la fecha de ese consumo. Lo que no se cubre se compra. */
   function asignaLotes(lotes, demandas){
@@ -569,7 +594,7 @@ const F3 = (()=>{
       sinCantidad: lotes.filter(l=>quedan[l.id]==null && l.verificado!==false).map(l=>l.id),
       noAptos: lotes.filter(l=>!demandas.some(d=>loteApto(l, d.fecha))).map(l=>l.id)};
   }
-  return {huellaPerfil, cambiosPerfil, estadoEfectivo, saldoPeriodo, finanzas, finanzasAlternativa, refBoleta, asignaLotes, leeCLP, compraConStock, estadoCompra, TXT_COMPRA, libroCompras, sumaDias, diaSemana, lunesDeISO, diasEntre, diasDelMes,
+  return {huellaPerfil, cambiosPerfil, estadoEfectivo, saldoPeriodo, finanzas, finanzasAlternativa, refBoleta, identidadBoleta, clasificaBoleta, asignaLotes, leeCLP, compraConStock, estadoCompra, TXT_COMPRA, libroCompras, sumaDias, diaSemana, lunesDeISO, diasEntre, diasDelMes,
     mesCivil, repartePresupuesto, loteApto, cubreConLotes, perfilProtegido, ETAPAS_PROTEGIDAS, estadoPlan, NO_CONFIRMA, estadoBusqueda,
     comparaEnvases, precioAplicable};
 })();
@@ -2013,6 +2038,7 @@ function vistaCompras(){
     ${ING_EXCLUIDAS.length ? `<div class="aviso" style="margin:.4rem 0" data-no-compra>⚠️ No pongo en la lista ${ING_EXCLUIDAS.length} comida${ING_EXCLUIDAS.length>1?"s":""} que ya no cumple${ING_EXCLUIDAS.length>1?"n":""} tus restricciones (${esc([...new Set(ING_EXCLUIDAS.map(x=>x.nombre))].slice(0,3).join(", "))}). Cámbialas en Mi semana.</div>` : ""}
     ${S.prefs.ultimoPlan && !CALCULANDO_LISTA ? avisoEstadoPlan(estadoPlanActual()) : ""}`; })()}
     <div class="chico">Comprado: ${(S.compras.marcados||[]).filter(i=>necesita[i]!=null).length} de ${Object.keys(necesita).length}. Lo que marques pasa a tu Despensa.</div>
+    ${pendiente > 0 || pendienteSinPrecio ? `<button class="btn sec chica bloque" id="concilia-compra" style="margin-top:.4rem">💳 Ya pagué lo pendiente: anotar cuánto pagué</button>` : ""}
     ${totalLista > 0 && totalLista - usoSemana > 1000 ? `<div class="desglose" style="margin-top:.5rem">
       <div class="fila sep"><span>Pagas hoy (envases completos)</span><strong>${clp(totalLista)}</strong></div>
       <div class="fila sep"><span>Se usa esta semana</span><span>≈ ${clp(usoSemana)}</span></div>
@@ -4056,35 +4082,117 @@ TOMATE                  1.461">${esc(textoInicial||"")}</textarea>
       <div id="bo-resultado" class="chico" style="margin-top:.5rem"></div>`;
     $("#bo-guardar").addEventListener("click", ()=>{
       const tienda = $("#bo-tienda").value, fecha = $("#bo-fecha").value || hoyISO();
-      const al = Object.assign({}, S.prefs.boletaAlias || {});
-      let ok = 0, repetidos = 0; const problemas = [];
       const montoB = leida.total != null ? leida.total : leida.items.reduce((a,it)=>a + Math.max(0, n(it.total) - n(it.descuento)), 0);
-      const refB = F3.refBoleta({fecha, tienda, total: montoB, folio: leida.folio, items: leida.items});
+      /* QA fase 3 · 3.ª ronda (C4): identidad sin depender del orden de las líneas; corrección ≠ gasto nuevo; ambigua → revisión */
+      const idB = F3.identidadBoleta({fecha, tienda, total: montoB, folio: leida.folio, items: leida.items});
+      const lineas = [], problemas = [];
       leida.items.forEach((it,i)=>{
-        if(it.guardado) return;                        // ya guardada en un intento anterior
+        if(it.guardado) return;
         const id = $("#bo-al-"+i).value; if(!id) return;
         const rpB = F3.leeCLP($("#bo-p-"+i).value), precio = rpB.ok && !rpB.sinLimite ? rpB.valor : NaN, cant = n($("#bo-c-"+i).value), unidad = $("#bo-u-"+i).value;
         const a = alimento(id);
         if(!(precio>0) || !(cant>0)){ problemas.push(it.desc); return; }
         if(unidad==="un" && !(a && a.gramosPorUnidad>0)){ problemas.push(`${it.desc} (indica el tamaño, o los gramos por unidad del alimento)`); return; }
-        // QA fase 3: la misma línea de la misma boleta no se vuelve a anotar como precio (observación duplicada)
-        if(S.precios.some(p=>p.ref===refB && p.desc===it.desc && p.alim===id && p.precio===precio)){ it.guardado = true; repetidos++; return; }
-        S.precios.push({id:uid(), alim:id, tienda, tipo:"pag", precio, cant, unidad, merma:0, mermaTipo:"pct", fecha,
-                        oferta: !!it.descuento, origen:"boleta", desc:it.desc, ref:refB});
-        al[normaliza(it.desc)] = id; it.guardado = true; ok++;
+        lineas.push({alim:id, precio, cant, unidad, desc:it.desc, oferta: !!it.descuento, item:it});
       });
-      S.prefs.boletaAlias = al;
-      if(ok && !leida.gastoGuardado){
-        const monto = montoB;
-        if(monto > 0){ const antigua = "boleta|"+fecha+"|"+normaliza(tienda||"")+"|"+Math.round(monto)+"|"+leida.items.length;   // formato anterior (boletas ya guardadas)
-          if(!registraGasto({fecha, tienda, monto: Math.round(monto), origen:"boleta", ref: refB, refAntigua: antigua})) setTimeout(()=>avisa("Esta boleta ya estaba anotada en tus gastos: no la sumé otra vez."), 0);
-          leida.gastoGuardado = true; }
-      }
-      guardar("precios","prefs");
-      if(!problemas.length){ cierraModal(); render(); avisa(`Guardé ${ok} precio(s) pagados en ${tienda}.${repetidos ? ` ${repetidos} ya estaban anotados (no los repetí).` : ""}`); }
-      else $("#bo-resultado").innerHTML = `Guardé <strong>${ok}</strong>. Revisa: ${esc(problemas.join(", "))}.`;
+      const antigua = "boleta|"+fecha+"|"+normaliza(tienda||"")+"|"+Math.round(montoB)+"|"+leida.items.length;   // formato anterior (boletas ya guardadas)
+      const pend = {idB, monto: Math.round(montoB), fecha, tienda, lineas: lineas.map(({item, ...l})=>l), antiguas: [antigua, F3.refBoleta({fecha, tienda, total: montoB, folio: leida.folio, items: leida.items})]};
+      const termina = r => { lineas.forEach(l=>{ l.item.guardado = true; }); leida.gastoGuardado = true;
+        if(!problemas.length){ cierraModal(); render(); avisa(r.mensaje); }
+        else $("#bo-resultado").innerHTML = `${esc(r.mensaje)} Revisa: ${esc(problemas.join(", "))}.`; };
+      if(!lineas.length){ $("#bo-resultado").innerHTML = `Revisa: ${esc(problemas.join(", ") || "asocia al menos una línea a un alimento")}.`; return; }
+      const cl = clasificaBoletaApp(pend);
+      if(cl.accion!=="revision") return termina(aplicaBoleta(pend, cl.accion, cl.gasto));
+      preguntaBoleta(pend, cl.gasto, termina);
     });
   });
+}
+/* QA fase 3 · 3.ª ronda (C4): boletas y pagos. Cada boleta anotada es UN gasto con su identidad (g.boleta), su historial
+   (anotada, corrección, anulada, restaurada) y su hora de cambio (g.t, para sincronizar sin perder ni duplicar). */
+function clasificaBoletaApp(p){
+  const gs = gastos();
+  const legado = gs.find(g=>!g.boleta && g.ref && (p.antiguas||[]).includes(g.ref));   // boletas guardadas antes de esta ronda
+  if(legado) return {accion:"repetida", gasto:legado};
+  return F3.clasificaBoleta(p.idB, gs);
+}
+function aplicaBoleta(p, accion, contra){
+  const t = Date.now(), gs = gastos();
+  const precioDe = l => S.precios.find(x=>x.ref===p.idB.clave && x.origen==="boleta" && x.desc===l.desc && x.alim===l.alim);
+  if(accion==="repetida"){ (S.prefs.gastosRepetidos = S.prefs.gastosRepetidos || []).push({ref:p.idB.clave, fecha:p.fecha, monto:p.monto, t}); guardar("prefs");
+    return {accion, mensaje:"Esta boleta ya estaba anotada (mismo folio o mismas líneas, aunque cambie el orden): no la sumé otra vez ni repetí sus precios."}; }
+  let nuevos = 0, corregidos = 0;
+  p.lineas.forEach(l=>{
+    const ya = precioDe(l);
+    if(ya){ if(ya.precio!==l.precio){ (ya.anteriores = ya.anteriores || []).push({precio: ya.precio, t}); ya.precio = l.precio; ya.cant = l.cant; ya.unidad = l.unidad; corregidos++; } return; }
+    S.precios.push({id:uid(), alim:l.alim, tienda:p.tienda, tipo:"pag", precio:l.precio, cant:l.cant, unidad:l.unidad, merma:0, mermaTipo:"pct", fecha:p.fecha, oferta:l.oferta, origen:"boleta", desc:l.desc, ref:p.idB.clave});
+    nuevos++;
+    const al = Object.assign({}, S.prefs.boletaAlias || {}); al[normaliza(l.desc)] = l.alim; S.prefs.boletaAlias = al;
+  });
+  let mensaje;
+  if(accion==="correccion" && contra){
+    const g = gs.find(x=>x.id===contra.id);
+    (g.historial = g.historial || []).push({t, tipo:"corrección", antes:g.monto, despues:p.monto, diferencia:p.monto - g.monto});
+    g.monto = p.monto; g.boleta = p.idB; g.t = t;
+    mensaje = `Corregí la boleta ya anotada: ahora ${clp(p.monto)} (${p.monto - (g.historial.at(-1).antes) >= 0 ? "+" : "−"}${clp(Math.abs(p.monto - g.historial.at(-1).antes))}). No es un gasto nuevo.`;
+  } else {
+    if(p.monto > 0) registraGasto({fecha:p.fecha, tienda:p.tienda, monto:p.monto, origen:"boleta", ref:p.idB.clave, boleta:p.idB, t, historial:[{t, tipo:"anotada", monto:p.monto}]});
+    mensaje = `Guardé ${nuevos} precio(s) pagados en ${p.tienda} y el gasto de ${clp(p.monto)}.`;
+  }
+  if(corregidos) mensaje += ` Actualicé ${corregidos} precio(s) de esta boleta (el anterior queda en el historial).`;
+  S.prefs.boletasRevision = (S.prefs.boletasRevision||[]).filter(x=>x.idB.clave!==p.idB.clave || x.monto!==p.monto);
+  guardar("precios","prefs"); COMPRA_MEMO = null;
+  return {accion, mensaje};
+}
+/* Boleta ambigua (sin folio y parecida a otra del mismo día y tienda): la persona decide; mientras tanto no se suma. */
+function preguntaBoleta(p, contra, termina){
+  abreModal(`<h2>¿Es otra compra?</h2>
+    <p>Ya tienes una boleta de <strong>${esc(p.tienda||"esa tienda")}</strong> del ${fechaCorta(p.fecha)} por <strong>${clp(contra.monto)}</strong>${contra.boleta && contra.boleta.folio ? ` (folio ${esc(contra.boleta.folio)})` : ""}. Esta es de <strong>${clp(p.monto)}</strong>${p.idB.folio ? ` (folio ${esc(p.idB.folio)})` : " y no tiene folio"}.</p>
+    <p class="chico">Si es la misma boleta (por ejemplo, la volviste a escanear o corregiste un precio), no se suma otra vez.</p>
+    <button class="btn bloque" id="bq-otra" data-boleta-decide="otra">Es otra compra: sumarla</button>
+    <button class="btn sec bloque" id="bq-misma" data-boleta-decide="misma" style="margin-top:.4rem">Es la misma boleta, corregida</button>
+    <button class="btn gris bloque" id="bq-luego" data-boleta-decide="luego" style="margin-top:.4rem">Decidir después (no se suma)</button>`);
+  const fin = r => { cierraModal(); render(); avisa(r.mensaje); };
+  $("#bq-otra").addEventListener("click", ()=>fin(aplicaBoleta(p, "nueva", null)));
+  $("#bq-misma").addEventListener("click", ()=>fin(aplicaBoleta(p, "correccion", contra)));
+  $("#bq-luego").addEventListener("click", ()=>{ const ls = S.prefs.boletasRevision = (S.prefs.boletasRevision||[]);
+    if(!ls.some(x=>x.idB.clave===p.idB.clave && x.monto===p.monto)) ls.push({...p, id:uid(), t:Date.now(), contra: contra.id});
+    guardar("prefs"); fin({mensaje:"La dejé por revisar en Presupuesto: no se suma hasta que decidas."}); });
+}
+/* Anular / restaurar un gasto: el registro se conserva (con su historial); anulado no cuenta. */
+function anulaGasto(id, anular){
+  const g = gastos().find(x=>x.id===id); if(!g) return false;
+  if(!!g.anulado===!!anular) return false;   // repetir la misma acción no cambia nada (no se duplica)
+  const t = Date.now(); (g.historial = g.historial || []).push({t, tipo: anular ? "anulado" : "restaurado", monto:g.monto});
+  if(anular) g.anulado = {t}; else delete g.anulado; g.t = t; guardar("prefs"); COMPRA_MEMO = null; return true;
+}
+/* Conciliar la compra pendiente con su pago real: guarda la cotización (lo estimado), lo pagado y la diferencia, y marca
+   lo pendiente como comprado (pasa a la despensa). La misma compra no se concilia dos veces. */
+function conciliaCompra({monto, fecha, tienda, pendientes, cotizado, cotizadoExacto}){
+  const firma = pendientes.map(x=>x.id).sort().join(",");   // mismos productos pendientes en la misma semana = la misma compra
+  let h = 2166136261; for(let i=0;i<firma.length;i++){ h ^= firma.charCodeAt(i); h = Math.imul(h, 16777619); }
+  const ref = "compra|" + lunesISO(fecha) + "|" + (h>>>0).toString(36), t = Date.now();
+  const ok = registraGasto({fecha, tienda, monto, origen:"compra", ref, t, cotizado, cotizadoExacto, diferencia: cotizado==null ? null : monto - cotizado,
+    historial:[{t, tipo:"cotización", monto: cotizado, exacta: cotizadoExacto}, {t, tipo:"pago", monto, diferencia: cotizado==null ? null : monto - cotizado}]});
+  if(!ok) return {ok:false, ref};
+  S.compras.marcados = S.compras.marcados || [];
+  pendientes.forEach(x=>{ if(!S.compras.marcados.includes(x.id)){ S.compras.marcados.push(x.id); compraADespensa(x.id, x.g); } });
+  guardar("prefs","compras","despensa"); COMPRA_MEMO = null;
+  return {ok:true, ref};
+}
+function modalConcilia(){
+  const pend = [...document.querySelectorAll("#vista [data-marca]")].filter(b=>!(S.compras.marcados||[]).includes(b.dataset.marca)).map(b=>({id:b.dataset.marca, g:n(b.dataset.marcaG)}));
+  const c = LISTA_ULT || {}, cot = Math.round(c.pendiente||0), exacta = !(c.pendienteSinPrecio>0);
+  abreModal(`<h2>💳 Anotar lo que pagaste</h2>
+    <p class="chico">Lo pendiente de la lista (${pend.length} producto${pend.length===1?"":"s"}) se estimó en <strong>${exacta ? "" : "≥ "}${clp(cot)}</strong>. Escribe lo que pagaste de verdad: se guarda la estimación, el pago y la diferencia, y lo pendiente pasa a tu despensa.</p>
+    <div class="grid2"><div><label for="cc-monto">Pagaste $</label><input id="cc-monto" type="text" inputmode="numeric" autocomplete="off" value=""></div>
+      <div><label for="cc-fecha">Fecha</label><input id="cc-fecha" type="date" value="${hoyISO()}"></div></div>
+    <label for="cc-tienda">Tienda</label>${selectorTienda("cc-tienda")}
+    <div class="grid2" style="margin-top:.7rem"><button class="btn gris" id="cc-no">Cancelar</button><button class="btn" id="cc-ok">Guardar pago</button></div>
+    <div id="cc-msg" class="chico" role="status"></div>`);
+  $("#cc-no").addEventListener("click", cierraModal);
+  $("#cc-ok").addEventListener("click", ()=>{ const m = leeMontoUI($("#cc-monto").value); if(m==null || !(m>0)){ $("#cc-msg").textContent = "Escribe el monto pagado (por ejemplo 21.000)."; return; }
+    const r = conciliaCompra({monto:m, fecha: $("#cc-fecha").value || hoyISO(), tienda: $("#cc-tienda").value, pendientes: pend, cotizado: cot, cotizadoExacto: exacta});
+    cierraModal(); render(); avisa(r.ok ? `Anoté ${clp(m)} (estimado ${exacta ? "" : "≥ "}${clp(cot)}, diferencia ${m-cot>=0?"+":"−"}${clp(Math.abs(m-cot))}).` : "Esa compra ya estaba anotada: no la sumé otra vez."); });
 }
 
 /* §32 Libros: colecciones de recetas que arma la persona (se guardan en sus preferencias) */
@@ -4704,7 +4812,7 @@ function registraGasto(g){
 /* Pagos confirmados de un período: gastos anotados y boletas, conciliados con F3.libroCompras (cada boleta es una orden;
    un pago repetido con la misma referencia no se cobra dos veces, aunque venga de otro equipo al sincronizar). */
 function pagosConfirmados(ini, fin){
-  const ev = gastos().filter(g=>g.fecha>=ini && g.fecha<=fin && n(g.monto)>0).map(g=>({tipo:"paga", id: g.ref || g.id, monto: g.monto, evento: g.ref || g.id}));
+  const ev = gastos().filter(g=>g.fecha>=ini && g.fecha<=fin && n(g.monto)>0 && !g.anulado).map(g=>({tipo:"paga", id: g.ref || g.id, monto: g.monto, evento: g.ref || g.id}));
   const l = F3.libroCompras(ev);
   return {pagado: l.pagado, n: Object.keys(l.ordenes).length, repetidos: l.historial.filter(h=>/repetid/.test(h.efecto)).length};
 }
@@ -4719,16 +4827,21 @@ function finanzasSemana(cmp){
   const f = F3.finanzas({maximo: maxSemana(), pagado: pag.pagado, pendiente: cmp ? cmp.pendiente : null,
     pendienteDesconocidos: cmp ? (cmp.pendienteSinPrecio||0) : 0, marcadoSinPago: pag.n===0 ? marcado : 0});
   f.lunes = l; f.nPagos = pag.n; f.marcado = marcado;
+  /* boletas por revisar de esta semana: no se suman, pero el saldo deja de ser exacto (podrían ser un pago real) */
+  const rev = (S.prefs.boletasRevision||[]).filter(b=>b.fecha>=l && b.fecha<=F3.sumaDias(l, 6));
+  f.porRevisar = rev.reduce((a,b)=>a + (b.monto||0), 0); f.nPorRevisar = rev.length;
+  if(rev.length && ["dentro","incompleta"].includes(f.estado)){ f.estado = "incompleta"; f.exacto = false; f.compra = {...f.compra, estado:"incompleta", exacto:false}; }
   return f;
 }
 /* Texto único del estado financiero (el mismo en todas las pantallas) */
 function textoFinanzas(f){
   const d = f.desconocidos;
-  return f.estado==="no_verificable" ? "No pude calcular la compra: el presupuesto no se puede confirmar"
+  const rv = f.nPorRevisar ? ` · ${f.nPorRevisar} boleta${f.nPorRevisar>1?"s":""} por revisar (${clp(f.porRevisar)}) sin sumar` : "";
+  return (f.estado==="no_verificable" ? "No pude calcular la compra: el presupuesto no se puede confirmar"
     : f.estado==="excede" ? `Lo pagado más lo pendiente supera tu máximo en ${f.exacto ? "" : "al menos "}${clp(f.excesoMin)}`
-    : f.estado==="incompleta" ? `Estimación incompleta: falta el precio de ${d} producto${d>1?"s":""} (te quedarían como mucho ${clp(f.saldo)})`
+    : f.estado==="incompleta" ? (d ? `Estimación incompleta: falta el precio de ${d} producto${d>1?"s":""} (te quedarían como mucho ${clp(f.saldo)})` : `Saldo no confirmado (te quedarían como mucho ${clp(f.saldo)})`)
     : f.estado==="dentro" ? `Pagado más pendiente dentro de tu máximo · te quedan ${clp(f.saldo)}`
-    : "Sin límite de presupuesto" + (d ? ` · estimación incompleta: falta el precio de ${d} producto${d>1?"s":""}` : "");
+    : "Sin límite de presupuesto" + (d ? ` · estimación incompleta: falta el precio de ${d} producto${d>1?"s":""}` : "")) + rv;
 }
 function desgloseFinanzas(f){
   if(f.maximo==null) return "";
@@ -4907,6 +5020,10 @@ function vistaPresupuesto(){
     <div class="grid2" style="margin-top:.6rem"><button class="btn sec" id="gasto-nuevo">+ Anotar gasto</button><button class="btn gris" id="edit-pres">Cambiar máximo</button></div>
   </div>
   ${S.prefs.ultimoPlan && Object.keys(S.plan||{}).length ? avisoEstadoPlan(estadoPlanActual()) : ""}
+  ${(S.prefs.boletasRevision||[]).length ? `<div class="tarjeta" id="boletas-revision"><h2>🧾 Boletas por revisar</h2>
+    <div class="chico">No se suman a tus gastos hasta que decidas si son otra compra o la misma boleta.</div>
+    ${S.prefs.boletasRevision.map(b=>`<div class="item"><div class="crece"><div class="tit">${clp(b.monto)}</div><div class="chico">${fechaCorta(b.fecha)} · ${esc(b.tienda||"sin tienda")}${b.idB && b.idB.folio ? " · folio "+esc(b.idB.folio) : " · sin folio"}</div></div>
+      <button class="btn sec chica" data-boleta-pend="${esc(b.id)}">Revisar</button></div>`).join("")}</div>` : ""}
   ${tarjetaPresMes()}
   ${tarjetaPanelSemana(pres, gastado)}
   <div class="tarjeta"><h2>📆 Equivalencias</h2>
@@ -4921,8 +5038,9 @@ function vistaPresupuesto(){
       ${semanas.map(x=>`<i style="height:${x.g ? Math.max(4, x.g/maxG*100) : 0}%" class="${x.g>pres ? "alto" : ""}" title="semana del ${fechaCorta(x.l)}: ${clp(x.g)}"></i>`).join("")}
       <b style="bottom:${pres/maxG*100}%"></b></div>
     <div class="fila sep chico"><span>${fechaCorta(semanas[0].l)}</span><span>línea = máximo</span><span>esta semana</span></div>
-    <hr>${gs.slice(0,12).map(g=>`<div class="item"><div class="crece"><div class="tit">${clp(n(g.monto))}</div>
-      <div class="chico">${fechaCorta(g.fecha)} · ${esc(g.tienda||"sin tienda")}${g.origen==="boleta" ? " · boleta" : ""}</div></div>
+    <hr>${gs.slice(0,12).map(g=>`<div class="item" data-gasto="${esc(g.id)}"${g.anulado ? ' data-anulado="1" style="opacity:.6"' : ""}><div class="crece"><div class="tit">${g.anulado ? `<s>${clp(n(g.monto))}</s> · anulado` : clp(n(g.monto))}</div>
+      <div class="chico">${fechaCorta(g.fecha)} · ${esc(g.tienda||"sin tienda")}${g.origen==="boleta" ? " · boleta" : g.origen==="compra" ? " · compra de la lista" : ""}${g.cotizado!=null ? ` · estimado ${g.cotizadoExacto===false ? "≥ " : ""}${clp(g.cotizado)}, diferencia ${g.diferencia>=0?"+":"−"}${clp(Math.abs(g.diferencia))}` : ""}${(g.historial||[]).some(h=>h.tipo==="corrección") ? ` · corregida ${(g.historial||[]).filter(h=>h.tipo==="corrección").length} vez(ces)` : ""}</div></div>
+      <button class="btn gris chica" data-gasto-anula="${esc(g.id)}" data-anular="${g.anulado ? "0" : "1"}">${g.anulado ? "Restaurar" : "Anular"}</button>
       <button class="btn gris chica" data-gasto-borra="${esc(g.id)}" aria-label="Borrar gasto">✕</button></div>`).join("")}`
     : `<div class="vacio">Sin gastos anotados. Al guardar una boleta (Mi perfil → Mis alimentos → Boleta) su total queda aquí.</div>`}</div>
   ${tarjetaGastoAnual()}`;
@@ -4996,8 +5114,24 @@ async function syncActiva(){
   if(location.protocol==="file:") return false;
   try{ const r = await fetch("api/estado", {cache:"no-store"}); return r.ok && (await r.json()).activa === true; }catch(e){ return false; }
 }
+/* QA fase 3 · 3.ª ronda (C4): al sincronizar, los gastos de dos equipos se COMBINAN uno por uno (no gana un equipo
+   entero): mismo gasto → la versión más nueva (g.t: corrección, anulación); gasto borrado en un equipo → no vuelve. */
+function combinaDinero(loc, rem){
+  if(!rem || typeof rem!=="object" || !loc) return rem;
+  const borr = {}; [...(loc.gastosBorrados||[]), ...(rem.gastosBorrados||[])].forEach(b=>{ if(b && b.id) borr[b.id] = Math.max(borr[b.id]||0, n(b.t)); });
+  const porId = {};
+  [...(loc.gastos||[]), ...(rem.gastos||[])].forEach(g=>{ if(!g || !g.id) return; const x = porId[g.id]; if(!x || n(g.t) > n(x.t)) porId[g.id] = g; });
+  const gastosC = Object.values(porId).filter(g=>!(g.id in borr)).sort((a,b)=> a.fecha<b.fecha ? -1 : a.fecha>b.fecha ? 1 : 0);
+  /* dos equipos pueden anotar la MISMA boleta (misma identidad) con id distinto: queda una */
+  const vistos = new Set(), unicos = gastosC.filter(g=>{ if(!g.ref) return true; if(vistos.has(g.ref)) return false; vistos.add(g.ref); return true; });
+  const revs = {}; [...(loc.boletasRevision||[]), ...(rem.boletasRevision||[])].forEach(b=>{ if(b && b.id) revs[b.id] = b; });
+  const resueltas = new Set(unicos.filter(g=>g.boleta).map(g=>g.boleta.clave+"|"+g.monto));
+  return {...rem, gastos: unicos, gastosBorrados: Object.entries(borr).map(([id,t])=>({id, t})).slice(-500),
+    boletasRevision: Object.values(revs).filter(b=>!(b.idB && resueltas.has(b.idB.clave+"|"+b.monto)))};
+}
 function aplicaSeccion(k, v){
   if(v===null || v===undefined) return;
+  if(k==="prefs") v = combinaDinero(S.prefs, v);
   if(Array.isArray(S[k]) || typeof S[k] !== "object") S[k] = v; else S[k] = Object.assign({}, S[k], v);
   if(k==="tiendas" && (!S.tiendas || !S.tiendas.length)) S.tiendas = TIENDAS_BASE;
   if(k==="despensa" && !Array.isArray(S.despensa)) S.despensa = [];
@@ -5022,20 +5156,29 @@ function sincroniza(){
     if(!meta.ok) throw new Error(meta.j.error || "No hay conexión con el servidor.");
     const rem = meta.j.claves || {}; SYNC.t = SYNC.t || {};
     let bajadas = 0, subidas = 0, otraVez = false;
+    SYNC.vis = SYNC.vis || {};
     for(const k of CLAVES){
-      const tl = n(SYNC.t[k]), tr = n(rem[k]);
+      let tl = n(SYNC.t[k]); const tr = n(rem[k]);
+      /* QA fase 3 · 3.ª ronda: las preferencias (con los gastos) cambiaron en los DOS equipos desde la última vez: primero se
+         baja y se combina, y después se sube lo combinado (antes el equipo con la hora más nueva borraba los gastos del otro) */
+      if(k==="prefs" && tl > n(SYNC.vis[k]) && tr > n(SYNC.vis[k]) && tl!==tr){
+        const r = await apiSync("/"+k, codigo);
+        if(!r.ok) throw new Error(r.j.error || "No se pudo bajar "+k+".");
+        aplicaSeccion(k, await descifraSync(r.j.partes.join(""), llave)); bajadas++;
+        tl = SYNC.t[k] = Math.max(Date.now(), tr + 1);
+      }
       if(tr > tl){
         const r = await apiSync("/"+k, codigo);
         if(!r.ok) throw new Error(r.j.error || "No se pudo bajar "+k+".");
         aplicaSeccion(k, await descifraSync(r.j.partes.join(""), llave));
-        SYNC.t[k] = r.j.t; bajadas++;
+        SYNC.t[k] = r.j.t; SYNC.vis[k] = r.j.t; bajadas++;
       } else if(tl > tr){
         const txt = await cifraSync(S[k], llave);
         const partes = txt.match(new RegExp("[^]{1,"+SYNC_PARTE+"}", "g"));
         const r = await apiSync("/"+k, codigo, {method:"PUT", body:JSON.stringify({t:tl, partes})});
         if(r.status===409) otraVez = true;
         else if(!r.ok) throw new Error(r.j.error || "No se pudo subir "+k+".");
-        else subidas++;
+        else { subidas++; SYNC.vis[k] = tl; }
       }
     }
     if(SYNC.codigo!==codigo) return {bajadas, subidas};
@@ -7615,7 +7758,13 @@ function conecta(){
   if($("#gasto-nuevo")) $("#gasto-nuevo").addEventListener("click", modalGasto);
   if($("#abre-sync")) $("#abre-sync").addEventListener("click", ()=>modalSync());
   on("[data-gasto-borra]","click", e=>{ const id = e.currentTarget.dataset.gastoBorra;
-    confirma("¿Borrar este gasto?", ()=>{ S.prefs.gastos = gastos().filter(g=>g.id!==id); guardar("prefs"); render(); }, "Borrar"); });
+    confirma("¿Borrar este gasto?", ()=>{ S.prefs.gastos = gastos().filter(g=>g.id!==id);
+      (S.prefs.gastosBorrados = S.prefs.gastosBorrados || []).push({id, t:Date.now()});   // para que otro equipo no lo traiga de vuelta
+      guardar("prefs"); render(); }, "Borrar"); });
+  on("[data-gasto-anula]","click", e=>{ const b = e.currentTarget; anulaGasto(b.dataset.gastoAnula, b.dataset.anular==="1"); render(); });
+  on("[data-boleta-pend]","click", e=>{ const p = (S.prefs.boletasRevision||[]).find(x=>x.id===e.currentTarget.dataset.boletaPend); if(!p) return;
+    const contra = gastos().find(g=>g.id===p.contra) || {monto:0}; preguntaBoleta(p, contra, ()=>{}); });
+  if($("#concilia-compra")) $("#concilia-compra").addEventListener("click", modalConcilia);
   on("[data-sust]","click", e=>{ const r = receta(RECETA_ABIERTA); if(r) modalSustituir(r, n(e.currentTarget.dataset.sust)); });
   on("[data-desp-lugar]","click", e=>{ DESP_LUGAR = e.currentTarget.dataset.despLugar; render(); });
   if($("#sem-guarda")) $("#sem-guarda").addEventListener("click", guardaSemana);

@@ -11,6 +11,8 @@ import crypto from "node:crypto";
 import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
+import { DatabaseSync } from "node:sqlite";
+import { api as apiWorker } from "../../worker/index.js";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -109,6 +111,19 @@ window.__arma = () => new Promise(ok=>preparaPlanificador(()=>{ const r = conSob
   S.prefs.ultimoPlan = anotaCaja(r.resumen); guardar("plan","prefs"); ok({n: Object.keys(r.plan).length, presion: !!r.resumen.presion}); }));
 `;
 
+// Servidor de sincronización REAL del repositorio (worker/index.js) sobre una base SQLite en memoria que imita a D1
+// (la misma imitación de tests/worker_prueba.mjs). No es el D1 de Cloudflare: eso queda NOT_RUN.
+function d1Memoria(){
+  const sql = new DatabaseSync(":memory:");
+  const stmt = (q, args = []) => ({ bind: (...a) => stmt(q, a), all: async () => ({ results: sql.prepare(q).all(...args) }),
+    first: async () => sql.prepare(q).get(...args) ?? null, run: async () => { sql.prepare(q).run(...args); return { success: true }; }, _run(){ sql.prepare(q).run(...args); } });
+  return { prepare: q => stmt(q), batch: async l => { sql.exec("BEGIN"); try { l.forEach(x => x._run()); sql.exec("COMMIT"); } catch (e) { sql.exec("ROLLBACK"); throw e; } return []; } };
+}
+async function conServidorSync(ctx, DB){
+  await ctx.route(/\/api\/(sync|estado)/, async route=>{ const rq = route.request();
+    const r = await apiWorker(new Request(rq.url(), {method: rq.method(), headers: rq.headers(), body: ["GET","HEAD"].includes(rq.method()) ? undefined : rq.postData()}), {DB});
+    await route.fulfill({status: r.status, headers: {"content-type":"application/json"}, body: await r.text()}); });
+}
 const chk = (nombre, ok, detalle) => ({nombre, ok: ok===null ? null : !!ok, detalle: detalle===undefined ? null : detalle});
 const estado = cs => cs.some(c=>c.ok===false) ? "FAIL" : cs.some(c=>c.ok===null && /^BLOCKED/.test(String(c.detalle))) ? "BLOCKED" : cs.some(c=>c.ok===null) ? "NOT_RUN" : "PASS";
 const TRES = ["inicio","semana","compras","presupuesto"];
@@ -280,6 +295,114 @@ const PRUEBAS = {
     cs.push(chk("sin protocolo: menú de menor costo y menú por tienda nunca «apto» (no confirmado)", act.rutas.menuBarato==="no_confirmado" && act.rutas.porTienda.length>0 && act.rutas.porTienda.every(x=>x==="no_confirmado"), act.rutas));
     cs.push(chk("sin errores de página", !errores.length, errores.slice(0,3)));
     await ctx.close(); return {checks: cs, actual: act};
+  },
+
+  // C4 — boletas y pagos
+  async r3_c4_boletas_y_pagos(nav, base){
+    const {ctx, pag, errores} = await abre(nav, base); const cs = []; const act = {};
+    await pag.evaluate(()=>{ __adulto(); __alim({id:"qa-arroz", nombre:"Arroz QA, crudo", cat:"Cereales", kcal:360, prot:7, carb:79, gras:1});
+      __alim({id:"qa-fideo", nombre:"Fideos QA, crudos", cat:"Cereales", kcal:350, prot:12, carb:72, gras:1}); S.prefs.gastos = []; S.prefs.boletasRevision = []; guardar("alimentos","prefs"); });
+    // carga por el formulario REAL; decide: qué botón tocar si la app pregunta (otra / misma / luego)
+    const carga = (texto, decide) => pag.evaluate(async ([texto, decide])=>{
+      modalBoleta(); document.querySelector("#bo-texto").value = texto; document.querySelector("#bo-leer").click(); await new Promise(ok=>setTimeout(ok, 30));
+      const sels = [...document.querySelectorAll('[id^="bo-al-"]')];
+      sels.forEach((sl,k)=>{ const desc = (document.querySelector("#bo-revisar").textContent||""); const id = /FIDEO/.test(sl.closest("div, tr, .item") ? sl.closest("div, tr, .item").textContent : "") ? "qa-fideo" : "qa-arroz";
+        const it = window.__boItems ? null : null; if(![...sl.options].some(o=>o.value===id)){ const o = document.createElement("option"); o.value = id; o.textContent = id; sl.appendChild(o); } sl.value = id;
+        const c = document.querySelector("#bo-c-"+k), u = document.querySelector("#bo-u-"+k); if(c && !(Number(c.value)>0)) c.value = 1; if(u) u.value = "kg"; });
+      document.querySelector("#bo-guardar").click(); await new Promise(ok=>setTimeout(ok, 40));
+      const pregunta = !!document.querySelector("#bq-otra");
+      if(pregunta && decide) document.querySelector("#bq-"+decide).click();
+      await new Promise(ok=>setTimeout(ok, 30)); if(document.querySelector("#modal")) cierraModal();
+      const gs = gastos();
+      return {pregunta, gastos: gs.length, activos: gs.filter(g=>!g.anulado).length, total: gs.filter(g=>!g.anulado).reduce((a,g)=>a+g.monto,0), precios: S.precios.filter(p=>p.origen==="boleta").length,
+        revision: (S.prefs.boletasRevision||[]).length, historial: gs.map(g=>(g.historial||[]).map(h=>h.tipo+":"+(h.diferencia ?? h.monto)))};
+    }, [texto, decide||null]);
+    const A = "SUPERMERCADO QA\nARROZ QA 1KG 2.000\nFIDEOS QA 400G 1.000\nTOTAL 3.000\nFOLIO: 200001";
+    const A_reord = "SUPERMERCADO QA\nFIDEOS QA 400G 1.000\nARROZ QA 1KG 2.000\nTOTAL 3.000\nFOLIO: 200001";
+    const A_corr = "SUPERMERCADO QA\nARROZ QA 1KG 2.200\nFIDEOS QA 400G 1.000\nTOTAL 3.200\nFOLIO: 200001";
+    const B = "SUPERMERCADO QA\nARROZ QA 1KG 1.500\nFIDEOS QA 400G 1.700\nTOTAL 3.200\nFOLIO: 200002";
+    const SF = "SUPERMERCADO QA\nARROZ QA 1KG 2.700\nFIDEOS QA 400G 500\nTOTAL 3.200";
+    const SF_reord = "SUPERMERCADO QA\nFIDEOS QA 400G 500\nARROZ QA 1KG 2.700\nTOTAL 3.200";
+    act.pasos = {};
+    act.pasos.A = await carga(A);
+    act.pasos.A2 = await carga(A);
+    cs.push(chk("misma boleta importada dos veces: 1 gasto ($3.000) y 2 precios (no se repiten)", act.pasos.A.gastos===1 && act.pasos.A2.gastos===1 && act.pasos.A2.total===3000 && act.pasos.A2.precios===2, act.pasos));
+    act.pasos.Areord = await carga(A_reord);
+    cs.push(chk("misma boleta con las líneas en otro orden: sigue 1 gasto y 2 precios", act.pasos.Areord.gastos===1 && act.pasos.Areord.precios===2 && !act.pasos.Areord.pregunta, act.pasos.Areord));
+    act.pasos.Acorr = await carga(A_corr);
+    act.correccion = await pag.evaluate(()=>{ const g = gastos()[0], p = S.precios.find(x=>x.origen==="boleta" && x.alim==="qa-arroz");
+      return {monto: g.monto, historial: g.historial, precio: p.precio, anteriores: p.anteriores}; });
+    cs.push(chk("misma boleta (mismo folio) con un precio corregido: sigue 1 gasto, ahora $3.200, historial «corrección +200» y el precio anterior guardado",
+      act.pasos.Acorr.gastos===1 && act.correccion.monto===3200 && act.correccion.historial.some(h=>h.tipo==="corrección" && h.antes===3000 && h.despues===3200 && h.diferencia===200)
+      && act.correccion.precio===2200 && (act.correccion.anteriores||[]).some(x=>x.precio===2000), act.correccion));
+    act.pasos.B = await carga(B);
+    cs.push(chk("otra boleta con el mismo importe ($3.200) y fecha pero otro folio: se suma (2 gastos, $6.400)", act.pasos.B.gastos===2 && act.pasos.B.total===6400 && !act.pasos.B.pregunta, act.pasos.B));
+    act.pasos.SFluego = await carga(SF, "luego");
+    act.revision = await pag.evaluate(()=>{ SUBVISTA = null; ir("presupuesto"); render(); const f = finanzasSemana();
+      return {tarjeta: !!document.querySelector("#vista #boletas-revision [data-boleta-pend]"), pagado: f.pagado, estado: f.estado, exacto: f.exacto, nPorRevisar: f.nPorRevisar}; });
+    cs.push(chk("boleta SIN folio parecida a otra del mismo día y tienda (mismo total): la app pregunta; «decidir después» no la suma, la deja por revisar y el saldo deja de ser exacto",
+      act.pasos.SFluego.pregunta && act.pasos.SFluego.gastos===2 && act.pasos.SFluego.revision===1 && act.revision.tarjeta && act.revision.pagado===6400 && act.revision.exacto===false, {paso: act.pasos.SFluego, revision: act.revision}));
+    act.decide = await pag.evaluate(async ()=>{ document.querySelector("#vista [data-boleta-pend]").click(); await new Promise(ok=>setTimeout(ok, 30)); document.querySelector("#bq-otra").click();
+      await new Promise(ok=>setTimeout(ok, 30)); return {gastos: gastos().length, total: gastos().reduce((a,g)=>a+g.monto,0), revision: (S.prefs.boletasRevision||[]).length}; });
+    cs.push(chk("al revisarla y elegir «es otra compra»: se suma una vez (3 gastos, $9.600) y sale de «por revisar»", act.decide.gastos===3 && act.decide.total===9600 && act.decide.revision===0, act.decide));
+    act.pasos.SFreord = await carga(SF_reord);
+    cs.push(chk("la boleta sin folio cargada otra vez con las líneas en otro orden: repetida (sigue en 3 gastos)", act.pasos.SFreord.gastos===3 && !act.pasos.SFreord.pregunta, act.pasos.SFreord));
+    // recarga INMEDIATA (sin esperar los 250 ms del guardado)
+    await pag.evaluate(()=>{ registraGasto({fecha:"2027-01-05", tienda:"QA", monto:1234, origen:"manual"}); guardar("prefs"); });
+    await pag.reload(); await pag.waitForFunction(()=>typeof S!=="undefined" && typeof gastos==="function"); await pag.addScriptTag({content: AYUDA});
+    act.recarga = await pag.evaluate(()=>({gastos: gastos().length, total: gastos().reduce((a,g)=>a+g.monto,0), precios: S.precios.filter(p=>p.origen==="boleta").length}));
+    cs.push(chk("recarga inmediata tras guardar: 4 gastos ($10.834) y 6 precios de boleta, sin pérdidas ni duplicados", act.recarga.gastos===4 && act.recarga.total===10834 && act.recarga.precios===6, act.recarga));
+    // conciliación de la compra pendiente con su pago real (interfaz real)
+    act.concilia = await pag.evaluate(async ()=>{ __semana20(); S.prefs.presupuesto = 40000; guardar("alimentos","precios","recetas","plan","prefs"); COMPRA_MEMO = null;
+      const antes = finanzasSemana(); SUBVISTA = null; ir("compras"); render();
+      const b = document.querySelector("#vista #concilia-compra"); if(!b) return {boton:false};
+      b.click(); document.querySelector("#cc-monto").value = "21.000"; document.querySelector("#cc-ok").click(); await new Promise(ok=>setTimeout(ok, 30)); COMPRA_MEMO = null;
+      const g = gastos().find(x=>x.origen==="compra"), f = finanzasSemana();
+      const otra = conciliaCompra({monto:21000, fecha:hoyISO(), tienda:"", pendientes:[{id:"qa-k", g:980}], cotizado:20000, cotizadoExacto:true});
+      return {boton:true, antes: {pagado: antes.pagado, pendiente: antes.pendiente}, gasto: g && {monto:g.monto, cotizado:g.cotizado, diferencia:g.diferencia, historial:g.historial.map(h=>h.tipo)},
+        despues: {pagado: f.pagado, pendiente: f.pendiente, comprometido: f.comprometido}, repetida: otra.ok, despensa: (S.despensa||[]).filter(x=>x.alim==="qa-k").reduce((a,x)=>a+(x.cantidad||0),0)}; });
+    const C = act.concilia;
+    cs.push(chk("conciliación: estimado 20.000, pagado 21.000 → gasto con cotización, pago y diferencia +1.000; pendiente 0; pagado 21.000 (sin doble conteo)",
+      C.boton && C.antes.pendiente===20000 && C.gasto && C.gasto.monto===21000 && C.gasto.cotizado===20000 && C.gasto.diferencia===1000 && C.gasto.historial.join()==="cotización,pago"
+      && C.despues.pendiente===0 && C.despues.pagado===C.antes.pagado + 21000 && C.despues.comprometido===C.despues.pagado, C));
+    cs.push(chk("conciliar la misma compra otra vez: rechazado (no se duplica)", C.repetida===false, C.repetida));
+    // anular y restaurar por la interfaz: un solo registro, se cuenta 0 o 1 vez
+    act.anula = await pag.evaluate(()=>{ const l = lunesISO(FECHA), pagado = () => pagosConfirmados(l, F3.sumaDias(l, 6)).pagado; const id = gastos().find(x=>x.origen==="compra").id;
+      const p0 = pagado(); SUBVISTA = null; ir("presupuesto"); render();
+      const boton = () => document.querySelector('#vista [data-gasto-anula="'+id+'"]');
+      boton().click(); const p1 = pagado(); const repetir = anulaGasto(id, true); boton().click(); const p2 = pagado(); const g = gastos().find(x=>x.id===id);
+      return {p0, p1, repetir, p2, registros: gastos().filter(x=>x.id===id).length, historial: g.historial.map(h=>h.tipo)}; });
+    const N = act.anula;
+    cs.push(chk("anular: deja de contar 21.000; anular de nuevo no hace nada; restaurar: vuelve a contar una sola vez; un solo registro con su historial",
+      N.p1===N.p0 - 21000 && N.repetir===false && N.p2===N.p0 && N.registros===1 && N.historial.join()==="cotización,pago,anulado,restaurado", N));
+    cs.push(chk("sin errores de página", !errores.length, errores.slice(0,3)));
+    await ctx.close();
+    // sincronización entre dos equipos con el servidor real del repositorio (D1 imitado en memoria)
+    const DB = d1Memoria(); const eq = [];
+    for(let k=0; k<2; k++){ const e = await abre(nav, base); await conServidorSync(e.ctx, DB); eq.push(e); }
+    const [EA, EB] = eq.map(e=>e.pag);
+    const sync = p => p.evaluate(async ()=>{ try{ await sincroniza(); return {ok:true}; }catch(e){ return {ok:false, error:String(e.message||e)}; } });
+    const conecta = (p, primero) => p.evaluate(async primero=>{ SYNC.codigo = "QA-SYNC-R3-7F2K"; SYNC.t = {}; if(primero) CLAVES.forEach(k=>SYNC.t[k] = Date.now()); guardaSync(); }, primero);
+    await EA.evaluate(()=>{ S.prefs.gastos = []; guardar("prefs"); }); await conecta(EA, true); act.s1 = await sync(EA);
+    await conecta(EB, false); act.s2 = await sync(EB);
+    await EA.evaluate(()=>{ registraGasto({fecha:"2027-01-04", tienda:"QA", monto:5000, origen:"manual", ref:"qa-sync-A", t:Date.now()}); guardar("prefs"); });
+    await EB.evaluate(()=>{ registraGasto({fecha:"2027-01-04", tienda:"QA", monto:7000, origen:"manual", ref:"qa-sync-B", t:Date.now()}); guardar("prefs"); });
+    act.s3 = [await sync(EA), await sync(EB), await sync(EA)];
+    const lee = p => p.evaluate(()=>({refs: gastos().map(g=>g.ref).sort(), total: gastos().filter(g=>!g.anulado).reduce((a,g)=>a+g.monto,0)}));
+    act.sync1 = {A: await lee(EA), B: await lee(EB)};
+    cs.push(chk("sincronización (servidor real del repo, D1 en memoria): un gasto en cada equipo → los dos equipos tienen los 2, sin duplicar ($12.000)",
+      act.s3.every(x=>x.ok) && ["A","B"].every(k=>act.sync1[k].refs.join()==="qa-sync-A,qa-sync-B" && act.sync1[k].total===12000), {sync: act.s3, ...act.sync1}));
+    await EA.evaluate(()=>{ anulaGasto(gastos().find(g=>g.ref==="qa-sync-A").id, true); });
+    await EB.evaluate(()=>{ const id = gastos().find(g=>g.ref==="qa-sync-B").id; S.prefs.gastos = gastos().filter(g=>g.id!==id); (S.prefs.gastosBorrados = S.prefs.gastosBorrados || []).push({id, t:Date.now()}); guardar("prefs"); });
+    act.s4 = [await sync(EA), await sync(EB), await sync(EA)];
+    act.sync2 = {A: await lee(EA), B: await lee(EB)};
+    cs.push(chk("anulado en A y borrado en B: después de sincronizar, en los dos queda solo el de A anulado ($0) y el borrado no vuelve",
+      act.s4.every(x=>x.ok) && ["A","B"].every(k=>act.sync2[k].refs.join()==="qa-sync-A" && act.sync2[k].total===0), {sync: act.s4, ...act.sync2}));
+    for(const e of eq){ if(e.errores.length) cs.push(chk("sin errores de página (sincronización)", false, e.errores.slice(0,3))); await e.ctx.close(); }
+    return {checks: cs, actual: act};
+  },
+  async r3_c4_d1_real(){
+    return {checks: [chk("sincronización con el D1 real de Cloudflare entre dos equipos", null, "NOT_RUN: este entorno no llega a Cloudflare; r3_c4_boletas_y_pagos usa el código real del servidor (worker/index.js) con una base SQLite en memoria")], actual: null};
   },
 };
 
