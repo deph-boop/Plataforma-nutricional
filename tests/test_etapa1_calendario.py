@@ -35,7 +35,7 @@ def test_plan_por_fecha_archiva_y_carga_semanas():
     motor = _bloque(html, "/* FASE3-MOTOR-INICIO", "/* FASE3-MOTOR-FIN */")
     cal = _bloque(html, "/* CALENDARIO-INICIO", "const MESES_C")
     js = motor + """
-let hoy = "2027-01-06"; const hoyISO = () => hoy; let guardados = [];
+let hoy = "2027-01-06"; const hoyISO = () => hoy; let guardados = []; const n = v => Number(v)||0;
 function guardar(...c){ guardados.push(c.join(",")); if(c.includes("plan") && !SIN_ARCHIVO) archivaPlan(); }   // como la app
 const S = {prefs:{}, plan:{"0|Almuerzo":{rec:"a", porciones:1}, "6|Cena":{rec:"b", porciones:2, fijo:true}}};
 const store = {}; globalThis.localStorage = {getItem:k=>store[k]??null, setItem:(k,v)=>{ store[k] = String(v); }};
@@ -45,20 +45,26 @@ const r1 = {lunes:S.prefs.planLunes, pf:Object.keys(planFechas()).sort()};
 cargaSemana("2027-01-25"); const vacia = Object.keys(S.plan).length;
 S.plan["6|Almuerzo"] = {rec:"c", porciones:1}; guardar("plan");
 cargaSemana("2027-01-04"); const vuelta = JSON.stringify(S.plan);
-const r2 = {vacia, vuelta, del31: planDeFecha("2027-01-31","Almuerzo"), del4: planDeFecha("2027-01-04","Almuerzo")};
+const r2 = {vacia, vuelta, del31: (x=>x && sinT(x))(planDeFecha("2027-01-31","Almuerzo")), del4: planDeFecha("2027-01-04","Almuerzo")};
 const t1 = JSON.stringify([S.plan, S.prefs]); migraPlanFechas(); const idem = t1===JSON.stringify([S.plan, S.prefs]);
 // cambio de semana real: el lunes 11 la semana del 4 queda guardada con fecha; la del 11 (sin plan) sigue la plantilla
 hoy = "2027-01-11"; const pf = planFechas(); migraPlanFechas();
 const r3 = {lunes:S.prefs.planLunes, copia:S.prefs.planCopiaDe, guardada4: !!pf["2027-01-04|Almuerzo"], n:Object.keys(S.plan).length};
 const rev = revierteMigracionPlan();
-console.log(JSON.stringify({r1, r2, idem, r3, rev, trasRev: JSON.stringify(S.plan), pfTras: S.prefs.planFechas===undefined}));"""
+const plantilla = S.prefs.planPlantilla;
+console.log(JSON.stringify({r1, r2, idem, r3, rev, trasRev: JSON.stringify(S.plan), pfTras: S.prefs.planFechas===undefined, plantilla,
+  guardadoAparte: Object.keys(S.prefs.planFechasRevertido.planFechas).sort()}));"""
     r = json.loads(subprocess.run([NODE, "-e", js], check=True, capture_output=True, text=True).stdout)
-    assert r["r1"] == {"lunes": "2027-01-04", "pf": ["2027-01-04|Almuerzo", "2027-01-10|Cena"]}   # sin fechas pasadas
+    # miércoles 6: el lunes 4 ya pasó → NO se fecha (auditoría E1); queda solo en la plantilla
+    assert r["r1"] == {"lunes": "2027-01-04", "pf": ["2027-01-10|Cena"]}
+    assert r["plantilla"] == {"0|Almuerzo": {"rec": "a", "porciones": 1}, "6|Cena": {"rec": "b", "porciones": 2, "fijo": True}}
     assert r["r2"]["vacia"] == 0 and r["r2"]["del31"] == {"rec": "c", "porciones": 1}
-    assert r["r2"]["del4"] == {"rec": "a", "porciones": 1} and '"6|Cena"' in r["r2"]["vuelta"]
+    assert r["r2"]["del4"] is None and '"6|Cena"' in r["r2"]["vuelta"]
     assert r["idem"] is True
-    assert r["r3"] == {"lunes": "2027-01-11", "copia": "2027-01-04", "guardada4": True, "n": 2}
-    assert r["rev"] is True and r["pfTras"] is True
+    assert r["r3"] == {"lunes": "2027-01-11", "copia": "2027-01-04", "guardada4": False, "n": 1}
+    # revertir: vuelve el plan original y lo editado después (31/01) queda guardado aparte, no se pierde
+    assert r["rev"]["ok"] is True and r["rev"]["posteriores"] >= 1 and r["pfTras"] is True
+    assert "2027-01-31|Almuerzo" in r["guardadoAparte"]
     assert json.loads(r["trasRev"]) == {"0|Almuerzo": {"rec": "a", "porciones": 1}, "6|Cena": {"rec": "b", "porciones": 2, "fijo": True}}
 
 
@@ -78,8 +84,9 @@ console.log(JSON.stringify([repartoMacros({prot:198.7, carb:294.2, gras:77.2}), 
 def test_panel_distingue_tres_costos_y_no_usa_cero_por_desconocido():
     html = HTML.read_text(encoding="utf-8")
     p = _bloque(html, "function presupuestoDia(", "/* --- acciones del calendario")
-    for txt in ("Estimado por la plataforma", "Recalculado con tus precios pagados", "Desembolso efectivo del día",
-                "Proyección de la semana", "no se puede comparar: faltan precios", "cada compra se cuenta una sola vez"):
+    # guarda rápida de rótulos; los VALORES se comprueban en qa/etapa1/etapa1.mjs (e1_p1_costos_separados, panel_dia_y_presupuesto)
+    for txt in ("Costo de referencia", "Costo proporcional con tus precios", "Sale de tu despensa (ya pagado)", "Por comprar para este día",
+                "Pagado este día", "Proyección de la semana", "no se puede comparar: faltan precios", "cada compra se cuenta una sola vez"):
         assert txt in p, txt
     c = _bloque(html, "function costosReceta(", "const HORA_FRANJA")
     assert "faltaRef++" in c and "faltaReal++" in c                     # precio desconocido se cuenta, no vale $0
@@ -93,7 +100,8 @@ def test_etapa1_de_punta_a_punta():
                            capture_output=True, text=True, timeout=600, cwd=RAIZ)
         assert r.returncode == 0, r.stderr[-2000:]
         res = json.loads(salida.read_text(encoding="utf-8"))
-    malas = {p["id"]: [c["nombre"] for c in p["checks"] if not c["ok"]] for p in res["pruebas"] if p["status"] != "PASS"}
+    # FAIL = alguna comprobación falsa. BLOCKED/NOT_RUN (Safari, VoiceOver, servidor real) no aprueban ni fallan.
+    malas = {p["id"]: [c["nombre"] for c in p["checks"] if c["ok"] is False] for p in res["pruebas"] if p["status"] == "FAIL"}
     assert not malas, malas
     caso = next(p for p in res["pruebas"] if p["id"] == "caso_practico_seccion_8")["actual"]["comparacion"]
     assert caso["kcal"][0] == 2648 and caso["costo"][0] == 5843       # verificado contra el repositorio vigente
