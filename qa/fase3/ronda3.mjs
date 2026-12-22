@@ -382,7 +382,8 @@ const PRUEBAS = {
     for(let k=0; k<2; k++){ const e = await abre(nav, base); await conServidorSync(e.ctx, DB); eq.push(e); }
     const [EA, EB] = eq.map(e=>e.pag);
     const sync = p => p.evaluate(async ()=>{ try{ await sincroniza(); return {ok:true}; }catch(e){ return {ok:false, error:String(e.message||e)}; } });
-    const conecta = (p, primero) => p.evaluate(async primero=>{ SYNC.codigo = "QA-SYNC-R3-7F2K"; SYNC.t = {}; if(primero) CLAVES.forEach(k=>SYNC.t[k] = Date.now()); guardaSync(); }, primero);
+    // Etapa 2: protocolo v2 (revisiones del servidor); el primer equipo crea la cuenta y el segundo se conecta a ella
+    const conecta = (p, primero) => p.evaluate(async primero=>{ SYNC = primero ? {codigo:"QA-SYNC-R3-7F2K"} : {codigo:"QA-SYNC-R3-7F2K", inicial:true}; SYNC_GEN++; guardaSync(); }, primero);
     await EA.evaluate(()=>{ S.prefs.gastos = []; guardar("prefs"); }); await conecta(EA, true); act.s1 = await sync(EA);
     await conecta(EB, false); act.s2 = await sync(EB);
     await EA.evaluate(()=>{ registraGasto({fecha:"2027-01-04", tienda:"QA", monto:5000, origen:"manual", ref:"qa-sync-A", t:Date.now()}); guardar("prefs"); });
@@ -410,6 +411,8 @@ const PRUEBAS = {
       __receta("qa-r-arroz", "Arroz QA 100 g", [{alim:"qa-arroz", g:100}]);
       S.despensa = (lotes||[]).map((l,k)=>({id:"lote-"+k, nombre:"Arroz QA", alim:"qa-arroz", cantidad:l.g, unidad:"g", vence:l.vence||null, lugar:l.lugar||"despensa", ...l.extra}));
       S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"]; S.prefs.sinLimite = false; S.prefs.presupuesto = 50000; S.prefs.gastos = [];
+      // Etapa 2: S.plan es la semana cargada (S.prefs.planLunes); el fixture la alinea con FECHA (antes se suponía que S.plan era la semana de FECHA)
+      S.prefs.planLunes = F3.lunesDeISO(FECHA); S.prefs.planFechas = {};
       S.plan = {}; for(let d=0; d<7; d++) S.plan[d+"|Almuerzo"] = {rec:"qa-r-arroz", porciones:1}; COMPRA_MEMO = null; ASIG_MEMO = null; guardar("alimentos","precios","recetas","plan","prefs","despensa");
       const mapa = ingredientesSemana(), t = tengoEnCasaPara("qa-arroz", demandasDe("qa-arroz", mapa["qa-arroz"])), as = asignacionStock();
       const porSlot = DIAS.map((_,d)=>Math.round(((as.porSlot[d+"|Almuerzo"])||{})["qa-arroz"]||0));

@@ -1,0 +1,640 @@
+{
+ "etapa": 2,
+ "auditoria": "E1 (PR #5, c4b4b11 / 41ffd82)",
+ "html_sha": "5c1a4f82afba",
+ "base_commit": "bf6ed19",
+ "html_igual_a_commit": false,
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "reloj": "2027-01-04T10:00:00-03:00",
+ "zona": "America/Santiago",
+ "navegador": "Chromium 158.0.8127.36",
+ "resumen": {
+  "FAIL": 21,
+  "NOT_RUN": 1,
+  "PASS": 2
+ },
+ "comprobaciones": {
+  "total": 43,
+  "FAIL": 25,
+  "NOT_RUN": 1,
+  "PASS": 17
+ },
+ "pruebas": [
+  {
+   "id": "e2_b1_relojes_identicos",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "ejecución",
+     "ok": false,
+     "detalle": "Error: page.evaluate: ReferenceError: SYNC_GEN is not defined\n    at eval (eval at evaluate (:311:30), <anonymous>:1:116)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+    }
+   ],
+   "actual": null,
+   "ms": 3394
+  },
+  {
+   "id": "e2_b1_relojes_desfasados",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "ejecución",
+     "ok": false,
+     "detalle": "Error: page.evaluate: ReferenceError: SYNC_GEN is not defined\n    at eval (eval at evaluate (:311:30), <anonymous>:1:116)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+    }
+   ],
+   "actual": null,
+   "ms": 3189
+  },
+  {
+   "id": "e2_b1_reloj_cambia_en_sesion",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "ejecución",
+     "ok": false,
+     "detalle": "Error: page.evaluate: ReferenceError: SYNC_GEN is not defined\n    at eval (eval at evaluate (:311:30), <anonymous>:1:116)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+    }
+   ],
+   "actual": null,
+   "ms": 3208
+  },
+  {
+   "id": "e2_b1_simultaneo_mismo_registro",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "ejecución",
+     "ok": false,
+     "detalle": "Error: page.evaluate: ReferenceError: SYNC_GEN is not defined\n    at eval (eval at evaluate (:311:30), <anonymous>:1:116)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+    }
+   ],
+   "actual": null,
+   "ms": 3026
+  },
+  {
+   "id": "e2_b1_combinado_se_sube",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "ejecución",
+     "ok": false,
+     "detalle": "Error: page.evaluate: ReferenceError: SYNC_GEN is not defined\n    at eval (eval at evaluate (:311:30), <anonymous>:1:116)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+    }
+   ],
+   "actual": null,
+   "ms": 3210
+  },
+  {
+   "id": "e2_b1_borrados_persistentes",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "ejecución",
+     "ok": false,
+     "detalle": "Error: page.evaluate: ReferenceError: SYNC_GEN is not defined\n    at eval (eval at evaluate (:311:30), <anonymous>:1:116)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+    }
+   ],
+   "actual": null,
+   "ms": 3565
+  },
+  {
+   "id": "e2_b1_aislamiento_en_curso",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "ejecución",
+     "ok": false,
+     "detalle": "Error: page.evaluate: ReferenceError: SYNC_GEN is not defined\n    at eval (eval at evaluate (:311:30), <anonymous>:1:116)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+    }
+   ],
+   "actual": null,
+   "ms": 3461
+  },
+  {
+   "id": "e2_b1_paso_v1_a_v2",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "ejecución",
+     "ok": false,
+     "detalle": "Error: page.evaluate: ReferenceError: SYNC_GEN is not defined\n    at eval (eval at evaluate (:311:30), <anonymous>:1:39)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+    }
+   ],
+   "actual": null,
+   "ms": 2063
+  },
+  {
+   "id": "e2_b1_respaldos_tras_recargar",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "ejecución",
+     "ok": false,
+     "detalle": "Error: page.evaluate: ReferenceError: SYNC_GEN is not defined\n    at eval (eval at evaluate (:311:30), <anonymous>:1:25)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+    }
+   ],
+   "actual": null,
+   "ms": 5013
+  },
+  {
+   "id": "e2_b1_d1_real",
+   "status": "NOT_RUN",
+   "checks": [
+    {
+     "nombre": "sincronización contra el D1 real de Cloudflare con dos equipos físicos",
+     "ok": null,
+     "detalle": "NOT_RUN: este entorno no llega a Cloudflare; las pruebas e2_b1_* usan el código real del servidor (worker/index.js) con SQLite en memoria y dos navegadores independientes"
+    }
+   ],
+   "actual": null,
+   "ms": 0
+  },
+  {
+   "id": "e2_b2_inventario_entre_semanas",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "ejecución",
+     "ok": false,
+     "detalle": "Error: page.evaluate: ReferenceError: asignacionStock is not defined\n    at window.__semanaArroz (<anonymous>:11:95)\n    at eval (eval at evaluate (:311:30), <anonymous>:1:5)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+    }
+   ],
+   "actual": null,
+   "ms": 300
+  },
+  {
+   "id": "e2_b2_validador_precios",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "ejecución",
+     "ok": false,
+     "detalle": "Error: page.evaluate: ReferenceError: validaPrecio is not defined\n    at eval (eval at evaluate (:311:30), <anonymous>:1:98)\n    at Array.map (<anonymous>)\n    at eval (eval at evaluate (:311:30), <anonymous>:1:79)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+    }
+   ],
+   "actual": null,
+   "ms": 301
+  },
+  {
+   "id": "e2_b2_mayorista_e_historial",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "2 kg: el mayorista exige 6 envases (desembolso $9.000) y conviene el minorista (2 × $2.000 = $4.000)",
+     "ok": false,
+     "detalle": [
+      {
+       "t": "Mayorista 10",
+       "env": 2,
+       "costo": 3000,
+       "min": null
+      },
+      {
+       "t": "Unimarc",
+       "env": 2,
+       "costo": 4000,
+       "min": null
+      }
+     ]
+    },
+    {
+     "nombre": "10 kg: mayorista 10 × $1.500 = $15.000 frente a $20.000; conviene el mayorista",
+     "ok": true,
+     "detalle": [
+      {
+       "t": "Mayorista 10",
+       "env": 10,
+       "costo": 15000,
+       "min": null
+      },
+      {
+       "t": "Unimarc",
+       "env": 10,
+       "costo": 20000,
+       "min": null
+      }
+     ]
+    },
+    {
+     "nombre": "quitar el precio (botón real) lo saca de los vigentes y lo deja en el historial con precio, fecha, fecha de retiro y motivo; sigue tras recargar",
+     "ok": false,
+     "detalle": {
+      "activo": false,
+      "hist": [],
+      "enPantalla": null,
+      "minimoVisible": false
+     }
+    },
+    {
+     "nombre": "la ficha muestra el mínimo de compra del precio mayorista",
+     "ok": false,
+     "detalle": false
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "r": {
+     "dos": [
+      {
+       "t": "Mayorista 10",
+       "env": 2,
+       "costo": 3000,
+       "min": null
+      },
+      {
+       "t": "Unimarc",
+       "env": 2,
+       "costo": 4000,
+       "min": null
+      }
+     ],
+     "diez": [
+      {
+       "t": "Mayorista 10",
+       "env": 10,
+       "costo": 15000,
+       "min": null
+      },
+      {
+       "t": "Unimarc",
+       "env": 10,
+       "costo": 20000,
+       "min": null
+      }
+     ]
+    },
+    "h": {
+     "activo": false,
+     "hist": [],
+     "enPantalla": null,
+     "minimoVisible": false
+    }
+   },
+   "ms": 1350
+  },
+  {
+   "id": "e2_b2_presupuesto_mes_anio",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "ejecución",
+     "ok": false,
+     "detalle": "Error: tiempo agotado (240 s): la prueba no terminó"
+    }
+   ],
+   "actual": null,
+   "ms": 240009
+  },
+  {
+   "id": "e2_b2_boleta_dos_equipos",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "ejecución",
+     "ok": false,
+     "detalle": "Error: page.evaluate: ReferenceError: SYNC_GEN is not defined\n    at eval (eval at evaluate (:311:30), <anonymous>:1:116)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+    }
+   ],
+   "actual": null,
+   "ms": 2516
+  },
+  {
+   "id": "e2_b3_alergia_y_fijadas_en_calendario",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "ejecución",
+     "ok": false,
+     "detalle": "Error: page.evaluate: ReferenceError: chocaPlan is not defined\n    at eval (eval at evaluate (:311:30), <anonymous>:2:120)\n    at Array.map (<anonymous>)\n    at eval (eval at evaluate (:311:30), <anonymous>:2:25)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+    }
+   ],
+   "actual": null,
+   "ms": 11025
+  },
+  {
+   "id": "e2_b3_presupuesto_no_recorta_suficiencia",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "ejecución",
+     "ok": false,
+     "detalle": "Error: page.evaluate: ReferenceError: pendientesMes is not defined\n    at eval (eval at evaluate (:311:30), <anonymous>:2:22)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+    }
+   ],
+   "actual": null,
+   "ms": 15249
+  },
+  {
+   "id": "e2_b3_perfil_protegido_en_calendario",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "ejecución",
+     "ok": false,
+     "detalle": "Error: page.evaluate: ReferenceError: chocaPlan is not defined\n    at eval (eval at evaluate (:311:30), <anonymous>:3:73)\n    at Array.filter (<anonymous>)\n    at eval (eval at evaluate (:311:30), <anonymous>:3:46)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+    }
+   ],
+   "actual": null,
+   "ms": 11322
+  },
+  {
+   "id": "e2_b4_84_contra_73",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "ejecución",
+     "ok": false,
+     "detalle": "Error: page.evaluate: ReferenceError: pendientesMes is not defined\n    at eval (eval at evaluate (:311:30), <anonymous>:1:213)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+    }
+   ],
+   "actual": null,
+   "ms": 15529
+  },
+  {
+   "id": "e2_b4_migracion_no_revive_borrados",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "A) primera migración con borrados ya sincronizados: el 6 y el 7 siguen vacíos; los demás días se llenan con la plantilla (1100111)",
+     "ok": false,
+     "detalle": {
+      "a1": "1111111",
+      "a2": "1111111"
+     }
+    },
+    {
+     "nombre": "B) cambio de semana con la semana nueva borrada en otro equipo: queda vacía (0000000), también tras recargar",
+     "ok": false,
+     "detalle": {
+      "b1": "1111111",
+      "b2": "1111111"
+     }
+    },
+    {
+     "nombre": "B) la semana anterior queda guardada con sus fechas (1111111)",
+     "ok": true,
+     "detalle": "1111111"
+    },
+    {
+     "nombre": "C) control: sin datos de la semana nueva se sigue la anterior como plantilla (1111111)",
+     "ok": true,
+     "detalle": "1111111"
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "a1": "1111111",
+    "a2": "1111111",
+    "b1": "1111111",
+    "b2": "1111111",
+    "prev": "1111111",
+    "c1": "1111111"
+   },
+   "ms": 2372
+  },
+  {
+   "id": "e2_b4_porciones_consumidas",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "ejecución",
+     "ok": false,
+     "detalle": "TimeoutError: page.selectOption: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-cal-comi-cant=\"2027-01-04|Almuerzo\"]')\u001b[22m\n"
+    }
+   ],
+   "actual": null,
+   "ms": 31225
+  },
+  {
+   "id": "e2_b4_panel_practico_en_pantalla",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "datos completos para el cálculo independiente (4 recetas, sin nutrientes ni precios faltantes)",
+     "ok": true,
+     "detalle": {
+      "faltan": [],
+      "tot": {
+       "kcal": 2647.9724999999994,
+       "prot": 198.72305,
+       "costo": 5842.686888021227,
+       "faltaPrecio": 0,
+       "faltaNut": 0
+      }
+     }
+    },
+    {
+     "nombre": "pantalla: calorías 2648 = cálculo independiente 2648 = 2.648 (prompt)",
+     "ok": true,
+     "detalle": {
+      "ui": "Calorías planificadas: 2648 kcal, 115 % de la meta estimada",
+      "indep": 2647.9724999999994
+     }
+    },
+    {
+     "nombre": "pantalla: proteína 199 g (círculo) y 199 g (detalle) = cálculo independiente 198.7 g ≈ 198,7",
+     "ok": true,
+     "detalle": {
+      "circ": "Proteínas: 199 g, 212 % de la meta estimada",
+      "mac": "199 g",
+      "indep": 198.72305
+     }
+    },
+    {
+     "nombre": "pantalla: costo del día 5843 = cálculo independiente 5843 = $5.843 (prompt)",
+     "ok": true,
+     "detalle": {
+      "ui": "5843",
+      "txt": "$5.843",
+      "indep": 5842.686888021227
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "ui": {
+     "circ": [
+      "Calorías planificadas: 2648 kcal, 115 % de la meta estimada",
+      "Proteínas: 199 g, 212 % de la meta estimada",
+      "Reparto de energía: proteínas 30 %, carbohidratos 44 %, grasas 26 %"
+     ],
+     "macs": [
+      "Proteínas 199 g30 %",
+      "Carbohidratos 294 g44 %",
+      "Grasas 77 g26 %",
+      "Fibra42 g"
+     ],
+     "costo": "5843",
+     "costoTxt": "$5.843"
+    },
+    "tot": {
+     "kcal": 2647.9724999999994,
+     "prot": 198.72305,
+     "costo": 5842.686888021227,
+     "faltaPrecio": 0,
+     "faltaNut": 0
+    }
+   },
+   "ms": 1644
+  },
+  {
+   "id": "e2_b5_teclado_calendario",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "con Tab se llega a «día siguiente» y Enter cambia al martes 5",
+     "ok": true,
+     "detalle": {
+      "tabs": 22,
+      "dia": {
+       "fecha": "2027-01-05",
+       "tit": "martes 5 de enero2027"
+      }
+     }
+    },
+    {
+     "nombre": "el control con foco se ve (contorno o sombra de foco visibles)",
+     "ok": true,
+     "detalle": {
+      "outline": "auto",
+      "ancho": "1px",
+      "sombra": "none"
+     }
+    },
+    {
+     "nombre": "con Tab se llega a «✓ Lo comí» y la barra espaciadora lo anota; si sale el aviso, el foco está en «Entendido» y Enter lo cierra",
+     "ok": false,
+     "detalle": {
+      "tabs": 22,
+      "comido": true,
+      "av": {
+       "abierto": true,
+       "foco": ""
+      }
+     }
+    },
+    {
+     "nombre": "«Mover» se abre con Enter, el foco entra a la ventana y Esc la cierra devolviendo el foco al botón",
+     "ok": false,
+     "detalle": {
+      "tabs": 26,
+      "abierto": {
+       "modal": true,
+       "focoDentro": false
+      },
+      "cerrado": {
+       "modal": false,
+       "foco": "2027-01-05|Almuerzo"
+      }
+     }
+    },
+    {
+     "nombre": "todos los botones y listas del panel tienen nombre accesible",
+     "ok": true,
+     "detalle": []
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "t1": 22,
+    "t2": 22,
+    "t3": 26,
+    "foco": {
+     "outline": "auto",
+     "ancho": "1px",
+     "sombra": "none"
+    },
+    "dia": {
+     "fecha": "2027-01-05",
+     "tit": "martes 5 de enero2027"
+    },
+    "av": {
+     "abierto": true,
+     "foco": ""
+    },
+    "abierto": {
+     "modal": true,
+     "focoDentro": false
+    },
+    "cerrado": {
+     "modal": false,
+     "foco": "2027-01-05|Almuerzo"
+    }
+   },
+   "ms": 2823
+  },
+  {
+   "id": "e2_b5_foto_faltante",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "la foto que no existe no queda como imagen rota: se cambia por un marcador neutro (no la foto de otra receta)",
+     "ok": true,
+     "detalle": {
+      "rotas": [],
+      "sinFoto": 1,
+      "marcadores": 2,
+      "nombres": [
+       "Receta QA con foto que no existe",
+       "360",
+       "7",
+       "79"
+      ],
+      "texto": true
+     }
+    },
+    {
+     "nombre": "las dos comidas se muestran con su nombre y marcador (con y sin foto)",
+     "ok": true,
+     "detalle": {
+      "rotas": [],
+      "sinFoto": 1,
+      "marcadores": 2,
+      "nombres": [
+       "Receta QA con foto que no existe",
+       "360",
+       "7",
+       "79"
+      ],
+      "texto": true
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "rotas": [],
+    "sinFoto": 1,
+    "marcadores": 2,
+    "nombres": [
+     "Receta QA con foto que no existe",
+     "360",
+     "7",
+     "79"
+    ],
+    "texto": true
+   },
+   "ms": 2652
+  }
+ ]
+}

@@ -643,7 +643,7 @@ async function casoMotor(nav, base, c){
         actual.slots = slots;
         cs.push(chk("motor: 31 fechas, 124 slots únicos, 0 fuera de enero, viernes 1 y domingo 31", slots && slots.fechas===31 && slots.slots===124 && !slots.fuera && slots.vie===4 && slots.dom===6, null));
       }
-      const app = await pag.evaluate(()=>{ S.prefs.vistaCal = "mes"; guardar("prefs"); ir("semana"); render(); const t = __t(document.body.innerHTML);
+      const app = await pag.evaluate(()=>{ S.prefs.vistaCal = "mes"; guardar("prefs"); ir("semana"); render(); const t = (document.querySelector("#vista")||document.body).innerText;   // solo lo visible (no el código del script)
         return {selectorMes: !!document.querySelector("[data-mes-cal], #mes-cal, select[data-cal-mes]"), enero: /enero\s*(de\s*)?2027/i.test(t), cuatroSemanas: (t.match(/Semana del /g)||[]).length, repite: /Repetir esta semana/.test(t)}; });
       actual.app = app;
       cs.push(chk("app: vista mensual con fechas civiles (selector de mes, enero 2027), sin repetir semanas por defecto", app.selectorMes && app.enero && !app.repite, app));
@@ -698,7 +698,26 @@ async function casoMotor(nav, base, c){
       cs.push(chk("app: proyección de precio etiquetada y último snapshot con aviso ante error de red", false, "NOT_RUN (P2)"));
     }
     if(c.id==="C03" || c.id==="C04"){
-      cs.push(chk("plan por fecha civil persistente / migración de plantillas", await pag.evaluate(()=>typeof S.planFechas!=="undefined"), "NOT_RUN: el plan se guarda por día de semana (P1)"));
+      const tiene = await pag.evaluate(()=>typeof S.planFechas!=="undefined" && typeof ponPlanFecha==="function");
+      if(!tiene) cs.push(chk("plan por fecha civil persistente / migración de plantillas", false, "NOT_RUN: el plan se guarda por día de semana (P1)"));
+      else if(c.id==="C03"){
+        const r = await pag.evaluate(()=>new Promise(ok=>preparaPlanificador(()=>{
+          const rec = S.recetas.find(x=>x.momento==="almuerzo" && compatibilidad(x).ok), otra = S.recetas.find(x=>x.momento==="cena" && compatibilidad(x).ok);
+          ponPlanFecha("2027-01-31", "Almuerzo", {rec:rec.id, porciones:1}); ponPlanFecha("2027-01-31", "Cena", {rec:otra.id, porciones:1, fijo:true});
+          setTimeout(()=>{ const g = JSON.parse(localStorage.getItem("ma_prefs")||"{}").planFechas || {};
+            ok({guardado: (g["2027-01-31|Almuerzo"]||{}).rec===rec.id && (g["2027-01-31|Cena"]||{}).fijo===true, mismoDato: planDeFecha("2027-01-31","Almuerzo").rec===rec.id,
+                semanaActualIntacta: S.prefs.planLunes==="2027-01-04"}); }, 500); })));
+        actual.app = r;
+        cs.push(chk("app: cambio del 31/01 guardado por fecha (persistente), fijada conservada, semana actual intacta", r.guardado && r.mismoDato && r.semanaActualIntacta, r));
+      } else {
+        const r = await pag.evaluate(()=>{ S.plan = {"0|Almuerzo":{rec:"x", porciones:1}}; delete S.prefs.planFechas; delete S.prefs.planLunes;
+          migraPlanFechas(); const t1 = JSON.stringify([S.plan, S.prefs.planFechas, S.prefs.planLunes]); migraPlanFechas();
+          const t2 = JSON.stringify([S.plan, S.prefs.planFechas, S.prefs.planLunes]);
+          return {idempotente: t1===t2, sinHistoria: Object.keys(planFechas()).every(k=>k>="2027-01-04"), plantilla: S.plan["0|Almuerzo"].rec==="x", reversion: typeof revierteMigracionPlan==="function"}; });
+        actual.app = r;
+        cs.push(chk("app: migración idempotente, sin fechas pasadas inventadas, plantilla conservada, con reversión", r.idempotente && r.sinHistoria && r.plantilla && r.reversion, r));
+        cs.push(chk("usuario B no lee/escribe el plan de A (datos por navegador y por código de cuenta)", false, "NOT_RUN: requiere dos cuentas de sincronización reales (servidor); sin cambios en el servidor en esta etapa"));
+      }
     }
     cs.push(chk("sin errores de página", !errores.length, errores.slice(0,3)));
   } catch(e){ cs.push(chk("ejecución", false, String(e).slice(0, 300))); }

@@ -1298,3 +1298,14 @@ Detalle, evidencia y resultados: docs/QA_FASE_3.md. Reglas nuevas:
 - Estado efectivo único (`estadoPlanActual`) en todas las pantallas; huella del perfil protegido invalida el plan.
 - Dinero: `saneaDinero`, `F3.refBoleta`, `pagosConfirmados`, `F3.saldoPeriodo`, `S.prefs.presMeses`, `reservaSemanal`.
 - Stock: `F3.asignaLotes` por fecha de consumo; sin cantidad = se compra (reemplaza §67).
+## 77. ETAPA 1: CALENDARIO CIVIL Y PANEL DEL DÍA (2026-12-22, rama fase-4-calendario-panel, PR borrador)
+Detalle, caso práctico y resultados: docs/ETAPA_1_CALENDARIO.md. Reglas nuevas:
+  1. El plan se guarda por fecha civil (prefs.planFechas, «AAAA-MM-DD|Franja»). S.plan es la semana que se ve
+     (prefs.planLunes); fuera de «Mi semana» siempre es la semana actual. Un mes no son cuatro semanas fijas.
+  2. La migración del plan semanal nunca inventa fechas pasadas, guarda respaldo, es idempotente y reversible.
+  3. Tres costos distintos, nunca sumados entre sí: estimado (solo precios de referencia), proporcional con tus
+     precios (lo que se usa) y desembolso efectivo (compras anotadas ese día). Un costo proporcional nunca se muestra
+     como dinero pagado. Precio faltante = «faltan precios», nunca $0.
+  4. Planificado y consumido son datos separados: «Lo comí» anota una vez (referencia fecha|comida) y se puede deshacer.
+  5. Torta de macros = % de energía con 4/4/9 kcal por gramo; sin datos no se dibuja.
+

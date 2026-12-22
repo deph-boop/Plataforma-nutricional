@@ -155,10 +155,17 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.100 | QA3-01: presupuesto ajustado deja la semana en 65–74 % de la meta estimada (se avisa) | Hecho: decisión del propietario, la suficiencia manda (QA_FASE_3 §8) | 4.99 |
 | 4.101 | QA3-02: restricciones y perfiles por persona del hogar (P06) | Pendiente (P1) | 4.99 |
 | 4.102 | QA3-03: capacidad del congelador (P15) | Pendiente (P1) | 4.99 |
-| 4.103 | QA3-04: vista mensual civil y plan por fecha con migración (C01–C04) | Pendiente (P1) | 4.99 |
 | 4.104 | QA3-05: Workers Builds falla en todas las ramas que no son main (config = main) | Diagnosticado (QA_FASE_3 §8.4); falta database_id de D1 o desactivar builds de ramas (propietario) | 4.99 |
 | 4.106 | QA fase 3 · 2.ª ronda: correcciones de la auditoría externa y matriz más estricta (260 comprobaciones) | Hecho en qa/fase-3-p0 (24 PASS; P0 23/25), sin publicar; espera 2.ª auditoría | 4.99 |
+| 4.103 | QA3-04: vista mensual civil y plan por fecha con migración (C01–C04) | Hecho en rama fase-4-calendario-panel (C04: falta prueba con dos cuentas reales) | 4.99 |
 | 4.105 | QA3-06: Safari real y VoiceOver (C06) | Pendiente (prueba manual en iPhone) | 4.99 |
 | 4.107 | QA fase 3 · 3.ª ronda: C1–C8 de la 2.ª auditoría independiente (motor financiero, versión del plan, suficiencia independiente, boletas, lotes, mes civil, hogar, accesibilidad) | Hecho en qa/fase-3-p0 (26 PASS; P0 25/25; ronda3 99/101), sin publicar; espera la 3.ª auditoría | 4.106 |
 | 4.108 | Pruebas manuales: VoiceOver/Safari en iPhone, zoom del sistema iOS, sincronización real entre dos equipos contra D1 | Pendiente (propietario) | 4.107 |
 | 4.109 | Menús individuales por integrante del hogar; vida útil abierta por producto para granel | Pendiente (P1) | 4.107 |
+| 4.109 | Etapa 1: calendario civil, plan por fecha, panel del día, presupuesto del día, caso práctico | Hecho (rama fase-4-calendario-panel, PR borrador) | 4.103 |
+| 4.110 | Etapa 1 · auditoría E1: rango acotado, migración/reversión, precios desconocidos, costos separados, consumo ligado a receta, presupuesto por mes | Hecho en PR #5 (142/144 PASS; NOT_RUN servidor D1, BLOCKED Safari/VoiceOver), sin publicar; espera auditoría | 4.109 |
+| 4.111 | Probar sincronización real con dos cuentas en el servidor (D1) y relojes desfasados | Parcial: relojes desfasados, iguales y cambiados en la sesión probados con el código real del servidor sobre SQLite (etapa 2); falta el D1 real de Cloudflare | 4.110 |
+| 4.112 | Etapa 2 · auditoría E1 del PR #5: sincronización por revisiones, inventario acumulado, validador de precios, mayorista e historial, mes civil único, comidas que chocan, 84 contra 73, migración sin revivir borrados, porciones consumidas | Implementado y probado (etapa 2: 24 PASS, 1 NOT_RUN), sin publicar; espera auditoría | 4.110 |
+| 4.113 | Sacar recetario.json (1,3 MB) del HTML, como el catálogo (§66): el HTML está a 1,1 KB del tope de 2 MiB | Pendiente | 4.112 |
+| 4.107 | Etapa 2: compra manual única (precio + lote + gasto), descuento al marcar «Lo comí», hidratación, frutas/verduras, alertas con alternativas | Pendiente | 4.106 |
+| 4.108 | Etapa 3: fuentes de micronutrientes (SOURCES.md), barras solo con datos y referencias aplicables, optimizador con las 9 prioridades | Pendiente | 4.107 |

@@ -59,3 +59,6 @@ No está en el workflow semanal porque requiere las descargas USDA (data/raw/, n
   (últimas 4 semanas, La Araucanía, calidad primera) y hace commit → Cloudflare publica solo. Botón manual: Actions → "Precios ODEPA semanales" → Run workflow.
 - Exportación actual: versión 2026-s48, 102 alimentos, 190 precios; 177/190 coinciden ±1% con los cargados a mano en la app v1.4.
 - 2026-12-22 · QA fase 3, 3.ª ronda: sin importaciones nuevas ni cambios de fuentes (solo lógica de la app y pruebas con datos sintéticos).
+
+- 2026-12-22 (Etapa 1, auditoría E1, PR #5): sin importaciones nuevas; las pruebas usan el snapshot local snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2.
+- 2026-12-22 (Etapa 2, auditoría E1 del PR #5): sin importaciones nuevas ni cambios de fuentes; pruebas con datos sintéticos y el snapshot local snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2.

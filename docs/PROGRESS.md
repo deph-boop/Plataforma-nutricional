@@ -1,5 +1,27 @@
 # Progreso
 
+## Estado actual (2026-12-22) — ETAPA 2 · AUDITORÍA E1 DEL PR #5 (rama fase-4-calendario-panel, PR #5 borrador, sin publicar)
+- Correcciones de los 5 bloques de la auditoría (docs/ETAPA_2_AUDITORIA_E1.md):
+  - sincronización por revisiones del servidor (409 si otro equipo escribió antes), sellos de Lamport, lápidas y aislamiento en curso;
+  - inventario acumulado por fecha y validador único de precios;
+  - mayorista con mínimo e historial de precios; una sola cuenta del mes civil;
+  - reemplazo de comidas que chocan (también fijadas) y «No se encontró una alternativa adecuada dentro del presupuesto»;
+  - «84 contra 73» explicado: eran ensaladas incluidas en el almuerzo;
+  - la migración ya no revive borrados; porciones consumidas aparte de las planificadas;
+  - el panel práctico se verificó en pantalla.
+- Hallazgo nuevo corregido: al cambiar de cuenta, un guardado tardío copiaba el código de sincronización a la otra cuenta.
+- Pruebas (commit 9980c38, html cdbf83b1d259):
+  - etapa 2: 24 PASS, 1 NOT_RUN (125/126); antes, con 41ffd82: 2 PASS, 21 FAIL;
+  - etapa 1: 144/146;
+  - matriz: 29 PASS, 4 NOT_RUN, 1 BLOCKED (264/269);
+  - ronda 3: 99/101;
+  - auditoría: 0 errores;
+  - pytest: 96 OK, 1 omitida (USDA, sin red).
+- Pendiente:
+  - D1 real y lector de pantalla real;
+  - el HTML queda a 1,1 KB del tope de 2 MiB (siguiente paso: sacar recetario.json del HTML).
+- Próxima acción: nueva auditoría independiente del PR #5. No fusionar, publicar ni desplegar.
+
 ## Estado actual (2026-12-22) — QA FASE 3 · P0, 3.ª RONDA (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
 - 2.ª auditoría independiente (ChatGPT) → 8 correcciones: motor financiero único en todas las pantallas (regresión
   40.000/30.000/20.000 → exceso 10.000), plan atado a su versión e invalidado por cualquier dato de planificación,
@@ -12,6 +34,14 @@
   1 omitida. Auditoría 0 errores. Detalle: docs/QA_FASE_3.md §9.
 - Próxima acción: 3.ª auditoría independiente; después rebasar PR #5 (calendario 2027) sobre estos commits. No fusionar
   ni publicar sin autorización.
+## Estado actual (2026-12-22) — ETAPA 1 · AUDITORÍA E1 (rama fase-4-calendario-panel, PR #5 borrador, sin publicar)
+- Rebasada sobre qa/fase-3-p0 (PR #4, 2.ª ronda). Corregidas las 7 correcciones de la auditoría (docs/ETAPA_1_CALENDARIO.md §8):
+  rango acotado, migración sin fechas pasadas y reversión sin pérdidas, aislamiento por cuenta, precios desconocidos
+  en todas las rutas, 4 costos separados, «Lo comí» ligado a la receta, presupuesto por mes civil.
+- Pruebas (commit c4b4b11, html 5c1a4f82afba): etapa 1 142/144 PASS (1 NOT_RUN servidor D1, 1 BLOCKED Safari/VoiceOver);
+  matriz 27 PASS, 2 FAIL (P06, P15, pendientes del PR #4), 4 NOT_RUN, 1 BLOCKED; pytest 96 OK, 1 omitida (USDA); auditoría 0 errores.
+- Los textos E1-01…E1-14 no llegaron; se mapeó por la lista de 7 correcciones.
+- Próxima acción: auditoría independiente del PR #5. No fusionar ni publicar sin autorización.
 
 ## Estado actual (2026-12-22) — QA FASE 3 · P0, 2.ª RONDA (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
 - La auditoría externa aceptó solo F02–F04 de la 1.ª ronda. Corregido según la decisión del propietario: estado
@@ -25,6 +55,15 @@
   desactivar builds de ramas (decisión del propietario, QA3-05).
 - Próxima acción: segunda auditoría independiente (ChatGPT); luego rebasar PR #5 sobre esta rama. No fusionar ni
   publicar sin autorización.
+## Estado actual (2026-12-22) — ETAPA 1: CALENDARIO CIVIL Y PANEL DEL DÍA (rama fase-4-calendario-panel, PR borrador, sin publicar)
+- Encargo «Prompt maestro complementario» (docs/ETAPA_1_CALENDARIO.md, MASTER_SPEC §77). Apilada sobre qa/fase-3-p0.
+- Hecho: vista Mes con fechas reales (cualquier mes y año), plan guardado por fecha (migración con respaldo, sin
+  inventar fechas, reversible), panel del día con 3 círculos y Planificado/Consumido, presupuesto del día (estimado,
+  pagado, desembolso, proyecciones, saldo), tarjetas por comida con Lo comí/Cambiar/Mover/Preparación.
+- Caso práctico §8 verificado: 2.648 kcal, 198,7 g prot., $5.843, 30/44/26 %.
+- Pruebas: etapa 1 6/6 PASS; matriz 27 PASS (antes 24); pytest 96 + 1 omitida; auditoría 0 errores.
+- Próxima acción (si el propietario aprueba): etapa 2 (compra manual única + congeladora + descuento al comer,
+  hidratación, frutas/verduras, alertas con alternativas).
 
 ## Estado actual (2026-12-22) — QA FASE 3 · P0 (rama qa/fase-3-p0, PR borrador, sin publicar)
 - Matriz de 34 casos del propietario (docs/QA_FASE_3.md, MASTER_SPEC §76). main y PR #3: 0 PASS. Esta rama: 24 PASS,

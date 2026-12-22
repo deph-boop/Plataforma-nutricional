@@ -1,4 +1,17 @@
 # Cambios
+## 2026-12-22 · Etapa 2 · auditoría E1 del PR #5 (rama fase-4-calendario-panel, borrador, sin publicar)
+- worker: /api/sync2 con revisiones y escritura condicional (409). La API v1 solo lee una vez que la cuenta usa la v2.
+- app: sincronización por registro con sellos de Lamport, lápidas, mezcla a tres vías, subida de lo combinado y
+  cancelación al cambiar de cuenta o código. Botón para recuperar lo que había en el equipo. Un cambio de cuenta ya
+  no copia el código de sincronización a la otra cuenta.
+- app: inventario acumulado por fecha (también lo cocinado); validador único de precios; precio mayorista con mínimo;
+  historial de precios quitados; una sola cuenta del mes civil (panel del día y Presupuesto).
+- app: comidas que chocan con el perfil se avisan en el mes y se reemplazan al completar; «No se encontró una
+  alternativa adecuada dentro del presupuesto»; el botón «Completar» cuenta solo las comidas obligatorias.
+- app: la migración no revive borrados; «Lo comí» con porción consumida; el aviso deja el foco en «Entendido» y el foco
+  vuelve al botón tras redibujar.
+- qa: qa/etapa2/etapa2.mjs (25 grupos); la captura de etapa 1 ya no oculta la barra de pestañas; tope de tiempo por
+  prueba.
 ## 2026-12-22 · QA fase 3 · P0, 3.ª ronda (rama qa/fase-3-p0, borrador, sin publicar)
 - app: motor financiero único (F3.finanzas) en Inicio, Mi semana, Compras, Presupuesto, resumen y menús alternativos;
   plan atado a su versión e invalidado por peso, estatura, actividad, objetivo, metas, hogar, integrantes y más; importar
@@ -11,6 +24,16 @@
 - app: integrantes del hogar con sus alergias, dieta y exclusiones; accesibilidad (etiquetas unidas al renderizar,
   Tab atrapado en ventanas).
 - qa/fase3: ronda3.mjs (101 comprobaciones) y matriz con 268.
+## 2026-12-22 · Etapa 1, auditoría E1 (rama fase-4-calendario-panel, PR #5 borrador, sin publicar)
+- app: planificar el mes / volver a armar un día tocan solo las fechas pedidas (solo espacios vacíos de hoy en
+  adelante y del mes elegido); migración sin fechas pasadas, con plantilla y aviso; revertir guarda aparte lo editado
+  («Recuperar»); datos aislados por cuenta en un mismo equipo; sincronización que combina plan por fecha,
+  presupuestos por mes y gastos entrada por entrada.
+- app: precio desconocido, inválido o de ingrediente eliminado = «≥»/«sin precio» en todas las vistas (nunca $0);
+  presupuesto del día con referencia, costo real, despensa ya pagada y por comprar; origen de precios por receta;
+  presupuesto del mes civil; «Lo comí» ligado a la receta; Quincena con fechas reales; aviso de receta que ya no
+  cumple restricciones en la tarjeta del día; lectura con zoom 200 %.
+- qa/etapa1: 25 grupos y 144 comprobaciones por valores (19 grupos nuevos de pruebas negativas), capturas con hash.
 ## 2026-12-22 · QA fase 3 · P0, 2.ª ronda (rama qa/fase-3-p0, borrador, sin publicar)
 - app: estado efectivo del plan en Inicio, Mi semana, Compras y resumen; invalidación por cambio de perfil protegido;
   semana sin presión de precio como referencia de suficiencia; restricciones estrictas en fijadas, sobras, elección
@@ -19,6 +42,14 @@
   (pagado + pendiente); presupuesto por mes civil con navegación; reserva una sola vez; stock por fecha de consumo y
   sin cantidad = se compra; guardado inmediato al cerrar/recargar; foto rota → marcador 🍲.
 - qa/fase3: matriz con 260 comprobaciones desde la UI real; tabla_md.py genera «esperado vs obtenido».
+## 2026-12-22 · Etapa 1: calendario civil y panel del día (rama fase-4-calendario-panel, borrador, sin publicar)
+- app: vista Mes con fechas reales (selector de mes y año, ‹ ›, 12 meses, semanas del mes, planificar semana o mes
+  sin repetir la semana anterior). Plan guardado por fecha en prefs.planFechas (S.plan = semana que se ve);
+  migración con respaldo, idempotente y reversible, sin inventar fechas pasadas. Navegar semanas ‹ ›.
+- app: panel del día con fecha centrada, 3 círculos (calorías, proteínas, torta de macros 4/4/9), Planificado /
+  Consumido, presupuesto del día (estimado, pagado, ahorro, desembolso, proyecciones semana/mes, saldo) y tarjetas
+  por comida (foto, hora, porciones, macros, tiempo, precios, ingredientes, Lo comí, Cambiar, Mover, Preparación).
+- qa/etapa1/etapa1.mjs (6 grupos) + tests/test_etapa1_calendario.py (4). Matriz fase 3: C01–C04 actualizados.
 ## 2026-12-22 · QA fase 3 · P0 (rama qa/fase-3-p0, borrador, sin publicar)
 - app: motor puro F3 (dinero CLP, envases/desembolso, estados de compra, pagos idempotentes, fechas civiles, perfiles
   protegidos, estados del plan). Presupuesto con validador único («$ 40.000» ok; negativo, NaN, ∞, decimales no),

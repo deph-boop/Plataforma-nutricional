@@ -21,6 +21,19 @@ def test_worker_sync():
     assert o["otraCuenta"] == {"claves": {}}          # otra persona no ve nada
     assert o["malaClave"] == 400 and o["malosDatos"] == 400
     assert o["guardaToken"] == 0                      # en la base no queda el token, solo su SHA-256
+    # versión 2 (Etapa 2): revisiones numeradas por el servidor, escritura condicionada a la base
+    assert o["v2vacio"] == {"revs": {}}
+    assert o["v2primera"] == [200, {"ok": True, "rev": 1}]
+    assert o["v2baseVieja"][0] == 409 and o["v2baseVieja"][1]["rev"] == 1
+    assert o["v2segunda"] == [200, {"ok": True, "rev": 2}]
+    assert o["v2baja"] == [200, {"rev": 2, "partes": ["2g.ccc", "ddd"]}]
+    assert o["v2lista"] == {"revs": {"registro": 2}}
+    assert o["v2carrera"] == [200, 409]                # dos equipos con la misma base: entra solo uno
+    assert o["v2trasCarrera"]["rev"] == 3 and len(o["v2trasCarrera"]["partes"]) == 1
+    assert o["v2partesViejas"] == 2                     # se guarda la revisión anterior (lectores en curso), no todas
+    assert o["v2baseInvalida"] == 400 and o["v2baseTexto"] == 400
+    assert o["v2otraCuenta"] == {"revs": {}} and o["v2otraCuentaLee"] == 404
+    assert o["v1bloqueada"] == 410 and o["v1lecturaOk"] == 200
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="requiere Node")
