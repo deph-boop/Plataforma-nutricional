@@ -497,6 +497,8 @@ const minutosReceta = r => (n(r.minPrep)||0)+(n(r.minCoc)||0) || null;
 const despensaPorVencer = () => [];
 const metas = () => ({kcal:2000, prot:110, fib:25});
 const maxSemana = () => S.prefs.sinLimite ? null : Math.max(0, n(S.prefs.presupuesto));   // QA fase 3 (stub)
+const reservaSemanal = () => S.prefs.reserva==null ? 10 : n(S.prefs.reserva);   // QA fase 3 (stub)
+var F3 = {huellaPerfil: () => "{}"};   // QA fase 3 (stub: huella del perfil)
 const calculaReceta = r => ({porPorcion:{kcal:r._k, prot:r._p, carb:50, fib:8}, costoPorcion:r._c, sinPrecio:[], faltan:[]});
 """ + block + """
 const a = planificaSemana("equilibrado"), b = planificaSemana("equilibrado"), e = planificaSemana("economico");
@@ -557,6 +559,8 @@ const minutosReceta = r => (n(r.minPrep)||0)+(n(r.minCoc)||0) || null;
 const despensaPorVencer = () => [];
 const metas = () => ({kcal:2000, prot:110, fib:25});
 const maxSemana = () => S.prefs.sinLimite ? null : Math.max(0, n(S.prefs.presupuesto));   // QA fase 3 (stub)
+const reservaSemanal = () => S.prefs.reserva==null ? 10 : n(S.prefs.reserva);   // QA fase 3 (stub)
+var F3 = {huellaPerfil: () => "{}"};   // QA fase 3 (stub: huella del perfil)
 const calculaReceta = r => ({porPorcion:{kcal:r._k, prot:r._p, carb:50, fib:8}, costoPorcion:r._c, sinPrecio:[], faltan:[]});
 """ + block + """
 const p1 = planificaSemana("equilibrado").plan;
@@ -1328,14 +1332,18 @@ const minutosReceta = r => (n(r.minPrep)||0)+(n(r.minCoc)||0) || null;
 const despensaPorVencer = () => [];
 const metas = () => ({kcal:2300, prot:150, fib:25});
 const maxSemana = () => S.prefs.sinLimite ? null : Math.max(0, n(S.prefs.presupuesto));   // QA fase 3 (stub)
+const reservaSemanal = () => S.prefs.reserva==null ? 10 : n(S.prefs.reserva);   // QA fase 3 (stub)
+var F3 = {huellaPerfil: () => "{}"};   // QA fase 3 (stub: huella del perfil)
 const calculaReceta = r => ({porPorcion:{kcal:r._k, prot:r._p, carb:50, fib:8}, costoPorcion:r._c, sinPrecio:[], faltan:[]});
 const costoElegido = id => PRECIO[id];
 const tengoEnCasa = id => { const x = S.despensa.find(d=>d.alim===id); return {hay: !!x, g: x ? x.g : null}; };
 """ + block + """
 const a = planificaSemana("equilibrado");
-S.despensa = [{alim:"huevo", g:null}];
+S.despensa = [{alim:"huevo", g:5000}];   // QA fase 3: solo el stock con cantidad conocida se descuenta de la caja
 const b = planificaSemana("equilibrado");
-console.log(JSON.stringify({a, b}));"""
+S.despensa = [{alim:"huevo", g:null}];
+const c = planificaSemana("equilibrado");
+console.log(JSON.stringify({a, b, c}));"""
     r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
     for k in ("a", "b"):
         plan, res = r[k]["plan"], r[k]["resumen"]
@@ -1352,12 +1360,17 @@ console.log(JSON.stringify({a, b}));"""
     assert r["a"]["resumen"]["caja"] == pytest.approx(r["a"]["resumen"]["costo"])  # sin despensa: caja = valor
     rb = r["b"]["resumen"]
     assert rb["caja"] < rb["costo"] - 7 * 150                                      # tus huevos no se vuelven a pagar
+    rc = r["c"]["resumen"]
+    assert rc["caja"] == pytest.approx(rc["costo"])                                # sin cantidad anotada no es gratis
 
 
-def test_despensa_sin_cantidad_no_se_compra():
-    """§67 Lo anotado en la despensa sin cantidad ("tengo avena") cuenta como que lo tienes: no va a la lista de compras."""
+def test_despensa_sin_cantidad_se_compra_y_se_avisa():
+    """QA fase 3 (auditoría, reemplaza la regla §67 anterior): solo se descuenta stock CUANTIFICADO, verificado y apto en la
+    fecha del consumo. Lo anotado sin cantidad ("tengo avena") ya no se da por tenido: se compra y la lista lo avisa."""
     html = HTML.read_text(encoding="utf-8")
-    assert html.count("if(t.hay && t.g==null)") == 2                                # lista de compras y resumen de la compra
+    assert "if(t.hay && t.g==null)" not in html                                      # la regla antigua ya no está
+    assert html.count("tengoEnCasaPara(id, demandasDe(id, mapa[id]))") == 2          # lista de compras y resumen de la compra
+    assert "data-sin-cantidad" in html
     assert 'id="dicta-desp"' in html and 'id="ver-diario"' in html
 
 

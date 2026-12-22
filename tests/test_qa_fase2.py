@@ -76,10 +76,11 @@ console.log(JSON.stringify({t, leche, vencidoIntacto: S.despensa.find(x=>x.id===
 def test_fijada_que_choca_con_alergia_no_se_respeta():
     """Una comida fijada (📌) se respeta, salvo que choque con una alergia (restricción obligatoria); el resumen lo avisa."""
     html = HTML.read_text(encoding="utf-8")
-    p = _bloque(html, "function planificaSemana(modo, evita){", "// espacios a decidir")
-    assert "compatibilidad(receta(s.rec)).alergia" in p and "fijosQuitados.push" in p
+    p = _bloque(html, "function planificaSemanaBase(modo, evita, opc = {}){", "// espacios a decidir")
+    # QA fase 3 (auditoría): toda restricción ESTRICTA (alergia, dieta estricta, exclusión) manda sobre fijadas y sobras
+    assert "const cc = compatibilidad(receta(s.rec));" in p and "if(cc.estricta)" in p and "fijosQuitados.push" in p
     c = _bloque(html, "function compatibilidad(rec, busca = alimento){", "function porcionesHogar(")
-    assert "return {ok: !motivos.length, motivos, alergia};" in c
+    assert "return {ok: !motivos.length, motivos, alergia, estricta" in c
     assert "choca" in _bloque(html, "function textoResumenPlan(u){", "/* §67 Vista")
 
 
@@ -89,11 +90,11 @@ def test_modo_seguro_no_deja_dias_muy_chicos_y_sin_presupuesto_no_es_exceso():
       mucho más chico que la porción típica del recetario para esa comida (refFranja);
     - «sin límite» solo si la persona lo elige (maximo null); 0 es un máximo real (sin dinero nuevo)."""
     html = HTML.read_text(encoding="utf-8")
-    p = _bloque(html, "function planificaSemana(modo, evita){", "function recetasDelDia(d)")
+    p = _bloque(html, "function planificaSemanaBase(modo, evita, opc = {}){", "function recetasDelDia(d)")
     assert "REF_GENERAL" not in p and "const factorDia = kcal => seg ? 1 :" in p and "0.7*refFranja[f]" in p
     t = _bloque(html, "function textoResumenPlan(u){", "/* §67 Vista")
     assert "const sinMax = u.maximo==null || u.sinLimite===true;" in t and "sin presupuesto" not in t
-    assert "quedan chicas para alguien en crecimiento" not in t and "F3.NO_CONFIRMA" in t and "profesional de salud" in t
+    assert "quedan chicas para alguien en crecimiento" not in t and "avisoEstadoPlan(ef)" in t and "profesional de salud" in t
 
 
 @pytest.mark.skipif(NODE is None, reason="node no instalado")

@@ -140,7 +140,7 @@ def test_app_usa_el_motor_en_dinero_y_resumen():
     plan = _bloque(html, "function planificaSemana(modo, evita){", "// PLANIFICADOR-FIN")
     assert "const maxP = maxSemana()" in plan and "maximo:maxP, sinLimite: maxP==null" in plan
     t = _bloque(html, "function textoResumenPlan(u){", "/* §67 Vista")
-    assert "F3.NO_CONFIRMA" in t and "no es prueba de que no exista" in t
+    assert "avisoEstadoPlan(ef)" in t and "const ef = estadoPlanActual(u);" in t and "no es prueba de que no exista" in t
     assert html.count("leeMontoUI(") >= 4                                           # perfil, bienvenida, editar, mes
     assert "function registraGasto(g)" in html and "x.verificado!==false" in html
 

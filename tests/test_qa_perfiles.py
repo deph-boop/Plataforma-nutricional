@@ -133,7 +133,10 @@ def test_perfiles_de_punta_a_punta_en_navegador():
             assert p["metas"]["getApp"] == pytest.approx(p["metas"]["getManual"])
         assert p["presupuesto"]["objetivo"] == pytest.approx(p["presupuesto"]["maximo"] * 0.9)
         b = p["presupuesto"]
-        assert b["consumoDentroMaximo"], p["id"]
+        # QA fase 3: o el consumo cabe en el máximo, o la app conservó la suficiencia y lo dice (nunca «apto» sin protocolo)
+        assert b["consumoDentroMaximo"] or (b["suficienciaProtegida"] and b["estadoPlan"]["compra"] == "excede"
+                                           and "no encontré un plan adecuado dentro de tu presupuesto" in b["estadoPlan"]["texto"]), p["id"]
+        assert b["estadoPlan"] and b["estadoPlan"]["aprobado"] is False, p["id"]
         # con precios faltantes o caja sobre el máximo, el presupuesto NO se da por confirmado
         if b["nSinPrecio"] or b["sinPrecioLista"] or not b["cajaDentroMaximo"]:
             assert b["presupuestoConfirmado"] is False
@@ -179,7 +182,8 @@ def test_perfiles_de_punta_a_punta_en_navegador():
         elif b["nSinPrecio"] or b["sinPrecioLista"]:
             assert b["estadoApp"]["pastilla"] == "no confirmado", p["id"]
         assert b["estadoApp"]["muestraMeta"] is (p["id"] != "J")
-        if "cobertura" in p and p["cobertura"]["pctKcal"] < 90:
+        # QA fase 3 (auditoría): sin umbral 90 %: la cobertura estimada se muestra SIEMPRE a los adultos (estimación, no certificación)
+        if "cobertura" in p:
             assert b["estadoApp"]["avisoCalorias"], p["id"]
     assert por_id["K-mani"]["restricciones"]["conMani"] == []
     l = por_id["L-sinpescado-sinhorno"]["restricciones"]

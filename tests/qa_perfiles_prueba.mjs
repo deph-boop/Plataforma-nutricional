@@ -77,7 +77,7 @@ async function evaluaPerfil(navegador, base, p){
     const div = document.createElement("div"); div.innerHTML = textoResumenPlan(S.prefs.ultimoPlan);
     const estadoApp = {pastilla: (div.querySelector(".pastilla")||{}).textContent || null,
       avisoMaximo: /supera tu máximo/.test(div.textContent), avisoNoConfirmado: /no está confirmado/.test(div.textContent),
-      avisoCalorias: /cubre cerca del/.test(div.textContent), muestraMeta: /\(meta \d/.test(div.textContent)};
+      avisoCalorias: /Cobertura estimada: cerca del \d+ %/.test(div.textContent), muestraMeta: /\(meta \d/.test(div.textContent)};
     // Cobertura del plan: promedio diario por persona (lo que muestra "Mi semana") vs la meta
     const dias = [0,1,2,3,4,5,6].map(d=>totalesDia(d).nut);
     const cobertura = {kcalDia: dias.reduce((t,x)=>t+x.kcal,0)/7, protDia: dias.reduce((t,x)=>t+x.prot,0)/7,
@@ -103,7 +103,8 @@ async function evaluaPerfil(navegador, base, p){
     const caja = {pagasHoy: LISTA_ULT.total, seUsaSemana: LISTA_ULT.uso, sinPrecio: LISTA_ULT.sinPrecio};
     ir("perfil"); render();
     const textoPerfil = document.body.innerText;
-    return {estadoApp, cajaApp: S.prefs.ultimoPlan.compra, caja, cobertura, prep, nRecetas:S.recetas.length, nCompat, nCompatPescado, metas:m, resumen:plan.resumen, nElegidas:elegidas.length,
+    const ep = estadoPlanActual();
+    return {estadoApp, estadoPlan: ep ? {estado: ep.estado, aprobado: ep.aprobado, compra: ep.compra.estado, texto: ep.texto} : null, cajaApp: S.prefs.ultimoPlan.compra, caja, cobertura, prep, nRecetas:S.recetas.length, nCompat, nCompatPescado, metas:m, resumen:plan.resumen, nElegidas:elegidas.length,
             nEspacios:Object.keys(plan.plan).length, incompatibles, conMani, conPescado, conHorno, costoManual,
             avisoMenorPerfil: /menor de 18/i.test(textoPerfil), avisoProfesionalPerfil: /profesional/i.test(textoPerfil),
             metasVisibles: /Calorías objetivo/.test(textoPerfil), pesoObjetivoVisible: !!document.querySelector('[data-perfil="pesoObjetivo"]'),
@@ -125,7 +126,10 @@ async function evaluaPerfil(navegador, base, p){
     cajaDentroMaximo: r.caja.pagasHoy <= resumen.maximo,
     // "confirmado" solo si no falta ningún precio: con precios pendientes el costo real es mayor
     presupuestoConfirmado: !resumen.nSinPrecio && !r.caja.sinPrecio && r.caja.pagasHoy <= resumen.maximo,
-    cajaGuardadaEnResumen: r.cajaApp, estadoApp: r.estadoApp};
+    cajaGuardadaEnResumen: r.cajaApp, estadoApp: r.estadoApp,
+    // QA fase 3 (decisión del propietario): si cuadrar el precio exigía bajar la suficiencia, se conserva la semana sin
+    // presión de precio y el estado dice que no se encontró un plan adecuado dentro del presupuesto
+    suficienciaProtegida: !!resumen.suficienciaProtegida, estadoPlan: r.estadoPlan};
   if(m.seguro) return {
     id: p.id, entrada: {id:p.id, menor:true, presupuesto:p.presupuesto}, errores,
     recetas: {cargadas: r.nRecetas, compatibles: r.nCompat, elegidas: r.nElegidas, espacios: r.nEspacios},
