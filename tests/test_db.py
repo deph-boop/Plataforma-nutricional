@@ -1003,10 +1003,11 @@ def test_excel_prompts_fotos(tmp_path):
     wb = load_workbook(x); h, l = wb["Por hacer"], wb["Listas"]
     filas = list(h.iter_rows(min_row=2, values_only=True))
     assert len(filas) + l.max_row - 1 == 1560 and l.max_row - 1 >= 10
-    assert [f[0] for f in filas[:11]] == [1] * 10 + [2] and [f[1] for f in filas] == sorted(f[1] for f in filas)
     assert ex.archivo(1, "Arroz caldoso con huevo y cebollín") == "0001_arroz-caldoso-con-huevo-y-cebollin.png"
-    n0 = filas[0][1]
-    assert filas[0][6].startswith(f"N° {n0:04d} — nombre del archivo: {n0:04d}_") and f"Genera UNA fotografía de {filas[0][2]}" in filas[0][6]
+    if filas:                                      # desde el 2026-12-22 las 1.560 tienen foto: 'Por hacer' puede quedar vacía
+        assert [f[0] for f in filas[:11]] == ([1] * 10 + [2])[:len(filas)] and [f[1] for f in filas] == sorted(f[1] for f in filas)
+        n0 = filas[0][1]
+        assert filas[0][6].startswith(f"N° {n0:04d} — nombre del archivo: {n0:04d}_") and f"Genera UNA fotografía de {filas[0][2]}" in filas[0][6]
     assert {l.cell(k, 2).value for k in range(2, l.max_row + 1)} >= {"Charquicán", "Cazuela de vacuno"}
     pn = imp.numeros(imp.PROMPTS); pnom = {imp.normaliza(v): v for v in pn.values()}
     assert all(imp.identifica(f[7], pn, pnom)[0] == f[2] for f in filas)
@@ -1187,7 +1188,8 @@ def test_importa_fotos_por_indice(tmp_path):
     import importa_fotos as imp
     s0 = (ROOT / "app" / "Mi alimentacion v1.4.html").read_text(encoding="utf-8"); i0 = s0.index(imp.MARCA) + len(imp.MARCA)
     d0, f0 = json.JSONDecoder().raw_decode(s0, i0)
-    sin = [x for x in d0["recetario.json"]["recetas"] if not str(x.get("img", "")).startswith("datos/fotos_propias/")][:4]
+    rs = d0["recetario.json"]["recetas"]
+    sin = ([x for x in rs if not str(x.get("img", "")).startswith("datos/fotos_propias/")] + rs)[:4]   # todas con foto: se quita a 4
     for x in sin: x.pop("img", None); x.pop("credito", None)
     html = tmp_path / "app.html"; html.write_text(s0[:i0] + json.dumps(d0, ensure_ascii=False, separators=(",", ":")) + s0[f0:], encoding="utf-8")
     def img(w, h):

@@ -1,4 +1,8 @@
 # Cambios
+## 2026-12-22 · Últimas 98 fotos: 1.560 de 1.560
+- app: 98 recetas pasan a foto propia (N° 1460–1549, 1552–1559); ya no falta ninguna. Importadas con
+  scripts/importa_fotos.py --indice, sin --reemplazar. Índices guardados en data/fotos/indices/. MASTER_SPEC §75.
+- tests: test_excel_prompts_fotos y test_importa_fotos_por_indice ya no suponen que queden recetas sin foto.
 ## 2026-12-21 · 440 fotos más (N° 1020–1459)
 - app: 440 recetas pasan a foto propia (1.462 de 1.560). Importadas con scripts/importa_fotos.py --indice (id_app
   exacto y sha256 del inventario de ChatGPT). Faltan 98 (data/fotos/FALTANTES.md). MASTER_SPEC §74.

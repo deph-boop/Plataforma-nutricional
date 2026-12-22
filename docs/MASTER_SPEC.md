@@ -1250,3 +1250,14 @@ Pedido: "quiero empezar a crear todas las imágenes… por tandas… ChatGPT va 
 - Tamaño de llegada: 192 de 560×448, 172 de 690×552, 72 de 550×440 y 4 de 1390×1112; no se agrandan (quedan así).
 - Resultado: 1.462 de 1.560 recetas con foto propia; faltan 98 (N° 1460–1549, 1552–1559).
 (§73 es la auditoría QA fase 2, en la rama qa/auditoria-consumidor-fase-2.)
+
+## 75. ÚLTIMAS 98 FOTOS: N° 1460–1549 y 1552–1559 (2026-12-22, pedido del propietario)
+- Origen: 2 zips de ChatGPT (Mi_alimentacion_fotos_1460_a_1509: 50 JPG; Mi_alimentacion_fotos_1510_a_1559: 48 JPG),
+  cada uno con su inventario_maestro.csv (lote, archivo_jpg, sha256), verificado por separado.
+- Controles: 98 de 98 con sha256 igual a su inventario, 0 archivos fuera del inventario ni del inventario sin archivo,
+  0 repetidos, 0 fuera de data/fotos/faltantes.csv, 0 que ya tuvieran foto (no se sobrescribe nada), 0 en blanco o negras.
+- Tamaño: las 98 llegaron de 1250×1000; la app las guarda a 1000×800 (miniatura 480×384), como las demás.
+- Índice (archivo_jpg, id_app, sha256, numero): data/fotos/indices/indice_2026-12-22_1460_a_1559.csv (también se guardó
+  el del §74: indice_2026-12-21_1020_a_1459.csv).
+- Resultado: 1.560 de 1.560 recetas con foto propia, 0 rutas rotas, 1.560 archivos distintos. Solo cambiaron img y
+  credito de esas 98 recetas; los bloques de app/datos/recetas_detalle se reordenan (mismo contenido).

@@ -1,5 +1,11 @@
 # Progreso
 
+## Estado actual (2026-12-22) — LAS 1.560 RECETAS CON FOTO PROPIA
+- +98 fotos (N° 1460–1549 y 1552–1559, 2 zips de ChatGPT de 1250×1000; MASTER_SPEC §75). Faltan 0, rotas 0.
+- Revisadas: sha256 de cada inventario_maestro.csv por separado (50/50 y 48/48), 0 repetidos, 0 fuera de la lista,
+  0 sobrescritas; hoja de contacto revisada a ojo completa (98 de 98), cada foto corresponde a su receta.
+- Sigue pendiente: rehacer los 7 smoothie bowl en vaso. Rama QA fase 2 (PR #3) espera la autorización del propietario.
+
 ## Estado actual (2026-12-21) — 1.462 RECETAS CON FOTO PROPIA
 - +440 fotos (N° 1020–1459, 3 zips de ChatGPT; MASTER_SPEC §74). Revisadas: hash del inventario, sin repetidos, todas de
   la lista de faltantes; hojas de contacto revisadas a ojo (≈ 140 de 440), sin fotos cambiadas de receta.

@@ -121,7 +121,7 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.67 | Estudio visual T1–T2, C2–C4: escala de 7 tamaños de letra, números tabulares, prefers-contrast, revisar verde/rojo | T1–T2 hecho 2026-12-14 (MASTER_SPEC §61); C2–C4 pendiente | tests/test_db.py::test_app_escala_de_letra |
 | 4.69 | Ficha de receta con foto grande (ampliable) y abajo macros, ingredientes y preparación (pedido "como en NeatEat") | Hecho 2026-12-14 (MASTER_SPEC §62) | tests/test_db.py::test_app_ficha_receta |
 | 4.70 | Dictar la despensa, colación de proteína automática, vista Diario/Semanal con costo por comida y costo en caja (despensa = $0) | Hecho 2026-12-21 (MASTER_SPEC §67) | tests/test_db.py::test_dictar_despensa, test_colacion_de_proteina_y_costo_en_caja |
-| 4.72 | Fotos del propietario: N° 189–1019 (786) | Hecho 2026-12-21 (MASTER_SPEC §68) + lote 820–859 + N° 1020–1459 (440, §74); faltan N° 1460–1549, 1552–1559 (98) | tests/test_db.py::test_detalle_recetas_con_nombres_de_ingredientes |
+| 4.72 | Fotos del propietario: N° 189–1019 (786) | Hecho 2026-12-21 (MASTER_SPEC §68) + lote 820–859 + N° 1020–1459 (440, §74) + N° 1460–1559 (98, §75): 1.560 de 1.560 | tests/test_db.py::test_detalle_recetas_con_nombres_de_ingredientes |
 | 4.73 | Lista exacta de recetas sin foto (N°, ID, nombre) para ChatGPT, al día tras cada importación | Hecho 2026-12-21 (MASTER_SPEC §69) | tests/test_db.py::test_lista_de_fotos_faltantes_al_dia |
 | 4.74 | Reemplazar las 820 fotos de menos de 700 px por su original más grande (si ChatGPT lo tiene) | Pendiente (propietario) | 4.73 |
 | 4.71 | Descontar las claras de las recetas desde los huevos enteros de la despensa | Hecho 2026-12-21 (MASTER_SPEC §70) | tests/test_db.py::test_claras_desde_huevos_de_la_despensa |
