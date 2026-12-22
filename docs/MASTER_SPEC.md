@@ -1291,3 +1291,10 @@ Detalle, evidencia y resultados: docs/QA_FASE_3.md. Reglas nuevas:
   6. Sin protocolo nutricional validado el plan nunca se declara suficiente (texto NO_CONFIRMA). «No encontrado» no
      es «no existe».
   7. «Tiempo estricto» = límite de minutos duro. «Evitar si se puede» = preferencia flexible (no es alergia).
+
+### §76 addendum — 2.ª ronda (2026-12-22)
+- Decisión del propietario: suficiencia y seguridad obligatorias; presupuesto obligatorio para lo que se declare
+  factible; si no hay plan que cumpla ambos, «no encontré un plan adecuado». Detalle en docs/QA_FASE_3.md §8.
+- Estado efectivo único (`estadoPlanActual`) en todas las pantallas; huella del perfil protegido invalida el plan.
+- Dinero: `saneaDinero`, `F3.refBoleta`, `pagosConfirmados`, `F3.saldoPeriodo`, `S.prefs.presMeses`, `reservaSemanal`.
+- Stock: `F3.asignaLotes` por fecha de consumo; sin cantidad = se compra (reemplaza §67).

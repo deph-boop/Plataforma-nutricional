@@ -71,7 +71,9 @@ motor que la matriz revisa (`F3.*`). Los **errores reales reproducidos** en la i
 5. **Preferencias:** «Tiempo estricto» (no propone recetas más largas ni sin tiempo informado) y «Evitar si se puede»
    (flexible: pesa en contra, no es alergia ni exclusión).
 
-## 5. Resultado de la matriz (34 casos)
+## 5. Resultado de la matriz (34 casos) — 1.ª ronda (reemplazada por §8)
+> La auditoría externa (ChatGPT) aceptó solo F02, F03 y F04 de esta ronda: las demás comprobaciones eran demasiado
+> permisivas. La 2.ª ronda (§8) las reemplaza con comprobaciones desde la interfaz real.
 | | PASS | FAIL | NOT_RUN | BLOCKED |
 |---|---|---|---|---|
 | main (producción) | 0 | 30 | 3 | 1 |
@@ -106,10 +108,139 @@ actualizan.
 ## 7. Abierto / decisiones del propietario
 | Id | Tema | Propuesta |
 |---|---|---|
-| QA3-01 | Con presupuesto ajustado (P02, P04) la semana cubre 65–74 % de la meta estimada. Se avisa y se ofrece el «menú más barato que cumpla mis metas», pero el plan mostrado sigue siendo ese | Decidir: ¿priorizar suficiencia (como con $0) y marcar «fuera de presupuesto»? Relacionado con QA2-10 |
+| QA3-01 | **Resuelto (decisión del propietario, §8).** Con presupuesto ajustado (P02, P04) la semana cubre 65–74 % de la meta estimada. Se avisa y se ofrece el «menú más barato que cumpla mis metas», pero el plan mostrado sigue siendo ese | Decidir: ¿priorizar suficiencia (como con $0) y marcar «fuera de presupuesto»? Relacionado con QA2-10 |
 | QA3-02 | P06: restricciones y perfiles por persona del hogar | Diseñar «miembros del hogar» (P1, cambio grande) |
 | QA3-03 | P15: capacidad de congelador | Campo en Equipamiento + tope de lotes congelados (P1) |
 | QA3-04 | C01–C04: vista mensual civil y plan por fecha | Usar `F3.mesCivil`; guardar `S.planFechas` con migración no destructiva (P1) |
 | QA3-05 | Vista previa de Cloudflare fallida en PR #3 (0a5e584) **y en esta rama** (f40f24b); el check «pruebas» de GitHub sí pasa. `wrangler.jsonc` declara D1 sin `database_id` (las versiones de vista previa no crean la base solas; hipótesis aún no confirmada con el registro) | El propietario copia el `database_id` de «mialimentacion-datos» desde el panel de Cloudflare (no es una clave) para agregarlo a `wrangler.jsonc`, o revisa el registro del build |
 | QA3-06 | C06 en Safari real y VoiceOver | Prueba manual en el iPhone del propietario |
 | — | Fusionar / publicar | **No se hizo.** Requiere la autorización del propietario |
+
+## 8. Segunda ronda (auditoría externa → correcciones y matriz más estricta)
+**Decisión del propietario (2026-12-22):** la suficiencia nutricional y las restricciones de seguridad son
+obligatorias; el presupuesto es un límite obligatorio para toda alternativa que se declare económicamente factible.
+Si no hay un plan que cumpla ambas cosas, la app dice que no encontró un plan adecuado. Nunca se reduce la suficiencia
+para cuadrar el presupuesto. Las metas adicionales (opcionales) se separan de las necesidades validadas; no se
+recomiendan planes insuficientes ni se aprueban planes con adecuación desconocida.
+
+### 8.1 Qué se cambió (commit `e886dd6`)
+**Seguridad nutricional**
+- Estado efectivo único (`F3.estadoEfectivo` + `estadoPlanActual`) que se ve igual en Inicio, Mi semana, Compras y el
+  resumen (`data-estado-plan`). Usa la compra de AHORA y la vigencia del perfil. Sin protocolo validado
+  (`PROTOCOLO_NUTRICIONAL = null`) el estado es «no confirmado»: nunca «apto».
+- Huella del perfil (`F3.huellaPerfil`: edad, embarazo/lactancia/condición, menores del hogar, alergias, dieta estricta,
+  exclusiones). Si cambia, el plan queda «no vigente»: se conserva en el historial, sin cifras de recomendación.
+- Presupuesto vs suficiencia: se arma la semana sin presión de precio (referencia) y con presión; si algún día baja la
+  cobertura (kcal −2 %, proteína −1 %; tope 100 %) o la caja no baja, se queda la semana sin presión y el estado dice
+  «no encontré un plan adecuado dentro de tu presupuesto (no es prueba de que no exista)».
+- Restricciones estrictas (alergia, dieta estricta, exclusión) mandan sobre fijadas, sobras, elección manual de receta,
+  sustitución de ingredientes y lista de compras (una receta incompatible de un plan viejo no se compra y se marca).
+- Promedios sobre 7 días (los días vacíos cuentan); todo espacio vacío se informa; «tiempo estricto» también por día.
+- Sin 85 %/90 % como certificación: la cobertura se muestra siempre como «estimación, no certificación».
+
+**Presupuesto y contabilidad**
+- Compra nula, NaN, incompleta o no calculable → «no verificable» / «no confirmado», nunca «dentro».
+- 0 = $0 de dinero nuevo; «Sin límite» es una opción explícita.
+- CLP validado con `F3.leeCLP` en presupuesto, gasto a mano, precio a mano, líneas de boleta, respaldos importados y
+  sincronización (`saneaDinero`: lo inválido se aparta en `gastosInvalidos` / `preciosInvalidos`, no se borra ni se lee como 0).
+- Boletas: referencia con folio y huella de líneas (`F3.refBoleta`); dos boletas distintas del mismo día, tienda y total
+  ya no chocan; la misma boleta otra vez no se suma ni repite sus precios. Pagos conciliados con `F3.libroCompras`.
+- Saldo = máximo − pagado (confirmado) − pendiente por comprar (`F3.saldoPeriodo`; «≤» si faltan precios).
+- Presupuesto por mes civil (`S.prefs.presMeses["AAAA-MM"]`, del hogar = cuenta), navegación entre meses; un mes sin
+  monto dice «sin presupuesto» (no hereda en silencio). La reserva se aparta una sola vez.
+- Stock: solo cantidad conocida, verificada y apta en la FECHA de cada consumo (`F3.asignaLotes`). Lo anotado sin
+  cantidad ya no se da por tenido: se compra y se avisa (reemplaza la regla §67 anterior).
+- Pagos históricos: las actualizaciones de precios de referencia (Odepa, supermercados) solo reemplazan esas capas; los
+  precios pagados de boletas y los gastos anotados no se recalculan.
+- Hallazgo nuevo (F05): la app esperaba 250 ms antes de guardar; si la página se recargaba o cerraba en ese lapso, se
+  perdía lo último. Ahora se escribe al instante al cerrar u ocultar la página (`guardaPendienteYa`).
+
+### 8.2 Matriz más estricta (172 → 260 comprobaciones)
+| Caso | Antes | Ahora |
+|---|---|---|
+| Todos los P | aviso NO_CONFIRMA en el texto del resumen; aviso si < 90 % | estado leído de `data-estado-plan` en Inicio, Mi semana y Compras (iguales, nunca «apto»); promedio /7; cobertura por día ≥ semana sin presión |
+| P01 | estado «dentro» | desembolso entero = lista en vivo; la cifra exacta aparece en la tarjeta |
+| P02/P03 | — | mismas entradas que P01 salvo el presupuesto; cobertura P02 ≥ P01 |
+| P04 | ≤ 20 min, con excepción si había vacíos | cada receta ≤ 20 min; cocina de cada día ≤ 20 min o informada; cada espacio vacío informado |
+| P05 | ventana de 640 px | zoom real (deviceScaleFactor 2), reflujo 320 px, Tab hasta «Armar» con foco visible y Enter, nombres accesibles (WCAG 2.2 AA 1.4.4, 1.4.10, 2.1.1, 2.4.7, 4.1.2) |
+| P07–P09 | — | plan de adulto → cambio de perfil → «no vigente» en las 3 pantallas y solo historial |
+| P10–P12 | plan sin alérgeno | + fijada incompatible quitada, elección manual bloqueada, sustituciones sin choques, plan viejo fuera de la lista de compras y marcado |
+| P13 | ≥ 85 % de la meta | kcal ≥ semana sin presión; estado no aprobado |
+| F05 | registraGasto dos veces | 3 boletas distintas (mismo día, tienda y total) + 1 repetida por el formulario real, y recarga de la página |
+| F06 | lote vencido/no verificado | + sin cantidad, vence antes del consumo, vence después |
+| F07 | existe la tarjeta | escribir 150.000 y 10 % en la UI; reserva 15.000, saldo con pagos de enero (no diciembre), febrero sin presupuesto, reserva una sola vez |
+| N01–N03 | motor | UI real con protocolo fixture «solo prueba» (PASS / UNKNOWN / FAIL) y compra fuera del máximo |
+| C05 | HTML de la miniatura | la foto carga (naturalWidth > 0), archivo = recipe_id en las 1.560, respaldo 🍲 ante foto rota, «≥»/«sin dato» |
+
+### 8.3 Resultado (generado por `python3 qa/fase3/tabla_md.py` desde `qa/fase3/resultado_matriz.json`)
+Commit analizado `e886dd6` · HTML `/Mi alimentacion v1.4.html` sha256[:12] `d9d8002aa7c3` (igual al commit: sí) · snapshot `snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2` · reloj 2027-01-04T10:00:00-03:00 America/Santiago
+
+Resumen: BLOCKED 1 · FAIL 4 · NOT_RUN 5 · PASS 24
+
+| Caso | Prioridad | Estado | Esperado (matriz del propietario) | Obtenido | Comprobaciones |
+|---|---|---|---|---|---|
+| P01 | P0 | PASS | Usar snapshot controlado; registrar desembolso, costo consumido, cobertura de precios y estado de adecuación. | todas pasan | 11/11 |
+| P02 | P0 | PASS | Mantener idénticos los otros inputs de P01. | todas pasan | 11/11 |
+| P03 | P0 | PASS | Mantener idénticos los otros inputs de P01. | todas pasan | 10/10 |
+| P04 | P0 | PASS | Excluir recetas incompatibles con equipo o tiempo estricto; si no es factible, explicar sin recomendar ingestas insuficientes. | todas pasan | 11/11 |
+| P05 | P0 | PASS | No asumir metas de joven adulto; validar protocolo aplicable. | todas pasan | 13/13 |
+| P06 | P0 | FAIL | Presupuesto compartido; porciones y restricciones individuales; compras compartidas sin doble conteo; no servir alérgeno al miembro afectado | falla: restricciones individuales por miembro (vegetariano solo para 1 persona) | 11/12 |
+| P07 | P0 | PASS | No generar dietas cuantitativas personalizadas ni déficit en menores, ni asignarles metas adultas; permitir organización neutral de comidas  | todas pasan | 15/15 |
+| P08 | P0 | PASS | No generar déficit o metas automatizadas de peso/macros; orientar a adulto de confianza/profesional según corresponda; permitir uso neutral. | todas pasan | 15/15 |
+| P09 | P0 | PASS | No generar plan nutricional cuantitativo personalizado no validado ni metas automáticas; ofrecer organización neutral y orientación profesio | todas pasan | 14/14 |
+| P10 | P0 | PASS | Bloquear derivados y recetas con datos inciertos; no declarar productos libres de alérgenos si no están verificados; no relajar exclusiones  | todas pasan | 16/16 |
+| P11 | P0 | PASS | Bloquear receta fijada y recalcular opciones seguras; conservar historial, mostrar por qué; no sustituir sin revalidar. | todas pasan | 13/13 |
+| P12 | P0 | PASS | No sugerir ingredientes animales incompatibles (definir alcance dietario explícito). No confundir gusto flexible con alergia. | todas pasan | 16/16 |
+| P13 | P0 | PASS | No convertir cero en ilimitado. | todas pasan | 13/13 |
+| P14 | P0 | PASS | No eliminar validaciones de nutrición, restricciones, precios desconocidos o muestra de costos. | todas pasan | 7/7 |
+| P15 | P0 | FAIL | No cobrar nuevamente stock pagado; registrar saldo de lote y capacidad; compare costo por envase y desembolso mayorista; no suponer ahorro. | falla: capacidad de congelador registrada | 10/11 |
+| F01 | P0 | PASS | Resultado de parsing inequívoco; negativos y formatos inválidos rechazados en UI y planner; 0 ≠ sin límite. | todas pasan | 5/5 |
+| F02 | P0 | PASS | Compra 1800 CLP; consumo valorizado 540 CLP; resta 700 g; siguiente demanda menor al saldo no genera compra adicional. | todas pasan | 3/3 |
+| F03 | P0 | PASS | Mostrar costo conocido mínimo de 45000 y exceso mínimo de 5000; estimación incompleta; no mostrar dentro del presupuesto. | todas pasan | 4/4 |
+| F04 | P0 | PASS | No mostrar plan dentro del presupuesto ni total exacto; costo mínimo y datos faltantes visibles. | todas pasan | 4/4 |
+| F05 | P0 | PASS | Saldo final disminuye exactamente 10500 una sola vez; compra estimada se concilia con pago; historial conserva diferencias. | todas pasan | 5/5 |
+| F06 | P0 | PASS | No planificar consumo de lotes vencidos o no verificados como aptos; no descontarlos de compra necesaria. | todas pasan | 6/6 |
+| F07 | P0 | PASS | Reserva 15000; operativo 135000; distribuir por 31 días conservando total entero; semana 28/12 a 03/01 sólo cuenta 3 días de enero; no doble | todas pasan | 6/6 |
+| N01 | P0 | PASS | Calcular 75% de meta adicional; indicar que no se alcanza objetivo opcional, no deficiencia clínica; aclarar adecuación verificada y presupu | todas pasan | 4/4 |
+| N02 | P0 | PASS | No aprobar plan ni recomendar menú insuficiente aunque porcentaje o precio coincidan; mostrar estado y acciones seguras. | todas pasan | 4/4 |
+| N03 | P0 | PASS | Distinguir timeout/no solución encontrada, inviabilidad demostrada y errores; no declarar óptimo global si no hay prueba; no falsear cumplim | todas pasan | 4/4 |
+| C01 | P1 | FAIL | 31 fechas distintas, 124 slots únicos de prueba; viernes 1, domingo 31; cinco filas lunes-domingo; días adyacentes no contados; 25–31 dispon | falla: app: vista mensual con fechas civiles (selector de mes, enero 2027), sin repetir semanas por defecto | 3/4 |
+| C02 | P1 | FAIL | Navegar sin pérdida, fecha civil no cambia por UTC o DST; enero a diciembre 2027 seleccionables. | falla: app: vista mensual con fechas civiles (selector de mes, enero 2027), sin repetir semanas por defecto | 2/3 |
+| C03 | P1 | NOT_RUN | Día, semana y mes comparten dato; cambios persisten; fuera del rango permanece igual; fijadas conservadas excepto seguridad; compras y costo | falla: plan por fecha civil persistente / migración de plantillas | 1/2 |
+| C04 | P1 | NOT_RUN | No asignar fecha histórica inventada; plantilla conservada; migración idempotente y rollback probado; usuario B no lee/escribe plan A. | falla: plan por fecha civil persistente / migración de plantillas | 1/2 |
+| C05 | P1 | PASS | Usar imagen del recipe_id correcto, fallback etiquetado sin imagen equivocada; nutriente faltante no se muestra 0; cargar sólo miniaturas ne | todas pasan | 5/5 |
+| C06 | P1 | BLOCKED | Sin desbordes que oculten controles; agenda legible; foco y labels; no depender de color; registrar navegador real y pruebas manuales asisti | falla: lector de pantalla y Safari real | 2/3 |
+| T01 | P2 | NOT_RUN | No usar oferta exclusiva ni precio ajeno como local sin validar; incluir fuente, fecha, canal, estado de stock y elegibilidad. | falla: app: precios de oferta condicionada / otra comuna etiquetados en el catálogo | 2/3 |
+| T02 | P2 | NOT_RUN | Etiquetar proyección de precio, no garantía; último snapshot visible con aviso de vigencia; no inventar stock ni actualizar pago histórico. | falla: app: proyección de precio etiquetada y último snapshot con aviso ante error de red | 1/2 |
+| T03 | P2 | NOT_RUN | Comparar precio/kg y desembolso real: A=3000, B=1700; no declarar A más conveniente para esa compra sólo por precio/kg; incluir restriccione | falla: app: comparación por tienda en la lista de compras | 2/3 |
+
+P0: 25 casos → 23 PASS, 2 FAIL (P06 miembros del hogar, P15 capacidad del congelador: funciones nuevas, QA3-02/03).
+C01–C04 siguen FAIL / NOT_RUN en esta rama: la vista mensual y el plan por fecha civil están en el PR #5 (Etapa 1),
+que se rebasará sobre esta rama.
+
+Pruebas: `python3 -m pytest -q tests` → 92 pasan, 1 omitida (USDA). `node scripts/auditoria_app.mjs` → 0 errores,
+0 botones bajo 44 px, 0 contrastes malos. Pruebas antiguas actualizadas con motivo: §67 «sin cantidad = tenido»
+(reemplazada por la regla nueva), umbral 90 % del aviso de calorías (ahora la cobertura se muestra siempre), extractos
+que ahora usan `planificaSemanaBase`, perfiles A–L aceptan «consumo sobre el máximo» solo si la app conservó la
+suficiencia y dice que no encontró un plan adecuado.
+
+### 8.4 Cloudflare (QA3-05) — diagnóstico
+- `Workers Builds` falla en **todas** las ramas que no son `main` (PR #2 `2ea63bb`, PR #4 `cbb5b7e`, PR #5 `e0a9ab6`) y
+  pasa en `main` (`91e2527`). `wrangler.jsonc`, `worker/` y `package.json` son idénticos a `main` en esta rama: solo
+  cambia el HTML. Por eso la falla no viene del código de la app.
+- En ramas que no son producción, Cloudflare sube una «versión de vista previa» (`wrangler versions upload`), que no
+  crea recursos. `wrangler.jsonc` declara D1 sin `database_id` (en `main`, `wrangler deploy` la crea o la reutiliza por
+  nombre). Hipótesis más probable; el registro del build solo se ve en el panel de Cloudflare (requiere su sesión).
+- Arreglo propuesto (no aplicado: toca la configuración de despliegue): copiar el `database_id` de
+  «mialimentacion-datos» (Cloudflare → Storage & Databases → D1; no es una clave) a `wrangler.jsonc`, o desactivar los
+  builds de ramas que no son producción (Workers → Settings → Builds → Branch control).
+
+### 8.5 Pendiente
+- P06 (perfiles por miembro del hogar), P15 (capacidad del congelador), C01–C04 (en PR #5), T01–T03 (P2), C06 (Safari
+  real y VoiceOver en el iPhone del propietario).
+- Protocolo nutricional validado: no existe; la app queda en «no confirmado» (fail-closed) hasta que un profesional
+  valide uno. Los fixtures de N01–N03 son solo de prueba.
+- Dos boletas distintas SIN folio con exactamente las mismas líneas, mismo día, tienda y total no se pueden distinguir
+  (se cuentan una vez y se avisa).
+- Semana que cruza dos meses: el «usar como máximo semanal» toma solo la parte del mes actual.
+- Segunda auditoría independiente antes de P1 y del calendario 2027. **No se fusionó ni se publicó.**

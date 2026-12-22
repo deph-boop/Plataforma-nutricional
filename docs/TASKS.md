@@ -152,9 +152,10 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.97 | QA2-17: borrar cuenta y datos sincronizados (worker + app) | Pendiente (requiere autorización: toca producción) | 4.90 |
 | 4.98 | QA2-18: costo del día en Mi semana con «≥» si falta un precio | Pendiente | 4.90 |
 | 4.99 | QA fase 3 · P0: dinero, perfiles protegidos y estados del plan (docs/QA_FASE_3.md, matriz 34 casos) | Hecho en la rama qa/fase-3-p0 (24 PASS de 34; P0 23 de 25), sin publicar | 4.90 |
-| 4.100 | QA3-01: presupuesto ajustado deja la semana en 65–74 % de la meta estimada (se avisa) | Pendiente (decisión del propietario) | 4.99 |
+| 4.100 | QA3-01: presupuesto ajustado deja la semana en 65–74 % de la meta estimada (se avisa) | Hecho: decisión del propietario, la suficiencia manda (QA_FASE_3 §8) | 4.99 |
 | 4.101 | QA3-02: restricciones y perfiles por persona del hogar (P06) | Pendiente (P1) | 4.99 |
 | 4.102 | QA3-03: capacidad del congelador (P15) | Pendiente (P1) | 4.99 |
 | 4.103 | QA3-04: vista mensual civil y plan por fecha con migración (C01–C04) | Pendiente (P1) | 4.99 |
-| 4.104 | QA3-05: vista previa de Cloudflare del PR #3 fallida (registro solo en el panel) | Bloqueado (acceso del propietario) | 4.99 |
+| 4.104 | QA3-05: Workers Builds falla en todas las ramas que no son main (config = main) | Diagnosticado (QA_FASE_3 §8.4); falta database_id de D1 o desactivar builds de ramas (propietario) | 4.99 |
+| 4.106 | QA fase 3 · 2.ª ronda: correcciones de la auditoría externa y matriz más estricta (260 comprobaciones) | Hecho en qa/fase-3-p0 (24 PASS; P0 23/25), sin publicar; espera 2.ª auditoría | 4.99 |
 | 4.105 | QA3-06: Safari real y VoiceOver (C06) | Pendiente (prueba manual en iPhone) | 4.99 |

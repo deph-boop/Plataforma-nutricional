@@ -1,5 +1,18 @@
 # Progreso
 
+## Estado actual (2026-12-22) — QA FASE 3 · P0, 2.ª RONDA (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+- La auditoría externa aceptó solo F02–F04 de la 1.ª ronda. Corregido según la decisión del propietario: estado
+  efectivo único en todas las pantallas (sin protocolo = «no confirmado»), plan «no vigente» si cambia el perfil
+  protegido, el presupuesto nunca baja la suficiencia («no encontré un plan adecuado»), restricciones estrictas en
+  fijadas/sustituciones/compras, CLP validado en todas las entradas, boletas sin choques, saldo, presupuesto por mes
+  civil, stock por fecha de consumo, guardado inmediato al cerrar la página.
+- Matriz con 260 comprobaciones desde la UI real (antes 172): 24 PASS, 4 FAIL (P06, P15, C01, C02), 5 NOT_RUN,
+  1 BLOCKED; P0 23 de 25. pytest 92 OK, 1 omitida. Detalle: docs/QA_FASE_3.md §8.
+- Cloudflare: falla en todas las ramas que no son main (config idéntica a main) → falta `database_id` de D1 o
+  desactivar builds de ramas (decisión del propietario, QA3-05).
+- Próxima acción: segunda auditoría independiente (ChatGPT); luego rebasar PR #5 sobre esta rama. No fusionar ni
+  publicar sin autorización.
+
 ## Estado actual (2026-12-22) — QA FASE 3 · P0 (rama qa/fase-3-p0, PR borrador, sin publicar)
 - Matriz de 34 casos del propietario (docs/QA_FASE_3.md, MASTER_SPEC §76). main y PR #3: 0 PASS. Esta rama: 24 PASS,
   4 FAIL (P06 miembros del hogar, P15 congelador, C01–C02 vista mensual), 5 NOT_RUN (C03–C04, T01–T03), 1 BLOCKED

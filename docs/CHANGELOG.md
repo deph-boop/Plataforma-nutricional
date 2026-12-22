@@ -1,4 +1,12 @@
 # Cambios
+## 2026-12-22 · QA fase 3 · P0, 2.ª ronda (rama qa/fase-3-p0, borrador, sin publicar)
+- app: estado efectivo del plan en Inicio, Mi semana, Compras y resumen; invalidación por cambio de perfil protegido;
+  semana sin presión de precio como referencia de suficiencia; restricciones estrictas en fijadas, sobras, elección
+  manual, sustituciones y lista de compras; promedios /7 y espacios vacíos informados; tiempo estricto por día.
+- app: CLP validado en gasto, precio, boleta, respaldo y sincronización; boletas con folio y huella de líneas; saldo
+  (pagado + pendiente); presupuesto por mes civil con navegación; reserva una sola vez; stock por fecha de consumo y
+  sin cantidad = se compra; guardado inmediato al cerrar/recargar; foto rota → marcador 🍲.
+- qa/fase3: matriz con 260 comprobaciones desde la UI real; tabla_md.py genera «esperado vs obtenido».
 ## 2026-12-22 · QA fase 3 · P0 (rama qa/fase-3-p0, borrador, sin publicar)
 - app: motor puro F3 (dinero CLP, envases/desembolso, estados de compra, pagos idempotentes, fechas civiles, perfiles
   protegidos, estados del plan). Presupuesto con validador único («$ 40.000» ok; negativo, NaN, ∞, decimales no),
