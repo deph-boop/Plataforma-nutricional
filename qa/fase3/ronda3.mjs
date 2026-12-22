@@ -1,0 +1,303 @@
+// QA fase 3 · 3.ª ronda: regresiones de las 8 correcciones de la 2.ª auditoría independiente (commits e886dd6 y f62378e).
+// Chromium + Playwright, servidor local, navegador limpio por grupo, reloj fijo (lunes 2027-01-04 10:00, America/Santiago),
+// datos SINTÉTICOS. Cada comprobación compara un VALOR calculado aquí (o en la UI real) con el esperado; nada aprueba por
+// la sola existencia de un texto o una función. Estados: PASS / FAIL / BLOCKED / NOT_RUN (ok === null = no ejecutable aquí).
+// Uso: node qa/fase3/ronda3.mjs [--solo=r3_c1_regresion,...] [--salida=qa/fase3/resultado_ronda3.json]
+import { createRequire } from "node:module";
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import { execSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const APP = path.join(RAIZ, "app");
+const arg = k => (process.argv.find(a=>a.startsWith(`--${k}=`))||"").slice(k.length+3);
+const SALIDA = path.resolve(RAIZ, arg("salida") || "qa/fase3/resultado_ronda3.json");
+const SOLO = arg("solo").split(",").filter(Boolean);
+const HTML = "/Mi%20alimentacion%20v1.4.html";
+const RELOJ = "2027-01-04T10:00:00-03:00";
+const sha = f => crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex").slice(0, 12);
+const SNAP = ["datos/catalogo.json", "datos/precios_alimento.json", "datos/supermercados.json", "datos/odepa.json"].filter(f=>fs.existsSync(path.join(APP, f)));
+const SNAPSHOT_ID = "snap-" + SNAP.map(f=>sha(path.join(APP, f))).join("-");
+const HTML_SHA = sha(path.join(APP, "Mi alimentacion v1.4.html"));
+const COMMIT = (()=>{ try{ return execSync("git rev-parse --short HEAD", {cwd: RAIZ}).toString().trim(); }catch(e){ return null; } })();
+const HTML_IGUAL = (()=>{ try{ execSync(`git diff --quiet HEAD -- "app/Mi alimentacion v1.4.html"`, {cwd: RAIZ}); return true; }catch(e){ return false; } })();
+
+function servidor(){
+  const tipos = {".html":"text/html; charset=utf-8", ".json":"application/json", ".js":"text/javascript", ".jpg":"image/jpeg", ".png":"image/png", ".webp":"image/webp", ".svg":"image/svg+xml"};
+  const s = http.createServer((req, res)=>{
+    const ruta = path.join(APP, decodeURIComponent(new URL(req.url, "http://x").pathname));
+    if(!ruta.startsWith(APP) || !fs.existsSync(ruta) || fs.statSync(ruta).isDirectory()){ res.writeHead(404); return res.end(); }
+    res.writeHead(200, {"content-type": tipos[path.extname(ruta)] || "application/octet-stream"}); fs.createReadStream(ruta).pipe(res);
+  });
+  return new Promise(ok => s.listen(0, "127.0.0.1", ()=>ok(s)));
+}
+async function abre(nav, base, {vp, reloj, dsf} = {}){
+  const ctx = await nav.newContext({viewport: vp || {width:390, height:844}, deviceScaleFactor: dsf || 1, timezoneId:"America/Santiago", locale:"es-CL", serviceWorkers:"block"});
+  const pag = await ctx.newPage(); const errores = [], r = new Date(reloj || RELOJ);
+  pag.on("pageerror", e=>errores.push(e.message));
+  await pag.clock.install({time:r}); await pag.clock.pauseAt(r); await pag.clock.resume();
+  await ctx.addInitScript(()=>{ if(!localStorage.getItem("ma_prefs")) localStorage.setItem("ma_prefs", JSON.stringify({bienvenida:{hecho:true}})); });
+  await pag.goto(base + HTML);
+  await pag.waitForFunction(()=>typeof S!=="undefined" && typeof planificaSemana==="function" && typeof render==="function");
+  await pag.addScriptTag({content: AYUDA});
+  return {ctx, pag, errores};
+}
+async function recarga(pag){
+  await pag.waitForTimeout(600);   // guardar() escribe a los 250 ms
+  await pag.reload(); await pag.waitForFunction(()=>typeof S!=="undefined" && typeof planificaSemana==="function" && typeof render==="function");
+  await pag.addScriptTag({content: AYUDA});
+}
+
+// Funciones que corren DENTRO de la página
+const AYUDA = String.raw`
+window.__t = h => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent.replace(/\s+/g," ").trim(); };
+window.__alim = a => { S.alimentos = S.alimentos.filter(x=>x.id!==a.id).concat(a); return a; };
+window.__precio = (alim, precio, cantKg) => { S.precios = S.precios.filter(p=>p.alim!==alim).concat({id:"qa-"+alim, alim, tienda:"Feria (prom. Temuco)", tipo:"pag", precio, cant:cantKg, unidad:"kg", fecha:hoyISO()}); };
+window.__receta = (id, nombre, ings, franja) => { const r = {id, nombre, porciones:1, ing: ings, pasos:["Mezclar."], franja:[franja||"Almuerzo"]}; S.recetas = S.recetas.filter(x=>x.id!==id).concat(r); return r; };
+window.__adulto = () => { Object.assign(S.perfil, {edad:30, sexo:"H", estatura:175, peso:72, actividad:1.375, objetivo:"mantener", fuerza:"no", kcalManual:null, protManual:null, etapa:""});
+  S.prefs.hogar = {adultos:1, adolescentes:0, ninos:0}; S.prefs.personas = 1; S.prefs.alergias = []; S.prefs.disgustos = []; S.prefs.estilo = ""; S.prefs.evitar = [];
+  S.prefs.miembros = []; S.prefs.equipos = ["Cocina a gas","Sartén","Olla","Refrigerador","Hervidor","Horno","Microondas"]; guardar("perfil"); };
+// Semana sintética: 7 almuerzos de 140 g de un producto a $20.000 el kg (1 envase de 1 kg = $20.000 de compra pendiente)
+window.__semana20 = () => {
+  __adulto();
+  __alim({id:"qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
+  __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:140}]);
+  S.despensa = []; S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"]; S.prefs.sinLimite = false; S.prefs.presOrigen = null;
+  S.plan = {}; for(let d=0; d<7; d++) S.plan[d+"|Almuerzo"] = {rec:"qa-rk", porciones:1};
+  S.prefs.gastos = []; S.prefs.gastosRepetidos = []; COMPRA_MEMO = null;
+};
+window.__fixture = adecuacion => { PROTOCOLO_NUTRICIONAL = adecuacion==null ? null : {id:"fixture-"+adecuacion, soloPrueba:true,
+  evalua: adecuacion==="THROW" ? (()=>{ throw new Error("evaluador roto"); }) : (()=>({adecuacion})) }; };
+// Estado efectivo como lo ve la persona en cada pantalla (atributos renderizados, no el motor)
+window.__pantallas = () => {
+  const out = {};
+  for(const [v, tab] of [["inicio","hoy"],["semana","semana"],["compras","compras"],["presupuesto","presupuesto"]]){
+    SUBVISTA = null; ir(tab); render();
+    const e = document.querySelector("#vista [data-estado-plan]"), f = document.querySelector("#vista [data-fin-estado]");
+    out[v] = {estado: e ? e.dataset.estadoPlan : null, version: e ? e.dataset.versionPlan : null, texto: e ? e.textContent.replace(/\s+/g," ").trim().slice(0, 400) : null,
+      fin: f ? {estado: f.dataset.finEstado, exceso: f.dataset.finExceso!=null ? Number(f.dataset.finExceso) : null, pagado: f.dataset.finPagado!=null ? Number(f.dataset.finPagado) : null,
+        pendiente: f.dataset.finPendiente!=null ? Number(f.dataset.finPendiente) : null} : null,
+      saldo: (q => q ? (q.dataset.saldo==="" ? null : Number(q.dataset.saldo)) : undefined)(document.querySelector("#vista [data-saldo]"))};
+  }
+  const d = document.createElement("div"); d.innerHTML = textoResumenPlan(S.prefs.ultimoPlan);
+  const er = d.querySelector("[data-estado-plan]"), ex = d.querySelector("[data-resumen-exceso]");
+  out.resumen = {estado: er ? er.dataset.estadoPlan : null, exceso: ex ? Number(ex.dataset.resumenExceso) : null, apto: /Plan apto/.test(d.textContent)};
+  return out;
+};
+// Cálculo INDEPENDIENTE de kcal y proteína por persona y día (sin totalesDia ni el planificador): gramos × nutriente / 100,
+// escalado por porciones de la receta y del hogar.
+window.__nutIndep = plan => { const ph = (()=>{ const h = S.prefs.hogar || {adultos:1, adolescentes:0, ninos:0}; return Math.max(1, Math.round((h.adultos + h.adolescentes + h.ninos*0.6)*2)/2); })();
+  const dias = [];
+  for(let d=0; d<7; d++){ let k = 0, p = 0, hay = 0;
+    for(const f of S.prefs.franjas){ const s = plan[d+"|"+f]; if(!s || !s.rec) continue; const r = S.recetas.find(x=>x.id===s.rec); if(!r) continue; hay++;
+      let rk = 0, rp = 0; for(const i of (r.ing||[])){ const a = S.alimentos.find(x=>x.id===i.alim); if(!a) continue; rk += (Number(i.g)||0)*(Number(a.kcal)||0)/100; rp += (Number(i.g)||0)*(Number(a.prot)||0)/100; }
+      const fac = (Number(s.porciones)||1)/(r.porciones||1)/ph; k += rk*fac; p += rp*fac; }
+    dias.push({k, p, vacio: !hay}); }
+  return dias; };
+// Meta estimada calculada aquí (Mifflin-St Jeor, mismas entradas del perfil) para la cobertura con tope 100 %
+window.__metaIndep = () => { const p = S.perfil, tmb = 10*p.peso + 6.25*p.estatura - 5*p.edad + (p.sexo==="H" ? 5 : -161);
+  let kcal = tmb*p.actividad; if(p.objetivo==="bajar") kcal *= 0.8; else if(p.objetivo==="subir") kcal *= 1.1; if(kcal < tmb) kcal = tmb;
+  const est = p.estatura/100, imc = p.peso/(est*est), pesoRef = imc >= 30 ? Math.round(25*est*est + 0.25*(p.peso - 25*est*est)) : p.peso;
+  const protKg = p.objetivo==="mantener" ? (p.fuerza==="si" ? 1.6 : 1.3) : (p.fuerza==="si" ? 1.8 : 1.6);
+  return {kcal: p.kcalManual ? Number(p.kcalManual) : kcal, prot: p.protManual ? Number(p.protManual) : pesoRef*protKg}; };
+window.__arma = () => new Promise(ok=>preparaPlanificador(()=>{ const r = conSobras(()=>planificaSemana("equilibrado")); S.plan = r.plan;
+  S.prefs.ultimoPlan = anotaCaja(r.resumen); guardar("plan","prefs"); ok({n: Object.keys(r.plan).length, presion: !!r.resumen.presion}); }));
+`;
+
+const chk = (nombre, ok, detalle) => ({nombre, ok: ok===null ? null : !!ok, detalle: detalle===undefined ? null : detalle});
+const estado = cs => cs.some(c=>c.ok===false) ? "FAIL" : cs.some(c=>c.ok===null && /^BLOCKED/.test(String(c.detalle))) ? "BLOCKED" : cs.some(c=>c.ok===null) ? "NOT_RUN" : "PASS";
+const TRES = ["inicio","semana","compras","presupuesto"];
+
+const PRUEBAS = {
+  // C1 — regresión obligatoria: máximo 40.000, pagos 30.000, pendiente 20.000 → exceso 10.000 en TODAS las pantallas
+  async r3_c1_regresion_40_30_20(nav, base){
+    const {ctx, pag, errores} = await abre(nav, base); const cs = []; const act = {};
+    // control positivo: sin pagos, con el fixture nutricional PASS y la compra dentro → «apto» (demuestra que el camino no está bloqueado de antemano)
+    act.control = await pag.evaluate(()=>{ __semana20(); S.prefs.presupuesto = 40000; __fixture("PASS"); revalidaPlan("prueba"); guardar("alimentos","precios","recetas","plan","prefs"); return __pantallas(); });
+    cs.push(chk("control: sin pagos y compra $20.000 ≤ $40.000 con fixture PASS → «apto» en Inicio, Mi semana, Compras y Presupuesto",
+      TRES.every(v=>act.control[v].estado==="apto") && act.control.semana.fin && act.control.semana.fin.pendiente===20000, TRES.map(v=>[v, act.control[v].estado, act.control[v].fin])));
+    act.regresion = await pag.evaluate(()=>{ registraGasto({fecha:"2027-01-04", tienda:"QA", monto:30000, origen:"manual", ref:"qa-r3-pago-30"}); guardar("prefs"); COMPRA_MEMO = null; return __pantallas(); });
+    const R = act.regresion, esperado = 30000 + 20000 - 40000;
+    cs.push(chk("cálculo: pagado 30.000 + pendiente 20.000 − máximo 40.000 = exceso 10.000 (motor F3.finanzas)", await pag.evaluate(()=>{ const f = F3.finanzas({maximo:40000, pagado:30000, pendiente:20000}); return f.estado==="excede" && f.excesoMin===10000 && f.saldo===-10000; }), null));
+    cs.push(chk("ninguna pantalla declara factible la alternativa: Inicio, Mi semana, Compras y Presupuesto = «fuera de presupuesto» (fixture nutricional PASS)",
+      TRES.every(v=>R[v].estado==="fuera_presupuesto"), TRES.map(v=>[v, R[v].estado])));
+    cs.push(chk("Mi semana y Compras muestran el mismo desglose: pagado 30.000, pendiente 20.000, exceso 10.000",
+      ["semana","compras"].every(v=>R[v].fin && R[v].fin.estado==="excede" && R[v].fin.pagado===30000 && R[v].fin.pendiente===20000 && R[v].fin.exceso===esperado), {semana:R.semana.fin, compras:R.compras.fin}));
+    cs.push(chk("Presupuesto: saldo disponible = −10.000 (mismo motor)", R.presupuesto.saldo===-esperado, R.presupuesto.saldo));
+    cs.push(chk("resumen del plan: «fuera de presupuesto», exceso 10.000 y sin «Plan apto»", R.resumen.estado==="fuera_presupuesto" && R.resumen.exceso===esperado && !R.resumen.apto, R.resumen));
+    // Menú de menor costo (alternativa): su compra se suma a lo ya pagado (30.000) frente al máximo
+    act.menuBarato = await pag.evaluate(()=>new Promise(ok=>{ modalMenuBarato(); let t = 0; const iv = setInterval(()=>{ const e = document.querySelector("#modal [data-mb-estado]");
+      if(e || ++t > 150){ clearInterval(iv); const p = e && e.querySelector("[data-estado-alt]"); const r = e ? {estado: e.dataset.mbEstado, compra: Number(e.dataset.mbCompra), exceso: p ? Number(p.dataset.altExceso) : null} : null; cierraModal(); ok(r); } }, 100); }));
+    const mb = act.menuBarato;
+    if(!mb) cs.push(chk("menú de menor costo: estado con el mismo motor", null, "NOT_RUN: el menú no cargó (precios de supermercado del snapshot)"));
+    else {
+      const exc = mb.compra + 30000 - 40000;
+      cs.push(chk("menú de menor costo: con lo ya pagado no se declara factible si 30.000 + su compra > 40.000 (y el exceso coincide)",
+        exc > 0 ? mb.estado==="fuera_presupuesto" && mb.exceso===exc : mb.estado!=="fuera_presupuesto", {...mb, excesoCalculado: exc}));
+    }
+    // Menú por tienda (alternativa): cada tienda con el mismo motor
+    act.porTienda = await pag.evaluate(()=>new Promise(ok=>{ modalMenuPorTienda(); let t = 0; const iv = setInterval(()=>{ const rows = [...document.querySelectorAll("#modal [data-mt-tienda]")];
+      if(rows.length || /No hay|sin precios/i.test((document.querySelector("#mt-res")||{}).textContent||"") || ++t > 300){ clearInterval(iv);
+        const r = rows.map(x=>{ const p = x.querySelector("[data-estado-alt]"); return {tienda: x.dataset.mtTienda, compra: Number(x.dataset.mtCompra), estado: p && p.dataset.estadoAlt, exceso: p ? Number(p.dataset.altExceso) : null}; });
+        cierraModal(); ok(r); } }, 100); }));
+    const pt = act.porTienda;
+    if(!pt.length) cs.push(chk("menú por tienda: estado con el mismo motor", null, "NOT_RUN: sin tiendas con precios en el snapshot"));
+    else cs.push(chk("menú por tienda: ninguna tienda «apto» si su compra + lo pagado supera el máximo; el exceso coincide fila por fila",
+      pt.every(x=>{ const e = x.compra + 30000 - 40000; return e > 0 ? x.estado==="fuera_presupuesto" && x.exceso===e : x.estado!=="fuera_presupuesto"; }), pt.slice(0, 6)));
+    // no mezcla costo consumido con desembolso: el consumo de la semana (7 × 140 g × $20 = $19.600) no es la cifra comparada
+    act.consumo = await pag.evaluate(()=>({consumo: Math.round(totalesSemana().costo), comprometido: finanzasSemana().comprometido}));
+    cs.push(chk("no mezcla costo consumido (19.600) con desembolso (pagado + pendiente = 50.000)", act.consumo.consumo===19600 && act.consumo.comprometido===50000, act.consumo));
+    await recarga(pag);
+    act.trasRecargar = await pag.evaluate(()=>{ __fixture("PASS"); const x = __pantallas(); x.cambios = estadoPlanActual().cambios; return x; });
+    cs.push(chk("tras recargar: sigue «fuera de presupuesto» con exceso 10.000", TRES.every(v=>act.trasRecargar[v].estado==="fuera_presupuesto") && act.trasRecargar.semana.fin.exceso===esperado, TRES.map(v=>[v, act.trasRecargar[v].estado])));
+    // compra marcada como comprada sin pago anotado: se cuenta como compromiso (no desaparece del saldo)
+    act.marcado = await pag.evaluate(()=>{ S.prefs.gastos = []; S.compras.marcados = ["qa-k"]; guardar("prefs","compras"); COMPRA_MEMO = null; const f = finanzasSemana(); return {comprometido: f.comprometido, marcadoSinPago: f.marcadoSinPago, pendiente: f.pendiente}; });
+    cs.push(chk("marcado como comprado sin pago anotado: cuenta 20.000 (pendiente 0), no desaparece", act.marcado.comprometido===20000 && act.marcado.marcadoSinPago===20000 && act.marcado.pendiente===0, act.marcado));
+    cs.push(chk("sin errores de página", !errores.length, errores.slice(0,3)));
+    await ctx.close(); return {checks: cs, actual: act};
+  },
+
+  // C2 — invalidación: huella ampliada, versión del plan, revalidación
+  async r3_c2_invalidacion(nav, base){
+    const {ctx, pag, errores} = await abre(nav, base); const cs = []; const act = {};
+    await pag.evaluate(()=>{ __semana20(); S.prefs.presupuesto = 100000; __fixture("PASS"); revalidaPlan("prueba"); guardar("alimentos","precios","recetas","plan","prefs"); });
+    // cada dato que afecta la planificación vuelve «no vigente» el plan, y deshacerlo lo devuelve
+    act.campos = await pag.evaluate(()=>{
+      const casos = [["peso", ()=>S.perfil.peso = 80], ["estatura", ()=>S.perfil.estatura = 160], ["actividad física", ()=>S.perfil.actividad = 1.725], ["objetivo", ()=>S.perfil.objetivo = "bajar"],
+        ["metas fijadas a mano", ()=>S.perfil.kcalManual = 1800], ["composición del hogar", ()=>{ S.prefs.hogar = {adultos:2, adolescentes:0, ninos:0}; S.prefs.personas = 2; }],
+        ["integrantes del hogar", ()=>S.prefs.miembros = [{id:"m1", nombre:"Integrante QA", edad:40, alergias:["maní"]}]], ["alergias", ()=>S.prefs.alergias = ["huevo"]],
+        ["dieta estricta", ()=>S.prefs.estilo = "vegetariana"], ["equipamiento", ()=>S.prefs.equipos = ["Microondas"]], ["comidas del día", ()=>S.prefs.franjas = ["Almuerzo","Cena"]],
+        ["tiempo de cocina", ()=>{ S.prefs.tiempoEstricto = true; S.prefs.minSemana = 15; }], ["sexo", ()=>S.perfil.sexo = "M"], ["entrenamiento de fuerza", ()=>S.perfil.fuerza = "si"]];
+      return casos.map(([nombre, cambia])=>{ const bp = JSON.stringify(S.perfil), bq = JSON.stringify(S.prefs); cambia();
+        const e = estadoPlanActual(); const r = {nombre, estado: e.estado, cambios: e.cambios};
+        S.perfil = JSON.parse(bp); S.prefs = JSON.parse(bq); __fixture("PASS"); r.alVolver = estadoPlanActual().estado; return r; });
+    });
+    cs.push(chk("14 datos del perfil y del hogar (peso, estatura, actividad, objetivo, metas manuales, hogar, integrantes, restricciones, equipo, comidas, tiempo, sexo, fuerza): «no vigente» con el nombre del cambio; al volver, «apto»",
+      act.campos.length===14 && act.campos.every(x=>x.estado==="no_vigente" && x.cambios.includes(x.nombre) && x.alVolver==="apto"), act.campos.filter(x=>!(x.estado==="no_vigente" && x.cambios.includes(x.nombre) && x.alVolver==="apto"))));
+    // cambio de peso por la interfaz real (Mi perfil) → «no vigente» en las pantallas; el plan queda solo como historial
+    await pag.evaluate(()=>{ SUBVISTA = null; ir("perfil"); render(); });
+    const campoPeso = await pag.$('[data-perfil="peso"]');
+    if(campoPeso){ await campoPeso.fill("81"); await campoPeso.dispatchEvent("change"); }
+    act.ui = await pag.evaluate(()=>({peso: S.perfil.peso, pantallas: __pantallas()}));
+    cs.push(chk("interfaz real: escribir peso 81 en Mi perfil → «no vigente» en Inicio, Mi semana, Compras y Presupuesto", campoPeso && Number(act.ui.peso)===81 && TRES.every(v=>act.ui.pantallas[v].estado==="no_vigente"), {peso: act.ui.peso, estados: TRES.map(v=>act.ui.pantallas[v].estado)}));
+    act.historial = await pag.evaluate(()=>__t(textoResumenPlan(S.prefs.ultimoPlan)).slice(0, 400));
+    cs.push(chk("el plan anterior queda como historial, sin cifras de recomendación vigente", /historial/i.test(act.historial) && !/Tu estimación por día|Plan apto/.test(act.historial), act.historial));
+    await recarga(pag);
+    act.trasRecargar = await pag.evaluate(()=>{ __fixture("PASS"); return estadoPlanActual().estado; });
+    cs.push(chk("tras recargar sigue «no vigente»", act.trasRecargar==="no_vigente", act.trasRecargar));
+    // revalidar: la evaluación pasa a la versión y al perfil actuales
+    act.revalida = await pag.evaluate(()=>{ SUBVISTA = null; ir("semana"); render(); const b = document.querySelector("#vista [data-revalida-plan]"); if(b) b.click();
+      const e = estadoPlanActual(); return {boton: !!b, estado: e.estado, version: e.versionPlan, evaluada: S.prefs.ultimoPlan.versionPlan, revalidado: S.prefs.ultimoPlan.revalidado}; });
+    cs.push(chk("botón «Revisar esta semana con mi perfil actual»: evaluación atada a la versión actual del plan y vuelve a «apto»", act.revalida.boton && act.revalida.estado==="apto" && act.revalida.version===act.revalida.evaluada, act.revalida));
+    // editar una receta / cambiar porciones → versión distinta, se revisa de nuevo y se avisa
+    act.receta = await pag.evaluate(()=>{ const v0 = versionPlan(); const r = receta("qa-rk"); r.ing[0].g = 150; guardar("recetas");
+      const e = estadoPlanActual(); const v1 = versionPlan(); r.ing[0].g = 140; guardar("recetas"); return {v0, v1, cambio: e.planCambiado, aviso: (e.avisos||[]).some(x=>/Cambiaste el plan/.test(x)), estado: e.estado, versionUI: e.versionPlan}; });
+    cs.push(chk("editar los gramos de una receta del plan cambia la versión y la evaluación se rehace sobre la nueva (aviso visible)", act.receta.v0!==act.receta.v1 && act.receta.cambio && act.receta.aviso && act.receta.versionUI===act.receta.v1, act.receta));
+    act.porciones = await pag.evaluate(()=>{ const v0 = versionPlan(); S.plan["2|Almuerzo"].porciones = 2; const e = estadoPlanActual(); const v1 = versionPlan(); S.plan["2|Almuerzo"].porciones = 1; return {v0, v1, cambio: e.planCambiado}; });
+    cs.push(chk("cambiar porciones cambia la versión", act.porciones.v0!==act.porciones.v1 && act.porciones.cambio, act.porciones));
+    // receta editada que ahora choca con una alergia: no se aprueba aunque el fixture dé PASS
+    act.choca = await pag.evaluate(()=>{ __alim({id:"qa-huevo", nombre:"Huevo QA", cat:"Huevos", kcal:143, prot:12.6, carb:0.7, gras:9.5}); S.prefs.alergias = ["huevo"];
+      const r = receta("qa-rk"); r.ing.push({alim:"qa-huevo", g:50}); const e = estadoPlanActual(); r.ing.pop(); S.prefs.alergias = []; return {estado: e.estado, texto: e.texto.slice(0, 160)}; });
+    cs.push(chk("receta editada con un alérgeno declarado → «no cumple tus restricciones» (no «apto»)", act.choca.estado==="incompatible" || act.choca.estado==="no_vigente", act.choca));
+    // semana guardada: «Usar» por la interfaz evalúa la semana recuperada (no hereda la evaluación anterior)
+    act.guardada = await pag.evaluate(async ()=>{ revalidaPlan("prueba"); guardaSemana(); const id = semanasG()[0].id; const evalAntes = S.prefs.ultimoPlan.versionPlan;
+      S.plan = {"0|Almuerzo": {rec:"qa-rk", porciones:1}}; revalidaPlan("prueba"); SUBVISTA = null; ir("semana"); render();
+      const b = document.querySelector('#vista [data-sem-usa="'+id+'"]'); if(b) b.click(); await new Promise(ok=>setTimeout(ok, 50));
+      const ok = document.querySelector("#modal .btn:not(.gris), #modal [data-si], #cf-si"); if(ok) ok.click(); await new Promise(ok=>setTimeout(ok, 50));
+      const e = estadoPlanActual();
+      return {boton: !!b, espacios: Object.keys(S.plan).length, revalidado: S.prefs.ultimoPlan.revalidado, evaluada: S.prefs.ultimoPlan.versionPlan, actual: versionPlan(), igualALaGuardada: evalAntes===versionPlan(), estado: e.estado}; });
+    cs.push(chk("semana guardada recuperada por la interfaz: 7 comidas, evaluación nueva atada a su versión", act.guardada.boton && act.guardada.espacios===7 && act.guardada.revalidado==="semana guardada" && act.guardada.evaluada===act.guardada.actual, act.guardada));
+    // importar un respaldo con otro plan y la evaluación vieja: no se presenta como vigente para el plan importado
+    const respaldo = await pag.evaluate(()=>{ const d = {}; CLAVES.forEach(k=>d[k] = JSON.parse(JSON.stringify(S[k]))); d.plan = {"0|Almuerzo": {rec:"qa-rk", porciones:3}}; return JSON.stringify({datos:d}); });
+    const tmp = path.join(RAIZ, "qa/fase3/.respaldo_qa.json"); fs.writeFileSync(tmp, respaldo);
+    await pag.evaluate(()=>{ SUBVISTA = null; ir("perfil"); render(); });
+    await pag.setInputFiles("#archivo-import", tmp); fs.unlinkSync(tmp);
+    await pag.waitForTimeout(300); await pag.evaluate(()=>{ const b = document.querySelector("#modal .btn:not(.gris), #cf-si"); if(b) b.click(); });
+    await pag.waitForTimeout(300);
+    act.importa = await pag.evaluate(()=>{ __fixture("PASS"); const e = estadoPlanActual(); return {porciones: (S.plan["0|Almuerzo"]||{}).porciones, cambio: e.planCambiado, estado: e.estado}; });
+    cs.push(chk("importar un respaldo con otro plan: la evaluación se rehace sobre el plan importado (aviso de cambio) y no queda «apto» (6 días vacíos)", act.importa.porciones===3 && act.importa.cambio && act.importa.estado!=="apto", act.importa));
+    cs.push(chk("sin errores de página", !errores.length, errores.slice(0,3)));
+    await ctx.close(); return {checks: cs, actual: act};
+  },
+
+  // C3 — suficiencia: cálculo independiente frente a la semana sin presión, 7 días, tolerancias 2 pp / 1 pp
+  async r3_c3_suficiencia_independiente(nav, base){
+    const {ctx, pag, errores} = await abre(nav, base); const cs = []; const act = {};
+    const casos = [["presión real (máximo $25.000/semana)", 25000], ["presión mínima (máximo $10.000.000: vuelve a la semana sin presión)", 10000000]];
+    for(const [nombre, max] of casos){
+      const r = await pag.evaluate(async max=>{ __adulto(); S.prefs.franjas = ["Desayuno","Almuerzo","Once","Cena"]; S.prefs.presupuesto = max; S.prefs.sinLimite = false; S.prefs.presOrigen = null;
+        S.plan = {}; S.despensa = []; await __arma(); const u = S.prefs.ultimoPlan, rl = u.referenciaLibre, m = __metaIndep();
+        const cov = (v, meta) => Math.min(1, v/meta);
+        const yo = __nutIndep(S.plan), libre = rl && rl.plan ? __nutIndep(rl.plan) : null;
+        const dias = libre ? yo.map((x,d)=>({d, ck:+cov(x.k, m.kcal).toFixed(4), libreCk:+cov(libre[d].k, m.kcal).toFixed(4), cp:+cov(x.p, m.prot).toFixed(4), libreCp:+cov(libre[d].p, m.prot).toFixed(4), vacio:x.vacio, libreVacio:libre[d].vacio})) : null;
+        return {dias, usada: rl && rl.usada, versionIgualLibre: rl ? versionPlan(S.plan)===rl.version : null, metaApp: [Math.round(u.metaKcal), Math.round(u.metaProt)], metaIndep: [Math.round(m.kcal), Math.round(m.prot)],
+          motorPorDia: (u.porDia||[]).map(x=>[Math.round(x.k), Math.round(x.p)]), indepPorDia: yo.map(x=>[Math.round(x.k), Math.round(x.p)])};
+      }, max);
+      act[nombre] = r;
+      cs.push(chk(`${nombre}: la meta del cálculo independiente coincide con la de la app`, r.metaApp[0]===r.metaIndep[0] && r.metaApp[1]===r.metaIndep[1], {app: r.metaApp, indep: r.metaIndep}));
+      cs.push(chk(`${nombre}: el cálculo independiente por día coincide con el del planificador (±1 kcal, ±1 g)`, r.motorPorDia.length===7 && r.motorPorDia.every((x,d)=>Math.abs(x[0]-r.indepPorDia[d][0])<=1 && Math.abs(x[1]-r.indepPorDia[d][1])<=1), {motor: r.motorPorDia, indep: r.indepPorDia}));
+      cs.push(chk(`${nombre}: los 7 días (también los vacíos) cubren ≥ la semana sin presión − 2 pp de calorías y − 1 pp de proteína`, r.dias && r.dias.length===7 && r.dias.every(x=>x.ck >= x.libreCk - 0.02 - 1e-9 && x.cp >= x.libreCp - 0.01 - 1e-9 && (!x.vacio || x.libreVacio)), r.dias && r.dias.filter(x=>!(x.ck >= x.libreCk - 0.02 - 1e-9 && x.cp >= x.libreCp - 0.01 - 1e-9))));
+      if(r.usada) cs.push(chk(`${nombre}: cuando el motor vuelve a la semana sin presión, el plan es exactamente esa semana (misma versión)`, r.versionIgualLibre===true, r.versionIgualLibre));
+    }
+    cs.push(chk("se ejecutó al menos una vez el caso en que el motor vuelve a la semana sin presión (la prueba no se omite)", Object.values(act).some(x=>x.usada===true), Object.fromEntries(Object.entries(act).map(([k,v])=>[k, v.usada]))));
+    act.tol = await pag.evaluate(()=>({tol: TOL_COB, fuente: /TOL_COB\.kcal\) \+ 400\*Math\.max\(0, rf\.cp - Math\.min\(1, prot\/m\.prot\) - TOL_COB\.prot\)/.test(planificaSemanaBase.toString())}));
+    cs.push(chk("tolerancias unificadas: 0,02 (kcal) y 0,01 (proteína) en la búsqueda y en la aceptación", act.tol.tol.kcal===0.02 && act.tol.tol.prot===0.01 && act.tol.fuente, act.tol));
+    // casos negativos con el fixture nutricional PASS (la nutrición sintética no basta para «apto»)
+    act.neg = await pag.evaluate(()=>{ const r = {};
+      const base = () => { __semana20(); S.prefs.presupuesto = 100000; __fixture("PASS"); revalidaPlan("prueba"); COMPRA_MEMO = null; };
+      base(); r.control = estadoPlanActual().estado;
+      base(); delete S.plan["6|Almuerzo"]; r.diaVacio = estadoPlanActual().estado;
+      base(); const orig = window.compraEstimadaSemana; window.compraEstimadaSemana = () => null; r.compraNula = estadoPlanActual().estado; window.compraEstimadaSemana = orig;
+      base(); S.precios = S.precios.filter(p=>p.alim!=="qa-k"); COMPRA_MEMO = null; r.sinPrecio = estadoPlanActual().estado;
+      base(); __fixture("THROW"); { const e = estadoPlanActual(); r.errorEvaluador = e.estado; r.avisoError = (e.avisos||[]).some(x=>/falló/.test(x)); }
+      base(); alimento("qa-k").prot = null; { const e = estadoPlanActual(); r.datosIncompletos = e.estado; r.avisoDatos = (e.avisos||[]).some(x=>/Faltan datos nutricionales/.test(x)); } alimento("qa-k").prot = 12;
+      base(); __fixture(null); r.sinProtocolo = estadoPlanActual().estado;
+      base(); __fixture("FAIL"); r.fail = estadoPlanActual().estado;
+      base(); S.recetas = S.recetas.filter(x=>x.id!=="qa-rk"); r.recetaBorrada = estadoPlanActual().estado;
+      return r; });
+    const N = act.neg;
+    cs.push(chk("control con fixture PASS y todo completo → «apto»", N.control==="apto", N.control));
+    cs.push(chk("semana con un día vacío → «plan incompleto» (no apto como semana completa)", N.diaVacio==="incompleto", N.diaVacio));
+    cs.push(chk("compra nula (no se pudo calcular) → no apto", N.compraNula!=="apto" && ["presupuesto_no_confirmado","no_confirmado"].includes(N.compraNula), N.compraNula));
+    cs.push(chk("precio desconocido → «presupuesto no confirmado»", N.sinPrecio==="presupuesto_no_confirmado", N.sinPrecio));
+    cs.push(chk("error del evaluador → «no confirmado» con aviso", N.errorEvaluador==="no_confirmado" && N.avisoError, N));
+    cs.push(chk("dato nutricional desconocido (proteína null) → «no confirmado» con aviso", N.datosIncompletos==="no_confirmado" && N.avisoDatos, N));
+    cs.push(chk("sin protocolo → «no confirmado»; FAIL → «insuficiente»; receta borrada → no apto", N.sinProtocolo==="no_confirmado" && N.fail==="insuficiente" && N.recetaBorrada!=="apto", N));
+    // producción: el protocolo está desactivado (null al cargar) y el código no lo asigna en ningún otro lugar
+    await recarga(pag);
+    act.prod = await pag.evaluate(()=>{ const src = [...document.scripts].map(x=>x.textContent).filter(t=>!t.includes("window.__fixture")).join("\n");   /* sin el script de esta prueba */ return {valor: PROTOCOLO_NUTRICIONAL, asignaciones: (src.match(/PROTOCOLO_NUTRICIONAL\s*=(?!=)/g)||[]).length}; });
+    cs.push(chk("producción: PROTOCOLO_NUTRICIONAL = null al cargar y una sola asignación en el código (la declaración)", act.prod.valor===null && act.prod.asignaciones===1, act.prod));
+    // rutas alternativas sin protocolo: nunca «apto»
+    act.rutas = await pag.evaluate(()=>new Promise(ok=>{ __semana20(); S.prefs.presupuesto = 1000000; __fixture(null); modalMenuBarato(); let t = 0;
+      const iv = setInterval(()=>{ const e = document.querySelector("#modal [data-mb-estado]"); if(e || ++t > 150){ clearInterval(iv); const mb = e ? e.dataset.mbEstado : null; cierraModal();
+        modalMenuPorTienda(); let u = 0; const iv2 = setInterval(()=>{ const rows = [...document.querySelectorAll("#modal [data-estado-alt]")].map(x=>x.dataset.estadoAlt);
+          if(rows.length || ++u > 300){ clearInterval(iv2); cierraModal(); ok({menuBarato: mb, porTienda: rows}); } }, 100); } }, 100); }));
+    cs.push(chk("sin protocolo: menú de menor costo y menú por tienda nunca «apto» (no confirmado)", act.rutas.menuBarato==="no_confirmado" && act.rutas.porTienda.length>0 && act.rutas.porTienda.every(x=>x==="no_confirmado"), act.rutas));
+    cs.push(chk("sin errores de página", !errores.length, errores.slice(0,3)));
+    await ctx.close(); return {checks: cs, actual: act};
+  },
+};
+
+const nav = await chromium.launch();
+const srv = await servidor(); const base = `http://127.0.0.1:${srv.address().port}`;
+const salida = [];
+for(const [id, fn] of Object.entries(PRUEBAS)){
+  if(SOLO.length && !SOLO.includes(id)) continue;
+  const t0 = Date.now(); let r;
+  try{ r = await fn(nav, base); }catch(e){ r = {checks: [chk("ejecución", false, String(e).slice(0, 400))], actual: null}; }
+  const st = estado(r.checks);
+  salida.push({id, status: st, checks: r.checks, actual: r.actual, ms: Date.now()-t0});
+  const malos = r.checks.filter(c=>c.ok!==true).map(c=>c.nombre.slice(0, 90));
+  console.log(id.padEnd(38), st.padEnd(8), `${r.checks.filter(c=>c.ok===true).length}/${r.checks.length}`, malos.join(" · ").slice(0, 300));
+}
+await nav.close(); srv.close();
+const resumen = salida.reduce((a,x)=>(a[x.status]=(a[x.status]||0)+1, a), {});
+const comp = salida.flatMap(x=>x.checks).reduce((a,c)=>{ const k = c.ok===true ? "PASS" : c.ok===false ? "FAIL" : /^BLOCKED/.test(String(c.detalle)) ? "BLOCKED" : "NOT_RUN"; a[k]=(a[k]||0)+1; a.total++; return a; }, {total:0});
+fs.writeFileSync(SALIDA, JSON.stringify({ronda: 3, html_sha: HTML_SHA, base_commit: COMMIT, html_igual_a_commit: HTML_IGUAL, snapshot_id: SNAPSHOT_ID, reloj: RELOJ, zona: "America/Santiago",
+  navegador: "Chromium " + nav.version(), resumen, comprobaciones: comp, pruebas: salida}, null, 1));
+console.log(JSON.stringify(resumen), JSON.stringify(comp));

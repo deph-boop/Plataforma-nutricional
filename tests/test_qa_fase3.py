@@ -136,7 +136,7 @@ def test_app_usa_el_motor_en_dinero_y_resumen():
     0 ≠ sin límite en el planificador y aviso de adecuación no confirmada en el resumen."""
     html = HTML.read_text(encoding="utf-8")
     sem = _bloque(html, "function vistaSemana(", "\nfunction ")
-    assert "Math.min(tot.costo, cajaSem)" not in sem and "F3.estadoCompra" in sem and "compraEstimadaSemana()" in sem
+    assert "Math.min(tot.costo, cajaSem)" not in sem and "finanzasSemana(cmpS)" in sem and "compraEstimadaSemana()" in sem
     plan = _bloque(html, "function planificaSemana(modo, evita){", "// PLANIFICADOR-FIN")
     assert "const maxP = maxSemana()" in plan and "maximo:maxP, sinLimite: maxP==null" in plan
     t = _bloque(html, "function textoResumenPlan(u){", "/* §67 Vista")

@@ -467,12 +467,24 @@ const F3 = (()=>{
   /* Huella del perfil que vuelve obsoleto un plan personalizado: edad, situación de salud, alergias y restricciones
      estrictas (dieta, exclusiones). Si cambia después de armar el plan, ese plan queda en el historial pero ya no se
      presenta como vigente. */
+  /* QA fase 3 · 3.ª ronda (C2): la huella incluye TODO lo que cambia la planificación: biometría (peso, estatura, sexo),
+     actividad, objetivo, fuerza, metas manuales, composición completa del hogar e integrantes con sus restricciones,
+     restricciones del perfil, preferencias que el planificador usa, equipo, comidas del día y tiempo de cocina. */
   function huellaPerfil(perfil = {}, prefs = {}){
-    const e = parseFloat(perfil.edad), ord = a => [...new Set((a||[]).map(x=>String(x).trim().toLowerCase()).filter(Boolean))].sort();
+    const num = v => { const x = parseFloat(v); return isFinite(x) ? x : null; }, ord = a => [...new Set((a||[]).map(x=>String(x).trim().toLowerCase()).filter(Boolean))].sort();
     const h = prefs.hogar || {}, menores = (Number(h.adolescentes)||0) + (Number(h.ninos)||0);
-    return JSON.stringify({edad: isFinite(e) ? e : null, etapa: perfil.etapa || "", alergias: ord(prefs.alergias), estilo: prefs.estilo || "", excluye: ord(prefs.disgustos), menores});
+    const miembros = (Array.isArray(prefs.miembros) ? prefs.miembros : []).map(m=>({edad: num(m.edad), etapa: m.etapa||"", alergias: ord(m.alergias), estilo: m.estilo||"", excluye: ord(m.excluye)}))
+      .sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)));
+    return JSON.stringify({edad: num(perfil.edad), etapa: perfil.etapa || "", alergias: ord(prefs.alergias), estilo: prefs.estilo || "", excluye: ord(prefs.disgustos), menores,
+      sexo: perfil.sexo || "", peso: num(perfil.peso), estatura: num(perfil.estatura), actividad: num(perfil.actividad), objetivo: perfil.objetivo || "", fuerza: perfil.fuerza || "",
+      metasManuales: [num(perfil.kcalManual), num(perfil.protManual)],
+      hogar: [Number(h.adultos)||0, Number(h.adolescentes)||0, Number(h.ninos)||0, Number(prefs.personas)||0], miembros,
+      evitar: ord(prefs.evitar), equipos: ord(prefs.equipos), franjas: (prefs.franjas||[]).slice(),
+      tiempo: [prefs.tiempoEstricto ? 1 : 0, num(prefs.minSemana), num(prefs.minFinde)]});
   }
-  const NOMBRE_HUELLA = {edad:"edad", etapa:"situación de salud", alergias:"alergias", estilo:"dieta estricta", excluye:"alimentos excluidos", menores:"menores en el hogar"};
+  const NOMBRE_HUELLA = {edad:"edad", etapa:"situación de salud", alergias:"alergias", estilo:"dieta estricta", excluye:"alimentos excluidos", menores:"menores en el hogar",
+    sexo:"sexo", peso:"peso", estatura:"estatura", actividad:"actividad física", objetivo:"objetivo", fuerza:"entrenamiento de fuerza", metasManuales:"metas fijadas a mano",
+    hogar:"composición del hogar", miembros:"integrantes del hogar", evitar:"alimentos que prefieres evitar", equipos:"equipamiento", franjas:"comidas del día", tiempo:"tiempo de cocina"};
   function cambiosPerfil(antes, ahora){
     let a, b; try{ a = JSON.parse(antes); b = JSON.parse(ahora); }catch(e){ return ["perfil"]; }
     return Object.keys(NOMBRE_HUELLA).filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k])).map(k=>NOMBRE_HUELLA[k]);
@@ -481,16 +493,27 @@ const F3 = (()=>{
      validado = no confirmada) → presupuesto. Un plan solo es «apto» con adecuación PASS, compra dentro del máximo y
      perfil vigente; los días sin plan se informan (no se promedian fuera). */
   function estadoEfectivo({adecuacion = "UNKNOWN", compra = null, vigente = true, cambios = [], diasSinPlan = 0, suficienciaProtegida = false,
-                           meta = null, logrado = null, nombreMeta = "proteína", exhaustiva = false}){
+                           meta = null, logrado = null, nombreMeta = "proteína", exhaustiva = false,
+                           incompatibles = [], datosIncompletos = [], espaciosSinPlan = 0, planCambiado = false, errorEvaluador = false}){
     const busq = estadoBusqueda({resultado: compra && compra.estado==="excede" ? "sin_solucion" : "encontrado", exhaustiva,
       datosCompletos: !compra || !["incompleta","no_verificable","sin_limite_incompleta"].includes(compra.estado)});
     const avisos = [];
     if(diasSinPlan > 0) avisos.push(`${diasSinPlan} día${diasSinPlan>1?"s":""} de la semana sin plan: los promedios los cuentan (no se ocultan).`);
-    if(suficienciaProtegida) avisos.push("No reduje las porciones para cuadrar el presupuesto.");
+    if(suficienciaProtegida && !planCambiado) avisos.push("No reduje las porciones para cuadrar el presupuesto.");
+    if(espaciosSinPlan > 0) avisos.push(`${espaciosSinPlan} comida${espaciosSinPlan>1?"s":""} de la semana sin plan.`);
+    if(planCambiado) avisos.push("Cambiaste el plan después de armarlo (recetas, porciones, una semana guardada o datos importados): lo revisé de nuevo con tus datos actuales. La comparación con la semana sin presión de precio ya no aplica a esta versión.");
+    if(errorEvaluador) avisos.push("La evaluación nutricional falló: el plan queda sin confirmar.");
+    if(datosIncompletos.length) avisos.push(`Faltan datos nutricionales (${datosIncompletos.slice(0,3).join(", ")}${datosIncompletos.length>3 ? "…" : ""}): no se puede confirmar la adecuación.`);
     if(!vigente) return {aprobado:false, vigente:false, estado:"no_vigente", busqueda:busq, avisos, cambios, pct:null,
       texto:`Tu perfil cambió (${cambios.length ? cambios.join(", ") : "datos protegidos"}) después de armar este plan: queda en tu historial, pero ya no es una recomendación vigente. Vuelve a armar la semana.`};
-    const ep = estadoPlan({adecuacion, compra, meta, logrado, nombreMeta});
+    if(incompatibles.length) return {aprobado:false, vigente:true, estado:"incompatible", busqueda:busq, avisos, cambios:[], pct:null,
+      texto:`${incompatibles.length} comida${incompatibles.length>1?"s":""} de esta semana ya no cumple${incompatibles.length>1?"n":""} tus restricciones (${incompatibles.slice(0,3).join(", ")}): cámbiala${incompatibles.length>1?"s":""} o vuelve a armar la semana. Este plan no se aprueba.`};
+    const ep = estadoPlan({adecuacion: datosIncompletos.length || errorEvaluador ? "UNKNOWN" : adecuacion, compra, meta, logrado, nombreMeta});
     let texto = ep.texto;
+    /* QA fase 3 · 3.ª ronda (C3): una semana incompleta (días o comidas sin plan) no recibe «apto» como semana completa */
+    if(ep.aprobado && (diasSinPlan > 0 || espaciosSinPlan > 0))
+      return {...ep, aprobado:false, estado:"incompleto", vigente:true, busqueda:busq, avisos, cambios:[],
+        texto:`Plan incompleto: ${diasSinPlan>0 ? `${diasSinPlan} día${diasSinPlan>1?"s":""} sin plan` : `${espaciosSinPlan} comida${espaciosSinPlan>1?"s":""} sin plan`}. No lo apruebo como semana completa; completa los espacios vacíos o vuelve a armar.`};
     if(ep.estado==="no_confirmado" || ep.estado==="insuficiente"){
       if(compra && compra.estado==="excede") texto += ` Además, la compra supera tu máximo en al menos $${compra.excesoMin.toLocaleString("es-CL")}: no encontré un plan adecuado dentro de tu presupuesto con esta búsqueda (no es prueba de que no exista).`;
       else if(compra && ["incompleta","no_verificable"].includes(compra.estado)) texto += " Tampoco podemos confirmar el presupuesto: faltan precios o la compra no se pudo calcular.";
@@ -505,6 +528,26 @@ const F3 = (()=>{
     const reserva = Math.round(presupuesto*reservaPct/100), operativo = presupuesto - reserva, saldo = operativo - pagado - (pendiente||0);
     return {sinLimite:false, reserva, operativo, pagado, pendiente, saldo, exacto: !pendienteIncompleta, estado: saldo < 0 ? "excede" : pendienteIncompleta ? "incompleta" : "dentro"};
   }
+  /* QA fase 3 · 3.ª ronda (C1): MOTOR FINANCIERO ÚNICO. Lo que se compara con el máximo de un período es el DESEMBOLSO:
+     pagos confirmados del período + compras pendientes (lo que falta comprar, envases enteros) + lo marcado como comprado
+     sin pago anotado. El costo proporcional de lo que se come NO entra aquí (es otra cifra). Con un pendiente sin precio el
+     resultado es un mínimo («≥»): nunca «dentro». Devuelve también un objeto «compra» con la forma de estadoCompra para
+     el estado efectivo del plan, así todas las pantallas usan exactamente los mismos números. */
+  function finanzas({maximo = null, pagado = 0, pendiente = 0, pendienteDesconocidos = 0, marcadoSinPago = 0, reservaPct = 0}){
+    const malNum = v => v==null || typeof v!=="number" || !isFinite(v);
+    const pag = malNum(pagado) ? null : Math.round(pagado), pend = malNum(pendiente) ? null : Math.round(pendiente),
+          marc = malNum(marcadoSinPago) ? 0 : Math.round(marcadoSinPago);
+    const comprometido = pag==null || pend==null ? null : pag + pend + marc;
+    const reserva = maximo==null || malNum(maximo) ? 0 : Math.round(maximo*reservaPct/100);
+    const disponible = maximo==null || malNum(maximo) ? null : maximo - reserva - (pag==null ? 0 : pag) - marc;
+    const compra = estadoCompra({maximo: maximo==null ? null : maximo - reserva, conocido: comprometido, desconocidos: pendienteDesconocidos||0});
+    return {maximo, reserva, pagado:pag, pendiente:pend, marcadoSinPago:marc, comprometido, desconocidos: pendienteDesconocidos||0,
+      disponible, saldo: compra.estado==="no_verificable" || maximo==null ? null : maximo - reserva - comprometido,
+      exacto: compra.exacto, estado: compra.estado, excesoMin: compra.excesoMin, compra};
+  }
+  /* Una alternativa (menú barato, menú por tienda) se evalúa con lo que queda: máximo − lo ya pagado del período. */
+  const finanzasAlternativa = (fin, compraAlt, desconocidos = 0) =>
+    finanzas({maximo: fin.maximo, pagado: fin.pagado, pendiente: compraAlt, pendienteDesconocidos: desconocidos, marcadoSinPago: 0});
   /* Referencia estable de una boleta: no choca entre boletas distintas del mismo día, tienda y total (incluye folio y
      las líneas) y es la misma al volver a cargar la misma boleta. */
   function refBoleta({fecha = "", tienda = "", total = null, folio = "", items = []}){
@@ -526,7 +569,7 @@ const F3 = (()=>{
       sinCantidad: lotes.filter(l=>quedan[l.id]==null && l.verificado!==false).map(l=>l.id),
       noAptos: lotes.filter(l=>!demandas.some(d=>loteApto(l, d.fecha))).map(l=>l.id)};
   }
-  return {huellaPerfil, cambiosPerfil, estadoEfectivo, saldoPeriodo, refBoleta, asignaLotes, leeCLP, compraConStock, estadoCompra, TXT_COMPRA, libroCompras, sumaDias, diaSemana, lunesDeISO, diasEntre, diasDelMes,
+  return {huellaPerfil, cambiosPerfil, estadoEfectivo, saldoPeriodo, finanzas, finanzasAlternativa, refBoleta, asignaLotes, leeCLP, compraConStock, estadoCompra, TXT_COMPRA, libroCompras, sumaDias, diaSemana, lunesDeISO, diasEntre, diasDelMes,
     mesCivil, repartePresupuesto, loteApto, cubreConLotes, perfilProtegido, ETAPAS_PROTEGIDAS, estadoPlan, NO_CONFIRMA, estadoBusqueda,
     comparaEnvases, precioAplicable};
 })();
@@ -1403,15 +1446,13 @@ function vistaSemana(){
      despensa), no con un costo topado por Math.min. Lo que se come (costo consumido) se muestra aparte. Precio faltante →
      «≥» y «estimación incompleta», nunca «dentro». */
   const maxS = maxSemana(), pres = maxS==null ? 0 : maxS;
-  const cajaSem = cajaSemana(), cmpS = compraEstimadaSemana();
-  const gastoSem = cmpS ? cmpS.total : cajaSem, faltanP = cmpS ? cmpS.sinPrecio : 0;
-  // compra que no se pudo calcular = no verificable (nunca «dentro»)
-  const ec = F3.estadoCompra({maximo:maxS, conocido: cmpS ? Math.round(cmpS.total) : null, desconocidos:faltanP});
+  const cajaSem = cajaSemana(), cmpS = compraEstimadaSemana(), finS = finanzasSemana(cmpS);
+  const faltanP = finS.desconocidos, gastoSem = finS.comprometido!=null ? finS.comprometido : cajaSem;
+  // QA fase 3 · 3.ª ronda: motor único (pagado + pendiente); compra que no se pudo calcular = no verificable
+  const ec = finS.compra;
   const pct = pres>0 ? Math.min(100,(gastoSem/pres)*100) : (maxS===0 && gastoSem>0 ? 100 : 0);
   const res = reservaSemanal(), obj = pres*(1-res/100);
-  const estadoTxt = ec.estado==="no_verificable" ? "No pude calcular la compra: el presupuesto no se puede confirmar" : ec.estado==="dentro" ? "Te sobran "+clp(ec.saldoMax) : ec.estado==="excede" ? `Supera tu máximo en al menos ${clp(ec.excesoMin)}`
-    : ec.estado==="incompleta" ? `Estimación incompleta: falta el precio de ${faltanP} producto${faltanP>1?"s":""} (te quedarían como mucho ${clp(ec.saldoMax)})`
-    : "Sin límite de presupuesto" + (faltanP ? ` · estimación incompleta: falta el precio de ${faltanP} producto${faltanP>1?"s":""}` : "");
+  const estadoTxt = textoFinanzas(finS);
 
   const hayPlan = Object.keys(S.plan||{}).length>0;
   return `
@@ -1460,7 +1501,8 @@ function vistaSemana(){
     <div class="fila sep"><strong>Presupuesto semanal</strong>
       <button class="btn sec chica" id="edit-pres">Cambiar</button></div>
     <div style="font-size:var(--t7);font-weight:700;margin:.2rem 0">${faltanP ? "≥ " : ""}${clp(gastoSem)} <span class="chico" style="font-weight:400">${maxS==null ? "· sin límite" : "de "+clp(pres)}</span></div>
-    <div class="chico">Compra estimada de la semana: envases completos, sin lo que ya tienes en la Despensa.</div>
+    <div class="chico">Lo pagado esta semana más lo que falta comprar (envases completos, sin lo que ya tienes en la Despensa).</div>
+    ${desgloseFinanzas(finS)}
     <div class="barra" role="img" aria-label="${esc(estadoTxt)}"><i class="${ec.estado==="excede"?"exceso":maxS!=null && gastoSem>pres*0.9?"cerca":""}" style="width:${pct}%"></i></div>
     <div class="chico"><strong>${esc(estadoTxt)}</strong> · ${S.prefs.personas} persona(s) · ${S.prefs.franjas.filter(f=>!ACOMPANA.includes(f)).length} comidas al día${(()=>{ const a = ACOMPANA.filter(f=>S.prefs.franjas.includes(f)).map(f=>f.toLowerCase()); return a.length ? " + "+a.join(", ") : ""; })()}</div>
     <div class="chico">🍽 Lo que se come esta semana vale ${faltanP ? "≥ " : "≈ "}${clp(tot.costo)} (costo consumido)${cajaSem < tot.costo - 500 ? `; sin lo que ya tienes en casa, ${clp(cajaSem)}` : ""}. Lo que sobra de los envases queda en tu Despensa.</div>
@@ -1601,7 +1643,10 @@ function modalMenuBarato(){
       <div class="fila sep"><span>Primera compra (envases enteros; lo que sobra queda para la otra semana)</span><span>${clp(semana)}</span></div>
       <button class="btn bloque" id="mb-semana" style="margin-top:.6rem">📅 Pasar este menú a mi semana</button>
       <div id="mb-sem-res" class="chico"></div>
-      ${pres>0 ? `<div class="chico" style="margin-top:.3rem">Es para 1 persona. Tu presupuesto semanal es ${clp(pres)} para ${pers} persona${pers>1?"s":""}.${r.costo*7*pers > pres ? " ⚠ Este menú lo supera." : ""}</div>` : ""}
+      ${(()=>{ /* QA fase 3 · 3.ª ronda (C1): mismo motor financiero y mismo estado que el plan (nunca «apto» sin protocolo) */
+        const e = estadoAlternativa({menuBarato:true, kcalDia:r.kcal, protDia:r.prot}, Math.round(semana*pers), 0);
+        return `<div class="chico" style="margin-top:.3rem" data-mb-estado="${esc(e.estado)}" data-mb-compra="${Math.round(semana*pers)}">Es para 1 persona; para ${pers} persona${pers>1?"s":""} la primera compra sería cerca de ${clp(semana*pers)}. ${pastillaAlternativa(e)}
+          <div>🩺 ${esc(e.texto)}</div></div>`; })()}
     </div>
     <div class="tarjeta ajustada"><strong>Repartido en el día</strong><div class="chico" style="margin-top:.3rem">${porComida}
       ${r.lineas.some(l=>l.it.k==="aceite") ? `<div>Aceite: para cocinar.</div>` : ""}</div></div>
@@ -1664,10 +1709,11 @@ function modalMenuPorTienda(){
     res.sort((a,b)=> (a.u.nSinPrecio||0)-(b.u.nSinPrecio||0) || a.u.costo-b.u.costo);
     if(!$("#mt-res")) return;
     $("#mt-res").innerHTML = `<p>Cada menú usa solo los precios de esa tienda. Si falta el precio de un ingrediente, el costo es "≥" y la tienda no se declara más barata.</p>
-      <table><thead><tr><th>Tienda</th><th class="num">Semana</th><th class="num">Sin precio</th><th></th></tr></thead><tbody>
-      ${res.map((x,i)=>`<tr><td>${esc(x.t)}${i===0 && !x.u.nSinPrecio ? ' <span class="pastilla ok">más barata</span>' : ""}</td>
-        <td class="num">${x.u.nSinPrecio?"≥ ":""}${clp(x.u.costo)}</td><td class="num">${x.u.nSinPrecio||0}</td>
-        <td><button class="btn sec chica" data-usa-menu="${i}">Usar</button></td></tr>`).join("")}</tbody></table>
+      <table><thead><tr><th>Tienda</th><th class="num">Semana</th><th class="num">Sin precio</th><th>Estado</th><th></th></tr></thead><tbody>
+      ${res.map((x,i)=>{ const comp = x.u.compra!=null ? x.u.compra : x.u.caja!=null ? x.u.caja : x.u.costo, e = estadoAlternativa(x.u, comp==null ? null : Math.round(comp), (x.u.nSinPrecio||0) + (x.u.compraSinPrecio||0));
+        return `<tr data-mt-tienda="${esc(x.t)}" data-mt-compra="${comp==null ? "" : Math.round(comp)}"><td>${esc(x.t)}${i===0 && !x.u.nSinPrecio ? ' <span class="pastilla aviso">menor costo</span>' : ""}</td>
+        <td class="num">${x.u.nSinPrecio?"≥ ":""}${clp(x.u.costo)}</td><td class="num">${x.u.nSinPrecio||0}</td><td>${pastillaAlternativa(e)}</td>
+        <td><button class="btn sec chica" data-usa-menu="${i}">Usar</button></td></tr>`; }).join("")}</tbody></table>
       <p class="chico">Precios online de cada sitio, sin tienda elegida: en tu local de Temuco pueden variar.</p>
       <button class="btn gris bloque" id="mt-cerrar">Cerrar</button>`;
     $("#mt-cerrar").addEventListener("click", cierraModal);
@@ -1956,12 +2002,13 @@ function vistaCompras(){
       <button class="btn gris chica" id="volver-semana">Mi semana</button></div>
     <div class="chico">${Object.keys(necesita).length} productos por comprar${enCasa.length?` · ${enCasa.length} ya en casa`:""} · ${S.compras.tiendaTodo ? `todo en <strong>${esc(S.compras.tiendaTodo)}</strong> (lo que no tiene precio ahí, donde sale más barato) <a href="#" id="tienda-todo-quita">quitar</a>` : "comprando cada cosa donde sale más barato"}:</div>
     ${(()=>{ /* QA fase 3: estado de la compra frente al máximo; con precios faltantes es un mínimo («≥»), nunca «dentro» */
-      const mx = maxSemana(), ec = F3.estadoCompra({maximo:mx, conocido: isFinite(totalLista) ? Math.round(totalLista) : null, desconocidos:sinPrecio});
-      const txt = ec.estado==="excede" ? `Supera tu máximo en al menos ${clp(ec.excesoMin)}` : ec.estado==="incompleta" ? `Estimación incompleta: falta el precio de ${sinPrecio} producto${sinPrecio>1?"s":""}`
-        : ec.estado==="dentro" ? `Dentro de tu máximo · te sobran ${clp(ec.saldoMax)}` : ec.estado==="no_verificable" ? "Compra no verificable: no se pudo calcular" : "Sin límite de presupuesto" + (sinPrecio ? ` · falta el precio de ${sinPrecio}` : "");
+      /* QA fase 3 · 3.ª ronda (C1): el mismo motor que Mi semana, Inicio y Presupuesto (pagado + pendiente) */
+      const mx = maxSemana(), finC = finanzasSemana(isFinite(totalLista) ? {total: totalLista, pendiente, pendienteSinPrecio, sinPrecio} : null), ec = finC.compra;
+      const txt = textoFinanzas(finC);
       return `<div style="font-size:var(--t7);font-weight:700;margin:.2rem 0">${sinPrecio?"≥ ":""}${clp(totalLista)} <span class="chico" style="font-weight:400">${mx==null ? "· sin límite" : "de "+clp(mx)}</span></div>
-    <div class="barra" role="img" aria-label="${esc(txt)}"><i class="${ec.estado==="excede"?"exceso":mx && totalLista>mx*0.9?"cerca":""}" style="width:${mx>0 ? Math.min(100, totalLista/mx*100) : (mx===0 && totalLista>0 ? 100 : 0)}%"></i></div>
+    <div class="barra" role="img" aria-label="${esc(txt)}"><i class="${ec.estado==="excede"?"exceso":mx && (finC.comprometido||0)>mx*0.9?"cerca":""}" style="width:${mx>0 ? Math.min(100, (finC.comprometido||0)/mx*100) : (mx===0 && (finC.comprometido||0)>0 ? 100 : 0)}%"></i></div>
     <div class="chico"><strong>${esc(txt)}</strong></div>
+    ${desgloseFinanzas(finC)}
     ${sinCantidad.length ? `<div class="aviso" style="margin:.4rem 0" data-sin-cantidad>Tienes ${esc(sinCantidad.slice(0,3).join(", "))}${sinCantidad.length>3 ? "…" : ""} en la despensa sin cantidad: no lo descuento (podría no alcanzar). Anota cuánto tienes en Despensa o quítalo de la lista si ya te alcanza.</div>` : ""}
     ${ING_EXCLUIDAS.length ? `<div class="aviso" style="margin:.4rem 0" data-no-compra>⚠️ No pongo en la lista ${ING_EXCLUIDAS.length} comida${ING_EXCLUIDAS.length>1?"s":""} que ya no cumple${ING_EXCLUIDAS.length>1?"n":""} tus restricciones (${esc([...new Set(ING_EXCLUIDAS.map(x=>x.nombre))].slice(0,3).join(", "))}). Cámbialas en Mi semana.</div>` : ""}
     ${S.prefs.ultimoPlan && !CALCULANDO_LISTA ? avisoEstadoPlan(estadoPlanActual()) : ""}`; })()}
@@ -3362,6 +3409,7 @@ function pasaMenuASemana(r){
     S.plan[k] = {rec:id, porciones:pers};
   }));
   guardar("alimentos"); guardar("precios"); guardar("recetas"); guardar("plan");
+  revalidaPlan("menú de menor costo");   // QA fase 3 · 3.ª ronda (C2): la evaluación pasa a ser la del plan nuevo
   return {ok:true, comidas:MB_ORDEN.filter(f=>recetas[f]), reemplazadas};
 }
 // MENU-BARATO-FIN
@@ -4660,6 +4708,37 @@ function pagosConfirmados(ini, fin){
   const l = F3.libroCompras(ev);
   return {pagado: l.pagado, n: Object.keys(l.ordenes).length, repetidos: l.historial.filter(h=>/repetid/.test(h.efecto)).length};
 }
+/* QA fase 3 · 3.ª ronda (C1): finanzas de la semana con el MOTOR ÚNICO (F3.finanzas). Todas las pantallas (Inicio, Mi
+   semana, Compras, Presupuesto, resumen del plan y menús alternativos) leen esto: máximo semanal, pagos confirmados de la
+   semana (lunes a domingo), lo que falta comprar y lo marcado como comprado sin ningún pago anotado esta semana.
+   cmp: totales de la lista ya calculados (la lista los pasa para no calcularse a sí misma). */
+function finanzasSemana(cmp){
+  const l = lunesISO(FECHA), pag = pagosConfirmados(l, F3.sumaDias(l, 6));
+  if(cmp===undefined) cmp = compraEstimadaSemana();
+  const marcado = cmp && cmp.total!=null && cmp.pendiente!=null ? Math.max(0, Math.round(cmp.total) - Math.round(cmp.pendiente)) : 0;
+  const f = F3.finanzas({maximo: maxSemana(), pagado: pag.pagado, pendiente: cmp ? cmp.pendiente : null,
+    pendienteDesconocidos: cmp ? (cmp.pendienteSinPrecio||0) : 0, marcadoSinPago: pag.n===0 ? marcado : 0});
+  f.lunes = l; f.nPagos = pag.n; f.marcado = marcado;
+  return f;
+}
+/* Texto único del estado financiero (el mismo en todas las pantallas) */
+function textoFinanzas(f){
+  const d = f.desconocidos;
+  return f.estado==="no_verificable" ? "No pude calcular la compra: el presupuesto no se puede confirmar"
+    : f.estado==="excede" ? `Lo pagado más lo pendiente supera tu máximo en ${f.exacto ? "" : "al menos "}${clp(f.excesoMin)}`
+    : f.estado==="incompleta" ? `Estimación incompleta: falta el precio de ${d} producto${d>1?"s":""} (te quedarían como mucho ${clp(f.saldo)})`
+    : f.estado==="dentro" ? `Pagado más pendiente dentro de tu máximo · te quedan ${clp(f.saldo)}`
+    : "Sin límite de presupuesto" + (d ? ` · estimación incompleta: falta el precio de ${d} producto${d>1?"s":""}` : "");
+}
+function desgloseFinanzas(f){
+  if(f.maximo==null) return "";
+  return `<div class="desglose" data-fin-estado="${esc(f.estado)}" data-fin-pagado="${f.pagado ?? ""}" data-fin-pendiente="${f.pendiente ?? ""}" data-fin-exceso="${f.excesoMin||0}" data-fin-saldo="${f.saldo ?? ""}">
+    <div class="fila sep"><span>Máximo de la semana</span><span>${clp(f.maximo)}</span></div>
+    <div class="fila sep"><span>Pagado (confirmado)</span><span>${f.pagado==null ? "sin dato" : clp(f.pagado)}</span></div>
+    ${f.marcadoSinPago ? `<div class="fila sep"><span>Marcado como comprado sin pago anotado</span><span>${clp(f.marcadoSinPago)}</span></div>` : ""}
+    <div class="fila sep"><span>Por comprar (pendiente)</span><span>${f.pendiente==null ? "no se pudo calcular" : (f.desconocidos ? "≥ " : "") + clp(f.pendiente)}</span></div>
+    <div class="fila sep"><strong>${f.estado==="excede" ? "Exceso" : "Saldo"}</strong><strong>${f.saldo==null ? "sin dato" : f.estado==="excede" ? (f.exacto ? "" : "≥ ") + clp(f.excesoMin) : (f.exacto ? "" : "≤ ") + clp(f.saldo)}</strong></div></div>`;
+}
 /* lunes de la semana como texto AAAA-MM-DD (lunesDe, más abajo, devuelve un Date) */
 function lunesISO(iso){ const d = new Date(iso+"T12:00:00"); return fechaMenos(iso, (d.getDay()+6)%7); }
 /* §27 resumen de la compra de la semana (misma regla que la lista: tienda elegida o la más barata, envases enteros).
@@ -4802,7 +4881,7 @@ function vistaPresupuesto(){
   const deSemana = l => pagosConfirmados(l, F3.sumaDias(l, 6)).pagado;   // pagos conciliados (una boleta = una vez)
   const gastado = deSemana(lun), queda = pres - gastado;
   const cmpP = compraEstimadaSemana();
-  const sp = F3.saldoPeriodo({presupuesto: maxS, reservaPct: 0, pagado: gastado, pendiente: cmpP ? cmpP.pendiente : 0, pendienteIncompleta: !cmpP || cmpP.pendienteSinPrecio>0});
+  const sp = finanzasSemana(cmpP);   // QA fase 3 · 3.ª ronda (C1): el mismo motor que las demás pantallas
   const conComida = DIAS.filter((_,i)=>S.prefs.franjas.some(f=>slot(i,f))).length;
   const comidas = DIAS.reduce((a,_,i)=>a + S.prefs.franjas.filter(f=>slot(i,f)).length, 0);
   const ph = porcionesHogar();
@@ -4819,13 +4898,15 @@ function vistaPresupuesto(){
     <div class="fila sep" style="margin-top:.5rem"><span>Gastado (desde el lunes ${fechaCorta(lun)})</span><strong>${clp(gastado)}</strong></div>${barra(gastado, pres)}
     <div id="saldo-semana" style="margin-top:.5rem">
       <div class="fila sep"><span>Pagado (confirmado)</span><strong data-pagado="${sp.pagado}">${clp(sp.pagado)}</strong></div>
+      ${sp.marcadoSinPago ? `<div class="fila sep"><span>Marcado como comprado sin pago anotado</span><span data-marcado-sin-pago="${sp.marcadoSinPago}">${clp(sp.marcadoSinPago)}</span></div>` : ""}
       <div class="fila sep"><span>Por comprar (pendiente, estimado)</span><span data-pendiente="${cmpP ? cmpP.pendiente : ""}">${!cmpP ? "no se pudo calcular" : (cmpP.pendienteSinPrecio ? "≥ " : "") + clp(cmpP.pendiente)}</span></div>
-      ${maxS==null ? `<div class="chico">Sin límite: no hay saldo que calcular.</div>` : `<div class="fila sep"><span>Saldo disponible</span><strong data-saldo="${sp.saldo}">${sp.exacto ? "" : "≤ "}${clp(sp.saldo)}</strong></div>
+      ${maxS==null ? `<div class="chico">Sin límite: no hay saldo que calcular.</div>` : sp.saldo==null ? `<div class="fila sep"><span>Saldo disponible</span><strong data-saldo="">no se pudo calcular</strong></div>` : `<div class="fila sep"><span>Saldo disponible</span><strong data-saldo="${sp.saldo}" data-fin-estado="${esc(sp.estado)}">${sp.exacto ? "" : "≤ "}${clp(sp.saldo)}</strong></div>
       <div class="chico">${sp.saldo < 0 ? `Lo pagado más lo pendiente supera tu máximo en ${sp.exacto ? "" : "al menos "}${clp(-sp.saldo)}.` : sp.exacto ? "Saldo = máximo − pagado − pendiente." : "Faltan precios en lo pendiente: el saldo real puede ser menor."} Marca en la lista lo que ya compraste para no contarlo dos veces.</div>`}
     </div>
     ${(S.prefs.gastosInvalidos||[]).length ? `<div class="aviso" style="margin:.4rem 0">${S.prefs.gastosInvalidos.length} gasto(s) con un monto que no se entiende quedaron apartados (no se suman).</div>` : ""}
     <div class="grid2" style="margin-top:.6rem"><button class="btn sec" id="gasto-nuevo">+ Anotar gasto</button><button class="btn gris" id="edit-pres">Cambiar máximo</button></div>
   </div>
+  ${S.prefs.ultimoPlan && Object.keys(S.plan||{}).length ? avisoEstadoPlan(estadoPlanActual()) : ""}
   ${tarjetaPresMes()}
   ${tarjetaPanelSemana(pres, gastado)}
   <div class="tarjeta"><h2>📆 Equivalencias</h2>
@@ -6502,9 +6583,13 @@ function calzaFranja(d, f){
 /* QA fase 3 (decisión del propietario): la suficiencia nutricional y la seguridad son obligatorias; el presupuesto es un
    límite para declarar un plan económicamente factible. NUNCA se reduce la suficiencia para cuadrar el precio:
    1) se arma la semana SIN presión de precio (referencia de lo mejor que la búsqueda logra en nutrición);
-   2) se busca una semana más barata con un piso: ningún día puede cubrir menos que la referencia (tolerancia de búsqueda
-      de 2 puntos en calorías y 3 en proteína; no es un umbral nutricional ni una certificación);
+   2) se busca una semana más barata con un piso: ningún día puede cubrir menos que la referencia (tolerancia de 2 puntos
+      porcentuales de cobertura calórica y 1 punto de cobertura proteica, la misma en la búsqueda y en la aceptación; es
+      una tolerancia de cálculo por porciones en cuartos, NO un criterio clínico de suficiencia);
    3) si no se logra, se queda la referencia y el estado dice que no se encontró un plan adecuado dentro del presupuesto. */
+/* Tolerancias de cobertura (fracción de la meta estimada, con tope 100 %): 2 pp en calorías y 1 pp en proteína.
+   Documentadas en docs/QA_FASE_3.md; son de cálculo, no clínicas. */
+const TOL_COB = {kcal:0.02, prot:0.01};
 function planificaSemana(modo, evita){
   const maxP = maxSemana(), conPresion = maxP!=null && maxP!==0;
   if(!conPresion) return finalizaPlan(planificaSemanaBase(modo, evita, {}));
@@ -6517,16 +6602,19 @@ function planificaSemana(modo, evita){
   /* Cobertura = lo estimado como necesidad, con tope 100 % (lo que pasa de la meta es extra, no necesidad). Tolerancia por
      día: 2 % en kcal (las porciones van en cuartos) y 1 % en proteína. Si la presión de precio baja la cobertura, o no
      abarata la caja, se queda la semana sin presión. */
-  const peor = c2.some((c,d)=> seg ? (ref[d].k>0 && c.k < ref[d].k*0.98) : (c.ck < ref[d].ck - 0.02 || c.cp < ref[d].cp - 0.01));
+  const peor = c2.some((c,d)=> seg ? (ref[d].k>0 && c.k < ref[d].k*(1-TOL_COB.kcal)) : (c.ck < ref[d].ck - TOL_COB.kcal || c.cp < ref[d].cp - TOL_COB.prot));
   const noAbarata = !(ajustado.resumen.caja < libre.resumen.caja);
   const r = peor || noAbarata ? libre : ajustado;
   r.resumen.suficienciaProtegida = peor;
   r.resumen.referenciaLibre = {caja: Math.round(libre.resumen.caja), kcalDia: libre.resumen.kcalDia, protDia: libre.resumen.protDia,
-    porDia: libre.resumen.porDia.map(x=>({k:x.k, p:x.p})), metaKcal: seg ? null : m.kcal, metaProt: seg ? null : m.prot, usada: r===libre};
+    porDia: libre.resumen.porDia.map(x=>({k:x.k, p:x.p})), metaKcal: seg ? null : m.kcal, metaProt: seg ? null : m.prot, usada: r===libre,
+    // QA fase 3 · 3.ª ronda (C3): el plan sin presión queda guardado para que una prueba lo recalcule de forma independiente
+    plan: Object.fromEntries(Object.entries(libre.plan).filter(([,s])=>s && s.rec).map(([k,s])=>[k, {rec:s.rec, porciones:s.porciones}])), version: versionPlan(libre.plan)};
   return finalizaPlan(r);
 }
 function finalizaPlan(r){
   r.resumen.huella = F3.huellaPerfil(S.perfil, S.prefs);
+  r.resumen.versionPlan = versionPlan(r.plan);
   r.resumen.protocolo = PROTOCOLO_NUTRICIONAL ? PROTOCOLO_NUTRICIONAL.id : null;
   return r;
 }
@@ -6644,7 +6732,7 @@ function planificaSemanaBase(modo, evita, opc = {}){   // evita: {k: id de recet
       kcal *= fd; prot *= fd; fib *= fd; carb *= fd; costo += costoDia*fd;
       if(opc.piso && opc.piso[d]){ const rf = opc.piso[d];
         if(seg){ if(rf.k>0) p += 400*Math.max(0, 0.98 - kcal/rf.k); }
-        else p += 400*Math.max(0, rf.ck - Math.min(1, kcal/m.kcal) - 0.02) + 400*Math.max(0, rf.cp - Math.min(1, prot/m.prot) - 0.03); }
+        else p += 400*Math.max(0, rf.ck - Math.min(1, kcal/m.kcal) - TOL_COB.kcal) + 400*Math.max(0, rf.cp - Math.min(1, prot/m.prot) - TOL_COB.prot); }
       if(seg){ continue; }   // modo seguro: sin metas personales ni umbrales de kcal (cada comida ya se compara con su porción típica)
       p += W.nut * 8 * Math.pow((kcal - m.kcal)/m.kcal, 2);
       // §49.4 proteína: la meta es SEMANAL; un día puede quedar hasta 15 % abajo si otro lo compensa
@@ -7053,32 +7141,90 @@ function anotaCaja(u){
 function adecuacionPlan(u){
   const p = PROTOCOLO_NUTRICIONAL; if(!p || typeof p.evalua!=="function") return {adecuacion:"UNKNOWN"};
   try{ const r = p.evalua(u) || {}; return {adecuacion: r.adecuacion || "UNKNOWN", meta: r.meta, logrado: r.logrado, nombreMeta: r.nombreMeta, fixture: !!p.soloPrueba}; }
-  catch(e){ return {adecuacion:"UNKNOWN"}; }
+  catch(e){ return {adecuacion:"UNKNOWN", error:true}; }
+}
+/* QA fase 3 · 3.ª ronda (C2): VERSIÓN de un plan = huella de su contenido (receta, porciones y sobras de cada espacio, los
+   ingredientes y gramos de cada receta usada y la nutrición de esos alimentos). Editar una receta, cambiar porciones,
+   recuperar una semana guardada o importar datos cambia la versión; la evaluación guardada queda atada a la suya. */
+function versionPlan(plan){
+  plan = plan || S.plan || {};
+  const ks = Object.keys(plan).filter(k=>plan[k] && plan[k].rec).sort(), recs = new Set(), alims = new Set();
+  const txt = [ks.map(k=>{ const x = plan[k]; recs.add(x.rec); return [k, x.rec, n(x.porciones)||1, x.sobraDe==null ? "" : x.sobraDe, x.sobraCasa ? 1 : 0].join("~"); }).join("|")];
+  [...recs].sort().forEach(id=>{ const r = receta(id); if(!r){ txt.push(id+":sin-receta"); return; }
+    txt.push(id+":"+(r.porciones||1)+":"+(r.ing||[]).map(i=>{ alims.add(i.alim); return i.alim+"*"+n(i.g); }).join(",")); });
+  [...alims].sort().forEach(id=>{ const a = alimento(id); txt.push(id+"="+(a ? [a.kcal, a.prot, a.carb, a.gras, a.fib].join("/") : "sin-dato")); });
+  const t = txt.join("#"); let h = 2166136261; for(let i=0;i<t.length;i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return "v" + (h>>>0).toString(36) + "-" + ks.length;
+}
+/* Resumen VIVO del plan actual (no el del momento de armar): por día, días vacíos, comidas que ya no cumplen las
+   restricciones y datos nutricionales que faltan (receta borrada o alimento sin kcal/proteína). */
+function resumenVivo(u){
+  const porDia = [], incompat = new Set(), falta = new Set();
+  let dias = 0;
+  for(let d=0; d<7; d++){ const t = totalesDia(d); let hay = 0;
+    S.prefs.franjas.forEach(f=>{ const s = slot(d,f); if(!s || !s.rec) return; hay++; const r = receta(s.rec);
+      if(!r){ falta.add("receta borrada"); return; }
+      if(!compatibilidad(r).ok && compatibilidad(r).estricta) incompat.add(r.nombre);
+      (r.ing||[]).forEach(i=>{ const a = alimento(i.alim); if(!a) falta.add("ingrediente borrado en "+r.nombre); else if(sinDato(a.kcal) || sinDato(a.prot)) falta.add(String(a.nombre).split(",")[0]); }); });
+    if(hay) dias++;
+    porDia.push({k: t.nut.kcal||0, p: t.nut.prot||0, vacio: !hay}); }
+  const esp = ((u && u.espaciosSinPlan) || []).filter(k=>!S.plan[k]).length;
+  return {porDia, diasSinPlan: 7 - dias, kcalDia: porDia.reduce((a,x)=>a+x.k,0)/7, protDia: porDia.reduce((a,x)=>a+x.p,0)/7,
+    incompatibles: [...incompat], datosIncompletos: [...falta], espaciosSinPlan: esp};
+}
+/* Revalidar: deja como evaluación vigente la del plan TAL COMO ESTÁ (perfil actual, versión actual). No promete la
+   comparación con la semana sin presión de precio (eso solo lo hace «Armar»). */
+function revalidaPlan(origen){
+  const ant = S.prefs.ultimoPlan || {}, v = resumenVivo(null), m = metas();
+  const u = anotaCaja({modo: ant.modo || "equilibrado", fecha: hoyISO(), revalidado: origen || "revisado", costo: Math.round(totalesSemana().costo), caja: Math.round(cajaSemana()),
+    objetivo: ant.objetivo, maximo: maxSemana(), sinLimite: maxSemana()==null, porc: porcionesHogar(), kcalDia: v.kcalDia, protDia: v.protDia, porDia: v.porDia.map(x=>({k:x.k, p:x.p})),
+    diasSinPlan: v.diasSinPlan, espaciosSinPlan: [], metaKcal: m.kcal, metaProt: m.prot, seguro: !!m.seguro,
+    distintas: new Set(Object.values(S.plan||{}).map(s=>s && s.rec).filter(Boolean)).size, compatibles: S.recetas.filter(r=>compatibilidad(r).ok).length, total: S.recetas.length,
+    huella: F3.huellaPerfil(S.perfil, S.prefs), versionPlan: versionPlan(S.plan), protocolo: PROTOCOLO_NUTRICIONAL ? PROTOCOLO_NUTRICIONAL.id : null});
+  S.prefs.ultimoPlan = u; guardar("prefs"); return u;
 }
 function estadoPlanActual(u){
   u = u || S.prefs.ultimoPlan; if(!u) return null;
   const hu = F3.huellaPerfil(S.perfil, S.prefs), vig = !!u.huella && u.huella===hu;
-  const cmp = compraEstimadaSemana(), maxS = maxSemana();
-  const compra = F3.estadoCompra({maximo:maxS, conocido: cmp && cmp.total!=null ? cmp.total : null, desconocidos: cmp ? cmp.sinPrecio||0 : 0});
-  const a = adecuacionPlan(u);
+  const ver = versionPlan(S.plan), planCambiado = !!u.versionPlan && u.versionPlan!==ver, vivo = resumenVivo(u);
+  const fin = finanzasSemana(), compra = fin.compra;
+  /* el protocolo evalúa la versión ACTUAL del plan (los números vivos), no la del momento de armar */
+  const a = adecuacionPlan({...u, porDia: vivo.porDia, kcalDia: vivo.kcalDia, protDia: vivo.protDia, diasSinPlan: vivo.diasSinPlan, versionPlan: ver});
   const e = F3.estadoEfectivo({adecuacion:a.adecuacion, compra, vigente:vig, cambios: u.huella ? F3.cambiosPerfil(u.huella, hu) : [],
-    diasSinPlan: u.diasSinPlan||0, suficienciaProtegida: !!u.suficienciaProtegida, meta:a.meta, logrado:a.logrado, nombreMeta:a.nombreMeta||"proteína"});
-  if(!u.huella) e.texto = "Este plan se armó antes de la revisión de seguridad: queda en tu historial, pero no lo presentamos como vigente. Vuelve a armar la semana para revalidarlo con tu perfil actual.";
-  e.compra = compra; e.fixture = !!a.fixture;
+    diasSinPlan: vivo.diasSinPlan, suficienciaProtegida: !!u.suficienciaProtegida, meta:a.meta, logrado:a.logrado, nombreMeta:a.nombreMeta||"proteína",
+    incompatibles: vivo.incompatibles, datosIncompletos: vivo.datosIncompletos, espaciosSinPlan: vivo.espaciosSinPlan, planCambiado, errorEvaluador: !!a.error});
+  if(!u.huella || !u.versionPlan) e.texto = "Este plan se armó antes de la revisión de seguridad: queda en tu historial, pero no lo presentamos como vigente. Vuelve a armar la semana para revalidarlo con tu perfil actual.";
+  if(!u.huella || !u.versionPlan){ e.estado = "no_vigente"; e.aprobado = false; e.vigente = false; }
+  e.versionPlan = ver; e.versionEvaluada = planCambiado ? ver : u.versionPlan || null; e.planCambiado = planCambiado;
+  e.compra = compra; e.finanzas = fin; e.fixture = !!a.fixture;
   return e;
 }
-const TXT_ESTADO_PLAN = {apto:"Plan apto", no_confirmado:"Plan no confirmado", insuficiente:"Plan insuficiente", fuera_presupuesto:"Fuera de tu presupuesto",
+/* QA fase 3 · 3.ª ronda (C1): estado de una ALTERNATIVA (menú barato, menú por tienda) con el mismo motor: su compra se
+   compara con lo que queda (máximo − lo ya pagado esta semana) y su adecuación pasa por el mismo protocolo (sin protocolo
+   validado = no confirmada). Nunca se declara factible solo porque la nutrición sintética dé PASS. */
+function estadoAlternativa(resumenAlt, compraAlt, desconocidos){
+  const fin = F3.finanzasAlternativa(finanzasSemana(), compraAlt, desconocidos||0), a = adecuacionPlan(resumenAlt || {});
+  const e = F3.estadoEfectivo({adecuacion: a.adecuacion, compra: fin.compra, meta:a.meta, logrado:a.logrado, nombreMeta:a.nombreMeta||"proteína"});
+  e.finanzas = fin; e.fixture = !!a.fixture; return e;
+}
+function pastillaAlternativa(e){
+  const cls = e.estado==="apto" ? "pastilla ok" : e.estado==="insuficiente" || e.estado==="fuera_presupuesto" ? "pastilla mal" : "pastilla aviso";
+  const fin = e.finanzas;
+  return `<span class="${cls}" data-estado-alt="${esc(e.estado)}" data-alt-exceso="${fin.estado==="excede" ? fin.excesoMin : 0}">${esc(TXT_ESTADO_PLAN[e.estado] || e.estado)}</span>${fin.estado==="excede" ? ` <span class="chico">con lo ya pagado (${clp(fin.pagado||0)}) supera tu máximo en ${fin.exacto ? "" : "al menos "}${clp(fin.excesoMin)}</span>` : ""}`;
+}
+const TXT_ESTADO_PLAN = {incompatible:"No cumple tus restricciones", incompleto:"Plan incompleto", apto:"Plan apto", no_confirmado:"Plan no confirmado", insuficiente:"Plan insuficiente", fuera_presupuesto:"Fuera de tu presupuesto",
   presupuesto_no_confirmado:"Presupuesto no confirmado", no_vigente:"Plan no vigente"};
 function avisoEstadoPlan(e){
   if(!e) return "";
   const cls = e.estado==="apto" ? "pastilla ok" : e.estado==="no_vigente" || e.estado==="insuficiente" ? "pastilla mal" : "pastilla aviso";
-  return `<div class="aviso estado-plan" role="status" data-estado-plan="${esc(e.estado)}" style="margin:.4rem 0">
+  return `<div class="aviso estado-plan" role="status" data-estado-plan="${esc(e.estado)}" data-version-plan="${esc(e.versionPlan||"")}" style="margin:.4rem 0">
     <span class="${cls}">${esc(TXT_ESTADO_PLAN[e.estado] || e.estado)}</span>${e.fixture ? ' <span class="pastilla aviso">fixture de prueba: no es una recomendación</span>' : ""}
     <div class="chico" style="margin-top:.3rem">🩺 ${esc(e.texto)}</div>
     ${(e.avisos||[]).map(x=>`<div class="chico">${esc(x)}</div>`).join("")}
     <div class="chico" style="margin-top:.3rem">Qué puedes hacer:</div>
     <div class="chips" style="margin-top:.2rem">
       <button class="chip" data-arma-semana>${e.estado==="no_vigente" ? "↻ Volver a armar con mi perfil actual" : "↻ Volver a armar"}</button>
+      ${e.estado==="no_vigente" ? `<button class="chip" data-revalida-plan>Revisar esta semana con mi perfil actual</button>` : ""}
       <button class="chip" data-ir="perfil">Revisar mi perfil</button>
       <button class="chip" data-ir="despensa">Anotar lo que tengo</button>
       ${e.compra && e.compra.estado==="excede" ? `<button class="chip" id="ver-rescate-e">Alimentos baratos con proteína</button>` : ""}
@@ -7099,7 +7245,7 @@ function textoResumenPlan(u){
   const ok = sinMax || gasto <= u.objetivo, enMax = sinMax || gasto <= u.maximo, seg = !!u.seguro, compraSobre = !sinMax && compra!=null && compra > u.maximo;
   // Si lo que pagas hoy no cabe en el máximo, la semana no es viable con esa plata aunque el consumo sí quepa
   const ec = ef.compra;
-  const pastilla = sinMax ? '<span class="pastilla aviso">sin límite</span>' : ec.estado==="excede" || !enMax ? '<span class="pastilla mal">sobre el máximo</span>'
+  const pastilla = sinMax ? '<span class="pastilla aviso">sin límite</span>' : ec.estado==="excede" ? '<span class="pastilla mal">sobre el máximo</span>'
     : ec.estado==="no_verificable" ? '<span class="pastilla aviso">compra no verificable</span>' : ec.estado==="incompleta" || faltan ? '<span class="pastilla aviso">no confirmado</span>'
     : ec.estado==="dentro" && ok ? '<span class="pastilla ok">compra dentro del presupuesto</span>' : ec.estado==="dentro" ? '<span class="pastilla aviso">usa la reserva</span>' : '<span class="pastilla aviso">no confirmado</span>';
   const cubre = !seg && u.kcalDia!=null && u.metaKcal>0 ? u.kcalDia/u.metaKcal : null;
@@ -7129,9 +7275,9 @@ function textoResumenPlan(u){
       return `<div class="aviso" style="margin:.4rem 0 0" data-sin-plan="${u.espaciosSinPlan.length}">Quedaron sin comida: ${esc(Object.entries(g).map(([f,c])=>`${f} (${c} día${c>1?"s":""})`).join(", "))}${S.prefs.tiempoEstricto ? " — con tu tiempo estricto no cupo más cocina ese día" : ""}. Esas comidas no suman nutrientes: los promedios las cuentan como vacías.</div>`; })() : ""}
     ${u.vacios && u.vacios.length ? `<div class="aviso" style="margin:.4rem 0 0">Sin recetas compatibles para: ${esc(u.vacios.join(", "))}. Agrega recetas de ese tipo o revisa tus restricciones.</div>` : ""}
     ${u.nSinPrecio ? `<div class="chico">Falta el precio de ${u.nSinPrecio} ingrediente${u.nSinPrecio>1?"s":""} (${esc(u.sinPrecio.join(", "))}${u.nSinPrecio>u.sinPrecio.length?"…":""}); el costo real será algo mayor.</div>` : ""}
-    ${!enMax || compraSobre ? `<div class="aviso" style="margin:.4rem 0 0">${!enMax ? `Lo que se come esta semana (${clp(gasto)}) supera tu máximo (${clp(u.maximo)}): con estas recetas no se logra entrar en el presupuesto.` : `La compra de hoy con envases completos (${clp(compra)}) supera tu máximo (${clp(u.maximo)}), aunque lo que se come esta semana sí cabe: lo que sobra queda para las próximas.`}
+    ${ec.estado==="excede" ? `<div class="aviso" style="margin:.4rem 0 0" data-resumen-exceso="${ec.excesoMin}">${esc(textoFinanzas(ef.finanzas))} (pagado ${clp(ef.finanzas.pagado||0)} + por comprar ${clp(ef.finanzas.pendiente||0)} de un máximo de ${clp(ef.finanzas.maximo)}).
       No encontré una semana que cumpla todo con esta búsqueda; no es prueba de que no exista. No recorté comidas para lograrlo. Opciones: anota en Despensa lo que ya tienes (sale de la lista), prueba el modo Económico (repite ingredientes y termina envases), compra a granel o en feria la cantidad justa, o agrega recetas más baratas.</div>` : ""}
-    ${faltan && enMax ? `<div class="chico">El presupuesto no está confirmado: falta el precio de ${faltan} producto${faltan>1?"s":""}.</div>` : ""}
+    ${faltan && ec.estado!=="excede" ? `<div class="chico">El presupuesto no está confirmado: falta el precio de ${faltan} producto${faltan>1?"s":""}.</div>` : ""}
     ${u.sinFondos ? `<div class="aviso" role="alert" style="margin:.4rem 0 0">💸 Tu máximo es $0 (sin dinero nuevo)${compra>0 || u.nSinPrecio ? ` y esta semana hay que comprar ${u.nSinPrecio ? "al menos " : ""}${clp(compra||gasto)}` : ""}: <strong>no podemos confirmar un plan adecuado con estos recursos.</strong> Te mostramos una semana completa (sin achicar porciones ni saltar comidas) para que veas qué falta. Anota en Despensa lo que ya tienes, prueba el modo Económico o busca apoyo (municipalidad, consultorio, redes de alimentos).</div>` : ""}
     ${(()=>{ /* QA fase 3 (N02): la app no tiene un protocolo nutricional validado → la adecuación nunca se da por verificada.
        Perfil protegido (menor, embarazo, lactancia, condición, sin edad): sin metas ni umbrales de kcal; orientación profesional. */
@@ -7482,7 +7628,9 @@ function conecta(){
     confirma(`¿Reemplazar tu semana actual por "${w.nombre}"?`, ()=>{
       const plan = JSON.parse(JSON.stringify(w.plan)); let faltan = 0;
       Object.keys(plan).forEach(k=>{ if(!plan[k] || !receta(plan[k].rec)){ delete plan[k]; faltan++; } });
-      S.plan = plan; w.faltan = faltan; guardar("plan","prefs"); render();
+      S.plan = plan; w.faltan = faltan; guardar("plan","prefs");
+      if(S.prefs.ultimoPlan) revalidaPlan("semana guardada");   // QA fase 3 · 3.ª ronda (C2): se evalúa la semana recuperada, no la anterior
+      render();
       if(faltan) avisa(`${faltan} comida(s) quedaron vacías porque esa receta ya no está en tus recetas.`); }, "Reemplazar"); });
   on("[data-sem-borra]","click", e=>{ const id = e.currentTarget.dataset.semBorra;
     confirma("¿Borrar esta semana guardada? Tu semana actual no cambia.", ()=>{ S.prefs.semanas = semanasG().filter(x=>x.id!==id); guardar("prefs"); render(); }, "Borrar"); });
@@ -7562,6 +7710,7 @@ function conecta(){
     S.prefs.presOrigen = {tipo:"mes", ym: FECHA.slice(0,7), lunes: F3.lunesDeISO(FECHA), monto: S.prefs.presupuesto};   // su reserva ya se apartó (no se aplica otra vez)
     guardar("prefs"); render(); avisa(`Listo: el máximo de esta semana es ${clp(S.prefs.presupuesto)} (la reserva ya se apartó en el mes).`); });
   on("[data-arma-semana]","click", ()=>modalPlanificar());
+  on("[data-revalida-plan]","click", ()=>{ revalidaPlan("perfil actual"); render(); avisa("Revisé tu semana con tu perfil actual."); });
   if($("#ver-rescate-e")) $("#ver-rescate-e").addEventListener("click", ()=>{ const b = $("#ver-rescate"); if(b) b.click(); else ir("semana"); });
   on("[data-pref-bool]","change", e=>{ S.prefs[e.currentTarget.dataset.prefBool] = !!e.currentTarget.checked; guardar("prefs"); render(); });
   on("[data-sin-limite]","change", e=>{ S.prefs.sinLimite = !!e.currentTarget.checked; guardar("prefs"); render(); });
@@ -7618,7 +7767,9 @@ function conecta(){
         confirma("Esto reemplaza todos los datos actuales por los del respaldo. ¿Seguir?", ()=>{
           CLAVES.forEach(k=>{
             if(d[k]===undefined) return;
-            S[k] = (Array.isArray(S[k]) || typeof S[k] !== "object") ? d[k] : Object.assign({}, S[k], d[k]);
+            /* QA fase 3 · 3.ª ronda: el plan y la lista se REEMPLAZAN (mezclarlos dejaba comidas del plan anterior junto a las
+               del respaldo); perfil y preferencias se completan con lo que el respaldo no trae. */
+            S[k] = (Array.isArray(S[k]) || typeof S[k] !== "object" || k==="plan" || k==="compras") ? d[k] : Object.assign({}, S[k], d[k]);
           });
           if(!S.tiendas || !S.tiendas.length) S.tiendas = TIENDAS_BASE;
           { const malos = saneaDinero(); if(malos.length) setTimeout(()=>avisa("El respaldo traía datos de dinero que no entendí; los aparté sin sumarlos: "+malos.join(", ")+"."), 0); }
