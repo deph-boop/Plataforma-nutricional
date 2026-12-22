@@ -6,9 +6,9 @@ No editar a mano: se reescribe en cada corrida. Umbrales y fuentes: docs/ESTUDIO
 ## 1. Velocidad de carga
 | Medida | Valor | Meta | |
 |---|---|---|---|
-| Tamaño de la página (HTML con datos) | 1.9 MB | lo menor posible | 🟡 |
-| Lista para usar (DOMContentLoaded) | 979 ms | — | |
-| Pintura principal (LCP) | 1036 ms | ≤ 2.500 ms | 🟢 |
+| Tamaño de la página (HTML con datos) | 2 MB | lo menor posible | 🟡 |
+| Lista para usar (DOMContentLoaded) | 959 ms | — | |
+| Pintura principal (LCP) | 1044 ms | ≤ 2.500 ms | 🟢 |
 | Saltos de diseño (CLS) | 0 | ≤ 0,1 | 🟢 |
 | Memoria JavaScript | 10 MB | — | |
 | Archivos extra cargados | 3 (26 KB) | — | |
@@ -17,12 +17,12 @@ No editar a mano: se reescribe en cada corrida. Umbrales y fuentes: docs/ESTUDIO
 | Pantalla | Cambio de pestaña | Elementos | Textos | Letra < 16 px | Contraste malo (claro) | Contraste malo (oscuro) | Botones < 44 px | Campos < 16 px (zoom iPhone) | Colores distintos |
 |---|---|---|---|---|---|---|---|---|---|
 | Inicio | 40 ms 🟢 | 374 | 87 | 61 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 20 (0 < 24) | 0 | 9 |
-| Mi semana | 76 ms 🟢 | 172 | 73 | 48 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 30 (0 < 24) | 0 | 10 |
-| Recetas | 38 ms 🟢 | 233 | 123 | 120 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 49 (0 < 24) | 0 | 10 |
-| Compras | 36 ms 🟢 | 47 | 13 | 9 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 9 (0 < 24) | 0 | 7 |
-| Despensa | 24 ms 🟢 | 55 | 16 | 12 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 10 (0 < 24) | 0 | 6 |
-| Mi perfil | 112 ms 🟢 | 486 | 271 | 239 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 138 (0 < 24) | 0 | 9 |
-| Ficha de receta | 130 ms 🟢 | 132 | 54 | 36 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 12 (0 < 24) | 0 | 9 |
+| Mi semana | 70 ms 🟢 | 172 | 73 | 48 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 30 (0 < 24) | 0 | 10 |
+| Recetas | 36 ms 🟢 | 233 | 123 | 120 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 49 (0 < 24) | 0 | 10 |
+| Compras | 24 ms 🟢 | 47 | 13 | 9 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 9 (0 < 24) | 0 | 7 |
+| Despensa | 25 ms 🟢 | 55 | 16 | 12 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 10 (0 < 24) | 0 | 6 |
+| Mi perfil | 110 ms 🟢 | 486 | 271 | 239 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 138 (0 < 24) | 0 | 9 |
+| Ficha de receta | 108 ms 🟢 | 132 | 54 | 36 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 12 (0 < 24) | 0 | 9 |
 
 ## 3. Tipografía
 - Familias: -apple-system (637).

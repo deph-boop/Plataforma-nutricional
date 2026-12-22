@@ -162,3 +162,6 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.107 | QA fase 3 · 3.ª ronda: C1–C8 de la 2.ª auditoría independiente (motor financiero, versión del plan, suficiencia independiente, boletas, lotes, mes civil, hogar, accesibilidad) | Hecho en qa/fase-3-p0 (26 PASS; P0 25/25; ronda3 99/101), sin publicar; espera la 3.ª auditoría | 4.106 |
 | 4.108 | Pruebas manuales: VoiceOver/Safari en iPhone, zoom del sistema iOS, sincronización real entre dos equipos contra D1 | Pendiente (propietario) | 4.107 |
 | 4.109 | Menús individuales por integrante del hogar; vida útil abierta por producto para granel | Pendiente (P1) | 4.107 |
+| 4.110 | QA fase 3 · 4.ª ronda: B1–B7 de la 3.ª auditoría (hogar, finanzas de alternativas, compromisos, sincronización v2, reservas/granel, comidas obligatorias, fechas contables, barra fija y letra grande) | Implementado y probado en qa/fase-3-p0 (ronda4 83/87 PASS, 3 NOT_RUN, 1 BLOCKED), sin publicar; espera 4.ª auditoría | 4.107 |
+| 4.111 | Asignación de stock acumulada entre semanas en el PR #4 | Parcial: existe en el PR #5 (demandasPrevias); se integra al rebasar | 4.110 |
+| 4.112 | Revisar uno a uno los demás textos compartidos (lista de compras) con las restricciones del hogar | Pendiente | 4.110 |

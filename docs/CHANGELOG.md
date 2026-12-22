@@ -1,4 +1,13 @@
 # Cambios
+## 2026-12-22 · QA fase 3 · P0, 4.ª ronda (rama qa/fase-3-p0, borrador, sin publicar)
+- app: restricciones de todos los integrantes en menú barato, menú por tienda, sustituciones, semanas guardadas e
+  importación; porciones de integrantes protegidos fuera del ajuste a tus metas; el informe copiado marca lo que no cumple.
+- app: compromisos de compra con id, fecha, monto y pago; alternativas con pagos y compromisos; pago anulado vuelve a
+  contar; compras repetidas permitidas; máximo semanal de dos meses; fecha contable que no cambia al navegar.
+- app: sincronización por registros con revisiones del servidor (motor del PR #5) y reconexión automática.
+- app: cocinar respeta lo reservado; granel no se aprueba sin presupuesto, espacio y consumo anotado.
+- app: el foco del teclado ya no queda bajo la barra inferior; con letra grande nada se sale de la pantalla.
+- qa/fase3: ronda4.mjs (87 comprobaciones) y evidencia antes/después.
 ## 2026-12-22 · QA fase 3 · P0, 3.ª ronda (rama qa/fase-3-p0, borrador, sin publicar)
 - app: motor financiero único (F3.finanzas) en Inicio, Mi semana, Compras, Presupuesto, resumen y menús alternativos;
   plan atado a su versión e invalidado por peso, estatura, actividad, objetivo, metas, hogar, integrantes y más; importar

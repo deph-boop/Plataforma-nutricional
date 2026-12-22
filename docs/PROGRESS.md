@@ -1,5 +1,16 @@
 # Progreso
 
+## Estado actual (2026-12-22) — QA FASE 3 · P0, 4.ª RONDA (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+- 3.ª auditoría independiente (bloques B1–B7) resuelta con código y pruebas negativas: restricciones de todo el hogar
+  en cada entrada al plan; finanzas de las alternativas con pagos y compromisos (40.000/30.000/8.000/5.000 → exceso
+  3.000); compromisos con id, fecha y pago; sincronización v2 portada del PR #5 y combinación determinista; reservas y
+  granel sin aprobación anticipada; comidas obligatorias desde el plan actual; fecha contable persistente; foco nunca
+  bajo la barra fija y reflujo con letra 200 %.
+- Pruebas: ronda4 «83/87 PASS, 3 NOT_RUN, 1 BLOCKED» (antes, en 90fedc5: «19/60 PASS, 38 FAIL, 2 NOT_RUN, 1 BLOCKED»); ronda3 99/101 PASS, 1 NOT_RUN, 1 BLOCKED; matriz 26 PASS, 2 FAIL (C01/C02, calendario del PR #5), 5 NOT_RUN, 1 BLOCKED; 260/268 comprobaciones; pytest 92 OK, 1 omitida (USDA);
+  auditoría 0 errores. Detalle: docs/QA_FASE_3.md §10.
+- Pendiente real: D1 de Cloudflare con dos equipos, lector de pantalla y Safari reales, asignación entre semanas (PR #5).
+- Próxima acción: 4.ª auditoría independiente; después rebasar PR #5. No fusionar ni publicar sin autorización.
+
 ## Estado actual (2026-12-22) — QA FASE 3 · P0, 3.ª RONDA (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
 - 2.ª auditoría independiente (ChatGPT) → 8 correcciones: motor financiero único en todas las pantallas (regresión
   40.000/30.000/20.000 → exceso 10.000), plan atado a su versión e invalidado por cualquier dato de planificación,
