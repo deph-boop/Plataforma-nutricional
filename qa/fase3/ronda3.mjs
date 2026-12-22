@@ -232,8 +232,9 @@ const PRUEBAS = {
     const tmp = path.join(RAIZ, "qa/fase3/.respaldo_qa.json"); fs.writeFileSync(tmp, respaldo);
     await pag.evaluate(()=>{ SUBVISTA = null; ir("perfil"); render(); });
     await pag.setInputFiles("#archivo-import", tmp); fs.unlinkSync(tmp);
-    await pag.waitForTimeout(300); await pag.evaluate(()=>{ const b = document.querySelector("#modal .btn:not(.gris), #cf-si"); if(b) b.click(); });
-    await pag.waitForTimeout(300);
+    // 4.ª ronda: se espera la pregunta y el cambio del plan (antes 300 ms fijos: fallaba con la máquina cargada)
+    await pag.waitForSelector("#cf-si", {timeout:10000}); await pag.click("#cf-si");
+    await pag.waitForFunction(()=>(S.plan["0|Almuerzo"]||{}).porciones===3, null, {timeout:10000}).catch(()=>{});
     act.importa = await pag.evaluate(()=>{ __fixture("PASS"); const e = estadoPlanActual(); return {porciones: (S.plan["0|Almuerzo"]||{}).porciones, cambio: e.planCambiado, estado: e.estado}; });
     cs.push(chk("importar un respaldo con otro plan: la evaluación se rehace sobre el plan importado (aviso de cambio) y no queda «apto» (6 días vacíos)", act.importa.porciones===3 && act.importa.cambio && act.importa.estado!=="apto", act.importa));
     cs.push(chk("sin errores de página", !errores.length, errores.slice(0,3)));
@@ -358,7 +359,9 @@ const PRUEBAS = {
       const b = document.querySelector("#vista #concilia-compra"); if(!b) return {boton:false};
       b.click(); document.querySelector("#cc-monto").value = "21.000"; document.querySelector("#cc-ok").click(); await new Promise(ok=>setTimeout(ok, 30)); COMPRA_MEMO = null;
       const g = gastos().find(x=>x.origen==="compra"), f = finanzasSemana();
-      const otra = conciliaCompra({monto:21000, fecha:hoyISO(), tienda:"", pendientes:[{id:"qa-k", g:980}], cotizado:20000, cotizadoExacto:true});
+      // 4.ª ronda (B2): la identidad de una conciliación es la de SU envío (un token por ventana abierta), no el conjunto de
+      // productos: la misma compra enviada dos veces (doble toque) se rechaza; otra compra igual otro día sí se puede anotar
+      const otra = conciliaCompra({monto:21000, fecha:hoyISO(), tienda:"", pendientes:[{id:"qa-k", g:980}], cotizado:20000, cotizadoExacto:true, token: g && g.ref ? g.ref.slice("compra|".length) : "sin-token"});
       return {boton:true, antes: {pagado: antes.pagado, pendiente: antes.pendiente}, gasto: g && {monto:g.monto, cotizado:g.cotizado, diferencia:g.diferencia, historial:g.historial.map(h=>h.tipo)},
         despues: {pagado: f.pagado, pendiente: f.pendiente, comprometido: f.comprometido}, repetida: otra.ok, despensa: (S.despensa||[]).filter(x=>x.alim==="qa-k").reduce((a,x)=>a+(x.cantidad||0),0)}; });
     const C = act.concilia;
@@ -382,7 +385,8 @@ const PRUEBAS = {
     for(let k=0; k<2; k++){ const e = await abre(nav, base); await conServidorSync(e.ctx, DB); eq.push(e); }
     const [EA, EB] = eq.map(e=>e.pag);
     const sync = p => p.evaluate(async ()=>{ try{ await sincroniza(); return {ok:true}; }catch(e){ return {ok:false, error:String(e.message||e)}; } });
-    const conecta = (p, primero) => p.evaluate(async primero=>{ SYNC.codigo = "QA-SYNC-R3-7F2K"; SYNC.t = {}; if(primero) CLAVES.forEach(k=>SYNC.t[k] = Date.now()); guardaSync(); }, primero);
+    // 4.ª ronda (B3): protocolo v2 (revisiones del servidor); el primer equipo crea la cuenta y el segundo se conecta a ella
+    const conecta = (p, primero) => p.evaluate(async primero=>{ SYNC = primero ? {codigo:"QA-SYNC-R3-7F2K"} : {codigo:"QA-SYNC-R3-7F2K", inicial:true}; SYNC_GEN++; guardaSync(); }, primero);
     await EA.evaluate(()=>{ S.prefs.gastos = []; guardar("prefs"); }); await conecta(EA, true); act.s1 = await sync(EA);
     await conecta(EB, false); act.s2 = await sync(EB);
     await EA.evaluate(()=>{ registraGasto({fecha:"2027-01-04", tienda:"QA", monto:5000, origen:"manual", ref:"qa-sync-A", t:Date.now()}); guardar("prefs"); });
@@ -472,10 +476,11 @@ const PRUEBAS = {
         sinConsumo: F3.evaluaGranel({...base, consumoDiarioG:null, capacidadLibreG:20000, disponible:50000}),
         vence: F3.evaluaGranel({...base, congela:false, vidaUtilDias:10, capacidadLibreG:null, disponible:50000}),
         conviene: F3.evaluaGranel({...base, capacidadLibreG:20000, disponible:50000}),
+        // 4.ª ronda (B4): más barato pero SIN presupuesto conocido ya no se aprueba antes de revisar el resto (ventaja de precio ≠ factible)
         masBarato: F3.evaluaGranel({chico:{g:1000, clp:2000}, grande:{g:2000, clp:1900}, requeridoG:700})}; });
     const G = act.granel;
     cs.push(chk("granel sin suponer ahorro: capacidad o consumo desconocidos → «no se puede confirmar»; no cabe o supera el presupuesto → no conviene; cabe, alcanza y sale más barato por lo usado → conviene",
-      G.sinCapacidad.conviene===null && G.sinConsumo.conviene===null && G.noCabe.conviene===false && G.sinPlata.conviene===false && G.conviene.conviene===true && G.masBarato.conviene===true
+      G.sinCapacidad.conviene===null && G.sinConsumo.conviene===null && G.noCabe.conviene===false && G.sinPlata.conviene===false && G.conviene.conviene===true && G.masBarato.conviene===null && G.masBarato.ventajaPrecio===true
       && G.conviene.desembolsoGrande===8000 && G.conviene.desembolsoChico===2000 && G.conviene.porKgGrande===1600 && G.conviene.porKgChico===2000, G));
     act.granelUI = await pag.evaluate(async ()=>{ S.precios.push({id:"qa-arroz-5", alim:"qa-arroz", tienda:"Feria (prom. Temuco)", tipo:"pag", precio:8000, cant:5, unidad:"kg", fecha:hoyISO()});
       S.despensa = []; S.plan = {}; for(let d=0; d<7; d++) S.plan[d+"|Almuerzo"] = {rec:"qa-r-arroz", porciones:1}; guardar("precios","plan","despensa"); COMPRA_MEMO = null; SUBVISTA = null; ir("compras"); render();
@@ -541,9 +546,12 @@ const PRUEBAS = {
       __alim({id:"qa-pollo", nombre:"Pollo QA, pechuga", cat:"Carnes", kcal:165, prot:31, carb:0, gras:4}); __receta("qa-r-pollo", "Pollo QA", [{alim:"qa-pollo", g:150}]); guardar("alimentos","recetas");
       SUBVISTA = null; ir("perfil"); render(); });
     // agregar un integrante por la interfaz: Ana, 11 años, alergia al maní; Beto, 40 años, vegetariano
-    // (teclado: foco + Enter sobre el botón real; la barra inferior fija tapa el botón para un clic simulado)
-    const agrega = async (nombre, edad, alergias, estilo) => { await pag.focus("#vista #miembro-nuevo"); await pag.keyboard.press("Enter"); await pag.fill("#mi-nombre", nombre); await pag.fill("#mi-edad", String(edad));
-      if(alergias) await pag.fill("#mi-alergias", alergias); if(estilo) await pag.selectOption("#mi-estilo", estilo); await pag.click("#mi-guarda"); await pag.waitForTimeout(50); };
+    // 4.ª ronda (B7): CLIC real sobre el botón (antes foco + Enter, que ocultaba si la barra fija lo tapaba)
+    const agrega = async (nombre, edad, alergias, estilo) => { await pag.click("#vista #miembro-nuevo", {timeout:5000}); await pag.fill("#mi-nombre", nombre); await pag.fill("#mi-edad", String(edad));
+      if(alergias) await pag.fill("#mi-alergias", alergias); if(estilo) await pag.selectOption("#mi-estilo", estilo); await pag.click("#mi-guarda"); await pag.waitForTimeout(50);
+      // si la app muestra un aviso (p. ej. «es menor de edad…»), la persona lo cierra con su botón: no se escribe «detrás» del aviso
+      if(await pag.locator("#av-ok").count()){ avisosHogar.push(await pag.evaluate(()=>(document.querySelector("#modal")||{}).textContent.replace(/\s+/g," ").trim().slice(0,200))); await pag.click("#av-ok"); await pag.waitForTimeout(50); } };
+    const avisosHogar = [];
     await agrega("Ana", 11, "maní", null); await agrega("Beto", 40, null, "vegetariana");
     await recarga(pag);
     act.tras = await pag.evaluate(()=>{ SUBVISTA = null; ir("perfil"); render();
@@ -564,7 +572,7 @@ const PRUEBAS = {
     // integrante en embarazo (editar por la interfaz)
     await pag.evaluate(()=>{ SUBVISTA = null; ir("perfil"); render(); });
     const idBeto = await pag.evaluate(()=>S.prefs.miembros.find(m=>m.nombre==="Beto").id);
-    await pag.focus(`#vista [data-miembro-edita="${idBeto}"]`); await pag.keyboard.press("Enter"); await pag.fill("#mi-nombre", "Carla"); await pag.fill("#mi-edad", "31"); await pag.selectOption("#mi-etapa", "embarazo"); await pag.selectOption("#mi-estilo", ""); await pag.click("#mi-guarda");
+    await pag.click(`#vista [data-miembro-edita="${idBeto}"]`, {timeout:5000}); await pag.fill("#mi-nombre", "Carla"); await pag.fill("#mi-edad", "31"); await pag.selectOption("#mi-etapa", "embarazo"); await pag.selectOption("#mi-estilo", ""); await pag.click("#mi-guarda");
     await recarga(pag);
     act.embarazo = await pag.evaluate(async ()=>{ await __arma(); const t = __t(textoResumenPlan(S.prefs.ultimoPlan));
       return {miembro: S.prefs.miembros.find(m=>m.id && m.nombre==="Carla"), protegidos: /integrante con embarazo, lactancia o una condición de salud/i.test(t) && /profesional/.test(t), deficit: /déficit|bajar de peso/i.test(t), huella: JSON.parse(F3.huellaPerfil(S.perfil, S.prefs)).miembros.length}; });
@@ -590,7 +598,7 @@ const PRUEBAS = {
       act.emb.etapa==="embarazo" && act.emb.seguro && act.emb.kcal==null && act.emb.n>0 && act.emb.orienta && !act.emb.deficit, act.emb));
     // quitar integrantes por la interfaz
     await pag.evaluate(()=>{ S.perfil.etapa = ""; guardar("perfil"); S.prefs.miembros = [{id:"titular", titular:true}, {id:"qa-x", nombre:"Ana", edad:11, etapa:"", alergias:["maní"], estilo:"", excluye:[]}]; sincronizaHogar(); guardar("prefs"); SUBVISTA = null; ir("perfil"); render(); });
-    await pag.focus('#vista [data-miembro-quita="qa-x"]'); await pag.keyboard.press("Enter"); await pag.click("#cf-si");
+    await pag.click('#vista [data-miembro-quita="qa-x"]', {timeout:5000}); await pag.click("#cf-si");
     act.quita = await pag.evaluate(()=>({miembros: (S.prefs.miembros||[]).length, mani: compatibilidad(receta("qa-r-mani")).alergia}));
     cs.push(chk("quitar al último integrante por la interfaz: vuelve al hogar simple y su alergia deja de aplicarse", act.quita.miembros===0 && act.quita.mani===false, act.quita));
     cs.push(chk("sin errores de página", !errores.length, errores.slice(0,3)));
@@ -664,7 +672,7 @@ const salida = [];
 for(const [id, fn] of Object.entries(PRUEBAS)){
   if(SOLO.length && !SOLO.includes(id)) continue;
   const t0 = Date.now(); let r;
-  try{ r = await fn(nav, base); }catch(e){ r = {checks: [chk("ejecución", false, String(e).slice(0, 400))], actual: null}; }
+  try{ r = await fn(nav, base); }catch(e){ r = {checks: [chk("ejecución", false, String(e).slice(0, 1500))], actual: null}; }
   const st = estado(r.checks);
   salida.push({id, status: st, checks: r.checks, actual: r.actual, ms: Date.now()-t0});
   const malos = r.checks.filter(c=>c.ok!==true).map(c=>c.nombre.slice(0, 90));
