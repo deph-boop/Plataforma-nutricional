@@ -401,6 +401,138 @@ const PRUEBAS = {
     for(const e of eq){ if(e.errores.length) cs.push(chk("sin errores de página (sincronización)", false, e.errores.slice(0,3))); await e.ctx.close(); }
     return {checks: cs, actual: act};
   },
+  // C5 — stock, lotes y granel (P15)
+  async r3_c5_stock_y_lotes(nav, base){
+    const {ctx, pag, errores} = await abre(nav, base); const cs = []; const act = {};
+    // 7 almuerzos (lun 4 a dom 10 de enero de 2027) de 100 g de arroz; envase de 1 kg a $2.000 ($2 por gramo → $200 por porción)
+    await pag.evaluate(()=>{ window.__arroz = (lotes, fecha) => { __adulto(); FECHA = fecha || "2027-01-04";
+      __alim({id:"qa-arroz", nombre:"Arroz QA, crudo", cat:"Cereales", kcal:360, prot:7, carb:79, gras:1, fib:1}); __precio("qa-arroz", 2000, 1);
+      __receta("qa-r-arroz", "Arroz QA 100 g", [{alim:"qa-arroz", g:100}]);
+      S.despensa = (lotes||[]).map((l,k)=>({id:"lote-"+k, nombre:"Arroz QA", alim:"qa-arroz", cantidad:l.g, unidad:"g", vence:l.vence||null, lugar:l.lugar||"despensa", ...l.extra}));
+      S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"]; S.prefs.sinLimite = false; S.prefs.presupuesto = 50000; S.prefs.gastos = [];
+      S.plan = {}; for(let d=0; d<7; d++) S.plan[d+"|Almuerzo"] = {rec:"qa-r-arroz", porciones:1}; COMPRA_MEMO = null; ASIG_MEMO = null; guardar("alimentos","precios","recetas","plan","prefs","despensa");
+      const mapa = ingredientesSemana(), t = tengoEnCasaPara("qa-arroz", demandasDe("qa-arroz", mapa["qa-arroz"])), as = asignacionStock();
+      const porSlot = DIAS.map((_,d)=>Math.round(((as.porSlot[d+"|Almuerzo"])||{})["qa-arroz"]||0));
+      SUBVISTA = null; ir("compras"); render();
+      return {comprarG: Math.round(t.comprarG), porSlot, caja: Math.round(cajaSemana()), cajaPorSlot: DIAS.map((_,d)=>Math.round(cajaSlot(S.plan[d+"|Almuerzo"], d+"|Almuerzo"))),
+        pideArroz: !!document.querySelector('#vista [data-marca="qa-arroz"]'), pendiente: Math.round(LISTA_ULT.pendiente||0), fechas: (t.pasos||[]).map(x=>x.fecha+":"+Math.round(x.usaG)),
+        saldos: t.saldos, desconocidos: t.desconocidos||0, noVerificados: t.noVerificados||0,
+        cajaVieja: Math.round(DIAS.reduce((a,_,d)=>a + cajaPorcion(receta("qa-r-arroz"), calculaReceta(receta("qa-r-arroz"),null)), 0))}; }; });
+    act.estados = await pag.evaluate(()=>[F3.estadoLote({verificado:true}), F3.estadoLote({verificado:false}), F3.estadoLote({})]);
+    cs.push(chk("motor: tres estados de lote (verificado / no_verificado / desconocido)", act.estados.join()==="verificado,no_verificado,desconocido", act.estados));
+    act.desconocido = await pag.evaluate(()=>__arroz([{g:1000}]));
+    act.despSin = await pag.evaluate(()=>{ SUBVISTA = null; ir("despensa"); render(); return {aviso: !!document.querySelector("#vista #desp-sin-confirmar"), pastilla: (document.querySelector('#vista [data-lote-estado]')||{}).dataset?.loteEstado || null,
+      boton: !!document.querySelector('#vista [data-desp-confirma="lote-0"]')}; });
+    act.cocina = await pag.evaluate(()=>{ const h = descuentaReceta(receta("qa-r-arroz"), 1); return {hechos: h.length, sinConfirmar: h.sinConfirmar || [], queda: S.despensa[0].cantidad}; });
+    cs.push(chk("lote DESCONOCIDO (1 kg sin estado): no se descuenta solo — la lista pide 700 g, la caja cobra las 7 porciones ($1.400), Despensa lo marca «sin confirmar» con botón Confirmar, y cocinar no lo descuenta",
+      act.desconocido.comprarG===700 && act.desconocido.pideArroz && act.desconocido.caja===1400 && act.desconocido.desconocidos===1 && act.despSin.aviso && act.despSin.pastilla==="desconocido" && act.despSin.boton
+      && act.cocina.hechos===0 && act.cocina.sinConfirmar.length===1 && act.cocina.queda===1000, {lista: act.desconocido, despensa: act.despSin, cocina: act.cocina}));
+    act.confirma = await pag.evaluate(()=>{ __arroz([{g:1000}]); SUBVISTA = null; ir("despensa"); render(); document.querySelector('#vista [data-desp-confirma="lote-0"]').click(); COMPRA_MEMO = null;
+      const mapa = ingredientesSemana(), t = tengoEnCasaPara("qa-arroz", demandasDe("qa-arroz", mapa["qa-arroz"])); SUBVISTA = null; ir("compras"); render();
+      return {verificado: S.despensa[0].verificado, comprarG: Math.round(t.comprarG), caja: Math.round(cajaSemana()), pideArroz: !!document.querySelector('#vista [data-marca="qa-arroz"]'), saldo: t.saldos && t.saldos["lote-0"]}; });
+    cs.push(chk("al tocar «Confirmar» en Despensa: el lote cuenta — no se compra nada, caja $0 y queda un saldo de 300 g en el lote",
+      act.confirma.verificado===true && act.confirma.comprarG===0 && act.confirma.caja===0 && !act.confirma.pideArroz && act.confirma.saldo===300, act.confirma));
+    act.noVer = await pag.evaluate(()=>__arroz([{g:1000, extra:{verificado:false}}]));
+    cs.push(chk("lote NO VERIFICADO («no sé si sirve»): igual que desconocido, se compra y se cobra", act.noVer.comprarG===700 && act.noVer.caja===1400 && act.noVer.noVerificados===1, act.noVer));
+    act.vencen = await pag.evaluate(()=>__arroz([{g:300, vence:"2027-01-06", extra:{verificado:true}}, {g:200, vence:"2027-01-10", extra:{verificado:true}}]));
+    cs.push(chk("varios consumos y lotes que vencen en días distintos: 300 g (vence mié) cubren lun–mié, 200 g (vence dom) cubren jue–vie; se compran 200 g (sáb y dom) y la caja cobra solo esas 2 porciones",
+      act.vencen.comprarG===200 && act.vencen.porSlot.join()==="100,100,100,100,100,0,0" && act.vencen.caja===400 && act.vencen.cajaPorSlot.join()==="0,0,0,0,0,200,200", act.vencen));
+    act.parcial = await pag.evaluate(()=>__arroz([{g:150, extra:{verificado:true}}]));
+    act.dobleConteo = await pag.evaluate(()=>__arroz([{g:300, extra:{verificado:true}}]));
+    cs.push(chk("cantidad parcial: 150 g cubren el lunes y la mitad del martes (caja del martes $100), se compran 550 g y la caja es $1.100",
+      act.parcial.comprarG===550 && act.parcial.porSlot.join()==="100,50,0,0,0,0,0" && act.parcial.cajaPorSlot[1]===100 && act.parcial.caja===1100, act.parcial));
+    cs.push(chk("sin doble conteo: con 300 g la caja cobra 4 porciones ($800) y la lista pide 400 g (la fórmula anterior por receta daba esos 300 g por suficientes en cada una de las 7 comidas → $0)",
+      act.vencen && act.dobleConteo.caja===800 && act.dobleConteo.comprarG===400 && act.dobleConteo.cajaVieja===0, act.dobleConteo));
+    act.futura = await pag.evaluate(()=>__arroz([{g:700, extra:{verificado:true, desde:"2027-01-08"}}]));
+    cs.push(chk("compra futura (llega el viernes 8): cubre solo vie–dom; se compran 400 g para lun–jue", act.futura.comprarG===400 && act.futura.porSlot.join()==="0,0,0,0,100,100,100", act.futura));
+    act.reserva = await pag.evaluate(()=>__arroz([{g:700, extra:{verificado:true, reservadoG:500}}]));
+    cs.push(chk("reserva: de 700 g hay 500 g apartados para otra cosa → solo 200 g cuentan; se compran 500 g", act.reserva.comprarG===500 && act.reserva.porSlot.join()==="100,100,0,0,0,0,0", act.reserva));
+    act.dosMeses = await pag.evaluate(()=>__arroz([{g:1000, vence:"2026-12-31", extra:{verificado:true}}], "2026-12-30"));
+    cs.push(chk("consumo entre dos meses (semana lun 28 dic – dom 3 ene): el lote que vence el 31 de diciembre cubre solo lun–jue; se compran 300 g para 1–3 de enero",
+      act.dosMeses.comprarG===300 && act.dosMeses.porSlot.join()==="100,100,100,100,0,0,0" && act.dosMeses.fechas.join()==="2026-12-28:100,2026-12-29:100,2026-12-30:100,2026-12-31:100,2027-01-01:0,2027-01-02:0,2027-01-03:0", act.dosMeses));
+    act.misma = await pag.evaluate(()=>{ __arroz([{g:300, extra:{verificado:true}}]); const r = planificaSemana("equilibrado"); const pl = r.plan;
+      return {cajaResumen: Math.round(r.resumen.caja), cajaAsignada: Math.round(cajaSemana(pl)), cajaPlanificador: r.resumen.cajaPlanificador!=null}; });
+    cs.push(chk("el planificador informa la caja con la MISMA asignación de lotes que la lista (resumen = asignación sobre el plan armado)", act.misma.cajaResumen===act.misma.cajaAsignada && act.misma.cajaPlanificador, act.misma));
+    // P15: congelador, lote pagado, granel sin suponer ahorro
+    act.p15 = await pag.evaluate(async ()=>{ __arroz([]); __receta("qa-r-arroz2", "Arroz QA 200 g", [{alim:"qa-arroz", g:200}]);
+      S.despensa = [{id:"frozen-lot-1", nombre:"Arroz QA", alim:"qa-arroz", cantidad:500, unidad:"g", vence:null, lugar:"congelador", pagado:true, verificado:true}];
+      S.plan = {"0|Almuerzo": {rec:"qa-r-arroz2", porciones:1}}; delete S.prefs.capacidadCongelador; guardar("plan","despensa","prefs"); COMPRA_MEMO = null;
+      SUBVISTA = null; ir("despensa"); render(); const antes = document.querySelector("#vista #desp-congelador").dataset.capG;
+      const inp = document.querySelector("#vista #cap-cong"); inp.value = "20"; inp.dispatchEvent(new Event("change", {bubbles:true}));
+      const d = document.querySelector("#vista #desp-congelador"); COMPRA_MEMO = null; SUBVISTA = null; ir("compras"); render();
+      return {capAntes: antes, capacidad: S.prefs.capacidadCongelador, capG: d && d.dataset.capG, usoG: d && d.dataset.usoG, pideArroz: !!document.querySelector('#vista [data-marca="qa-arroz"]'), caja: Math.round(cajaSemana()),
+        saldo: tengoEnCasaPara("qa-arroz", demandasDe("qa-arroz", ingredientesSemana()["qa-arroz"])).saldos["frozen-lot-1"]}; });
+    cs.push(chk("P15: lote congelado pagado y verificado no se vuelve a cobrar (lista y caja) y queda su saldo (300 g)", !act.p15.pideArroz && act.p15.caja===0 && act.p15.saldo===300, act.p15));
+    cs.push(chk("P15: capacidad del congelador registrada desde la interfaz (20 kg) y ocupación mostrada (500 g)", act.p15.capAntes==="" && act.p15.capacidad===20 && act.p15.capG==="20000" && act.p15.usoG==="500", act.p15));
+    act.granel = await pag.evaluate(()=>{ const ch = {g:1000, clp:2000}, gr = {g:5000, clp:8000};
+      const base = {chico:ch, grande:gr, requeridoG:700, consumoDiarioG:100, congela:true};
+      return {sinCapacidad: F3.evaluaGranel({...base, capacidadLibreG:null, disponible:50000}),
+        noCabe: F3.evaluaGranel({...base, capacidadLibreG:2000, disponible:50000}),
+        sinPlata: F3.evaluaGranel({...base, capacidadLibreG:20000, disponible:5000}),
+        sinConsumo: F3.evaluaGranel({...base, consumoDiarioG:null, capacidadLibreG:20000, disponible:50000}),
+        vence: F3.evaluaGranel({...base, congela:false, vidaUtilDias:10, capacidadLibreG:null, disponible:50000}),
+        conviene: F3.evaluaGranel({...base, capacidadLibreG:20000, disponible:50000}),
+        masBarato: F3.evaluaGranel({chico:{g:1000, clp:2000}, grande:{g:2000, clp:1900}, requeridoG:700})}; });
+    const G = act.granel;
+    cs.push(chk("granel sin suponer ahorro: capacidad o consumo desconocidos → «no se puede confirmar»; no cabe o supera el presupuesto → no conviene; cabe, alcanza y sale más barato por lo usado → conviene",
+      G.sinCapacidad.conviene===null && G.sinConsumo.conviene===null && G.noCabe.conviene===false && G.sinPlata.conviene===false && G.conviene.conviene===true && G.masBarato.conviene===true
+      && G.conviene.desembolsoGrande===8000 && G.conviene.desembolsoChico===2000 && G.conviene.porKgGrande===1600 && G.conviene.porKgChico===2000, G));
+    act.granelUI = await pag.evaluate(async ()=>{ S.precios.push({id:"qa-arroz-5", alim:"qa-arroz", tienda:"Feria (prom. Temuco)", tipo:"pag", precio:8000, cant:5, unidad:"kg", fecha:hoyISO()});
+      S.despensa = []; S.plan = {}; for(let d=0; d<7; d++) S.plan[d+"|Almuerzo"] = {rec:"qa-r-arroz", porciones:1}; guardar("precios","plan","despensa"); COMPRA_MEMO = null; SUBVISTA = null; ir("compras"); render();
+      modalTiendaItem("qa-arroz", 700); const e = document.querySelector("#ti-granel"); const r = e ? {estado: e.dataset.granel, texto: e.textContent.replace(/\s+/g," ").trim()} : null; cierraModal(); return r; });
+    cs.push(chk("granel en la interfaz («¿Dónde comprar?»): compara costo por envase, por kilo y desembolso, da su veredicto con el motivo y advierte que más grande no siempre ahorra",
+      act.granelUI && ["si","no","no_confirmado"].includes(act.granelUI.estado) && /\/kg/.test(act.granelUI.texto) && /no siempre ahorra/.test(act.granelUI.texto), act.granelUI));
+    cs.push(chk("sin errores de página", !errores.length, errores.slice(0,3)));
+    await ctx.close(); return {checks: cs, actual: act};
+  },
+  // C6 — presupuesto civil: diciembre 2026, enero y febrero 2027, semanas entre dos meses y tres fechas distintas
+  async r3_c6_presupuesto_civil(nav, base){
+    const {ctx, pag, errores} = await abre(nav, base); const cs = []; const act = {};
+    act.reparto = await pag.evaluate(()=>{ const r = (ini, fin, monto) => { const x = F3.repartePresupuesto({inicio:ini, fin, monto, reservaPct:10});
+      return {reserva:x.reserva, operativo:x.operativo, dias:x.dias, suma: x.porDia.reduce((a,d)=>a+d.monto,0), enteros: x.porDia.every(d=>Number.isInteger(d.monto)), semanas: x.semanas.map(w=>w.lunes+":"+w.dias), sumaSem: x.semanas.reduce((a,w)=>a+w.monto,0)}; };
+      return {dic: r("2026-12-01","2026-12-31",155000), ene: r("2027-01-01","2027-01-31",150000), feb: r("2027-02-01","2027-02-28",140000)}; });
+    const R = act.reparto, okR = (x, dias, monto) => x.dias===dias && x.reserva===Math.round(monto*0.1) && x.operativo===monto - Math.round(monto*0.1) && x.suma===x.operativo && x.sumaSem===x.operativo && x.enteros;
+    cs.push(chk("diciembre 2026: 31 días, reserva única 10 %, suma exacta; semanas lun 30 nov (6 días), 7, 14, 21 y 28 dic (4 días)", okR(R.dic, 31, 155000) && R.dic.semanas.join()==="2026-11-30:6,2026-12-07:7,2026-12-14:7,2026-12-21:7,2026-12-28:4", R.dic));
+    cs.push(chk("enero 2027: 31 días; la semana del 28 dic aporta 3 días (1–3 ene)", okR(R.ene, 31, 150000) && R.ene.semanas.join()==="2026-12-28:3,2027-01-04:7,2027-01-11:7,2027-01-18:7,2027-01-25:7", R.ene));
+    cs.push(chk("febrero 2027: 28 días, 4 semanas completas", okR(R.feb, 28, 140000) && R.feb.semanas.join()==="2027-02-01:7,2027-02-08:7,2027-02-15:7,2027-02-22:7", R.feb));
+    // pagos en fechas reales: 31 dic y 1 ene caen en meses distintos; la semana que cruza los ve juntos
+    act.pagos = await pag.evaluate(()=>{ __semana20(); S.prefs.presMeses = {"2026-12": {monto:155000, reserva:10}, "2027-01": {monto:150000, reserva:10}};
+      S.prefs.gastos = []; registraGasto({fecha:"2026-12-31", tienda:"QA", monto:10000, origen:"manual"}); registraGasto({fecha:"2027-01-01", tienda:"QA", monto:7000, origen:"manual"}); guardar("prefs");
+      FECHA = "2026-12-30"; COMPRA_MEMO = null; const lee = ym => { PM_VER = ym; SUBVISTA = null; ir("presupuesto"); render(); const t = document.querySelector("#vista #tarjeta-pres-mes");
+        const v = k => { const e = t.querySelector("[data-pm-"+k+"]"); return e ? e.getAttribute("data-pm-"+k) : null; };
+        return {pagado: v("pagado"), pendiente: v("pendiente"), marcado: v("marcado"), saldo: v("saldo"), consumo: v("consumo")}; };
+      const dic = lee("2026-12"), ene = lee("2027-01"); PM_VER = null; const f = finanzasSemana();
+      return {dic, ene, semana: {lunes: f.lunes, pagado: f.pagado, pendiente: f.pendiente}}; });
+    const P = act.pagos;
+    cs.push(chk("pagos por FECHA DE PAGO: el del 31 dic ($10.000) cuenta en diciembre y el del 1 ene ($7.000) en enero; la semana del 28 dic (cruza los dos meses) suma ambos ($17.000)",
+      P.dic.pagado==="10000" && P.ene.pagado==="7000" && P.semana.lunes==="2026-12-28" && P.semana.pagado===17000, P));
+    cs.push(chk("compra PENDIENTE por la fecha en que se compra (hoy, 30 dic): $20.000 en diciembre y nada en enero; saldo dic = 155.000 − 15.500 − 10.000 − 20.000 = 109.500",
+      P.dic.pendiente==="20000" && P.ene.pendiente===null && P.dic.saldo==="109500", P));
+    cs.push(chk("CONSUMO por la fecha de cada comida (no es pago): 4 almuerzos de $2.800 en diciembre ($11.200) y 3 en enero ($8.400)", P.dic.consumo==="11200" && P.ene.consumo==="8400", P));
+    // marcado sin pago y luego su pago real: cuenta una sola vez
+    act.marca = await pag.evaluate(async ()=>{ FECHA = "2026-12-30"; COMPRA_MEMO = null; SUBVISTA = null; ir("compras"); render(); document.querySelector('#vista [data-marca="qa-k"]').click(); await new Promise(ok=>setTimeout(ok, 30)); COMPRA_MEMO = null;
+      const lee = () => { PM_VER = "2026-12"; SUBVISTA = null; ir("presupuesto"); render(); const t = document.querySelector("#vista #tarjeta-pres-mes"); const v = k => { const e = t.querySelector("[data-pm-"+k+"]"); return e ? e.getAttribute("data-pm-"+k) : null; };
+        return {pagado: v("pagado"), pendiente: v("pendiente"), marcado: v("marcado"), saldo: v("saldo")}; };
+      const marcado = lee();
+      // la persona declara que ya está en un gasto anotado → deja de ser compromiso; luego se deshace para seguir la prueba
+      PM_VER = null; SUBVISTA = null; ir("presupuesto"); render(); const antes = finanzasSemana().marcadoSinPago; const a = document.querySelector("#vista [data-marcado-pagado]");
+      let declarado = null; if(a){ a.click(); await new Promise(ok=>setTimeout(ok, 20)); document.querySelector("#cf-si").click(); await new Promise(ok=>setTimeout(ok, 20)); COMPRA_MEMO = null;
+        declarado = {antes, despues: finanzasSemana().marcadoSinPago, sigueMarcado: (S.compras.marcados||[]).includes("qa-k")}; delete S.compras.pagados["qa-k"]; COMPRA_MEMO = null; }
+      registraGasto({fecha:"2026-12-30", fechaCompra:"2026-12-29", tienda:"QA", monto:21000, origen:"compra", ref:"qa-compra-dic"}); S.compras.pagados = {"qa-k": "qa-compra-dic"}; guardar("prefs","compras"); COMPRA_MEMO = null;
+      const pagado = lee(); SUBVISTA = null; ir("presupuesto"); render(); const fila = [...document.querySelectorAll("#vista [data-gasto]")].map(e=>e.textContent.replace(/\s+/g," ")).find(t=>/compra del/.test(t)) || null; PM_VER = null;
+      return {marcado, declarado, pagado, fila}; });
+    const M = act.marca;
+    cs.push(chk("marcado como comprado sin pago anotado (aunque la semana ya tenga OTROS pagos, de $17.000): cuenta UNA vez en el mes ($20.000 como compromiso; saldo igual 109.500)", M.marcado.marcado==="20000" && M.marcado.pendiente==="0" && M.marcado.saldo==="109500", M.marcado));
+    cs.push(chk("«ya lo anoté como gasto» (interfaz de Presupuesto): deja de contarse como compromiso, sin borrar la marca", M.declarado && M.declarado.antes===20000 && M.declarado.despues===0 && M.declarado.sigueMarcado, M.declarado));
+    cs.push(chk("al anotar su pago real vinculado a lo marcado ($21.000, pagado 30 dic, compra del 29 dic): deja de contarse como marcado, cuenta el pago (31.000 pagado) y el saldo baja solo por la diferencia (108.500); se ven las dos fechas",
+      M.pagado.marcado===null && M.pagado.pagado==="31000" && M.pagado.saldo==="108500" && /compra del 29/.test(M.fila||""), M));
+    act.reserva = await pag.evaluate(()=>{ FECHA = "2027-01-06"; S.compras = {marcados:[], quitados:[]}; COMPRA_MEMO = null; PM_VER = "2027-01"; SUBVISTA = null; ir("presupuesto"); render();
+      const b = document.querySelector("#vista [data-usa-pres-mes]"); const monto = b && Number(b.dataset.usaPresMes); if(b) b.click(); COMPRA_MEMO = null; const f = finanzasSemana(); PM_VER = null;
+      return {monto, presupuesto: S.prefs.presupuesto, reservaSemana: f.reserva, maximo: f.maximo}; });
+    cs.push(chk("reserva única: usar la semana del mes (7 días de enero = $30.484) como máximo semanal no vuelve a descontar reserva", act.reserva.monto>0 && act.reserva.presupuesto===act.reserva.monto && act.reserva.reservaSemana===0 && act.reserva.maximo===act.reserva.monto, act.reserva));
+    cs.push(chk("sin errores de página", !errores.length, errores.slice(0,3)));
+    await ctx.close(); return {checks: cs, actual: act};
+  },
   async r3_c4_d1_real(){
     return {checks: [chk("sincronización con el D1 real de Cloudflare entre dos equipos", null, "NOT_RUN: este entorno no llega a Cloudflare; r3_c4_boletas_y_pagos usa el código real del servidor (worker/index.js) con una base SQLite en memoria")], actual: null};
   },

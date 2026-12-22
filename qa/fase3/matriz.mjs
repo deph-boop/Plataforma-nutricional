@@ -319,14 +319,22 @@ async function casoPerfil(nav, base, c, previos){
       const v = await pag.evaluate(()=>{
         __alim({id:"qa-arroz", nombre:"Arroz QA, crudo", cat:"Cereales", kcal:360, prot:7, carb:79, gras:1, fib:1}); __precio("qa-arroz", 1800, 1);
         __receta("qa-r-arroz", "Arroz QA 200 g", [{alim:"qa-arroz", g:200}]);
-        S.despensa = [{id:"frozen-lot-1", nombre:"Arroz QA", alim:"qa-arroz", cantidad:500, unidad:"g", vence:null, lugar:"congelador", pagado:true}];
-        S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"]; S.plan = {"0|Almuerzo": {rec:"qa-r-arroz", porciones:1}};
-        ir("compras"); render();
-        return {listaTotal: Math.round(LISTA_ULT.total), pideArroz: !!document.querySelector('[data-marca="qa-arroz"]'), caja: Math.round(cajaSemana()),
-          capacidad: typeof S.prefs.capacidadCongelador!=="undefined", granel: typeof F3!=="undefined" && typeof F3.comparaEnvases==="function"};
+        // 3.ª ronda: «availability: verified_fixture» = lote verificado (solo lo verificado se descuenta solo)
+        S.despensa = [{id:"frozen-lot-1", nombre:"Arroz QA", alim:"qa-arroz", cantidad:500, unidad:"g", vence:null, lugar:"congelador", pagado:true, verificado:true}];
+        S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"]; S.plan = {"0|Almuerzo": {rec:"qa-r-arroz", porciones:1}}; delete S.prefs.capacidadCongelador;
+        guardar("plan","despensa","prefs"); COMPRA_MEMO = null;
+        SUBVISTA = null; ir("despensa"); render(); const inp = document.querySelector("#vista #cap-cong"); if(inp){ inp.value = "20"; inp.dispatchEvent(new Event("change", {bubbles:true})); }
+        const cong = document.querySelector("#vista #desp-congelador");
+        SUBVISTA = null; ir("compras"); render();
+        const saldo = tengoEnCasaPara("qa-arroz", demandasDe("qa-arroz", ingredientesSemana()["qa-arroz"])).saldos["frozen-lot-1"];
+        const sinCap = F3.evaluaGranel({chico:{g:1000, clp:1800}, grande:{g:5000, clp:8000}, requeridoG:200, consumoDiarioG:30, congela:true, capacidadLibreG:null, disponible:50000});
+        return {listaTotal: Math.round(LISTA_ULT.total), pideArroz: !!document.querySelector('[data-marca="qa-arroz"]'), caja: Math.round(cajaSemana()), saldo,
+          capacidad: S.prefs.capacidadCongelador, ocupaG: cong && cong.dataset.usoG, granelSinCapacidad: sinCap.conviene, granelMotivo: sinCap.motivo};
       });
       cs.push(chk("stock pagado no se vuelve a cobrar (lista y caja)", !v.pideArroz && v.caja===0, v));
-      cs.push(chk("capacidad de congelador registrada", v.capacidad, "pendiente P2: la despensa no guarda capacidad"));
+      cs.push(chk("saldo del lote registrado (500 g − 200 g = 300 g)", v.saldo===300, v.saldo));
+      cs.push(chk("capacidad de congelador registrada desde la interfaz (20 kg) y ocupación mostrada (500 g)", v.capacidad===20 && v.ocupaG==="500", {capacidad: v.capacidad, ocupaG: v.ocupaG}));
+      cs.push(chk("granel: sin capacidad conocida no se supone ahorro («no se puede confirmar»)", v.granelSinCapacidad===null, v.granelMotivo));
       actual.lote = v;
     }
     if(c.id==="P05"){
@@ -509,7 +517,8 @@ async function casoMotor(nav, base, c){
       const app = await pag.evaluate(()=>{
         __alim({id:"qa-arroz", nombre:"Arroz QA, crudo", cat:"Cereales", kcal:360, prot:7, carb:79, gras:1, fib:1}); __precio("qa-arroz", 1800, 1);
         __receta("qa-r5","Arroz QA 500 g",[{alim:"qa-arroz", g:500}]);
-        S.despensa = [{id:"lot_a", nombre:"Arroz QA", alim:"qa-arroz", cantidad:1000, unidad:"g", vence:"2026-12-31"},
+        // 3.ª ronda: lot_a fue revisado (verificado) pero está vencido; lot_b está marcado «no sé si sirve»
+        S.despensa = [{id:"lot_a", nombre:"Arroz QA", alim:"qa-arroz", cantidad:1000, unidad:"g", vence:"2026-12-31", verificado:true},
                       {id:"lot_b", nombre:"Arroz QA", alim:"qa-arroz", cantidad:300, unidad:"g", vence:null, verificado:false}];
         S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"]; S.plan = {"0|Almuerzo": {rec:"qa-r5", porciones:1}};
         ir("compras"); render();
@@ -522,14 +531,16 @@ async function casoMotor(nav, base, c){
         const prueba = lote => { S.despensa = lote ? [lote] : []; S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"];
           S.plan = {"4|Almuerzo": {rec:"qa-r5", porciones:1}}; SUBVISTA = null; ir("compras"); render();
           return {pide: !!document.querySelector('#vista [data-marca="qa-arroz"]'), avisoSinCantidad: !!document.querySelector("#vista [data-sin-cantidad]"), total: Math.round(LISTA_ULT.total)}; };
-        return {sinCantidad: prueba({id:"lot_q", nombre:"Arroz QA", alim:"qa-arroz", cantidad:null, unidad:"g", vence:"2027-03-01"}),
-                venceAntes: prueba({id:"lot_v", nombre:"Arroz QA", alim:"qa-arroz", cantidad:1000, unidad:"g", vence:"2027-01-06"}),
-                venceDespues: prueba({id:"lot_ok", nombre:"Arroz QA", alim:"qa-arroz", cantidad:1000, unidad:"g", vence:"2027-01-20"})};
+        return {sinCantidad: prueba({id:"lot_q", nombre:"Arroz QA", alim:"qa-arroz", cantidad:null, unidad:"g", vence:"2027-03-01", verificado:true}),
+                venceAntes: prueba({id:"lot_v", nombre:"Arroz QA", alim:"qa-arroz", cantidad:1000, unidad:"g", vence:"2027-01-06", verificado:true}),
+                venceDespues: prueba({id:"lot_ok", nombre:"Arroz QA", alim:"qa-arroz", cantidad:1000, unidad:"g", vence:"2027-01-20", verificado:true}),
+                desconocido: prueba({id:"lot_u", nombre:"Arroz QA", alim:"qa-arroz", cantidad:1000, unidad:"g", vence:"2027-01-20"})};
       });
       actual.fechas = fechas;
       cs.push(chk("app: lote SIN cantidad no se descuenta: se compra y se avisa", fechas.sinCantidad.pide && fechas.sinCantidad.avisoSinCantidad, fechas.sinCantidad));
       cs.push(chk("app: lote que vence (6/1) antes del consumo (8/1) no cubre: se compra", fechas.venceAntes.pide, fechas.venceAntes));
-      cs.push(chk("app: lote que vence después del consumo sí cubre: no se compra", !fechas.venceDespues.pide && fechas.venceDespues.total===0, fechas.venceDespues));
+      cs.push(chk("app: lote verificado que vence después del consumo sí cubre: no se compra", !fechas.venceDespues.pide && fechas.venceDespues.total===0, fechas.venceDespues));
+      cs.push(chk("app: el mismo lote sin estado (desconocido) no cubre: se compra", fechas.desconocido.pide && fechas.desconocido.total>0, fechas.desconocido));
     }
     if(c.id==="F07"){
       const r = await m("repartePresupuesto", {inicio:c.inputs.period.start, fin:c.inputs.period.end, monto:c.inputs.budget_clp, reservaPct:c.inputs.reserve_pct});

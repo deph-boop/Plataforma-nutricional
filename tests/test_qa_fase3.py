@@ -73,9 +73,12 @@ def test_f05_pagos_idempotentes():
 
 
 def test_f06_lote_no_verificado_o_vencido_no_cuenta():
-    r = _f3("""F3.cubreConLotes([{id:"a", g:400, vence:"2027-01-10"}, {id:"b", g:600, verificado:false},
-                                 {id:"c", g:500, vence:"2027-01-03"}], 1000, "2027-01-05")""")
-    assert r["aptos"] == ["a"] and set(r["noAptos"]) == {"b", "c"} and r["comprarG"] == 600
+    # 3.ª ronda (C5): solo cuenta lo VERIFICADO; un lote sin estado (desconocido) tampoco se descuenta
+    r = _f3("""F3.cubreConLotes([{id:"a", g:400, vence:"2027-01-10", verificado:true}, {id:"b", g:600, verificado:false},
+                                 {id:"c", g:500, vence:"2027-01-03", verificado:true}, {id:"d", g:900}], 1000, "2027-01-05")""")
+    assert r["aptos"] == ["a"] and set(r["noAptos"]) == {"b", "c", "d"} and r["comprarG"] == 600
+    e = _f3('[F3.estadoLote({verificado:true}), F3.estadoLote({verificado:false}), F3.estadoLote({}), F3.loteApto({g:1, verificado:true, desde:"2027-01-08"}, "2027-01-05")]')
+    assert e == ["verificado", "no_verificado", "desconocido", False]
 
 
 def test_f07_presupuesto_mensual_civil_suma_exacta():
@@ -142,7 +145,7 @@ def test_app_usa_el_motor_en_dinero_y_resumen():
     t = _bloque(html, "function textoResumenPlan(u){", "/* §67 Vista")
     assert "avisoEstadoPlan(ef)" in t and "const ef = estadoPlanActual(u);" in t and "no es prueba de que no exista" in t
     assert html.count("leeMontoUI(") >= 4                                           # perfil, bienvenida, editar, mes
-    assert "function registraGasto(g)" in html and "x.verificado!==false" in html
+    assert "function registraGasto(g)" in html and 'estadoLote(l)==="verificado"' in html
 
 
 def test_matriz_fase3_fixture_integra():

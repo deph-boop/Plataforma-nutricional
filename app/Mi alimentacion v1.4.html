@@ -414,8 +414,13 @@ const F3 = (()=>{
   }
   /* Despensa: un lote sirve para una fecha de uso solo si está verificado (verificado:false = no se planifica) y no
      vence antes de esa fecha. Lo que no sirve NO se descuenta de la compra necesaria. */
-  const loteApto = (l, fechaUso) => l.verificado!==false && !(l.vence && l.vence < fechaUso) && !(l.expires && l.expires < fechaUso)
-    && !(l.verified===false);
+  /* QA fase 3 · 3.ª ronda (C5): tres estados de un lote. «verificado» = la persona confirmó que lo tiene y está apto
+     (lo anotó, lo compró por la app o tocó «Confirmar»); «no_verificado» = marcado «no sé si sirve»; «desconocido» = sin
+     dato (lotes antiguos o importados). Solo el verificado se descuenta solo; los otros dos se compran y se avisan.
+     Además: no sirve antes de la fecha en que llega (compra futura, «desde») ni después de vencer. */
+  const estadoLote = l => (l.verificado===true || l.verified===true) ? "verificado" : (l.verificado===false || l.verified===false) ? "no_verificado" : "desconocido";
+  const loteApto = (l, fechaUso) => estadoLote(l)==="verificado" && !(l.vence && l.vence < fechaUso) && !(l.expires && l.expires < fechaUso)
+    && !(l.desde && l.desde > fechaUso);
   function cubreConLotes(lotes, needG, fechaUso){
     const aptos = lotes.filter(l=>loteApto(l, fechaUso) && (l.g ?? l.cantidad)>0), g = aptos.reduce((a,l)=>a + (l.g ?? l.cantidad), 0);   // sin cantidad = no cuenta
     return {aptos: aptos.map(l=>l.id), noAptos: lotes.filter(l=>!aptos.includes(l)).map(l=>l.id), usaG: Math.min(g, needG), comprarG: Math.max(0, needG - g)};
@@ -456,6 +461,27 @@ const F3 = (()=>{
     return {estado:"no_encontrado", optimoGlobal:false, texto:"No encontré un plan que cumpla todo con esta búsqueda; no es prueba de que no exista."};
   }
   /* Comparar envases: precio por kg (para comparar) y desembolso real para la cantidad pedida (lo que se paga). */
+  /* QA fase 3 · 3.ª ronda (P15): ¿conviene comprar a granel? Nunca se supone ahorro. Conviene solo si TODO se cumple:
+     (1) el costo de lo que se alcanza a usar antes de que venza (o sin vencer, si se congela) es menor que comprar solo
+     lo necesario; (2) lo que sobra cabe en el congelador o la despensa (capacidad conocida); (3) el desembolso cabe en
+     lo que queda del presupuesto. Si falta un dato (capacidad, consumo, vida útil, presupuesto) → no se puede confirmar. */
+  function evaluaGranel({chico, grande, requeridoG, consumoDiarioG = null, vidaUtilDias = null, congela = false, capacidadLibreG = null, disponible = null}){
+    if(!chico || !grande || !(grande.g > 0) || !(chico.g > 0)) return {conviene:null, motivo:"faltan precios de los dos envases"};
+    const kc = Math.max(1, Math.ceil(requeridoG/chico.g)), kg = Math.max(1, Math.ceil(requeridoG/grande.g));
+    const desChico = kc*chico.clp, desGrande = kg*grande.clp, sobraG = kg*grande.g - requeridoG;
+    const r = {desembolsoChico: desChico, desembolsoGrande: desGrande, porKgChico: Math.round(chico.clp/chico.g*1000), porKgGrande: Math.round(grande.clp/grande.g*1000), sobraG};
+    if(desGrande <= desChico) return {...r, conviene:true, motivo:"el envase grande cuesta lo mismo o menos que lo necesario en envases chicos"};
+    if(consumoDiarioG==null || !(consumoDiarioG > 0)) return {...r, conviene:null, motivo:"no sé cuánto usas por día después de esta semana"};
+    if(!congela && vidaUtilDias==null) return {...r, conviene:null, motivo:"no sé cuánto dura abierto"};
+    if(capacidadLibreG==null) return {...r, conviene:null, motivo:"no sé cuánto espacio libre tienes para guardarlo"};
+    if(sobraG > capacidadLibreG) return {...r, conviene:false, motivo:"lo que sobra no cabe donde lo guardas"};
+    if(disponible!=null && desGrande > disponible) return {...r, conviene:false, motivo:"el envase grande no cabe en lo que queda de tu presupuesto"};
+    if(disponible==null) return {...r, conviene:null, motivo:"no hay un máximo para comparar el desembolso"};
+    const usableG = congela ? kg*grande.g : Math.min(kg*grande.g, requeridoG + consumoDiarioG*vidaUtilDias);
+    const costoUsado = desGrande, equivalenteChico = Math.ceil(usableG/chico.g)*chico.clp;
+    if(costoUsado < equivalenteChico) return {...r, conviene:true, usableG, ahorroSiSeUsa: equivalenteChico - costoUsado, motivo:"sale más barato por lo que alcanzas a usar, cabe y está dentro del presupuesto"};
+    return {...r, conviene:false, usableG, motivo:"lo que alcanzas a usar antes de que venza no compensa el desembolso mayor"};
+  }
   function comparaEnvases(packs, requeridoG, transporte = {}){
     return packs.map(p=>{ const k = Math.ceil(requeridoG/p.g); return {store:p.store, porKg: Math.round(p.clp/p.g*1000), envases:k,
       desembolso: k*p.clp + (transporte[p.store]||0), sobraG: k*p.g - requeridoG}; }).sort((a,b)=>a.desembolso-b.desembolso);
@@ -588,14 +614,16 @@ const F3 = (()=>{
       let falta = d.g;
       lotes.filter(l=>quedan[l.id]>0 && loteApto(l, d.fecha)).sort((a,b)=>String(a.vence||"9999").localeCompare(String(b.vence||"9999")))
         .forEach(l=>{ if(falta<=0) return; const u = Math.min(quedan[l.id], falta); quedan[l.id] -= u; falta -= u; });
-      return {fecha:d.fecha, g:d.g, usaG: d.g - falta, comprarG: falta};
+      return {fecha:d.fecha, g:d.g, usaG: d.g - falta, comprarG: falta, ref: d.ref};
     });
     return {pasos, comprarG: pasos.reduce((a,p)=>a+p.comprarG, 0), usaG: pasos.reduce((a,p)=>a+p.usaG, 0),
-      sinCantidad: lotes.filter(l=>quedan[l.id]==null && l.verificado!==false).map(l=>l.id),
-      noAptos: lotes.filter(l=>!demandas.some(d=>loteApto(l, d.fecha))).map(l=>l.id)};
+      sinCantidad: lotes.filter(l=>quedan[l.id]==null && estadoLote(l)==="verificado").map(l=>l.id),
+      noAptos: lotes.filter(l=>!demandas.some(d=>loteApto(l, d.fecha))).map(l=>l.id),
+      desconocidos: lotes.filter(l=>estadoLote(l)==="desconocido").map(l=>l.id), noVerificados: lotes.filter(l=>estadoLote(l)==="no_verificado").map(l=>l.id),
+      saldos: Object.fromEntries(lotes.map(l=>[l.id, quedan[l.id]]))};   // lo que queda de cada lote después de esta semana
   }
   return {huellaPerfil, cambiosPerfil, estadoEfectivo, saldoPeriodo, finanzas, finanzasAlternativa, refBoleta, identidadBoleta, clasificaBoleta, asignaLotes, leeCLP, compraConStock, estadoCompra, TXT_COMPRA, libroCompras, sumaDias, diaSemana, lunesDeISO, diasEntre, diasDelMes,
-    mesCivil, repartePresupuesto, loteApto, cubreConLotes, perfilProtegido, ETAPAS_PROTEGIDAS, estadoPlan, NO_CONFIRMA, estadoBusqueda,
+    mesCivil, repartePresupuesto, loteApto, estadoLote, evaluaGranel, cubreConLotes, perfilProtegido, ETAPAS_PROTEGIDAS, estadoPlan, NO_CONFIRMA, estadoBusqueda,
     comparaEnvases, precioAplicable};
 })();
 /* FASE3-MOTOR-FIN */
@@ -1013,7 +1041,7 @@ function ingredientesSemana(){
       (rec.ing||[]).forEach(ing=>{
         const a = alimento(ing.alim); if(!a) return;
         mapa[a.id] = (mapa[a.id]||0) + n(ing.g)*factor;
-        (ING_DIAS[a.id] = ING_DIAS[a.id] || []).push({fecha: F3.sumaDias(lun, i), g: n(ing.g)*factor});
+        (ING_DIAS[a.id] = ING_DIAS[a.id] || []).push({fecha: F3.sumaDias(lun, i), g: n(ing.g)*factor, ref: i+"|"+f});
       });
     });
   });
@@ -1558,7 +1586,7 @@ function compraEstimadaSemana(){
     if(!Object.keys(ingredientesSemana()).length) r = {total:0, sinPrecio:0, uso:0};
     else { const sv = SUBVISTA; CALCULANDO_LISTA++; try{ vistaCompras(); } finally { CALCULANDO_LISTA--; } SUBVISTA = sv;
       r = LISTA_ULT && isFinite(LISTA_ULT.total) ? {total: Math.round(LISTA_ULT.total), sinPrecio: LISTA_ULT.sinPrecio||0, uso: LISTA_ULT.uso,
-        pendiente: Math.round(LISTA_ULT.pendiente||0), pendienteSinPrecio: LISTA_ULT.pendienteSinPrecio||0} : null; }
+        pendiente: Math.round(LISTA_ULT.pendiente||0), pendienteSinPrecio: LISTA_ULT.pendienteSinPrecio||0, costoMarcado: LISTA_ULT.costoMarcado || {}} : null; }
   }catch(e){ r = null; }
   COMPRA_MEMO = {clave, r}; return r;
 }
@@ -1837,14 +1865,20 @@ function gramosDespensa(x){
    no saca el producto de la lista de compras, no baja el costo en caja y no se descuenta al cocinar. */
 function vencidoDesp(x){ const k = x && x.vence ? diasHasta(x.vence) : null; return k!==null && k < 0; }
 /* QA fase 3 (F06): un lote marcado «no verificado» (verificado:false) tampoco cuenta como disponible ni se descuenta */
-function despensaUtil(){ return (S.despensa||[]).filter(x=>!vencidoDesp(x) && x.verificado!==false); }
+/* QA fase 3 · 3.ª ronda (C5): la MISMA regla de aptitud (F3.loteApto) en todo: lista de compras, costo en caja,
+   planificador y descuento al cocinar. Una sobra que tú anotaste cuenta como confirmada (no tiene otro origen). */
+function loteAptoHoy(x){ return x.tipo==="sobra" ? (x.verificado!==false && !vencidoDesp(x)) : F3.loteApto(x, FECHA); }
+function despensaUtil(){ return (S.despensa||[]).filter(loteAptoHoy); }
+function lotesDe(id){ return (S.despensa||[]).filter(x=>x.alim===id && x.tipo!=="sobra").map(x=>{ const g = gramosDespensa(x), res = Math.max(0, n(x.reservadoG)||0);
+  return {id:x.id, g: g==null ? null : Math.max(0, g - res), vence: x.vence || null, verificado: x.verificado, desde: x.desde || null, lugar: x.lugar || "despensa", reservadoG: res}; }); }
 /* QA fase 3 (auditoría): para la compra solo se descuenta stock CUANTIFICADO, verificado y apto en la fecha de cada
    consumo (un lote que vence el miércoles no cubre la cena del viernes). Lo que está sin cantidad se compra y se avisa. */
 function tengoEnCasaPara(id, demandas){
-  const lotes = (S.despensa||[]).filter(x=>x.alim===id && x.tipo!=="sobra").map(x=>({id:x.id, g: gramosDespensa(x), vence: x.vence || null, verificado: x.verificado}));
-  if(!lotes.length) return {hay:false, g:0, usaG:0, comprarG: demandas.reduce((a,d)=>a+d.g, 0), sinCantidad:false};
+  const lotes = lotesDe(id);
+  if(!lotes.length) return {hay:false, g:0, usaG:0, comprarG: demandas.reduce((a,d)=>a+d.g, 0), sinCantidad:false, pasos: demandas.map(d=>({...d, usaG:0, comprarG:d.g}))};
   const r = F3.asignaLotes(lotes, demandas);
-  return {hay:true, g: r.usaG, usaG: r.usaG, comprarG: r.comprarG, sinCantidad: r.sinCantidad.length>0, noAptos: r.noAptos.length};
+  return {hay:true, g: r.usaG, usaG: r.usaG, comprarG: r.comprarG, sinCantidad: r.sinCantidad.length>0, noAptos: r.noAptos.length,
+    desconocidos: r.desconocidos.length, noVerificados: r.noVerificados.length, pasos: r.pasos, saldos: r.saldos};
 }
 function demandasDe(id, total){
   const ds = (ING_DIAS[id] || []).slice(), suma = ds.reduce((a,d)=>a+d.g, 0);
@@ -1887,7 +1921,7 @@ function conHuevosEnCasa(mapa){
 function compraADespensa(id, gramos){
   const a = alimento(id); if(!a) return;
   S.compras.aDespensa = S.compras.aDespensa || {};
-  const d = {id: uid(), nombre: a.nombre, alim: id, cantidad: gramos>0 ? Math.round(gramos) : null, unidad: "g", vence: null, origen: "compra", fecha: hoyISO(), compra: hoyISO(),
+  const d = {id: uid(), nombre: a.nombre, alim: id, cantidad: gramos>0 ? Math.round(gramos) : null, unidad: "g", vence: null, origen: "compra", fecha: hoyISO(), compra: hoyISO(), verificado: true,
     lugar: ["Carnes","Pescados","Lácteos","Huevos","Verduras"].includes(a.cat) ? "refri" : "despensa"};   // sugerido; se puede cambiar
   S.despensa = (S.despensa||[]).concat(d);
   S.compras.aDespensa[id] = d.id;
@@ -1914,6 +1948,8 @@ function descuentaReceta(rec, factor){
       hechos.push(`${Math.round(usa)} g de ${x.nombre}`);
     });
   });
+  const sinConfirmar = [...new Set((rec.ing||[]).map(i=>i.alim))].filter(id=>(S.despensa||[]).some(x=>x.alim===id && x.tipo!=="sobra" && !loteAptoHoy(x) && !vencidoDesp(x)));
+  if(sinConfirmar.length) hechos.sinConfirmar = sinConfirmar.map(id=>nomCorto(alimento(id)||{nombre:id}));
   return hechos;
 }
 /* §25 elegir dónde comprar un producto */
@@ -1935,6 +1971,22 @@ function htmlProductosEnlazados(a){
         · <a href="${esc(x.url)}" target="_blank" rel="noopener">ver ↗</a></div></div>`).join("")}
     <div class="chico">Primero por precio por kilo o litro; después los que se venden por unidad. Precios de los sitios web (${esc(Object.values(SW.tiendas||{}).map(t=>t.fecha).filter(Boolean).join(", ")||"sin fecha")}); en tu tienda pueden ser otros.</div>`;
 }
+/* ❄️ lo que ocupa el congelador (gramos de lo guardado ahí; lo que no tiene cantidad no se puede sumar) */
+function ocupaCongeladorG(){ return (S.despensa||[]).filter(x=>(x.lugar||"")==="congelador").reduce((a,x)=>a + (gramosDespensa(x)||0), 0); }
+/* QA fase 3 · 3.ª ronda (P15): comparar el envase chico (lo necesario) con el más grande que hay, sin suponer ahorro */
+function granelDe(id, g){
+  const a = alimento(id); if(!a) return null;
+  const packs = []; Object.values(vigentesPorTienda(id)).forEach(porT=>Object.values(porT).forEach(p=>{ const gr = gramosDePrecio(p);
+    if(gr.utiles > 0 && n(p.precio) > 0 && !(p.tipo==="ref" && n(p.cant)===1 && (p.unidad==="kg"||p.unidad==="l"))) packs.push({store:p.tienda||"", g: gr.utiles, clp: n(p.precio)}); }));
+  if(packs.length < 2) return null;
+  const chico = packs.slice().sort((x,y)=>Math.ceil(g/x.g)*x.clp - Math.ceil(g/y.g)*y.clp)[0], grande = packs.slice().sort((x,y)=>y.g-x.g)[0];
+  if(grande.g <= chico.g) return null;
+  const congela = ["Carnes","Pescados","Mariscos","Pan"].includes(a.cat), cap = S.prefs.capacidadCongelador!=null ? n(S.prefs.capacidadCongelador)*1000 : null;
+  const libre = congela ? (cap==null ? null : Math.max(0, cap - ocupaCongeladorG())) : null;
+  const fin = finanzasSemana(), disponible = fin.maximo==null ? null : Math.max(0, fin.maximo - fin.reserva - fin.comprometido + Math.ceil(g/chico.g)*chico.clp);
+  const consumo = (ING_DIAS[id]||[]).reduce((x,d)=>x+d.g, 0)/7 || null;
+  return {chico, grande, ...F3.evaluaGranel({chico, grande, requeridoG:g, consumoDiarioG: consumo, vidaUtilDias: null, congela, capacidadLibreG: libre, disponible})};
+}
 function modalTiendaItem(id, g){
   const a = alimento(id), ops = opcionesCompra(id, g); if(!a) return;
   if(a.ref && SW_ESTADO!=="listo" && SW_ESTADO!=="error"){ cargaSuperWeb(); const t = setInterval(()=>{ if(SW_ESTADO==="listo"||SW_ESTADO==="error"){ clearInterval(t); if($("#ti-cancela")) modalTiendaItem(id, g); } }, 300); }
@@ -1944,6 +1996,10 @@ function modalTiendaItem(id, g){
     ${ops.map((o,k)=>`<div class="item"><div class="crece"><div class="tit">${esc(o.tienda)}${k===0?' <span class="pastilla ok">más barata</span>':""}${elegida===o.tienda?' <span class="pastilla">elegida</span>':""}</div>
       <div class="chico">${esc(textoEnvase(o))}${o.sobrante>0 ? ` · sobran ${r0(o.sobrante)} g` : ""}${o.precio && o.precio.oferta ? " · oferta" : ""}</div></div>
       <strong style="margin-right:.4rem">${clp(o.costo)}</strong><button class="btn sec chica" data-ti-elige="${k}">Elegir</button></div>`).join("")}
+    ${(()=>{ const gr = granelDe(id, g); if(!gr) return "";
+      return `<div class="tarjeta" id="ti-granel" data-granel="${gr.conviene===true ? "si" : gr.conviene===false ? "no" : "no_confirmado"}" style="margin:.6rem 0 0"><strong>¿Y el envase más grande?</strong>
+        <div class="chico">Lo necesario: ${clp(gr.desembolsoChico)} (${clp(gr.porKgChico)}/kg) · envase grande: ${clp(gr.desembolsoGrande)} (${clp(gr.porKgGrande)}/kg), sobran ${r0(gr.sobraG)} g.</div>
+        <div class="chico">${gr.conviene===true ? "✔ Conviene: " : gr.conviene===false ? "✗ No conviene: " : "No se puede confirmar que convenga: "}${esc(gr.motivo)}. Comprar más grande no siempre ahorra.</div></div>`; })()}
     ${htmlProductosEnlazados(a)}
     <div class="grid2" style="margin-top:.6rem"><button class="btn gris" id="ti-cancela">Cancelar</button><button class="btn gris" id="ti-auto">La más barata</button></div>`);
   $("#ti-cancela").addEventListener("click", cierraModal);
@@ -1977,7 +2033,7 @@ function vistaCompras(){
   const porCat = {}, enCasa = [], necesita = {};
   const marcados0 = S.compras.marcados || [];
   let totalLista = 0, sinPrecio = 0, ahorroTotal = 0, usoSemana = 0, pendiente = 0, pendienteSinPrecio = 0;
-  const quedan = [], sinCantidad = [];
+  const quedan = [], sinCantidad = [], costoMarcado = {};
   ids.forEach(id=>{
     const a = alimento(id); if(!a) return;
     // lo marcado como comprado ya está en la despensa: no se descuenta de su propia línea
@@ -1996,6 +2052,7 @@ function vistaCompras(){
       ({envases, costo, sobrante, tienda} = mejor); fechaP = mejor.precio && mejor.precio.fecha;
       totalLista += costo;
       if(!marcados0.includes(id)) pendiente += costo;   // aún por comprar (lo marcado ya se pagó)
+      else costoMarcado[id] = costo;
       // parte del envase que se usa esta semana (el resto queda en la despensa para las próximas)
       const usa = (g + sobrante) > 0 ? costo * g/(g + sobrante) : costo;
       usoSemana += usa;
@@ -2019,7 +2076,7 @@ function vistaCompras(){
   }).filter(x=>x.cubre>0).sort((a,b)=> b.cubre-a.cubre || a.total-b.total);   // §26: primero las que tienen todo
 
   const marcados = S.compras.marcados || [];
-  LISTA_ULT = {uso: usoSemana, cats: Object.keys(porCat).sort((x,y)=>ordenPas.indexOf(x)-ordenPas.indexOf(y)).map(c=>[c, porCat[c]]), total: totalLista, sinPrecio, pendiente, pendienteSinPrecio, sinCantidad};
+  LISTA_ULT = {uso: usoSemana, cats: Object.keys(porCat).sort((x,y)=>ordenPas.indexOf(x)-ordenPas.indexOf(y)).map(c=>[c, porCat[c]]), total: totalLista, sinPrecio, pendiente, pendienteSinPrecio, sinCantidad, costoMarcado};
 
   return `
   <div class="tarjeta">
@@ -4128,6 +4185,9 @@ function aplicaBoleta(p, accion, contra){
     nuevos++;
     const al = Object.assign({}, S.prefs.boletaAlias || {}); al[normaliza(l.desc)] = l.alim; S.prefs.boletaAlias = al;
   });
+  /* lo marcado como comprado esa semana que aparece en la boleta queda pagado con ella (no se cuenta dos veces) */
+  if(lunesISO(p.fecha)===lunesISO(FECHA)){ const marc = (S.compras||{}).marcados || []; S.compras.pagados = S.compras.pagados || {};
+    p.lineas.forEach(l=>{ if(marc.includes(l.alim)) S.compras.pagados[l.alim] = p.idB.clave; }); }
   let mensaje;
   if(accion==="correccion" && contra){
     const g = gs.find(x=>x.id===contra.id);
@@ -4140,7 +4200,7 @@ function aplicaBoleta(p, accion, contra){
   }
   if(corregidos) mensaje += ` Actualicé ${corregidos} precio(s) de esta boleta (el anterior queda en el historial).`;
   S.prefs.boletasRevision = (S.prefs.boletasRevision||[]).filter(x=>x.idB.clave!==p.idB.clave || x.monto!==p.monto);
-  guardar("precios","prefs"); COMPRA_MEMO = null;
+  guardar("precios","prefs","compras"); COMPRA_MEMO = null;
   return {accion, mensaje};
 }
 /* Boleta ambigua (sin folio y parecida a otra del mismo día y tienda): la persona decide; mientras tanto no se suma. */
@@ -4167,15 +4227,16 @@ function anulaGasto(id, anular){
 }
 /* Conciliar la compra pendiente con su pago real: guarda la cotización (lo estimado), lo pagado y la diferencia, y marca
    lo pendiente como comprado (pasa a la despensa). La misma compra no se concilia dos veces. */
-function conciliaCompra({monto, fecha, tienda, pendientes, cotizado, cotizadoExacto}){
+function conciliaCompra({monto, fecha, fechaCompra = null, tienda, pendientes, cotizado, cotizadoExacto}){
   const firma = pendientes.map(x=>x.id).sort().join(",");   // mismos productos pendientes en la misma semana = la misma compra
   let h = 2166136261; for(let i=0;i<firma.length;i++){ h ^= firma.charCodeAt(i); h = Math.imul(h, 16777619); }
-  const ref = "compra|" + lunesISO(fecha) + "|" + (h>>>0).toString(36), t = Date.now();
-  const ok = registraGasto({fecha, tienda, monto, origen:"compra", ref, t, cotizado, cotizadoExacto, diferencia: cotizado==null ? null : monto - cotizado,
+  const ref = "compra|" + lunesISO(FECHA) + "|" + (h>>>0).toString(36), t = Date.now();
+  const ok = registraGasto({fecha, fechaCompra: fechaCompra && fechaCompra!==fecha ? fechaCompra : null, tienda, monto, origen:"compra", ref, t, cotizado, cotizadoExacto, diferencia: cotizado==null ? null : monto - cotizado,
     historial:[{t, tipo:"cotización", monto: cotizado, exacta: cotizadoExacto}, {t, tipo:"pago", monto, diferencia: cotizado==null ? null : monto - cotizado}]});
   if(!ok) return {ok:false, ref};
   S.compras.marcados = S.compras.marcados || [];
-  pendientes.forEach(x=>{ if(!S.compras.marcados.includes(x.id)){ S.compras.marcados.push(x.id); compraADespensa(x.id, x.g); } });
+  S.compras.pagados = S.compras.pagados || {};
+  pendientes.forEach(x=>{ if(!S.compras.marcados.includes(x.id)){ S.compras.marcados.push(x.id); compraADespensa(x.id, x.g); } S.compras.pagados[x.id] = ref; });
   guardar("prefs","compras","despensa"); COMPRA_MEMO = null;
   return {ok:true, ref};
 }
@@ -4185,13 +4246,14 @@ function modalConcilia(){
   abreModal(`<h2>💳 Anotar lo que pagaste</h2>
     <p class="chico">Lo pendiente de la lista (${pend.length} producto${pend.length===1?"":"s"}) se estimó en <strong>${exacta ? "" : "≥ "}${clp(cot)}</strong>. Escribe lo que pagaste de verdad: se guarda la estimación, el pago y la diferencia, y lo pendiente pasa a tu despensa.</p>
     <div class="grid2"><div><label for="cc-monto">Pagaste $</label><input id="cc-monto" type="text" inputmode="numeric" autocomplete="off" value=""></div>
-      <div><label for="cc-fecha">Fecha</label><input id="cc-fecha" type="date" value="${hoyISO()}"></div></div>
+      <div><label for="cc-fecha">Fecha del pago</label><input id="cc-fecha" type="date" value="${hoyISO()}"></div></div>
+    <label for="cc-fcompra">Fecha de la compra (si fue otro día)</label><input id="cc-fcompra" type="date" value="${hoyISO()}">
     <label for="cc-tienda">Tienda</label>${selectorTienda("cc-tienda")}
     <div class="grid2" style="margin-top:.7rem"><button class="btn gris" id="cc-no">Cancelar</button><button class="btn" id="cc-ok">Guardar pago</button></div>
     <div id="cc-msg" class="chico" role="status"></div>`);
   $("#cc-no").addEventListener("click", cierraModal);
   $("#cc-ok").addEventListener("click", ()=>{ const m = leeMontoUI($("#cc-monto").value); if(m==null || !(m>0)){ $("#cc-msg").textContent = "Escribe el monto pagado (por ejemplo 21.000)."; return; }
-    const r = conciliaCompra({monto:m, fecha: $("#cc-fecha").value || hoyISO(), tienda: $("#cc-tienda").value, pendientes: pend, cotizado: cot, cotizadoExacto: exacta});
+    const r = conciliaCompra({monto:m, fecha: $("#cc-fecha").value || hoyISO(), fechaCompra: $("#cc-fcompra").value || null, tienda: $("#cc-tienda").value, pendientes: pend, cotizado: cot, cotizadoExacto: exacta});
     cierraModal(); render(); avisa(r.ok ? `Anoté ${clp(m)} (estimado ${exacta ? "" : "≥ "}${clp(cot)}, diferencia ${m-cot>=0?"+":"−"}${clp(Math.abs(m-cot))}).` : "Esa compra ya estaba anotada: no la sumé otra vez."); });
 }
 
@@ -4824,9 +4886,13 @@ function finanzasSemana(cmp){
   const l = lunesISO(FECHA), pag = pagosConfirmados(l, F3.sumaDias(l, 6));
   if(cmp===undefined) cmp = compraEstimadaSemana();
   const marcado = cmp && cmp.total!=null && cmp.pendiente!=null ? Math.max(0, Math.round(cmp.total) - Math.round(cmp.pendiente)) : 0;
+  /* QA fase 3 · 3.ª ronda (C6): lo marcado como comprado es un compromiso hasta que se vincula a su pago (conciliación,
+     boleta con ese producto o «ya lo anoté como gasto»). Antes se suponía pagado si había CUALQUIER pago en la semana. */
+  const pagados = (S.compras||{}).pagados || {}, cm = (cmp && cmp.costoMarcado) || null;
+  const marcadoSinPago = cm ? Math.round(Object.entries(cm).filter(([id])=>!pagados[id]).reduce((a,[,c])=>a+c, 0)) : marcado;
   const f = F3.finanzas({maximo: maxSemana(), pagado: pag.pagado, pendiente: cmp ? cmp.pendiente : null,
-    pendienteDesconocidos: cmp ? (cmp.pendienteSinPrecio||0) : 0, marcadoSinPago: pag.n===0 ? marcado : 0});
-  f.lunes = l; f.nPagos = pag.n; f.marcado = marcado;
+    pendienteDesconocidos: cmp ? (cmp.pendienteSinPrecio||0) : 0, marcadoSinPago});
+  f.lunes = l; f.nPagos = pag.n; f.marcado = marcado; f.marcadosSinPago = cm ? Object.keys(cm).filter(id=>!pagados[id]) : [];
   /* boletas por revisar de esta semana: no se suman, pero el saldo deja de ser exacto (podrían ser un pago real) */
   const rev = (S.prefs.boletasRevision||[]).filter(b=>b.fecha>=l && b.fecha<=F3.sumaDias(l, 6));
   f.porRevisar = rev.reduce((a,b)=>a + (b.monto||0), 0); f.nPorRevisar = rev.length;
@@ -4963,9 +5029,15 @@ function tarjetaPresMes(){
   const ini = `${ym}-01`, fin = F3.mesCivil(y, mm).fin, lunHoy = F3.lunesDeISO(FECHA), esActual = ym===FECHA.slice(0,7);
   const monto = pm && pm.monto!=null ? pm.monto : null, resv = pm && pm.reserva!=null ? pm.reserva : 10;
   const r = monto!=null ? F3.repartePresupuesto({inicio:ini, fin, monto, reservaPct:resv}) : null;
-  const pag = pagosConfirmados(ini, fin), cmpM = esActual ? compraEstimadaSemana() : null;
-  const sp = monto!=null ? F3.saldoPeriodo({presupuesto: monto, reservaPct: resv, pagado: pag.pagado, pendiente: cmpM ? cmpM.pendiente : 0,
-    pendienteIncompleta: esActual && (!cmpM || cmpM.pendienteSinPrecio>0)}) : null;
+  /* QA fase 3 · 3.ª ronda (C6): tres fechas distintas. PAGO: cada pago cuenta en el mes de su fecha de pago.
+     COMPRA pendiente: cuenta en el mes en que se va a comprar (hoy). Lo marcado como comprado sin pago anotado cuenta
+     una vez, como compromiso del mes de hoy. CONSUMO: lo planificado se informa por la fecha de cada comida (no es un pago). */
+  const pag = pagosConfirmados(ini, fin), cmpM = esActual ? compraEstimadaSemana() : null, finM = esActual ? finanzasSemana(cmpM) : null;
+  const marcM = finM ? finM.marcadoSinPago : 0;
+  const sp = monto!=null ? F3.saldoPeriodo({presupuesto: monto, reservaPct: resv, pagado: pag.pagado, pendiente: (cmpM ? cmpM.pendiente : 0) + marcM,
+    pendienteIncompleta: esActual && (!cmpM || cmpM.pendienteSinPrecio>0 || (finM && finM.nPorRevisar>0))}) : null;
+  const lunP = F3.lunesDeISO(FECHA), consumoMes = DIAS.reduce((a,_,d)=>{ const f = F3.sumaDias(lunP, d); if(f<ini || f>fin) return a;
+    return a + S.prefs.franjas.reduce((b,fr)=>{ const sl = slot(d,fr), rec = sl && receta(sl.rec); if(!rec || sl.sobraCasa) return b; const c = calculaReceta(rec,null); return b + (c.costoPorcion||0)*(n(sl.porciones)||1); }, 0); }, 0);
   const ant = F3.sumaDias(ini, -1).slice(0,7), sig = F3.sumaDias(fin, 1).slice(0,7), pmAnt = S.prefs.presMeses[ant];
   return `<div class="tarjeta" id="tarjeta-pres-mes" data-mes="${ym}"><div class="fila sep">
       <button class="btn gris chica" data-pm-mes="${ant}" aria-label="Mes anterior">‹</button>
@@ -4978,8 +5050,11 @@ function tarjetaPresMes(){
     ${r ? `<div class="fila sep"><span>Reserva (${resv}%)</span><span data-pm-reserva="${r.reserva}">${clp(r.reserva)}</span></div>
       <div class="fila sep"><span>Para gastar en ${r.dias} días</span><strong data-pm-operativo="${r.operativo}">${clp(r.operativo)}</strong></div>
       <div class="fila sep"><span>Pagado en ${MESES[mm-1]} (confirmado)</span><span data-pm-pagado="${pag.pagado}">${clp(pag.pagado)}</span></div>
-      ${esActual ? `<div class="fila sep"><span>Por comprar esta semana (pendiente)</span><span>${!cmpM ? "no se pudo calcular" : (cmpM.pendienteSinPrecio ? "≥ " : "") + clp(cmpM.pendiente)}</span></div>` : ""}
+      ${esActual ? `<div class="fila sep"><span>Por comprar esta semana (pendiente, se compra en ${MESES[mm-1]})</span><span data-pm-pendiente="${cmpM ? Math.round(cmpM.pendiente) : ""}">${!cmpM ? "no se pudo calcular" : (cmpM.pendienteSinPrecio ? "≥ " : "") + clp(cmpM.pendiente)}</span></div>` : ""}
+      ${marcM > 0 ? `<div class="fila sep"><span>Marcado como comprado sin pago anotado</span><span data-pm-marcado="${Math.round(marcM)}">${clp(marcM)}</span></div>` : ""}
+      ${finM && finM.nPorRevisar ? `<div class="fila sep"><span>Boletas por revisar (sin sumar)</span><span>${clp(finM.porRevisar)}</span></div>` : ""}
       <div class="fila sep"><span>Saldo del mes</span><strong data-pm-saldo="${sp.saldo}">${sp.exacto ? "" : "≤ "}${clp(sp.saldo)}</strong></div>
+      ${consumoMes > 0 ? `<div class="chico" data-pm-consumo="${Math.round(consumoMes)}">Comidas planificadas de esta semana que caen en ${MESES[mm-1]}: ${clp(consumoMes)} de consumo (lo que se come; no es un pago ni se suma al saldo).</div>` : ""}
       ${r.semanas.map(w=>`<div class="fila sep"><span>Semana del ${fechaCorta(w.lunes)}${w.dias<7 ? ` · ${w.dias} día${w.dias>1?"s":""} de ${MESES[mm-1]}` : ""}${w.lunes===lunHoy ? " · <strong>esta semana</strong>" : ""}</span><span>${clp(w.monto)}</span></div>`).join("")}
       ${r.semanas.some(w=>w.lunes===lunHoy) ? `<button class="btn sec chica bloque" data-usa-pres-mes="${r.semanas.find(w=>w.lunes===lunHoy).monto}" style="margin-top:.4rem">Usar ${clp(r.semanas.find(w=>w.lunes===lunHoy).monto)} como máximo de esta semana</button>` : ""}
       <div class="chico" style="margin-top:.3rem">La reserva se aparta una sola vez (aquí); si usas este monto como máximo semanal, no se vuelve a descontar. Cada semana suma solo sus días de este mes; los pagos cuentan en el mes de su fecha.</div>`
@@ -5011,7 +5086,8 @@ function vistaPresupuesto(){
     <div class="fila sep" style="margin-top:.5rem"><span>Gastado (desde el lunes ${fechaCorta(lun)})</span><strong>${clp(gastado)}</strong></div>${barra(gastado, pres)}
     <div id="saldo-semana" style="margin-top:.5rem">
       <div class="fila sep"><span>Pagado (confirmado)</span><strong data-pagado="${sp.pagado}">${clp(sp.pagado)}</strong></div>
-      ${sp.marcadoSinPago ? `<div class="fila sep"><span>Marcado como comprado sin pago anotado</span><span data-marcado-sin-pago="${sp.marcadoSinPago}">${clp(sp.marcadoSinPago)}</span></div>` : ""}
+      ${sp.marcadoSinPago ? `<div class="fila sep"><span>Marcado como comprado sin pago anotado</span><span data-marcado-sin-pago="${sp.marcadoSinPago}">${clp(sp.marcadoSinPago)}</span></div>
+        <div class="chico">Se cuenta como gasto comprometido hasta que anotes su pago. Si ya lo anotaste como gasto (sin boleta), <a href="#" data-marcado-pagado>indícalo aquí</a> para no contarlo dos veces.</div>` : ""}
       <div class="fila sep"><span>Por comprar (pendiente, estimado)</span><span data-pendiente="${cmpP ? cmpP.pendiente : ""}">${!cmpP ? "no se pudo calcular" : (cmpP.pendienteSinPrecio ? "≥ " : "") + clp(cmpP.pendiente)}</span></div>
       ${maxS==null ? `<div class="chico">Sin límite: no hay saldo que calcular.</div>` : sp.saldo==null ? `<div class="fila sep"><span>Saldo disponible</span><strong data-saldo="">no se pudo calcular</strong></div>` : `<div class="fila sep"><span>Saldo disponible</span><strong data-saldo="${sp.saldo}" data-fin-estado="${esc(sp.estado)}">${sp.exacto ? "" : "≤ "}${clp(sp.saldo)}</strong></div>
       <div class="chico">${sp.saldo < 0 ? `Lo pagado más lo pendiente supera tu máximo en ${sp.exacto ? "" : "al menos "}${clp(-sp.saldo)}.` : sp.exacto ? "Saldo = máximo − pagado − pendiente." : "Faltan precios en lo pendiente: el saldo real puede ser menor."} Marca en la lista lo que ya compraste para no contarlo dos veces.</div>`}
@@ -5039,7 +5115,7 @@ function vistaPresupuesto(){
       <b style="bottom:${pres/maxG*100}%"></b></div>
     <div class="fila sep chico"><span>${fechaCorta(semanas[0].l)}</span><span>línea = máximo</span><span>esta semana</span></div>
     <hr>${gs.slice(0,12).map(g=>`<div class="item" data-gasto="${esc(g.id)}"${g.anulado ? ' data-anulado="1" style="opacity:.6"' : ""}><div class="crece"><div class="tit">${g.anulado ? `<s>${clp(n(g.monto))}</s> · anulado` : clp(n(g.monto))}</div>
-      <div class="chico">${fechaCorta(g.fecha)} · ${esc(g.tienda||"sin tienda")}${g.origen==="boleta" ? " · boleta" : g.origen==="compra" ? " · compra de la lista" : ""}${g.cotizado!=null ? ` · estimado ${g.cotizadoExacto===false ? "≥ " : ""}${clp(g.cotizado)}, diferencia ${g.diferencia>=0?"+":"−"}${clp(Math.abs(g.diferencia))}` : ""}${(g.historial||[]).some(h=>h.tipo==="corrección") ? ` · corregida ${(g.historial||[]).filter(h=>h.tipo==="corrección").length} vez(ces)` : ""}</div></div>
+      <div class="chico">${g.fechaCompra ? `pagado ${fechaCorta(g.fecha)} (compra del ${fechaCorta(g.fechaCompra)})` : fechaCorta(g.fecha)} · ${esc(g.tienda||"sin tienda")}${g.origen==="boleta" ? " · boleta" : g.origen==="compra" ? " · compra de la lista" : ""}${g.cotizado!=null ? ` · estimado ${g.cotizadoExacto===false ? "≥ " : ""}${clp(g.cotizado)}, diferencia ${g.diferencia>=0?"+":"−"}${clp(Math.abs(g.diferencia))}` : ""}${(g.historial||[]).some(h=>h.tipo==="corrección") ? ` · corregida ${(g.historial||[]).filter(h=>h.tipo==="corrección").length} vez(ces)` : ""}</div></div>
       <button class="btn gris chica" data-gasto-anula="${esc(g.id)}" data-anular="${g.anulado ? "0" : "1"}">${g.anulado ? "Restaurar" : "Anular"}</button>
       <button class="btn gris chica" data-gasto-borra="${esc(g.id)}" aria-label="Borrar gasto">✕</button></div>`).join("")}`
     : `<div class="vacio">Sin gastos anotados. Al guardar una boleta (Mi perfil → Mis alimentos → Boleta) su total queda aquí.</div>`}</div>
@@ -6071,12 +6147,18 @@ function vistaDespensa(){
     if(x===null) return 1; if(y===null) return -1; return x-y;
   });
   const pronto = despensaPorVencer(3).length;
+  const sinConf = (S.despensa||[]).filter(x=>x.alim && x.tipo!=="sobra" && F3.estadoLote(x)!=="verificado");
+  const capG = S.prefs.capacidadCongelador!=null ? n(S.prefs.capacidadCongelador)*1000 : null, usoCong = ocupaCongeladorG();
   return `
+  ${sinConf.length ? `<div class="aviso" id="desp-sin-confirmar" data-sin-confirmar="${sinConf.length}">⚠️ ${sinConf.length} producto${sinConf.length>1?"s":""} sin confirmar (${esc(sinConf.slice(0,3).map(x=>x.nombre.split(",")[0]).join(", "))}${sinConf.length>3?"…":""}): no se descuentan solos de la lista ni del costo hasta que confirmes que los tienes y están en buen estado.
+    <button class="btn sec chica" id="desp-confirma-todo" style="margin-top:.4rem">Los revisé: confirmar todos</button></div>` : ""}
   <div class="tarjeta">
     <div class="fila sep"><div><strong>Lo que tienes en casa</strong>
       <div class="chico">${lista.length} producto${lista.length===1?"":"s"}${pronto ? ` · ${pronto} por vencer` : ""}${(S.despensa||[]).some(vencidoDesp) ? ` · ${(S.despensa||[]).filter(vencidoDesp).length} vencido(s): no se cuentan como disponibles` : ""}</div></div>
       <div class="fila" style="gap:.3rem"><button class="btn sec chica" id="add-sobra">♻ Me sobró</button><button class="btn chica" id="add-desp">+ Agregar</button></div></div>
     <button class="btn sec bloque" id="dicta-desp" style="margin-top:.5rem">🎤 Dictar o escribir lo que tengo</button>
+    <div class="fila sep" style="margin-top:.5rem" id="desp-congelador" data-cap-g="${capG==null ? "" : capG}" data-uso-g="${Math.round(usoCong)}"><span class="chico">❄️ Congelador: ${capG==null ? "capacidad sin anotar" : `${String(Math.round(usoCong/100)/10).replace(".",",")} de ${String(capG/1000).replace(".",",")} kg ocupados`}</span>
+      <label class="chico" for="cap-cong" style="margin:0">Cabe (kg)</label><input id="cap-cong" type="text" inputmode="decimal" style="width:5rem" value="${capG==null ? "" : String(capG/1000).replace(".",",")}" placeholder="ej. 20"></div>
     ${(S.despensa||[]).length ? `<div class="chips" style="margin-top:.5rem"><button data-desp-lugar="" class="${!DESP_LUGAR?"on":""}">Todo</button>${LUGARES.map(([k,ic,t])=>{ const c = (S.despensa||[]).filter(x=>(x.lugar||"despensa")===k).length;
       return c ? `<button data-desp-lugar="${k}" class="${DESP_LUGAR===k?"on":""}">${ic} ${t} (${c})</button>` : ""; }).join("")}</div>` : ""}
   </div>
@@ -6085,9 +6167,10 @@ function vistaDespensa(){
       <div class="miniatura ic-prod">${iconoProducto(x.nombre, x.alim) || (LUGARES.find(l=>l[0]===(x.lugar||"despensa"))||LUGARES[0])[1]}</div>
       <div class="crece" data-edita-desp="${esc(x.id)}" style="cursor:pointer">
         <div class="tit">${esc(x.nombre)}</div>
-        <div class="chico">${x.cantidad==null ? "cantidad sin anotar" : esc(String(x.cantidad).replace(".",","))+" "+esc(x.unidad||"")} ${etiquetaVence(x.vence)}${x.abierto ? ` <span class="pastilla">abierto ${fechaCorta(x.abierto)}</span>` : ""}${x.precio ? ` · ${clp(x.precio)}${x.tienda ? " en "+esc(x.tienda) : ""}` : ""}</div>
+        <div class="chico">${x.tipo!=="sobra" && x.alim ? (F3.estadoLote(x)==="verificado" ? "" : `<span class="pastilla aviso" data-lote-estado="${F3.estadoLote(x)}">${F3.estadoLote(x)==="no_verificado" ? "no sé si sirve" : "sin confirmar"}</span> `) : ""}${x.desde && x.desde > FECHA ? `<span class="pastilla">llega el ${fechaCorta(x.desde)}</span> ` : ""}${n(x.reservadoG)>0 ? `<span class="pastilla">${r0(x.reservadoG)} g apartados</span> ` : ""}${x.cantidad==null ? "cantidad sin anotar" : esc(String(x.cantidad).replace(".",","))+" "+esc(x.unidad||"")} ${etiquetaVence(x.vence)}${x.abierto ? ` <span class="pastilla">abierto ${fechaCorta(x.abierto)}</span>` : ""}${x.precio ? ` · ${clp(x.precio)}${x.tienda ? " en "+esc(x.tienda) : ""}` : ""}</div>
         ${lineaConserva(x)}
       </div>
+      ${x.tipo!=="sobra" && x.alim && F3.estadoLote(x)!=="verificado" ? `<button class="btn sec chica" data-desp-confirma="${esc(x.id)}" aria-label="Confirmar ${esc(x.nombre)}">Confirmar</button>` : ""}
       <button class="btn peligro chica" data-quita-desp="${esc(x.id)}" aria-label="Quitar ${esc(x.nombre)}">Quitar</button>
     </div>`).join("")}</div>`
   : `<div class="tarjeta"><div class="vacio">Tu despensa está vacía.<br>Anota lo que ya tienes en casa para no comprarlo dos veces y aprovecharlo antes de que venza.</div></div>`}
@@ -6172,7 +6255,7 @@ function modalDictaDespensa(texto){
         sumados++; return;
       }
       S.despensa = (S.despensa||[]).concat({id: uid(), nombre: a ? a.nombre : f.nombre.charAt(0).toUpperCase() + f.nombre.slice(1), alim: id,
-        cantidad: f.cantidad, unidad: f.unidad, vence: null, fecha: hoyISO(), origen: "dictado",
+        cantidad: f.cantidad, unidad: f.unidad, vence: null, fecha: hoyISO(), origen: "dictado", verificado: true,
         lugar: a && ["Carnes","Pescados","Lácteos","Huevos","Verduras","Frutas"].includes(a.cat) ? "refri" : "despensa"});
       nuevos++;
     });
@@ -6193,12 +6276,18 @@ function modalDespensa(id){
     <label>Vence (opcional)</label><input id="de-vence" type="date" value="${esc(it.vence||"")}">
     <label>Dónde lo guardas</label>
     <div class="chips" id="de-lugar">${LUGARES.map(([k,ic,t])=>`<button type="button" data-l="${k}" class="${(it.lugar||"despensa")===k?"on":""}">${ic} ${t}</button>`).join("")}</div>
-    <details style="margin-top:.5rem"><summary class="chico">Más datos (opcional): apertura, compra y precio</summary>
+    <label for="de-estado">¿Está en buen estado?</label><select id="de-estado">
+      <option value="si" ${it.id==null || it.verificado===true ? "selected" : ""}>Sí, lo revisé</option>
+      <option value="no" ${it.verificado===false ? "selected" : ""}>No sé si sirve (no contarlo)</option>
+      ${it.id!=null && it.verificado==null ? `<option value="?" selected>Sin confirmar (no contarlo)</option>` : ""}</select>
+    <details style="margin-top:.5rem"><summary class="chico">Más datos (opcional): apertura, compra, precio, lo apartado y cuándo llega</summary>
       <div class="grid2">
         <div><label>Abierto el</label><input id="de-abierto" type="date" value="${esc(it.abierto||"")}"></div>
         <div><label>Comprado el</label><input id="de-compra" type="date" value="${esc(it.compra||"")}"></div>
         <div><label>Precio pagado ($)</label><input id="de-precio" type="text" inputmode="numeric" value="${it.precio!=null?esc(it.precio):""}"></div>
         <div><label>Dónde lo compraste</label><input id="de-tienda" value="${esc(it.tienda||"")}"></div>
+        <div><label for="de-reserva">Apartado para otra cosa (g)</label><input id="de-reserva" type="text" inputmode="numeric" value="${n(it.reservadoG)>0 ? esc(it.reservadoG) : ""}"></div>
+        <div><label for="de-desde">Llega el (compra futura)</label><input id="de-desde" type="date" value="${esc(it.desde||"")}"></div>
       </div></details>
     <div class="fila" style="margin-top:1rem"><button class="btn gris" id="de-cancela">Cancelar</button><button class="btn" id="de-guarda" style="flex:1">Guardar</button></div>`);
   $("#de-cancela").addEventListener("click", cierraModal);
@@ -6215,7 +6304,9 @@ function modalDespensa(id){
     const d = Object.assign({}, it, {id: it.id || uid(), nombre, alim: a ? a.id : (it.nombre===nombre ? it.alim : null),
       cantidad: isFinite(cant) ? cant : null, unidad: $("#de-uni").value, vence: $("#de-vence").value || null,
       lugar, abierto: $("#de-abierto").value || null, compra: $("#de-compra").value || null,
-      precio: pr>0 ? pr : null, tienda: $("#de-tienda").value.trim() || null});
+      precio: pr>0 ? pr : null, tienda: $("#de-tienda").value.trim() || null,
+      verificado: $("#de-estado").value==="si" ? true : $("#de-estado").value==="no" ? false : it.verificado,
+      reservadoG: n($("#de-reserva").value)>0 ? Math.round(n($("#de-reserva").value)) : null, desde: $("#de-desde").value || null});
     S.despensa = (S.despensa||[]).filter(x=>x.id!==d.id).concat(d);
     guardar("despensa"); cierraModal(); render();
   });
@@ -6752,12 +6843,15 @@ function planificaSemana(modo, evita){
   r.resumen.referenciaLibre = {caja: Math.round(libre.resumen.caja), kcalDia: libre.resumen.kcalDia, protDia: libre.resumen.protDia,
     porDia: libre.resumen.porDia.map(x=>({k:x.k, p:x.p})), metaKcal: seg ? null : m.kcal, metaProt: seg ? null : m.prot, usada: r===libre,
     // QA fase 3 · 3.ª ronda (C3): el plan sin presión queda guardado para que una prueba lo recalcule de forma independiente
-    plan: Object.fromEntries(Object.entries(libre.plan).filter(([,s])=>s && s.rec).map(([k,s])=>[k, {rec:s.rec, porciones:s.porciones}])), version: versionPlan(libre.plan)};
+    plan: Object.fromEntries(Object.entries(libre.plan).filter(([,s])=>s && s.rec).map(([k,s])=>[k, {rec:s.rec, porciones:s.porciones}])), version: typeof versionPlan==="function" ? versionPlan(libre.plan) : null};
   return finalizaPlan(r);
 }
 function finalizaPlan(r){
+  /* QA fase 3 · 3.ª ronda (C5): la caja informada sale de la misma asignación de lotes que la lista de compras */
+  /* (typeof: las pruebas unitarias cargan solo el bloque del planificador) */
+  if(typeof asignacionStock==="function"){ try{ const c = cajaSemana(r.plan); r.resumen.cajaPlanificador = r.resumen.caja; r.resumen.caja = c; }catch(e){} }
   r.resumen.huella = F3.huellaPerfil(S.perfil, S.prefs);
-  r.resumen.versionPlan = versionPlan(r.plan);
+  r.resumen.versionPlan = typeof versionPlan==="function" ? versionPlan(r.plan) : null;
   r.resumen.protocolo = PROTOCOLO_NUTRICIONAL ? PROTOCOLO_NUTRICIONAL.id : null;
   return r;
 }
@@ -7437,8 +7531,32 @@ function textoResumenPlan(u){
    ingredientes principales con gramos, la proteína, las kcal y lo que cuesta en caja (lo de tu despensa no se paga);
    el total del día frente a tus metas; la semana día por día y lo que pagas en el supermercado. Se puede copiar. */
 let DS_DIA = null;
-function cajaSlot(s){ const rec = s && receta(s.rec); if(!rec || s.sobraCasa) return 0; return cajaPorcion(rec, calculaReceta(rec,null))*(n(s.porciones)||1); }
-function cajaSemana(){ let t = 0; DIAS.forEach((_,d)=>S.prefs.franjas.forEach(f=>{ t += cajaSlot(slot(d,f)); })); return t; }
+/* QA fase 3 · 3.ª ronda (C5): el costo en caja usa la MISMA asignación de lotes que la lista de compras (por fecha de
+   cada comida, primero lo que vence antes, sin contar dos veces el mismo lote en dos comidas). */
+let ASIG_MEMO = null;
+function asignacionStock(plan){
+  /* memo: misma fecha, mismo plan, misma despensa, mismas comidas del día, mismos precios y marcados = misma asignación */
+  const propio = !plan, firma = propio ? FECHA + "|" + JSON.stringify(S.plan) + "|" + JSON.stringify(S.despensa) + "|" + (S.prefs.franjas||[]).join() + "|" + (S.precios||[]).length + "|" + JSON.stringify((S.compras||{}).marcados||[]) + "|" + (S.recetas||[]).length : null;
+  if(propio && ASIG_MEMO && ASIG_MEMO.v===firma) return ASIG_MEMO.r;
+  const p0 = S.plan, ie0 = ING_EXCLUIDAS, id0 = ING_DIAS; if(plan) S.plan = plan;
+  let r;
+  try{ const mapa = ingredientesSemana(), porSlot = {}, porAlim = {};
+    Object.keys(mapa).forEach(id=>{ const t = tengoEnCasaPara(id, demandasDe(id, mapa[id])); porAlim[id] = t;
+      (t.pasos||[]).forEach(p=>{ if(p.ref && p.usaG>0){ (porSlot[p.ref] = porSlot[p.ref] || {})[id] = (porSlot[p.ref][id]||0) + p.usaG; } }); });
+    r = {porSlot, porAlim, excluidas: ING_EXCLUIDAS.slice()};
+  } finally { if(plan){ S.plan = p0; ING_EXCLUIDAS = ie0; ING_DIAS = id0; } }
+  if(propio) ASIG_MEMO = {v: firma, r};
+  return r;
+}
+function cajaSlot(s, key, asig){ const rec = s && receta(s.rec); if(!rec || s.sobraCasa) return 0;
+  const c = calculaReceta(rec,null), base = (c.costoPorcion||0)*(n(s.porciones)||1);
+  if(key==null) return cajaPorcion(rec, c)*(n(s.porciones)||1);   // sin espacio del plan (una receta suelta): estimación por receta
+  if(compatibilidad(rec).estricta) return 0;   // no se compra (QA fase 3): tampoco se cobra
+  const cub = ((asig || asignacionStock()).porSlot[key]) || {};
+  let menos = 0; Object.entries(cub).forEach(([id, g])=>{ const k = costoElegido(id); if(k!=null) menos += k*g; });
+  return Math.max(0, base - menos); }
+function cajaSemana(plan){ const asig = asignacionStock(plan), pl = plan || S.plan; let t = 0;
+  DIAS.forEach((_,d)=>S.prefs.franjas.forEach(f=>{ const k = d+"|"+f; t += cajaSlot(pl[k], k, asig); })); return t; }
 function comidaDS(d, f){
   const s = slot(d,f), rec = s ? receta(s.rec) : null; if(!rec) return null;
   const c = calculaReceta(rec,null), por = n(s.porciones)||1, fac = por/(rec.porciones||1), hog = porcionesHogar();
@@ -7447,7 +7565,7 @@ function comidaDS(d, f){
   const casa = [...new Set((rec.ing||[]).filter(i=>{ const a = alimento(i.alim); return a && a.cat!=="Condimentos" && (tengoEnCasa(i.alim).hay || parteDeMisHuevos(i.alim)); })
     .map(i=>nomCorto(alimento(i.alim)).toLowerCase()))];
   const nut = escalaNut(c.porPorcion, por/hog);
-  return {f, s, rec, por, ings, casa, nut, prot: nut.prot, kcal: nut.kcal, valor: s.sobraCasa ? 0 : c.costoPorcion*por, caja: cajaSlot(s)};
+  return {f, s, rec, por, ings, casa, nut, prot: nut.prot, kcal: nut.kcal, valor: s.sobraCasa ? 0 : c.costoPorcion*por, caja: cajaSlot(s, d+"|"+f)};
 }
 function diaDS(d){
   const comidas = S.prefs.franjas.map(f=>comidaDS(d,f)).filter(Boolean);
@@ -7687,6 +7805,7 @@ function conecta(){
     S.compras.marcados = S.compras.marcados || [];
     if(S.compras.marcados.includes(id)){ S.compras.marcados = S.compras.marcados.filter(x=>x!==id); deshaceCompra(id); }
     else { S.compras.marcados = S.compras.marcados.concat(id); compraADespensa(id, n(e.currentTarget.dataset.marcaG)); }
+    if(!S.compras.marcados.includes(id) && S.compras.pagados) delete S.compras.pagados[id];
     guardar("compras","despensa"); render();
   });
 
@@ -7712,7 +7831,8 @@ function conecta(){
     const factor = (PORCIONES_VISTA || rec.porciones || 1)/(rec.porciones || 1);
     const hechos = descuentaReceta(rec, factor);
     guardar("despensa"); render();
-    avisa(hechos.length ? "Descontado de tu despensa: " + hechos.join(", ") + "." : "Ningún ingrediente de tu despensa tiene cantidad en gramos o unidades; no se descontó nada.");
+    avisa((hechos.length ? "Descontado de tu despensa: " + hechos.join(", ") + "." : "Ningún ingrediente de tu despensa tiene cantidad en gramos o unidades; no se descontó nada.")
+      + (hechos.sinConfirmar ? " No descontó " + hechos.sinConfirmar.join(", ") + ": no está confirmado en tu despensa (confírmalo en Despensa)." : ""));
   });
   if($("#cocinada")) $("#cocinada").addEventListener("click", ()=>{
     FECHA = hoyISO();
@@ -7761,12 +7881,22 @@ function conecta(){
     confirma("¿Borrar este gasto?", ()=>{ S.prefs.gastos = gastos().filter(g=>g.id!==id);
       (S.prefs.gastosBorrados = S.prefs.gastosBorrados || []).push({id, t:Date.now()});   // para que otro equipo no lo traiga de vuelta
       guardar("prefs"); render(); }, "Borrar"); });
+  on("[data-marcado-pagado]","click", e=>{ e.preventDefault(); const ids = finanzasSemana().marcadosSinPago || [];
+    confirma(`¿Lo marcado como comprado (${ids.length} producto${ids.length===1?"":"s"}) ya está dentro de un gasto que anotaste?`, ()=>{ S.compras.pagados = S.compras.pagados || {};
+      ids.forEach(id=>{ S.compras.pagados[id] = "declarado|" + hoyISO(); }); guardar("compras"); COMPRA_MEMO = null; render(); }, "Sí, ya está anotado"); });
   on("[data-gasto-anula]","click", e=>{ const b = e.currentTarget; anulaGasto(b.dataset.gastoAnula, b.dataset.anular==="1"); render(); });
   on("[data-boleta-pend]","click", e=>{ const p = (S.prefs.boletasRevision||[]).find(x=>x.id===e.currentTarget.dataset.boletaPend); if(!p) return;
     const contra = gastos().find(g=>g.id===p.contra) || {monto:0}; preguntaBoleta(p, contra, ()=>{}); });
   if($("#concilia-compra")) $("#concilia-compra").addEventListener("click", modalConcilia);
   on("[data-sust]","click", e=>{ const r = receta(RECETA_ABIERTA); if(r) modalSustituir(r, n(e.currentTarget.dataset.sust)); });
   on("[data-desp-lugar]","click", e=>{ DESP_LUGAR = e.currentTarget.dataset.despLugar; render(); });
+  on("[data-desp-confirma]","click", e=>{ const x = (S.despensa||[]).find(z=>z.id===e.currentTarget.dataset.despConfirma); if(!x) return;
+    x.verificado = true; x.confirmado = hoyISO(); guardar("despensa"); render(); });
+  if($("#desp-confirma-todo")) $("#desp-confirma-todo").addEventListener("click", ()=>confirma("¿Revisaste todos esos productos y están en buen estado?", ()=>{
+    (S.despensa||[]).forEach(x=>{ if(x.alim && x.tipo!=="sobra" && F3.estadoLote(x)!=="verificado"){ x.verificado = true; x.confirmado = hoyISO(); } }); guardar("despensa"); render(); }, "Sí, confirmar"));
+  if($("#cap-cong")) $("#cap-cong").addEventListener("change", e=>{ const t = String(e.target.value).trim().replace(",","."), v = parseFloat(t);
+    if(t===""){ delete S.prefs.capacidadCongelador; } else if(isFinite(v) && v>=0 && v<=2000){ S.prefs.capacidadCongelador = Math.round(v*10)/10; } else { avisa("Escribe los kilos que caben, por ejemplo 20."); return; }
+    guardar("prefs"); render(); });
   if($("#sem-guarda")) $("#sem-guarda").addEventListener("click", guardaSemana);
   on("[data-sem-nombre]","click", e=>{ const w = semanasG().find(x=>x.id===e.currentTarget.dataset.semNombre); if(!w) return;
     abreModal(`<h2>Nombre de la semana</h2><input id="sem-n" value="${esc(w.nombre)}" maxlength="60">

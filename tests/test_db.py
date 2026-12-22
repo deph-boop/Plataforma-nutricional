@@ -1369,7 +1369,7 @@ def test_despensa_sin_cantidad_se_compra_y_se_avisa():
     fecha del consumo. Lo anotado sin cantidad ("tengo avena") ya no se da por tenido: se compra y la lista lo avisa."""
     html = HTML.read_text(encoding="utf-8")
     assert "if(t.hay && t.g==null)" not in html                                      # la regla antigua ya no está
-    assert html.count("tengoEnCasaPara(id, demandasDe(id, mapa[id]))") == 2          # lista de compras y resumen de la compra
+    assert html.count("tengoEnCasaPara(id, demandasDe(id, mapa[id]))") == 3          # lista, resumen de la compra y caja (3.ª ronda: misma asignación)
     assert "data-sin-cantidad" in html
     assert 'id="dicta-desp"' in html and 'id="ver-diario"' in html
 

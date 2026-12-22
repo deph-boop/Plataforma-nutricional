@@ -53,15 +53,17 @@ def test_campo_presupuesto_valida_negativos_y_personas():
 def test_vencido_no_cuenta_como_disponible():
     """Lo vencido sigue listado en la despensa, pero no cuenta para la lista de compras ni se descuenta al cocinar."""
     html = HTML.read_text(encoding="utf-8")
-    fns = [_linea(html, "const n = v =>"), _bloque(html, "function gramosDespensa(x){", "// HUEVOS-INICIO"),
+    # QA fase 3 · 3.ª ronda: la aptitud de un lote sale del motor F3 (F3.loteApto) y solo cuenta lo verificado
+    fns = [_bloque(html, "/* FASE3-MOTOR-INICIO", "/* FASE3-MOTOR-FIN */"), "let FECHA = \"2026-12-21\";",
+           _linea(html, "const n = v =>"), _bloque(html, "function gramosDespensa(x){", "// HUEVOS-INICIO"),
            _bloque(html, "function descuentaReceta(rec, factor){", "/* §25 elegir"),
            _bloque(html, "function diasHasta(iso){", "function etiquetaVence(")]
     js = "\n".join(fns) + """
 const hoyISO = () => "2026-12-21";
 const alimento = id => ({id, nombre:"Arroz"});
-let S = {despensa: [{id:"v", alim:"arroz", cantidad:1000, unidad:"g", vence:"2026-12-20"},
-                    {id:"b", alim:"arroz", cantidad:300, unidad:"g", vence:"2026-12-23"},
-                    {id:"s", alim:"leche", cantidad:1, unidad:"l", vence:null}]};
+let S = {despensa: [{id:"v", alim:"arroz", cantidad:1000, unidad:"g", vence:"2026-12-20", verificado:true},
+                    {id:"b", alim:"arroz", cantidad:300, unidad:"g", vence:"2026-12-23", verificado:true},
+                    {id:"s", alim:"leche", cantidad:1, unidad:"l", vence:null, verificado:true}]};
 const t = tengoEnCasa("arroz"), leche = tengoEnCasa("leche");
 descuentaReceta({ing:[{alim:"arroz", g:100}]}, 1);
 console.log(JSON.stringify({t, leche, vencidoIntacto: S.despensa.find(x=>x.id==="v").cantidad, bueno: S.despensa.find(x=>x.id==="b").cantidad,
