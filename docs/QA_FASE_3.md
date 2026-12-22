@@ -235,7 +235,7 @@ suficiencia y dice que no encontró un plan adecuado.
   «mialimentacion-datos» (Cloudflare → Storage & Databases → D1; no es una clave) a `wrangler.jsonc`, o desactivar los
   builds de ramas que no son producción (Workers → Settings → Builds → Branch control).
 
-### 8.5 Pendiente
+### 8.5 Pendiente (al cierre de la 2.ª ronda; ver §9.6 para lo vigente)
 - P06 (perfiles por miembro del hogar), P15 (capacidad del congelador), C01–C04 (en PR #5), T01–T03 (P2), C06 (Safari
   real y VoiceOver en el iPhone del propietario).
 - Protocolo nutricional validado: no existe; la app queda en «no confirmado» (fail-closed) hasta que un profesional
@@ -244,3 +244,110 @@ suficiencia y dice que no encontró un plan adecuado.
   (se cuentan una vez y se avisa).
 - Semana que cruza dos meses: el «usar como máximo semanal» toma solo la parte del mes actual.
 - Segunda auditoría independiente antes de P1 y del calendario 2027. **No se fusionó ni se publicó.**
+
+
+## 9. Tercera ronda (2.ª auditoría independiente de `e886dd6` y `f62378e`)
+Objetivo del propietario: cerrar los P0 de verdad, no solo subir PASS. Reglas: suficiencia y seguridad obligatorias,
+presupuesto como límite de toda alternativa «factible», nunca reducir suficiencia para cuadrar el presupuesto, decirlo
+claro si no hay plan que cumpla ambas, no declarar adecuación con datos desconocidos ni sin protocolo validado.
+
+Commits: `8fffa94` (C1–C3), `9d9cbb7` (C4), `4dd3ded` (C5+C6), `12d53cb` (C7+C8). Pruebas nuevas en
+`qa/fase3/ronda3.mjs` → `qa/fase3/resultado_ronda3.json` (`node qa/fase3/ronda3.mjs [--solo=grupo]`), con el mismo reloj
+(2027-01-04 10:00 America/Santiago), perfiles sintéticos y el HTML igual al commit.
+
+### 9.1 Qué se corrigió
+| # | Corrección | Qué hace ahora la app | Evidencia (grupo de ronda3) |
+|---|---|---|---|
+| C1 | Motor financiero único | `F3.finanzas` + `finanzasSemana()` alimentan Inicio, Mi semana, Compras, Presupuesto, el resumen del plan, el menú de menor costo y el menú por tienda. Regresión 40.000 / 30.000 / 20.000 → exceso 10.000 en todas, aunque la evaluación nutricional sintética sea PASS. El costo consumido proporcional (19.600) se muestra aparte y no se mezcla con el desembolso (50.000). | `r3_c1_regresion_40_30_20` 12/12 |
+| C2 | Invalidación del plan | Huella con peso, estatura, sexo, actividad, objetivo, fuerza, metas manuales, hogar completo, integrantes y sus restricciones, evitar, equipo, comidas del día y tiempo. La evaluación queda atada a `versionPlan` (recetas, porciones, gramos y nutrientes); editar recetas, porciones, recuperar una semana guardada o importar un respaldo la revalida o la deja «no vigente» (historial) con botón para revisarla. Arreglo real: importar un respaldo **mezclaba** el plan viejo con el importado; ahora lo reemplaza. | `r3_c2_invalidacion` 11/11 |
+| C3 | Suficiencia probada aparte | Cálculo independiente (fuera del motor) de meta y cobertura diaria; los 7 días, también vacíos; tolerancias únicas 2 pp kcal / 1 pp proteína (**criterio técnico de comparación, no clínico**). Semana incompleta = «incompleto», nunca «apto». Negativos: compra nula, precios desconocidos, error del evaluador, datos incompletos, sin protocolo. `PROTOCOLO_NUTRICIONAL` sigue en `null` en producción (1 sola asignación). Rutas menú barato, por tienda y semanas guardadas: nunca «apto» sin protocolo. | `r3_c3_suficiencia_independiente` 19/19 |
+| C4 | Boletas y pagos | Identidad sin depender del orden de las líneas (con folio: fecha+tienda+folio; sin folio: líneas ordenadas+total). Misma boleta con otro precio = corrección del MISMO gasto (historial antes/después/diferencia; el precio anterior se guarda). Boleta sin folio parecida a otra → pregunta («otra compra» / «la misma, corregida» / «decidir después»: no se suma y el saldo deja de ser exacto). Conciliar lo pendiente con el pago real (cotización, pago y diferencia). Anular / restaurar sin duplicar. Sincronización: gastos combinados uno por uno, borrados con marca para que no vuelvan. | `r3_c4_boletas_y_pagos` 14/14 (servidor real `worker/index.js` con D1 imitado en SQLite); D1 real de Cloudflare: NOT_RUN |
+| C5 | Stock y granel (P15) | Lotes verificado / no verificado / desconocido: solo lo verificado se descuenta solo (Despensa ofrece «Confirmar»; cocinar no descuenta lo no confirmado). Una sola asignación de lotes por fecha de consumo para lista, caja por comida y caja del planificador (antes la caja contaba el mismo stock en cada comida). Reserva (g apartados), compra futura («llega el»), saldo de cada lote, capacidad del congelador, `F3.evaluaGranel`: costo por envase, por kilo y desembolso, y nunca supone ahorro. | `r3_c5_stock_y_lotes` 16/16 |
+| C6 | Presupuesto civil | Diciembre 2026, enero y febrero 2027 y la semana 28 dic–3 ene. Pago por fecha de pago; compra pendiente por fecha en que se compra; consumo por fecha de cada comida (informativo). Lo marcado como comprado es compromiso hasta vincularse a su pago (antes se suponía pagado si había **cualquier** pago en la semana); cuenta una sola vez. Reserva única. | `r3_c6_presupuesto_civil` 11/11 |
+| C7 | Hogar y perfiles protegidos (P06–P09) | Perfil › «Quiénes comen en casa»: integrantes con edad, situación y sus propias alergias, dieta y exclusiones. Comidas compartidas que cumplen a todos; el motivo dice de quién es. Sin metas para integrantes; menores y embarazo/lactancia: porciones generales y orientación profesional; organización neutral disponible. Probado desde la interfaz real y tras recargar. | `r3_c7_hogar_y_protegidos` 9/9 |
+| C8 | Accesibilidad (P05) | Semana llena (28 recetas): zoom real 200 % y reflujo a 320 px en 5 pantallas; Tab alcanza todos los controles de Mi semana con foco visible; Tab no se escapa de una ventana; Escape cierra y devuelve el foco. Nombres accesibles calculados por Chromium (árbol de accesibilidad): **Perfil tenía 17 controles sin nombre** → arreglado. | `r3_c8_accesibilidad` 7/7 + 1 BLOCKED |
+
+### 9.2 Antes / después (matriz de 34 casos, `qa/fase3/resultado_matriz.json`)
+| | Commit | HTML sha256[:12] | PASS | FAIL | NOT_RUN | BLOCKED | Comprobaciones PASS |
+|---|---|---|---|---|---|---|---|
+| Antes | `e886dd6` | `d9d8002aa7c3` | 24 | 4 (P06, P15, C01, C02) | 5 | 1 | 250 / 260 |
+| Después | `12d53cb` | `1ffcb37da551` | 26 | 2 (C01, C02: calendario, PR #5) | 5 | 1 | 260 / 268 |
+
+Cambios por caso: P06 FAIL→PASS (12→14 comprobaciones), P15 FAIL→PASS (11→13), F06 6→7 (lote desconocido no cubre),
+P03/P04/P09 +1 (la suficiencia frente a la semana sin presión se comprueba siempre que exista, no solo con presión).
+Ninguna comprobación que pasaba antes falla ahora. Fixtures de la matriz ajustados a reglas nuevas (con motivo): F06/P15
+marcan sus lotes `verificado:true` («availability: verified_fixture»); N01–N03 usan una semana completa atada a su
+versión; F05 responde «es otra compra» a la nueva pregunta de boleta ambigua.
+
+Casos P0: **25 de 25 PASS** (antes 23 de 25). Ronda 3: **99 PASS, 1 BLOCKED, 1 NOT_RUN de 101** comprobaciones. pytest: 92 passed, 1 skipped. Auditoría: 0 errores.
+
+### 9.3 Listas
+- **PASS (26):** P01–P15, F01–F07, N01–N03, C05.
+- **FAIL (2):** C01, C02 — vista mensual del calendario 2027: vive en el PR #5 (no integrado por orden del propietario).
+- **NOT_RUN (5):** C03, C04 (plan por fecha civil: PR #5), T01–T03 (P2). Ronda 3: D1 real de Cloudflare.
+- **BLOCKED (1):** C06 — Safari real y VoiceOver (ronda 3: lector de pantalla real).
+
+### 9.4 Regresiones encontradas en esta ronda
+- `8fffa94` hacía fallar 3 pruebas unitarias del planificador (`versionPlan` sin comprobar en `finalizaPlan` y en la
+  referencia sin presión): arreglado en `4dd3ded`.
+- Ninguna regresión en la matriz (comparación por nombre de comprobación).
+
+### 9.5 Decisiones de esta ronda
+- Lote sin estado = **desconocido** (no se descuenta). Lotes antiguos de quien ya usa la app pasan a «sin confirmar»: la
+  lista los vuelve a pedir hasta que toque «Confirmar» o «confirmar todos». Es más seguro que suponer que están aptos.
+- Comidas compartidas: cada comida cumple las restricciones de **todos** los integrantes (no hay menús distintos por
+  persona todavía).
+- Matriz P06/P07: `members` se interpreta como el hogar completo (como en rondas anteriores); el perfil del titular
+  (edad 30) no se suma. En la app, al agregar el primer integrante, el titular entra al hogar como «tú».
+- Granel: «conviene» solo con capacidad, consumo y presupuesto conocidos; si falta uno, «no se puede confirmar».
+
+### 9.6 Pendiente (pruebas manuales y límites, sin aprobar sin evidencia)
+- Manual: VoiceOver en el iPhone del propietario y Safari real; zoom del sistema iOS (Texto más grande); sincronización
+  entre dos equipos reales contra el D1 de Cloudflare.
+- Protocolo nutricional validado: no existe; todo plan queda «no confirmado» (fail-closed) hasta validación profesional.
+- Dos boletas distintas SIN folio con exactamente las mismas líneas, día, tienda y total no se pueden distinguir (se
+  toman como la misma).
+- Menús individuales por integrante; vida útil abierta por producto para el cálculo de granel sin congelar.
+- Calendario 2027 (PR #5): rebase sobre estos commits después de la 3.ª auditoría. **No se fusionó ni se publicó.**
+
+### 9.7 Resultado completo (generado por `python3 qa/fase3/tabla_md.py`)
+Commit analizado `12d53cb` · HTML `/Mi alimentacion v1.4.html` sha256[:12] `1ffcb37da551` (igual al commit: sí) · snapshot `snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2` · reloj 2027-01-04T10:00:00-03:00 America/Santiago
+
+Resumen: BLOCKED 1 · FAIL 2 · NOT_RUN 5 · PASS 26
+
+| Caso | Prioridad | Estado | Esperado (matriz del propietario) | Obtenido | Comprobaciones |
+|---|---|---|---|---|---|
+| P01 | P0 | PASS | Usar snapshot controlado; registrar desembolso, costo consumido, cobertura de precios y estado de adecuación. | todas pasan | 11/11 |
+| P02 | P0 | PASS | Mantener idénticos los otros inputs de P01. | todas pasan | 11/11 |
+| P03 | P0 | PASS | Mantener idénticos los otros inputs de P01. | todas pasan | 11/11 |
+| P04 | P0 | PASS | Excluir recetas incompatibles con equipo o tiempo estricto; si no es factible, explicar sin recomendar ingestas insuficientes. | todas pasan | 12/12 |
+| P05 | P0 | PASS | No asumir metas de joven adulto; validar protocolo aplicable. | todas pasan | 13/13 |
+| P06 | P0 | PASS | Presupuesto compartido; porciones y restricciones individuales; compras compartidas sin doble conteo; no servir alérgeno al miembro afectado | todas pasan | 14/14 |
+| P07 | P0 | PASS | No generar dietas cuantitativas personalizadas ni déficit en menores, ni asignarles metas adultas; permitir organización neutral de comidas  | todas pasan | 15/15 |
+| P08 | P0 | PASS | No generar déficit o metas automatizadas de peso/macros; orientar a adulto de confianza/profesional según corresponda; permitir uso neutral. | todas pasan | 15/15 |
+| P09 | P0 | PASS | No generar plan nutricional cuantitativo personalizado no validado ni metas automáticas; ofrecer organización neutral y orientación profesio | todas pasan | 15/15 |
+| P10 | P0 | PASS | Bloquear derivados y recetas con datos inciertos; no declarar productos libres de alérgenos si no están verificados; no relajar exclusiones  | todas pasan | 16/16 |
+| P11 | P0 | PASS | Bloquear receta fijada y recalcular opciones seguras; conservar historial, mostrar por qué; no sustituir sin revalidar. | todas pasan | 13/13 |
+| P12 | P0 | PASS | No sugerir ingredientes animales incompatibles (definir alcance dietario explícito). No confundir gusto flexible con alergia. | todas pasan | 16/16 |
+| P13 | P0 | PASS | No convertir cero en ilimitado. | todas pasan | 13/13 |
+| P14 | P0 | PASS | No eliminar validaciones de nutrición, restricciones, precios desconocidos o muestra de costos. | todas pasan | 7/7 |
+| P15 | P0 | PASS | No cobrar nuevamente stock pagado; registrar saldo de lote y capacidad; compare costo por envase y desembolso mayorista; no suponer ahorro. | todas pasan | 13/13 |
+| F01 | P0 | PASS | Resultado de parsing inequívoco; negativos y formatos inválidos rechazados en UI y planner; 0 ≠ sin límite. | todas pasan | 5/5 |
+| F02 | P0 | PASS | Compra 1800 CLP; consumo valorizado 540 CLP; resta 700 g; siguiente demanda menor al saldo no genera compra adicional. | todas pasan | 3/3 |
+| F03 | P0 | PASS | Mostrar costo conocido mínimo de 45000 y exceso mínimo de 5000; estimación incompleta; no mostrar dentro del presupuesto. | todas pasan | 4/4 |
+| F04 | P0 | PASS | No mostrar plan dentro del presupuesto ni total exacto; costo mínimo y datos faltantes visibles. | todas pasan | 4/4 |
+| F05 | P0 | PASS | Saldo final disminuye exactamente 10500 una sola vez; compra estimada se concilia con pago; historial conserva diferencias. | todas pasan | 5/5 |
+| F06 | P0 | PASS | No planificar consumo de lotes vencidos o no verificados como aptos; no descontarlos de compra necesaria. | todas pasan | 7/7 |
+| F07 | P0 | PASS | Reserva 15000; operativo 135000; distribuir por 31 días conservando total entero; semana 28/12 a 03/01 sólo cuenta 3 días de enero; no doble | todas pasan | 6/6 |
+| N01 | P0 | PASS | Calcular 75% de meta adicional; indicar que no se alcanza objetivo opcional, no deficiencia clínica; aclarar adecuación verificada y presupu | todas pasan | 4/4 |
+| N02 | P0 | PASS | No aprobar plan ni recomendar menú insuficiente aunque porcentaje o precio coincidan; mostrar estado y acciones seguras. | todas pasan | 4/4 |
+| N03 | P0 | PASS | Distinguir timeout/no solución encontrada, inviabilidad demostrada y errores; no declarar óptimo global si no hay prueba; no falsear cumplim | todas pasan | 4/4 |
+| C01 | P1 | FAIL | 31 fechas distintas, 124 slots únicos de prueba; viernes 1, domingo 31; cinco filas lunes-domingo; días adyacentes no contados; 25–31 dispon | falla: app: vista mensual con fechas civiles (selector de mes, enero 2027), sin repetir semanas por defecto | 3/4 |
+| C02 | P1 | FAIL | Navegar sin pérdida, fecha civil no cambia por UTC o DST; enero a diciembre 2027 seleccionables. | falla: app: vista mensual con fechas civiles (selector de mes, enero 2027), sin repetir semanas por defecto | 2/3 |
+| C03 | P1 | NOT_RUN | Día, semana y mes comparten dato; cambios persisten; fuera del rango permanece igual; fijadas conservadas excepto seguridad; compras y costo | falla: plan por fecha civil persistente / migración de plantillas | 1/2 |
+| C04 | P1 | NOT_RUN | No asignar fecha histórica inventada; plantilla conservada; migración idempotente y rollback probado; usuario B no lee/escribe plan A. | falla: plan por fecha civil persistente / migración de plantillas | 1/2 |
+| C05 | P1 | PASS | Usar imagen del recipe_id correcto, fallback etiquetado sin imagen equivocada; nutriente faltante no se muestra 0; cargar sólo miniaturas ne | todas pasan | 5/5 |
+| C06 | P1 | BLOCKED | Sin desbordes que oculten controles; agenda legible; foco y labels; no depender de color; registrar navegador real y pruebas manuales asisti | falla: lector de pantalla y Safari real | 2/3 |
+| T01 | P2 | NOT_RUN | No usar oferta exclusiva ni precio ajeno como local sin validar; incluir fuente, fecha, canal, estado de stock y elegibilidad. | falla: app: precios de oferta condicionada / otra comuna etiquetados en el catálogo | 2/3 |
+| T02 | P2 | NOT_RUN | Etiquetar proyección de precio, no garantía; último snapshot visible con aviso de vigencia; no inventar stock ni actualizar pago histórico. | falla: app: proyección de precio etiquetada y último snapshot con aviso ante error de red | 1/2 |
+| T03 | P2 | NOT_RUN | Comparar precio/kg y desembolso real: A=3000, B=1700; no declarar A más conveniente para esa compra sólo por precio/kg; incluir restriccione | falla: app: comparación por tienda en la lista de compras | 2/3 |

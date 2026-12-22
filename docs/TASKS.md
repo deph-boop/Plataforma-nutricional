@@ -159,3 +159,6 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.104 | QA3-05: Workers Builds falla en todas las ramas que no son main (config = main) | Diagnosticado (QA_FASE_3 §8.4); falta database_id de D1 o desactivar builds de ramas (propietario) | 4.99 |
 | 4.106 | QA fase 3 · 2.ª ronda: correcciones de la auditoría externa y matriz más estricta (260 comprobaciones) | Hecho en qa/fase-3-p0 (24 PASS; P0 23/25), sin publicar; espera 2.ª auditoría | 4.99 |
 | 4.105 | QA3-06: Safari real y VoiceOver (C06) | Pendiente (prueba manual en iPhone) | 4.99 |
+| 4.107 | QA fase 3 · 3.ª ronda: C1–C8 de la 2.ª auditoría independiente (motor financiero, versión del plan, suficiencia independiente, boletas, lotes, mes civil, hogar, accesibilidad) | Hecho en qa/fase-3-p0 (26 PASS; P0 25/25; ronda3 99/101), sin publicar; espera la 3.ª auditoría | 4.106 |
+| 4.108 | Pruebas manuales: VoiceOver/Safari en iPhone, zoom del sistema iOS, sincronización real entre dos equipos contra D1 | Pendiente (propietario) | 4.107 |
+| 4.109 | Menús individuales por integrante del hogar; vida útil abierta por producto para granel | Pendiente (P1) | 4.107 |

@@ -1,4 +1,16 @@
 # Cambios
+## 2026-12-22 · QA fase 3 · P0, 3.ª ronda (rama qa/fase-3-p0, borrador, sin publicar)
+- app: motor financiero único (F3.finanzas) en Inicio, Mi semana, Compras, Presupuesto, resumen y menús alternativos;
+  plan atado a su versión e invalidado por peso, estatura, actividad, objetivo, metas, hogar, integrantes y más; importar
+  un respaldo ya no mezcla el plan viejo con el nuevo.
+- app: boletas con identidad sin depender del orden, correcciones con historial, revisión de boletas ambiguas, anular y
+  restaurar, conciliar lo pendiente con el pago real; sincronización que combina gastos de dos equipos.
+- app: lotes verificado / no verificado / desconocido, una sola asignación de stock para lista y caja, reserva, compra
+  futura, capacidad del congelador y comparación de granel sin suponer ahorro; mes civil con fecha de pago, compra y
+  consumo.
+- app: integrantes del hogar con sus alergias, dieta y exclusiones; accesibilidad (etiquetas unidas al renderizar,
+  Tab atrapado en ventanas).
+- qa/fase3: ronda3.mjs (101 comprobaciones) y matriz con 268.
 ## 2026-12-22 · QA fase 3 · P0, 2.ª ronda (rama qa/fase-3-p0, borrador, sin publicar)
 - app: estado efectivo del plan en Inicio, Mi semana, Compras y resumen; invalidación por cambio de perfil protegido;
   semana sin presión de precio como referencia de suficiencia; restricciones estrictas en fijadas, sobras, elección

@@ -1,5 +1,18 @@
 # Progreso
 
+## Estado actual (2026-12-22) — QA FASE 3 · P0, 3.ª RONDA (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+- 2.ª auditoría independiente (ChatGPT) → 8 correcciones: motor financiero único en todas las pantallas (regresión
+  40.000/30.000/20.000 → exceso 10.000), plan atado a su versión e invalidado por cualquier dato de planificación,
+  suficiencia probada con un cálculo independiente (tolerancias 2 pp / 1 pp, no clínicas), boletas con identidad sin
+  depender del orden + correcciones + revisión + conciliación + anular, lotes verificados y asignación única de stock,
+  congelador y granel sin suponer ahorro, presupuesto civil con fecha de pago / compra / consumo, integrantes del hogar
+  con restricciones propias, accesibilidad con semana llena.
+- Matriz: 26 PASS, 2 FAIL (C01, C02: calendario del PR #5), 5 NOT_RUN, 1 BLOCKED; 260/268 comprobaciones (antes
+  24 PASS, 250/260); sin regresiones. Ronda 3: 99/101 (1 BLOCKED lector de pantalla, 1 NOT_RUN D1 real). pytest 92 OK,
+  1 omitida. Auditoría 0 errores. Detalle: docs/QA_FASE_3.md §9.
+- Próxima acción: 3.ª auditoría independiente; después rebasar PR #5 (calendario 2027) sobre estos commits. No fusionar
+  ni publicar sin autorización.
+
 ## Estado actual (2026-12-22) — QA FASE 3 · P0, 2.ª RONDA (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
 - La auditoría externa aceptó solo F02–F04 de la 1.ª ronda. Corregido según la decisión del propietario: estado
   efectivo único en todas las pantallas (sin protocolo = «no confirmado»), plan «no vigente» si cambia el perfil
