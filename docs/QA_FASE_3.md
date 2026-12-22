@@ -110,6 +110,6 @@ actualizan.
 | QA3-02 | P06: restricciones y perfiles por persona del hogar | Diseñar «miembros del hogar» (P1, cambio grande) |
 | QA3-03 | P15: capacidad de congelador | Campo en Equipamiento + tope de lotes congelados (P1) |
 | QA3-04 | C01–C04: vista mensual civil y plan por fecha | Usar `F3.mesCivil`; guardar `S.planFechas` con migración no destructiva (P1) |
-| QA3-05 | Vista previa de Cloudflare del PR #3 fallida | Revisar el registro en el panel de Cloudflare (requiere acceso del propietario) |
+| QA3-05 | Vista previa de Cloudflare fallida en PR #3 (0a5e584) **y en esta rama** (f40f24b); el check «pruebas» de GitHub sí pasa. `wrangler.jsonc` declara D1 sin `database_id` (las versiones de vista previa no crean la base solas; hipótesis aún no confirmada con el registro) | El propietario copia el `database_id` de «mialimentacion-datos» desde el panel de Cloudflare (no es una clave) para agregarlo a `wrangler.jsonc`, o revisa el registro del build |
 | QA3-06 | C06 en Safari real y VoiceOver | Prueba manual en el iPhone del propietario |
 | — | Fusionar / publicar | **No se hizo.** Requiere la autorización del propietario |
