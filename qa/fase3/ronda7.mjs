@@ -191,6 +191,19 @@ async function equipoNuevo(nav, base, DB, codigo, prepara){
   return C;
 }
 
+// dos equipos con relojes DISTINTOS (B con relB)
+async function dosEquiposReloj(nav, base, prepara, relB){
+  const DB = d1Memoria(), codigo = nuevoCod();
+  const A = await abre(nav, base), B = await abre(nav, base, {reloj: relB});
+  A.red = await conServidorSync(A.ctx, DB); B.red = await conServidorSync(B.ctx, DB);
+  await A.pag.evaluate(([c, f])=>{ __adulto(); S.prefs.gastos = []; S.registro = []; S.despensa = []; S.plan = {}; S.compras = {marcados:[], quitados:[]};
+    if(f) (0, eval)("(" + f + ")")(); guardar("perfil","prefs","registro","despensa","plan","compras","alimentos","recetas","precios"); SYNC = {codigo:c}; SYNC_GEN++; guardaSync(); }, [codigo, prepara ? String(prepara) : null]);
+  await espera(400); const s0 = await sync(A.pag);
+  await B.pag.evaluate(c=>{ SYNC = {codigo:c, inicial:true}; SYNC_GEN++; guardaSync(); }, codigo);
+  const s1 = await sync(B.pag); await espera(300); await sync(A.pag); await sync(B.pag);
+  return {A, B, DB, codigo, ok: s0.ok && s1.ok, s0, s1};
+}
+
 const PRUEBAS = {
   // ───────────── R6-01 · R6-02 · R6-21 · SEG-R7: la primera conexión, los avisos y la versión 1 nunca quitan una restricción ─────────────
   async "SEG-R7"(nav, base){
@@ -394,21 +407,184 @@ const PRUEBAS = {
       const r = await mide({rec:"qa-r-n7", porciones:1, ajuste:1}); act.una = r;
       const ok = r.reparto.find(x=>x[0]==="Ana")[1]===0.6 && r.reparto.find(x=>x[0]==="Carla")[1]===0.4 && r.tu===0 && r.kcalDia===0 && r.protDia===0 && r.kcalPanel===0;
       return {ok, det: r}; });
-    await paso(cs, "R6-14 · 3 porciones preparadas con ajuste planificado ×0,8: protegidas 1,6 → tu parte real 1,4 → 560 kcal y 28 g (no 320 kcal del ajuste)", async ()=>{
+    await paso(cs, "R6-14 · 3 porciones preparadas con ajuste planificado ×0,8: te tocan 1,4 (asignado) pero planificaste 0,8 → se cuentan 320 kcal y 16 g; lo demás es sobra", async ()=>{
       const r = await mide({rec:"qa-r-n7", porciones:3, ajuste:0.8}); act.tres = r;
-      return {ok: r.tu===1.4 && Math.abs(r.kcalDia-560)<0.01 && Math.abs(r.protDia-28)<0.01 && Math.abs(r.kcalPanel-560)<0.01, det: r}; });
+      return {ok: r.tu===1.4 && Math.abs(r.kcalDia-320)<0.01 && Math.abs(r.protDia-16)<0.01 && Math.abs(r.kcalPanel-320)<0.01, det: r}; });
+    await paso(cs, "R6-14 · 1,8 porciones preparadas con ajuste ×1: protegidas 1,6 → te tocan 0,2 → se cuentan 80 kcal (lo asignado), no 400 (lo planificado)", async ()=>{
+      const r = await mide({rec:"qa-r-n7", porciones:1.8, ajuste:1}); act.poco = r;
+      return {ok: r.tu===0.2 && Math.abs(r.kcalDia-80)<0.01 && Math.abs(r.kcalPanel-80)<0.01, det: r}; });
     await paso(cs, "R6-14 · colación individual de 1,5 porciones: toda para ti (600 kcal), nada para los protegidos", async ()=>{
       const r = await pag.evaluate(()=>{ S.prefs.franjas = ["Almuerzo","Colación"]; S.plan = {"1|Colación": {rec:"qa-r-n7", porciones:1.5, individual:true}}; guardar("plan","prefs");
         const t = totalesDia(1), rp = repartoComida(S.plan["1|Colación"], "Colación"); return {kcal: Math.round(t.nut.kcal*1000)/1000, reparto: rp.map(x=>[x.nombre, x.porcion])}; });
       act.col = r; return {ok: Math.abs(r.kcal-600)<0.01 && r.reparto.filter(x=>x[1]>0).length===1, det: r}; });
-    await paso(cs, "R6-14 · consumido ≠ asignado: registrar que comiste 0,5 porción da 200 kcal consumidas; lo asignado del día sigue en 560 kcal", async ()=>{
+    await paso(cs, "R6-14 · consumido ≠ planificado: registrar que comiste 0,5 porción da 200 kcal consumidas; lo planificado del día sigue en 320 kcal", async ()=>{
       const r = await pag.evaluate(()=>{ S.prefs.franjas = ["Almuerzo"]; S.plan = {"1|Almuerzo": {rec:"qa-r-n7", porciones:3, ajuste:0.8}}; S.registro = []; guardar("plan","prefs","registro");
         const x = {tipo:"rec", id:"qa-r-n7", cant:0.5, unidad:"por"}; S.registro.push({id:"qa-reg7", fecha:FECHA, franja:"Almuerzo", nombre:nombreItem(x), cantidad:textoCant(x), nut:nutItem(x), costo:costoItem(x)}); guardar("registro");
         return {consumido: Math.round(totalesRegistro(FECHA).nut.kcal*1000)/1000, asignado: Math.round(totalesDia(1).nut.kcal*1000)/1000}; });
-      act.cons = r; return {ok: Math.abs(r.consumido-200)<0.01 && Math.abs(r.asignado-560)<0.01, det: r}; });
+      act.cons = r; return {ok: Math.abs(r.consumido-200)<0.01 && Math.abs(r.asignado-320)<0.01, det: r}; });
     if(errores.length) cs.push(chk("sin errores de página", false, errores.slice(0,3)));
     await ctx.close(); return {checks: cs, actual: act};
   },
+  // ───────────── R6-09 · R6-17 · R6-22 · R6-23 · R6-24 · R6-25 · SYN-R7: versiones causales, identidad canónica y conflictos ─────────────
+  async "SYN-R7"(nav, base){
+    const cs = [], act = {};
+    // B con el reloj DOS DÍAS atrasado
+    const E = await dosEquiposReloj(nav, base, ()=>{ aplicaBoleta({idB:{clave:"boleta|QA7|09"}, fecha:"2027-01-02", tienda:"QA", monto:10000, lineas:[]}, "nueva", null); }, "2027-01-02T10:00:00-03:00");
+    const {A, B} = E, G = p => p.evaluate(()=>{ const g = gastos().find(x=>x.ref==="boleta|QA7|09"); return g ? {id:g.id, monto:g.monto, anulado:!!g.anulado, revisar:!!g.revisarSync, n:(g.historial||[]).length} : null; });
+    const gid = (await G(A.pag) || {}).id;
+    cs.push(chk("preparación: boleta de $10.000 en A y B; el reloj de B va 2 días atrasado", E.ok && (await G(B.pag) || {}).monto===10000 && await B.pag.evaluate(()=>hoyISO())==="2027-01-02", {s0:E.s0, s1:E.s1}));
+    const corrige = (p, m) => p.evaluate(([id, m])=>{ aplicaBoleta({idB:{clave:"boleta|QA7|09"}, fecha:"2027-01-02", tienda:"QA", monto:m, lineas:[]}, "correccion", {id}); guardar("prefs"); }, [gid, m]);
+    await corrige(A.pag, 12000); await ronda([A.pag, B.pag]);
+    act.vio = await G(B.pag);
+    await corrige(B.pag, 11000); await ronda([B.pag, A.pag, B.pag]);
+    act.r609 = {B_vio: act.vio, A: await G(A.pag), B: await G(B.pag)};
+    cs.push(chk("R6-09 · A corrige a $12.000; B (reloj atrasado) lo VE y después corrige a $11.000: los dos quedan en $11.000 (lo posterior gana aunque su hora sea anterior), sin conflicto inventado",
+      act.vio && act.vio.monto===12000 && act.r609.A.monto===11000 && act.r609.B.monto===11000 && !act.r609.A.revisar && !act.r609.B.revisar, act.r609));
+    await A.pag.evaluate(id=>{ anulaGasto(id, true); }, gid); await ronda([A.pag, B.pag]);
+    await B.pag.evaluate(id=>{ anulaGasto(id, false); }, gid); await ronda([B.pag, A.pag, B.pag]);
+    act.r609b = {A: await G(A.pag), B: await G(B.pag)};
+    cs.push(chk("R6-09 · A anula; B (reloj atrasado) ve la anulación y RESTAURA: el gasto queda restaurado en los dos", !act.r609b.A.anulado && !act.r609b.B.anulado, act.r609b));
+    // R6-17: la MISMA boleta anotada en los dos equipos sin conectarse (ids distintos); B vincula su copia a una compra pendiente
+    await A.pag.evaluate(()=>{ aplicaBoleta({idB:{clave:"boleta|QA7|17"}, fecha:"2027-01-04", tienda:"QA", monto:8000, lineas:[]}, "nueva", null); const g = gastos().find(x=>x.ref==="boleta|QA7|17");
+      aplicaBoleta({idB:{clave:"boleta|QA7|17"}, fecha:"2027-01-04", tienda:"QA", monto:8500, lineas:[]}, "correccion", {id:g.id}); guardar("prefs"); });
+    await B.pag.evaluate(()=>{ aplicaBoleta({idB:{clave:"boleta|QA7|17"}, fecha:"2027-01-04", tienda:"QA", monto:8500, lineas:[]}, "nueva", null); const g = gastos().find(x=>x.ref==="boleta|QA7|17");
+      __alim({id:"qa-c17", nombre:"Arroz QA 17", cat:"Cereales", kcal:350, prot:7}); const c = creaCompromiso("qa-c17", 1000, 8500, "marcado"); c.fecha = "2027-01-04"; c.pagos = [{ref:g.id, monto:8500}]; c.pago = g.id;
+      window.__gB = g.id; guardar("prefs","compras","alimentos"); });
+    const gB = await B.pag.evaluate(()=>window.__gB);
+    await ronda([A.pag, B.pag, A.pag, B.pag]);
+    const V17 = p => p.evaluate(gB=>{ const gs = gastos().filter(x=>x.ref==="boleta|QA7|17"), c = listaCompromisos().find(x=>x.alim==="qa-c17");
+      return {n: gs.length, ids: gs.map(g=>g.id), alias: gs[0] && gs[0].alias || [], tipos: gs[0] ? (gs[0].historial||[]).map(h=>h.tipo+(h.de ? "@otro" : "")) : [], monto: gs[0] && gs[0].monto,
+        comp: c ? estadoPagoCompromiso(c) : null, gB}; }, gB);
+    act.r617 = {A: await V17(A.pag), B: await V17(B.pag)};
+    const ok17 = x => x.n===1 && (x.ids[0]===x.gB || x.alias.includes(x.gB)) && x.tipos.filter(t=>/^anotada/.test(t)).length===2 && x.tipos.includes("corrección") && x.comp==="pagado";
+    cs.push(chk("R6-17 · misma boleta con dos ids: queda UNA en los dos equipos, con la historia de AMBAS (2 «anotada» + la corrección), el id descartado como alias y la compra vinculada a él sigue pagada",
+      ok17(act.r617.A) && ok17(act.r617.B), act.r617));
+    // R6-25: compromiso de $8.000; A vincula un pago de $3.000 y B, a la vez, uno de $4.000 → faltan $1.000 en los dos
+    await A.pag.evaluate(()=>{ ["P3","P4"].forEach((r,i)=>registraGasto({fecha:"2027-01-04", tienda:"QA", monto:[3000,4000][i], origen:"manual", ref:"pago|QA7|"+r, historial:[]}));
+      __alim({id:"qa-c25", nombre:"Fideos QA 25", cat:"Cereales", kcal:350, prot:12}); const c = creaCompromiso("qa-c25", 1000, 8000, "marcado"); c.fecha = "2027-01-04"; guardar("prefs","compras","alimentos"); });
+    await ronda([A.pag, B.pag, A.pag, B.pag]);
+    await A.pag.evaluate(()=>{ const c = listaCompromisos().find(x=>x.alim==="qa-c25"); (typeof vinculaPagoComp==="function" ? vinculaPagoComp(c.id, "pago|QA7|P3") : vinculaPago("qa-c25", "pago|QA7|P3")); guardar("compras"); });
+    await B.pag.evaluate(()=>{ const c = listaCompromisos().find(x=>x.alim==="qa-c25"); (typeof vinculaPagoComp==="function" ? vinculaPagoComp(c.id, "pago|QA7|P4") : vinculaPago("qa-c25", "pago|QA7|P4")); guardar("compras"); });
+    await ronda([A.pag, B.pag, A.pag, B.pag]);
+    const V25 = p => p.evaluate(()=>{ const c = listaCompromisos().find(x=>x.alim==="qa-c25"), a = asignacionPagos(); return {refs: pagosDe(c).map(x=>x.ref).sort(), cubierto: a.por[c.id], falta: residualCompromiso(c, a), estado: estadoPagoCompromiso(c, a)}; });
+    act.r625 = {A: await V25(A.pag), B: await V25(B.pag)};
+    const ok25 = x => x.refs.length===2 && x.cubierto===7000 && x.falta===1000 && x.estado==="parcial";
+    cs.push(chk("R6-25 · pagos parciales vinculados A LA VEZ desde dos equipos ($3.000 + $4.000 a un compromiso de $8.000): los dos pagos quedan, cubren $7.000 y faltan $1.000 en ambos equipos",
+      ok25(act.r625.A) && ok25(act.r625.B), act.r625));
+    // R6-23: lote de 1.000 g; B consume 200 g mientras A corrige la cantidad a 700 g (sin conectarse entre medio)
+    await A.pag.evaluate(()=>{ S.despensa = (S.despensa||[]).filter(x=>x.id!=="L23").concat({id:"L23", alim:"qa-c25", nombre:"Lote QA 23", cantidad:1000, unidad:"g", verificado:true, compra:"2027-01-01"}); guardar("despensa"); });
+    await ronda([A.pag, B.pag]);
+    await B.pag.evaluate(()=>{ registraConsumo(S.despensa.find(x=>x.id==="L23"), 200); guardar("despensa"); });
+    await A.pag.evaluate(()=>{ SUBVISTA = null; ir("casa"); render(); modalDespensa("L23"); });
+    await A.pag.fill("#de-cant", "700"); await clic(A.pag, "#de-guarda");
+    await ronda([A.pag, B.pag, A.pag, B.pag]);
+    const L = p => p.evaluate(()=>{ const x = S.despensa.find(z=>z.id==="L23"); return x ? {cantidad: x.cantidad, reconcilia: (x.reconcilia||[]).length, revisar: x.revisarCantidad || null} : null; });
+    act.r623 = {A: await L(A.pag), B: await L(B.pag)};
+    cs.push(chk("R6-23 · corrección a mano (700 g) y consumo de 200 g hechos a la vez en dos equipos: los dos quedan en 500 g (700 − 200, calculado aquí) y la reconciliación queda anotada",
+      act.r623.A && act.r623.A.cantidad===500 && act.r623.B.cantidad===500 && act.r623.A.reconcilia===1, act.r623));
+    // R6-22: 5.100 registros borrados; ninguno vuelve desde el otro equipo
+    await A.pag.evaluate(()=>{ S.registro = Array.from({length:5100}, (_,i)=>({id:"r22-"+i, fecha:"2027-01-0"+(1+i%3), franja:"Almuerzo", nombre:"Registro QA "+i, nut:{kcal:1}})); guardar("registro"); });
+    await ronda([A.pag, B.pag]);
+    act.r622a = await B.pag.evaluate(()=>S.registro.filter(r=>/^r22-/.test(r.id)).length);
+    await A.pag.evaluate(()=>{ S.registro = S.registro.filter(r=>!/^r22-/.test(r.id)); guardar("registro"); });
+    await ronda([A.pag, B.pag, A.pag, B.pag]);
+    act.r622 = {B_antes: act.r622a, A: await A.pag.evaluate(()=>S.registro.filter(r=>/^r22-/.test(r.id)).length), B: await B.pag.evaluate(()=>S.registro.filter(r=>/^r22-/.test(r.id)).length)};
+    cs.push(chk("R6-22 · 5.100 registros borrados en A (más que el antiguo tope de 5.000 lápidas): B los borra todos y NINGUNO vuelve a A", act.r622a===5100 && act.r622.A===0 && act.r622.B===0, act.r622));
+    for(const e of [A, B]) if(e.errores.length) cs.push(chk("sin errores de página", false, e.errores.slice(0,3)));
+    await cierra(A, B);
+    // R6-24: ids. (a) 200.000 en un ciclo; (b) dos equipos en el MISMO milisegundo con el mismo generador débil (peor caso)
+    const P = await abre(nav, base), Q = await abre(nav, base);
+    await paso(cs, "R6-24 · 200.000 ids seguidos (como una importación grande, varios por milisegundo): ninguno repetido", async ()=>{
+      const r = await P.pag.evaluate(()=>{ const s = new Set(); for(let i=0;i<200000;i++) s.add(uid()); return 200000 - s.size; }); act.r624a = r; return {ok: r===0, det: {repetidos: r}}; });
+    await paso(cs, "R6-24 · dos equipos con el reloj en el mismo instante y Math.random con la misma secuencia: 1.000 ids de cada uno, ninguno en común", async ()=>{
+      const gen = p => p.evaluate(()=>{ let s = 42; Math.random = () => (s = (s*16807) % 2147483647)/2147483647; const t = Date.now; Date.now = () => 1799999999000; const out = []; for(let i=0;i<1000;i++) out.push(uid()); Date.now = t; return out; });
+      const a = await gen(P.pag), b = await gen(Q.pag), comun = a.filter(x=>new Set(b).has(x)).length; act.r624b = {comun, ejemplo:[a[0], b[0]]}; return {ok: comun===0, det: act.r624b}; });
+    await paso(cs, "R6-24 · borrar y volver a crear «lo mismo» (compromiso del mismo producto y monto; lote con la misma cantidad) da ids y bases distintas", async ()=>{
+      const r = await P.pag.evaluate(()=>{ const a = creaCompromiso("qa-x", 100, 1000, "marcado"); S.compras.compromisos = []; const b = creaCompromiso("qa-x", 100, 1000, "marcado");
+        const l1 = {id: uid(), cantidad: 500, unidad:"g"}, l2 = {id: uid(), cantidad: 500, unidad:"g"}; registraConsumo(l1, 1); registraConsumo(l2, 1);
+        return {c: [a.id, b.id], ep: [l1.base.ep, l2.base.ep]}; }); act.r624c = r; return {ok: r.c[0]!==r.c[1] && r.ep[0]!==r.ep[1], det: r}; });
+    for(const e of [P, Q]) if(e.errores.length) cs.push(chk("sin errores de página", false, e.errores.slice(0,3)));
+    await cierra(P, Q);
+    return {checks: cs, actual: act};
+  },
+
+  // ───────────── R6-07 · R6-08 · R6-10 · R6-11 · R6-26 · R6-27 · FIN-R7: pagos, compromisos y presupuesto ─────────────
+  async "FIN-R7"(nav, base){
+    const {ctx, pag, errores} = await abre(nav, base); const cs = [], act = {};
+    // semana sintética: 7 almuerzos → compra pendiente de $20.000 (1 envase de 1 kg, calculado aquí)
+    const prep = ()=>pag.evaluate(()=>{ __semana20(); S.compras = {marcados:[], quitados:[], compromisos:[]}; S.prefs.presupuesto = 40000; S.prefs.sinLimite = false; S.prefs.presOrigen = null; S.prefs.gastos = [];
+      __alim({id:"qa-f7", nombre:"Queso QA 7", cat:"Lácteos", kcal:350, prot:25}); guardar("plan","prefs","compras","alimentos"); COMPRA_MEMO = null; });
+    // R6-07
+    await prep();
+    await paso(cs, "R6-07 · compromiso $8.000, pago $1.000, diferencia $7.000 confirmada; el pago se corrige a $1: la confirmación deja de valer (vuelve a «parcial», faltan $7.999)", async ()=>{
+      const r = await pag.evaluate(()=>{ registraGasto({fecha:hoyISO(), tienda:"QA", monto:1000, origen:"boleta", ref:"boleta|QA7|07", boleta:{clave:"boleta|QA7|07"}, historial:[]});
+        const c = creaCompromiso("qa-f7", 500, 8000, "marcado"); (typeof vinculaPagoComp==="function" ? vinculaPagoComp(c.id, "boleta|QA7|07") : vinculaPago("qa-f7", "boleta|QA7|07"));
+        const e0 = estadoPagoCompromiso(c), conf = confirmaDiferencia(c.id), e1 = estadoPagoCompromiso(c);
+        const g = gastos().find(x=>x.ref==="boleta|QA7|07"); aplicaBoleta({idB:{clave:"boleta|QA7|07"}, fecha:hoyISO(), tienda:"QA", monto:1, lineas:[]}, "correccion", {id:g.id});
+        const a = asignacionPagos(), e2 = estadoPagoCompromiso(c, a); return {e0, conf, e1, e2, falta: residualCompromiso(c, a), semana: finanzasSemana().marcadoSinPago}; });
+      act.r607 = r; return {ok: r.e0==="parcial" && r.conf===true && r.e1==="pagado" && r.e2==="parcial" && r.falta===7999 && r.semana===7999, det: r}; });
+    await paso(cs, "R6-07 · tras confirmar de nuevo con el pago de $1, ANULAR ese pago vuelve a abrir el compromiso (no queda «pagado»)", async ()=>{
+      const r = await pag.evaluate(()=>{ const c = listaCompromisos().find(x=>x.alim==="qa-f7"); const conf = confirmaDiferencia(c.id), e1 = estadoPagoCompromiso(c);
+        anulaGasto(gastos().find(x=>x.ref==="boleta|QA7|07").id, true); return {conf, e1, e2: estadoPagoCompromiso(c)}; });
+      act.r607b = r; return {ok: r.conf===true && r.e1==="pagado" && r.e2!=="pagado", det: r}; });
+    // R6-08: dos compras pendientes del MISMO alimento; se ven las dos y un pago de $10.000 cubre ambas
+    await prep();
+    await pag.evaluate(()=>{ registraGasto({fecha:hoyISO(), tienda:"QA", monto:10000, origen:"manual", ref:"pago|QA7|08", historial:[]});
+      creaCompromiso("qa-f7", 500, 4000, "marcado"); creaCompromiso("qa-f7", 500, 4500, "marcado"); S.compras.marcados = ["qa-f7"]; guardar("compras","prefs"); COMPRA_MEMO = null; SUBVISTA = null; ir("compras"); render(); modalVinculaPago(); });
+    act.r608vis = await pag.evaluate(()=>({casillas: document.querySelectorAll("#modal [data-vp-comp]").length, texto: (document.querySelector("#modal")||{}).textContent.replace(/\s+/g," ").slice(0,300)}));
+    const gid8 = await pag.evaluate(()=>gastos().find(x=>x.ref==="pago|QA7|08").id);
+    await clic(pag, `#modal [data-vincula-gasto="${gid8}"]`); await pag.waitForTimeout(150);
+    act.r608 = Object.assign({}, act.r608vis, await pag.evaluate(()=>({estados: listaCompromisos().filter(c=>c.alim==="qa-f7").map(c=>estadoPagoCompromiso(c)), pendiente: finanzasSemana().marcadoSinPago})));
+    cs.push(chk("R6-08 · dos compras pendientes del mismo producto ($4.000 y $4.500): el diálogo muestra LAS DOS y el pago de $10.000 (clic real) deja ambas pagadas; no queda nada pendiente",
+      act.r608.casillas===2 && act.r608.estados.length===2 && act.r608.estados.every(e=>e==="pagado") && act.r608.pendiente===0, act.r608));
+    await pag.evaluate(()=>{ if(document.querySelector("#modal")) cierraModal(); });
+    // R6-10: compromiso / pendiente NULL no es $0 ni «exacto»
+    await paso(cs, "R6-10 · motor: marcado sin pago = null (monto desconocido) con $30.000 pagados y $5.000 pendientes de $40.000: NO es exacto ni «dentro»", async ()=>{
+      const r = await pag.evaluate(()=>{ const f = F3.finanzas({maximo:40000, pagado:30000, pendiente:5000, marcadoSinPago:null}); return {estado:f.estado, exacto:f.exacto, desconocidos:f.desconocidos, disponible:f.disponible}; });
+      act.r610 = r; return {ok: r.estado!=="dentro" && r.exacto===false && r.desconocidos>=1 && r.disponible===null, det: r}; });
+    await paso(cs, "R6-10 · motor: saldo de un período con pendiente null (no calculado) no es «exacto»; con pagado null no es verificable", async ()=>{
+      const r = await pag.evaluate(()=>[F3.saldoPeriodo({presupuesto:100000, pagado:10000, pendiente:null}), F3.saldoPeriodo({presupuesto:100000, pagado:null, pendiente:0})].map(x=>({estado:x.estado, exacto:x.exacto, saldo:x.saldo})));
+      act.r610b = r; return {ok: r[0].exacto===false && r[0].estado!=="dentro" && r[1].exacto===false && r[1].saldo===null, det: r}; });
+    await paso(cs, "R6-10 · app: un compromiso con monto desconocido (null) en la semana deja el estado «incompleta» en Semana, Compras y Presupuesto (no $0 exacto)", async ()=>{
+      await prep(); const r = await pag.evaluate(()=>{ creaCompromiso("qa-f7", 500, null, "marcado"); S.compras.marcados = ["qa-f7"]; guardar("compras"); COMPRA_MEMO = null; return __pantallas(); });
+      // Inicio no muestra el desglose financiero (no tiene data-fin-estado): se comparan las pantallas que SÍ lo muestran (≥ 3)
+      const con = TRES.filter(v=>r[v].fin); act.r610c = r; return {ok: con.length>=3 && con.every(v=>r[v].fin.estado==="incompleta"), det: TRES.map(v=>[v, r[v].fin])}; });
+    // R6-11: sin límite con un compromiso cuyo pago se anuló
+    await paso(cs, "R6-11 · SIN LÍMITE con una compra cuyo pago se anuló (por revisar): el estado es «sin límite · incompleta» y el desglose se muestra (no se esconde)", async ()=>{
+      await prep(); const r = await pag.evaluate(()=>{ S.prefs.sinLimite = true; registraGasto({fecha:hoyISO(), tienda:"QA", monto:6000, origen:"manual", ref:"pago|QA7|11", historial:[]});
+        const c = creaCompromiso("qa-f7", 500, 6000, "marcado"); S.compras.marcados = ["qa-f7"]; (typeof vinculaPagoComp==="function" ? vinculaPagoComp(c.id, "pago|QA7|11") : vinculaPago("qa-f7", "pago|QA7|11"));
+        anulaGasto(gastos().find(x=>x.ref==="pago|QA7|11").id, true); guardar("prefs","compras"); COMPRA_MEMO = null; const f = finanzasSemana(); const p = __pantallas();
+        return {estado: f.estado, revision: f.compromisosRevision, compras: p.compras.fin}; });
+      act.r611 = r; return {ok: r.estado==="sin_limite_incompleta" && r.compras && r.compras.estado==="sin_limite_incompleta", det: r}; });
+    // ejemplo obligatorio del propietario: 40.000 − (30.000 pagado + 8.000 compromisos + 5.000 alternativa) → total 43.000, exceso 3.000
+    await prep();
+    const EJ = {total: 30000 + 8000 + 5000, exceso: 30000 + 8000 + 5000 - 40000, plan: 30000 + 8000 + 20000 - 40000};   // calculado aquí
+    await paso(cs, `Ejemplo del propietario · presupuesto 40.000, pagado 30.000, compromisos 8.000, alternativa 5.000 → total ${EJ.total}, exceso ${EJ.exceso}; con el plan vigente ($20.000 pendientes) Semana, Compras y Presupuesto dicen lo mismo: exceso ${EJ.plan}`, async ()=>{
+      const r = await pag.evaluate(()=>{ registraGasto({fecha:hoyISO(), tienda:"QA", monto:30000, origen:"manual", ref:"pago|QA7|EJ", historial:[]}); creaCompromiso("qa-f7", 500, 8000, "marcado"); S.compras.marcados = ["qa-f7"];
+        guardar("prefs","compras"); COMPRA_MEMO = null; const p = __pantallas(), alt = F3.finanzasAlternativa(finanzasSemana(), 5000, 0);
+        return {alt: {total: alt.comprometido, exceso: alt.excesoMin, estado: alt.estado}, pantallas: ["inicio","semana","compras","presupuesto"].map(v=>p[v].fin)}; }).catch(e=>({error:String(e)}));
+      act.ejemplo = r; const ok = r.alt && r.alt.total===EJ.total && r.alt.exceso===EJ.exceso && r.alt.estado==="excede"
+        && r.pantallas.filter(Boolean).length>=3 && r.pantallas.filter(Boolean).every(f=>f.estado==="excede" && (f.exceso==null || f.exceso===EJ.plan) && (f.pagado==null || f.pagado===30000)) && r.pantallas.filter(f=>f && f.exceso===EJ.plan).length>=2;
+      return {ok, det: r}; });
+    // R6-26: la fecha contable de la compra planificada no se mueve al cambiar recetas o días de la misma semana
+    await paso(cs, "R6-26 · plan armado el lunes 4; el miércoles 6 se cambia una receta y se mueve un día: la compra planificada sigue con fecha 2027-01-04 (y el cambio queda anotado)", async ()=>{
+      await prep(); const f0 = await pag.evaluate(()=>{ S.prefs.franjas = ["Almuerzo"]; for(let d=0; d<7; d++) S.plan[d+"|Almuerzo"] = {rec:"qa-rk", porciones:1}; guardar("plan"); S.compras.fechaPlan = null; return fechaCompraPlan(); });
+      await pag.clock.setSystemTime(new Date("2027-01-06T11:00:00-03:00"));
+      const r = await pag.evaluate(()=>{ FECHA = hoyISO(); __receta("qa-rk2", "Plato QA 2", [{alim:"qa-k", g:120}]); S.plan["4|Almuerzo"] = {rec:"qa-rk2", porciones:1}; S.plan["5|Almuerzo"] = S.plan["6|Almuerzo"]; delete S.plan["6|Almuerzo"]; guardar("plan");
+        return {hoy: hoyISO(), fecha: fechaCompraPlan(), hist: ((S.compras||{}).fechaPlanHist||[]).length}; });
+      await pag.clock.setSystemTime(new Date("2027-01-04T10:00:00-03:00")); await pag.evaluate(()=>{ FECHA = hoyISO(); });
+      act.r626 = {f0, ...r}; return {ok: f0==="2027-01-04" && r.hoy==="2027-01-06" && r.fecha==="2027-01-04" && r.hist>=1, det: act.r626}; });
+    // R6-27: reserva y presupuesto cero vs sin límite (una sola regla)
+    await paso(cs, "R6-27 · presupuesto 0 ≠ sin límite: con $1.000 pagados, 0 → «excede» en $1.000 y sin límite → «sin límite»; la reserva del mes se aparta una sola vez (mes de 31 días, $31.000, 10 %: semana completa = $6.300)", async ()=>{
+      const r = await pag.evaluate(()=>{ const cero = F3.finanzas({maximo:0, pagado:1000, pendiente:0}), sl = F3.finanzas({maximo:null, pagado:1000, pendiente:0});
+        const rep = F3.repartePresupuesto({inicio:"2027-01-01", fin:"2027-01-31", monto:31000, reservaPct:10}), w = rep.semanas.find(x=>x.lunes==="2027-01-04");
+        S.prefs.presMeses = {"2027-01": {monto:31000, reserva:10}}; const m = maxSemanaDesdeMeses("2027-01-04");
+        return {cero:{estado:cero.estado, exceso:cero.excesoMin}, sl: sl.estado, semana: w && w.monto, desdeMeses: m.monto, reserva: rep.reserva}; });
+      act.r627 = r; return {ok: r.cero.estado==="excede" && r.cero.exceso===1000 && r.sl==="sin_limite" && r.reserva===3100 && r.semana===6300 && r.desdeMeses===6300, det: r}; });
+    if(errores.length) cs.push(chk("sin errores de página", false, errores.slice(0,3)));
+    await ctx.close(); return {checks: cs, actual: act};
+  },
+
 };
 
 const nav = await chromium.launch();
