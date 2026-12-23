@@ -923,18 +923,25 @@ function maxSemanaDesdeMeses(lunes){
   const falta = partes.filter(p=>p.monto==null).map(p=>p.ym);
   return {lunes, partes, falta, monto: falta.length ? null : partes.reduce((a,p)=>a+p.monto, 0)};
 }
+const reservaEnMes = () => { const pr = S.prefs, o = pr.presOrigen;   // 5.ª ronda: recalculado desde el mes en cualquier semana
+  return !!(o && o.monto===pr.presupuesto && !pr.sinLimite && (o.tipo==="meses" || !o.lunes || o.lunes===lunesISO(FECHA))); };
 function reservaSemanal(){
-  const pr = S.prefs, o = pr.presOrigen;
-  if(o && o.monto===pr.presupuesto && !pr.sinLimite && (o.tipo==="meses" || !o.lunes || o.lunes===lunesISO(FECHA))) return 0;   // 5.ª ronda: recalculado desde el mes en cualquier semana
-  /* 8.ª ronda (R7-08/R7-11): sin elegir = 10 %, la regla que ya existía (piloto QA autorizado: el planificador apunta al 90 %
-     del máximo, y el presupuesto mensual también usa 10 % por defecto). Lo que cambia es que ahora el MOTOR la recibe y la
-     aparta una vez (antes la pantalla mostraba 10 % como «objetivo» pero el estado financiero comparaba con el bruto). Un
-     valor elegido se lee ESTRICTO (número o texto solo con dígitos); otra cosa no se convierte en 0: queda NaN (reserva
-     inválida → «no verificable») */
-  const v = pr.reserva; if(v==null) return 10;
+  const pr = S.prefs;
+  if(reservaEnMes()) return 0;
+  /* 8.ª ronda (R7-08/R7-11): la RESERVA es dinero apartado que la persona ELIGIÓ; esa llega al motor y se aparta una vez en
+     todas las pantallas. Sin elegir = 0 % (no se aparta dinero que nadie apartó: 40.000 / 30.000 / 8.000 / 5.000 → exceso
+     3.000, caso obligatorio 1). El 10 % que antes se mostraba como «reserva» sin que el motor lo restara era en realidad la
+     META DEL PLANIFICADOR (apuntar al 90 % del máximo): sigue igual, con su nombre, en margenPlanificador(). Un valor
+     elegido se lee ESTRICTO (número o texto solo con dígitos); otra cosa no se convierte en 0: queda NaN (reserva inválida
+     → «no verificable») */
+  const v = pr.reserva; if(v==null) return 0;
   const x = typeof v==="number" ? v : typeof v==="string" && /^\s*\d+(?:[.,]\d+)?\s*$/.test(v) ? Number(v.trim().replace(",", ".")) : NaN;
   return isFinite(x) && x>=0 && x<=100 ? x : NaN;
 }
+/* margen con que el PLANIFICADOR apunta bajo el máximo (no es dinero apartado): la reserva elegida o, sin elegir, 10 %
+   (regla existente del piloto QA: objetivo = 90 % del máximo) */
+const MARGEN_PLAN_DEF = 10;
+const margenPlanificador = () => S.prefs.reserva==null && !reservaEnMes() ? MARGEN_PLAN_DEF : reservaSemanal();
 const fechaCorta = iso => { const [a,m,d] = iso.split("-"); return d+"/"+m; };
 const CATS = ["Verduras","Frutas","Legumbres","Cereales","Carnes","Pescados","Lácteos","Huevos","Aceites","Frutos secos","Condimentos","Abarrotes","Bebidas","Otros"];
 const FRANJAS = ["Desayuno","Colación","Entrada","Almuerzo","Ensalada","Postre","Once","Snack","Cena"];   // Entrada (sopa), Ensalada y Postre acompañan al almuerzo (§49)
@@ -8507,9 +8514,8 @@ let PROTOCOLO_NUTRICIONAL = null;
 function planificaSemanaBase(modo, evita, opc = {}){   // evita: {k: id de receta} que no se repite en ese espacio (§24 volver a armar un día)
   const pr = S.prefs, W = PLAN_PESOS[modo] || PLAN_PESOS.equilibrado, m = metas();
   const porc = porcionesHogar();
-  const res = reservaSemanal();
   /* QA fase 3: máximo explícito (null = «Sin límite»; 0 = sin dinero nuevo: se busca lo más barato, nunca se toma como ilimitado) */
-  const maxP = maxSemana(), rsv = reservaSemanal(), objetivo = maxP==null || !isFinite(rsv) ? 0 : Math.max(0, maxP*(1-rsv/100) - n(pr.bebCosto)), escalaP = Math.max(1000, objetivo);
+  const maxP = maxSemana(), rsv = margenPlanificador(), objetivo = maxP==null || !isFinite(rsv) ? 0 : Math.max(0, maxP*(1-rsv/100) - n(pr.bebCosto)), escalaP = Math.max(1000, objetivo);
   /* QA fase 3 (P13): máximo $0 = sin dinero nuevo. No se busca «lo más barato a toda costa» (eso arma un menú… (detalle: docs/QA_FASE_3.md) */
   const sinFondos = maxP===0, presion = maxP!=null && !sinFondos && !opc.sinPresion;   // §50.1 el bebestible del almuerzo se descuenta
   const fuente = fuenteCocina();
@@ -9147,7 +9153,7 @@ function textoResumenPlan(u){
   const ec = ef.compra;
   const pastilla = sinMax ? '<span class="pastilla aviso">sin límite</span>' : ec.estado==="excede" ? '<span class="pastilla mal">sobre el máximo</span>'
     : ec.estado==="no_verificable" ? '<span class="pastilla aviso">compra no verificable</span>' : ec.estado==="incompleta" || faltan ? '<span class="pastilla aviso">no confirmado</span>'
-    : ec.estado==="dentro" && ok ? '<span class="pastilla ok">compra dentro del presupuesto</span>' : ec.estado==="dentro" ? '<span class="pastilla aviso">usa la reserva</span>' : '<span class="pastilla aviso">no confirmado</span>';
+    : ec.estado==="dentro" && ok ? '<span class="pastilla ok">compra dentro del presupuesto</span>' : ec.estado==="dentro" ? (S.prefs.reserva==null ? '<span class="pastilla aviso">sobre la meta del plan (90 % del máximo)</span>' : '<span class="pastilla aviso">usa la reserva</span>') : '<span class="pastilla aviso">no confirmado</span>';
   const cubre = !seg && u.kcalDia!=null && u.metaKcal>0 ? u.kcalDia/u.metaKcal : null;
   if(!ef.vigente) return `<div class="tarjeta destacada" id="resumen-plan">
     <div class="fila sep"><strong>Semana armada el ${fechaCorta(u.fecha)}</strong><span class="chico">historial</span></div>${avisoEstadoPlan(ef)}</div>`;

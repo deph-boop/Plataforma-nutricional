@@ -51,14 +51,22 @@ export default h => {
       {n:"reserva inválida (−5 %)", pct:-5, bruto:40000, pag:0, alt:1000, esperado: x=>x.alt.estado==="no_verificable"},
       {n:"presupuesto cero (reserva 10 %)", pct:10, bruto:0, pag:0, alt:1000, esperado: x=>x.alt.estado==="excede" && x.alt.exceso===1000 && x.alt.operativo===0},
       {n:"sin límite (reserva 10 % no aplica)", pct:10, bruto:null, pag:30000, alt:5000, esperado: x=>x.alt.estado==="sin_limite" && x.vista.motor.estado==="sin_limite"},
-      // sin elegir = 10 % (regla existente del planificador y del presupuesto mensual): 40.000 − 4.000 = 36.000; 30.000 + 7.000 = 37.000 → excede 1.000
-      {n:"reserva sin elegir = 10 % por defecto (la regla existente), apartada UNA vez", pct:undefined, bruto:40000, pag:30000, alt:7000, esperado: x=>x.alt.operativo===36000 && x.alt.reserva===4000 && x.alt.estado==="excede" && x.alt.exceso===1000},
+      {n:"reserva sin elegir = 0 % (no se inventa una reserva que la persona no eligió)", pct:undefined, bruto:40000, pag:30000, alt:7000, esperado: x=>x.alt.operativo===40000 && x.alt.estado==="dentro" && x.alt.reserva===0},
     ];
     for(const v of V){ await paso(cs, `R7-08 · ${v.n}: bruto ${v.bruto}, pagado ${v.pag}, alternativa ${v.alt}`, async ()=>{
       await pag.evaluate(PREP, [v.pct, v.bruto]);
       const r = await pag.evaluate(([c, M, A])=>{ if(c.pag) registraGasto({fecha:hoyISO(), tienda:"QA", monto:c.pag, origen:"manual", ref:"pago|QA8|V"+c.n, historial:[]}); guardar("prefs"); COMPRA_MEMO = null;
         return {alt: (0,eval)("("+A+")")(c.alt), vista: (0,eval)("("+M+")")()}; }, [{pag:v.pag, alt:v.alt, n:v.n}, String(MIRA), String(alt)]);
       (act.var = act.var || {})[v.n] = r; return {ok: !!v.esperado(r), det: r}; }); }
+    // reserva (dinero apartado, la elige la persona) ≠ meta del planificador (apunta bajo el máximo; sin elegir 90 %)
+    for(const c of [{n:"sin elegir", pct:undefined, metaPct:10, resPct:0}, {n:"elegida 15 %", pct:15, metaPct:15, resPct:15}, {n:"elegida 0 %", pct:0, metaPct:0, resPct:0}]){
+      await paso(cs, `R7-08 · reserva ${c.n} con máximo 40.000: el motor aparta ${c.resPct} % (operativo ${40000 - 40000*c.resPct/100}) y el planificador apunta a ${40000*(1-c.metaPct/100)} (una sola regla por concepto, en todas las pantallas)`, async ()=>{
+        await pag.evaluate(PREP, [c.pct, 40000]);
+        const r = await pag.evaluate(M=>{ const plan = planificaSemana("equilibrado"); return {objetivo: plan && plan.resumen ? plan.resumen.objetivo : undefined, bebida: n(S.prefs.bebCosto) || 0, vista: (0,eval)("("+M+")")()}; }, String(MIRA));
+        const operEsp = 40000 - Math.round(40000*c.resPct/100), metaEsp = 40000*(1-c.metaPct/100) - r.bebida;
+        const ps = Object.values(r.vista.pantallas).filter(Boolean);
+        return {ok: r.vista.motor.operativo===operEsp && r.vista.motor.reserva===Math.round(40000*c.resPct/100) && ps.length===3 && ps.every(p=>p.operativo===operEsp || (c.resPct===0 && p.operativo===undefined && p.reserva===undefined))   // sin reserva, Semana y Compras no desglosan (operativo = bruto)
+          && ps.some(p=>p.operativo===operEsp) && typeof r.objetivo==="number" && Math.abs(r.objetivo - Math.max(0, metaEsp)) < 1, det: {operEsp, metaEsp, r}}; }); }
     // semana derivada de presupuestos mensuales (reserva ya apartada en el mes) y semana que cruza dos meses con reservas distintas
     await paso(cs, "R7-08 · semana tomada del presupuesto MENSUAL (reserva del mes ya apartada): la reserva semanal NO se resta otra vez; semana lun 28-dic-2026 a dom 3-ene-2027 con dic 31.000 (0 %) y ene 31.000 (10 %) → 4×1.000 + 3×900 = 6.700", async ()=>{
       // diciembre: 31.000 sin reserva → 1.000 por día; enero: 31.000 − 10 % = 27.900 / 31 días = 900 por día (calculado aquí)

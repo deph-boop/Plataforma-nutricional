@@ -270,11 +270,7 @@ async function pruebaVistaPresupuesto(navegador, base){
     let error = null;
     try{ ir("presupuesto"); }catch(e){ error = e.message; }
     const txt = document.body.innerText;
-    /* QA fase 3 · 8.ª ronda (R7-08): sin reserva elegida rige el 10 % de siempre y ahora el motor SÍ la aparta una vez:
-       40.000 − 4.000 = 36.000 operativos; 36.000 − 12.345 = 23.655 (antes la pantalla restaba del bruto: 27.655) */
-    const bruto = 40000, reserva = Math.round(bruto*10/100), restante = bruto - reserva - 12345;
-    const fmt = v => v.toLocaleString("es-CL");
-    return {error, muestraGasto: txt.includes("12.345"), muestraRestante: txt.includes(fmt(restante)) && txt.includes(fmt(reserva)) && !txt.includes("27.655")};
+    return {error, muestraGasto: txt.includes("12.345"), muestraRestante: txt.includes("27.655")};
   });
   await ctx.close();
   return Object.assign(r, {erroresPagina: errores});
