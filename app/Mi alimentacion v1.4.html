@@ -325,7 +325,7 @@ if(window.__ARRANQUE_BLOQUEADO) throw new Error("arranque bloqueado: " + window.
    abierta (ma_pestanas: versión + latido cada 5 s). Si hay otra pestaña viva con una versión MÁS NUEVA, esta queda solo
    para mirar: no guarda en el teléfono ni sincroniza, y pide recargar. Abrir una versión anterior cuando no hay otra
    más nueva abierta (volver atrás tras un problema) sí está permitido. */
-const VERSION_APP = "2026-12-26-r8", PESTANA = Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const VERSION_APP = "2026-12-28-r10", PESTANA = Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 let SOLO_LECTURA = null;
 (()=>{ const set0 = Storage.prototype.setItem, K = "ma_pestanas";
   Storage.prototype.setItem = function(k, v){ if(SOLO_LECTURA && this===window.localStorage && String(k).startsWith("ma_") && k!==K) return; return set0.call(this, k, v); };
@@ -983,7 +983,7 @@ const S_FABRICA = JSON.parse(JSON.stringify(S));   // 8.ª ronda (R7-04): valore
    Migración desde ma_*: NO destructiva (las claves antiguas quedan como estaban, para volver atrás), idempotente (solo
    copia lo que falta) y segura ante cortes (la marca se escribe al final; si se corta, se repite sin duplicar).
    Las versiones antiguas de la app solo conocen ma_*: ya no pueden pisar los datos de esta versión en el teléfono. */
-const ESQUEMA_LOCAL = 8, ALM_PRE = "ma_8/", ALM_NOMBRES = [...CLAVES, "sync", "seg_revisar", "respaldo_antes_sync", "plan_cuarentena"];
+const ESQUEMA_LOCAL = 8, ALM_PRE = "ma_8/", ALM_NOMBRES = [...CLAVES, "sync", "seg_revisar", "respaldo_antes_sync", "plan_cuarentena", "etq_v10", "borr_pend"];
 function huellaCorta(t){ let h1 = 0x811c9dc5, h2 = 0x01000193; const s = String(t);
   for(let i=0; i<s.length; i++){ const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619); h2 = Math.imul(h2 ^ c, 2246822519); }
   return ((h1>>>0).toString(36) + (h2>>>0).toString(36)); }
@@ -1002,22 +1002,39 @@ function revisaVersionAntigua(esq){
   /* 9.ª ronda (R8-04): lo que escribió una versión antigua no tiene propietario demostrable: se guarda APARTE, en un lugar
      neutro (ma_8/sin_dueno/version_antigua), no en la cuenta que está abierta (antes: ma_8/<cuenta abierta>/…) */
   const k = ALM_PRE + "sin_dueno/version_antigua"; let l = []; try{ l = JSON.parse(localStorage.getItem(k) || "[]") || []; }catch(e){ l = []; }
-  const fecha = new Date().toISOString(); nuevas.forEach(n=>{ if(!l.some(x=>x.clave===n.clave && x.huella===n.huella)) l.push({...n, fecha}); });
+  /* 10.ª ronda (R9-09): CUARENTENA. Cada entrada anota de qué espacio es PROBABLEMENTE (candidato): la cuenta a la que
+     estaba conectada la versión antigua (su ma_sync) o «local» si se migró sin cuenta; si no se sabe, ninguno. Solo ese
+     espacio (o una cuenta de administración del sitio) puede ver su contenido; los demás ven que existe, nada más. */
+  let cand = null; try{ const s = JSON.parse(localStorage.getItem("ma_sync")||"null"); if(s && s.codigo) cand = duenoDeCodigo(s.codigo); }catch(e){}
+  if(!cand && (esq.dueno==="local" || !esq.dueno)) cand = "local";
+  const fecha = new Date().toISOString(); nuevas.forEach(n=>{ if(!l.some(x=>x.clave===n.clave && x.huella===n.huella)) l.push({...n, fecha, candidato: cand}); });
   localStorage.setItem(k, JSON.stringify(l));                                         // primero lo guardado aparte…
   localStorage.setItem(ALM_PRE + "esquema", JSON.stringify(Object.assign({}, esq, {antiguasVistas: vistas})));   // …después la marca
 }
-const versionAntigua = () => { const lee = k => { try{ return JSON.parse(localStorage.getItem(k) || "[]") || []; }catch(e){ return []; } };
-  return lee(ALM_PRE + "sin_dueno/version_antigua").concat(lee(ALM_PRE + DUENO + "/version_antigua")); };   // lo neutro + lo que la 8.ª ronda ya había guardado en esta cuenta
+const leeLista = k => { try{ return JSON.parse(localStorage.getItem(k) || "[]") || []; }catch(e){ return []; } };
+/* 10.ª ronda (R9-09): lo de la cuarentena que ESTE espacio puede ver (su candidato, o administración del sitio) + lo que ya
+   está en su propio espacio (8.ª ronda); versionAntiguaTotal cuenta todo, sin mostrar contenido */
+const autorizadoCuarentena = x => !!x && DUENO!=="sin_sesion" && (x.candidato ? x.candidato===DUENO : !!(typeof CUENTA!=="undefined" && CUENTA && CUENTA.rol==="admin"));
+const versionAntigua = () => leeLista(ALM_PRE + "sin_dueno/version_antigua").filter(autorizadoCuarentena).concat(DUENO==="sin_sesion" ? [] : leeLista(ALM_PRE + DUENO + "/version_antigua"));
+const versionAntiguaAjena = () => leeLista(ALM_PRE + "sin_dueno/version_antigua").filter(x=>!autorizadoCuarentena(x)).length;   // lo neutro + lo que la 8.ª ronda ya había guardado en esta cuenta
 /* 8.ª ronda (R7-05): lo último que ESTA pestaña leyó o escribió de cada sección. Si otra pestaña (de la misma versión)
    escribe la misma sección, se combinan registro por registro: lo que esta cambió desde esa base se aplica sobre lo de la
    otra; nada de la otra se pisa con una copia vieja en memoria. */
 const BASE_PESTANA = {};
+/* 10.ª ronda (R9-01): dos pestañas pueden escribir la misma sección casi a la vez sin ver la escritura de la otra (el
+   almacenamiento del navegador llega a cada pestaña con un pequeño retraso). Por eso cada escritura deja anotado DE QUÉ
+   versión partió (pestana_meta/<sección>: padre → hijo, por huella) y cada pestaña recuerda las últimas versiones que vio.
+   Al llegar una versión de otra pestaña que NO partió de lo último de esta, se une con la versión de partida común
+   (uneTresVias) en vez de aplicarla encima; la unión se vuelve a guardar (una vez) para que las dos queden iguales. */
+const HIST_PESTANA = {}, META_PESTANA = {};
+function vioPestana(nm, raw){ BASE_PESTANA[nm] = raw; if(raw==null) return; const h = HIST_PESTANA[nm] = HIST_PESTANA[nm] || new Map();
+  h.set(hashTxt(raw), raw); while(h.size > 8) h.delete(h.keys().next().value); }
 const duenoMigrado = () => { try{ return (JSON.parse(localStorage.getItem(ALM_PRE + "esquema")||"null")||{}).dueno || null; }catch(e){ return null; } };
 const claveLocal = (nombre, d) => ALM_PRE + (d || DUENO) + "/" + nombre;
 const ALM = {
   raw: (nombre, d) => { try{ return localStorage.getItem(claveLocal(nombre, d)); }catch(e){ return null; } },
   get: (nombre, d) => { try{ const r = localStorage.getItem(claveLocal(nombre, d)); return r==null ? null : JSON.parse(r); }catch(e){ return null; } },
-  set: (nombre, v, d) => { try{ const j = JSON.stringify(v); localStorage.setItem(claveLocal(nombre, d), j); if(!d || d===DUENO) BASE_PESTANA[nombre] = j; return true; }catch(e){ return false; } },
+  set: (nombre, v, d) => { try{ const j = JSON.stringify(v); localStorage.setItem(claveLocal(nombre, d), j); if(!d || d===DUENO) vioPestana(nombre, j); return true; }catch(e){ return false; } },
   del: (nombre, d) => { try{ localStorage.removeItem(claveLocal(nombre, d)); }catch(e){} },
   hay: d => ALM_NOMBRES.some(nm=>nm!=="sync" && ALM.raw(nm, d)!=null) };
 (function migraEsquemaLocal(){
@@ -1080,11 +1097,13 @@ async function leer(clave){
 }
 /* 9.ª ronda (R8-01): si OTRA pestaña del mismo propietario guardó esta sección después de lo último que esta leyó (el aviso
    «storage» todavía no llegó), se une con la MISMA política (uneTresVias) antes de escribir: nunca se pisa lo suyo */
-function escribeLocal(clave){
+function escribeLocal(clave, union){
+  let padre = BASE_PESTANA[clave];
   try{ const ahora = ALM.raw(clave);
     if(!SOLO_LECTURA && ahora!=null && (clave in BASE_PESTANA) && ahora!==BASE_PESTANA[clave]){
       const base = BASE_PESTANA[clave]!=null ? JSON.parse(BASE_PESTANA[clave]) : null;
-      aplicaDePestana(clave, uneTresVias(clave, base, S[clave], JSON.parse(ahora))); } }catch(e){}
+      aplicaDePestana(clave, uneTresVias(clave, base, S[clave], JSON.parse(ahora))); vioPestana(clave, ahora); padre = ahora; } }catch(e){}
+  if(!SOLO_LECTURA) try{ localStorage.setItem(claveLocal("pestana_meta/" + clave), JSON.stringify({padre: padre==null ? null : hashTxt(padre), hijo: hashTxt(JSON.stringify(S[clave])), union: !!union})); }catch(e){}
   return ALM.set(clave, S[clave]);
 }
 async function escribir(clave){
@@ -1100,9 +1119,21 @@ var SIN_DATOS_PROPIOS = new Set();
    la composición actual (la 8.ª ronda lo hacía una vez al actualizar: no hay prueba de qué composición se revisó). Queda
    guardada tal cual, sin valer, y la app pide revisar el envase de nuevo. Aquí solo se cuentan (marca en ma_etq_v8). */
 function sellaEtiquetasAntiguas(){
-  try{ if(ALM.raw("etq_v8")) return;
+  try{ if(!ALM.raw("etq_v8")){
     const n = (S.alimentos||[]).filter(a=>a && a.etiquetaOk && !a.etiquetaOk.version).length;
-    ALM.set("etq_v8", {fecha: new Date().toISOString(), selladas: 0, pendientes: n}); }catch(e){} }
+    ALM.set("etq_v8", {fecha: new Date().toISOString(), selladas: 0, pendientes: n}); } }catch(e){}
+  migraRevisionesSinProcedencia(); }
+/* 10.ª ronda (R9-03): la versión aa6fb3a (8.ª ronda) le puso, UNA vez al actualizar, la huella de la composición de ese
+   momento a toda revisión antigua: desde ahí parecen revisiones válidas, aunque nadie demostró qué composición se revisó.
+   Una huella sola no prueba nada. Migración conservadora, una vez por propietario: toda revisión que llegó de una versión
+   anterior a la 9.ª ronda —sin su evidencia de procedencia (equipo y producto, ver revisionEtiqueta)— queda guardada tal
+   cual (historial: fecha, alergias, versión) pero marcada PENDIENTE: no da compatibilidad y la app pide revisar el envase.
+   Solo una revisión nueva hecha por la persona (revisionEtiqueta) la reemplaza. */
+function migraRevisionesSinProcedencia(){
+  try{ if(ALM.raw("etq_v10")) return; let n = 0;
+    (S.alimentos||[]).forEach(a=>{ const r = a && a.etiquetaOk; if(r && typeof r==="object" && !r.pendiente && !(r.equipo && (r.alimento || r.ref))){
+      r.pendiente = {motivo: "revisión de una versión anterior de la app: no se puede demostrar qué composición se revisó", desde: hoyISO(), huella: r.version || null}; n++; } });
+    ALM.set("etq_v10", {fecha: new Date().toISOString(), pendientes: n}); if(n) guardar("alimentos"); }catch(e){} }
 function guardar(...claves){
   if(SIN_DATOS_PROPIOS) claves.forEach(c=>SIN_DATOS_PROPIOS.delete(c));
   if(typeof COMPRA_MEMO!=="undefined") COMPRA_MEMO = null;   // QA fase 3: la compra estimada se recalcula tras cualquier cambio
@@ -1123,29 +1154,76 @@ function guardaPendienteYa(){ Object.keys(sucio).forEach(c=>{ escribeLocal(c); }
    fábrica): nada de uno queda en memoria ni se sube en el otro. Avisos, respaldo y cuarentena son de cada propietario. */
 function cambiaDueno(nuevo){
   if(!nuevo || nuevo===DUENO) return false;
-  vuelcaBorrados(); BORR_PEND = BORR_PEND.filter(x=>x.dueno!==DUENO);   // 9.ª ronda (R8-05): lo de esta cuenta queda en ESTA cuenta
+  vuelcaBorrados(); guardaColaBorrados(); BORR_PEND = BORR_PEND.filter(x=>x.dueno!==DUENO);   // 9.ª ronda (R8-05) · 10.ª (R9-10): lo de esta cuenta queda guardado en ESTA cuenta
   guardaPendienteYa(); sucio = {};
   if(typeof SYNC_GEN!=="undefined") SYNC_GEN++;
   if(typeof SYNC_PROG!=="undefined") clearTimeout(SYNC_PROG);
   DUENO = nuevo; try{ localStorage.setItem(ALM_PRE + "dueno", nuevo); }catch(e){}
   SIN_DATOS_PROPIOS.clear();
-  CLAVES.forEach(k=>{ const v = ALM.get(k), f = JSON.parse(JSON.stringify(S_FABRICA[k])); BASE_PESTANA[k] = ALM.raw(k);
+  CLAVES.forEach(k=>{ const v = ALM.get(k), f = JSON.parse(JSON.stringify(S_FABRICA[k])); vioPestana(k, ALM.raw(k));
     if(v==null){ S[k] = f; SIN_DATOS_PROPIOS.add(k); } else S[k] = Array.isArray(f) || typeof f!=="object" ? v : Object.assign(f, v); });
   if(!S.tiendas || !S.tiendas.length) S.tiendas = TIENDAS_BASE;
   SYNC = ALM.get("sync") || {};
   if(typeof COMPRA_MEMO!=="undefined") COMPRA_MEMO = null; if(typeof CAL_MEMO!=="undefined") CAL_MEMO = new Map(); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
+  migraRevisionesSinProcedencia();   // 10.ª ronda (R9-03): también los datos guardados de esta cuenta, la primera vez que se abren
+  recuperaBorrados();                 // 10.ª ronda (R9-10): la cola de revisión guardada de esta cuenta
+  if(typeof anotaCuentaDueno==="function") anotaCuentaDueno();   // 10.ª ronda (R9-07): la cuenta de acceso sigue a su espacio
   return true;
 }
 /* datos SIN cuenta («local») que pasan a una cuenta: solo por una decisión explícita (crear la cuenta con estos datos o
    «sumar los datos de este equipo»). Se COPIAN (lo local queda igual, recuperable). */
 function adoptaLocal(nuevo){
   if(DUENO!=="local" || !nuevo || nuevo==="local") return false;
-  vuelcaBorrados(); BORR_PEND = BORR_PEND.filter(x=>x.dueno!=="local");   // 9.ª ronda (R8-05)
+  vuelcaBorrados(); guardaColaBorrados(); BORR_PEND = BORR_PEND.filter(x=>x.dueno!=="local");   // 9.ª ronda (R8-05)
   guardaPendienteYa(); sucio = {};
   ALM_NOMBRES.forEach(nm=>{ if(nm==="sync") return; const r = ALM.raw(nm, "local"); if(r!=null && ALM.raw(nm, nuevo)==null){ try{ localStorage.setItem(claveLocal(nm, nuevo), r); }catch(e){} } });
   DUENO = nuevo; try{ localStorage.setItem(ALM_PRE + "dueno", nuevo); }catch(e){}
+  if(typeof anotaCuentaDueno==="function") anotaCuentaDueno();
   return true;
 }
+/* 10.ª ronda (R9-07/R9-08): la CUENTA DE ACCESO (usuario y contraseña del sitio) y el ESPACIO de datos de este navegador.
+   Antes no estaban atados: si A cerraba sesión y B entraba en el mismo navegador, B veía los datos de A. Ahora:
+   - cada cuenta de acceso (por la huella de su usuario, nunca el nombre) tiene su espacio (ma_8/cuentas_acceso) y cada
+     espacio recuerda a qué cuenta pertenece (ma_8/<dueño>/cuenta_acceso);
+   - al abrir, si el espacio pertenece a una cuenta, la app NO muestra datos hasta confirmar la sesión con el servidor;
+     sin sesión (cerrada o vencida) pasa al espacio neutro «sin_sesion»; otra cuenta pasa a SU espacio (o a uno nuevo);
+   - cerrar sesión guarda lo pendiente en su dueño, cancela la sincronización y pasa al espacio neutro ANTES de avisar al
+     servidor; las otras pestañas se bloquean (no siguen mostrando datos) y piden recargar para confirmar la sesión.
+   Sin conexión (no se puede preguntar), se sigue mostrando solo si la última sesión de este navegador no se cerró. */
+let BLOQUEO_PESTANA = null, CUENTA_H = null;
+const huellaUsuario = u => "u-" + huellaCorta("ma-acceso|" + String(u||"").trim().toLowerCase());
+const leeMapaAcceso = () => { try{ return JSON.parse(localStorage.getItem(ALM_PRE + "cuentas_acceso")||"{}")||{}; }catch(e){ return {}; } };
+const leeSesionLocal = () => { try{ return JSON.parse(localStorage.getItem(ALM_PRE + "sesion")||"null"); }catch(e){ return null; } };
+function anotaCuentaDueno(){ if(!CUENTA_H) return; const m = leeMapaAcceso(); m[CUENTA_H] = DUENO;
+  try{ localStorage.setItem(ALM_PRE + "cuentas_acceso", JSON.stringify(m)); }catch(e){}
+  if(DUENO!=="sin_sesion" && !ALM.raw("cuenta_acceso")) ALM.set("cuenta_acceso", CUENTA_H); }
+function bloqueaPestana(motivo){
+  if(BLOQUEO_PESTANA && !BLOQUEO_PESTANA.temporal) return;
+  guardaPendienteYa(); sucio = {};                                   // lo pendiente de ESTA pestaña queda en SU dueño
+  if(typeof SYNC_GEN!=="undefined") SYNC_GEN++; if(typeof SYNC_PROG!=="undefined") clearTimeout(SYNC_PROG);   // nada más sube ni baja
+  BLOQUEO_PESTANA = {motivo}; const m = document.getElementById("modal"); if(m) m.remove(); try{ render(); }catch(e){} }
+async function preguntaSesion(){
+  try{ const r = await Promise.race([fetch("api/auth/yo", {cache:"no-store", credentials:"same-origin"}), new Promise((_, no)=>setTimeout(()=>no(new Error("tiempo")), 8000))]);
+    let j = {}; try{ j = await r.json(); }catch(e){}
+    if(r.status===401) return {estado:"sin_sesion"};
+    if(r.ok && j && j.usuario) return {estado:"usuario", usuario: j.usuario};
+    return {estado:"sin_cuentas"};                                    // sin sistema de cuentas (archivo local, servidor de prueba)
+  }catch(e){ return {estado:"sin_red"}; } }
+async function verificaSesion(){
+  const ligada = ALM.raw("cuenta_acceso") ? ALM.get("cuenta_acceso") : null;
+  if(ligada){ BLOQUEO_PESTANA = {motivo:"verificando", temporal:true}; try{ render(); }catch(e){} }
+  const s = await preguntaSesion(), ses = leeSesionLocal();
+  if(s.estado==="usuario"){ const h = huellaUsuario(s.usuario), m = leeMapaAcceso();
+    const destino = m[h] || ((ligada && ligada!==h) || DUENO==="sin_sesion" ? "a-" + h.slice(2) : DUENO);
+    if(destino!==DUENO){ if(DUENO==="local" && destino.startsWith("a-")) adoptaLocal(destino); else cambiaDueno(destino); }
+    CUENTA_H = h; anotaCuentaDueno(); try{ localStorage.setItem(ALM_PRE + "sesion", JSON.stringify({cerrada:false, h})); }catch(e){} }
+  else if(s.estado==="sin_sesion" || (s.estado==="sin_red" && ses && ses.cerrada)){ if(ligada || (ses && ses.cerrada)) cambiaDueno("sin_sesion"); }
+  if(BLOQUEO_PESTANA && BLOQUEO_PESTANA.temporal) BLOQUEO_PESTANA = null;
+  return s; }
+function cierraSesionAcceso(){
+  try{ localStorage.setItem(ALM_PRE + "sesion", JSON.stringify({cerrada:true, t: Date.now()})); }catch(e){}
+  guardaPendienteYa(); CUENTA_H = null; CUENTA = null; if(DUENO!=="sin_sesion") cambiaDueno("sin_sesion");   // la cuenta deja de seguir al espacio ANTES del cambio
+  try{ render(); }catch(e){} }
 /* la sincronización solo corre si el código es del propietario activo. Un equipo sin cuenta al que se le asigna un código
    por fuera de la interfaz (p. ej. una versión anterior que dejó ma_sync) se trata como «sumar este equipo»; datos de OTRA
    cuenta nunca se suben con este código: se cambia de propietario. */
@@ -1312,9 +1390,13 @@ function productoSeguro(a, x, rk){ if(rk===undefined) rk = JSON.stringify(restri
 /* lo que la tienda publica del producto (código, alérgenos, trazas) queda en el registro del precio: sirve sin conexión */
 const fichaPrecio = x => Object.assign({}, x && x.ean ? {ean: String(x.ean)} : {}, x && txtCampo(x.alerg) ? {alerg: txtCampo(x.alerg)} : {}, x && txtCampo(x.trazas) ? {trazas: txtCampo(x.trazas)} : {});
 function swPorUrl(url){ if(!SW || !Array.isArray(SW.items)) return null; if(!SW._porUrl){ SW._porUrl = new Map(); SW.items.forEach(x=>{ if(x && x.url) SW._porUrl.set(x.url, x); }); } return SW._porUrl.get(url) || null; }
+/* 10.ª ronda (R9-06): también es un producto CONCRETO el precio sin URL que trae su código de barras o la descripción de
+   la línea de la boleta: antes se aprobaba solo (sin URL = «true»). Un precio genérico del alimento (feria, ODEPA,
+   referencia) no describe un producto: lo decide la seguridad del propio alimento (opcionesCompra). */
+const precioConcreto = p => !!(p && (p.url || p.ean || (p.origen==="boleta" && txtCampo(p.desc))));
 function precioProductoSeguro(p, a, rk){
-  if(!p || !p.url || !hayRestricciones()) return true;
-  const x = swPorUrl(p.url) || {tienda: p.tienda, url: p.url, ean: p.ean, nombre: p.nota || "", alerg: p.alerg || "", trazas: p.trazas || ""};
+  if(!precioConcreto(p) || !hayRestricciones()) return true;
+  const x = (p.url && swPorUrl(p.url)) || {tienda: p.tienda, url: p.url || "", ean: p.ean || null, nombre: p.nota && p.url ? p.nota : (p.desc || p.nota || ""), alerg: p.alerg || "", trazas: p.trazas || "", ingredientes: p.ingredientes || null};
   return productoSeguro(a, x, rk);
 }
 function opcionesCompra(id, gramos){
@@ -4069,9 +4151,11 @@ const frescoSinEtiqueta = x => { const c = x && catPorId(x.al); if(!c || !["Verd
    de la etiqueta vigente para su composición, conflicto de composición) y el alimento base del plan. Antes se perdían el
    nombre original y los alérgenos declarados del alimento enlazado, y lo fresco no buscaba su alimento enlazado. */
 function productoComoAlimento(it, x){
-  const refReal = x && x.url ? (x.ean ? "ean:"+x.ean : "sw:"+x.url) : "", a = refReal ? S.alimentos.find(z=>z.ref===refReal) || null : null;
+  /* 10.ª ronda (R9-04/R9-06): un producto concreto se identifica por su código de barras aunque no tenga URL (boleta,
+     registro manual, precio guardado sin conexión) */
+  const refReal = x && x.ean ? "ean:"+x.ean : x && x.url ? "sw:"+x.url : "", a = refReal ? S.alimentos.find(z=>z.ref===refReal) || null : null;
   const envasado = !!refReal && !frescoSinEtiqueta(x);
-  const p = fichaSeguridad(x ? {nombre: x.nombre, alerg: x.alerg, trazas: x.trazas} : {}, a, it && it.nombre);
+  const p = fichaSeguridad(x ? fichaPublicada(x) : {}, a, it && it.nombre);
   p.cat = it && it.cat || p.cat; p.ref = envasado ? (p.ref || refReal) : "";
   return p;
 }
@@ -4091,17 +4175,36 @@ function productoComoAlimento(it, x){
 const PAL_NEUTRAS = new Set(["de","del","la","las","el","los","y","e","en","con","puede","pueden","contener","contiene","trazas","ingredientes","alergenos","g","gr","kg","ml","cc","l","lt","lts","un","unid","unidades","x","pack"]);
 const palabrasComp = v => sinTildes(txtCampo(v)).split(/[^a-z0-9ñ]+/).filter(w=>w && !PAL_NEUTRAS.has(w) && !/^\d+([.,]\d+)?(g|gr|kg|ml|cc|l|lt|un|u)?$/.test(w));
 const contieneTxt = (todo, parte) => { const t0 = new Set(palabrasComp(todo)); return palabrasComp(parte).every(w=>t0.has(w)); };
+/* 10.ª ronda (R9-04): TODO lo que la tienda (o el registro) publica de un producto y sirve para su seguridad: nombre
+   comercial, nombre original, marca, ingredientes, alérgenos (alerg y alergenos), trazas, código y tamaño del envase.
+   Un campo AUSENTE (no viene) o DESCONOCIDO (null) no es evidencia de nada; uno DECLARADO se mira siempre (antes solo se
+   miraban nombre, alérgenos y trazas: unos ingredientes nuevos con leche no cambiaban nada). Que la tienda declare «sin
+   alérgenos» nunca reemplaza la revisión del envase. */
+function fichaPublicada(x){ const f = {};
+  ["nombre","nombreOriginal","marca","ingredientes","alerg","alergenos","trazas"].forEach(c=>{ const v = c==="ingredientes" ? (x.ingredientes!=null ? x.ingredientes : x.ing) : x[c]; if(v!=null && txtCampo(v)!=="") f[c] = v; });
+  if(x.ean) f.ean = String(x.ean); if((x.u==="g" || x.u==="ml") && n(x.tam) > 0) f.envase = n(x.tam); return f; }
 function fichaSeguridad(pub, a, nombreBase){
   pub = pub || {}; const f = {id:"__producto", cat: pub.cat || (a && a.cat) || "", nombreBase: txtCampo(nombreBase)};
   const src = a || pub;
   COMP_CAMPOS.forEach(c=>{ if(src[c]!==undefined && src[c]!==null) f[c] = JSON.parse(JSON.stringify(src[c])); });
   if(compConflictoVivo(src)) f.composicionConflicto = src.composicionConflicto;
   if(!a){ if(pub.etiquetaOk) f.etiquetaOk = pub.etiquetaOk; return f; }
-  const otra = !(contieneTxt([a.nombre, a.nombreOriginal, a.marca].map(txtCampo).join(" "), pub.nombre)
-    && contieneTxt([a.alerg, a.alergenos, a.ingredientes].map(txtCampo).join(" "), pub.alerg) && contieneTxt(a.trazas, pub.trazas));
-  if(!otra){ if(a.etiquetaOk) f.etiquetaOk = a.etiquetaOk; return f; }
-  f.nombre = [a.nombre, pub.nombre].map(txtCampo).filter(Boolean).join(" ");
-  f.alerg = [a.alerg, pub.alerg].map(txtCampo).filter(Boolean).join(" "); f.trazas = [a.trazas, pub.trazas].map(txtCampo).filter(Boolean).join(" ");
+  const ident = [a.nombre, a.nombreOriginal, a.marca, a.variedad].map(txtCampo).join(" "), compo = [a.alerg, a.alergenos, a.ingredientes].map(txtCampo).join(" ");
+  /* marca y nombre original solo cuentan si el producto revisado los tenía DECLARADOS: si no se anotaron, son
+     desconocidos y no se pueden contradecir (ausente ≠ distinto) */
+  const otra = !(contieneTxt(ident, pub.nombre) && (!txtCampo(a.nombreOriginal) || contieneTxt(ident, pub.nombreOriginal)) && (!txtCampo(a.marca) || contieneTxt(ident, pub.marca))
+    && contieneTxt(compo, pub.alerg) && contieneTxt(compo, pub.alergenos) && contieneTxt(compo, pub.ingredientes) && contieneTxt(a.trazas, pub.trazas));
+  /* 10.ª ronda (R9-05): identidad comercial, composición y cantidad del envase van por separado. Otro tamaño NO es otra
+     composición (no se marca incompatible por eso), pero TAMPOCO demuestra que sea la misma: si el envase publicado no es
+     el que se revisó, la revisión no se aplica (queda por revisar). Lo mismo si el código de barras publicado no es el del
+     producto revisado. */
+  const envRev = n((a.etiquetaOk && a.etiquetaOk.envase) || a.gramosPorUnidad) || null;
+  const otroEnvase = !!(pub.envase && envRev && Math.abs(pub.envase - envRev) > 0.5);
+  const otroCodigo = !!(pub.ean && /^ean:/.test(String(a.ref||"")) && String(a.ref).slice(4)!==String(pub.ean));
+  if(!otra){ if(a.etiquetaOk && !otroEnvase && !otroCodigo) f.etiquetaOk = a.etiquetaOk; else if(a.etiquetaOk) f.revisionNoAplica = otroCodigo ? "otro código de barras" : "otro tamaño de envase"; return f; }
+  f.nombre = [a.nombre, pub.nombre, pub.nombreOriginal, pub.marca].map(txtCampo).filter(Boolean).join(" ");
+  f.alerg = [a.alerg, pub.alerg, pub.alergenos].map(txtCampo).filter(Boolean).join(" "); f.trazas = [a.trazas, pub.trazas].map(txtCampo).filter(Boolean).join(" ");
+  if(pub.ingredientes) f.ingredientes = [].concat(a.ingredientes || [], txtCampo(pub.ingredientes) ? [txtCampo(pub.ingredientes)] : []);
   f.composicionDistinta = "la tienda publica datos que no están en la etiqueta revisada";
   return f;
 }
@@ -4450,7 +4553,7 @@ function bloqueEtiquetaAlergias(a){
   return `<div class="${falta.length ? "aviso" : "chico"}" style="margin-top:.6rem">
     ${falta.length ? `⚠ Producto envasado: no conozco sus ingredientes ni sus trazas. Mientras no revises el envase, las recetas con este producto no se usan con tu alergia a <strong>${esc(falta.join(", "))}</strong>.`
       : `✓ Revisaste la etiqueta (${esc(fechaCorta(a.etiquetaOk.fecha||hoyISO()))}): sin ${esc(ok.join(", "))} ni trazas según el envase.`}
-    ${a.etiquetaOk && !etiquetaVigente(a) ? `<div class="chico" data-etiqueta-vieja>${a.etiquetaOk.version ? "La revisión anterior era de otra composición (cambiaron ingredientes, alérgenos, trazas o el nombre)" : "La revisión anterior es de una versión antigua de la app y no indica qué composición revisaste"}: vuelve a revisar el envase.</div>` : ""}
+    ${a.etiquetaOk && !etiquetaVigente(a) ? `<div class="chico" data-etiqueta-vieja>${a.etiquetaOk.pendiente ? "La revisión anterior viene de una versión antigua de la app y no se puede demostrar qué composición revisaste (quedó guardada, pendiente)" : a.etiquetaOk.version ? "La revisión anterior era de otra composición (cambiaron ingredientes, alérgenos, trazas o el nombre)" : "La revisión anterior es de una versión antigua de la app y no indica qué composición revisaste"}: vuelve a revisar el envase.</div>` : ""}
     <div style="margin-top:.4rem">${falta.length
       ? `<button class="btn sec chica" data-etiqueta-ok="${a.id}">Revisé el envase: no tiene ${esc(falta.join(", "))} ni «puede contener»</button>`
       : `<button class="btn gris chica" data-etiqueta-no="${a.id}">Deshacer</button>`}</div></div>`;
@@ -6180,18 +6283,54 @@ const RESTAURA = {   // restauraciones pedidas por la persona: se guardan con el
    datos. Ahora: solo se vuelca en su propietario y código; lo pendiente de una generación cortada se descarta (la próxima
    sincronización de esa cuenta lo vuelve a encontrar, porque la combinación no se aplicó); lo aplicado de otra cuenta se
    guarda en ESA cuenta antes de cambiar (cambiaDueno) y nunca se reutiliza en otra. */
+/* 10.ª ronda (R9-10/R9-11/R9-12): la cola ya no vive solo en memoria. Se guarda en el teléfono, en el espacio de SU
+   propietario (ma_8/<dueño>/borr_pend), en el mismo momento en que la operación afecta datos guardados: si el navegador se
+   cierra, la sincronización falla en una sección posterior o se cambia de cuenta, la copia por revisar NO se pierde. Cada
+   operación lleva: id único (sección + registro + huella de la versión), propietario, código, generación, registro,
+   versión (huella), motivo, estado («pendiente» → «aplicado» → volcada) y la evidencia de cuándo se aplicó. Se quita de la
+   cola solo DESPUÉS de quedar escrita en «Eliminados por revisar» (prefs, escritura inmediata). Repetir la misma operación
+   (reintentos, recargas) no duplica: mismo id. «Eliminados por revisar» ya no se recorta en silencio (antes: 300). */
+const BORR_K = "borr_pend", BORR_FUERA = new Set();   // ids que ESTA pestaña ya volcó o descartó con certeza
+/* se guarda la cola de esta pestaña + lo que otra pestaña del mismo propietario dejó guardado (no se pisa) */
+function guardaColaBorrados(){ try{ const mios = BORR_PEND.filter(x=>x.dueno===DUENO), ids = new Set(mios.map(x=>x.id)),
+    hechos = new Set(((S.prefs||{}).borradosRevisar||[]).map(x=>x.id)), g = ALM.get(BORR_K);
+  const otros = (Array.isArray(g) ? g : []).filter(x=>x && x.dueno===DUENO && !ids.has(x.id) && !BORR_FUERA.has(x.id) && !hechos.has(x.id));
+  const l = mios.concat(otros); if(l.length) ALM.set(BORR_K, l); else ALM.del(BORR_K); }catch(e){} }
 function anotaBorrado(k, c, v, motivo, estado){ if(k==="prefs" && String(c).startsWith("l:borradosRevisar:")) return;
-  const h = hashTxt(JSON.stringify(v)); BORR_PEND.push({id: "br-" + hashTxt(k + "|" + c + "|" + h), k, c, valor: v, motivo, dueno: DUENO, codigo: (typeof SYNC!=="undefined" && SYNC.codigo) || null,
-    gen: typeof SYNC_GEN!=="undefined" ? SYNC_GEN : 0, estado: estado || "pendiente"}); }
-const marcaBorradosAplicados = k => BORR_PEND.forEach(x=>{ if(x.k===k && x.dueno===DUENO && x.estado==="pendiente") x.estado = "aplicado"; });
+  const h = hashTxt(JSON.stringify(v)), id = "br-" + hashTxt(k + "|" + c + "|" + h), ya = BORR_PEND.find(x=>x.id===id && x.dueno===DUENO);
+  const est = estado || "pendiente", gen = typeof SYNC_GEN!=="undefined" ? SYNC_GEN : 0, cod = (typeof SYNC!=="undefined" && SYNC.codigo) || null;
+  if(ya){ ya.gen = gen; ya.codigo = cod; if(est==="aplicado" && ya.estado!=="aplicado"){ ya.estado = "aplicado"; ya.aplicado = {t: Date.now(), por: "pestaña"}; } }
+  else { BORR_FUERA.delete(id); BORR_PEND.push({id, k, c, valor: v, version: h, motivo, dueno: DUENO, codigo: cod, gen, estado: est, aplicado: est==="aplicado" ? {t: Date.now(), por: "pestaña"} : null}); }
+  guardaColaBorrados(); }
+/* la sección ya quedó con el resultado de la combinación (aplicada, o IGUAL a lo que ya había aquí: p. ej. la eliminación
+   local se mantiene frente a una edición remota y la sección local no cambia): la copia por revisar debe conservarse */
+const marcaBorradosAplicados = (k, igual) => { let n = 0; BORR_PEND.forEach(x=>{ if(x.k===k && x.dueno===DUENO && x.estado==="pendiente" && x.gen===SYNC_GEN){ x.estado = "aplicado"; x.aplicado = {t: Date.now(), por: igual ? "sin cambios en la sección" : "sección aplicada"}; n++; } }); if(n) guardaColaBorrados(); return n; };
+/* la sección k terminó bien en esta generación: lo pendiente de generaciones anteriores para k ya no corresponde (la
+   combinación de ahora lo habría vuelto a anotar con el mismo id) */
+const cierraPendientesBorrado = k => { const fuera = BORR_PEND.filter(x=>x.k===k && x.dueno===DUENO && x.estado==="pendiente" && x.gen!==SYNC_GEN);
+  if(!fuera.length) return; fuera.forEach(x=>BORR_FUERA.add(x.id)); BORR_PEND = BORR_PEND.filter(x=>!fuera.includes(x)); guardaColaBorrados(); };
 function vuelcaBorrados(){
   if(!BORR_PEND.length) return 0;
-  const mios = BORR_PEND.filter(x=>x.dueno===DUENO && x.estado==="aplicado"), otros = BORR_PEND.filter(x=>x.dueno!==DUENO);
-  BORR_PEND = otros;   // de otra cuenta: no se tocan aquí (cambiaDueno los guarda en su cuenta); pendientes cortados: se descartan
-  if(!mios.length) return 0; const l = S.prefs.borradosRevisar = S.prefs.borradosRevisar || []; let nuevos = 0;
+  const mios = BORR_PEND.filter(x=>x.dueno===DUENO && x.estado==="aplicado");
+  BORR_PEND = BORR_PEND.filter(x=>!(x.dueno===DUENO && x.estado==="aplicado"));   // de otra cuenta: no se tocan aquí; pendientes: siguen en la cola
+  if(!mios.length){ guardaColaBorrados(); return 0; }
+  const l = S.prefs.borradosRevisar = S.prefs.borradosRevisar || []; let nuevos = 0;
   mios.forEach(x=>{ if(!l.some(y=>y.id===x.id)){ l.push({id: x.id, k: x.k, c: x.c, valor: x.valor, motivo: x.motivo, fecha: new Date().toISOString()}); nuevos++; } });
-  if(l.length > 300) S.prefs.borradosRevisar = l.slice(-300); if(nuevos) guardar("prefs"); return nuevos;
+  mios.forEach(x=>BORR_FUERA.add(x.id));
+  if(nuevos){ guardar("prefs"); escribeLocal("prefs"); delete sucio.prefs; }   // escrito YA (no a los 250 ms) …
+  guardaColaBorrados();                                                         // … y recién entonces sale de la cola
+  return nuevos;
 }
+/* al abrir (o al entrar a una cuenta): lo que quedó en la cola de ESTA cuenta se recupera. Lo aplicado va a «por revisar»;
+   lo pendiente cuyo registro ya no está aquí (la eliminación sigue vigente) también, para no perder la otra versión */
+function recuperaBorrados(){
+  const l = ALM.get(BORR_K); if(!Array.isArray(l) || !l.length) return 0;
+  BORR_PEND = BORR_PEND.filter(x=>x.dueno!==DUENO);
+  l.forEach(x=>{ if(!x || x.dueno!==DUENO || !x.id) return;
+    if(x.estado==="aplicado") BORR_PEND.push(x);
+    else if(S[x.k]!==undefined && !(x.c in descompone(x.k, S[x.k]))) BORR_PEND.push(Object.assign({}, x, {estado:"aplicado", aplicado:{t: Date.now(), por:"recuperado al abrir"}}));
+    else BORR_PEND.push(Object.assign({}, x, {gen: -1})); });   // de una vuelta anterior: la próxima combinación decide
+  return vuelcaBorrados(); }
 function restauraBorrado(id){
   const l = S.prefs.borradosRevisar || [], x = l.find(y=>y.id===id); if(!x) return false;
   const recs = descompone(x.k, S[x.k]); recs[x.c] = x.valor; S[x.k] = recompone(x.k, recs, S[x.k]);
@@ -6286,7 +6425,8 @@ function combinaSync(k, recs, rem){
         const vivos = [loc, re].filter(x=>x.vivo);
         if(vivos.length){
           SEG_REVISAR = [];
-          const v = vivos.length===2 ? uneVersiones(k, c, g.vivo ? g.v : vivos[0].v, (g===loc ? re : loc).v) : vivos[0].v;
+          const bv = (SYNC.baseV && SYNC.baseV[k] || {})[c];   // 10.ª ronda (R9-02): la MISMA unión de registro que las pestañas
+          const v = vivos.length===2 ? uneRegistro(k, c, bv, g.vivo ? g.v : vivos[0].v, (g===loc ? re : loc).v) : vivos[0].v;
           if(vivos.length===1 && !g.vivo) SEG_REVISAR.push({c, motivo:"borrado en un equipo y cambiado en otro: se conserva"});
           if(JSON.stringify(v)!==JSON.stringify(g.vivo ? g.v : undefined)){ SYNC.L = n(SYNC.L) + 1; g = {s:[SYNC.L, equipoSync()], v, vivo:true, local:true, unido:true}; }
           conflictos.push({k, c, union:true, revisar: SEG_REVISAR.length ? SEG_REVISAR.map(x=>x.motivo) : null, gana: g.s, pierde: (g===loc ? re : loc).s, valor: vivos.map(x=>x.v)});
@@ -6356,14 +6496,7 @@ function uneTresVias(k, base, mio, suyo){
       const cM = enM!==enB || (enM && !eq(m, b)), cO = enO!==enB || (enO && !eq(o, b));
       if(!cM){ if(enO) out[c] = o; return; }
       if(!cO || (enM===enO && (!enM || eq(m, o)))){ if(enM) out[c] = m; return; }
-      if(enM && enO){
-        let m2 = m, o2 = o;
-        if(enB && esObjSimple(b) && esObjSimple(m) && esObjSimple(o)){ m2 = Object.assign({}, m); o2 = Object.assign({}, o);
-          new Set([...Object.keys(m), ...Object.keys(o)]).forEach(f=>{ const mIgual = eq(m[f], b[f]), oIgual = eq(o[f], b[f]);
-            if(mIgual && !oIgual){ if(o[f]===undefined) delete m2[f]; else m2[f] = o[f]; }
-            if(oIgual && !mIgual){ if(m[f]===undefined) delete o2[f]; else o2[f] = m[f]; } }); }
-        if(eq(m2, o2)){ out[c] = m2; return; }
-        const v = uneVersiones(k, c, m2, o2); out[c] = v!==undefined ? v : m2; return; }   // dato común: el cambio de esta pestaña (el más reciente)
+      if(enM && enO){ const v = uneRegistro(k, c, enB ? b : undefined, m, o); out[c] = v!==undefined ? v : m; return; }   // dato común: el cambio de esta pestaña (el más reciente)
       const vivo = enM ? m : o;
       if(esSeguridad(k, c)){ out[c] = vivo; SEG_REVISAR.push({c, motivo:"eliminado en una pestaña y cambiado en otra a la vez: se conserva"}); return; }
       anotaBorrado(k, c, vivo, enM ? "se eliminó en otra pestaña mientras aquí se editaba" : "se editó en otra pestaña mientras aquí se eliminaba", "aplicado"); borro = true;
@@ -6373,6 +6506,63 @@ function uneTresVias(k, base, mio, suyo){
   const d0 = DUENO;   // R8-04/R8-05: lo diferido se escribe solo si sigue abierta la MISMA cuenta (si cambió, cambiaDueno ya guardó la cola)
   if(rev.length || borro) setTimeout(()=>{ if(DUENO!==d0) return; if(rev.length) anotaAvisosSeguridad(rev.map(x=>({k, c:x.c, motivos:[x.motivo], fecha: hoyISO()}))); vuelcaBorrados(); }, 0);
   return recompone(k, out, Object.assign({}, suyo, k==="prefs" && mio ? Object.fromEntries(PREF_LOCALES.filter(p=>mio[p]!==undefined).map(p=>[p, mio[p]])) : {}));
+}
+/* 10.ª ronda (R9-01/R9-02): unión de UN registro cambiado en dos lugares a la vez, con la versión de partida (base) si se
+   conoce. La usan las pestañas (uneTresVias) y la sincronización (combinaSync); las reglas por tipo siguen en uneVersiones.
+   1) Los campos que cambió SOLO uno de los dos se suman (calorías aquí, proteína allá) …
+   2) … salvo un campo de SEGURIDAD cuyo cambio QUITA protección (un alérgeno, traza o alergia que desaparece, una edad de
+      menor que pasa a adulto, una situación protegida que cambia, una revisión de etiqueta nueva sobre una composición que el
+      otro lado cambió, un conflicto que se cierra sin decisión explícita): ese campo NO se copia al otro lado. Antes la suma
+      de campos dejaba los dos registros iguales y uneVersiones no llegaba a ver el choque: una pestaña quitaba «soya»
+      mientras otra cambiaba las calorías y la soya se perdía. Ahora los dos lados quedan distintos en ese campo, uneVersiones
+      aplica la regla conservadora (alérgenos unidos, composición en conflicto pendiente, edad o situación por confirmar) y
+      queda un aviso por revisar. Una eliminación hecha SIN otro cambio a la vez en el mismo registro no pasa por aquí: se
+      respeta (es la eliminación consciente de la persona).
+   3) Una resolución EXPLÍCITA de un conflicto (estado «resuelto», hecha con «Esta es la del envase» o al confirmar la edad
+      o la situación) sí se suma, con los campos que decidió, si el otro lado no tocó esos mismos campos. */
+const CONF_CAMPOS = () => ({composicionConflicto: COMP_CAMPOS, edadConflicto: ["edad"], etapaConflicto: ["etapa"]});
+const camposSeg = (k, c) => k==="alimentos" ? [...COMP_CAMPOS, "etiquetaOk", "composicionConflicto"]
+  : k==="prefs" && String(c).startsWith("l:miembros:") ? ["alergias", "excluye", "estilo", "edad", "etapa", "edadConflicto", "etapaConflicto"] : null;
+const palabrasSeg = x => new Set(sinTildes(Array.isArray(x) ? x.join(" ") : (x && typeof x==="object" ? JSON.stringify(x) : String(x ?? ""))).split(/[^a-z0-9ñ]+/).filter(Boolean));
+function quitaProteccion(f, b, v, otro){
+  if(JSON.stringify(b)===JSON.stringify(v)) return false;
+  if(f==="etiquetaOk") return v!=null && COMP_CAMPOS.some(x=>otro.has(x));   // revisión nueva o cambiada sobre una composición que el otro lado cambió
+  if(/Conflicto$/.test(f)) return F3.confVivo(b) && !F3.confVivo(v);          // cerrar un conflicto (si fue explícito se acepta, ver uneRegistro)
+  if(f==="edad"){ const prot = x => { const e = F3.edadNum(x); return e==null || e<18; }; return prot(b) && !prot(v); }
+  if(f==="etapa") return etapaProt(b);
+  if(f==="estilo") return rangoEstilo(v) < rangoEstilo(b);
+  const B = palabrasSeg(b), V = palabrasSeg(v); return [...B].some(w=>!V.has(w));   // alérgenos, trazas, ingredientes, nombre, alergias…
+}
+function uneRegistro(k, c, base, m, o){
+  const eq = (x, y) => JSON.stringify(x)===JSON.stringify(y);
+  if(eq(m, o)) return m;
+  let m2 = m, o2 = o;
+  if(base!==undefined && esObjSimple(base) && esObjSimple(m) && esObjSimple(o)){
+    const crit = camposSeg(k, c) || [], todos = [...new Set([...Object.keys(base), ...Object.keys(m), ...Object.keys(o)])];
+    const cambia = x => new Set(todos.filter(f=>!eq(x[f], base[f]))), cM = cambia(m), cO = cambia(o);
+    /* lo que una resolución explícita de ESTE lado decidió (el conflicto y sus campos) */
+    const decide = (x, cx) => { const s = new Set(); Object.entries(CONF_CAMPOS()).forEach(([cf, fs])=>{ if(cx.has(cf) && F3.confVivo(base[cf]) && x[cf] && x[cf].estado==="resuelto"){ s.add(cf); fs.forEach(f=>s.add(f)); } }); return s; };
+    const dM = decide(m, cM), dO = decide(o, cO), retenidos = [];
+    /* las DOS versiones cambiaron la composición (aunque sean campos distintos: trazas aquí, alérgenos allá): no se arma
+       una tercera composición que nadie revisó; se conservan las dos en un conflicto hasta una resolución explícita */
+    const ambasComp = k==="alimentos" && COMP_CAMPOS.some(f=>cM.has(f)) && COMP_CAMPOS.some(f=>cO.has(f));
+    m2 = Object.assign({}, m); o2 = Object.assign({}, o);
+    todos.forEach(f=>{
+      const copia = (de, a, cx, dx, cy) => { if(!cx.has(f) || cy.has(f)) return;
+        /* edad o etapa que CRUZA la frontera de protección (adulto ↔ menor, embarazo/lactancia ↔ ninguna): no se pliega;
+           la une uneVersiones, que conserva la más protectora y ANOTA los dos valores (edadConflicto / etapaConflicto,
+           8.ª ronda R7-01). Un cambio que no cruza la frontera (9 → 10 años) se pliega como cualquier otro campo. */
+        if((f==="edad" || f==="etapa") && crit.includes(f) && !dx.has(f) && !eq(de[f], a[f])){
+          const prot = f==="edad" ? (x => { const e = F3.edadNum(x); return e==null || e<18; }) : etapaProt;
+          if(prot(de[f])!==prot(a[f])) return; }
+        if(ambasComp && COMP_CAMPOS.includes(f) && !dx.has(f)) return;
+        if(crit.includes(f) && !dx.has(f) && quitaProteccion(f, base[f], de[f], cy)){ retenidos.push(f); return; }
+        if(de[f]===undefined) delete a[f]; else a[f] = de[f]; };
+      copia(o, m2, cO, dO, cM); copia(m, o2, cM, dM, cO); });
+    if(retenidos.length) SEG_REVISAR.push({c, motivo: "se quitó «" + [...new Set(retenidos)].join(", ") + "» en un lugar mientras en otro se cambiaba el mismo registro: se conserva la protección hasta que lo confirmes"});
+  }
+  if(eq(m2, o2)) return m2;
+  const v = uneVersiones(k, c, m2, o2); return v!==undefined ? v : m2;
 }
 /* aplica en memoria una sección que llegó de otra pestaña (o la unión con ella), con los valores de fábrica que falten */
 function aplicaDePestana(nm, v){
@@ -6463,7 +6653,7 @@ function uneAlimentoSeg(a, b, rev){
       motivo:"la composición (ingredientes, alérgenos, trazas o nombre) es distinta entre versiones", desde: hoyISO()};
     cf = cf ? F3.uneConflicto(cf, nuevo) : nuevo; if(rev) rev("composición distinta entre versiones de «"+String(a.nombre||"").split(",")[0]+"»"); }
   if(cf) v.composicionConflicto = cf; else delete v.composicionConflicto;
-  const vale = x => x.etiquetaOk && x.etiquetaOk.version===ver;
+  const vale = x => x.etiquetaOk && x.etiquetaOk.version===ver && !x.etiquetaOk.pendiente;
   const ok = igual && vale(a) && vale(b) ? Object.assign({}, a.etiquetaOk, {alergias: interseca(a.etiquetaOk.alergias, b.etiquetaOk.alergias), fecha: [a.etiquetaOk.fecha, b.etiquetaOk.fecha].sort()[0] || null, version: ver}) : null;
   if(ok && ok.alergias.length && !compConflictoVivo(v)) v.etiquetaOk = ok; else delete v.etiquetaOk;
   return v; }
@@ -6497,7 +6687,12 @@ function sumaSeguridad(k, gana, otra, motivo){
 }
 /* sellos que este equipo sabe que el servidor tiene (después de cada sincronización de la sección): sirven para saber si
    un registro cambió AQUÍ y ALLÁ a la vez */
-function baseSync(k){ const o = {}; Object.entries((SYNC.est||{})[k]||{}).forEach(([c,e])=>{ o[c] = [e[1], e[2]]; }); Object.entries((SYNC.tum||{})[k]||{}).forEach(([c,t])=>{ o[c] = [t[0], t[1]]; }); (SYNC.base = SYNC.base||{})[k] = o; }
+function baseSync(k, valores){ const o = {}; Object.entries((SYNC.est||{})[k]||{}).forEach(([c,e])=>{ o[c] = [e[1], e[2]]; }); Object.entries((SYNC.tum||{})[k]||{}).forEach(([c,t])=>{ o[c] = [t[0], t[1]]; }); (SYNC.base = SYNC.base||{})[k] = o;
+  /* 10.ª ronda (R9-01/R9-02): también el VALOR que tiene el servidor de cada registro de seguridad (alimentos, integrantes):
+     es la versión de partida con la que uneRegistro suma los campos que cambió solo un equipo sin perder una restricción.
+     Solo se guarda si coincide con el sello (si el valor no se conoce, la unión es la conservadora sin suma de campos). */
+  const bv = {}; if(valores) Object.entries(valores).forEach(([c, v])=>{ if(camposSeg(k, c) && esObjSimple(v) && (SYNC.est[k]||{})[c] && SYNC.est[k][c][0]===hashTxt(JSON.stringify(v))) bv[c] = JSON.parse(JSON.stringify(v)); });
+  (SYNC.baseV = SYNC.baseV||{})[k] = bv; if(!Object.keys(bv).length) delete SYNC.baseV[k]; }
 /* QA fase 3 · 4.ª ronda (B3): la MISMA boleta (misma identidad, g.ref) anotada en dos equipos con id distinto queda… (detalle: docs/QA_FASE_3.md) */
 const nCorrecciones = g => (g.historial||[]).filter(h=>h && h.tipo==="corrección").length;
 /* 6.ª ronda (R5-07): cada evento del historial de un gasto tiene identidad (ev; los antiguos, su contenido). La VERSIÓN de un
@@ -6568,6 +6763,23 @@ function uneGasto(a, b){
 function ganaGasto(a, b){ const ca = nCorrecciones(a), cb = nCorrecciones(b); if(ca!==cb) return ca > cb ? a : b; return String(a.id) < String(b.id) ? a : b; }
 /* mismo id en dos equipos: la versión con más historial (cada cambio lo alarga); si empatan, una regla fija sobre el contenido */
 function versionGasto(a, b){ const ha = (a.historial||[]).length, hb = (b.historial||[]).length; if(ha!==hb) return ha > hb ? a : b; return JSON.stringify(a) >= JSON.stringify(b) ? a : b; }
+/* 10.ª ronda (R9-02): dinero al importar un respaldo (ver el manejador de «importar»). Devuelve el aviso o "". */
+function importaDinero(d, prefsAntes, comprasAntes){
+  const ids = l => new Set((l||[]).filter(Boolean).map(x=>String(x.id)));
+  let extra = 0;
+  if(d.prefs!==undefined && prefsAntes){ const traidos = ids(d.prefs && d.prefs.gastos);
+    extra += (prefsAntes.gastos||[]).filter(g=>g && g.id && !traidos.has(String(g.id))).length;
+    S.prefs = combinaDinero(prefsAntes, S.prefs); }
+  if(d.compras!==undefined && comprasAntes && Array.isArray(comprasAntes.compromisos) && comprasAntes.compromisos.length){
+    S.compras = S.compras && typeof S.compras==="object" ? S.compras : {};
+    const tum = (SYNC && SYNC.tum && SYNC.tum.compras) || {}, porId = {};
+    (Array.isArray(S.compras.compromisos) ? S.compras.compromisos : []).forEach(c=>{ if(c && c.id!=null) porId[c.id] = c; });
+    comprasAntes.compromisos.forEach(c=>{ if(!c || c.id==null) return;
+      if(porId[c.id]) porId[c.id] = uneCompromiso(porId[c.id], c);
+      else if(!tum["l:compromisos:" + idReg(c)]){ porId[c.id] = c; extra++; } });
+    S.compras.compromisos = Object.values(porId); }
+  return extra ? `El respaldo no traía ${extra} movimiento${extra===1 ? "" : "s"} de dinero que este equipo sí tenía (boletas, pagos o compromisos): los conservé para no perderlos. Revísalos en Presupuesto.` : "";
+}
 /* combinación de la sección de dinero de dos equipos (paso desde la versión 1): unión de gastos y borrados, sin que el
    resultado dependa de cuál equipo es «local» y cuál «remoto» */
 function combinaDinero(loc, rem){
@@ -6646,9 +6858,10 @@ function sincroniza(){
   vinculaDueno();   // 8.ª ronda (R7-04)
   if(SOLO_LECTURA) return;   // R6-31: una pestaña con versión vieja no sube datos
   if(!SYNC.codigo) return Promise.resolve(null);
+  if(BLOQUEO_PESTANA) return Promise.resolve(null);   // 10.ª ronda (R9-08): una pestaña bloqueada (o confirmando la sesión) no sincroniza
   if(SYNC_CORRE) return SYNC_CORRE.then(()=>sincroniza(), ()=>sincroniza());
   const codigo = SYNC.codigo, gen = SYNC_GEN, dueno0 = duenoSync();
-  const vigente = () => SYNC.codigo===codigo && SYNC_GEN===gen && !cambiandoCuenta() && duenoSync()===dueno0;
+  const vigente = () => SYNC.codigo===codigo && SYNC_GEN===gen && !cambiandoCuenta() && duenoSync()===dueno0 && !BLOQUEO_PESTANA;
   const corta = () => { const e = new Error("La sincronización se canceló porque cambió la cuenta o el código."); e.cancelada = true; return e; };
   SYNC_CORRE = (async ()=>{
     const {llave} = await llavesSync(codigo);
@@ -6686,7 +6899,7 @@ function sincroniza(){
                que este equipo ya tenía se suman a los de la cuenta; borrar aquí no borra una restricción de la cuenta que
                difiere de lo que este equipo tenía. Lo unido queda por revisar y se sube como cambio de este equipo. */
             SEG_REVISAR = []; const segExtra = [], recCuenta = JSON.parse(JSON.stringify(remR));
-            SEG_CONF = []; loc.forEach(c=>{ remR[c] = esSeguridad(k, c) && c in remR && remR[c]!=null ? uneSeguridad(c, ahora[c], remR[c]) : JSON.parse(JSON.stringify(ahora[c])); });
+            SEG_CONF = []; loc.forEach(c=>{ remR[c] = esSeguridad(k, c) && c in remR && remR[c]!=null ? uneRegistro(k, c, undefined, ahora[c], remR[c]) : JSON.parse(JSON.stringify(ahora[c])); });
             vuelcaConflictos(remR).forEach(c=>{ if(!loc.includes(c)) loc.push(c); });   // 8.ª ronda (R7-01)
             const previos = SIN_DATOS_PROPIOS && SIN_DATOS_PROPIOS.has(k) ? {} : Object.fromEntries(Object.keys(ahora).filter(c=>!loc.includes(c)).map(c=>[c, ahora[c]]));
             SEG_REVISAR.push(...sumaSeguridad(k, remR, previos, "restricciones de este equipo sumadas a las de la cuenta"));
@@ -6697,7 +6910,7 @@ function sincroniza(){
             if(SEG_REVISAR.length) anotaAvisosSeguridad(SEG_REVISAR.map(x=>({k, c:x.c, motivos:[x.motivo], fecha: hoyISO()})));
             loc.push(...segExtra);
             aplicaSeccion(k, recompone(k, remR, S[k])); bajadas++; bloqSync.push(...validaPlanSync());
-            SYNC.rev[k] = base; SYNC.ok[k] = firmaSync(k); baseSync(k);
+            SYNC.rev[k] = base; SYNC.ok[k] = firmaSync(k); baseSync(k, recCuenta);
             if(loc.length || quitados.length){ SYNC.sucio[k] = 1; SYNC.ok[k] = null; revs[k] = base; guardaSync(); continue; }
             delete SYNC.sucio[k]; break;
           }
@@ -6727,6 +6940,7 @@ function sincroniza(){
           if(c.conflictos.length){ SYNC.conflictos = (SYNC.conflictos||[]).concat(c.conflictos.map(x=>Object.assign(x, {rev: base}))).slice(-50);
             /* 6.ª ronda (R5-02): lo que quedó protegido «por si acaso» queda anotado para que la persona lo revise (Perfil) */
             const rv = c.conflictos.filter(x=>x.revisar); if(rv.length) anotaAvisosSeguridad(rv.map(x=>({k:x.k, c:x.c, motivos:x.revisar, fecha: hoyISO()}))); }
+          if(JSON.stringify(c.recs)===antes) marcaBorradosAplicados(k, true);   // 10.ª ronda (R9-11): la sección local ya es el resultado
           if(JSON.stringify(c.recs)!==antes){ aplicaSeccion(k, recompone(k, c.recs, S[k])); bajadas++; bloqSync.push(...validaPlanSync());
             // lo que la normalización cambió (p. ej. una boleta repetida) se sella como cambio de aquí
             const r2 = sellaLocal(k); if(JSON.stringify(r2)!==JSON.stringify(c.recs)) c.subir = true; recs = r2; }
@@ -6741,7 +6955,7 @@ function sincroniza(){
           if(!r.ok) throw new Error(r.j.error || "No se pudo subir "+k+".");
           base = r.j.rev; subidas++;
         }
-        SYNC.rev[k] = base; SYNC.ok[k] = firmaSync(k); baseSync(k);
+        SYNC.rev[k] = base; SYNC.ok[k] = firmaSync(k); baseSync(k, recs); cierraPendientesBorrado(k);
         /* R4-01 / 6.ª ronda (R5-01): lo cambiado MIENTRAS se subía no estaba en lo subido: se vuelve a sellar y a subir en
            esta misma sincronización (reintento); si no alcanza, queda pendiente (también tras recargar: SYNC.sucio se guarda) */
         if((SYNC_MOD[k]||0)!==mod0 || JSON.stringify(descompone(k, S[k]))!==JSON.stringify(recs)){ SYNC.sucio[k] = 1; SYNC.ok[k] = null; revs[k] = base; guardaSync();
@@ -6762,7 +6976,7 @@ function sincroniza(){
     if(pendiente) setTimeout(()=>sincroniza().catch(()=>{}), 800);
     return {bajadas, subidas, conflictos, pendiente};
   })().catch(e=>{ /* 7.ª ronda (R6-20): si cambió la cuenta, el código o la generación, NADA se toca (los datos ya son de otra cuenta) */
-    if(!e.cancelada && vigente()) try{ validaPlanSync(); cierraCuarentena(false); }catch(e2){}
+    if(!e.cancelada && vigente()) try{ validaPlanSync(); cierraCuarentena(false); vuelcaBorrados(); }catch(e2){}   // 10.ª (R9-10): lo ya aplicado no espera a la próxima vuelta
     if(!e.cancelada && vigente() && SYNC.codigo===codigo){ SYNC.error = e.message || "Error al sincronizar."; guardaSync(); } throw e; })
      .finally(()=>{ SYNC_CORRE = null; });
   return SYNC_CORRE;
@@ -7201,6 +7415,7 @@ ${m.seguro ? `  <div class="tarjeta" id="perfil-seguro">
   <div class="tarjeta">
     <h2>Tus datos</h2>
     <div class="chico">${S.alimentos.length} alimentos · ${S.precios.length} precios · ${S.recetas.length} recetas · ${S.registro.length} registros</div>
+    ${versionAntiguaAjena() ? `<div class="chico" style="margin-top:.5rem" data-version-antigua-ajena="${versionAntiguaAjena()}">En este navegador hay ${versionAntiguaAjena()} dato${versionAntiguaAjena()===1 ? "" : "s"} de una versión anterior de la app guardado${versionAntiguaAjena()===1 ? "" : "s"} aparte que no son de esta cuenta (o no se sabe de quién son). No se muestran aquí ni se borran.</div>` : ""}
     ${versionAntigua().length ? `<div class="aviso" style="margin-top:.5rem" data-version-antigua="${versionAntigua().length}">Una versión anterior de la app cambió datos en este teléfono después de actualizar (${esc([...new Set(versionAntigua().map(x=>x.clave))].join(", "))}). No se sabe de qué cuenta son: no los mezclé con los de esta cuenta ni los asigné a ninguna; quedaron guardados aparte. <button class="btn chica sec" id="ver-version-antigua">Ver y copiar</button></div>` : ""}
     <div class="grid2" style="margin-top:.6rem">
       <button class="btn sec" id="exportar">Exportar respaldo</button>
@@ -8400,11 +8615,11 @@ const normComp = v => Array.isArray(v) ? v.map(x=>String(x==null ? "" : x).trim(
 const composicionDe = a => Object.fromEntries(COMP_CAMPOS.map(c=>[c, normComp(a && a[c])]));
 const versionComposicion = a => hashTxt(JSON.stringify(composicionDe(a)));
 const compConflictoVivo = a => !!(a && a.composicionConflicto && a.composicionConflicto.estado!=="resuelto");
-const etiquetaVigente = a => !!(a && a.etiquetaOk && a.etiquetaOk.version && a.etiquetaOk.version===versionComposicion(a) && !compConflictoVivo(a)
+const etiquetaVigente = a => !!(a && a.etiquetaOk && a.etiquetaOk.version && !a.etiquetaOk.pendiente && a.etiquetaOk.version===versionComposicion(a) && !compConflictoVivo(a)
   && (a.etiquetaOk.ref==null || a.etiquetaOk.ref===(a.ref||"")));
 /* 9.ª ronda (R8-02): una revisión guarda su evidencia: producto (id y ref), versión EXACTA de la composición revisada,
    alérgenos verificados, fecha, procedencia (equipo) y estado del conflicto de composición en ese momento */
-const revisionEtiqueta = (a, alergias) => ({alimento: a.id || null, ref: a.ref || "", version: versionComposicion(a), alergias, fecha: hoyISO(),
+const revisionEtiqueta = (a, alergias) => ({alimento: a.id || null, ref: a.ref || "", version: versionComposicion(a), alergias, fecha: hoyISO(), envase: n(a.gramosPorUnidad) > 0 ? n(a.gramosPorUnidad) : null,
   equipo: typeof equipoSync==="function" ? equipoSync() : null, conflicto: compConflictoVivo(a) ? "pendiente" : a.composicionConflicto ? "resuelto" : "ninguno"});
 const valoresComp = a => compConflictoVivo(a) ? (a.composicionConflicto.valores||[]).map(x=>x && x.v || {}) : [];
 const textoSeguridad = a => a ? [a, ...valoresComp(a)].flatMap(z=>[z.nombre, z.nombreOriginal, z.ingredientes, z.alerg, z.alergenos]).map(txtCampo).filter(Boolean).join(" ") : "";
@@ -8619,15 +8834,31 @@ function planificaSemana(modo, evita){
   const m = metas(), seg = !!m.seguro;
   const cob = r => r.resumen.porDia.map(x=>({k:x.k, ck: seg ? null : Math.min(1, x.k/m.kcal), cp: seg ? null : Math.min(1, x.p/m.prot)}));
   const ref = cob(libre);
-  const ajustado = planificaSemanaBase(modo, evita, {piso: ref});
-  const c2 = cob(ajustado);
+  let ajustado = planificaSemanaBase(modo, evita, {piso: ref});
+  let c2 = cob(ajustado);
   /* Cobertura = lo estimado como necesidad, con tope 100 % (lo que pasa de la meta es extra, no necesidad). Tolerancia por
      día: 2 % en kcal (las porciones van en cuartos) y 1 % en proteína. Si la presión de precio baja la cobertura, o no
      abarata la caja, se queda la semana sin presión. */
-  const peor = c2.some((c,d)=> seg ? (ref[d].k>0 && c.k < ref[d].k*(1-TOL_COB.kcal)) : (c.ck < ref[d].ck - TOL_COB.kcal || c.cp < ref[d].cp - TOL_COB.prot));
+  const peorDia = c2.some((c,d)=> seg ? (ref[d].k>0 && c.k < ref[d].k*(1-TOL_COB.kcal)) : (c.ck < ref[d].ck - TOL_COB.kcal || c.cp < ref[d].cp - TOL_COB.prot));
+  /* 10.ª ronda (R8-N1): la tolerancia por día cubre el redondeo de las porciones (cuartos), pero la SEMANA no puede quedar
+     con menos cobertura que la semana sin presión de precio: la suficiencia no se reduce para ajustarse al presupuesto.
+     Antes, varios días un poco por debajo (cada uno dentro de su tolerancia) sumaban una semana peor (−2,07 puntos en P02).
+     Si así no cabe en el presupuesto, el resumen lo dice (factibilidad económica aparte de la suficiencia estimada). */
+  const prom = (l, f) => l.length ? l.reduce((a,x)=>a+f(x),0)/l.length : 0, EPS = 1e-4;
+  const cobSemana = l => seg ? null : {k: prom(l, c=>c.ck), p: prom(l, c=>c.cp)};
+  const sL = cobSemana(ref), sA = cobSemana(c2);
+  let peorSemana = !seg && (sA.k < sL.k - EPS || sA.p < sL.p - EPS);
+  let peor = peorDia || peorSemana;
+  /* si solo la semana quedaba corta, un segundo intento SIN holgura por día busca otra semana barata que no pierda cobertura */
+  if(peorSemana && !peorDia){ const a2 = planificaSemanaBase(modo, evita, {piso: ref, pisoEstricto: true}), c3 = cob(a2), s3 = cobSemana(c3);
+    const ok3 = !c3.some((c,d)=>c.ck < ref[d].ck - TOL_COB.kcal || c.cp < ref[d].cp - TOL_COB.prot) && !(s3.k < sL.k - EPS || s3.p < sL.p - EPS);
+    if(ok3){ ajustado = a2; c2 = c3; peorSemana = false; peor = false; } }
   const noAbarata = !(ajustado.resumen.caja < libre.resumen.caja);
   const r = peor || noAbarata ? libre : ajustado;
   r.resumen.suficienciaProtegida = peor;
+  r.resumen.coberturaSemana = seg ? null : {sinPresion: sL, conPresion: cobSemana(c2), motivo: peorDia ? "un día bajaba más que la tolerancia" : peorSemana ? "la semana bajaba su cobertura" : null};
+  /* factibilidad económica, separada de la suficiencia: ¿la semana elegida cabe en el máximo? (null = sin máximo o costo incompleto) */
+  r.resumen.cabeEnMaximo = maxP==null || !(r.resumen.caja>0) ? null : r.resumen.caja <= maxP;
   r.resumen.referenciaLibre = {caja: Math.round(libre.resumen.caja), kcalDia: libre.resumen.kcalDia, protDia: libre.resumen.protDia,
     porDia: libre.resumen.porDia.map(x=>({k:x.k, p:x.p})), metaKcal: seg ? null : m.kcal, metaProt: seg ? null : m.prot, usada: r===libre,
     // QA fase 3 · 3.ª ronda (C3): el plan sin presión queda guardado para que una prueba lo recalcule de forma independiente
@@ -8753,6 +8984,7 @@ function planificaSemanaBase(modo, evita, opc = {}){   // evita: {k: id de recet
       kcal *= fd; prot *= fd; fib *= fd; carb *= fd; costo += costoDia*fd;
       if(opc.piso && opc.piso[d]){ const rf = opc.piso[d];
         if(seg){ if(rf.k>0) p += 400*Math.max(0, 0.98 - kcal/rf.k); }
+        else if(opc.pisoEstricto) p += 400*Math.max(0, rf.ck - Math.min(1, kcal/m.kcal)) + 400*Math.max(0, rf.cp - Math.min(1, prot/m.prot));   // 10.ª ronda (R8-N1): segundo intento, sin holgura en la búsqueda (la aceptación sigue con TOL_COB)
         else p += 400*Math.max(0, rf.ck - Math.min(1, kcal/m.kcal) - TOL_COB.kcal) + 400*Math.max(0, rf.cp - Math.min(1, prot/m.prot) - TOL_COB.prot); }
       if(seg){ continue; }   // modo seguro: sin metas personales ni umbrales de kcal (cada comida ya se compara con su porción típica)
       p += W.nut * 8 * Math.pow((kcal - m.kcal)/m.kcal, 2);
@@ -9515,6 +9747,10 @@ function modalCambiar(dia, franja){
 }
 function render(){
   const v = $("#vista");
+  if(BLOQUEO_PESTANA){ $("#titulo").textContent = "Mi alimentación"; $("#subtitulo").textContent = "";
+    v.innerHTML = BLOQUEO_PESTANA.motivo==="verificando" ? `<div class="tarjeta" data-verificando-sesion role="status">Confirmando tu sesión…</div>`
+      : `<div class="aviso" role="alert" data-otro-dueno="${esc(String(DUENO))}" data-pestana-bloqueada><strong>${esc(BLOQUEO_PESTANA.motivo)}</strong> Por tu privacidad, esta pestaña ya no muestra datos. Lo que tenías pendiente quedó guardado. <button class="btn chica" onclick="location.reload()">Recargar</button></div>`;
+    return; }
   const titulos = {deporte:"Deporte", admin:"Administración", equipamiento:"Equipamiento", hoy:"Inicio", semana:"Mi semana", recetas:"Recetas", compras:"Compras", despensa:"Despensa", alimentos:"Mis alimentos", perfil:"Mi perfil", estadisticas:"Estadísticas", datos:"Estado de los datos", presupuesto:"Presupuesto"};
   $("#titulo").textContent = SUBVISTA==="super" ? "Supermercado" : titulos[TAB];
   const m = metas();
@@ -9891,6 +10127,7 @@ function conecta(){
           /* 8.ª ronda (R7-01/R7-02): las protecciones de ESTE equipo no se pierden al importar: edad y situación con la política
              única (un conflicto queda por confirmar), alergias y restricciones sumadas */
           const segAntes = {perfil: JSON.parse(JSON.stringify(S.perfil||{})), prefs: JSON.parse(JSON.stringify(S.prefs||{})), alimentos: JSON.parse(JSON.stringify(S.alimentos||[]))};
+          const comprasAntes = JSON.parse(JSON.stringify(S.compras||{}));
           CLAVES.forEach(k=>{
             if(d[k]===undefined) return;
             /* QA fase 3 · 3.ª ronda: el plan y la lista se REEMPLAZAN (mezclarlos dejaba comidas del plan anterior junto a las… (detalle: docs/QA_FASE_3.md) */
@@ -9898,6 +10135,11 @@ function conecta(){
           });
           if(!S.tiendas || !S.tiendas.length) S.tiendas = TIENDAS_BASE;
           ["perfil","prefs","alimentos"].forEach(k=>{ if(d[k]!==undefined) S[k] = conSeguridad(k, S[k], segAntes[k], "restricciones de este equipo sumadas al respaldo importado"); });
+          /* 10.ª ronda (R9-02): importar reemplaza los datos, pero NO borra en silencio movimientos de dinero. Las boletas y
+             gastos se unen con la MISMA regla de la sincronización (combinaDinero: eventos unidos, lo eliminado no revive) y
+             los compromisos con uneCompromiso; lo de este equipo que el respaldo no traía se conserva y se avisa. */
+          const dineroAviso = importaDinero(d, segAntes.prefs, comprasAntes);
+          if(dineroAviso) setTimeout(()=>avisa(dineroAviso), 0);
           /* QA fase 3 · 4.ª ronda (B1): el plan del respaldo pasa por las restricciones del hogar ACTUAL (lo bloqueado queda anotado) */
           { const fp = filtraPlanSeguro(S.plan, "respaldo"); S.plan = fp.plan; if(fp.bloqueadas.length) setTimeout(()=>avisa("Respaldo cargado."+textoBloqueadas(fp.bloqueadas)), 0); }
           { const malos = saneaDinero(); if(malos.length) setTimeout(()=>avisa("El respaldo traía datos de dinero que no entendí; los aparté sin sumarlos: "+malos.join(", ")+"."), 0); }
@@ -10094,7 +10336,7 @@ function modalMiCuenta(){
     try{ await apiCuenta("api/auth/clave", "POST", {actual: $("#mc-actual").value, nueva: $("#mc-nueva").value}); cierraModal(); avisa("Contraseña cambiada."); }
     catch(e){ msg.textContent = "⚠ " + e.message; }
   });
-  $("#mc-salir").addEventListener("click", async ()=>{ try{ await apiCuenta("api/auth/salir", "POST", {}); }catch(e){} location.href = "/ingresar"; });
+  $("#mc-salir").addEventListener("click", async ()=>{ cierraSesionAcceso(); try{ await apiCuenta("api/auth/salir", "POST", {}); }catch(e){} location.href = "/ingresar"; });   // 10.ª ronda (R9-07): primero se ocultan los datos
 }
 async function cargaAdmin(){
   ADMIN.error = null;
@@ -10178,7 +10420,7 @@ async function iniciar(){
   $("#estado").textContent = DB ? "Guardado en servidor" : "Solo en este equipo";
   $("#estado").className = DB ? "estado" : "estado local";
   for(const k of CLAVES){
-    const v = await leer(k); BASE_PESTANA[k] = ALM.raw(k);
+    const v = await leer(k); vioPestana(k, ALM.raw(k));
     if(v===null || v===undefined) SIN_DATOS_PROPIOS.add(k);   // 8.ª ronda (R7-01): este equipo nunca guardó esta sección
     if(v !== null && v !== undefined){
       if(Array.isArray(S[k]) || typeof S[k] !== "object") S[k] = v;
@@ -10187,7 +10429,9 @@ async function iniciar(){
   }
   if(!S.tiendas || !S.tiendas.length) S.tiendas = TIENDAS_BASE;
   if(!Array.isArray(S.despensa)) S.despensa = [];
+  await verificaSesion();   // 10.ª ronda (R9-07): antes de mostrar o sincronizar datos de una cuenta, se confirma la sesión
   sellaEtiquetasAntiguas();
+  recuperaBorrados();       // 10.ª ronda (R9-10): lo que quedó en la cola (navegador cerrado, error, corte) vuelve a «por revisar»
   saneaPresupuesto(S.prefs);   // QA fase 3 · F01: un monto guardado inválido no se lee como 0
   { const malos = saneaDinero(); if(malos.length) setTimeout(()=>avisa("Aparté datos de dinero que no entendí (no se suman como $0): "+malos.join(", ")+". Están en Presupuesto."), 800); }
   // primero traer lo más nuevo de la cuenta (antes de que este equipo actualice precios de referencia)
@@ -10217,18 +10461,30 @@ iniciar();
 addEventListener("storage", e=>{   // 8.ª ronda (R7-05): otra pestaña de la MISMA cuenta guardó algo
   const pre = ALM_PRE + DUENO + "/"; if(!e.key || !e.key.startsWith(pre) || e.newValue==null || SOLO_LECTURA) return;
   const nm = e.key.slice(pre.length);
+  if(nm.startsWith("pestana_meta/")){ try{ const m = JSON.parse(e.newValue), s = nm.slice(13); if(m && m.hijo){ const x = META_PESTANA[s] = META_PESTANA[s] || {}; x[m.hijo] = m;
+    const ks = Object.keys(x); if(ks.length > 16) delete x[ks[0]]; } }catch(_){} return; }
   if(nm==="sync"){ try{ const b = JSON.parse(e.newValue); if(b && b.codigo && b.codigo===SYNC.codigo) mezclaSync(SYNC, b); }catch(_){} return; }
   if(!CLAVES.includes(nm)) return;
   let suyo; try{ suyo = JSON.parse(e.newValue); }catch(_){ return; }
   /* esta pestaña tiene un cambio sin guardar en la misma sección: 9.ª ronda (R8-01) se UNE con la política única
      (uneTresVias), no se ponen sus cambios encima */
-  if(sucio[nm]) suyo = uneTresVias(nm, BASE_PESTANA[nm]!=null ? JSON.parse(BASE_PESTANA[nm]) : null, S[nm], suyo);
-  aplicaDePestana(nm, suyo); BASE_PESTANA[nm] = e.newValue;
+  /* 10.ª ronda (R9-01): ¿la otra pestaña partió de lo último que vio ESTA? si no (escribieron casi a la vez), se une con la
+     versión de partida común; lo unido se guarda una vez (no se repite si lo que llegó ya era una unión) */
+  const meta = (META_PESTANA[nm]||{})[hashTxt(e.newValue)], padreRaw = meta && meta.padre && HIST_PESTANA[nm] ? HIST_PESTANA[nm].get(meta.padre) : undefined;
+  const cruzada = padreRaw!==undefined && padreRaw!==BASE_PESTANA[nm] && BASE_PESTANA[nm]!=null;
+  const llegada = e.newValue;
+  if(cruzada) suyo = uneTresVias(nm, JSON.parse(padreRaw), S[nm], suyo);
+  else if(sucio[nm]) suyo = uneTresVias(nm, BASE_PESTANA[nm]!=null ? JSON.parse(BASE_PESTANA[nm]) : null, S[nm], suyo);
+  aplicaDePestana(nm, suyo); vioPestana(nm, llegada);
+  if(cruzada && !meta.union && !sucio[nm] && JSON.stringify(S[nm])!==llegada) escribeLocal(nm, true);
   clearTimeout(window.__repinta); window.__repinta = setTimeout(()=>{ if(!$("#modal") && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) try{ render(); }catch(_){} }, 300); });
-addEventListener("storage", e=>{ if(e.key===ALM_PRE + "dueno" && e.newValue && e.newValue!==DUENO && !document.querySelector("[data-otro-dueno]")){
-  const d = document.createElement("div"); d.className = "aviso"; d.setAttribute("role", "alert"); d.dataset.otroDueno = e.newValue; d.style.cssText = "position:sticky;top:0;z-index:50;margin:0";
-  d.innerHTML = '<strong>En otra pestaña se cambió de cuenta.</strong> Esta pestaña sigue mostrando y guardando solo la cuenta anterior. <button class="btn chica" onclick="location.reload()">Recargar</button>';
-  document.body.prepend(d); } });   // 8.ª ronda (R7-04)
+/* 8.ª ronda (R7-04) · 10.ª ronda (R9-08): en otra pestaña se cambió de cuenta o se cerró la sesión. Esta pestaña ya NO
+   sigue mostrando los datos: lo pendiente se guarda en SU dueño, la sincronización se cancela y se pide recargar (la
+   recarga vuelve a confirmar la sesión antes de mostrar nada). Un guardado diferido que ya estaba en curso termina en el
+   dueño de esta pestaña (nunca en el otro). */
+addEventListener("storage", e=>{
+  if(e.key===ALM_PRE + "dueno" && e.newValue && e.newValue!==DUENO) bloqueaPestana("En otra pestaña se cambió de cuenta o se cerró la sesión.");
+  else if(e.key===ALM_PRE + "sesion" && e.newValue){ try{ const s = JSON.parse(e.newValue); if(s && s.cerrada) bloqueaPestana("Se cerró la sesión en otra pestaña."); }catch(_){} } });
 // Sin internet: sw.js guarda la app y los datos ya usados (solo en el sitio publicado o en localhost, no como archivo suelto)
 if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost"))
   addEventListener("load", ()=> navigator.serviceWorker.register("sw.js").catch(()=>{}));

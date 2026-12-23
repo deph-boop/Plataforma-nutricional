@@ -17,7 +17,7 @@
  * - se conserva la versión ANTERIOR completa (una): las pestañas que siguen abiertas con ella encuentran sus módulos, y
  *   si el conjunto nuevo quedara incompleto (p. ej. el teléfono borró parte de la caché) se abre la anterior completa.
  */
-const VERSION = "ma-2026-12-27-r8";
+const VERSION = "ma-2026-12-28-r10";
 const APP = "Mi%20alimentacion%20v1.4.html";
 const BASE = ["./", "manifest.webmanifest", "iconos/icono-180.png", "iconos/icono-192.png"];
 
