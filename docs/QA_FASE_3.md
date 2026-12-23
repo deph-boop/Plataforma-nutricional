@@ -1549,3 +1549,191 @@ Cadena completa sobre el código final (corrida después de la última correcci�
 - **El resto del mandato**, desde R8-05 en adelante, porque el texto llegó cortado.
 - **R8-N1 (matriz P02)** sigue abierto, sin cambio de tolerancia.
 - **Validación externa:** Safari/WebKit, lectores de pantalla, teléfonos reales y Cloudflare D1 real. No se probaron.
+
+## 16. Décima ronda — estabilización integral y cierre de errores (mandato del propietario sobre `a3a0eac` + evidencia `b08d6b7`)
+
+Mandato «Ronda 10», recibido completo (bloques A a F). Se trabajó en el orden pedido: A y B, después C y D, y al final
+E y F. No se fusionó, no se publicó y no se tocó el PR #5. No se agregaron recetas, imágenes, alimentos, recomendaciones
+clínicas ni servicios externos. No se activó ningún protocolo nutricional. No se cambió ninguna tolerancia ni se quitó o
+debilitó ninguna prueba anterior. Todas las pruebas usan datos y cuentas sintéticos y servidores locales de prueba
+(nunca producción).
+
+### 16.1 Qué se probó y cómo
+- `qa/fase3/ronda10.mjs` es el arnés de la 9.ª ronda con dos agregados:
+  - `versionApp(commit)` sirve una versión ANTIGUA de la app (`git archive`) en el MISMO origen (`/__v/<commit>/`), para
+    probar qué pasa cuando una versión vieja escribe datos y luego abre la actual;
+  - la opción `--r10=<carpeta>` para correr una copia de un grupo (depuración).
+- Servidores: el de sincronización del repositorio (`worker/index.js`) y el de cuentas REAL (`worker/acceso.js`, con
+  `primer-admin`, administración de usuarios, `ingresar`, `salir`, `yo`), los dos sobre SQLite en memoria. No es el D1
+  de Cloudflare.
+- La misma batería corrió sobre una copia de `a3a0eac` (antes) y sobre el código final (después). Las expectativas
+  salen del escenario (aritmética simple, «la alergia sigue»), no del motor de la app.
+- Seis grupos (`qa/fase3/r10/`):
+  - **MEZ-R10 (R9-01).** Dos pestañas, mismo alimento o mismo integrante, cambios simultáneos: alérgeno quitado frente a
+    calorías; traza quitada frente a proteína; alergia de un integrante quitada frente a su peso; embarazo quitado frente
+    a lactancia; etapa frente a calorías de un alimento; integrante eliminado frente a una alergia nueva; resolución
+    explícita frente a una edición nueva. Cada caso en los DOS órdenes de escritura, con una barrera (las dos pestañas
+    parten de la misma versión, comprobado con su huella). Se mira justo después de escribir, 1,5 s después, después de
+    sincronizar, después de recargar y desde un TERCER equipo. Además, los casos 1, 2, 3 y los controles con dos EQUIPOS
+    (sincronización). Controles: eliminación consciente (registros distintos), dos campos de nutrientes, resolución
+    frente a calorías.
+  - **ETQ-R10 (R9-03 … R9-06).** Revisión sin huella creada en `aa6fb3a`, que `aa6fb3a` sella sola, y después se abre la
+    versión actual. Contrato comercial: mismo código de barras con nombre parecido, envase distinto e ingredientes nuevos
+    con leche; ingredientes con suero; campo alérgenos; solo el tamaño; marca; formulación nueva; otro código. Controles:
+    etiqueta incompleta y tamaño escrito igual. Precio de una línea de boleta y precio guardado solo con código de barras.
+  - **SES-R10 (R9-07 … R9-09).** Cuentas A y B en el MISMO navegador con el servidor de cuentas real: cierre de sesión
+    con clic real y un cambio sin guardar; sesión vencida; dos pestañas de A, una cierra sesión mientras la otra tiene
+    un cambio pendiente y una sincronización en curso (primera petición retenida); datos de una versión antigua
+    conectada a la cuenta A vistos desde B y desde A. Un observador guarda TODO texto que la pantalla llegó a mostrar
+    (la alergia ficticia de A no puede aparecer ni un instante en la sesión de B).
+  - **COL-R10 (R9-10 … R9-12).** Los 15 casos del mandato, más 301 copias por revisar (recorte), con el motor real (`sincroniza` → `combinaSync` →
+    `anotaBorrado`/`aplicaSeccion`/`vuelcaBorrados`) y el servidor real. Nada se marca «aplicado» a mano. Cada petición a
+    `/api/sync2/<sección>` se anota (método, sección, resultado, orden). Controles de causalidad: eliminación sin edición
+    y edición sin eliminación (nada «por revisar»).
+  - **DIN-R10 (bloque E).** El escenario del propietario (40.000 / pagado 30.000 / comprometido 8.000 / alternativa
+    5.000 → total 43.000, exceso 3.000) en las 6 rutas reales, con pagos parciales, anulación y restauración repetidas,
+    lectura repetida, recarga y dos equipos más un tercero.
+  - **IMP-R10 (R9-02).** Importar con clic real un respaldo antiguo (sin pagos ni compromisos recientes), un respaldo
+    que trae un pago eliminado, y un control con un pago nuevo.
+
+### 16.2 Resultados antes / después (generado por `python3 qa/fase3/tabla_r10.py`)
+| Grupo | Hallazgo | Antes (a3a0eac) | Después |
+|---|---|---|---|
+| MEZ-R10 | R9-01 | 14 FAIL / 16 PASS | 30 PASS |
+| ETQ-R10 | R9-03 … R9-06 | 9 FAIL / 3 PASS | 12 PASS |
+| SES-R10 | R9-07 … R9-09 | 4 FAIL | 4 PASS |
+| COL-R10 | R9-10 … R9-12 | 8 FAIL / 8 PASS | 16 PASS |
+| DIN-R10 | regresión 40.000 | 6 PASS | 6 PASS |
+| IMP-R10 | R9-02 (importar) | 1 FAIL / 2 PASS | 3 PASS |
+| **Total** | | 36 FAIL / 35 PASS | 71 PASS |
+
+Por hallazgo (el id sale del nombre de cada verificación):
+
+| Hallazgo | Antes (a3a0eac) | Después |
+|---|---|---|
+| R9-01 | 14 FAIL / 16 PASS | 30 PASS |
+| R9-02 | 1 FAIL / 1 PASS | 2 PASS |
+| R9-03 | 1 FAIL | 1 PASS |
+| R9-04 | 3 FAIL | 3 PASS |
+| R9-05 | 3 FAIL / 1 PASS | 4 PASS |
+| R9-06 | 2 FAIL | 2 PASS |
+| R9-07 | 2 FAIL | 2 PASS |
+| R9-08 | 1 FAIL | 1 PASS |
+| R9-09 | 1 FAIL | 1 PASS |
+| R9-10 | 5 FAIL / 5 PASS | 10 PASS |
+| R9-11 | 2 FAIL | 2 PASS |
+| R9-12 | 1 FAIL / 2 PASS | 3 PASS |
+| control / regresión (COL-R10) | 1 PASS | 1 PASS |
+| control / regresión (DIN-R10) | 6 PASS | 6 PASS |
+| control / regresión (ETQ-R10) | 2 PASS | 2 PASS |
+| control / regresión (IMP-R10) | 1 PASS | 1 PASS |
+
+Verificaciones que pasaron de FAIL a PASS: 36 (lista completa: `python3 qa/fase3/tabla_r10.py`). Ninguna pasó de PASS a otro estado. Las que ya pasaban en `a3a0eac`
+(DIN-R10 completo y parte de MEZ, ETQ, COL e IMP) cuentan como PROTECCIÓN contra regresiones, no como arreglos.
+
+Matriz (34 casos), caso P02 (R8-N1), con la MISMA tolerancia (2 puntos en calorías, 1 en proteína):
+
+| | P01 (presupuesto base) | P02 (presupuesto menor) | Diferencia | Resultado |
+|---|---|---|---|---|
+| Antes (`a3a0eac`; `qa/fase3/resultado_matriz.json` de `b08d6b7`) | 98,49 % kcal · 100 % prot | 96,42 % kcal · 100 % prot | −2,07 | FAIL |
+| Después | 98,49 % kcal · 100 % prot | 98,17 % kcal · 100 % prot | −0,31 | PASS |
+
+En P02, lo que se come en la semana vale $27.640, dentro del máximo de $28.229 (antes: $27.905). La compra de hoy con envases completos es $54.878 (antes $56.976): supera el máximo y la app lo dice; lo que sobra queda en la despensa. El plan sigue «no confirmado» porque no hay protocolo nutricional validado (sin cambios).
+
+### 16.3 Hallazgos: causa, corrección y prueba
+
+| ID | Prioridad | Causa | Reproducción | Corrección | Archivo y línea | Prueba | Antes | Después | Estado | Riesgos |
+|---|---|---|---|---|---|---|---|---|---|---|
+| R9-01 | P0 | `uneTresVias` resolvía dos versiones vivas de un registro con `uneVersiones`, que para seguridad «sumaba» y para lo demás elegía una versión: un alérgeno quitado en una pestaña se perdía o volvía según el orden, y un cambio de calorías del otro lado se perdía. Además, dos pestañas podían escribir sin ver la escritura de la otra (carrera del aviso `storage`). | MEZ-R10 casos 1–7, ambos órdenes, pestañas y equipos | `uneRegistro`: une campo por campo los cambios de un solo lado; un campo crítico (alérgenos, trazas, ingredientes, revisión de etiqueta, alergias, exclusiones, estilo, edad, etapa, conflictos) cuyo cambio QUITA protección no se pliega solo: queda la protección y un aviso «por revisar», salvo resolución explícita. Base por registro en la sincronización (`SYNC.baseV`). Escrituras de pestaña con huella del «padre» (`pestana_meta/`, `HIST_PESTANA`) para detectar escrituras cruzadas. | `app/Mi alimentacion v1.4.html` `quitaProteccion` 6527, `uneRegistro` 6536, `uneTresVias` 6490, `combinaSync` 6429, `baseSync` 6690, `vioPestana` 1030, `escribeLocal` 1100, aviso storage 10476 | MEZ-R10 | 14 FAIL / 16 PASS | 30 PASS | Corregido | La confirmación de una eliminación de alérgeno hecha a la vez que otro cambio queda en manos de la persona (aviso). |
+| R9-02 | P0 | Varias rutas unían datos por su cuenta (primera conexión con `uneSeguridad`; importar respaldo reemplazaba pagos y compromisos). | IMP-R10, MEZ-R10 (equipos) | Una sola política: `uneRegistro` en pestañas, sincronización y primera conexión; `importaDinero` al importar (los movimientos de dinero se unen por id; lo eliminado no revive; aviso si se conservaron movimientos que el respaldo no tenía). Inventario de rutas en §16.4. | `importaDinero` 6767, importar 10119–10141, primera conexión 6902 | IMP-R10 | 1 FAIL / 1 PASS (+1 control) | 2 PASS (+1 control) | Corregido | Un respaldo ya no puede «borrar» un pago: para quitarlo hay que anularlo o eliminarlo en la app. |
+| R9-03 | P0 | `aa6fb3a` selló con la huella actual las revisiones antiguas sin huella (`etq_v8`); la versión siguiente las daba por válidas. | ETQ-R10 R9-03 (aa6fb3a servida en el mismo origen) | Migración conservadora una vez por propietario (`etq_v10`): una revisión sin procedencia demostrable (equipo + alimento o ref) queda guardada y PENDIENTE hasta una revisión válida. | `migraRevisionesSinProcedencia` 1132, `etiquetaVigente` 8618 | ETQ-R10 | 1 FAIL | 1 PASS | Corregido | Personas con revisiones antiguas deberán revisarlas otra vez (decisión conservadora). |
+| R9-04 | P0 | `productoComoAlimento` comparaba solo nombre y alérgenos: el mismo código con ingredientes nuevos (leche, suero) o un campo «alérgenos» nuevo pasaba como la misma composición. | ETQ-R10 R9-04 (3 casos) | `fichaPublicada`: contrato completo (código, nombre comercial y original, marca, ingredientes, alérgenos, trazas, envase); `fichaSeguridad` compara composición e identidad por separado; lo ausente no se toma como «sin alérgenos». | `fichaPublicada` 4183, `fichaSeguridad` 4186, `productoComoAlimento` 4153 | ETQ-R10 | 3 FAIL | 3 PASS | Corregido | Más productos quedarán «sin revisar» cuando la tienda cambie datos. |
+| R9-05 | P1 | El tamaño del envase se ignoraba y no había comparación de código ni de marca. | ETQ-R10 R9-05 (tamaño, marca, formulación, otro código) + 2 controles | Identidad (código, marca), composición y tamaño separados: un tamaño distinto o un código distinto deja la revisión «no aplica» (no prueba ni otra composición ni la misma). | `fichaSeguridad` 4186 | ETQ-R10 | 3 FAIL / 1 PASS (+2 controles) | 4 PASS (+2 controles) | Corregido | — |
+| R9-06 | P0 | Un precio de producto concreto sin url (línea de boleta, solo código de barras) se aprobaba sin revisar el producto. | ETQ-R10 R9-06 (2 casos, con control del precio genérico) | `precioConcreto`: boleta y código de barras pasan por `productoSeguro` igual que un precio con url. | `precioConcreto` 1396, `precioProductoSeguro` 1397 | ETQ-R10 | 2 FAIL | 2 PASS | Corregido | Pantallas cubiertas por la misma puerta: ver §15 (14 rutas, RUT-R9, sigue en regresión). |
+| R9-07 | P0 | Cerrar sesión de la cuenta de acceso no cambiaba el espacio de datos del teléfono: B entraba y veía los datos de A. La sesión vencida tampoco. | SES-R10 R9-07 (2 casos) | La identidad se confirma ANTES de mostrar datos (`verificaSesion`, pantalla «Confirmando tu sesión…»); cada cuenta de acceso queda atada a su espacio; al cerrar sesión se guarda lo pendiente en su dueño y se pasa al espacio neutro; una sesión vencida no muestra el espacio atado. | `verificaSesion` 1212, `cierraSesionAcceso` 1223, `mc-salir` | SES-R10 | 2 FAIL | 2 PASS | Corregido | Sin internet y con la sesión ya cerrada, el teléfono no muestra la cuenta hasta confirmar. |
+| R9-08 | P0 | Una pestaña de una cuenta cerrada en otra pestaña seguía mostrando datos y sincronizando. | SES-R10 R9-08 | `bloqueaPestana`: la pestaña se bloquea (sin datos en pantalla), guarda lo pendiente en SU dueño, invalida la sincronización en curso (ninguna petición nueva) y no vuelve a sincronizar. | `bloqueaPestana` 1200, `sincroniza` 6861 | SES-R10 | 1 FAIL | 1 PASS | Corregido | — |
+| R9-09 | P0 | Lo escrito por una versión antigua (`sin_dueno`) se mostraba y se podía copiar desde cualquier cuenta. | SES-R10 R9-09 | Cuarentena: cada entrada anota su candidato (la cuenta de la versión antigua); solo esa cuenta (o administración) ve y copia el contenido; las demás ven solo que existe. Nada se borra. | `autorizadoCuarentena` 1017, `version_antigua` | SES-R10 | 1 FAIL | 1 PASS | Corregido | Entradas sin candidato quedan solo para administración. |
+| R9-10 | P0 | La cola de «eliminados por revisar» vivía solo en memoria: un error, una recarga o el cierre del navegador después de aplicar la combinación la perdían para siempre (los datos ya estaban sin el registro). | COL-R10 #1–#10 | Cola persistente por propietario (`ma_8/<dueño>/borr_pend`), idempotente (id = sección + registro + huella), con estado, evidencia de aplicación y salida SOLO después de quedar escrita en «por revisar»; se recupera al abrir y al entrar a la cuenta; se vuelca también si falla una sección posterior. | `guardaColaBorrados` 6295, `anotaBorrado` 6299, `vuelcaBorrados` 6312, `recuperaBorrados` 6326 | COL-R10 | 5 FAIL / 5 PASS | 10 PASS | Corregido | — |
+| R9-11 | P0 | Si la eliminación local se mantenía frente a una edición remota, la sección local no cambiaba y la copia nunca se marcaba «aplicada»: se descartaba. | COL-R10 #11, #12 | `marcaBorradosAplicados(k, igual)` también cuando el resultado de la combinación es igual a lo local. | `marcaBorradosAplicados` 6307, sincroniza 6943 | COL-R10 | 2 FAIL | 2 PASS | Corregido | — |
+| R9-12 | P1 | «Eliminados por revisar» se recortaba en silencio a 300. | COL-R10 #13, #14/#15, y 301 copias por el motor real | Sin recorte silencioso; restaurar no vuelve a anotar; repetir no duplica. | `vuelcaBorrados` 6312 | COL-R10 | 1 FAIL (300 de 301) / 2 PASS (protección) | 3 PASS | Corregido | Una lista muy larga ocupa más espacio en el teléfono y en la cuenta. |
+| R8-N1 | P1 | Con presión de precio, cada día podía quedar hasta 2 puntos bajo la semana sin presión; varios días así sumaban una semana peor (−2,07 en P02). | matriz P02 | La semana con presión no puede tener MENOS cobertura semanal que la semana sin presión; si solo la semana quedaba corta, un segundo intento sin holgura por día busca otra semana barata. Suficiencia estimada y factibilidad económica se informan por separado (`coberturaSemana`, `cabeEnMaximo`). | `planificaSemana` 8830 | matriz P01/P02/P03 | P02 FAIL (−2,07) | P02 PASS (−0,31) | Corregido | Una o dos búsquedas más del planificador cuando hay presupuesto (la matriz completa tardó 125 s). |
+
+### 16.4 R9-02: inventario de rutas de unión (una sola política)
+| Ruta | Dónde | Qué hace ahora |
+|---|---|---|
+| Dos pestañas, aviso `storage` | `uneTresVias` 6490 ← listener 10476 | campo por campo con `uneRegistro`; escrituras cruzadas detectadas por huella del padre |
+| Antes de escribir (`escribeLocal`) | 1100 → `uneTresVias` | igual |
+| Sincronización (dos versiones vivas) | `combinaSync` 6429 → `uneRegistro` con base `SYNC.baseV` | igual; lo que no es de seguridad sigue en `uneVersiones` 6453 |
+| `uneVersiones` | 6474 | regla de registros no críticos y lotes; para seguridad delega en `uneSeguridad` 6475 (la usa `uneRegistro` solo para lo que sigue distinto después de plegar campos) |
+| Primera conexión | 6902 | `uneRegistro` (antes `uneSeguridad` directo) y `sumaSeguridad` 6905 para lo que solo está en un lado |
+| Sincronización v1 (antigua) | 6917–6926 | `conSeguridad` + `combinaDinero` (sin cambios) |
+| Importar respaldo | 10119–10141 | reemplaza datos, pero `conSeguridad` suma restricciones y `importaDinero` 6767 une movimientos por id sin revivir lo eliminado, con aviso |
+| Recuperar respaldo previo a la sincronización | `respaldo_antes_sync` | solo a pedido de la persona; pasa por la misma ruta de importar |
+| Migraciones de versión | `migraEsquemaLocal`, `migraRevisionesSinProcedencia` 1132 | no unen: copian o marcan pendiente; nada se borra |
+| `aplicaSeccion` | 6831 | único punto que escribe lo combinado; marca la cola de revisión |
+
+No queda una segunda implementación contradictoria: `uneSeguridad` solo se llama desde `uneVersiones` y `sumaSeguridad`
+(registros `i:`), y las dos son pasos de la misma política.
+
+### 16.5 Pruebas históricas (regresión)
+Cadena completa sobre el código final (HTML sha256 `efbe77f2…`, el mismo al comenzar y al terminar la cadena). Las
+cifras salen de `qa/fase3/regresion_r10/` (JSON y registros de cada suite).
+
+| Suite | Resultado (10.ª ronda) | 9.ª ronda |
+|---|---|---|
+| ronda10 | 71 PASS (corrida final, después de agregar la prueba de 301 copias; la cadena había dado 70/70) | — (nueva) |
+| ronda9 | 55 PASS | 55 PASS |
+| ronda8 | 286 PASS / 1 FAIL intermitente (ESQ-R8 R7-24 F) / 1 AUSENTE / 1 BLOCKED / 3 NO_APLICA (292) | 287 PASS / 1 AUSENTE / 1 BLOCKED / 3 NO_APLICA |
+| ronda7 | 111 PASS / 1 BLOCKED | igual |
+| ronda6 | 78 PASS / 1 NOT_RUN / 2 BLOCKED | igual |
+| ronda5 | 53 PASS / 1 NOT_RUN / 1 BLOCKED | igual |
+| ronda4 | 82 PASS / 4 NOT_RUN / 1 BLOCKED | igual |
+| ronda3 | 88 PASS / 1 FAIL intermitente (r3_c2_invalidacion, «ejecución») / 1 NOT_RUN / 1 BLOCKED (91 de 101: el grupo que falló no llegó a sus 11 verificaciones) | 99 PASS / 1 NOT_RUN / 1 BLOCKED |
+| matriz (34 casos) | **26 PASS / 2 FAIL (C01, C02: PR #5)** / 5 NOT_RUN / 1 BLOCKED | 25 PASS / 3 FAIL (C01, C02, P02) |
+| pytest | 93 pasadas / 1 omitida | igual |
+| auditoría | 0 errores (contraste 0, botones < 44 px 0, letra < 11 px 0) | igual |
+| `node scripts/integridad.mjs --verificar` | ok | ok |
+
+**Los dos FAIL intermitentes no se dan por resueltos sin decirlo:**
+- ESQ-R8 R7-24 F (caché sin el módulo de datos y sin internet): en la cadena la página arrancó (el navegador entregó el
+  módulo igual). Repetido solo, 3 veces: 3 PASS (`regresion_r10/repeticion_ESQ-R8_*.json`).
+- ronda3 r3_c2_invalidacion: en la cadena esperó 10 s el botón de confirmar y no llegó. Repetido: la suite ronda3
+  completa 99 PASS / 1 NOT_RUN / 1 BLOCKED, y el grupo solo 2 veces 11/11 (`regresion_r10/repeticion_r3_*.json`).
+- La causa no está demostrada. La más probable es la carga de la máquina durante la cadena (las dos pruebas dependen de
+  tiempos). No se cambió ninguna de las dos pruebas.
+- En `a3a0eac` el grupo MEZ-R10 da entre 12 y 15 FAIL según la corrida (la carrera entre pestañas de la versión antigua
+  depende del orden en que llega el aviso `storage`). En el código final dio 30/30 en todas las corridas.
+
+### 16.5 bis Cambios en pruebas
+- **Ninguna prueba anterior se modificó.** Las regresiones que aparecieron durante la ronda se corrigieron en la app
+  (lista en `docs/RONDA10_REGISTRO.md`):
+  - ETQ-R9 caso 9 (tres composiciones): si las dos versiones cambiaron la composición, se conservan las dos en conflicto
+    (no se arma una tercera composición mezclada);
+  - PER-R8 R7-01 E (30 en A, 12 en B): una edad o etapa que cruza la frontera de protección no se pliega; se anotan los
+    dos valores;
+  - TAB-R9 caso 7 (edad 9 → 10 frente a una alergia nueva): solo se retiene lo que cruza la frontera;
+  - RUT-R9 control (marca publicada, producto revisado sin marca): marca y nombre original ausentes no contradicen;
+  - ronda3 «tolerancias unificadas»: la búsqueda normal conserva su texto con `TOL_COB`; el segundo intento sin
+    holgura va en una rama aparte.
+- En una prueba NUEVA de esta ronda (ETQ-R10 «R9-05 marca») se precisó el escenario: el producto revisado tiene la marca
+  DECLARADA «Marca QA10» y la tienda publica otra. Con la marca sin declarar, la regla correcta es «desconocida no
+  contradice», que es justo lo que protege el control histórico RUT-R9.
+- Una corrida de la cadena se descartó entera porque el HTML se corrigió mientras corría; la cadena se volvió a correr
+  desde cero.
+
+### 16.6 Tamaño y versiones
+- Commits: código y pruebas `ec45a95`; evidencia y documentos: el commit siguiente de la rama (su SHA queda en el comentario del PR #4).
+- HTML: 882.526 → 910.827 bytes (+28.301, +3,2 %). Es el 43,4 % del límite de 2.097.152 (`node scripts/tamano_html.mjs`). Comprimido con gzip: 283.202 → 292.278.
+- Módulo de datos: sin cambios (1.336.030 bytes, huella 86f0cfb184c7). Conjunto HTML + módulo: 2.218.556 → 2.246.857.
+- `app/sw.js`: 9.013 → 9.014 bytes (solo el nombre de la caché: `ma-2026-12-28-r10`). `VERSION_APP` = `2026-12-28-r10`
+  (es una etiqueta; el service worker solo la compara por igualdad). `app/integridad.json` regenerado;
+  `node scripts/integridad.mjs --verificar`: ok.
+- SHA-256 del HTML final: `efbe77f24a98d639cbfa2accfa462e72cb4e2b3fb9dc2bf68059161a1552fa04`.
+- No hay un segundo motor: `uneRegistro` usa `uneVersiones` para lo que sigue distinto, y la cola nueva reemplaza a la
+  anterior (mismas funciones `anotaBorrado` / `vuelcaBorrados`). La mayor parte del aumento son comentarios que explican
+  cada regla.
+
+### 16.7 Pendiente
+- **Validación externa:** Safari/WebKit, lectores de pantalla, teléfonos reales y Cloudflare D1 real. No se probaron.
+- **C01 y C02** de la matriz son la vista mensual del PR #5 (no integrado).
+- La autorización para fusionar o publicar es del propietario, después de una nueva auditoría independiente.

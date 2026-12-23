@@ -1,6 +1,24 @@
 # Progreso
 
-## Estado actual (2026-12-23) — QA FASE 3 · 9.ª RONDA: ESTABILIZACIÓN INTEGRAL (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+## Estado actual (2026-12-23) — QA FASE 3 · 10.ª RONDA: ESTABILIZACIÓN INTEGRAL Y CIERRE DE ERRORES (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+- Mandato del propietario sobre `a3a0eac` + `b08d6b7`, recibido completo (bloques A a F).
+- `qa/fase3/ronda10.mjs`, 6 grupos, 71 verificaciones:
+  - en `a3a0eac`: 35 PASS / 36 FAIL;
+  - en el código final: 71 PASS / 0 FAIL.
+- Arreglos: R9-01 … R9-12 (unión campo por campo sin perder restricciones, una sola política, revisiones antiguas
+  pendientes, contrato comercial, tamaño/código/marca, precios de boleta y código, sesión de acceso confirmada antes de
+  mostrar datos, pestañas bloqueadas, cuarentena por cuenta, cola persistente de «eliminados por revisar») y R8-N1
+  (matriz P02 pasa con la MISMA tolerancia: −0,31 puntos).
+- Regresión: ronda9 55/55, ronda8 286 + 1 FAIL intermitente (pasa 3 de 3 repetido), ronda7 111/112, ronda6 78/81,
+  ronda5 53/55, ronda4 82/87, ronda3 1 FAIL intermitente (pasa repetido: 99/101), matriz 26 PASS / 2 FAIL (C01, C02 del
+  PR #5), pytest 93 + 1, auditoría 0 errores.
+- HTML 910.827 bytes (43,4 % del límite). Detalle en docs/QA_FASE_3.md §16 y docs/RONDA10_REGISTRO.md.
+- **Próxima acción:**
+  - auditoría independiente del propietario (ChatGPT u otra);
+  - validación externa (Safari/WebKit, lectores de pantalla, teléfonos reales, D1 real);
+  - No fusionar, no publicar y no integrar el PR #5 sin autorización.
+
+## Estado anterior (2026-12-23) — QA FASE 3 · 9.ª RONDA: ESTABILIZACIÓN INTEGRAL (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
 - Mandato del propietario sobre `aa6fb3a` + `d25dee1`. **El texto recibido llegó cortado a mitad de R8-05**: se
   trabajaron R8-01 … R8-05 y falta recibir el resto.
 - `qa/fase3/ronda9.mjs`, 4 grupos, 55 verificaciones:

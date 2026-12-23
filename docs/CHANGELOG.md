@@ -1,4 +1,23 @@
 # Cambios
+## 2026-12-23 · QA fase 3 · 10.ª ronda, estabilización integral y cierre de errores (rama qa/fase-3-p0, borrador, sin publicar)
+- R9-01: `uneRegistro` une campo por campo; un campo de seguridad cuyo cambio quita protección no se pliega solo (queda
+  la protección y un aviso). Dos composiciones distintas quedan en conflicto hasta una resolución explícita. Base por
+  registro en la sincronización (`SYNC.baseV`). Escrituras de pestaña con huella del padre (`pestana_meta/`).
+- R9-02: una sola política en pestañas, sincronización, primera conexión e importación; `importaDinero` conserva pagos y
+  compromisos al importar un respaldo, sin revivir lo eliminado.
+- R9-03: migración `etq_v10`: las revisiones sin procedencia (selladas por `aa6fb3a`) quedan pendientes.
+- R9-04 / R9-05: `fichaPublicada` (contrato comercial completo) y `fichaSeguridad` con identidad, composición y envase
+  por separado; marca y nombre original solo contradicen si estaban declarados.
+- R9-06: `precioConcreto`: los precios de boleta o con código de barras pasan por `productoSeguro`.
+- R9-07 / R9-08: la sesión se confirma antes de mostrar datos; cerrar sesión pasa al espacio neutro; una pestaña de una
+  cuenta cerrada se bloquea y no sincroniza.
+- R9-09: cuarentena de lo escrito por versiones antiguas (solo la cuenta candidata o administración ven el contenido).
+- R9-10 … R9-12: cola persistente e idempotente por propietario de «eliminados por revisar» (`borr_pend`); la copia se
+  anota también si la sección local no cambia; sin recorte silencioso.
+- R8-N1: la semana con presión de precio no puede tener menos cobertura semanal que la semana sin presión; segundo
+  intento sin holgura por día; `coberturaSemana` y `cabeEnMaximo` separan suficiencia y factibilidad económica.
+- Versión de la app `2026-12-28-r10`; service worker `ma-2026-12-28-r10`; `app/integridad.json` regenerado.
+- Pruebas: `qa/fase3/ronda10.mjs` + `qa/fase3/r10/` (MEZ/ETQ/SES/COL/DIN/IMP-R10), `qa/fase3/tabla_r10.py`.
 ## 2026-12-23 · QA fase 3 · 9.ª ronda, estabilización integral (rama qa/fase-3-p0, borrador, sin publicar)
 - R8-01:
   - `uneVersiones`: una sola regla para unir dos versiones de un registro (seguridad, lotes, boletas, compromisos).
