@@ -29,11 +29,18 @@ const r = {
     html_y_css: total - B(datos) - B(app) },
   minimo_exigido: MINIMO,
 };
-r.estado = r.quedan < 0 ? "EXCEDE" : r.quedan < MINIMO ? "CASI_LLENO" : "OK";
+/* 7.ª ronda: módulos separados que el HTML exige (<script id=… src="…?v=…" data-huella>): su tamaño y el del conjunto */
+r.modulos = [...h.matchAll(/<script id="([^"]+)" src="([^"?]+)\?v=([0-9a-f]+)" data-huella="([0-9a-f]+)"/g)].map(m => {
+  const f = path.join(path.dirname(HTML), m[2]), ex = fs.existsSync(f), txt = ex ? fs.readFileSync(f, "utf8") : "";
+  return { id: m[1], archivo: path.relative(RAIZ, f), bytes: ex ? fs.statSync(f).size : null, huella: m[4], huella_ok: ex && txt.includes(`__DATOS_HUELLA="${m[4]}"`) }; });
+r.conjunto_bytes = total + r.modulos.reduce((a, m) => a + (m.bytes || 0), 0);
+r.estado = r.quedan < 0 ? "EXCEDE" : r.quedan < MINIMO ? "CASI_LLENO" : r.modulos.some(m => m.bytes == null || !m.huella_ok) ? "MODULO_FALTA" : "OK";
 if (process.argv.includes("--json")) console.log(JSON.stringify(r, null, 1));
 else {
   const f = x => x.toLocaleString("es-CL");
   console.log(`${r.archivo}: ${f(total)} de ${f(LIMITE)} bytes (${r.uso_pct} %) · quedan ${f(r.quedan)} · ${r.estado}`);
   for (const [k, v] of Object.entries(r.partes)) console.log(`  ${k.padEnd(26)} ${f(v).padStart(12)}`);
+  for (const m of r.modulos) console.log(`  módulo ${m.archivo.padEnd(30)} ${m.bytes == null ? "FALTA" : f(m.bytes).padStart(12)} huella ${m.huella} ${m.huella_ok ? "ok" : "NO CALZA"}`);
+  console.log(`  conjunto (HTML + módulos)  ${f(r.conjunto_bytes).padStart(12)}`);
 }
 process.exit(r.estado === "OK" ? 0 : 1);

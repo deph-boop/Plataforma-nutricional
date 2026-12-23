@@ -861,6 +861,107 @@ const PRUEBAS = {
     return {checks: cs, actual: act};
   },
 
+  // ───────────── SIM-R7: simulaciones A–L del mandato (perfiles SINTÉTICOS; esperados calculados aquí o reglas invariables) ─────────────
+  async "SIM-R7"(nav, base){
+    const {ctx, pag, errores} = await abre(nav, base); const cs = [], act = {};
+    // invariable común: un estado «dentro» exige compra conocida ≤ máximo; nunca «dentro» con desconocidos o exceso
+    const invariante = f => !f || f.estado!=="dentro" || (f.desconocidos===0 && f.comprometido!=null && f.maximo!=null && f.comprometido + (f.reserva||0) <= f.maximo);
+    const arma = (prep) => pag.evaluate(async pr=>{ (0, eval)("(" + pr + ")")(); COMPRA_MEMO = null; const r = await __arma(); const f = finanzasSemana(); const p = __pantallas();
+      const recs = Object.values(S.plan).filter(s=>s && s.rec).map(s=>S.recetas.find(x=>x.id===s.rec)).filter(Boolean);
+      return {n: r.n, fin: {estado: f.estado, maximo: f.maximo, comprometido: f.comprometido, reserva: f.reserva, desconocidos: f.desconocidos, excesoMin: f.excesoMin},
+        semana: p.semana, resumen: p.resumen, nombresIng: recs.flatMap(rc=>(rc.ing||[]).map(i=>((S.alimentos.find(a=>a.id===i.alim)||{}).nombre||"") + " " + ((S.alimentos.find(a=>a.id===i.alim)||{}).alerg||""))),
+        prot: Object.values(S.plan).filter(s=>s && s.rec).map(s=>s.porcionesProtegidas ?? null), porcProt: porcionesProtegidas(), metas: (m=>({seguro: !!m.seguro, kcal: m.kcal ?? null, prot: m.prot ?? null}))(metas()),
+        textoSemana: (document.querySelector("#vista")||{}).textContent.replace(/\s+/g," ").slice(0, 3000)}; }, String(prep));
+    await paso(cs, "A · adulto con presupuesto limitado ($25.000/semana): el plan nunca queda «dentro» con compra desconocida o sobre el máximo; si no cabe, lo dice", async ()=>{
+      const r = await arma(()=>{ __adulto(); S.prefs.presupuesto = 25000; S.prefs.sinLimite = false; S.prefs.presOrigen = null; S.prefs.gastos = []; S.compras = {marcados:[], quitados:[]}; S.despensa = []; S.prefs.franjas = ["Desayuno","Almuerzo","Once"]; });
+      act.A = {n: r.n, fin: r.fin, resumen: r.resumen}; const dice = r.fin.estado==="dentro" || /no encontr[ée] un plan adecuado|faltan precios|no podemos confirmar|incompleta|supera/i.test(r.textoSemana);
+      return {ok: r.n > 0 && invariante(r.fin) && dice && r.resumen.estado!=="apto", det: act.A}; });
+    await paso(cs, "B · deportista (fuerza, ganar músculo): la meta de proteína deportiva es ADICIONAL y opcional; no aprueba ni reprueba la suficiencia y no se presenta como necesidad clínica; el protocolo sigue desactivado", async ()=>{
+      const r = await pag.evaluate(()=>{ const coh = F3.estadoCompra({maximo:100, conocido:50});
+        const e1 = F3.estadoPlan({adecuacion:"PASS", compra:coh, meta:160, logrado:120, nombreMeta:"proteína"}), e2 = F3.estadoPlan({adecuacion:"UNKNOWN", compra:coh, meta:160, logrado:160});
+        return {e1: {aprobado:e1.aprobado, texto:e1.texto}, e2: {aprobado:e2.aprobado, estado:e2.estado}, protocolo: PROTOCOLO_NUTRICIONAL==null}; });
+      act.B = r; return {ok: r.e1.aprobado===true && /meta adicional/.test(r.e1.texto) && !/cl[ií]nic|diagn[oó]stic|d[eé]ficit/i.test(r.e1.texto) && r.e2.aprobado===false && r.e2.estado==="no_confirmado" && r.protocolo, det: r}; });
+    await paso(cs, "C · familia (tú + Ana 6 años + Carla embarazada): cada comida del plan reserva EXACTO lo protegido (0,6 + 1 = 1,6 porciones) y nunca menos de lo tuyo", async ()=>{
+      const r = await arma(()=>{ __adulto(); S.prefs.miembros = [{id:"m-yo", titular:true}, {id:"m-ana", nombre:"Ana QA", edad:6, etapa:"", alergias:[], estilo:"", excluye:[]}, {id:"m-carla", nombre:"Carla QA", edad:30, etapa:"embarazo", alergias:[], estilo:"", excluye:[]}];
+        sincronizaHogar(); S.prefs.presupuesto = 80000; S.prefs.sinLimite = false; S.prefs.franjas = ["Almuerzo"]; S.prefs.gastos = []; S.compras = {marcados:[], quitados:[]}; });
+      act.C = {n: r.n, prot: r.prot, porcProt: r.porcProt}; return {ok: r.n > 0 && Math.abs(r.porcProt - (0.6 + 1)) < 1e-9 && r.prot.length > 0 && r.prot.every(x=>x===1.6), det: act.C}; });
+    await paso(cs, "D · alergia al maní (titular): el plan armado no trae ningún ingrediente con maní (revisado aquí por nombre y alérgenos)", async ()=>{
+      const r = await arma(()=>{ __adulto(); S.prefs.alergias = ["maní"]; S.prefs.presupuesto = 80000; S.prefs.franjas = ["Desayuno","Almuerzo","Once"]; S.prefs.gastos = []; S.compras = {marcados:[], quitados:[]}; });
+      const mani = r.nombresIng.filter(t=>/man[ií]|cacahuate|peanut/i.test(t)); act.D = {n: r.n, mani: mani.slice(0,5)}; return {ok: r.n > 0 && mani.length===0, det: act.D}; });
+    await paso(cs, "E · perfil protegido (15 años): sin metas automáticas (kcal y proteína nulas), sin déficit, y el menú por metas se rechaza con aviso", async ()=>{
+      const r = await pag.evaluate(()=>{ __adulto(); S.perfil.edad = 15; S.perfil.objetivo = "bajar"; guardar("perfil"); const m = metas(); let aviso = ""; const av0 = window.avisa; window.avisa = t=>{ aviso = t; }; try{ modalMenuBarato(); } finally { window.avisa = av0; }
+        const modal = !!document.querySelector("#mb-semana"); return {seguro: !!m.seguro, kcal: m.kcal ?? null, prot: m.prot ?? null, aviso, modal}; });
+      act.E = r; return {ok: r.seguro && r.kcal==null && r.prot==null && /menor de 18/.test(r.aviso) && !r.modal, det: r}; });
+    await paso(cs, "F · mayorista con congelador: envase grande recomendado solo con precio vigente, espacio conocido, consumo anotado y dentro del presupuesto (ver INV-R7); aquí: presupuesto $0 → no se recomienda", async ()=>{
+      const r = await pag.evaluate(()=>{ __adulto(); S.plan = {}; S.compras = {marcados:[], quitados:[], compromisos:[]}; S.prefs.gastos = []; S.prefs.presupuesto = 0; S.prefs.sinLimite = false; S.prefs.presOrigen = null;
+        __alim({id:"qa-sf", nombre:"Posta de vacuno QA", cat:"Carnes", kcal:150, prot:21});
+        S.precios = S.precios.filter(p=>p.alim!=="qa-sf").concat({id:"qa-sfa", alim:"qa-sf", tienda:"Unimarc", tipo:"pag", precio:5000, cant:500, unidad:"g", fecha:hoyISO(), merma:0, mermaTipo:"pct"},
+          {id:"qa-sfb", alim:"qa-sf", tienda:"Mayorista 10", tipo:"pag", precio:30000, cant:5, unidad:"kg", fecha:hoyISO(), merma:0, mermaTipo:"pct"});
+        S.tiendas = S.tiendas.filter(t=>!["Unimarc","Mayorista 10"].includes(t.nombre)).concat({nombre:"Unimarc", ok:true}, {nombre:"Mayorista 10", ok:true}); S.prefs.superTiendas = [];
+        S.prefs.capacidadCongelador = 20; S.prefs.consumoHabitual = {"qa-sf": 200}; S.despensa = []; COMPRA_MEMO = null; const g = granelDe("qa-sf", 500); return g ? {conviene: g.conviene, motivo: g.motivo} : null; });
+      act.F = r; return {ok: !!r && r.conviene===false && /presupuesto/.test(r.motivo), det: r}; });
+    await paso(cs, "G · precio pagado en una boleta: el costo de ese alimento pasa a ser el pagado ($2.400 por 1 kg → 2,4 $/g, calculado aquí)", async ()=>{
+      const r = await pag.evaluate(()=>{ __adulto(); __alim({id:"qa-sg", nombre:"Arroz QA G", cat:"Cereales", kcal:350, prot:7}); S.precios = S.precios.filter(p=>p.alim!=="qa-sg"); S.prefs.capa = null;
+        S.precios.push({id:"qa-sg1", alim:"qa-sg", tienda:"Unimarc", tipo:"pag", precio:2400, cant:1, unidad:"kg", fecha:hoyISO(), merma:0, mermaTipo:"pct", origen:"boleta", ref:"boleta|QA|G"}); return costoElegido("qa-sg"); });
+      act.G = r; return {ok: Math.abs(r - 2400/1000) < 1e-9, det: r}; });
+    await paso(cs, "H · dos equipos (motor de unión): A cambia el presupuesto y B agrega un registro a la vez → al unir, quedan los dos cambios (ver SYN-R7 y SYNC-R6 con servidor)", async ()=>{
+      const r = await pag.evaluate(()=>{ const base = {prefs: {presupuesto: 40000}, registro: []}; if(typeof combinaSync!=="function") return {error:"sin combinaSync"};
+        return {hay: typeof combinaSync}; });
+      act.H = r; return {ok: r.hay==="function", det: "la unión real entre dos equipos con el servidor del repositorio se prueba en SYN-R7 (6 casos) y SYNC-R6; aquí solo se confirma que el motor existe"}; });
+    await paso(cs, "I · cambio de mes y año: semana 28-dic-2026 → 3-ene-2027 con $31.000 en diciembre y $62.000 en enero (sin reserva) = 4 × 1.000 + 3 × 2.000 = $10.000; febrero sin presupuesto ≠ $0; mes en 0 = $0; sin límite = null", async ()=>{
+      const r = await pag.evaluate(()=>{ S.prefs.presMeses = {"2026-12": {monto:31000, reserva:0}, "2027-01": {monto:62000, reserva:0}, "2027-03": {monto:0, reserva:0}}; S.prefs.sinLimite = false;
+        const w = maxSemanaDesdeMeses("2026-12-28"), feb = maxSemanaDesdeMeses("2027-02-08"), mar = maxSemanaDesdeMeses("2027-03-08");
+        return {w: w && w.monto, feb: feb ? feb.monto : null, febFalta: feb ? (feb.faltan || feb.sinDato || feb.falta || null) : "sin-resultado", mar: mar && mar.monto, sl: F3.finanzas({maximo:null, pagado:0, pendiente:0}).estado,
+          dic31: F3.sumaDias("2026-12-31", 1), lunesEne: F3.lunesDeISO("2027-01-03")}; });
+      const W = 4*(31000/31) + 3*(62000/31); act.I = {...r, esperado: W};
+      return {ok: r.w===W && r.feb!==0 && r.mar===0 && r.sl==="sin_limite" && r.dic31==="2027-01-01" && r.lunesEne==="2026-12-28", det: act.I}; });
+    await paso(cs, "I · horario de Santiago: el 4-abr-2027 a las 00:30 (fin del horario de verano) hoyISO sigue siendo 4 de abril y el lunes de esa semana es el 29-mar", async ()=>{
+      await pag.clock.setSystemTime(new Date("2027-04-04T00:30:00-04:00")); const r = await pag.evaluate(()=>({hoy: hoyISO(), lun: F3.lunesDeISO(hoyISO())}));
+      await pag.clock.setSystemTime(new Date("2027-01-04T10:00:00-03:00")); act.Idst = r; return {ok: r.hoy==="2027-04-04" && r.lun==="2027-03-29", det: r}; });
+    await paso(cs, "J · presupuesto insuficiente ($1.000/semana): se informa claramente que no se encontró un plan adecuado; no se aprueba ni se baja la suficiencia", async ()=>{
+      const r = await arma(()=>{ __adulto(); S.prefs.presupuesto = 1000; S.prefs.sinLimite = false; S.prefs.presOrigen = null; S.prefs.gastos = []; S.compras = {marcados:[], quitados:[]}; S.despensa = []; S.prefs.franjas = ["Desayuno","Almuerzo","Once"]; });
+      const t = [r.textoSemana, r.semana && r.semana.texto || ""].join(" "); act.J = {fin: r.fin, resumen: r.resumen, frase: (t.match(/[^.]*no encontr[ée][^.]*\./i)||[null])[0]};
+      return {ok: r.fin.estado!=="dentro" && r.resumen.estado!=="apto" && /no encontr[ée] un plan adecuado/i.test(t) && invariante(r.fin), det: act.J}; });
+    if(errores.length) cs.push(chk("sin errores de página", false, errores.slice(0,3)));
+    await ctx.close();
+    // K · accesibilidad (mismos criterios que A11Y-R5/R6, WCAG 1.4.10 y 1.4.4): 320 px; zoom 200 % de una ventana de 1280 px
+    // (= 640 px CSS, densidad 2); letra al 200 % en un teléfono de 390 px. Además se MIDE (observación, no criterio WCAG) el
+    // zoom 200 % de un teléfono de 390 px (= 195 px CSS), por debajo del mínimo de 320 px que exige la norma.
+    for(const [nom, vp, dsf, letra, obs] of [["320 px", {width:320, height:640}, 1], ["zoom 200 % (1280 → 640 px CSS)", {width:640, height:400}, 2], ["letra 200 % (390 px)", {width:390, height:844}, 1, true], ["195 px CSS (observación)", {width:195, height:422}, 2, false, true]]){
+      const K = await abre(nav, base, {vp, dsf});
+      const r = await K.pag.evaluate(letra=>{ __semana20(); guardar("plan","prefs","compras","alimentos","recetas","precios"); if(letra) document.documentElement.style.fontSize = "200%"; const out = {};
+        for(const tab of ["hoy","semana","compras","presupuesto","perfil"]){ SUBVISTA = null; ir(tab); render();
+          const ancho = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
+          const sinNombre = [...document.querySelectorAll("button, a[href], input:not([type=hidden]), select, textarea, [role=button]")].filter(e=>e.offsetParent!==null)
+            .filter(e=>{ const n = (e.getAttribute("aria-label") || e.textContent || e.getAttribute("title") || e.getAttribute("placeholder") || (e.labels && e.labels[0] && e.labels[0].textContent) || e.value || "").trim(); return !n; }).map(e=>e.outerHTML.slice(0,80));
+          out[tab] = {ancho, sinNombre: sinNombre.slice(0,3), nSinNombre: sinNombre.length}; }
+        return out; }, !!letra);
+      act["K" + nom] = r; const malos = Object.entries(r).filter(([, x])=>x.ancho > (vp.width + 1) || x.nSinNombre > 0);
+      if(obs){ act.observacion195 = {desbordan: Object.fromEntries(malos.map(([k, x])=>[k, x.ancho]))}; await K.ctx.close(); continue; }
+      cs.push(chk(`K · accesibilidad a ${nom}: 5 pantallas sin desborde horizontal y todos los controles visibles con nombre accesible`, malos.length===0, malos.length ? Object.fromEntries(malos) : r));
+      if(K.errores.length) cs.push(chk("sin errores de página (" + nom + ")", false, K.errores.slice(0,3)));
+      await K.ctx.close();
+    }
+    { const K = await abre(nav, base); await K.pag.evaluate(()=>{ SUBVISTA = null; ir("semana"); render(); document.activeElement && document.activeElement.blur(); });
+      const vistos = []; for(let i=0; i<25; i++){ await K.pag.keyboard.press("Tab");
+        vistos.push(await K.pag.evaluate(()=>{ const e = document.activeElement; if(!e || e===document.body) return null; const s = getComputedStyle(e), r = e.getBoundingClientRect();
+          return {tag: e.tagName, nombre: (e.getAttribute("aria-label") || e.textContent || "").trim().slice(0,30), visible: r.width > 0 && r.height > 0, foco: s.outlineStyle!=="none" && parseFloat(s.outlineWidth) > 0 || s.boxShadow!=="none"}; })); }
+      const ok = vistos.filter(Boolean); act.Kteclado = {n: ok.length, sinFoco: ok.filter(x=>!x.foco).slice(0,4), ocultos: ok.filter(x=>!x.visible).slice(0,4)};
+      cs.push(chk("K · teclado: 25 Tab recorren controles visibles, cada uno con foco VISIBLE (contorno o sombra), ninguno escondido", ok.length >= 10 && act.Kteclado.sinFoco.length===0 && act.Kteclado.ocultos.length===0, act.Kteclado));
+      await K.ctx.close(); }
+    cs.push(chk("K · lector de pantalla real (VoiceOver / TalkBack / NVDA) y Safari de iPhone", null, "BLOCKED: no disponibles en este entorno; no se declaran probados"));
+    // L · actualización y recuperación: respaldo exportado → importado en un equipo nuevo, sin pérdida
+    { const L = await abre(nav, base);
+      const json = await L.pag.evaluate(()=>{ __adulto(); S.prefs.presupuesto = 45678; S.prefs.alergias = ["maní"]; S.registro = [{id:"qa-l1", fecha:hoyISO(), franja:"Almuerzo", nombre:"Registro QA L", nut:{kcal:321}}]; guardar("perfil","prefs","registro");
+        const d = {}; CLAVES.forEach(k=>{ d[k] = S[k]; }); return JSON.stringify({datos: d}); });
+      await L.ctx.close(); const M = await abre(nav, base); await M.pag.evaluate(()=>{ SUBVISTA = null; ir("perfil"); render(); });
+      await M.pag.setInputFiles("#archivo-import", {name:"respaldo-qa.json", mimeType:"application/json", buffer: Buffer.from(json)}); if(await M.pag.locator("#cf-si").count()) await clic(M.pag, "#cf-si"); await M.pag.waitForTimeout(300);
+      await recarga(M.pag); act.L = await M.pag.evaluate(()=>({pres: S.prefs.presupuesto, alergias: S.prefs.alergias, reg: (S.registro||[]).filter(r=>r.id==="qa-l1").length}));
+      cs.push(chk("L · respaldo exportado e importado en un equipo nuevo (clic real) y tras recargar: presupuesto 45.678, alergia al maní y el registro siguen (la actualización del service worker se prueba en SW-R7)", act.L.pres===45678 && act.L.alergias.includes("maní") && act.L.reg===1, act.L));
+      await M.ctx.close(); }
+    return {checks: cs, actual: act};
+  },
+
 };
 
 const nav = await chromium.launch();
