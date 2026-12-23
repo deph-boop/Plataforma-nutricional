@@ -60,6 +60,7 @@ No está en el workflow semanal porque requiere las descargas USDA (data/raw/, n
 - Exportación actual: versión 2026-s48, 102 alimentos, 190 precios; 177/190 coinciden ±1% con los cargados a mano en la app v1.4.
 - 2026-12-22 · QA fase 3, 3.ª ronda: sin importaciones nuevas ni cambios de fuentes (solo lógica de la app y pruebas con datos sintéticos).
 - 2026-12-22 · QA fase 3, 4.ª ronda: sin importaciones nuevas ni cambios de fuentes (lógica de la app y pruebas con datos sintéticos).
+- 2026-12-23 · QA fase 3, 8.ª ronda: sin importaciones nuevas ni cambios de fuentes. `app/datos/precios_alimento.json` sigue igual (pytest lo regenera y compara); la copia independiente ahora incluye el catálogo y los precios por alimento.
 - 2026-12-23 · QA fase 3, 7.ª ronda: sin importaciones nuevas ni cambios de fuentes. Los datos incrustados se movieron sin cambios a app/datos/incrustados.js (misma huella 86f0cfb184c7).
 - 2026-12-23 · QA fase 3, 6.ª ronda: sin importaciones nuevas ni cambios de fuentes (lógica de la app y pruebas con datos sintéticos)
 - 2026-12-23 · QA fase 3, 5.ª ronda: sin importaciones nuevas ni cambios de fuentes (lógica de la app y pruebas con datos sintéticos)

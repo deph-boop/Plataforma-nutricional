@@ -1,6 +1,35 @@
 # Progreso
 
-## Estado actual (2026-12-23) — QA FASE 3 · 7.ª RONDA: ESTABILIZACIÓN INTEGRAL (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+## Estado actual (2026-12-23) — QA FASE 3 · 8.ª RONDA: ESTABILIZACIÓN INTEGRAL (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+- Mandato del propietario sobre `b8e3b22`: los 24 hallazgos R7-01 … R7-24 y 22 hallazgos de la sexta ronda reabiertos.
+- `qa/fase3/ronda8.mjs`, 19 grupos:
+  - en `b8e3b22`: 134 PASS / 135 FAIL / 10 AUSENTE / 1 BLOCKED / 2 NO_APLICA;
+  - en el código final `aa6fb3a`: 287 PASS / 0 FAIL / 1 AUSENTE (la app no tiene registro de ingresos) / 1 BLOCKED
+    (lectores de pantalla, Safari) / 3 NO_APLICA.
+- Estados:
+  - 23 hallazgos «Resuelto con evidencia»;
+  - R7-21 «Parcial» (lectores de pantalla reales: BLOCKED);
+  - R6-31 «Pendiente de validación externa»;
+  - P0 abiertos: 0.
+- Pruebas por comportamiento:
+  - 14 propiedades con semilla fija. Encontraron un defecto real en `combinaDinero` (vía de la versión 1), ya
+    corregido.
+  - 10/10 mutaciones detectadas.
+  - 7 recorridos completos con recargas y sincronización.
+- Regresión:
+  - ronda7 111/112, ronda6 78/81, ronda5 53/55, ronda4 82/87, ronda3 99/101 (igual que en la 7.ª ronda);
+  - pytest 93 + 1 omitida;
+  - auditoría 0 errores.
+  - **Matriz 25 PASS / 3 FAIL**: C01/C02 (PR #5) y **P02 nuevo, R8-N1, abierto**. Con la regla «mediana con ≥ 3
+    precios», el planificador baja la cobertura calórica 2,07 puntos con menos presupuesto; el límite es 2.
+- HTML 869.979 bytes (41,5 % del límite); conjunto +4,0 %; arranque +6 %.
+- Detalle en docs/QA_FASE_3.md §14.
+- **Próxima acción:**
+  - auditoría de ChatGPT;
+  - decisión del propietario sobre R8-N1 (cómo debe priorizar el planificador la suficiencia con poco presupuesto).
+  - No fusionar, no publicar y no integrar el PR #5.
+
+## Estado anterior (2026-12-23) — QA FASE 3 · 7.ª RONDA: ESTABILIZACIÓN INTEGRAL (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
 - Mandato del propietario sobre `6ea7441`: los 31 hallazgos R6-01 … R6-31.
   - Cada hallazgo se reprodujo primero en `6ea7441`: ronda7 antes daba 48 PASS / 59 FAIL.
   - Después se corrigió: ronda7 da 111 PASS / 0 FAIL / 1 BLOCKED, de 112.

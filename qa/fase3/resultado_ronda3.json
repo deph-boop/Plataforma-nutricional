@@ -1,7 +1,7 @@
 {
  "ronda": 3,
- "html_sha": "560bcf774294",
- "base_commit": "508169b",
+ "html_sha": "40c8aaa1d136",
+ "base_commit": "aa6fb3a",
  "html_igual_a_commit": true,
  "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
  "reloj": "2027-01-04T10:00:00-03:00",
@@ -13,8 +13,8 @@
   "NOT_RUN": 1
  },
  "comprobaciones": {
-  "total": 102,
-  "PASS": 100,
+  "total": 101,
+  "PASS": 99,
   "BLOCKED": 1,
   "NOT_RUN": 1
  },
@@ -392,7 +392,7 @@
      "pendiente": 0
     }
    },
-   "ms": 7026
+   "ms": 7065
   },
   {
    "id": "r3_c2_invalidacion",
@@ -700,7 +700,7 @@
      "estado": "incompleto"
     }
    },
-   "ms": 2371
+   "ms": 2499
   },
   {
    "id": "r3_c3_suficiencia_independiente",
@@ -726,62 +726,62 @@
      "detalle": {
       "motor": [
        [
-        2298,
-        145
+        2253,
+        128
        ],
        [
-        2338,
-        110
+        2352,
+        107
        ],
        [
-        2231,
-        170
+        2215,
+        108
        ],
        [
-        2255,
-        146
+        2274,
+        112
        ],
        [
-        2293,
-        152
+        2288,
+        111
        ],
        [
-        2308,
-        154
+        2325,
+        118
        ],
        [
-        2240,
-        120
+        2198,
+        107
        ]
       ],
       "indep": [
        [
-        2298,
-        145
+        2253,
+        128
        ],
        [
-        2338,
-        110
+        2352,
+        107
        ],
        [
-        2231,
-        170
+        2215,
+        108
        ],
        [
-        2255,
-        146
+        2274,
+        112
        ],
        [
-        2293,
-        152
+        2288,
+        111
        ],
        [
-        2308,
-        154
+        2325,
+        118
        ],
        [
-        2240,
-        120
+        2198,
+        107
        ]
       ]
      }
@@ -790,11 +790,6 @@
      "nombre": "presión real (máximo $25.000/semana): los 7 días (también los vacíos) cubren ≥ la semana sin presión − 2 pp de calorías y − 1 pp de proteína",
      "ok": true,
      "detalle": []
-    },
-    {
-     "nombre": "presión real (máximo $25.000/semana): cuando el motor vuelve a la semana sin presión, el plan es exactamente esa semana (misma versión)",
-     "ok": true,
-     "detalle": true
     },
     {
      "nombre": "presión mínima (máximo $10.000.000: vuelve a la semana sin presión): la meta del cálculo independiente coincide con la de la app",
@@ -890,7 +885,7 @@
      "nombre": "se ejecutó al menos una vez el caso en que el motor vuelve a la semana sin presión (la prueba no se omite)",
      "ok": true,
      "detalle": {
-      "presión real (máximo $25.000/semana)": true,
+      "presión real (máximo $25.000/semana)": false,
       "presión mínima (máximo $10.000.000: vuelve a la semana sin presión)": true
      }
     },
@@ -1008,7 +1003,7 @@
      "dias": [
       {
        "d": 0,
-       "ck": 1,
+       "ck": 0.9819,
        "libreCk": 1,
        "cp": 1,
        "libreCp": 1,
@@ -1026,7 +1021,7 @@
       },
       {
        "d": 2,
-       "ck": 0.9725,
+       "ck": 0.9652,
        "libreCk": 0.9725,
        "cp": 1,
        "libreCp": 1,
@@ -1035,7 +1030,7 @@
       },
       {
        "d": 3,
-       "ck": 0.9827,
+       "ck": 0.9912,
        "libreCk": 0.9827,
        "cp": 1,
        "libreCp": 1,
@@ -1044,7 +1039,7 @@
       },
       {
        "d": 4,
-       "ck": 0.9991,
+       "ck": 0.9971,
        "libreCk": 0.9991,
        "cp": 1,
        "libreCp": 1,
@@ -1062,7 +1057,7 @@
       },
       {
        "d": 6,
-       "ck": 0.9762,
+       "ck": 0.9581,
        "libreCk": 0.9762,
        "cp": 1,
        "libreCp": 1,
@@ -1070,8 +1065,8 @@
        "libreVacio": false
       }
      ],
-     "usada": true,
-     "versionIgualLibre": true,
+     "usada": false,
+     "versionIgualLibre": false,
      "metaApp": [
       2295,
       94
@@ -1082,62 +1077,62 @@
      ],
      "motorPorDia": [
       [
-       2298,
-       145
+       2253,
+       128
       ],
       [
-       2338,
-       110
+       2352,
+       107
       ],
       [
-       2231,
-       170
+       2215,
+       108
       ],
       [
-       2255,
-       146
+       2274,
+       112
       ],
       [
-       2293,
-       152
+       2288,
+       111
       ],
       [
-       2308,
-       154
+       2325,
+       118
       ],
       [
-       2240,
-       120
+       2198,
+       107
       ]
      ],
      "indepPorDia": [
       [
-       2298,
-       145
+       2253,
+       128
       ],
       [
-       2338,
-       110
+       2352,
+       107
       ],
       [
-       2231,
-       170
+       2215,
+       108
       ],
       [
-       2255,
-       146
+       2274,
+       112
       ],
       [
-       2293,
-       152
+       2288,
+       111
       ],
       [
-       2308,
-       154
+       2325,
+       118
       ],
       [
-       2240,
-       120
+       2198,
+       107
       ]
      ]
     },
@@ -1312,7 +1307,7 @@
      ]
     }
    },
-   "ms": 24080
+   "ms": 26427
   },
   {
    "id": "r3_c4_boletas_y_pagos",
@@ -1455,17 +1450,17 @@
       "monto": 3200,
       "historial": [
        {
-        "t": 1799067600304,
-        "ev": "myhaecoh035c5s5f6e55094503",
+        "t": 1799067600261,
+        "ev": "myhaecn9461q5a4j6s274h0b03",
         "l": 1,
         "tipo": "anotada",
         "monto": 3000
        },
        {
-        "ev": "myhaecz7052q6z2l023f675m05",
+        "ev": "myhaecxx6d4i723g236s1o0305",
         "l": 2,
-        "prev": "myhaecoh035c5s5f6e55094503",
-        "t": 1799067600690,
+        "prev": "myhaecn9461q5a4j6s274h0b03",
+        "t": 1799067600644,
         "tipo": "corrección",
         "antes": 3000,
         "despues": 3200,
@@ -1476,7 +1471,7 @@
       "anteriores": [
        {
         "precio": 2000,
-        "t": 1799067600690
+        "t": 1799067600644
        }
       ]
      }
@@ -1803,17 +1798,17 @@
      "monto": 3200,
      "historial": [
       {
-       "t": 1799067600304,
-       "ev": "myhaecoh035c5s5f6e55094503",
+       "t": 1799067600261,
+       "ev": "myhaecn9461q5a4j6s274h0b03",
        "l": 1,
        "tipo": "anotada",
        "monto": 3000
       },
       {
-       "ev": "myhaecz7052q6z2l023f675m05",
+       "ev": "myhaecxx6d4i723g236s1o0305",
        "l": 2,
-       "prev": "myhaecoh035c5s5f6e55094503",
-       "t": 1799067600690,
+       "prev": "myhaecn9461q5a4j6s274h0b03",
+       "t": 1799067600644,
        "tipo": "corrección",
        "antes": 3000,
        "despues": 3200,
@@ -1824,7 +1819,7 @@
      "anteriores": [
       {
        "precio": 2000,
-       "t": 1799067600690
+       "t": 1799067600644
       }
      ]
     },
@@ -1940,7 +1935,7 @@
      }
     }
    },
-   "ms": 2822
+   "ms": 2697
   },
   {
    "id": "r3_c5_stock_y_lotes",
@@ -3053,7 +3048,7 @@
      "texto": "¿Y el envase más grande? Lo necesario: $2.000 ($2.000/kg) · envase grande: $8.000 ($1.600/kg), sobran 4300 g. No se puede confirmar que convenga: no sé cuánto espacio libre tienes para guardarlo. Comprar más grande no siempre ahorra."
     }
    },
-   "ms": 730
+   "ms": 769
   },
   {
    "id": "r3_c6_presupuesto_civil",
@@ -3353,7 +3348,7 @@
      "maximo": 30485
     }
    },
-   "ms": 802
+   "ms": 754
   },
   {
    "id": "r3_c7_hogar_y_protegidos",
@@ -3430,7 +3425,7 @@
       "n": 28,
       "conMani": [],
       "conCarne": [],
-      "resumen": "✨ Semana armada · Equilibrado04/01 Esta semana: $138.843 · objetivo $40.000 · máximo $40.000 sobre el máximo Pagas hoy (envases completos): $172.061 · lo que sobra queda en tu despensa · 28 recetas distintas · porciones ajustadas cada día a tu meta (hogar = 2,6 porciones) Tu estimación por día (adul"
+      "resumen": "✨ Semana armada · Equilibrado04/01 Esta semana: $138.843 · objetivo $36.000 · máximo $40.000 sobre el máximo Pagas hoy (envases completos): $172.061 · lo que sobra queda en tu despensa · 28 recetas distintas · porciones ajustadas cada día a tu meta (hogar = 2,6 porciones) Tu estimación por día (adul"
      }
     },
     {
@@ -3438,7 +3433,7 @@
      "ok": true,
      "detalle": {
       "miembro": {
-       "id": "myhaedov5v210r6f34663a3z02",
+       "id": "myhaedo50x0f0u502j2d3n4y02",
        "nombre": "Carla",
        "edad": 31,
        "etapa": "embarazo",
@@ -3459,7 +3454,7 @@
       "seguro": true,
       "metasTxt": false,
       "kcal": null,
-      "n": 25,
+      "n": 26,
       "deficit": false,
       "orienta": true
      }
@@ -3471,7 +3466,7 @@
       "etapa": "embarazo",
       "seguro": true,
       "kcal": null,
-      "n": 25,
+      "n": 26,
       "orienta": true,
       "deficit": false
      }
@@ -3517,11 +3512,11 @@
      "n": 28,
      "conMani": [],
      "conCarne": [],
-     "resumen": "✨ Semana armada · Equilibrado04/01 Esta semana: $138.843 · objetivo $40.000 · máximo $40.000 sobre el máximo Pagas hoy (envases completos): $172.061 · lo que sobra queda en tu despensa · 28 recetas distintas · porciones ajustadas cada día a tu meta (hogar = 2,6 porciones) Tu estimación por día (adulto que usa la app): 2194 kcal (meta 2295, estimada) · 138 g proteína (meta 94) 👧 Menores del hogar: porciones generales de cada receta, sin metas personales; esta estimación de adulto no aplica a ellos ni suma metas del hogar. 💪 Proteína de la semana: 963 g de 655 g estimados (147 %; una estimación, no una certificación) 602 de 1562 recetas compatibles contigo · descartadas: no es vegetariana (Beto) (837) · necesita licuadora (122) · contiene maní (Ana) (4) · necesita olla a presión (2). ♻ Aprovecha ingredientes entre recetas: tofu en 12, ajo en 11, salsa de soya (tamari) en 9, huevo en 9, tomates en 8 · 23 ingredientes distintos por comprar. Lo pagado más lo pendiente supera tu máximo en $132.061 (pagado $0 + por comprar $172.061 de un máximo de $40.000). No encontré una semana que cumpla todo con esta búsqueda; no es prueba de que no exista. No recorté comidas para lograrlo. Opciones: anota en Despensa lo que ya tienes (sale de la lista), prueba el modo Económico (repite ingredientes y termina envases), compra a granel o en feria la cantidad justa, o agrega recetas más baratas. Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Además, la compra supera tu máximo en al menos $132.061: no encontré un plan adecuado dentro de tu presupuesto con esta búsqueda (no es prueba de que no exista). No reduje las porciones para cuadrar el presupuesto. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína Las calorías y proteínas son estimaciones generales para adultos (fórmula Mifflin-St Jeor), no una evaluación profesional ni un protocolo validado. Cobertura estimada: cerca del 96 % de tus calorías estimadas por persona al día (promedio de los 7 días). Es una estimación, no una certificación. No reduje las porciones para cuadrar el presupuesto. 💰 Ver un menú simple de menor costo para tus metas estimadas"
+     "resumen": "✨ Semana armada · Equilibrado04/01 Esta semana: $138.843 · objetivo $36.000 · máximo $40.000 sobre el máximo Pagas hoy (envases completos): $172.061 · lo que sobra queda en tu despensa · 28 recetas distintas · porciones ajustadas cada día a tu meta (hogar = 2,6 porciones) Tu estimación por día (adulto que usa la app): 2194 kcal (meta 2295, estimada) · 138 g proteína (meta 94) 👧 Menores del hogar: porciones generales de cada receta, sin metas personales; esta estimación de adulto no aplica a ellos ni suma metas del hogar. 💪 Proteína de la semana: 963 g de 655 g estimados (147 %; una estimación, no una certificación) 602 de 1562 recetas compatibles contigo · descartadas: no es vegetariana (Beto) (837) · necesita licuadora (122) · contiene maní (Ana) (4) · necesita olla a presión (2). ♻ Aprovecha ingredientes entre recetas: tofu en 12, ajo en 11, salsa de soya (tamari) en 9, huevo en 9, tomates en 8 · 23 ingredientes distintos por comprar. Lo pagado más lo pendiente supera tu máximo en $132.061 (pagado $0 + por comprar $172.061 de un máximo de $40.000). No encontré una semana que cumpla todo con esta búsqueda; no es prueba de que no exista. No recorté comidas para lograrlo. Opciones: anota en Despensa lo que ya tienes (sale de la lista), prueba el modo Económico (repite ingredientes y termina envases), compra a granel o en feria la cantidad justa, o agrega recetas más baratas. Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Además, la compra supera tu máximo en al menos $132.061: no encontré un plan adecuado dentro de tu presupuesto con esta búsqueda (no es prueba de que no exista). No reduje las porciones para cuadrar el presupuesto. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína Las calorías y proteínas son estimaciones generales para adultos (fórmula Mifflin-St Jeor), no una evaluación profesional ni un protocolo validado. Cobertura estimada: cerca del 96 % de tus calorías estimadas por persona al día (promedio de los 7 días). Es una estimación, no una certificación. No reduje las porciones para cuadrar el presupuesto. 💰 Ver un menú simple de menor costo para tus metas estimadas"
     },
     "embarazo": {
      "miembro": {
-      "id": "myhaedov5v210r6f34663a3z02",
+      "id": "myhaedo50x0f0u502j2d3n4y02",
       "nombre": "Carla",
       "edad": 31,
       "etapa": "embarazo",
@@ -3538,7 +3533,7 @@
      "seguro": true,
      "metasTxt": false,
      "kcal": null,
-     "n": 25,
+     "n": 26,
      "deficit": false,
      "orienta": true
     },
@@ -3546,7 +3541,7 @@
      "etapa": "embarazo",
      "seguro": true,
      "kcal": null,
-     "n": 25,
+     "n": 26,
      "orienta": true,
      "deficit": false
     },
@@ -3555,7 +3550,7 @@
      "mani": false
     }
    },
-   "ms": 36965
+   "ms": 40120
   },
   {
    "id": "r3_c8_accesibilidad",
@@ -3589,7 +3584,7 @@
        "ejemplo": []
       },
       "semana": {
-       "controles": 40,
+       "controles": 39,
        "sinNombre": 0,
        "ejemplo": []
       },
@@ -3614,8 +3609,8 @@
      "nombre": "teclado: con Tab se alcanzan todos los controles visibles de Mi semana (semana llena), cada uno con foco visible",
      "ok": true,
      "detalle": {
-      "controles": 34,
-      "alcanzados": 34,
+      "controles": 33,
+      "alcanzados": 33,
       "sinFocoVisible": [],
       "nSinFoco": 0
      }
@@ -3737,7 +3732,7 @@
       "ejemplo": []
      },
      "semana": {
-      "controles": 40,
+      "controles": 39,
       "sinNombre": 0,
       "ejemplo": []
      },
@@ -3758,8 +3753,8 @@
      }
     },
     "teclado": {
-     "controles": 34,
-     "alcanzados": 34,
+     "controles": 33,
+     "alcanzados": 33,
      "sinFocoVisible": [],
      "nSinFoco": 0
     },
@@ -3770,7 +3765,7 @@
      "foco": "armar-semana"
     }
    },
-   "ms": 14550
+   "ms": 11470
   },
   {
    "id": "r3_c4_d1_real",

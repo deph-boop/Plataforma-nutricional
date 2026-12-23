@@ -1,4 +1,27 @@
 # Cambios
+## 2026-12-23 · QA fase 3 · 8.ª ronda, estabilización integral (rama qa/fase-3-p0, borrador, sin publicar)
+- app: edad y situación (embarazo, lactancia) en conflicto: la persona queda protegida y sin metas hasta que alguien
+  elija a mano; la última escritura ya no quita una protección.
+- app: la revisión de una etiqueta vale solo para la composición revisada; dos composiciones distintas quedan en conflicto
+  y, mientras tanto, cuentan los alérgenos y trazas de ambas.
+- app: un solo motor decide si un producto es seguro, en todas las pantallas; bolsas, bandejas y preparados no son
+  «frescos».
+- app: los datos de cada cuenta se guardan aparte en el teléfono; cambiar de cuenta no mezcla nada.
+- app: el servidor rechaza escrituras de versiones antiguas; lo eliminado no revive solo (queda «por revisar»).
+- app: la reserva que eliges se aparta una sola vez y en todas las pantallas (bruto, reserva, operativo, saldo); si no
+  eliges, no se aparta dinero, y el planificador sigue apuntando al 90 % del máximo («meta del plan»).
+- app: un gasto ilegible queda «por revisar» (monto desconocido, no $0); un precio «gratis» se conserva.
+- app: los precios de supermercado se validan al cargarlos; la mediana necesita al menos 3 datos; el precio con
+  tarjeta va aparte.
+- app: el estado de una boleta sale del orden real de los cambios, no del orden de llegada.
+- app: el inventario del plan se mira en la fecha de cada comida; correcciones y consumos de dos equipos no se pisan.
+- app: porciones ilegibles no inventan nutrientes; los protegidos reciben su parte completa o la app avisa.
+- app: el foco vuelve al botón que abrió un diálogo; Inicio cabe en pantallas de 195 px.
+- app: el módulo de datos lleva integridad (SRI) y el service worker comprueba sus bytes; la copia independiente
+  incluye el catálogo; una versión antigua no pisa los datos nuevos.
+- app: al combinar el dinero de la versión 1 se unen los eventos de ambos lados (defecto hallado por las pruebas de
+  propiedades).
+- pruebas: qa/fase3/ronda8.mjs (19 grupos, antes y después), propiedades con semilla fija, 10 mutaciones, 7 recorridos.
 ## 2026-12-23 · QA fase 3 · 7.ª ronda, estabilización integral (rama qa/fase-3-p0, borrador, sin publicar)
 - app: los datos de recetas y precios van en un archivo aparte (`datos/incrustados.js`). Si falta, la app avisa y no
   toca tus datos.

@@ -499,6 +499,7 @@ const despensaPorVencer = () => [];
 const metas = () => ({kcal:2000, prot:110, fib:25});
 const maxSemana = () => S.prefs.sinLimite ? null : Math.max(0, n(S.prefs.presupuesto));   // QA fase 3 (stub)
 const reservaSemanal = () => S.prefs.reserva==null ? 10 : n(S.prefs.reserva);   // QA fase 3 (stub)
+const margenPlanificador = reservaSemanal;   // 8.ª ronda: el planificador usa su meta (sin reserva elegida, 90 % del máximo), el mismo valor de antes (stub)
 var F3 = {huellaPerfil: () => "{}"};   // QA fase 3 (stub: huella del perfil)
 const calculaReceta = r => ({porPorcion:{kcal:r._k, prot:r._p, carb:50, fib:8}, costoPorcion:r._c, sinPrecio:[], faltan:[]});
 """ + block + """
@@ -561,6 +562,7 @@ const despensaPorVencer = () => [];
 const metas = () => ({kcal:2000, prot:110, fib:25});
 const maxSemana = () => S.prefs.sinLimite ? null : Math.max(0, n(S.prefs.presupuesto));   // QA fase 3 (stub)
 const reservaSemanal = () => S.prefs.reserva==null ? 10 : n(S.prefs.reserva);   // QA fase 3 (stub)
+const margenPlanificador = reservaSemanal;   // 8.ª ronda: el planificador usa su meta (sin reserva elegida, 90 % del máximo), el mismo valor de antes (stub)
 var F3 = {huellaPerfil: () => "{}"};   // QA fase 3 (stub: huella del perfil)
 const calculaReceta = r => ({porPorcion:{kcal:r._k, prot:r._p, carb:50, fib:8}, costoPorcion:r._c, sinPrecio:[], faltan:[]});
 """ + block + """
@@ -1335,6 +1337,7 @@ const despensaPorVencer = () => [];
 const metas = () => ({kcal:2300, prot:150, fib:25});
 const maxSemana = () => S.prefs.sinLimite ? null : Math.max(0, n(S.prefs.presupuesto));   // QA fase 3 (stub)
 const reservaSemanal = () => S.prefs.reserva==null ? 10 : n(S.prefs.reserva);   // QA fase 3 (stub)
+const margenPlanificador = reservaSemanal;   // 8.ª ronda: el planificador usa su meta (sin reserva elegida, 90 % del máximo), el mismo valor de antes (stub)
 var F3 = {huellaPerfil: () => "{}"};   // QA fase 3 (stub: huella del perfil)
 const calculaReceta = r => ({porPorcion:{kcal:r._k, prot:r._p, carb:50, fib:8}, costoPorcion:r._c, sinPrecio:[], faltan:[]});
 const costoElegido = id => PRECIO[id];

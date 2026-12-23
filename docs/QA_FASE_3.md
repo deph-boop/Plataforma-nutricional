@@ -1064,3 +1064,366 @@ el desglose financiero**, así que no se compara.
   - confirmaciones de diferencia antiguas que hay que repetir;
   - el mayorista se recomienda menos (exige precios recientes y espacio conocido).
 - **Protocolo de adecuación nutricional:** sigue **desactivado**. Ningún plan queda «apto» sin validación profesional.
+
+## 14. Octava ronda — estabilización integral (mandato del propietario sobre `b8e3b22` + evidencia `44ba7bd`)
+
+Veredicto recibido: NO FAVORABLE, con 24 hallazgos (R7-01 … R7-24) y 22 hallazgos de la sexta ronda reabiertos. Nada se
+fusionó, publicó ni desplegó; el PR #5 no se tocó; no se agregaron funciones comerciales, recetas ni servicios.
+`PROTOCOLO_NUTRICIONAL` sigue en `null`.
+
+### 14.1 Qué se probó y cómo
+
+- Punto único de ejecución: `node qa/fase3/ronda8.mjs` (19 grupos en `qa/fase3/r8/01…17_*.mjs`).
+  - `--app=<carpeta>` sirve otra versión. `--worker=<archivo>` usa otro servidor. `--solo=GRUPO,…` corre solo algunos grupos.
+  - Antes: `--app` = copia exacta de `b8e3b22` (sha256 del HTML `77234519…`, el mismo de §13.1). Servidor `b8e3b22`.
+  - Después: el código de esta rama.
+- Cada resultado (`resultado_ronda8_antes.json`, `resultado_ronda8.json`) guarda:
+  - el sha256 completo del HTML, de los módulos y del service worker;
+  - los archivos realmente servidos y si son o no los del repositorio;
+  - el commit de las pruebas y su sha256, y los fixtures;
+  - el servidor probado, Node, el sistema, Chromium, la zona y el reloj de prueba (America/Santiago, 2027-01-04 10:00),
+    más la fecha real de la corrida.
+- Cada comprobación tiene uno de estos estados, que se informan por separado:
+  - **PASS**.
+  - **FAIL**.
+  - **AUSENTE**: la versión probada no tiene la función que el caso necesita. No es un fallo de comportamiento.
+  - **NO_APLICA**: el escenario no corresponde a esa arquitectura, o está cubierto por otro grupo, que se indica.
+  - **BLOCKED**: falta el entorno (Safari, lectores de pantalla, teléfonos).
+  - **NOT_RUN**.
+- Desde esta ronda, una condición que da `null` sin declarar AUSENTE, NO_APLICA, BLOCKED o NOT_RUN cuenta como FAIL. Antes
+  contaba como «no ejecutada».
+- Los esperados se calculan en la prueba (fórmulas, reglas y conteos escritos ahí), no se leen de la app.
+- Cloudflare D1 real sigue **NOT_RUN**: el servidor de prueba es el `worker/index.js` real sobre SQLite en memoria.
+
+**Commits de esta ronda** (todos en `qa/fase-3-p0`, sin fusionar):
+
+| Commit | Contenido |
+|---|---|
+| `5029695` | Bloque A |
+| `580a378`, `abcfc10` | Bloque B |
+| `393cd4d` | Bloque C |
+| `cc0dd50` | Bloque D |
+| `02e2b65` | Bloques E/F |
+| `ffe7384` | Bloque H |
+| `a7835dd`, `508169b` | Robustez de las pruebas y corrección de §13.1 |
+| `69231de` | Primeras correcciones de la regresión |
+| `aa6fb3a` | Código final: reserva separada de la meta del planificador |
+
+El commit de evidencia y documentación es el que contiene esta sección.
+
+**Huellas SHA-256 del código final:**
+
+| Archivo | SHA-256 |
+|---|---|
+| `app/Mi alimentacion v1.4.html` | `40c8aaa1d136fd36917dffabf0aa9478b6a8e9041c5097faa2aff65409a8289d` |
+| `app/sw.js` | `f946f066a42a7097…` |
+| `app/datos/incrustados.js` | `52e9921b56463753…` (sin cambios; huella de datos `86f0cfb184c7`) |
+| `worker/index.js` | `84ec9a54d7dc2571…` |
+| `qa/fase3/ronda8.mjs` | `d17023d286f253b1…` |
+
+### 14.2 Resultados antes / después (generado por `python3 qa/fase3/tabla_r8.py`)
+
+|---|---|---|
+| PER-R8 | PASS 2 · FAIL 24 · AUSENTE 1 | PASS 27 |
+| ALI-R8 | PASS 9 · FAIL 12 · AUSENTE 1 | PASS 22 |
+| CTA-R8 | PASS 1 · FAIL 8 · AUSENTE 3 | PASS 12 |
+| VER-R8 | PASS 3 · FAIL 5 | PASS 8 |
+| BOR-R8 | PASS 2 · FAIL 6 | PASS 8 |
+| CUA-R8 | PASS 3 · FAIL 2 | PASS 5 |
+| FIN-R8 | PASS 2 · FAIL 24 · AUSENTE 1 | PASS 27 |
+| PRE-R8 | PASS 1 · FAIL 6 | PASS 7 |
+| BOL-R8 | PASS 5 · FAIL 6 | PASS 11 |
+| INV-R8 | PASS 13 · FAIL 20 · AUSENTE 1 | PASS 34 |
+| SIN-R8 | PASS 2 | PASS 2 |
+| COH-R8 | PASS 2 · FAIL 8 | PASS 10 |
+| INT-R8 | PASS 7 · FAIL 3 | PASS 10 |
+| COP-R8 | PASS 10 · FAIL 1 | PASS 11 |
+| ESQ-R8 | AUSENTE 1 | PASS 10 · NO_APLICA 1 |
+| A11Y-R8 | PASS 6 · FAIL 2 · BLOCKED 1 | PASS 8 · BLOCKED 1 |
+| SIM-R8 | PASS 54 | PASS 54 |
+| PROP-R8 | PASS 11 · FAIL 4 · NO_APLICA 1 | PASS 15 · NO_APLICA 1 |
+| REC-R8 | PASS 1 · FAIL 4 · AUSENTE 2 · NO_APLICA 1 | PASS 6 · AUSENTE 1 · NO_APLICA 1 |
+| **Total** | **PASS 134 · FAIL 135 · BLOCKED 1 · AUSENTE 10 · NO_APLICA 2** | **PASS 287 · BLOCKED 1 · AUSENTE 1 · NO_APLICA 3** |
+
+**Por hallazgo** (comprobaciones cuyo nombre lleva el ID; PASS/total):
+
+| ID | Antes | Después |
+|---|---|---|
+| R7-01 | 1/26 (+1 no ejecutadas) | 26/26 |
+| R7-02 | 6/12 (+1 no ejecutadas) | 12/12 |
+| R7-03 | 2/9 | 9/9 |
+| R7-04 | 0/11 (+3 no ejecutadas) | 11/11 |
+| R7-05 | 3/8 | 8/8 |
+| R7-06 | 2/8 | 8/8 |
+| R7-07 | 3/5 | 5/5 |
+| R7-08 | 1/16 | 16/16 |
+| R7-09 | 0/4 (+1 no ejecutadas) | 4/4 |
+| R7-10 | 0/3 | 3/3 |
+| R7-11 | 1/4 | 4/4 |
+| R7-12 | 1/7 | 7/7 |
+| R7-13 | 5/11 | 11/11 |
+| R7-14 | 9/11 | 11/11 |
+| R7-15 | 1/11 | 11/11 |
+| R7-16 | 0/2 (+1 no ejecutadas) | 2/2 |
+| R7-17 | 3/10 | 10/10 |
+| R7-18 | 2/2 | 2/2 |
+| R7-19 | 2/10 | 10/10 |
+| R7-20 | 54/54 | 54/54 |
+| R7-21 | 6/8 | 8/8 |
+| R7-22 | 6/9 | 9/9 |
+| R7-24 | 0/1 (+1 no ejecutadas) | 10/11 (+1 no ejecutadas) |
+
+R7-23 corresponde a COP-R8: sus nombres no llevan el ID. Pasó de 10/11 a 11/11.
+
+R7-18 y R7-20 ya daban PASS en `b8e3b22`:
+- Lo que fallaba era la prueba (SIM-R7 H no sincronizaba; las simulaciones no calculaban esperados propios), no la app.
+- Las pruebas nuevas sincronizan de verdad y calculan por día y por integrante.
+- La mutación M6 (quitar la protección por edad) se corre sobre PER-R8 y SIM-R8 y se detecta (28 comprobaciones
+  fallan). El registro guarda solo ejemplos, así que no se afirma cuántas son de SIM-R8.
+
+### 14.3 Los 24 hallazgos
+
+Los números de línea son los del HTML nuevo (`app/Mi alimentacion v1.4.html`), salvo que se indique otro archivo.
+
+| ID | Prior. | Causa | Corrección | Dónde | Prueba | Estado |
+|---|---|---|---|---|---|---|
+| R7-01 | P0 | Cada ruta combinaba la edad y la situación a su manera; la última escritura podía quitar la protección | Política única: con duda, protegido, sin metas, valores guardados, se resuelve solo a mano | `F3.edadNum` 508, `uneEdad` 538, `uneEtapa` 552, `resuelveConflicto` 568 | PER-R8 27 | Resuelto con evidencia |
+| R7-02 | P0 | Dos composiciones distintas se concatenaban o una pisaba a la otra; la revisión de la etiqueta valía para siempre | Versión de composición; la revisión vale para esa versión; dos composiciones quedan en conflicto pendiente; una traza borrada sigue contando hasta confirmar | `versionComposicion` 8271 | ALI-R8 | Resuelto con evidencia |
+| R7-03 | P0 | Cada pantalla evaluaba un producto con reglas distintas | Un motor por producto (`productoComoAlimento` 4036, `seguridadDe` 4049) en todas las rutas; bolsas, bandejas y preparados no son «frescos» | 4036–4072 | ALI-R8 | Resuelto con evidencia |
+| R7-04 | P0 | Un solo espacio local para todas las cuentas | Datos por propietario `ma_8/<dueño>/…`; cambiar de cuenta guarda lo pendiente y cancela la sincronización en curso; datos sin cuenta solo se suman con una decisión | `cambiaDueno` 1113, `adoptaLocal` 1129 | CTA-R8 12, REC-R8 6 | Resuelto con evidencia |
+| R7-05 | P0 | Una versión antigua real podía escribir con el formato viejo | El servidor rechaza (426) escrituras de protocolos anteriores; dos pestañas de la misma versión combinan registro por registro | `worker/index.js` 143–147 | VER-R8 8 (6ea7441 y b8e3b22 reales) | Resuelto con evidencia |
+| R7-06 | P1 | Las lápidas caducaban a los 400 días según la hora del teléfono | Sin caducidad por hora local; lo eliminado que reaparece queda «por revisar», con «Restaurar» explícito | `anotaBorrado` 6116 | BOR-R8 8 | Resuelto con evidencia |
+| R7-07 | P1 | La cuarentena podía reponer algo que otro equipo borró | Estados eliminada / reemplazada / bloqueada / repuesta; repone solo después de combinar el plan | `cierraCuarentena` 6671 | CUA-R8 5 | Resuelto con evidencia |
+| R7-08 | P1 | El motor financiero no recibía la reserva elegida; la pantalla llamaba «reserva» a la meta del planificador | La reserva elegida (estricta 0–100 %) llega al motor y a la alternativa y se aparta una vez; desglose (bruto, reserva, operativo, total) en las tres pantallas. Sin elegir = 0 %. La meta del planificador (90 % del máximo sin reserva elegida) es aparte y tiene su nombre | `reservaSemanal` 928, `margenPlanificador` 944 | FIN-R8, COH-R8 | Resuelto con evidencia |
+| R7-09 | P1 | Un gasto ilegible se apartaba sin efecto | Monto NULL, por revisar; el período deja de ser exacto; corregir, anular, restaurar y asignar fecha | `corrigeGastoInvalido` 866 | FIN-R8, PROP-R8 F5 | Resuelto con evidencia |
+| R7-10 | P1 | Un precio gratis se perdía al guardar | `contratoPrecio` único (conocido / gratis / desconocido / contradictorio) | 1196 | FIN-R8 | Resuelto con evidencia |
+| R7-11 | P1 | El motor aceptaba NaN, texto o negativos | Contratos estrictos en `compraConStock`, `estadoCompra`, finanzas y reparto mensual | F3 | FIN-R8 | Resuelto con evidencia |
+| R7-12 | P1 | Precios de supermercado normalizados en cada ruta por separado | `normalizaProductoSW` en la entrada; tarjeta aparte; mediana solo con 3 o más datos | 4173 (y `porMedida` 3825) | PRE-R8 7 | Resuelto con evidencia |
+| R7-13 | P1 | El estado de una boleta salía del orden de llegada | `estadoCausal` (prev / puntas); conflicto explícito sin orden causal | 6401 | BOL-R8 11, PROP-R8 Y3 | Resuelto con evidencia |
+| R7-14 | P1 | El inventario del plan se calculaba en el día mirado (`FECHA`) | Fecha efectiva de cada comida (lunes del plan + día) | `enCasaMenuSemana` 4069, `demandasDe` 2355 | INV-R8, PROP-R8 I4 | Resuelto con evidencia |
+| R7-15 | P1 | Mayorista «conviene» con finanzas inciertas | Dimensiones explícitas; con incertidumbre no confirma; aparta incompatibles y ofertas sin verificar | `evaluaGranel` 610, `granelDe` 2534 | INV-R8 | Resuelto con evidencia |
+| R7-16 | P1 | Correcciones sucesivas borraban consumos de otro equipo | Ascendencia de bases; excesos y correcciones a la vez quedan por revisar | `uneLote` 2455, `corrigeCantidadLote` 2438 | INV-R8, REC-R8 4 | Resuelto con evidencia |
+| R7-17 | P1 | Porciones ilegibles daban nutrientes ficticios | `porcionValida`; protegidos con todo su faltante; `alcanza` = null | `porcionValida` 8358, `repartoComida` 8362 | INV-R8, SIM-R8 | Resuelto con evidencia |
+| R7-18 | P1 (prueba) | SIM-R7 H no sincronizaba | SIN-R8: dos equipos reales, ambos órdenes, tercer equipo y recarga | `r8/10_integracion.mjs` | SIN-R8 2 | Resuelto con evidencia (la app ya era correcta) |
+| R7-19 | P1 | FIN-R7 no comparaba todas las pantallas | COH-R8: un escenario en 6 rutas con la misma compra, y 9 variantes | `r8/10_integracion.mjs` | COH-R8 10 | Resuelto con evidencia |
+| R7-20 | P1 (prueba) | Simulaciones con métricas del propio planificador | SIM-R8: universo sintético cerrado; por día y por integrante; 8 escenarios y 7 perfiles | `r8/15_simulaciones.mjs` | SIM-R8 | Resuelto con evidencia (sin defecto de la app) |
+| R7-21 | P2 | Accesibilidad parcial | A11Y-R8. Corrige: el foco vuelve al botón que abrió el diálogo aunque la pantalla se redibuje; Inicio cabe en 195 px | `cierraModal` 1520, CSS 259–267 | A11Y-R8 8 + 1 BLOCKED | Parcial (lectores de pantalla reales y Safari: BLOCKED) |
+| R7-22 | P1 | Un módulo alterado con la misma huella arrancaba | `integrity` (SRI) en la etiqueta; el service worker comprueba el sha256 antes de guardar; `scripts/integridad.mjs --verificar` y `app/integridad.json` | HTML 307, `sw.js` 32–40 | INT-R8 10, SW-R7 9 | Resuelto con evidencia (Chromium) |
+| R7-23 | P1 | La copia independiente no se había probado de punta a punta | COP-R8 en 13 pasos con `file://` y sin internet. Corrige: la copia incluye el catálogo y los precios por alimento | `scripts/datos_app.py` 36, 127 | COP-R8 11 | Resuelto con evidencia |
+| R7-24 | P1 | Recuperación entre formatos sin probar con versiones reales | Esquema `ma_8/esquema`; la versión anterior no pisa `ma_8`; sus cambios se guardan aparte con aviso; un esquema posterior abre solo para mirar | `migraEsquemaLocal` 1020, `revisaVersionAntigua` 996 | ESQ-R8 10 + 1 NO_APLICA | Resuelto con evidencia (Chromium) |
+
+**P0 abiertos: 0.** **P1 abierto nuevo: R8-N1.** Con menos presupuesto, la cobertura calórica del planificador baja 2,07 puntos frente a P01, y el límite de la matriz es 2. Detalle en §14.7. Pendiente de validación externa: Safari / WebKit de iPhone, VoiceOver, TalkBack, NVDA, teléfonos físicos
+y Cloudflare D1 real.
+
+### 14.4 Hallazgos de la sexta ronda reabiertos (Bloque G)
+
+Todos se revisaron otra vez con las pruebas de esta ronda. Varios comparten causa con un R7, y entonces la corrección es
+común. Se conservaron sus pruebas propias, y las suites históricas se volvieron a correr (§14.7).
+
+| R6 | Tema | Causa común / qué se hizo en esta ronda | Evidencia 8.ª ronda | Estado |
+|---|---|---|---|---|
+| R6-01 | Primera sincronización | Política única de edad, situación y alergias (R7-01/02) en la primera conexión | PER-R8, ALI-R8; SEG-R7 | Resuelto con evidencia |
+| R6-02 | Avisos de seguridad | Avisos por propietario: no se ven en otra cuenta ni se pierden (R7-04 E/G) | CTA-R8 | Resuelto con evidencia |
+| R6-03 | Productos frescos | Motor único por producto (R7-03) | ALI-R8 | Resuelto con evidencia |
+| R6-04 | Alérgenos y trazas | Composición versionada y «puede contener» sin tildes (R7-02/03) | ALI-R8; mutación M1 detectada | Resuelto con evidencia |
+| R6-05 | Alternativas económicas | Motor único por producto en menú barato y por tienda; misma compra en las 6 rutas (R7-03, R7-19) | ALI-R8, COH-R8 | Resuelto con evidencia |
+| R6-06 | Estados contradictorios | Contratos estrictos y una sola compra para todas las pantallas (R7-11, R7-19) | COH-R8, FIN-R8; EST-R7 | Resuelto con evidencia |
+| R6-10 | Compromisos desconocidos | Gastos desconocidos que sí propagan la incertidumbre (R7-09) | FIN-R8, PROP-R8 F5 | Resuelto con evidencia |
+| R6-11 | Incertidumbre sin límite | «Sin límite» con datos desconocidos sigue incompleto (R7-09, R7-19) | COH-R8 | Resuelto con evidencia |
+| R6-12 | Validador único de precios | `contratoPrecio` y `normalizaProductoSW` (R7-10, R7-12) | FIN-R8, PRE-R8; mutación M2 detectada | Resuelto con evidencia |
+| R6-13 | Totales desconocidos | Contratos estrictos (R7-11) | PRE-R8, COH-R8 | Resuelto con evidencia |
+| R6-14 | Reparto de nutrientes | `porcionValida` y faltantes de los protegidos (R7-17) | INV-R8, SIM-R8, REC-R8 3 | Resuelto con evidencia |
+| R6-16 | Compras mayoristas | Dimensiones explícitas (R7-15) | INV-R8 | Resuelto con evidencia |
+| R6-17 | Boletas duplicadas | Estado causal (R7-13) | BOL-R8, PROP-R8 F1, REC-R8 5; mutaciones M4 y M10 detectadas | Resuelto con evidencia |
+| R6-18 | Inventario por fecha | Fecha efectiva (R7-14) | INV-R8, PROP-R8 I4; mutación M7 detectada | Resuelto con evidencia |
+| R6-19 | Cuarentena | Estados de la cuarentena (R7-07) | CUA-R8 | Resuelto con evidencia |
+| R6-20 | Aislamiento entre cuentas | Espacio por propietario (R7-04) | CTA-R8, REC-R8 6 | Resuelto con evidencia |
+| R6-21 | Migración v1 | Con versiones reales (R7-05). **Defecto nuevo hallado por PROP-R8 Y3 y corregido**: al combinar el dinero por la vía de la versión 1 (`combinaDinero`), el mismo gasto se resolvía tomando solo la versión con más eventos, y los eventos del otro lado se perdían. Ahora se unen por eventos (`uneGasto`) | VER-R8, PROP-R8 Y3 | Resuelto con evidencia |
+| R6-22 | Registros eliminados | Lápidas sin caducidad por hora local (R7-06) | BOR-R8; mutación M5 detectada | Resuelto con evidencia |
+| R6-23 | Reconciliación de lotes | Ascendencia de bases (R7-16) | INV-R8, REC-R8 4 | Resuelto con evidencia |
+| R6-27 | Reservas | En la 7.ª ronda quedó «no reproducido». Aquí sí se reprodujo (R7-08: el motor no recibía la reserva) y se corrigió | FIN-R8, COH-R8; mutación M3 detectada | Resuelto con evidencia |
+| R6-30 | Cobertura HOG-R4 | HOG-R4 sigue con su NOT_RUN histórico (no se tocó). La cobertura está en HOG-R7 | ronda7 HOG-R7 | Resuelto con evidencia (en HOG-R7) |
+| R6-31 | Arquitectura, caché y actualizaciones | Integridad SRI de los bytes (R7-22), copia independiente (R7-23), formatos entre versiones (R7-24) | INT-R8, COP-R8, ESQ-R8, SW-R7 | Pendiente de validación externa (Safari y teléfonos) |
+
+### 14.5 Pruebas por comportamiento (Bloque H)
+
+**Propiedades (PROP-R8).**
+- 14 propiedades. Cada una se prueba en 24 casos generados con semilla fija, de modo que la corrida se puede repetir.
+- Hay además una propiedad con recarga real (I3).
+- Propiedades por tema:
+  - Seguridad (S1–S3): agregar una restricción nunca vuelve compatible algo incompatible; un alérgeno nuevo invalida la
+    compatibilidad; tocar datos financieros no quita una protección.
+  - Finanzas (F1–F5): la boleta repetida no duplica; anular actualiza el compromiso; restaurar es idempotente; una compra
+    positiva no sube el saldo; un dato desconocido impide «exacto».
+  - Inventario (I1–I4): no se asigna el mismo gramo dos veces; consumir no aumenta; consumir y recargar no duplica ni
+    pierde; el día mirado no cambia la disponibilidad.
+  - Sincronización (Y1–Y3): combinar dos veces es igual que una; A∪B = B∪A; un conflicto real queda por revisar, por las
+    dos vías (sincronización actual y versión 1).
+- En `b8e3b22` fallan F1, F2, F5 e Y3.
+- Las propiedades de arquitectura se prueban con archivos reales en INT-R8, COP-R8 y ESQ-R8 (NO_APLICA aquí).
+
+**Mutaciones** (`node qa/fase3/mutaciones_r8.mjs` → `qa/fase3/resultado_mutaciones_r8.json`).
+- Cada mutación se aplica solo a una copia temporal de la app, o de una prueba en el caso M9. Ninguna llegó al código.
+- Resultado: **10/10 detectadas**. Entre paréntesis, cuántas comprobaciones fallaron en cada una:
+  - M1 desactivar el filtro de alergias (2);
+  - M2 NULL→0 (1);
+  - M3 omitir la reserva (8);
+  - M4 duplicar un pago (1);
+  - M5 ignorar una lápida (7);
+  - M6 omitir la protección por edad (28);
+  - M7 fecha efectiva → `FECHA` (6);
+  - M8 módulo incorrecto (6);
+  - M9 esperado alterado en la prueba (1);
+  - M10 sin conflicto de boletas (3).
+- La corrida final de mutaciones es sobre `aa6fb3a`, el código definitivo de esta ronda. M3 hizo fallar 8
+  comprobaciones (en `02e2b65` eran 7: hay un caso nuevo de reserva).
+
+**Recorridos completos (REC-R8)**, con recargas y sincronización real:
+1. Adulto con presupuesto mensual: el mes con reserva, el plan, los precios, la boleta, la receta modificada, el saldo
+   después de recargar y el cambio de mes, con las cifras calculadas en la prueba. El paso «registra ingresos» queda
+   **AUSENTE**: la app no tiene registro de ingresos, y agregarlo sería una función nueva (prohibido en esta ronda).
+2. Hogar con alergias individuales: selección de recetas, trazas, supermercados, sustitución, segundo equipo y
+   composición en conflicto.
+3. Hogar con protegidos: porciones, cambios de perfil, semana guardada con una alergia nueva, respaldo antiguo importado,
+   recarga y sincronización.
+4. Congelador: compra anticipada, lotes con fechas distintas, reserva, consumos en dos equipos, corrección con consumo a
+   la vez, agotamiento y conflicto.
+5. Boletas: precio pagado distinto, pago parcial, compromiso, duplicada, corrección, anulación, restauración (dos veces,
+   después de recargar) y cambio de mes.
+6. Dos usuarios en el mismo teléfono, con los cambios de cuenta por la interfaz.
+7. Actualización de la app: es ESQ-R8, con los commits reales (NO_APLICA aquí para no duplicarlo).
+
+### 14.6 Cambios en el código de producción de esta ronda (además de la tabla)
+
+- `combinaDinero` une por eventos (defecto hallado por PROP-R8 Y3).
+- `margenPlanificador` separado de `reservaSemanal`, y `porMedida` con unidad desconocida (§14.7).
+- Mensaje de arranque bloqueado: ahora nombra también la verificación de integridad.
+- `sw.js`: `VERSION` `ma-2026-12-27-r8`.
+- Ninguna adaptación existe solo para que pase una prueba.
+
+### 14.7 Pruebas históricas (regresión) y cambios hechos en ellas
+
+Todo se volvió a correr sobre el código final `aa6fb3a` (HTML sha256 `40c8aaa1…`). Las cifras salen de los JSON y
+de los registros de cada suite.
+
+| Suite | 7.ª ronda (`b8e3b22`) | 8.ª ronda (final) |
+|---|---|---|
+| ronda7.mjs | 111 PASS · 1 BLOCKED | 111 PASS · 1 BLOCKED |
+| ronda6.mjs | 78 PASS · 1 NOT_RUN · 2 BLOCKED | 78 PASS · 1 NOT_RUN · 2 BLOCKED |
+| ronda5.mjs | 53 PASS · 1 NOT_RUN · 1 BLOCKED | 53 PASS · 1 NOT_RUN · 1 BLOCKED |
+| ronda4.mjs | 82 PASS · 4 NOT_RUN · 1 BLOCKED | 82 PASS · 4 NOT_RUN · 1 BLOCKED |
+| ronda3.mjs | 99 PASS · 1 NOT_RUN · 1 BLOCKED | 99 PASS · 1 NOT_RUN · 1 BLOCKED |
+| matriz.mjs (34 casos) | 26 PASS · 2 FAIL (C01/C02) · 5 NOT_RUN · 1 BLOCKED | **25 PASS · 3 FAIL (C01/C02 y P02)** · 5 NOT_RUN · 1 BLOCKED |
+| pytest | 92 pasadas · 1 omitida | 93 pasadas · 1 omitida (una prueba nueva de integridad) |
+| auditoría (`scripts/auditoria_app.mjs`) | 0 errores | 0 errores, contraste 0, botones < 44 px 0, letra < 11 px 0 |
+
+- C01 y C02 son la vista mensual del PR #5 (no integrado). Siguen igual.
+- **Nuevo FAIL P02: queda Abierto (P1, «R8-N1»).**
+  - Qué compara: «con menos presupuesto la cobertura semanal no baja frente a P01», con tolerancia de 2 puntos en
+    calorías.
+  - En la 7.ª ronda bajaba 1,86 puntos (98,61 % → 96,75 %). Ahora baja 2,07 (98,49 % → 96,42 %). Las proteínas siguen
+    al 100 %.
+  - Causa, comprobada en una copia temporal: la regla de R7-12 «una mediana necesita al menos 3 precios; con menos se
+    usa el más alto».
+    - Con `MIN_MEDIANA = 1` en esa copia, P01 y P02 vuelven exactamente a las cifras de la 7.ª ronda.
+    - Con precios menos optimistas, el planificador (que no se tocó en esta ronda) arma una semana algo distinta.
+      Deja vacía la «Ensalada» de 2 días.
+  - No se aflojó la tolerancia ni se cambió la regla de precios.
+  - Queda por decidir cómo debe priorizar el planificador la suficiencia cuando el presupuesto aprieta.
+  - En ambos casos la app ya avisa «sobre el máximo» y «Plan no confirmado»; no promete suficiencia.
+
+**Regresiones de esta ronda halladas por la regresión histórica y corregidas antes del cierre:**
+
+1. **Reserva sin elegir.**
+   - Primero quedó en 0 % también para el planificador. pytest lo detectó: el planificador debe apuntar al 90 % del
+     máximo.
+   - Luego, con 10 % para todo, fallaron ronda3 C1, ronda4 FIN-R4 y ronda7 FIN-R7. Esas pruebas exigen el caso
+     obligatorio 1 del mandato: 40.000 / 30.000 / 8.000 / 5.000 → exceso 3.000, sin reserva.
+   - Solución (`aa6fb3a`), dos conceptos separados:
+     - la **reserva** es dinero que la persona eligió apartar (sin elegir = 0 %);
+     - la **meta del planificador** es apuntar al 90 % del máximo cuando no hay reserva elegida.
+   - Con esto ninguna prueba histórica cambió. FIN-R8 suma 3 casos que fijan las dos reglas.
+2. **Precio por kilo informado por la tienda.**
+   - `porMedida` descartaba ese precio cuando faltaba la unidad del envase. pytest (`test_precios_alimento_al_dia`)
+     detectó 41 precios por alimento distintos.
+   - Ahora con unidad desconocida no se *calcula* desde el envase, pero el precio por medida de la tienda (otro dato)
+     sigue valiendo. `precios_alimento.json` vuelve a coincidir byte a byte.
+
+**Cambios hechos en pruebas históricas en esta ronda.** Ver `git diff 44ba7bd HEAD -- qa/fase3/ronda5.mjs qa/fase3/ronda6.mjs
+qa/fase3/ronda7.mjs tests/`. Ninguna aserción se quitó.
+
+- **ronda5 SYNC-R5 R4-02** (`cc0dd50`).
+  - Antes exigía que la edad de Ana fuera 7 (la última escrita).
+  - Ahora acepta 7, o bien la edad sin confirmar con un conflicto pendiente que protege y guarda los valores 7 y 8.
+  - Motivo: la política R7-01. La última escritura ya no puede quitar ni cambiar una protección.
+  - No baja la detección: alergias y exclusiones se siguen exigiendo iguales, y el conflicto debe tener exactamente los
+    dos valores.
+- **ronda6 POR-R6 R5-14** (`cc0dd50`).
+  - Con porciones «abc», `alcanza` debía ser `false`; ahora debe ser `null` (sin verificar).
+  - Motivo: R7-17. Una porción ilegible no es un dato conocido.
+  - Las aserciones de suma y de faltantes de los protegidos siguen igual.
+- **ronda6 ALE-R6 y ronda7 ALE-R7, HOG-R7 y fixtures de etiquetas** (`5029695`).
+  - La revisión de la etiqueta de los fixtures se ata a la composición (`versionComposicion`), como lo hace el botón real
+    «Revisé el envase».
+  - ALE-R6 acepta que «contiene maní» esté en el conflicto pendiente de composición (R7-02: ya no se concatenan).
+  - Sigue exigiendo estricta, sin etiqueta y con maní.
+- **ronda6 y ronda7: claves locales** (`580a378`).
+  - Las lecturas directas de `ma_prefs`, `ma_plan_cuarentena` y `ma_precios` pasan por `claveLocal()` cuando existe.
+  - Motivo: R7-04, datos por propietario.
+  - Solo cambia dónde se lee; lo que se compara es igual.
+- **ronda7 SW-R7** (`02e2b65`).
+  - Las versiones sintéticas llevan la `integrity` de su propio módulo.
+  - Sin esto el navegador, con razón, no ejecutaría el módulo.
+  - Las 9 comprobaciones siguen iguales.
+- **ronda8 (arnés).** `chk` es más estricto: un `null` sin estado declarado es FAIL.
+- **ESQ-R8** (`a7835dd`).
+  - Usa la base de la corrida (una base nueva no tenía tablas en la corrida completa).
+  - F espera a que el arranque decida, en vez de 1,2 s fijos.
+  - Reproducido y verificado con la CPU ocupada.
+- **tests/test_db.py.**
+  - Prueba nueva `test_integridad_conjunto_r8`.
+  - `test_alergias_sin_falsos_negativos_conocidos`:
+    - extrae también `hashTxt`, porque `versionComposicion` lo usa;
+    - el caso «envase revisado» ata su revisión a la composición, como el botón real (R7-02).
+    - Las aserciones son las mismas. Sin esa versión, el producto revisado quedaría, con razón, «por revisar».
+  - Tres pruebas del planificador (`planner_respects_constraints`, `almuerzo_con_ensalada`, `colacion_de_proteina`)
+    agregan el reemplazo `margenPlanificador = reservaSemanal`. Es el mismo 90 % de antes; aserciones sin cambio.
+- **tests/qa_perfiles_prueba.mjs y test_qa_perfiles.py**: sin cambios al cierre. El cambio intermedio de `69231de` se
+  revirtió en `aa6fb3a`.
+
+**Por qué no baja la capacidad de detección.** Ningún cambio quita una aserción ni amplía una tolerancia.
+
+- Los que aceptan un estado nuevo exigen ese estado exacto. Por ejemplo, un conflicto pendiente con los dos valores.
+- Los demás solo cambian dónde se lee un dato (la clave por propietario) o cómo se arma un fixture.
+- Las 10 mutaciones se detectan con estas mismas pruebas, incluida M9, que altera un esperado dentro de la prueba.
+
+### 14.8 Tamaño y rendimiento
+
+`node qa/fase3/medicion_r7.mjs --antes=<copia de b8e3b22> --n=5 --salida=qa/fase3/medicion_r8.json`: mediana de 5 cargas,
+Chromium, el mismo equipo y la misma corrida. Más `node scripts/tamano_html.mjs`.
+
+| Medida | Antes (`b8e3b22`) | Después (`aa6fb3a`) | Cambio |
+|---|---|---|---|
+| HTML (límite 2 MiB) | 786.827 bytes (37,5 %) | 869.979 bytes (41,5 %, quedan 1.227.173) | +83.152 (+10,6 %) |
+| Módulo `datos/incrustados.js` | 1.336.030 (huella `86f0cfb184c7`) | 1.336.030 (misma huella) | 0 |
+| `sw.js` | 7.605 | 9.013 | +1.408 |
+| Conjunto (HTML + módulos + sw) | 2.130.462 | 2.215.022 | +4,0 % |
+| Tiempo hasta «lista» (mediana) | 200 ms | 212 ms | +6 % |
+| Memoria JS usada (mediana) | 4.177.120 bytes | 4.226.920 bytes | +1,2 % |
+| Arranque sin internet (tras primera visita) | arranca, 151 ms | arranca, 214 ms | — |
+
+- Del HTML nuevo, 842.578 bytes son código de la app, del que 47.228 es el motor F3.
+- El aumento viene de las validaciones, los contratos, los conflictos y el espacio por propietario de esta ronda.
+  Una parte importante son comentarios que explican cada regla: unos 108 KB de comentarios de bloque en total.
+- Los tiempos varían entre corridas y equipos. Sin internet, el arranque ahora verifica además el sha256 del módulo.
+
+### 14.9 Pendiente y cómo probarlo fuera de este entorno
+
+- **Safari / WebKit de iPhone, teléfonos físicos.** Abrir la rama servida en un equipo de pruebas. No usar producción:
+  publicar requiere autorización. Repetir INT-R8 (módulo alterado → arranque bloqueado), ESQ-R8 E/F (sin internet,
+  caché parcial) y A11Y-R8.
+- **VoiceOver, TalkBack y NVDA.** Recorrer Inicio → Presupuesto → «+ Anotar gasto» → guardar con el lector y comprobar
+  que se anuncian los nombres, que el diálogo se lee y que el foco vuelve al botón.
+- **Cloudflare D1 real.** Correr `worker/index.js` en un entorno de prueba aislado (no producción). Necesita
+  autorización, porque toca infraestructura externa.
+- No se pidió ningún despliegue.
