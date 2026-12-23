@@ -125,7 +125,7 @@ console.log(JSON.stringify(P.map(p=>{ S.perfil = p; const m = metas(); return {s
 
 def test_estado_plan_no_confirma_sin_protocolo():
     r = _f3("""[F3.estadoPlan({compra:{estado:"dentro"}}), F3.estadoPlan({adecuacion:"PASS", compra:{estado:"excede", excesoMin:500}}),
-               F3.estadoPlan({adecuacion:"PASS", compra:{estado:"dentro"}, meta:100, logrado:80}),
+               F3.estadoPlan({adecuacion:"PASS", compra:F3.estadoCompra({maximo:100, conocido:50}), meta:100, logrado:80}),
                F3.estadoBusqueda({resultado:"sin_solucion"}), F3.estadoBusqueda({resultado:"sin_solucion", exhaustiva:true, prueba:true}),
                F3.estadoBusqueda({resultado:"encontrado", datosCompletos:false})]""")
     assert r[0]["aprobado"] is False and r[0]["texto"].startswith("No podemos confirmar que este plan cubra tus necesidades.")

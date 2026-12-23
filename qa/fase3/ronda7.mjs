@@ -1,0 +1,432 @@
+// QA fase 3 · 7.ª ronda (estabilización integral): pruebas NEGATIVAS reproducibles de la sexta auditoría (R6-01 a R6-31) y
+// simulaciones A–L. Cada prueba compara contra un esperado calculado AQUÍ (Node) o contra una regla del propietario, nunca
+// contra el mismo código que prueba; no hay comprobaciones de «existe», «no lanza error» o «no es nulo».
+// Chromium + Playwright, servidor local, reloj fijo (lunes 2027-01-04 10:00 America/Santiago salvo FEC/SIM-I), datos SINTÉTICOS.
+// Estados: PASS / FAIL / BLOCKED / NOT_RUN. Uso: node qa/fase3/ronda7.mjs [--solo=SEG-R7,...] [--app=carpeta] [--salida=...]
+import { createRequire } from "node:module";
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import { execSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+import { DatabaseSync } from "node:sqlite";
+import { api as apiWorker } from "../../worker/index.js";
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+// --app=carpeta: sirve OTRA copia de app/ (6ea7441, para la evidencia «antes»); por defecto, la del repositorio
+const APP = (a=>a ? path.resolve(a) : path.join(RAIZ, "app"))((process.argv.find(x=>x.startsWith("--app="))||"").slice(6));
+const arg = k => (process.argv.find(a=>a.startsWith(`--${k}=`))||"").slice(k.length+3);
+const SALIDA = path.resolve(RAIZ, arg("salida") || "qa/fase3/resultado_ronda7.json");
+const SOLO = arg("solo").split(",").filter(Boolean);
+const HTML = "/Mi%20alimentacion%20v1.4.html";
+const RELOJ = "2027-01-04T10:00:00-03:00";
+const sha = f => crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex").slice(0, 12);
+const SNAP = ["datos/catalogo.json", "datos/precios_alimento.json", "datos/supermercados.json", "datos/odepa.json"].filter(f=>fs.existsSync(path.join(APP, f)));
+const SNAPSHOT_ID = "snap-" + SNAP.map(f=>sha(path.join(APP, f))).join("-");
+const HTML_SHA = sha(path.join(APP, "Mi alimentacion v1.4.html"));
+const COMMIT = (()=>{ try{ return execSync("git rev-parse --short HEAD", {cwd: RAIZ}).toString().trim(); }catch(e){ return null; } })();
+const HTML_IGUAL = (()=>{ try{ execSync(`git diff --quiet HEAD -- "app/Mi alimentacion v1.4.html"`, {cwd: RAIZ}); return true; }catch(e){ return false; } })();
+
+function servidor(){
+  const tipos = {".html":"text/html; charset=utf-8", ".json":"application/json", ".js":"text/javascript", ".jpg":"image/jpeg", ".png":"image/png", ".webp":"image/webp", ".svg":"image/svg+xml"};
+  const s = http.createServer((req, res)=>{
+    const ruta = path.join(APP, decodeURIComponent(new URL(req.url, "http://x").pathname));
+    if(!ruta.startsWith(APP) || !fs.existsSync(ruta) || fs.statSync(ruta).isDirectory()){ res.writeHead(404); return res.end(); }
+    res.writeHead(200, {"content-type": tipos[path.extname(ruta)] || "application/octet-stream"}); fs.createReadStream(ruta).pipe(res);
+  });
+  return new Promise(ok => s.listen(0, "127.0.0.1", ()=>ok(s)));
+}
+async function abre(nav, base, {vp, reloj, dsf, tz} = {}){
+  const ctx = await nav.newContext({viewport: vp || {width:390, height:844}, deviceScaleFactor: dsf || 1, timezoneId: tz || "America/Santiago", locale:"es-CL", serviceWorkers:"block"});
+  const pag = await ctx.newPage(); const errores = [], r = new Date(reloj || RELOJ);
+  pag.on("pageerror", e=>errores.push(e.message));
+  await pag.clock.install({time:r}); await pag.clock.pauseAt(r); await pag.clock.resume();
+  await ctx.addInitScript(()=>{ if(!localStorage.getItem("ma_prefs")) localStorage.setItem("ma_prefs", JSON.stringify({bienvenida:{hecho:true}})); });
+  await pag.goto(base + HTML);
+  await pag.waitForFunction(()=>typeof S!=="undefined" && typeof planificaSemana==="function" && typeof render==="function");
+  await pag.addScriptTag({content: AYUDA}); await pag.addScriptTag({content: AYUDA7});
+  return {ctx, pag, errores};
+}
+async function recarga(pag){
+  await pag.waitForTimeout(600);   // guardar() escribe a los 250 ms
+  await pag.reload(); await pag.waitForFunction(()=>typeof S!=="undefined" && typeof planificaSemana==="function" && typeof render==="function");
+  await pag.addScriptTag({content: AYUDA}); await pag.addScriptTag({content: AYUDA7});
+}
+
+// Funciones que corren DENTRO de la página
+const AYUDA = String.raw`
+window.__t = h => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent.replace(/\s+/g," ").trim(); };
+window.__alim = a => { S.alimentos = S.alimentos.filter(x=>x.id!==a.id).concat(a); return a; };
+window.__precio = (alim, precio, cantKg) => { S.precios = S.precios.filter(p=>p.alim!==alim).concat({id:"qa-"+alim, alim, tienda:"Feria (prom. Temuco)", tipo:"pag", precio, cant:cantKg, unidad:"kg", fecha:hoyISO()}); };
+window.__receta = (id, nombre, ings, franja) => { const r = {id, nombre, porciones:1, ing: ings, pasos:["Mezclar."], franja:[franja||"Almuerzo"]}; S.recetas = S.recetas.filter(x=>x.id!==id).concat(r); return r; };
+window.__adulto = () => { Object.assign(S.perfil, {edad:30, sexo:"H", estatura:175, peso:72, actividad:1.375, objetivo:"mantener", fuerza:"no", kcalManual:null, protManual:null, etapa:""});
+  S.prefs.hogar = {adultos:1, adolescentes:0, ninos:0}; S.prefs.personas = 1; S.prefs.alergias = []; S.prefs.disgustos = []; S.prefs.estilo = ""; S.prefs.evitar = [];
+  S.prefs.miembros = []; S.prefs.equipos = ["Cocina a gas","Sartén","Olla","Refrigerador","Hervidor","Horno","Microondas"]; guardar("perfil"); };
+// Semana sintética: 7 almuerzos de 140 g de un producto a $20.000 el kg (1 envase de 1 kg = $20.000 de compra pendiente)
+window.__semana20 = () => {
+  __adulto();
+  __alim({id:"qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
+  __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:140}]);
+  S.despensa = []; S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"]; S.prefs.sinLimite = false; S.prefs.presOrigen = null;
+  S.plan = {}; for(let d=0; d<7; d++) S.plan[d+"|Almuerzo"] = {rec:"qa-rk", porciones:1};
+  S.prefs.gastos = []; S.prefs.gastosRepetidos = []; COMPRA_MEMO = null;
+};
+window.__fixture = adecuacion => { PROTOCOLO_NUTRICIONAL = adecuacion==null ? null : {id:"fixture-"+adecuacion, soloPrueba:true,
+  evalua: adecuacion==="THROW" ? (()=>{ throw new Error("evaluador roto"); }) : (()=>({adecuacion})) }; };
+// Estado efectivo como lo ve la persona en cada pantalla (atributos renderizados, no el motor)
+window.__pantallas = () => {
+  const out = {};
+  for(const [v, tab] of [["inicio","hoy"],["semana","semana"],["compras","compras"],["presupuesto","presupuesto"]]){
+    SUBVISTA = null; ir(tab); render();
+    const e = document.querySelector("#vista [data-estado-plan]"), f = document.querySelector("#vista [data-fin-estado]");
+    out[v] = {estado: e ? e.dataset.estadoPlan : null, version: e ? e.dataset.versionPlan : null, texto: e ? e.textContent.replace(/\s+/g," ").trim().slice(0, 400) : null,
+      fin: f ? {estado: f.dataset.finEstado, exceso: f.dataset.finExceso!=null ? Number(f.dataset.finExceso) : null, pagado: f.dataset.finPagado!=null ? Number(f.dataset.finPagado) : null,
+        pendiente: f.dataset.finPendiente!=null ? Number(f.dataset.finPendiente) : null} : null,
+      saldo: (q => q ? (q.dataset.saldo==="" ? null : Number(q.dataset.saldo)) : undefined)(document.querySelector("#vista [data-saldo]"))};
+  }
+  const d = document.createElement("div"); d.innerHTML = textoResumenPlan(S.prefs.ultimoPlan);
+  const er = d.querySelector("[data-estado-plan]"), ex = d.querySelector("[data-resumen-exceso]");
+  out.resumen = {estado: er ? er.dataset.estadoPlan : null, exceso: ex ? Number(ex.dataset.resumenExceso) : null, apto: /Plan apto/.test(d.textContent)};
+  return out;
+};
+// Cálculo INDEPENDIENTE de kcal y proteína por persona y día (sin totalesDia ni el planificador): gramos × nutriente / 100,
+// escalado por porciones de la receta y del hogar.
+window.__nutIndep = plan => { const ph = (()=>{ const h = S.prefs.hogar || {adultos:1, adolescentes:0, ninos:0}; return Math.max(1, Math.round((h.adultos + h.adolescentes + h.ninos*0.6)*2)/2); })();
+  const dias = [];
+  for(let d=0; d<7; d++){ let k = 0, p = 0, hay = 0;
+    for(const f of S.prefs.franjas){ const s = plan[d+"|"+f]; if(!s || !s.rec) continue; const r = S.recetas.find(x=>x.id===s.rec); if(!r) continue; hay++;
+      let rk = 0, rp = 0; for(const i of (r.ing||[])){ const a = S.alimentos.find(x=>x.id===i.alim); if(!a) continue; rk += (Number(i.g)||0)*(Number(a.kcal)||0)/100; rp += (Number(i.g)||0)*(Number(a.prot)||0)/100; }
+      const fac = (Number(s.porciones)||1)/(r.porciones||1)/ph; k += rk*fac; p += rp*fac; }
+    dias.push({k, p, vacio: !hay}); }
+  return dias; };
+// Meta estimada calculada aquí (Mifflin-St Jeor, mismas entradas del perfil) para la cobertura con tope 100 %
+window.__metaIndep = () => { const p = S.perfil, tmb = 10*p.peso + 6.25*p.estatura - 5*p.edad + (p.sexo==="H" ? 5 : -161);
+  let kcal = tmb*p.actividad; if(p.objetivo==="bajar") kcal *= 0.8; else if(p.objetivo==="subir") kcal *= 1.1; if(kcal < tmb) kcal = tmb;
+  const est = p.estatura/100, imc = p.peso/(est*est), pesoRef = imc >= 30 ? Math.round(25*est*est + 0.25*(p.peso - 25*est*est)) : p.peso;
+  const protKg = p.objetivo==="mantener" ? (p.fuerza==="si" ? 1.6 : 1.3) : (p.fuerza==="si" ? 1.8 : 1.6);
+  return {kcal: p.kcalManual ? Number(p.kcalManual) : kcal, prot: p.protManual ? Number(p.protManual) : pesoRef*protKg}; };
+window.__arma = () => new Promise(ok=>preparaPlanificador(()=>{ const r = conSobras(()=>planificaSemana("equilibrado")); S.plan = r.plan;
+  S.prefs.ultimoPlan = anotaCaja(r.resumen); guardar("plan","prefs"); ok({n: Object.keys(r.plan).length, presion: !!r.resumen.presion}); }));
+`;
+
+// Servidor de sincronización REAL del repositorio (worker/index.js) sobre una base SQLite en memoria que imita a D1
+// (la misma imitación de tests/worker_prueba.mjs). No es el D1 de Cloudflare: eso queda NOT_RUN.
+let DB_UNICA = null;   // una base para toda la corrida (el worker crea sus tablas una vez por proceso); cada prueba usa su propio código
+function d1Memoria(){ return DB_UNICA || (DB_UNICA = d1Nueva()); }
+function d1Nueva(){
+  const sql = new DatabaseSync(":memory:");
+  const stmt = (q, args = []) => ({ bind: (...a) => stmt(q, a), all: async () => ({ results: sql.prepare(q).all(...args) }),
+    first: async () => sql.prepare(q).get(...args) ?? null, run: async () => { sql.prepare(q).run(...args); return { success: true }; }, _run(){ sql.prepare(q).run(...args); } });
+  return { prepare: q => stmt(q), batch: async l => { sql.exec("BEGIN"); try { l.forEach(x => x._run()); sql.exec("COMMIT"); } catch (e) { sql.exec("ROLLBACK"); throw e; } return []; } };
+}
+// red: "ok" = servidor de prueba; "caida" = sin conexión (la petición falla como en un corte real)
+async function conServidorSync(ctx, DB, red = {estado:"ok"}){
+  await ctx.route(/\/api\/(sync|estado)/, async route=>{ const rq = route.request();
+    if(red.estado==="caida" || (red.estado==="sinEscritura" && rq.method()!=="GET")) return route.abort("internetdisconnected");
+    try{ const r = await apiWorker(new Request(rq.url(), {method: rq.method(), headers: rq.headers(), body: ["GET","HEAD"].includes(rq.method()) ? undefined : rq.postData()}), {DB});
+      await route.fulfill({status: r.status, headers: {"content-type":"application/json"}, body: await r.text()}); }
+    catch(e){ try{ await route.fulfill({status: 500, headers: {"content-type":"application/json"}, body: JSON.stringify({error: "servidor de prueba: "+String(e.message||e)})}); }catch(_){} } });
+  return red;
+}
+const chk = (nombre, ok, detalle) => ({nombre, ok: ok===null ? null : !!ok, detalle: detalle===undefined ? null : detalle});
+const estado = cs => cs.some(c=>c.ok===false) ? "FAIL" : cs.some(c=>c.ok===null && /^BLOCKED/.test(String(c.detalle))) ? "BLOCKED" : cs.some(c=>c.ok===null) ? "NOT_RUN" : "PASS";
+const TRES = ["inicio","semana","compras","presupuesto"];
+
+
+const nuevoCod = () => [...crypto.randomBytes(20)].map(x=>"23456789ABCDEFGHJKLMNPQRSTUVWXYZ"[x%32]).join("").match(/.{5}/g).join("-");
+const sync = p => p.evaluate(async ()=>{ try{ const r = await sincroniza(); return {ok:true, bajadas:r.bajadas, subidas:r.subidas}; }catch(e){ return {ok:false, error:String(e.message||e)}; } });
+const espera = ms => new Promise(ok=>setTimeout(ok, ms));
+// la persona cierra un aviso con su botón «Entendido» (si hay uno); devuelve su texto
+const cierraAviso = async pag => { if(!(await pag.locator("#av-ok").count())) return null; const t = await pag.evaluate(()=>document.querySelector("#modal").textContent.replace(/\s+/g," ").trim().slice(0,200)); await clic(pag, "#av-ok"); await pag.waitForTimeout(40); return t; };
+// clic REAL (Playwright: visible, estable, no tapado); si falla, el error dice qué había en ese lugar
+const clic = async (pag, sel) => { try{ await pag.click(sel, {timeout:5000}); }catch(e){
+  const d = await pag.evaluate(s=>{ const b = document.querySelector(s); if(!b) return {existe:false}; const r = b.getBoundingClientRect(), x = r.left + r.width/2, y = r.top + r.height/2, t = document.elementFromPoint(x, y);
+    return {existe:true, rect:[Math.round(r.top), Math.round(r.left), Math.round(r.width), Math.round(r.height)], encima: t ? (t.id || t.className || t.tagName) : null, alto: innerHeight,
+      encimaHtml: t ? t.outerHTML.slice(0,160) : null, modal: (document.querySelector("#modal")||{}).textContent ? document.querySelector("#modal").textContent.replace(/\s+/g," ").trim().slice(0,160) : null}; }, sel).catch(()=>null);
+  throw new Error(`clic en ${sel} falló: ${JSON.stringify(d)} · ${String(e.message).split("\n")[0]}`); } };
+// estado del modal de alternativas (menú de menor costo) como lo ve la persona
+const menuBarato = pag => pag.evaluate(()=>new Promise(ok=>{ modalMenuBarato(); let t = 0; const iv = setInterval(()=>{ const e = document.querySelector("#modal [data-mb-estado]");
+  if(e || ++t > 150){ clearInterval(iv); const p = e && e.querySelector("[data-estado-alt]"); const r = e ? {estado: e.dataset.mbEstado, compra: Number(e.dataset.mbCompra), exceso: p ? Number(p.dataset.altExceso) : null} : null; cierraModal(); ok(r); } }, 100); }));
+
+const sinTildesN = t => String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// un paso que, si la función no existe en la versión probada (p. ej. 7688def), queda FAIL con el error y no detiene el grupo
+const paso = async (cs, nombre, fn) => { try{ const r = await fn(); cs.push(chk(nombre, !!r.ok, r.det)); return r; }
+  catch(e){ cs.push(chk(nombre, false, "error: " + String(e.message||e).split("\n")[0].slice(0, 600))); return null; } };
+
+
+// ───────────── utilidades de esta ronda ─────────────
+const zonaCL = iso => new Intl.DateTimeFormat("en-CA", {timeZone:"America/Santiago", year:"numeric", month:"2-digit", day:"2-digit"}).format(new Date(iso));   // Node (ICU), no el código auditado
+const sumaDiasN = (f, d) => { const [y,m,x] = f.split("-").map(Number); return new Date(Date.UTC(y, m-1, x + d)).toISOString().slice(0,10); };
+const lunesN = f => { const [y,m,x] = f.split("-").map(Number), w = new Date(Date.UTC(y, m-1, x)).getUTCDay(); return sumaDiasN(f, -((w+6)%7)); };
+// dos (o tres) equipos conectados al MISMO código, con el servidor del repositorio sobre SQLite en memoria
+async function dosEquipos(nav, base, prepara){
+  const DB = d1Memoria(), codigo = nuevoCod();
+  const A = await abre(nav, base), B = await abre(nav, base);
+  A.red = await conServidorSync(A.ctx, DB); B.red = await conServidorSync(B.ctx, DB);
+  await A.pag.evaluate(([c, f])=>{ __adulto(); S.prefs.gastos = []; S.registro = []; S.despensa = []; S.plan = {}; S.compras = {marcados:[], quitados:[]};
+    if(f) (0, eval)("(" + f + ")")(); guardar("perfil","prefs","registro","despensa","plan","compras","alimentos","recetas","precios"); SYNC = {codigo:c}; SYNC_GEN++; guardaSync(); }, [codigo, prepara ? String(prepara) : null]);
+  await espera(400); const s0 = await sync(A.pag);
+  await B.pag.evaluate(c=>{ SYNC = {codigo:c, inicial:true}; SYNC_GEN++; guardaSync(); }, codigo);
+  const s1 = await sync(B.pag); await espera(300); await sync(A.pag); await sync(B.pag);
+  return {A, B, DB, codigo, ok: s0.ok && s1.ok, s0, s1};
+}
+const ronda = async (orden, veces = 1) => { for(let i=0; i<veces; i++) for(const p of orden){ await espera(450); await sync(p); } };
+const cierra = async (...eqs) => { for(const e of eqs) await e.ctx.close().catch(()=>{}); };
+
+
+// ───────────── utilidades de la 7.ª ronda ─────────────
+const AYUDA7 = String.raw`
+window.__v1Sube = async (codigo, k, v, t) => { const {llave, token} = await llavesSync(codigo); const partes = [await cifraSync(v, llave)];
+  const r = await fetch("api/sync/"+k, {method:"PUT", headers:{"authorization":"Bearer "+token, "content-type":"application/json"}, body: JSON.stringify({t, partes})}); return r.status; };
+window.__alergias = () => [...new Set((S.prefs.alergias||[]).map(x=>String(x).toLowerCase()))].sort();
+`;
+const ayuda7 = p => p.addScriptTag({content: AYUDA7});
+// un equipo NUEVO conectado a una cuenta que ya existe; prepara corre en la página ANTES de la primera sincronización
+async function equipoNuevo(nav, base, DB, codigo, prepara){
+  const C = await abre(nav, base); C.red = await conServidorSync(C.ctx, DB); await ayuda7(C.pag);
+  await C.pag.evaluate(([c, f])=>{ __adulto(); S.plan = {}; S.despensa = []; guardar("perfil","prefs","plan","despensa"); if(f) (0, eval)("(" + f + ")")(); SYNC = {codigo:c, inicial:true}; SYNC_GEN++; guardaSync(); }, [codigo, prepara ? String(prepara) : null]);
+  return C;
+}
+
+const PRUEBAS = {
+  // ───────────── R6-01 · R6-02 · R6-21 · SEG-R7: la primera conexión, los avisos y la versión 1 nunca quitan una restricción ─────────────
+  async "SEG-R7"(nav, base){
+    const cs = [], act = {};
+    // (1) R6-01: la cuenta tiene «leche»; un equipo NUEVO agrega «maní» MIENTRAS baja prefs
+    const E = await dosEquipos(nav, base, ()=>{ S.prefs.alergias = ["leche"]; });
+    const {A, B} = E; await ayuda7(A.pag); await ayuda7(B.pag);
+    cs.push(chk("preparación: la cuenta (A y B) tiene la alergia «leche»", E.ok && JSON.stringify(await B.pag.evaluate(()=>__alergias()))===JSON.stringify(["leche"]), {s0:E.s0, s1:E.s1}));
+    const C = await equipoNuevo(nav, base, E.DB, E.codigo, ()=>{ const of = window.fetch; window.__g = true;
+      window.fetch = async (u, o) => { if(window.__g && /sync2\/prefs$/.test(String(u)) && !(o && o.method)){ window.__g = false; S.prefs.alergias = (S.prefs.alergias||[]).concat("maní"); guardar("prefs"); } return of(u, o); }; });
+    const sc = await sync(C.pag); await ronda([C.pag, A.pag, C.pag]);
+    const D = await equipoNuevo(nav, base, E.DB, E.codigo, null); await ronda([D.pag]);
+    act.r601 = {sync: sc, gancho: await C.pag.evaluate(()=>!window.__g), C: await C.pag.evaluate(()=>__alergias()), A: await A.pag.evaluate(()=>__alergias()), servidor_D: await D.pag.evaluate(()=>__alergias())};
+    const ambas = l => l.includes("leche") && l.includes("maní");
+    cs.push(chk("R6-01 · alergia agregada DURANTE la bajada de la primera conexión: el equipo nuevo, el otro equipo y el servidor (leído por un 4.º equipo vacío) quedan con «leche» y «maní»",
+      sc.ok && act.r601.gancho && ambas(act.r601.C) && ambas(act.r601.A) && ambas(act.r601.servidor_D), act.r601));
+    // (1b) control: la alergia ya estaba en el equipo nuevo ANTES de conectarse
+    const C2 = await equipoNuevo(nav, base, E.DB, E.codigo, ()=>{ S.prefs.alergias = ["huevo"]; guardar("prefs"); });
+    await ronda([C2.pag, A.pag]);
+    act.r601b = {C2: await C2.pag.evaluate(()=>__alergias()), A: await A.pag.evaluate(()=>__alergias())};
+    cs.push(chk("R6-01 (control) · alergia que ya estaba en el equipo nuevo: se suma a las de la cuenta (leche, maní, huevo en los dos)",
+      ["leche","maní","huevo"].every(x=>act.r601b.C2.includes(x) && act.r601b.A.includes(x)), act.r601b));
+    await cierra(C, C2, D);
+    // (2) R6-02: edad del titular y de una integrante cambiadas A LA VEZ: desconocida en A, 9 en B
+    await A.pag.evaluate(()=>{ S.prefs.miembros = [{id:"m-yo", titular:true}, {id:"m-sofi", nombre:"Sofi QA", edad:14, etapa:"", alergias:[], estilo:"", excluye:[]}]; sincronizaHogar(); guardar("prefs"); });
+    await ronda([A.pag, B.pag, A.pag]);
+    await A.pag.evaluate(()=>{ S.perfil.edad = ""; S.prefs.miembros.find(m=>m.id==="m-sofi").edad = ""; guardar("perfil","prefs"); });
+    await B.pag.evaluate(()=>{ S.perfil.edad = 9; S.prefs.miembros.find(m=>m.id==="m-sofi").edad = 9; guardar("perfil","prefs"); });
+    await ronda([A.pag, B.pag, A.pag, B.pag]);
+    const ve = p => p.evaluate(()=>{ const m = metas(), sofi = (S.prefs.miembros||[]).find(x=>x.id==="m-sofi");
+      return {edad: S.perfil.edad, seguro: m.seguro, kcal: m.kcal, prot: m.prot, sofiEdad: sofi ? sofi.edad : "falta", sofiProtegida: protegidosHogar().some(x=>x.id==="m-sofi"),
+        avisos: (typeof avisosSeguridad==="function" ? avisosSeguridad() : (S.prefs.seguridadRevisar||[])).map(x=>x.c), avisoVisible: (()=>{ SUBVISTA = null; ir("perfil"); render(); return /revis/i.test((document.querySelector("#vista")||{}).textContent||"") && !!document.querySelector("#seg-revisado"); })()}; });
+    act.r602 = {A: await ve(A.pag), B: await ve(B.pag)};
+    const segura = x => x.seguro===true && x.kcal==null && x.prot==null && x.sofiProtegida===true && x.sofiEdad!=="falta";
+    // un aviso por CADA dato en conflicto: la edad del titular (perfil) y la de la integrante (prefs, l:miembros:m-sofi)
+    const conAviso = x => x.avisos.includes("p:edad") && x.avisos.some(c=>/miembros:(i:)?m-sofi$/.test(c)) && x.avisoVisible;
+    cs.push(chk("R6-02 · edad desconocida contra 9 (titular e integrante): en los DOS equipos queda protegida, SIN metas automáticas (kcal y proteína nulas) y con un aviso por revisar para CADA conflicto (titular e integrante), visible en Perfil",
+      segura(act.r602.A) && segura(act.r602.B) && conAviso(act.r602.A) && conAviso(act.r602.B), act.r602));
+    // el aviso sobrevive a otra versión de prefs (otro cambio de A que llega a B) y a recargar
+    await A.pag.evaluate(()=>{ S.prefs.presupuesto = 45678; guardar("prefs"); }); await ronda([A.pag, B.pag]);
+    await recarga(B.pag); await ayuda7(B.pag); await recarga(A.pag); await ayuda7(A.pag);
+    act.r602b = {A: await ve(A.pag), B: await ve(B.pag), presB: await B.pag.evaluate(()=>S.prefs.presupuesto)};
+    cs.push(chk("R6-02 · el aviso NO lo borra otra aplicación de prefs (llegó presupuesto 45.678) ni la recarga: sigue en los dos equipos hasta «Ya lo revisé»",
+      act.r602b.presB===45678 && conAviso(act.r602b.A) && conAviso(act.r602b.B) && segura(act.r602b.B), act.r602b));
+    // «Ya lo revisé» en B lo quita en B y, tras sincronizar, también en A (no vuelve)
+    await B.pag.evaluate(()=>{ SUBVISTA = null; ir("perfil"); render(); }); if(await B.pag.locator("#seg-revisado").count()) await clic(B.pag, "#seg-revisado"); await ronda([B.pag, A.pag, B.pag]);
+    const nAv = p => p.evaluate(()=>(typeof avisosSeguridad==="function" ? avisosSeguridad() : (S.prefs.seguridadRevisar||[])).length);
+    act.r602c = {A: await nAv(A.pag), B: await nAv(B.pag), seguroB: await B.pag.evaluate(()=>metas().seguro)};
+    cs.push(chk("R6-02 · «Ya lo revisé» (clic real) quita el aviso en B y en A, y la protección sigue (el aviso se va, la seguridad no)",
+      conAviso(act.r602b.B) && act.r602c.A===0 && act.r602c.B===0 && act.r602c.seguroB===true, act.r602c));
+    await cierra(A, B);
+    // (3) R6-21: la cuenta solo tiene la versión 1 (secciones enteras) con «leche»; un equipo nuevo con «maní»
+    const DB = d1Memoria(), cod1 = nuevoCod(), cod2 = nuevoCod();
+    const V = await abre(nav, base); await conServidorSync(V.ctx, DB); await ayuda7(V.pag);
+    const t1 = Date.parse("2027-01-03T12:00:00Z");
+    act.v1 = await V.pag.evaluate(async ([c1, c2, t])=>{ const p = JSON.parse(JSON.stringify(S.prefs)); p.alergias = ["leche"]; p.disgustos = ["cilantro"];
+      return [await __v1Sube(c1, "prefs", p, t), await __v1Sube(c2, "prefs", p, t)]; }, [cod1, cod2, t1]);
+    const N = await equipoNuevo(nav, base, DB, cod1, ()=>{ S.prefs.alergias = ["maní"]; S.prefs.disgustos = ["apio"]; guardar("prefs"); });
+    const sn = await sync(N.pag); await ronda([N.pag]);
+    const N2 = await equipoNuevo(nav, base, DB, cod1, null); await ronda([N2.pag]);
+    act.r621 = {subida_v1: act.v1, sync: sn, N: await N.pag.evaluate(()=>({al: __alergias(), dis: S.prefs.disgustos})), servidor: await N2.pag.evaluate(()=>({al: __alergias(), dis: S.prefs.disgustos}))};
+    const une = x => x.al.includes("leche") && x.al.includes("maní") && x.dis.includes("cilantro") && x.dis.includes("apio");
+    cs.push(chk("R6-21 · paso de la versión 1: el equipo nuevo con «maní» y la cuenta v1 con «leche» quedan con las DOS (y los dos alimentos excluidos), en el equipo y en el servidor",
+      act.v1.every(s=>s===200) && sn.ok && une(act.r621.N) && une(act.r621.servidor), act.r621));
+    // (3b) equipo que ya usaba la versión 1 (tiene hora vieja) y la cuenta trae una versión 1 MÁS NUEVA
+    const O = await abre(nav, base); await conServidorSync(O.ctx, DB); await ayuda7(O.pag);
+    await O.pag.evaluate(c=>{ __adulto(); S.prefs.alergias = ["maní"]; guardar("prefs"); SYNC = {codigo:c, t:{prefs: 1000}}; SYNC_GEN++; guardaSync(); }, cod2);
+    const so = await sync(O.pag); await ronda([O.pag]);
+    act.r621b = {sync: so, O: await O.pag.evaluate(()=>({al: __alergias(), dis: S.prefs.disgustos}))};
+    cs.push(chk("R6-21 · equipo con versión 1 vieja: la sección v1 más nueva de la cuenta NO le borra «maní» (queda leche + maní)",
+      so.ok && act.r621b.O.al.includes("maní") && act.r621b.O.al.includes("leche"), act.r621b));
+    for(const e of [V, N, N2, O]) if(e.errores.length) cs.push(chk("sin errores de página", false, e.errores.slice(0,3)));
+    await cierra(V, N, N2, O); return {checks: cs, actual: act};
+  },
+
+  // ───────────── R6-19 · R6-20 · PLA-R7: validación del plan con el estado COMBINADO y aislamiento entre cuentas ─────────────
+  async "PLA-R7"(nav, base){
+    const cs = [], act = {};
+    const prep = ()=>{ __alim({id:"qa-mani", nombre:"Maní QA tostado", cat:"Frutos secos", kcal:580, prot:25, carb:16, gras:49, fib:8});
+      __alim({id:"qa-sem", nombre:"Semillas de zapallo QA", cat:"Frutos secos", kcal:560, prot:30, carb:10, gras:45, fib:6});
+      __receta("qa-r-ens", "Ensalada QA crocante", [{alim:"qa-mani", g:30}]); __receta("qa-r-ens2", "Ensalada QA con maní", [{alim:"qa-mani", g:30}]);
+      S.prefs.franjas = ["Almuerzo"]; S.plan = {"2|Almuerzo": {rec:"qa-r-ens", porciones:1}, "3|Almuerzo": {rec:"qa-r-ens2", porciones:1}}; };
+    const E = await dosEquipos(nav, base, prep); const {A, B} = E;
+    const plan = p => p.evaluate(()=>({d2: (S.plan["2|Almuerzo"]||{}).rec || null, d3: (S.plan["3|Almuerzo"]||{}).rec || null,
+      bloqDef: (S.prefs.planBloqueadas||[]).filter(b=>!b.provisional).map(b=>b.rec), bloqProv: (S.prefs.planBloqueadas||[]).filter(b=>b.provisional).map(b=>b.rec),
+      cuarentena: Object.keys(JSON.parse(localStorage.getItem("ma_plan_cuarentena")||"{}")), ing: ((S.recetas.find(r=>r.id==="qa-r-ens")||{}).ing||[]).map(i=>i.alim)}));
+    cs.push(chk("preparación: A y B con «Ensalada QA crocante» (maní) el miércoles y «Ensalada QA con maní» el jueves", E.ok && (await plan(B.pag)).d2==="qa-r-ens", {s0:E.s0, s1:E.s1}));
+    // A corrige la receta del miércoles (semillas en vez de maní) y agrega la alergia; B baja prefs ANTES que recetas
+    await A.pag.evaluate(()=>{ S.recetas.find(r=>r.id==="qa-r-ens").ing = [{alim:"qa-sem", g:30}]; S.prefs.alergias = ["maní"]; guardar("recetas","prefs"); validaPlanSync(); });
+    await ronda([A.pag]);
+    const sb = await sync(B.pag); await ronda([B.pag, A.pag, B.pag]);
+    act.r619 = {sync: sb, A: await plan(A.pag), B: await plan(B.pag)};
+    cs.push(chk("R6-19 · la alergia llega ANTES que la receta corregida: al terminar, la receta corregida (sin maní) sigue en el plan de B y de A; nada quedó bloqueado por error",
+      sb.ok && act.r619.B.ing.join()==="qa-sem" && act.r619.B.d2==="qa-r-ens" && act.r619.A.d2==="qa-r-ens" && !act.r619.B.bloqDef.includes("qa-r-ens") && !act.r619.A.bloqDef.includes("qa-r-ens"), act.r619));
+    cs.push(chk("R6-19 (control negativo) · la receta que SÍ sigue con maní sale del plan en los dos equipos y queda anotada como bloqueada (definitiva) y fuera de la cuarentena",
+      act.r619.B.d3===null && act.r619.A.d3===null && act.r619.B.bloqDef.includes("qa-r-ens2") && !act.r619.B.cuarentena.length, act.r619));
+    // R6-20: una sincronización de la cuenta X falla DESPUÉS de que el equipo pasó a la cuenta Y: no puede tocar Y
+    const codY = nuevoCod();
+    await B.pag.evaluate(()=>{ S.plan["5|Almuerzo"] = {rec:"qa-r-ens", porciones:1}; guardar("plan"); });   // cambio en el plan: obliga a subir «plan»
+    await B.pag.evaluate(cy=>{ const of = window.fetch; window.__x = true;
+      window.fetch = async (u, o) => { if(window.__x && /sync2\/plan$/.test(String(u))){ window.__x = false;
+          SYNC = {codigo: cy, inicial: true}; SYNC_GEN++; guardaSync();   // la persona cambió de cuenta mientras bajaba «plan»
+          S.prefs.planBloqueadas = []; localStorage.removeItem("ma_plan_cuarentena"); S.plan = {"5|Almuerzo": {rec:"qa-r-ens2", porciones:1}, "6|Almuerzo": {rec:"qa-r-ens", porciones:1}}; guardar("plan","prefs");
+          window.__antesY = JSON.stringify(S.plan); throw new TypeError("Failed to fetch"); }
+        return of(u, o); }; }, codY);
+    await B.pag.evaluate(()=>{ SYNC.sucio = Object.assign(SYNC.sucio||{}, {perfil:1}); guardaSync(); });
+    const sx = await sync(B.pag);
+    act.r620 = await B.pag.evaluate(()=>({codigo: SYNC.codigo, plan: JSON.stringify(S.plan), antes: window.__antesY, bloq: (S.prefs.planBloqueadas||[]).length, cuar: localStorage.getItem("ma_plan_cuarentena"), error: SYNC.error || null}));
+    act.r620.sync = sx;
+    cs.push(chk("R6-20 · la sincronización vieja (cuenta X) falla después del cambio a la cuenta Y: el plan, las bloqueadas, la cuarentena y el error de la cuenta Y quedan intactos",
+      act.r620.codigo===codY && act.r620.plan===act.r620.antes && act.r620.bloq===0 && act.r620.cuar===null && act.r620.error===null, act.r620));
+    for(const e of [A, B]) if(e.errores.length) cs.push(chk("sin errores de página", false, e.errores.slice(0,3)));
+    await cierra(A, B); return {checks: cs, actual: act};
+  },
+
+  // ───────────── R6-03 · R6-04 · R6-05 · ALE-R7: evidencia positiva, trazas y productos compatibles antes del precio ─────────────
+  async "ALE-R7"(nav, base){
+    const {ctx, pag, errores} = await abre(nav, base); const cs = [], act = {};
+    await pag.evaluate(async ()=>{ __adulto(); S.prefs.alergias = ["soya"]; guardar("prefs"); if(!CATALOGO) await new Promise(ok=>cargaCatalogo(ok)); });
+    const prod = (nombre, cat, rx) => pag.evaluate(([nombre, cat, rx])=>{ const c = (CATALOGO||[]).find(z=>z.c===cat && new RegExp(rx, "i").test(z.n));
+      return c ? {cat: c.n, r: restriccionProductoMenu({k:"qa", nombre: c.n.split(",")[0]}, {nombre, url:"https://www.jumbo.cl/qa-"+nombre.length+"/p", ean:"20000000"+String(nombre.length).padStart(5,"0"), al:c.i})} : {cat:null}; }, [nombre, cat, rx]);
+    for(const nom of ["Pechuga de pollo inyectada 1 kg", "Trutro de pollo con solución 900 g", "Pollo sazonado al merkén 1 kg", "Alitas de pollo marinadas 800 g", "Pechuga de pollo entera 1 kg"]){
+      await paso(cs, `R6-03 · «${nom}» sin etiqueta revisada (alergia: soya) NO es compatible: falta evidencia positiva de su composición`, async ()=>{
+        const r = await prod(nom, "Carnes", "pollo"); act[nom] = r; return {ok: r.cat!==null && r.r!==null && /etiqueta|revis/i.test(JSON.stringify(r.r)), det: r}; });
+    }
+    await paso(cs, "R6-03 · «Tomate cherry con albahaca y aceite» (más que el alimento) NO se da por fresco sin etiqueta", async ()=>{
+      const r = await prod("Tomate cherry con albahaca y aceite 250 g", "Verduras", "^Tomate"); act.tomateMix = r; return {ok: r.cat!==null && r.r!==null, det: r}; });
+    await paso(cs, "R6-03 (control) · «Tomate granel kg» (solo el alimento y su cantidad) sigue sin pedir etiqueta", async ()=>{
+      const r = await prod("Tomate granel kg", "Verduras", "^Tomate"); act.tomate = r; return {ok: r.cat!==null && r.r===null, det: r}; });
+    // R6-04: etiqueta revisada, nombre original VACÍO, trazas de maní / alérgeno declarado
+    const compat = (al, campos) => pag.evaluate(([al, campos])=>{ S.prefs.alergias = al; guardar("prefs");
+      __alim(Object.assign({id:"qa-gal7", nombre:"Galletas QA de avena", nombreOriginal:"", cat:"Cereales", kcal:450, prot:7, carb:70, gras:15, fib:4, ref:"ean:7800000000555"}, campos));
+      __receta("qa-r-gal7", "Colación QA de galletas", [{alim:"qa-gal7", g:40}], "Colación");
+      const c = compatibilidad(receta("qa-r-gal7")), e = puedeEntrarAlPlan("qa-r-gal7");
+      const p = restriccionProductoMenu({k:"qa", nombre:"Galletas"}, {nombre:"Galletas QA de avena 300 g", url:"https://www.jumbo.cl/qa-gal7/p", ean:"7800000000555"});
+      return {ok: c.ok, motivos: c.motivos, entra: e.ok, producto: p}; }, [al, campos]);
+    await paso(cs, "R6-04 · etiqueta revisada para maní, nombre original vacío y TRAZAS de maní anotadas: la receta y el producto son incompatibles y no entran al plan", async ()=>{
+      const r = await compat(["maní"], {trazas:"maní", etiquetaOk:{alergias:["maní"], fecha:"2027-01-02"}}); act.trazas = r;
+      return {ok: r.ok===false && r.entra===false && r.producto!==null && r.motivos.some(m=>/man[ií]/i.test(m)), det: r}; });
+    await paso(cs, "R6-04 · alérgeno DECLARADO en la etiqueta (campo alerg: «leche») con nombre original vacío: incompatible para alergia a la leche", async ()=>{
+      const r = await compat(["leche"], {alerg:"leche", etiquetaOk:{alergias:["leche"], fecha:"2027-01-02"}}); act.alerg = r;
+      return {ok: r.ok===false && r.entra===false && r.producto!==null && r.motivos.some(m=>/contiene leche/i.test(m)), det: r}; });
+    await paso(cs, "R6-04 · ingredientes anotados con suero de leche (campo ingredientes) e etiqueta revisada: incompatible para leche", async ()=>{
+      const r = await compat(["leche"], {ingredientes:["harina de avena","azúcar","suero de leche"], etiquetaOk:{alergias:["leche"], fecha:"2027-01-02"}}); act.ingr = r;
+      return {ok: r.ok===false && r.entra===false, det: r}; });
+    await paso(cs, "R6-04 (control) · misma galleta con etiqueta revisada para maní, SIN trazas ni alérgenos: compatible", async ()=>{
+      const r = await compat(["maní"], {etiquetaOk:{alergias:["maní"], fecha:"2027-01-02"}}); act.limpia = r; return {ok: r.ok===true && r.entra===true && r.producto===null, det: r}; });
+    // R6-05: la tienda tiene un producto barato que NO cumple y uno más caro que sí; el más barato no puede elegirse
+    const compra = (alergias, soloMalo) => pag.evaluate(([al, soloMalo])=>{ S.prefs.alergias = al; guardar("prefs");
+      __alim({id:"qa-av5", nombre:"Avena QA", cat:"Cereales", kcal:380, prot:13, ref:"qa:avena-r7"});
+      __alim({id:"qa-av5-et", nombre:"Avena QA 500 g (etiqueta)", cat:"Cereales", kcal:380, prot:13, ref:"ean:7800000000128", etiquetaOk:{alergias:["maní"], fecha:"2027-01-02"}});
+      S.precios = S.precios.filter(p=>p.alim!=="qa-av5").concat({id:"qa-p-av5", alim:"qa-av5", tienda:"Jumbo", tipo:"ref", precio:2500, cant:1, unidad:"kg", fecha:hoyISO(), origen:"superweb"});
+      const it = (nombre, precio, ean) => ({tienda:"Jumbo", url:"https://www.jumbo.cl/"+ean+"/p", nombre, marca:"QA", precio, tam:500, u:"g", disp:1, al:"qa:avena-r7", ean, pk: precio*2});
+      const items = [it("Avena QA con trozos de maní 500 g", 1000, "7800000000111")].concat(soloMalo ? [] : [it("Avena QA 500 g", 1500, "7800000000128")]);
+      SW = {items, tiendas:{Jumbo:{fecha:hoyISO()}}, generado:"qa"}; SW_ESTADO = "listo"; COMPRA_MEMO = null; if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
+      const o = opcionesCompra("qa-av5", 400).filter(x=>x.tienda==="Jumbo"); aplicaSuperWeb(alimento("qa-av5"));
+      const ref = S.precios.filter(p=>p.alim==="qa-av5" && p.origen==="superweb").map(p=>p.precio);
+      return {opciones: o.map(x=>({producto:x.producto||null, costo:x.costo, estimado:!!x.estimado})), referencia: ref}; }, [alergias, soloMalo]);
+    await paso(cs, "R6-05 · alergia a maní: Jumbo ofrece la avena SIN maní ($1.500), no la más barata con maní ($1.000); la referencia del plan sale solo de la que cumple ($3.000/kg)", async ()=>{
+      const r = await compra(["maní"], false); act.compra = r;
+      return {ok: r.opciones.length===1 && r.opciones[0].producto==="Avena QA 500 g" && r.opciones[0].costo===1500 && r.referencia.length===1 && r.referencia[0]===3000, det: r}; });
+    await paso(cs, "R6-05 · si la tienda SOLO tiene la avena con maní: no hay opción de compra en esa tienda ni precio de referencia (desconocido, no el del producto que no sirve)", async ()=>{
+      const r = await compra(["maní"], true); act.soloMalo = r; return {ok: r.opciones.length===0 && r.referencia.length===0, det: r}; });
+    await paso(cs, "R6-05 (control) · sin alergias se elige la más barata ($1.000)", async ()=>{
+      const r = await compra([], false); act.sinAl = r; return {ok: r.opciones.length===1 && r.opciones[0].costo===1000, det: r}; });
+    if(errores.length) cs.push(chk("sin errores de página", false, errores.slice(0,3)));
+    await ctx.close(); return {checks: cs, actual: act};
+  },
+
+  // ───────────── R6-06 · EST-R7: entradas contradictorias de la compra nunca aprueban el plan ─────────────
+  async "EST-R7"(nav, base){
+    const {ctx, pag, errores} = await abre(nav, base); const cs = [], act = {};
+    const casos = [["dentro, exacto false, 1 desconocido", {estado:"dentro", exacto:false, desconocidos:1, minimo:50, saldoMax:50}],
+      ["dentro, exacto true, 1 desconocido", {estado:"dentro", exacto:true, desconocidos:1, minimo:50, saldoMax:50}],
+      ["dentro sin campos (solo la etiqueta)", {estado:"dentro"}], ["dentro con saldo negativo", {estado:"dentro", exacto:true, desconocidos:0, minimo:120, saldoMax:-20}],
+      ["dentro con mínimo NaN", {estado:"dentro", exacto:true, desconocidos:0, minimo:NaN, saldoMax:10}], ["dentro con exceso declarado", {estado:"dentro", exacto:true, desconocidos:0, minimo:50, saldoMax:50, excesoMin:5}],
+      ["sin límite con 2 desconocidos", {estado:"sin_limite", exacto:true, desconocidos:2, minimo:50, saldoMax:null}], ["sin límite, exacto false", {estado:"sin_limite", exacto:false, desconocidos:0, minimo:50, saldoMax:null}]];
+    for(const [nom, compra] of casos) await paso(cs, `R6-06 · compra «${nom}» con adecuación PASS: el plan NO se aprueba`, async ()=>{
+      const r = await pag.evaluate(c=>{ if(c.minimo===null) c.minimo = NaN; const e = F3.estadoPlan({adecuacion:"PASS", compra:c}); return {aprobado: e.aprobado, estado: e.estado}; }, compra.minimo!==compra.minimo ? Object.assign({}, compra, {minimo:null}) : compra);
+      act[nom] = r; return {ok: r.aprobado===false && r.estado!=="apto", det: r}; });
+    await paso(cs, "R6-06 (control) · compra completa calculada por el motor (máximo 100, conocido 50, sin desconocidos) + PASS: apto", async ()=>{
+      const r = await pag.evaluate(()=>{ const e = F3.estadoPlan({adecuacion:"PASS", compra:F3.estadoCompra({maximo:100, conocido:50})}); return {aprobado:e.aprobado, estado:e.estado}; }); act.ctl = r; return {ok: r.aprobado===true, det: r}; });
+    await paso(cs, "R6-06 (control) · sin límite, completa, + PASS: apto (sin límite ≠ presupuesto cero)", async ()=>{
+      const r = await pag.evaluate(()=>{ const e = F3.estadoPlan({adecuacion:"PASS", compra:F3.estadoCompra({maximo:null, conocido:50})}); const z = F3.estadoCompra({maximo:0, conocido:50}); return {sl:e.aprobado, cero: z.estado}; });
+      act.sl = r; return {ok: r.sl===true && r.cero==="excede", det: r}; });
+    if(errores.length) cs.push(chk("sin errores de página", false, errores.slice(0,3)));
+    await ctx.close(); return {checks: cs, actual: act};
+  },
+
+  // ───────────── R6-14 · NUT-R7: nutrientes según el reparto REAL (planificado ≠ preparado ≠ asignado) ─────────────
+  async "NUT-R7"(nav, base){
+    const {ctx, pag, errores} = await abre(nav, base); const cs = [], act = {};
+    // tú + Ana (8 años: 0,6) + Carla (embarazo: 1): protegidas 1,6 — calculado aquí. Receta: 100 g de un alimento de 400 kcal y 20 g de proteína por 100 g
+    await pag.evaluate(()=>{ __adulto(); S.prefs.miembros = [{id:"m-yo", titular:true}, {id:"m-ana", nombre:"Ana", edad:8, etapa:"", alergias:[], estilo:"", excluye:[]},
+      {id:"m-carla", nombre:"Carla", edad:30, etapa:"embarazo", alergias:[], estilo:"", excluye:[]}]; sincronizaHogar();
+      __alim({id:"qa-n7", nombre:"Guiso QA", cat:"Legumbres", kcal:400, prot:20, carb:50, gras:10, fib:8}); __receta("qa-r-n7", "Guiso QA", [{alim:"qa-n7", g:100}]);
+      S.prefs.franjas = ["Almuerzo"]; S.plan = {}; guardar("prefs","plan","alimentos","recetas"); });
+    const mide = s => pag.evaluate(s=>{ S.plan = {"1|Almuerzo": s}; guardar("plan"); const t = totalesDia(1), c = comidaDS(1, "Almuerzo"), r = repartoComida(s, "Almuerzo");
+      return {kcalDia: Math.round(t.nut.kcal*1000)/1000, protDia: Math.round(t.nut.prot*1000)/1000, kcalPanel: Math.round(c.kcal*1000)/1000, reparto: r.map(x=>[x.nombre, x.porcion]), tu: (r.find(x=>x.titular)||{}).porcion}; }, s);
+    await paso(cs, "R6-14 · 1 porción preparada (planificado ×1 para ti): Ana 0,6 y Carla 0,4 → a ti te tocan 0: resumen del día y panel = 0 kcal y 0 g de proteína", async ()=>{
+      const r = await mide({rec:"qa-r-n7", porciones:1, ajuste:1}); act.una = r;
+      const ok = r.reparto.find(x=>x[0]==="Ana")[1]===0.6 && r.reparto.find(x=>x[0]==="Carla")[1]===0.4 && r.tu===0 && r.kcalDia===0 && r.protDia===0 && r.kcalPanel===0;
+      return {ok, det: r}; });
+    await paso(cs, "R6-14 · 3 porciones preparadas con ajuste planificado ×0,8: protegidas 1,6 → tu parte real 1,4 → 560 kcal y 28 g (no 320 kcal del ajuste)", async ()=>{
+      const r = await mide({rec:"qa-r-n7", porciones:3, ajuste:0.8}); act.tres = r;
+      return {ok: r.tu===1.4 && Math.abs(r.kcalDia-560)<0.01 && Math.abs(r.protDia-28)<0.01 && Math.abs(r.kcalPanel-560)<0.01, det: r}; });
+    await paso(cs, "R6-14 · colación individual de 1,5 porciones: toda para ti (600 kcal), nada para los protegidos", async ()=>{
+      const r = await pag.evaluate(()=>{ S.prefs.franjas = ["Almuerzo","Colación"]; S.plan = {"1|Colación": {rec:"qa-r-n7", porciones:1.5, individual:true}}; guardar("plan","prefs");
+        const t = totalesDia(1), rp = repartoComida(S.plan["1|Colación"], "Colación"); return {kcal: Math.round(t.nut.kcal*1000)/1000, reparto: rp.map(x=>[x.nombre, x.porcion])}; });
+      act.col = r; return {ok: Math.abs(r.kcal-600)<0.01 && r.reparto.filter(x=>x[1]>0).length===1, det: r}; });
+    await paso(cs, "R6-14 · consumido ≠ asignado: registrar que comiste 0,5 porción da 200 kcal consumidas; lo asignado del día sigue en 560 kcal", async ()=>{
+      const r = await pag.evaluate(()=>{ S.prefs.franjas = ["Almuerzo"]; S.plan = {"1|Almuerzo": {rec:"qa-r-n7", porciones:3, ajuste:0.8}}; S.registro = []; guardar("plan","prefs","registro");
+        const x = {tipo:"rec", id:"qa-r-n7", cant:0.5, unidad:"por"}; S.registro.push({id:"qa-reg7", fecha:FECHA, franja:"Almuerzo", nombre:nombreItem(x), cantidad:textoCant(x), nut:nutItem(x), costo:costoItem(x)}); guardar("registro");
+        return {consumido: Math.round(totalesRegistro(FECHA).nut.kcal*1000)/1000, asignado: Math.round(totalesDia(1).nut.kcal*1000)/1000}; });
+      act.cons = r; return {ok: Math.abs(r.consumido-200)<0.01 && Math.abs(r.asignado-560)<0.01, det: r}; });
+    if(errores.length) cs.push(chk("sin errores de página", false, errores.slice(0,3)));
+    await ctx.close(); return {checks: cs, actual: act};
+  },
+};
+
+const nav = await chromium.launch();
+const srv = await servidor(); const base = `http://127.0.0.1:${srv.address().port}`;
+const salida = [];
+for(const [id, fn] of Object.entries(PRUEBAS)){
+  if(SOLO.length && !SOLO.includes(id)) continue;
+  const t0 = Date.now(); let r, reloj;
+  const tope = new Promise((_, no)=>{ reloj = setTimeout(()=>no(new Error("tiempo agotado (420 s): la prueba no terminó")), 420000); });
+  try{ r = await Promise.race([fn(nav, base), tope]); }catch(e){ r = {checks: [chk("ejecución", false, String(e).slice(0, 1500))], actual: null}; for(const c of nav.contexts()) await c.close().catch(()=>{}); }
+  finally{ clearTimeout(reloj); }
+  const st = estado(r.checks);
+  salida.push({id, status: st, checks: r.checks, actual: r.actual, ms: Date.now()-t0});
+  console.log(id.padEnd(10), st.padEnd(8), `${r.checks.filter(c=>c.ok===true).length}/${r.checks.length}`, r.checks.filter(c=>c.ok!==true).map(c=>c.nombre.slice(0, 80)).join(" · ").slice(0, 400));
+}
+await nav.close(); srv.close();
+const resumen = salida.reduce((a,x)=>(a[x.status]=(a[x.status]||0)+1, a), {});
+const comp = salida.flatMap(x=>x.checks).reduce((a,c)=>{ const k = c.ok===true ? "PASS" : c.ok===false ? "FAIL" : /^BLOCKED/.test(String(c.detalle)) ? "BLOCKED" : "NOT_RUN"; a[k]=(a[k]||0)+1; a.total++; return a; }, {total:0});
+fs.writeFileSync(SALIDA, JSON.stringify({ronda: 7, auditoria: "6.ª auditoría independiente del PR #4 (6ea7441), R6-01 a R6-31 · mandato de estabilización integral", app: path.relative(RAIZ, APP) || APP, html_sha: HTML_SHA, base_commit: COMMIT, html_igual_a_commit: HTML_IGUAL,
+  snapshot_id: SNAPSHOT_ID, reloj: RELOJ, zona: "America/Santiago", navegador: "Chromium " + nav.version(), resumen, comprobaciones: comp, pruebas: salida}, null, 1));
+console.log(JSON.stringify(resumen), JSON.stringify(comp));

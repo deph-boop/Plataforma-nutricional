@@ -488,9 +488,19 @@ const F3 = (()=>{
      (adecuacion:"PASS"); hoy la app NO tiene uno, así que en producción el estado es «no confirmado». La meta adicional
      opcional (p. ej. proteína) es un porcentaje informativo, nunca un «déficit» clínico. */
   const NO_CONFIRMA = "No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas.";
+  /* 7.ª ronda (R6-06): no basta la etiqueta «dentro»: la compra debe ser exacta (exacto true), sin desconocidos (0
+     exacto), con un mínimo finito y, si hay máximo, un saldo finito no negativo y sin exceso. Cualquier contradicción o
+     dato que falte = no aprueba (presupuesto no confirmado). */
+  function compraCoherente(c){
+    if(!c || typeof c!=="object" || !["dentro","sin_limite"].includes(c.estado)) return false;
+    const fin = v => typeof v==="number" && isFinite(v);
+    if(c.exacto!==true || c.desconocidos!==0 || !fin(c.minimo) || c.minimo < 0 || (c.excesoMin && c.excesoMin!==0)) return false;
+    if(c.estado==="dentro") return fin(c.saldoMax) && c.saldoMax >= 0;
+    return c.saldoMax==null;
+  }
   function estadoPlan({adecuacion = "UNKNOWN", compra, meta = null, logrado = null, nombreMeta = "proteína"}){
     const pct = meta>0 && logrado!=null ? Math.round(logrado/meta*100) : null;
-    const enPres = !!compra && ["dentro","sin_limite"].includes(compra.estado);   // 6.ª ronda (R5-04): sin compra calculada no hay aprobación
+    const enPres = compraCoherente(compra);   // 6.ª ronda (R5-04) / 7.ª ronda (R6-06): solo una compra COMPLETA y coherente aprueba
     if(adecuacion!=="PASS") return {aprobado:false, estado: adecuacion==="FAIL" ? "insuficiente" : "no_confirmado", pct, texto: NO_CONFIRMA};
     if(!enPres) return {aprobado:false, estado: compra && compra.estado==="excede" ? "fuera_presupuesto" : "presupuesto_no_confirmado", pct,
       texto: compra && compra.estado==="excede" ? `No encontré un plan adecuado dentro de tu presupuesto con esta búsqueda: la compra supera tu máximo en al menos $${compra.excesoMin.toLocaleString("es-CL")} (no es prueba de que no exista). No bajo la suficiencia para cuadrar el precio; puedes comparar opciones.`
@@ -686,7 +696,7 @@ const F3 = (()=>{
       desconocidos: lotes.filter(l=>estadoLote(l)==="desconocido").map(l=>l.id), noVerificados: lotes.filter(l=>estadoLote(l)==="no_verificado").map(l=>l.id),
       saldos: Object.fromEntries(lotes.map(l=>[l.id, quedan[l.id]]))};   // lo que queda de cada lote después de esta semana
   }
-  return {huellaPerfil, cambiosPerfil, estadoEfectivo, saldoPeriodo, finanzas, finanzasAlternativa, refBoleta, identidadBoleta, clasificaBoleta, asignaLotes, leeCLP, compraConStock, estadoCompra, TXT_COMPRA, libroCompras, sumaDias, diaSemana, lunesDeISO, diasEntre, diasDelMes,
+  return {huellaPerfil, cambiosPerfil, estadoEfectivo, saldoPeriodo, finanzas, finanzasAlternativa, refBoleta, identidadBoleta, clasificaBoleta, asignaLotes, leeCLP, compraConStock, estadoCompra, compraCoherente, TXT_COMPRA, libroCompras, sumaDias, diaSemana, lunesDeISO, diasEntre, diasDelMes,
     mesCivil, repartePresupuesto, loteApto, estadoLote, evaluaGranel, cubreConLotes, perfilProtegido, ETAPAS_PROTEGIDAS, estadoPlan, NO_CONFIRMA, estadoBusqueda,
     comparaEnvases, precioAplicable, leePrecio};
 })();
@@ -964,6 +974,14 @@ function productosSW(a){
   if(!SW._porAl){ SW._porAl = {}; SW.items.forEach(x=>{ if(x.al && x.pk>0 && x.disp!==0) (SW._porAl[x.al] = SW._porAl[x.al] || []).push(x); }); }
   return SW._porAl[a.ref] || [];
 }
+var SEG_MEMO = new Map();
+/* hay alguna restricción en el hogar (alergia, dieta o alimento excluido)? Sin restricciones todo producto sirve */
+const hayRestricciones = () => restriccionesHogar().some(q=>(q.alergias||[]).length || q.estilo || (q.excluye||[]).length);
+function productoSeguro(a, x, rk){ if(rk===undefined) rk = JSON.stringify(restriccionesHogar());
+  const ref = x.ean ? "ean:"+x.ean : "sw:"+x.url, al = S.alimentos.find(z=>z.ref===ref);
+  const k = rk + "|" + (x.url||x.nombre) + "|" + (a && a.id) + "|" + JSON.stringify(al ? [al.etiquetaOk, al.alerg, al.trazas, al.ingredientes] : null);
+  if(!SEG_MEMO.has(k)){ if(SEG_MEMO.size > 5000) SEG_MEMO.clear(); SEG_MEMO.set(k, restriccionProductoMenu({nombre: a && a.nombre, cat: a && a.cat}, x)===null); }
+  return SEG_MEMO.get(k); }
 function opcionesCompra(id, gramos){
   const v = vigentesPorTienda(id), a = alimento(id), solo = !TIENDA_SOLO && S.compras && S.compras.soloTienda;   // 6.ª ronda (R5-13)
   return Object.keys(v).filter(tn=>!solo || tn===solo).map(tn=>{
@@ -973,7 +991,12 @@ function opcionesCompra(id, gramos){
       const gr = gramosDePrecio(p); if(!(gr.utiles > 0) || !(n(p.precio) > 0)) return;
       const porKilo = p.tipo==="ref" && (p.unidad==="kg" || p.unidad==="l") && n(p.cant)===1;
       if(porKilo && p.origen==="superweb"){
-        const reales = productosSW(a).filter(x=>x.tienda===tn && x.precio>0 && gramosProductoSW(x,a)>0);
+        const todos = productosSW(a).filter(x=>x.tienda===tn && x.precio>0 && gramosProductoSW(x,a)>0);
+        /* 7.ª ronda (R6-05): antes de comparar precios se sacan los productos que no cumplen las restricciones del hogar
+           (misma regla que el menú barato y el menú por tienda: alérgenos, trazas, etiqueta sin revisar, estilo, excluidos).
+           Si la tienda solo tenía productos que no cumplen, NO se estima su precio con ellos: esa tienda no ofrece opción. */
+        const rk = JSON.stringify(restriccionesHogar()), reales = hayRestricciones() ? todos.filter(x=>productoSeguro(a, x, rk)) : todos;
+        if(todos.length && !reales.length) return;
         if(reales.length){ reales.forEach(x=>{ const g1 = gramosProductoSW(x,a), env = Math.max(1, Math.ceil(gramos/g1));
           mejor({tienda:tn, precio:p, envases:env, costo:env*x.precio, sobrante:env*g1 - gramos, producto:x.nombre, url:x.url}); }); return; }
         if(SW_ESTADO!=="error"){ mejor({tienda:tn, precio:p, envases:1, costo:n(p.precio)*gramos/gr.utiles, sobrante:0, estimado:true}); return; }
@@ -1095,7 +1118,7 @@ function totalesDia(dia){
     const rec = receta(s.rec); if(!rec) return;
     const c = calculaReceta(rec, null);
     const por = n(s.porciones)||1;
-    nut = sumaNut(nut, escalaNut(c.porPorcion, partePersona(s)));   // QA fase 3 · 4.ª ronda (B1): lo que come la persona con metas
+    nut = sumaNut(nut, escalaNut(c.porPorcion, partePersona(s, f)));   // QA fase 3 · 4.ª ronda (B1): lo que come la persona con metas
     if(!s.sobraCasa) costo += c.costoPorcion*por;   // una sobra que ya está en tu refri no se vuelve a pagar
   });
   return {nut, costo};
@@ -1724,7 +1747,7 @@ const MB = {kcal:null, prot:null};
    recetas y el planificador (compatibilidad): mismas palabras de alérgenos, «puede contener», dieta, exclusiones de cada
    integrante y la regla de los envasados: con alergias en el hogar, una etiqueta SIN REVISAR no se da por segura. */
 function restriccionProducto(p){
-  const a = {id:"__producto", nombre: p.nombre || "", nombreOriginal: [p.alerg, p.trazas].filter(Boolean).join(" "), cat: p.cat || "", ref: p.ref || "", etiquetaOk: p.etiquetaOk || null};
+  const a = {id:"__producto", nombre: p.nombre || "", alerg: p.alerg || "", trazas: p.trazas || "", cat: p.cat || "", ref: p.ref || "", etiquetaOk: p.etiquetaOk || null};
   const c = compatibilidad({nombre: p.nombre || "", ing:[{alim:"__producto", g:100}], pasos:[]}, id=>id==="__producto" ? a : alimento(id));
   return c.estricta ? c.motivosEstrictos[0] : null;
 }
@@ -3604,10 +3627,19 @@ function compraSemanaMenu(l, dias, enCasaG){
    de un solo ingrediente (verdura, fruta, huevo, sin palabras de proceso en el nombre): eso no tiene etiqueta y su alérgeno
    está en su nombre (regla de palabras). La ref es la misma con que el producto se agrega a Alimentos. */
 const PROCESADO = /conserva|lata|congelad|deshidrat|polvo|mermelada|salsa|snack|chips|jugo|nectar|pasta|crema|sopa|mix|aderez|encurtid|almibar|cocid|apanad|frit|rellen|galleta|aceite|pure|compota|barra|cereal|longaniza|salchicha|vienesa|jamon|hamburguesa|nugget|marinad|alinad|ahumad|chorizo|pate|fiambre|arrollado|prieta|empanad|surimi|kanikama/;
-const frescoSinEtiqueta = x => { const c = x && catPorId(x.al); return !!c && ["Verduras","Frutas","Huevos","Carnes","Pescados"].includes(c.c) && !PROCESADO.test(sinTildes(x.nombre||"")); };
+/* 7.ª ronda (R6-03): la excepción exige EVIDENCIA POSITIVA. Solo frutas y verduras enteras cuyo nombre de producto no dice
+   NADA más que el alimento del catálogo y su cantidad («Tomate granel kg»). Carnes, pescados y huevos quedan fuera
+   (inyectados, con solución, sazonados, marinados, «huevo de chocolate»…): sin etiqueta revisada no se dan por seguros. */
+const PALABRAS_CANTIDAD = new Set("kg g gr grs gramos kilo kilos un und unid unidad unidades granel malla bolsa bandeja aprox aproximado x de del la el los las en por a fresco fresca frescos frescas nacional chileno chilena entero entera".split(" "));
+const frescoSinEtiqueta = x => { const c = x && catPorId(x.al); if(!c || !["Verduras","Frutas"].includes(c.c) || PROCESADO.test(sinTildes(x.nombre||""))) return false;
+  const pal = t => sinTildes(t||"").split(/[^a-z0-9ñ]+/).filter(Boolean), cat = new Set(pal(c.n).flatMap(w=>[w, w+"s", w+"es", w.replace(/s$/, ""), w.replace(/es$/, "")]));
+  const resto = pal(x.nombre).filter(w=>!PALABRAS_CANTIDAD.has(w) && !/^\d+([.,]\d+)?(kg|g|gr|un)?$/.test(w));
+  return resto.length > 0 && resto.every(w=>cat.has(w)); };
 function restriccionProductoMenu(it, x){
   const ref = !x || !x.url || frescoSinEtiqueta(x) ? "" : x.ean ? "ean:"+x.ean : "sw:"+x.url, a = ref && S.alimentos.find(z=>z.ref===ref);
-  return restriccionProducto({nombre: (x && x.nombre || "") + " " + (it && it.nombre || ""), cat: it && it.cat, alerg: x && x.alerg, trazas: x && x.trazas,
+  /* R6-04: los alérgenos y trazas anotados en el alimento enlazado (etiqueta revisada) cuentan igual que los del producto */
+  return restriccionProducto({nombre: (x && x.nombre || "") + " " + (it && it.nombre || ""), cat: it && it.cat,
+    alerg: [x && x.alerg, a && a.alerg, a && a.ingredientes].map(txtCampo).filter(Boolean).join(" "), trazas: [x && x.trazas, a && a.trazas].map(txtCampo).filter(Boolean).join(" "),
     ref, etiquetaOk: a ? a.etiquetaOk : null}); }
 /* lo que ya hay en casa del alimento de una línea (sin crear el alimento): misma regla que la lista (tengoEnCasa) */
 const refMenu = x => !x ? null : x.et ? (x.ean ? "ean:"+x.ean : "sw:"+x.url) : ((catPorId(x.al)||{}).i || null);
@@ -5640,6 +5672,25 @@ const unLista = (a, b) => [...new Set([...(Array.isArray(a) ? a : []), ...(Array
 const edadValida = x => x!=null && x!=="" && typeof x!=="boolean" && isFinite(+x) && +x>=1 && +x<=120;
 const edadMenor = (a, b) => edadValida(a) && edadValida(b) ? Math.min(+a, +b) : null;
 let SEG_REVISAR = [];
+/* 7.ª ronda (R6-02): los avisos de seguridad por revisar viven en su PROPIA clave del teléfono (ma_seg_revisar), no dentro
+   de «prefs»: aplicar otra versión de prefs (sincronización, versión 1, respaldo) ya no los borra. Solo «Ya lo revisé»
+   los quita. Los que llegaran dentro de prefs (versiones anteriores) se suman aquí. */
+const SEG_AVISOS_K = "ma_seg_revisar";
+const idAviso = x => hashTxt([x.k, x.c, (x.motivos||[]).join("|"), x.fecha||""].join("·"));
+function leeAvisosLocal(){ let a; try{ a = JSON.parse(localStorage.getItem(SEG_AVISOS_K)); }catch(e){} return Array.isArray(a) ? {avisos:a, revisados:[]} : (a && typeof a==="object" ? {avisos: a.avisos||[], revisados: a.revisados||[]} : {avisos:[], revisados:[]}); }
+/* une lo del teléfono con lo que llegó en prefs (de otros equipos); lo marcado «revisado» en cualquier equipo no vuelve */
+function avisosTodos(){ const L = leeAvisosLocal(), P = S.prefs || {};
+  const rev = [...new Set([...L.revisados, ...(P.seguridadRevisados||[])])].slice(-200);
+  const m = {}; [...L.avisos, ...(Array.isArray(P.seguridadRevisar) ? P.seguridadRevisar : [])].forEach(x=>{ if(x && x.c){ const id = x.id || idAviso(x); m[id] = Object.assign({}, x, {id}); } });
+  return {avisos: Object.values(m).filter(x=>!rev.includes(x.id)).slice(-20), revisados: rev}; }
+function avisosSeguridad(){ return avisosTodos().avisos; }
+/* guarda en el teléfono y vuelve a poner los avisos en prefs (para que lleguen a los otros equipos) si una sección los quitó */
+function reinyectaAvisos(){ const t = avisosTodos(); try{ localStorage.setItem(SEG_AVISOS_K, JSON.stringify(t)); }catch(e){}
+  if(!S.prefs) return; const a = t.avisos.length ? t.avisos : undefined, r = t.revisados.length ? t.revisados : undefined;
+  if(JSON.stringify(S.prefs.seguridadRevisar)!==JSON.stringify(a) || JSON.stringify(S.prefs.seguridadRevisados)!==JSON.stringify(r)){
+    if(a) S.prefs.seguridadRevisar = a; else delete S.prefs.seguridadRevisar; if(r) S.prefs.seguridadRevisados = r; else delete S.prefs.seguridadRevisados; guardar("prefs"); } }
+function anotaAvisosSeguridad(lista){ const L = leeAvisosLocal(); L.avisos = L.avisos.concat(lista.map(x=>Object.assign({}, x, {id: idAviso(x)}))); try{ localStorage.setItem(SEG_AVISOS_K, JSON.stringify(L)); }catch(e){} reinyectaAvisos(); }
+function borraAvisosSeguridad(){ const t = avisosTodos(); const L = {avisos: [], revisados: [...new Set([...t.revisados, ...t.avisos.map(x=>x.id)])].slice(-200)}; try{ localStorage.setItem(SEG_AVISOS_K, JSON.stringify(L)); }catch(e){} if(S.prefs) delete S.prefs.seguridadRevisar; reinyectaAvisos(); }
 const rangoEstilo = e => { const x = typeof ESTILO_EXCLUYE!=="undefined" && ESTILO_EXCLUYE[e]; return x ? x.cats.length*1000 + x.pal.length : 0; };
 const estiloEstricto = (a, b) => !a ? (b || "") : !b ? a : rangoEstilo(a)!==rangoEstilo(b) ? (rangoEstilo(a) > rangoEstilo(b) ? a : b) : [a, b].sort()[0];
 /* etapa: una etapa protegida (embarazo, lactancia, condición, TCA) nunca se pierde frente a otra que no lo es; dos
@@ -5666,6 +5717,30 @@ function uneSeguridad(c, a, b){
     ["alerg","trazas","nombreOriginal"].forEach(p=>{ if(a[p]!==b[p] && (a[p] || b[p])) v[p] = [...new Set([a[p], b[p]].filter(Boolean))].join(" · "); });
     if(!v.etiquetaOk) delete v.etiquetaOk; return v; }
   return a;
+}
+/* 7.ª ronda (R6-01/R6-21): suma, registro por registro, las restricciones de «otra» versión de una sección (descompuesta) a
+   la versión que «gana»: alergias, exclusiones y alérgenos se unen; la etapa protegida y el estilo más estricto se
+   conservan; un integrante que solo está en «otra» se agrega. La edad no se mezcla (queda la de «gana»; si difieren, por
+   revisar). Devuelve lo cambiado, para anotarlo por revisar. */
+/* versión de sección completa (migración desde la sincronización versión 1): «gana» queda, más las restricciones de «otra» */
+function conSeguridad(k, gana, otra, motivo){
+  if(!SEG_CLAVES[k] && k!=="alimentos") return gana;
+  const g = descompone(k, gana), o = descompone(k, otra), rv = sumaSeguridad(k, g, o, motivo);
+  if(!rv.length) return gana;
+  anotaAvisosSeguridad(rv.map(x=>({k, c:x.c, motivos:[x.motivo], fecha: hoyISO()})));
+  return recompone(k, g, gana);
+}
+function sumaSeguridad(k, gana, otra, motivo){
+  const out = [], copia = x => JSON.parse(JSON.stringify(x));
+  Object.keys(otra||{}).filter(c=>esSeguridad(k, c) && JSON.stringify(otra[c])!==JSON.stringify(gana[c])).forEach(c=>{
+    const g = gana[c], o = otra[c], hay = c in gana;
+    if(c==="p:edad"){ if(edadValida(g) && edadValida(o) && +g!==+o) out.push({c, motivo:"edad distinta en otra versión: se conserva " + g}); return; }
+    const u = !hay ? (String(c).startsWith("l:miembros:") ? copia(o) : undefined)
+      : c==="p:alergias" || c==="p:disgustos" ? unLista(g, o) : c==="p:etapa" ? etapaUnida(g, o) : c==="p:estilo" ? estiloEstricto(g, o)
+      : String(c).startsWith("l:miembros:") && g && o && typeof g==="object" && typeof o==="object" ? Object.assign({}, g, {alergias: unLista(g.alergias, o.alergias), excluye: unLista(g.excluye, o.excluye), estilo: estiloEstricto(g.estilo, o.estilo), etapa: etapaUnida(g.etapa, o.etapa)})
+      : String(c).startsWith("i:") && g && o && typeof g==="object" && typeof o==="object" ? uneSeguridad(c, g, o) : undefined;
+    if(u!==undefined && JSON.stringify(u)!==JSON.stringify(g)){ out.push({c, motivo: hay ? motivo : "integrante de otra versión agregado: revísalo"}); gana[c] = u; } });
+  return out;
 }
 /* sellos que este equipo sabe que el servidor tiene (después de cada sincronización de la sección): sirven para saber si
    un registro cambió AQUÍ y ALLÁ a la vez */
@@ -5730,7 +5805,8 @@ function normalizaDinero(p){
   if(Array.isArray(p.boletasRevision)){ const resueltas = new Set(p.gastos.filter(g=>g.boleta).map(g=>g.boleta.clave+"|"+g.monto));
     p.boletasRevision = p.boletasRevision.filter(b=>!(b && b.idB && resueltas.has(b.idB.clave+"|"+b.monto))); }
 }
-function aplicaSeccion(k, v){
+function aplicaSeccion(k, v){ aplicaSeccion0(k, v); if(k==="prefs") reinyectaAvisos(); }   // R6-02: los avisos no se pierden al aplicar prefs
+function aplicaSeccion0(k, v){
   if(v===null || v===undefined) return;
   if(typeof CAMBIANDO_DUENO!=="undefined" && CAMBIANDO_DUENO) return;   // nunca se escribe en la cuenta que está entrando
   S[k] = v;
@@ -5774,6 +5850,7 @@ function sincroniza(){
     let bajadas = 0, subidas = 0, conflictos = 0, pendiente = false; const bloqSync = [];
     if(typeof archivaPlan==="function" && S.prefs && S.plan) archivaPlan();   // la semana que se mira queda en el plan por fecha
     for(const k of SYNC_CLAVES2){
+      if(k==="plan") cierraCuarentena(false);   // R6-19: con perfil, prefs, alimentos y recetas ya combinados
       for(let intento = 0; intento < 5; intento++){
         const revR = n(revs[k]), revL = n(SYNC.rev[k]);
         if(revR && revR===revL && !SYNC.sucio[k] && SYNC.ok[k]) break;           // nada cambió aquí ni allá
@@ -5792,21 +5869,34 @@ function sincroniza(){
             const remR = Object.fromEntries(Object.entries(rem.r||{}).map(([c,x])=>[c, x[2]])), ahora = descompone(k, S[k]), antes = JSON.parse(foto0);
             const loc = (SYNC_MOD[k]||0)!==mod0 || JSON.stringify(ahora)!==foto0 ? Object.keys(ahora).filter(c=>JSON.stringify(ahora[c])!==JSON.stringify(antes[c])) : [];
             const quitados = loc.length || (SYNC_MOD[k]||0)!==mod0 ? Object.keys(antes).filter(c=>!(c in ahora)) : [];
-            loc.forEach(c=>{ remR[c] = JSON.parse(JSON.stringify(ahora[c])); }); quitados.forEach(c=>{ delete remR[c]; });
+            /* 7.ª ronda (R6-01): las restricciones NO se pisan en la primera conexión. Un registro de seguridad cambiado aquí
+               mientras bajaba se UNE con el de la cuenta (uneSeguridad); las listas de alergias, exclusiones y los integrantes
+               que este equipo ya tenía se suman a los de la cuenta; borrar aquí no borra una restricción de la cuenta que
+               difiere de lo que este equipo tenía. Lo unido queda por revisar y se sube como cambio de este equipo. */
+            SEG_REVISAR = []; const segExtra = [], recCuenta = JSON.parse(JSON.stringify(remR));
+            loc.forEach(c=>{ remR[c] = esSeguridad(k, c) && c in remR && remR[c]!=null ? uneSeguridad(c, ahora[c], remR[c]) : JSON.parse(JSON.stringify(ahora[c])); });
+            const previos = Object.fromEntries(Object.keys(ahora).filter(c=>!loc.includes(c)).map(c=>[c, ahora[c]]));
+            SEG_REVISAR.push(...sumaSeguridad(k, remR, previos, "restricciones de este equipo sumadas a las de la cuenta"));
+            Object.keys(previos).forEach(c=>{ if(esSeguridad(k, c) && JSON.stringify(remR[c])!==JSON.stringify(recCuenta[c])) segExtra.push(c); });
+            const quitaSeg = c => esSeguridad(k, c) && c in remR && JSON.stringify(remR[c])!==JSON.stringify(antes[c]);
+            quitados.forEach(c=>{ if(quitaSeg(c)) SEG_REVISAR.push({c, motivo:"borrado en este equipo mientras la cuenta lo cambiaba: se conserva"}); else delete remR[c]; });
+            if(SEG_REVISAR.length) anotaAvisosSeguridad(SEG_REVISAR.map(x=>({k, c:x.c, motivos:[x.motivo], fecha: hoyISO()})));
+            loc.push(...segExtra);
             aplicaSeccion(k, recompone(k, remR, S[k])); bajadas++; bloqSync.push(...validaPlanSync());
             SYNC.rev[k] = base; SYNC.ok[k] = firmaSync(k); baseSync(k);
             if(loc.length || quitados.length){ SYNC.sucio[k] = 1; SYNC.ok[k] = null; revs[k] = base; guardaSync(); continue; }
             delete SYNC.sucio[k]; break;
           }
-          if(v1 && v1[k]){ const x = await leeV1(k, codigo, llave); if(!vigente()) throw corta(); if(x){ aplicaSeccion(k, x.v); bajadas++; bloqSync.push(...validaPlanSync()); } }
+          if(v1 && v1[k]){ const x = await leeV1(k, codigo, llave); if(!vigente()) throw corta(); if(x){ aplicaSeccion(k, conSeguridad(k, x.v, S[k], "restricciones de este equipo sumadas a las de la cuenta antigua")); bajadas++; bloqSync.push(...validaPlanSync()); } }
           (SYNC.est = SYNC.est||{})[k] = {};
         }
         recs = sellaLocal(k); let mod0 = SYNC_MOD[k]||0;
         if(!revR && v1 && v1[k] && !SYNC.inicial && !SYNC.v1hecho?.[k]){
           // paso único de la versión 1 a la 2: gana la sección entera más nueva, como antes (no se inventa nada)
           const x = await leeV1(k, codigo, llave); if(!vigente()) throw corta();
-          if(x && k==="prefs"){ aplicaSeccion(k, x.t > n(SYNC.t && SYNC.t[k]) ? combinaDinero(S.prefs, x.v) : combinaDinero(x.v, S.prefs)); SYNC.est[k] = {}; SYNC.tum[k] = {}; recs = sellaLocal(k); bajadas++; }
-          else if(x && x.t > n(SYNC.t && SYNC.t[k])){ aplicaSeccion(k, x.v); SYNC.est[k] = {}; SYNC.tum[k] = {}; recs = sellaLocal(k); bajadas++; }
+          if(x && k==="prefs"){ aplicaSeccion(k, x.t > n(SYNC.t && SYNC.t[k]) ? conSeguridad(k, combinaDinero(S.prefs, x.v), S.prefs, "restricciones de este equipo sumadas a la versión antigua de la cuenta") : conSeguridad(k, combinaDinero(x.v, S.prefs), x.v, "restricciones de la versión antigua de la cuenta sumadas a las de este equipo")); SYNC.est[k] = {}; SYNC.tum[k] = {}; recs = sellaLocal(k); bajadas++; }
+          else if(x && x.t > n(SYNC.t && SYNC.t[k])){ aplicaSeccion(k, conSeguridad(k, x.v, S[k], "restricciones de este equipo sumadas a la versión antigua de la cuenta")); SYNC.est[k] = {}; SYNC.tum[k] = {}; recs = sellaLocal(k); bajadas++; }
+          else if(x && SEG_CLAVES[k]){ const u = conSeguridad(k, S[k], x.v, "restricciones de la versión antigua de la cuenta sumadas a las de este equipo"); if(JSON.stringify(u)!==JSON.stringify(S[k])){ aplicaSeccion(k, u); recs = sellaLocal(k); } }
           (SYNC.v1hecho = SYNC.v1hecho||{})[k] = 1;
         }
         let subir = true;
@@ -5822,7 +5912,7 @@ function sincroniza(){
           conflictos += c.conflictos.length;
           if(c.conflictos.length){ SYNC.conflictos = (SYNC.conflictos||[]).concat(c.conflictos.map(x=>Object.assign(x, {rev: base}))).slice(-50);
             /* 6.ª ronda (R5-02): lo que quedó protegido «por si acaso» queda anotado para que la persona lo revise (Perfil) */
-            const rv = c.conflictos.filter(x=>x.revisar); if(rv.length && S.prefs){ S.prefs.seguridadRevisar = (S.prefs.seguridadRevisar||[]).concat(rv.map(x=>({k:x.k, c:x.c, motivos:x.revisar, fecha: hoyISO()}))).slice(-20); guardar("prefs"); } }
+            const rv = c.conflictos.filter(x=>x.revisar); if(rv.length) anotaAvisosSeguridad(rv.map(x=>({k:x.k, c:x.c, motivos:x.revisar, fecha: hoyISO()}))); }
           if(JSON.stringify(c.recs)!==antes){ aplicaSeccion(k, recompone(k, c.recs, S[k])); bajadas++; bloqSync.push(...validaPlanSync());
             // lo que la normalización cambió (p. ej. una boleta repetida) se sella como cambio de aquí
             const r2 = sellaLocal(k); if(JSON.stringify(r2)!==JSON.stringify(c.recs)) c.subir = true; recs = r2; }
@@ -5849,13 +5939,16 @@ function sincroniza(){
     if(!vigente()) throw corta();
     /* 5.ª ronda (R4-03) / 6.ª ronda (R5-03): la revisión del plan se hace JUSTO después de aplicar cada sección que llega
        (validaPlanSync); si una petición posterior falla, lo ya recibido igual quedó revisado. Aquí solo se avisa. */
-    if(bloqSync.length && !$("#modal")) avisa("🔄 Sincronicé."+textoBloqueadas(bloqSync));
+    const defin = cierraCuarentena(true);   // R6-19: solo lo que sigue sin cumplir con TODO combinado queda bloqueado
+    if(defin.length && !$("#modal")) avisa("🔄 Sincronicé."+textoBloqueadas(defin));
     if(!pendiente) delete SYNC.inicial;
     SYNC.ult = new Date().toISOString(); SYNC.error = null; guardaSync();
     if(bajadas && !$("#modal")) render();
     if(pendiente) setTimeout(()=>sincroniza().catch(()=>{}), 800);
     return {bajadas, subidas, conflictos, pendiente};
-  })().catch(e=>{ try{ validaPlanSync(); }catch(e2){} if(!e.cancelada && SYNC.codigo===codigo){ SYNC.error = e.message || "Error al sincronizar."; guardaSync(); } throw e; })
+  })().catch(e=>{ /* 7.ª ronda (R6-20): si cambió la cuenta, el código o la generación, NADA se toca (los datos ya son de otra cuenta) */
+    if(!e.cancelada && vigente()) try{ validaPlanSync(); cierraCuarentena(false); }catch(e2){}
+    if(!e.cancelada && vigente() && SYNC.codigo===codigo){ SYNC.error = e.message || "Error al sincronizar."; guardaSync(); } throw e; })
      .finally(()=>{ SYNC_CORRE = null; });
   return SYNC_CORRE;
 }
@@ -5867,10 +5960,34 @@ function validaPlanSync(){
   const bl = Object.entries(S.plan).filter(([k,x])=>x && x.rec && receta(x.rec)).map(([k,x])=>({k, x, e: puedeEntrarAlPlan(x.rec)})).filter(z=>!z.e.ok)
     .map(z=>({k:z.k, rec:z.x.rec, nombre: z.e.receta || z.x.rec, motivo: z.e.motivo, origen:"sincronización", fecha: hoyISO()}));
   if(!bl.length) return [];
-  S.prefs.planBloqueadas = (S.prefs.planBloqueadas||[]).concat(bl).slice(-200);
-  bl.forEach(b=>{ delete S.plan[b.k]; }); SYNC.bloqueadas = bl.map(b=>({k:b.k, nombre:b.nombre, motivo:b.motivo})); try{ localStorage.setItem("ma_plan", JSON.stringify(S.plan)); }catch(e){}
+  /* 7.ª ronda (R6-19): lo que no cumple sale del plan AL TIRO (no se puede usar), pero queda en CUARENTENA en el
+     teléfono, no borrado: si al terminar de llegar todas las secciones (p. ej. la receta corregida) vuelve a cumplir,
+     regresa a su lugar; si no, se anota como bloqueada. Si la sincronización se corta, sigue fuera del plan. */
+  const q = leeCuarentena();
+  bl.forEach(b=>{ q[b.k] = {x: S.plan[b.k], nombre: b.nombre, motivo: b.motivo, fecha: b.fecha, codigo: SYNC.codigo || null}; delete S.plan[b.k]; });   // R6-20: anotada con su cuenta
+  S.prefs.planBloqueadas = (S.prefs.planBloqueadas||[]).concat(bl.map(b=>Object.assign({}, b, {provisional:true}))).slice(-200);   // anotada al tiro
+  guardaCuarentena(q); SYNC.bloqueadas = bl.map(b=>({k:b.k, nombre:b.nombre, motivo:b.motivo})); try{ localStorage.setItem("ma_plan", JSON.stringify(S.plan)); }catch(e){}
   if(typeof revalidaPlan==="function") revalidaPlan("sincronización"); guardar("plan","prefs");
   return bl;
+}
+const CUAR_K = "ma_plan_cuarentena";
+function leeCuarentena(){ try{ return JSON.parse(localStorage.getItem(CUAR_K)) || {}; }catch(e){ return {}; } }
+function guardaCuarentena(q){ try{ Object.keys(q).length ? localStorage.setItem(CUAR_K, JSON.stringify(q)) : localStorage.removeItem(CUAR_K); }catch(e){} }
+/* revisa la cuarentena con el estado COMBINADO: lo que ahora cumple vuelve (si su lugar sigue libre); con final=true, lo que
+   sigue sin cumplir pasa a «bloqueadas» (historial) y deja la cuarentena. Devuelve lo bloqueado definitivamente. */
+function cierraCuarentena(final){
+  const q = leeCuarentena(), defin = []; let cambia = false;
+  Object.entries(q).forEach(([k, z])=>{
+    if(!z || !z.x || !z.x.rec){ delete q[k]; return; }
+    if(z.codigo && z.codigo!==(SYNC.codigo||null)) return;   // R6-20: lo de otra cuenta no se toca desde esta
+    const e = receta(z.x.rec) ? puedeEntrarAlPlan(z.x.rec) : {ok:false, motivo: z.motivo};
+    const prov = b => b && b.provisional && b.k===k && b.rec===z.x.rec;
+    if(e.ok){ if(!S.plan[k]){ S.plan[k] = z.x; } S.prefs.planBloqueadas = (S.prefs.planBloqueadas||[]).filter(b=>!prov(b)); cambia = true; delete q[k]; }
+    else if(final){ defin.push({k, rec: z.x.rec, nombre: z.nombre || z.x.rec, motivo: e.motivo || z.motivo, origen:"sincronización", fecha: hoyISO()});
+      (S.prefs.planBloqueadas||[]).forEach(b=>{ if(prov(b)) delete b.provisional; }); cambia = true; delete q[k]; } });
+  guardaCuarentena(q);
+  if(cambia || defin.length){ if(typeof revalidaPlan==="function") revalidaPlan("sincronización"); guardar("plan","prefs"); }
+  return defin;
 }
 async function apiSync2(ruta, codigo, opts){
   const {token} = await llavesSync(codigo);
@@ -6059,7 +6176,7 @@ function modalMiembro(id){
   });
 }
 function vistaPerfil(){
-  const p = S.perfil, pr = S.prefs, m = metas(), sr = pr.seguridadRevisar || [];
+  const p = S.perfil, pr = S.prefs, m = metas(), sr = avisosSeguridad();
   return `${sr.length ? `<div class="aviso" data-seguridad-revisar="${sr.length}">⚠️ Al sincronizar dejé protegido lo que cambió en dos equipos a la vez (${esc([...new Set(sr.flatMap(x=>x.motivos||[]))].slice(0,3).join("; "))}). Revisa edad, situación y alergias. <a href="#" id="seg-revisado">Ya lo revisé</a></div>` : ""}
   <div class="menu2">
     <button data-ir="alimentos"><span class="oi">🥕</span><strong>Mis alimentos</strong><small>Precios, nutrición y catálogo</small></button>
@@ -7377,8 +7494,13 @@ function contienePalabra(texto, pal){
     return new RegExp(re).test(texto);
   });
 }
+/* 7.ª ronda (R6-04): UN modelo de seguridad por alimento: nombre, nombre original, ingredientes y alérgenos declarados
+   (alerg) forman el texto de «contiene»; las trazas van aparte («puede contener»). Ningún campo vacío anula a otro. */
+const txtCampo = v => Array.isArray(v) ? v.filter(Boolean).join(" ") : (v==null ? "" : String(v));
+const textoSeguridad = a => a ? [a.nombre, a.nombreOriginal, a.ingredientes, a.alerg, a.alergenos].map(txtCampo).filter(Boolean).join(" ") : "";
+const textoTrazas = a => a ? [a.trazas].map(txtCampo).filter(Boolean).join(" ") : "";
 function textoIngredientes(rec, busca = alimento, conNombre = true){
-  const t = (conNombre ? [rec.nombre] : []).concat((rec.ing||[]).map(i=>{ const a = busca(i.alim); return a ? a.nombre+" "+(a.nombreOriginal||"") : ""; })).join(" | ");
+  const t = (conNombre ? [rec.nombre] : []).concat((rec.ing||[]).map(i=>{ const a = busca(i.alim); return a ? textoSeguridad(a) : ""; })).join(" | ");
   return sinTildes(t).replace(/pasta de (tomate|aji|curry|pimenton)/g, "salsa de $1").replace(/tomato paste/g, "tomato puree");
 }
 /* Devuelve {ok, motivos:[...], equipoFalta:[...]} para una receta según tus preferencias */
@@ -7391,6 +7513,7 @@ function restriccionesHogar(){
 function compatibilidad(rec, busca = alimento){   // busca: para revisar recetas del recetario sin agregarlas
   const pr = S.prefs, motivos = [];
   const txt = textoIngredientes(rec, busca), txtIng = textoIngredientes(rec, busca, false);
+  const txtTr = sinTildes((rec.ing||[]).map(i=>textoTrazas(busca(i.alim))).join(" | "));   // R6-04: trazas declaradas
   const faltaIng = (rec.ing||[]).some(i=>!busca(i.alim));
   /* QA fase 3 · 3.ª ronda (C7): tus restricciones y las de cada integrante (se dice de quién es cada una) */
   const quienes = restriccionesHogar();
@@ -7400,6 +7523,7 @@ function compatibilidad(rec, busca = alimento){   // busca: para revisar recetas
     const k = sinTildes(al);
     const pal = ALERGENO_PAL[al] || ALERGENO_PAL[k] || [k], platos = ALERGENO_PLATOS[al] || ALERGENO_PLATOS[k] || [];
     if(contienePalabra(txt, pal.map(sinTildes)) || contienePalabra(txtIng, platos)) motivos.push("contiene "+al+de(q));
+    else if(txtTr && contienePalabra(txtTr, pal.map(sinTildes))) motivos.push("puede contener "+al+" (trazas declaradas en la etiqueta)"+de(q));
     else PUEDE_CONTENER.forEach(([pp, als, nota, conNombre])=>{   // conNombre: la palabra también vale en el nombre del plato
       if(als.includes(k) && contienePalabra(conNombre ? txt : txtIng, pp)) motivos.push("puede contener "+al+" ("+nota+"; revisa la etiqueta)"+de(q)); });
   }));
@@ -7450,15 +7574,24 @@ function repartoComida(s, franja){
   const ms = miembrosHogar(), prot = new Set((typeof protegidosHogar==="function" ? protegidosHogar() : []).map(m=>m.id)), tot = Math.max(0, n(s && s.porciones));
   if(!ms.length) return Object.assign([{nombre:"hogar", porcion: tot, protegido:false}], {alcanza:true});
   const f3 = x => Math.floor(x*1000 + 1e-6)/1000;
-  if(franja==="Colación" || (s && s.individual)) return Object.assign(ms.map(m=>({id:m.id, nombre: nombreMiembro(m), porcion: m.titular ? tot : 0, protegido: prot.has(m.id), individual:true})), {alcanza:true});
-  let queda = tot; const out = ms.map(m=>{ const e = edadMiembro(m); return {id:m.id, nombre: nombreMiembro(m), protegido: prot.has(m.id), necesita: prot.has(m.id) ? (e!=null && e<12 ? 0.6 : 1) : null}; });
+  if(franja==="Colación" || (s && s.individual)) return Object.assign(ms.map(m=>({id:m.id, nombre: nombreMiembro(m), titular: !!m.titular, porcion: m.titular ? tot : 0, protegido: prot.has(m.id), individual:true})), {alcanza:true});
+  let queda = tot; const out = ms.map(m=>{ const e = edadMiembro(m); return {id:m.id, nombre: nombreMiembro(m), titular: !!m.titular, protegido: prot.has(m.id), necesita: prot.has(m.id) ? (e!=null && e<12 ? 0.6 : 1) : null}; });
   out.filter(x=>x.protegido).forEach(x=>{ const u = f3(Math.min(x.necesita, queda)); x.porcion = u; queda = Math.max(0, queda - u); if(x.necesita - u > 0.0005) x.falta = Math.round((x.necesita - u)*1000)/1000; });
   const libres = out.filter(x=>!x.protegido); libres.forEach(x=>{ x.porcion = f3(queda/libres.length); });
   return Object.assign(out, {alcanza: !out.some(x=>x.falta)});
 }
 /* parte de una comida que come UNA persona (la que tiene las metas): el ajuste si hay; si no, su parte de lo no protegido */
-function partePersona(s){ if(s && s.ajuste!=null && isFinite(s.ajuste)) return n(s.ajuste);
-  const p = porcionesHogar(), q = porcionesProtegidas(); return q > 0 && p - q > 0 ? Math.max(0, n(s && s.porciones) - q)/(p - q) : n(s && s.porciones)/p; }
+/* 7.ª ronda (R6-14): lo que se cuenta como comido por la persona con metas sale del REPARTO REAL de lo preparado
+   (repartoComida, única fuente), no del ajuste planificado (s.ajuste): planificado ≠ preparado ≠ asignado. Si los
+   protegidos usaron toda la preparación, su parte es 0. Colación / individual: solo esa persona (lo preparado). */
+function partePersona(s, franja){
+  if(!s) return 0;
+  const tot = Math.max(0, n(s.porciones));
+  if(franja==="Colación" || s.individual) return tot;
+  if(typeof miembrosHogar==="function" && miembrosHogar().length){ const t = repartoComida(s, franja).find(x=>x.titular); return t ? t.porcion : 0; }
+  const p = porcionesHogar(), q0 = porcionesProtegidas(), queda = Math.max(0, tot - Math.min(q0, tot)), libres = p - q0;
+  return Math.floor((libres > 0 ? queda/libres : (q0 > 0 ? 0 : tot/p))*1000 + 1e-6)/1000;
+}
 function semillaRNG(txt){
   let h = 1779033703 ^ txt.length;
   for(let i=0;i<txt.length;i++){ h = Math.imul(h ^ txt.charCodeAt(i), 3432918353); h = h<<13 | h>>>19; }
@@ -7773,7 +7906,7 @@ function planificaSemanaBase(modo, evita, opc = {}){   // evita: {k: id de recet
   let faltaProtDias = 0;
   const protDiaPlan = (d, sin) => { let P = 0, K = 0;
     pr.franjas.forEach(f=>{ if(f===sin) return; const s = plan[d+"|"+f]; if(!s) return; const x = datoDe(s.rec); if(!x) return;
-      const pp = partePersona(s); P += x.prot*pp; K += x.kcal*pp; });
+      const pp = partePersona(s, f); P += x.prot*pp; K += x.kcal*pp; });
     return {P, K}; };
   if(pr.colProt!==false && m.prot>0){
     const conCol = pr.franjas.includes("Colación");
@@ -7791,11 +7924,11 @@ function planificaSemanaBase(modo, evita, opc = {}){   // evita: {k: id de recet
       const mejorQ = x => { let q = Math.min(2, Math.max(0.5, Math.ceil((m.prot - P)/x.prot*2)/2));
         while(q > 0.5 && K + x.kcal*q > 1.05*m.kcal) q -= 0.5;
         return q; };
-      const act = plan[k] ? datoDe(plan[k].rec) : null, qAct = plan[k] ? partePersona(plan[k]) : 0;
+      const act = plan[k] ? datoDe(plan[k].rec) : null, qAct = plan[k] ? partePersona(plan[k], "Colación") : 0;
       let mejor = null, mq = 0, mn = act ? nota(act, qAct) : Infinity;
       cands.forEach(x=>{ const q = mejorQ(x), v = nota(x, q); if(v < mn - 1e-9){ mn = v; mejor = x; mq = q; } });
       if(mejor){
-        plan[k] = {rec: mejor.id, porciones: porcionesConAjuste(mq), auto: modo, protCol: true};
+        plan[k] = {rec: mejor.id, porciones: Math.round(mq*100)/100, auto: modo, protCol: true, individual: true};   // R6-14: la colación es de una persona
         if(mq!==1) plan[k].ajuste = mq;
         usosCol[mejor.id] = (usosCol[mejor.id]||0) + 1;
         colProt.push({d, rec: mejor.id, prot: mejor.prot*mq});
@@ -7811,7 +7944,7 @@ function planificaSemanaBase(modo, evita, opc = {}){   // evita: {k: id de recet
   const porDia = [], diasSobreTiempo = [];
   for(let d=0; d<7; d++){
     let kd = 0, pd = 0, hay = 0, md = 0;
-    pr.franjas.forEach(f=>{ const s = plan[d+"|"+f]; if(!s) return; const x = datoDe(s.rec); const pp = partePersona(s); hay++; kd += x.kcal*pp; pd += x.prot*pp; costo += x.costo*n(s.porciones); caja += (x.caja!=null ? x.caja : x.costo)*n(s.porciones);
+    pr.franjas.forEach(f=>{ const s = plan[d+"|"+f]; if(!s) return; const x = datoDe(s.rec); const pp = partePersona(s, f); hay++; kd += x.kcal*pp; pd += x.prot*pp; costo += x.costo*n(s.porciones); caja += (x.caja!=null ? x.caja : x.costo)*n(s.porciones);
       distintas.add(s.rec); calculaReceta(receta(s.rec),null).sinPrecio.forEach(z=>sinPrecio.add(z));
       if(s.sobraDe==null && !s.sobraCasa) md += x.min || 0; });
     if(hay){ dias++; kcal += kd; prot += pd; }
@@ -7927,7 +8060,11 @@ function preparaPlanificador(listo){
 function aplicaSuperWeb(a){
   if(!SW || !a || !a.ref) return 0;
   if(!SW._porAl){ SW._porAl = {}; SW.items.forEach(x=>{ if(x.al && x.pk>0 && x.disp!==0) (SW._porAl[x.al] = SW._porAl[x.al] || []).push(x); }); }
-  const xs = SW._porAl[a.ref]; if(!xs) return 0;
+  const xs0 = SW._porAl[a.ref]; if(!xs0) return 0;
+  /* 7.ª ronda (R6-05): el precio de referencia (mediana) sale SOLO de los productos que cumplen las restricciones del hogar;
+     si en una tienda ninguno cumple, esa tienda queda sin precio (desconocido = NULL), no con el de un producto que no sirve.
+     Se recalcula cada vez que se arma un plan (preparaPlanificador), así un cambio de alergias se refleja. */
+  const rk = JSON.stringify(restriccionesHogar()), xs = hayRestricciones() ? xs0.filter(x=>productoSeguro(a, x, rk)) : xs0;
   S.precios = S.precios.filter(p=> !(p.alim===a.id && p.origen==="superweb"));
   let hechos = 0;
   Object.keys(SW.tiendas||{}).forEach(t=>{   // Jumbo, Santa Isabel, Unimarc, Alvi (las que traiga el archivo)
@@ -7939,7 +8076,7 @@ function aplicaSuperWeb(a){
     const unidad = kilo.length ? (ys.some(x=>medidaDe(x)==="l") && !ys.some(x=>medidaDe(x)==="kg") ? "l" : "kg") : "un";
     S.precios.push({id:uid(), alim:a.id, tienda:t, tipo:"ref", precio:Math.round(med), cant:1, unidad,
       merma:0, mermaTipo:"pct", fecha:(SW.tiendas[t]||{}).fecha || hoyISO(), oferta:false, origen:"superweb",
-      nota:`mediana de ${usa.length} producto${usa.length>1?"s":""} online enlazado${usa.length>1?"s":""} a este alimento`});
+      nota:`mediana de ${usa.length} producto${usa.length>1?"s":""} online enlazado${usa.length>1?"s":""} a este alimento` + (xs.length < xs0.length ? " (solo los que cumplen las restricciones del hogar)" : ""), seguro: rk});
     hechos++;
   });
   return hechos ? 1 : 0;
@@ -8290,7 +8427,7 @@ function comidaDS(d, f){
     .filter(x=>x && x.g>=5 && x.a.cat!=="Condimentos" && x.a.cat!=="Aceites").sort((x,y)=>y.g-x.g).slice(0,5);
   const casa = [...new Set((rec.ing||[]).filter(i=>{ const a = alimento(i.alim); return a && a.cat!=="Condimentos" && (tengoEnCasa(i.alim).hay || parteDeMisHuevos(i.alim)); })
     .map(i=>nomCorto(alimento(i.alim)).toLowerCase()))];
-  const nut = escalaNut(c.porPorcion, por/hog);
+  const nut = escalaNut(c.porPorcion, partePersona(s, f));   // R6-14: el mismo reparto que el resumen del día
   return {f, s, rec, por, ings, casa, nut, prot: nut.prot, kcal: nut.kcal, valor: s.sobraCasa ? 0 : c.costoPorcion*por, caja: cajaSlot(s, d+"|"+f)};
 }
 function diaDS(d){
@@ -8621,7 +8758,7 @@ function conecta(){
       (S.prefs.gastosBorrados = S.prefs.gastosBorrados || []).push({id, t:Date.now()});   // para que otro equipo no lo traiga de vuelta
       guardar("prefs"); render(); }, "Borrar"); });
   on("[data-marcado-pagado]","click", e=>{ e.preventDefault(); modalVinculaPago(); });
-  if($("#seg-revisado")) $("#seg-revisado").addEventListener("click", e=>{ e.preventDefault(); delete S.prefs.seguridadRevisar; guardar("prefs"); render(); });
+  if($("#seg-revisado")) $("#seg-revisado").addEventListener("click", e=>{ e.preventDefault(); borraAvisosSeguridad(); render(); });
   on("[data-sync-elige]","click", e=>{ const b = e.currentTarget; if(resuelveConflictoSync(b.dataset.syncElige, n(b.dataset.monto))){ render(); avisa(`Listo: la boleta queda en ${clp(n(b.dataset.monto))}.`); } });
   on("[data-gasto-anula]","click", e=>{ const b = e.currentTarget; anulaGasto(b.dataset.gastoAnula, b.dataset.anular==="1"); render(); });
   on("[data-boleta-pend]","click", e=>{ const p = (S.prefs.boletasRevision||[]).find(x=>x.id===e.currentTarget.dataset.boletaPend); if(!p) return;

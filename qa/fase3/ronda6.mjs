@@ -283,7 +283,7 @@ const PRUEBAS = {
       act.ep = await pag.evaluate(()=>[null, undefined, {estado:"no_verificable"}, {estado:"incompleta"}, {estado:"sin_limite_incompleta"}].map(compra=>{ const r = F3.estadoPlan({adecuacion:"PASS", compra}); return {compra: compra===undefined ? "undefined" : compra, aprobado: r.aprobado, estado: r.estado}; }));
       return {ok: act.ep.every(x=>x.aprobado===false), det: act.ep}; });
     await paso(cs, "R5-04 (control) · con compra «dentro» y adecuación PASS sí se aprueba (la regla no bloquea todo)", async ()=>{
-      const r = await pag.evaluate(()=>F3.estadoPlan({adecuacion:"PASS", compra:{estado:"dentro", exacto:true}})); return {ok: r.aprobado===true, det: r}; });
+      const r = await pag.evaluate(()=>F3.estadoPlan({adecuacion:"PASS", compra:F3.estadoCompra({maximo:100, conocido:50})})); return {ok: r.aprobado===true, det: r}; });
     await paso(cs, "R5-04 · ninguna ruta aprueba una compra desconocida: estadoEfectivo y estadoAlternativa (con evaluador PASS de prueba) sin monto → no aprobado", async ()=>{
       act.rutas = await pag.evaluate(()=>{ __semana20(); __fixture("PASS"); const a = estadoAlternativa({kcalDia:2000, protDia:90}, null, 0, null), b = estadoAlternativa({kcalDia:2000, protDia:90}, NaN, 0, null);
         const e = F3.estadoEfectivo({adecuacion:"PASS", compra:null}); __fixture(null); return {alt: [a.aprobado, a.estado], altNaN: [b.aprobado, b.estado], efectivo: [e.aprobado, e.estado]}; });
