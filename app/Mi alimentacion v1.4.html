@@ -6440,7 +6440,11 @@ function versionGasto(a, b){ const ha = (a.historial||[]).length, hb = (b.histor
 function combinaDinero(loc, rem){
   if(!rem || typeof rem!=="object" || !loc || typeof loc!=="object") return rem;
   const porId = {};
-  [...(loc.gastos||[]), ...(rem.gastos||[])].forEach(g=>{ if(!g || !g.id) return; porId[g.id] = porId[g.id] ? versionGasto(porId[g.id], g) : g; });
+  /* 8.ª ronda (propiedad Y3): el mismo gasto en los dos lados se UNE por eventos (uneGasto: unión del historial + estado
+     causal), sobre la versión elegida por versionGasto. Antes se tomaba solo la de historial más largo y los eventos del
+     otro lado se perdían: una anulación hecha en un equipo podía desaparecer y un conflicto real no quedaba por revisar. */
+  [...(loc.gastos||[]), ...(rem.gastos||[])].forEach(g=>{ if(!g || !g.id) return; const p0 = porId[g.id]; if(!p0){ porId[g.id] = g; return; }
+    const w = versionGasto(p0, g); porId[g.id] = uneGasto(w, w===p0 ? g : p0); });
   const borr = {}; [...(loc.gastosBorrados||[]), ...(rem.gastosBorrados||[])].forEach(b=>{ const id = typeof b==="string" ? b : b && b.id; if(id) borr[id] = Math.max(borr[id]||0, n(b && b.t)); });
   const revs = {}; [...(loc.boletasRevision||[]), ...(rem.boletasRevision||[])].forEach(b=>{ if(b && b.id) revs[b.id] = revs[b.id] && JSON.stringify(revs[b.id]) > JSON.stringify(b) ? revs[b.id] : b; });
   const p = {...rem, gastos: Object.values(porId).sort((a,b)=> String(a.id) < String(b.id) ? -1 : 1),

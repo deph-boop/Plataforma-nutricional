@@ -225,8 +225,10 @@ async function dosEquiposReloj(nav, base, prepara, relB){
 const H = {fs, path, crypto, RAIZ, APP, HTML, RELOJ, AYUDA, AYUDA7, abre, recarga, chk, paso, pasoReq, tiene, sync, espera, clic, cierraAviso, menuBarato, sinTildesN,
   apiWorker, WORKER, execSync, zonaCL, sumaDiasN, lunesN, dosEquipos, dosEquiposReloj, equipoNuevo, ronda, cierra, ayuda7, d1Memoria, d1Nueva, conServidorSync, nuevoCod};
 const PRUEBAS = {};
-for(const f of fs.readdirSync(path.join(RAIZ, "qa/fase3/r8")).filter(x=>/^\d.*\.mjs$/.test(x)).sort()){
-  const m = await import(path.join(RAIZ, "qa/fase3/r8", f)); Object.assign(PRUEBAS, m.default(H)); }
+// --r8=<carpeta>: solo para las pruebas de mutación (qa/fase3/mutaciones_r8.mjs), que corren una COPIA alterada de una prueba
+const R8DIR = arg("r8") ? path.resolve(arg("r8")) : path.join(RAIZ, "qa/fase3/r8");
+for(const f of fs.readdirSync(R8DIR).filter(x=>/^\d.*\.mjs$/.test(x)).sort()){
+  const m = await import(path.join(R8DIR, f)); Object.assign(PRUEBAS, m.default(H)); }
 
 const nav = await chromium.launch();
 const srv = await servidor(); const base = `http://127.0.0.1:${srv.address().port}`;
