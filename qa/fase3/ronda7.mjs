@@ -751,6 +751,116 @@ const PRUEBAS = {
     await ctx.close(); return {checks: cs, actual: act};
   },
 
+  // ───────────── R6-31 · SW-R7: el service worker real (6 escenarios): instalar con un archivo que falta, actualizar con la
+  // conexión cortada, dos pestañas durante la actualización, abrir sin internet, volver a la versión anterior, datos locales ─────────────
+  async "SW-R7"(nav){
+    const cs = [], act = {};
+    // dos versiones SINTÉTICAS de la app armadas desde la carpeta que se prueba (v1 y v2): cambia la versión del service worker,
+    // la de la app (VERSION_APP) y la huella del módulo de datos (si existe). Contenido idéntico en lo demás.
+    const HTMLF = "Mi alimentacion v1.4.html", leeA = f => fs.readFileSync(path.join(APP, f));
+    const html0 = leeA(HTMLF).toString("utf8"), sw0 = leeA("sw.js").toString("utf8");
+    const mod = (html0.match(/<script id="datos-app" src="([^"?]+)\?v=([0-9a-f]+)" data-huella=/) || []);
+    const modRuta = mod[1] || null, h0 = mod[2] || null;
+    const arma = k => { const f = {}; const hv = h0 ? (k===1 ? h0 : "b".repeat(h0.length - 1) + "2") : null;
+      let h = html0.replace(/const VERSION_APP = "[^"]+"/, `const VERSION_APP = "2099-0${k}-01"`);
+      if(h0) h = h.split(`?v=${h0}" data-huella="${h0}"`).join(`?v=${hv}" data-huella="${hv}"`);
+      f["/" + HTMLF] = Buffer.from(h); f["/"] = f["/" + HTMLF];
+      f["/sw.js"] = Buffer.from(sw0.replace(/const VERSION = "[^"]+"/, `const VERSION = "ma-prueba-${k}"`));
+      if(modRuta){ let m = leeA(modRuta).toString("utf8"); m = m.split(`__DATOS_HUELLA="${h0}"`).join(`__DATOS_HUELLA="${hv}"`) + `;window.__MARCA_DATOS="v${k}";`; f["/" + modRuta] = Buffer.from(m); }
+      ["manifest.webmanifest", "iconos/icono-180.png", "iconos/icono-192.png"].forEach(x=>{ try{ f["/" + x] = leeA(x); }catch(e){} });
+      return f; };
+    const V = {1: arma(1), 2: arma(2)}; const S0 = {v: 1, falta: new Set(), corta: new Set(), pedidos: []};
+    const tipos = {".html":"text/html; charset=utf-8", ".js":"text/javascript", ".png":"image/png", ".webmanifest":"application/manifest+json"};
+    const srv = await new Promise(ok=>{ const s = http.createServer((req, res)=>{ const p = decodeURIComponent(new URL(req.url, "http://x").pathname); S0.pedidos.push(p);
+        if(S0.corta.has(p)){ req.socket.destroy(); return; }
+        const b = V[S0.v][p]; if(!b || S0.falta.has(p)){ res.writeHead(404); return res.end(); }
+        res.writeHead(200, {"content-type": tipos[path.extname(p)] || (p==="/" ? "text/html; charset=utf-8" : "application/octet-stream"), "cache-control":"no-store"}); res.end(b); });
+      s.listen(0, "127.0.0.1", ()=>ok(s)); });
+    const URLA = `http://localhost:${srv.address().port}/` + encodeURIComponent(HTMLF);
+    const MOD = modRuta ? "/" + modRuta : null;
+    /* (un script que se detuvo antes de declarar S deja S en «zona muerta»: typeof lanza error; por eso cada lectura va protegida) */
+    const estado = p => p.evaluate(()=>{ const lee = f => { try{ return f(); }catch(e){ return undefined; } };
+      return {bloqueado: window.__ARRANQUE_BLOQUEADO || null, app: !!lee(()=>typeof S!=="undefined" && typeof render==="function" && S.prefs), marca: window.__MARCA_DATOS || null,
+      version: lee(()=>VERSION_APP) ?? null, soloLectura: lee(()=>SOLO_LECTURA) ?? null,
+      aviso: !!document.querySelector("[data-arranque-bloqueado]"), controla: !!(navigator.serviceWorker && navigator.serviceWorker.controller)}; }).catch(e=>({error: String(e).slice(0,160)}));
+    const cachesDe = p => p.evaluate(()=>caches.keys()).catch(()=>null);
+    const esperaSW = async (p, nombre, ms = 15000) => { const t0 = Date.now(); while(Date.now() - t0 < ms){ const k = await cachesDe(p) || []; const c = await p.evaluate(()=>!!navigator.serviceWorker.controller).catch(()=>false);
+        if(k.includes(nombre) && c) return true; await espera(250); } return false; };
+    const abreP = async (ctx) => { const p = await ctx.newPage(); const err = []; p.on("pageerror", e=>err.push(e.message)); await p.goto(URLA).catch(e=>err.push("goto: " + e.message)); await espera(400); return {p, err}; };
+    const lsMa = p => p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("ma_") && k!=="ma_pestanas").sort().map(k=>[k, localStorage.getItem(k)])).catch(()=>null);
+    if(!MOD) cs.push(chk("esta versión de la app no tiene módulo de datos separado: los escenarios del módulo no aplican", null, "NOT_RUN: el HTML no referencia datos/incrustados.js (datos dentro del HTML)"));
+
+    // ── 1) instalar con un archivo del conjunto que falta ──
+    const ctx1 = await nav.newContext({viewport:{width:390, height:844}, serviceWorkers:"allow"});
+    await ctx1.addInitScript(()=>{ if(!localStorage.getItem("ma_prefs")) localStorage.setItem("ma_prefs", JSON.stringify({bienvenida:{hecho:true}})); });
+    if(MOD) S0.falta.add(MOD);
+    let P = await abreP(ctx1); await espera(2500);
+    act.i1 = {estado: await estado(P.p), caches: await cachesDe(P.p)};
+    if(MOD) cs.push(chk("1 · instalar con el módulo de datos que FALTA (404): la app no arranca a medias (aviso recuperable «Reintentar») y el service worker NO guarda una versión incompleta",
+      act.i1.estado.aviso && act.i1.estado.bloqueado==="faltan" && !(act.i1.caches||[]).includes("ma-prueba-1"), act.i1));
+    S0.falta.clear(); await P.p.reload(); await espera(600); const ok1 = await esperaSW(P.p, "ma-prueba-1"); await P.p.reload(); await espera(800);
+    act.i1b = {sw: ok1, estado: await estado(P.p), caches: await cachesDe(P.p)};
+    cs.push(chk("1 · con el archivo de vuelta, «Reintentar» arranca la app completa (v1) y el service worker queda instalado con ESA versión", ok1 && act.i1b.estado.app && !act.i1b.estado.bloqueado && (!MOD || act.i1b.estado.marca==="v1"), act.i1b));
+    // datos locales de v1
+    await P.p.evaluate(()=>{ S.prefs.presupuesto = 45678; S.registro = (S.registro||[]).concat({id:"qa-sw-reg", fecha:hoyISO(), franja:"Almuerzo", nombre:"Registro QA SW", nut:{kcal:111}}); guardar("prefs","registro"); });
+    await espera(700); act.ls1 = await lsMa(P.p);
+
+    // ── 2) actualizar a v2 con la conexión CORTADA a mitad (el módulo nuevo no llega) ──
+    S0.v = 2; if(MOD) S0.corta.add(MOD);
+    await P.p.reload().catch(()=>{}); await espera(1500);
+    act.u2 = {estado: await estado(P.p)};
+    await P.p.evaluate(()=>navigator.serviceWorker.getRegistration().then(r=>r && r.update()).catch(e=>String(e))).catch(()=>{}); await espera(2500);
+    act.u2.caches = await cachesDe(P.p); act.u2.ls = await lsMa(P.p);
+    if(MOD) cs.push(chk("2 · actualización con la conexión cortada al bajar el módulo nuevo: la página nueva muestra el aviso recuperable (no arranca a medias), NO queda guardada una v2 incompleta y los datos locales no cambiaron ni un byte",
+      act.u2.estado.aviso && !(act.u2.caches||[]).includes("ma-prueba-2") && JSON.stringify(act.u2.ls)===JSON.stringify(act.ls1), {estado: act.u2.estado, caches: act.u2.caches, lsIgual: JSON.stringify(act.u2.ls)===JSON.stringify(act.ls1)}));
+    await ctx1.setOffline(true); await P.p.reload().catch(()=>{}); await espera(1200);
+    act.u2b = {estado: await estado(P.p), pres: await P.p.evaluate(()=>{ try{ return S.prefs.presupuesto; }catch(e){ return null; } }).catch(()=>null)};
+    cs.push(chk("2 · y SIN internet después del corte: abre la v1 completa que quedó guardada (con tus datos: presupuesto 45.678)", act.u2b.estado.app && !act.u2b.estado.bloqueado && (!MOD || act.u2b.estado.marca==="v1") && act.u2b.pres===45678, act.u2b));
+    await ctx1.setOffline(false); S0.corta.clear();
+
+    // ── 3) dos pestañas durante la actualización ──
+    S0.v = 1; const ctx3 = await nav.newContext({viewport:{width:390, height:844}, serviceWorkers:"allow"});
+    await ctx3.addInitScript(()=>{ if(!localStorage.getItem("ma_prefs")) localStorage.setItem("ma_prefs", JSON.stringify({bienvenida:{hecho:true}})); });
+    const A = await abreP(ctx3); const okA = await esperaSW(A.p, "ma-prueba-1"); await A.p.reload(); await espera(800);
+    await A.p.evaluate(()=>{ S.prefs.presupuesto = 45678; guardar("prefs"); }); await espera(700);
+    S0.v = 2; const B = await abreP(ctx3); await espera(800); const okB = await esperaSW(B.p, "ma-prueba-2", 20000); await espera(6000);   // latido de pestañas: 5 s
+    act.t3 = {okA, okB, A: await estado(A.p), B: await estado(B.p)};
+    const antesA = await A.p.evaluate(()=>localStorage.getItem("ma_prefs")).catch(()=>null);
+    await A.p.evaluate(()=>{ S.prefs.presupuesto = 1; guardar("prefs"); }).catch(()=>{}); await espera(700);
+    act.t3.escribeA = (await A.p.evaluate(()=>localStorage.getItem("ma_prefs")).catch(()=>null))!==antesA;
+    act.t3.presB = await B.p.evaluate(()=>{ return JSON.parse(localStorage.getItem("ma_prefs")).presupuesto; }).catch(()=>null);
+    act.t3.modViejo = MOD ? await A.p.evaluate(u=>caches.match(u).then(r=>!!r), `datos/incrustados.js?v=${h0}`).catch(()=>null) : null;
+    cs.push(chk("3 · dos pestañas: con la v1 abierta se publica la v2 y se abre en otra pestaña; la v2 arranca completa, la v1 queda «solo para mirar» y NO puede escribir (el presupuesto sigue en 45.678)",
+      okA && okB && act.t3.B.app && !act.t3.B.bloqueado && (!MOD || act.t3.B.marca==="v2") && !!act.t3.A.soloLectura && !act.t3.escribeA && act.t3.presB===45678, act.t3));
+    if(MOD) cs.push(chk("3 · la pestaña vieja sigue encontrando SU módulo (v1) en la caché: la versión anterior completa se conserva mientras se actualiza", act.t3.modViejo===true, {modViejo: act.t3.modViejo, caches: await cachesDe(B.p)}));
+    await A.p.close(); await B.p.close();
+
+    // ── 4) abrir sin internet ──
+    await ctx3.setOffline(true); const O = await abreP(ctx3); await espera(800);
+    act.o4 = {estado: await estado(O.p), pres: await O.p.evaluate(()=>{ try{ return S.prefs.presupuesto; }catch(e){ return null; } }).catch(()=>null), err: O.err.slice(0,2)};
+    cs.push(chk("4 · abrir la app SIN internet: arranca completa con la última versión (v2) y tus datos (presupuesto 45.678)", act.o4.estado.app && !act.o4.estado.bloqueado && (!MOD || act.o4.estado.marca==="v2") && act.o4.pres===45678, act.o4));
+
+    // ── 5) volver a la versión anterior si la nueva quedó incompleta (el teléfono borró parte de la caché) ──
+    if(MOD){ /* se borra el módulo v2 de TODAS las cachés (simula que el sistema lo borró); el de v1 queda */
+      act.r5borra = await O.p.evaluate(async h=>{ let n = 0; for(const k of await caches.keys()){ const c = await caches.open(k);
+          for(const r of await c.keys()) if(/incrustados\.js/.test(r.url) && !r.url.includes("v=" + h)){ await c.delete(r); n++; } } return n; }, h0).catch(e=>String(e));
+      await O.p.close(); const O2 = await abreP(ctx3); await espera(1200);
+      act.r5 = {borrados: act.r5borra, estado: await estado(O2.p), pres: await O2.p.evaluate(()=>{ try{ return S.prefs.presupuesto; }catch(e){ return null; } }).catch(()=>null), caches: await cachesDe(O2.p)}; await O2.p.close();
+      cs.push(chk("5 · la v2 guardada quedó INCOMPLETA (se borró su módulo) y no hay internet: se abre la versión ANTERIOR completa (v1) con tus datos, no una pantalla rota",
+        act.r5.borrados>=1 && act.r5.estado.app && !act.r5.estado.bloqueado && act.r5.estado.marca==="v1" && act.r5.pres===45678, act.r5)); }
+
+    // ── 6) datos locales: la actualización no pierde ni reescribe nada; un arranque bloqueado no escribe ──
+    await ctx3.setOffline(false); S0.v = 2; const D = await abreP(ctx3); await espera(800);
+    act.d6 = {estado: await estado(D.p), datos: await D.p.evaluate(()=>{ try{ return {pres: S.prefs.presupuesto, alergias: S.prefs.alergias || []}; }catch(e){ return null; } }).catch(()=>null)};
+    const lsAntes = await lsMa(D.p); if(MOD) S0.corta.add(MOD);
+    await D.p.evaluate(()=>caches.keys().then(ks=>Promise.all(ks.map(k=>caches.open(k).then(c=>c.keys().then(rs=>Promise.all(rs.filter(r=>/incrustados\.js/.test(r.url)).map(r=>c.delete(r))))))))).catch(()=>{});
+    await D.p.close(); const D2 = await abreP(ctx3); await espera(1200); act.d6.bloq = await estado(D2.p); const lsDesp = await lsMa(D2.p); S0.corta.clear();
+    cs.push(chk("6 · tus datos pasan de v1 a v2 sin cambios (presupuesto 45.678) y un arranque bloqueado (falta el módulo y la red se corta) NO escribe ni borra nada en el teléfono",
+      act.d6.estado.app && act.d6.datos && act.d6.datos.pres===45678 && (!MOD || act.d6.bloq.aviso) && JSON.stringify(lsAntes)===JSON.stringify(lsDesp), {d6: act.d6, lsIgual: JSON.stringify(lsAntes)===JSON.stringify(lsDesp)}));
+    await ctx1.close(); await ctx3.close(); srv.close();
+    return {checks: cs, actual: act};
+  },
+
 };
 
 const nav = await chromium.launch();
