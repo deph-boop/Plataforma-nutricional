@@ -2,8 +2,8 @@
  "ronda": 6,
  "auditoria": "5.ª auditoría independiente del PR #4 (ced9c81), R5-01 a R5-19",
  "app": "app",
- "html_sha": "77234519cb49",
- "base_commit": "b8e3b22",
+ "html_sha": "560bcf774294",
+ "base_commit": "508169b",
  "html_igual_a_commit": true,
  "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
  "reloj": "2027-01-04T10:00:00-03:00",
@@ -64,7 +64,9 @@
        "bajadas": 0,
        "subidas": 2
       },
-      "sucio": [],
+      "sucio": [
+       "despensa"
+      ],
       "gancho": true,
       "A": 222,
       "B": 222,
@@ -80,7 +82,9 @@
        "bajadas": 0,
        "subidas": 2
       },
-      "sucio": [],
+      "sucio": [
+       "despensa"
+      ],
       "L1": 111,
       "B": 111,
       "BL2": 70
@@ -138,7 +142,9 @@
      "AL2": 50
     },
     "put0": {
-     "sucio": [],
+     "sucio": [
+      "despensa"
+     ],
      "gancho": true
     },
     "put": {
@@ -147,14 +153,18 @@
       "bajadas": 0,
       "subidas": 2
      },
-     "sucio": [],
+     "sucio": [
+      "despensa"
+     ],
      "gancho": true,
      "A": 222,
      "B": 222,
      "BL2": 60
     },
     "recarga0": {
-     "sucio": [],
+     "sucio": [
+      "despensa"
+     ],
      "L1": 111
     },
     "recarga": {
@@ -163,7 +173,9 @@
       "bajadas": 0,
       "subidas": 2
      },
-     "sucio": [],
+     "sucio": [
+      "despensa"
+     ],
      "L1": 111,
      "B": 111,
      "BL2": 70
@@ -199,7 +211,7 @@
      }
     }
    },
-   "ms": 10731
+   "ms": 11175
   },
   {
    "id": "SEG-R6",
@@ -250,14 +262,15 @@
      "ok": true,
      "detalle": {
       "A": [
-       "edad desconocida en un equipo",
-       "edad de un integrante desconocida en un equipo",
-       "dos situaciones protegidas distintas de un integrante"
+       "edad distinta entre versiones: una versión no tiene una edad válida",
+       "edad de un integrante distinta entre versiones: una versión dice que es menor de 18 años",
+       "situación de un integrante distinta entre versiones",
+       "composición distinta entre versiones de «Galletas QA envasadas»"
       ],
       "B": [
-       "edad desconocida en un equipo",
-       "edad de un integrante desconocida en un equipo",
-       "dos situaciones protegidas distintas de un integrante"
+       "edad distinta entre versiones: una versión no tiene una edad válida",
+       "edad de un integrante distinta entre versiones: una versión dice que es menor de 18 años",
+       "situación de un integrante distinta entre versiones"
       ]
      }
     },
@@ -266,12 +279,14 @@
      "ok": true,
      "detalle": {
       "A": {
-       "alerg": "contiene maní",
+       "alerg": "",
+       "conflicto": " | contiene maní",
        "etiqueta": null,
        "estricta": true
       },
       "B": {
-       "alerg": "contiene maní",
+       "alerg": "",
+       "conflicto": " | contiene maní",
        "etiqueta": null,
        "estricta": true
       }
@@ -280,7 +295,7 @@
     {
      "nombre": "R5-02 · la persona lo ve en Perfil (aviso «revisa edad, situación y alergias»)",
      "ok": true,
-     "detalle": "⚠️ Al sincronizar dejé protegido lo que cambió en dos equipos a la vez (edad desconocida en un equipo; edad de un integrante desconocida en un equipo; dos situaciones protegidas distintas de un integr"
+     "detalle": "⚠️ Al sincronizar dejé protegido lo que cambió en dos equipos a la vez (edad distinta entre versiones: una versión no tiene una edad válida; edad de un integrante distinta entre versiones: una versión"
     }
    ],
    "actual": {
@@ -289,13 +304,15 @@
      "protegido": true,
      "ana": null,
      "eva": "embarazo",
-     "alerg": "contiene maní",
+     "alerg": "",
      "etiqueta": null,
      "estricta": true,
+     "alergConf": " | contiene maní",
      "revisar": [
-      "edad desconocida en un equipo",
-      "edad de un integrante desconocida en un equipo",
-      "dos situaciones protegidas distintas de un integrante"
+      "edad distinta entre versiones: una versión no tiene una edad válida",
+      "edad de un integrante distinta entre versiones: una versión dice que es menor de 18 años",
+      "situación de un integrante distinta entre versiones",
+      "composición distinta entre versiones de «Galletas QA envasadas»"
      ],
      "union": 4
     },
@@ -304,18 +321,19 @@
      "protegido": true,
      "ana": null,
      "eva": "embarazo",
-     "alerg": "contiene maní",
+     "alerg": "",
      "etiqueta": null,
      "estricta": true,
+     "alergConf": " | contiene maní",
      "revisar": [
-      "edad desconocida en un equipo",
-      "edad de un integrante desconocida en un equipo",
-      "dos situaciones protegidas distintas de un integrante"
+      "edad distinta entre versiones: una versión no tiene una edad válida",
+      "edad de un integrante distinta entre versiones: una versión dice que es menor de 18 años",
+      "situación de un integrante distinta entre versiones"
      ],
      "union": 0
     }
    },
-   "ms": 3289
+   "ms": 3516
   },
   {
    "id": "F3-R6",
@@ -431,43 +449,24 @@
      "ok": true,
      "detalle": {
       "texto": {
-       "pasos": [
-        {
-         "g": {
-          "fecha": "2027-01-04",
-          "g": 500
-         },
-         "envases": null,
-         "desembolso": null,
-         "consumido": null,
-         "stock": null
-        }
-       ],
+       "pasos": [],
        "envases": null,
        "desembolso": null,
        "consumido": null,
        "stock": null,
-       "sinPrecio": false
+       "sinPrecio": false,
+       "invalido": true,
+       "motivo": "demanda inválida"
       },
       "bool": {
-       "pasos": [
-        {
-         "g": {
-          "fecha": "2027-01-04",
-          "g": 500
-         },
-         "envases": null,
-         "desembolso": null,
-         "consumido": null,
-         "stock": null,
-         "sinPrecio": true
-        }
-       ],
+       "pasos": [],
        "envases": null,
        "desembolso": null,
        "consumido": null,
        "stock": null,
-       "sinPrecio": true
+       "sinPrecio": true,
+       "invalido": true,
+       "motivo": "demanda inválida"
       },
       "granel": null
      }
@@ -589,43 +588,24 @@
     },
     "cc": {
      "texto": {
-      "pasos": [
-       {
-        "g": {
-         "fecha": "2027-01-04",
-         "g": 500
-        },
-        "envases": null,
-        "desembolso": null,
-        "consumido": null,
-        "stock": null
-       }
-      ],
+      "pasos": [],
       "envases": null,
       "desembolso": null,
       "consumido": null,
       "stock": null,
-      "sinPrecio": false
+      "sinPrecio": false,
+      "invalido": true,
+      "motivo": "demanda inválida"
      },
      "bool": {
-      "pasos": [
-       {
-        "g": {
-         "fecha": "2027-01-04",
-         "g": 500
-        },
-        "envases": null,
-        "desembolso": null,
-        "consumido": null,
-        "stock": null,
-        "sinPrecio": true
-       }
-      ],
+      "pasos": [],
       "envases": null,
       "desembolso": null,
       "consumido": null,
       "stock": null,
-      "sinPrecio": true
+      "sinPrecio": true,
+      "invalido": true,
+      "motivo": "demanda inválida"
      },
      "granel": null
     },
@@ -655,7 +635,7 @@
      "alt": "incompleta"
     }
    },
-   "ms": 1126
+   "ms": 1276
   },
   {
    "id": "ALE-R6",
@@ -665,8 +645,8 @@
      "nombre": "R5-05 · etiqueta SIN REVISAR con alergia de un integrante: el producto se bloquea igual en menú barato, producto por tienda, receta y planificador",
      "ok": true,
      "detalle": {
-      "menu": "producto envasado sin revisar (Galletas QA de avena 300 g): revisa su etiqueta y las trazas y márcalo en Alimentos",
-      "producto": "producto envasado sin revisar (Galletas QA de avena 300 g Galletas): revisa su etiqueta y las trazas y márcalo en Alimentos",
+      "menu": "puede contener maní (galletas, barras y cereales suelen llevar trigo, leche o trazas de frutos secos; revisa la etiqueta) (Ana)",
+      "producto": "puede contener maní (galletas, barras y cereales suelen llevar trigo, leche o trazas de frutos secos; revisa la etiqueta) (Ana)",
       "receta": true,
       "planificador": false
      }
@@ -676,7 +656,7 @@
      "ok": true,
      "detalle": {
       "menu": "puede contener maní (trazas declaradas en la etiqueta) (Ana)",
-      "producto": "puede contener maní (trazas declaradas en la etiqueta) (Ana)",
+      "producto": "contiene maní (Ana)",
       "receta": true,
       "planificador": false
      }
@@ -709,14 +689,14 @@
    ],
    "actual": {
     "sin": {
-     "menu": "producto envasado sin revisar (Galletas QA de avena 300 g): revisa su etiqueta y las trazas y márcalo en Alimentos",
-     "producto": "producto envasado sin revisar (Galletas QA de avena 300 g Galletas): revisa su etiqueta y las trazas y márcalo en Alimentos",
+     "menu": "puede contener maní (galletas, barras y cereales suelen llevar trigo, leche o trazas de frutos secos; revisa la etiqueta) (Ana)",
+     "producto": "puede contener maní (galletas, barras y cereales suelen llevar trigo, leche o trazas de frutos secos; revisa la etiqueta) (Ana)",
      "receta": true,
      "planificador": false
     },
     "trazas": {
      "menu": "puede contener maní (trazas declaradas en la etiqueta) (Ana)",
-     "producto": "puede contener maní (trazas declaradas en la etiqueta) (Ana)",
+     "producto": "contiene maní (Ana)",
      "receta": true,
      "planificador": false
     },
@@ -734,7 +714,7 @@
      "r": null
     }
    },
-   "ms": 1041
+   "ms": 1148
   },
   {
    "id": "PAG-R6",
@@ -827,7 +807,7 @@
     "anulado": 16000,
     "restaurado": 8000
    },
-   "ms": 2543
+   "ms": 2703
   },
   {
    "id": "BOL-R6",
@@ -837,7 +817,7 @@
      "nombre": "preparación: la boleta de $10.000 está en los dos equipos",
      "ok": true,
      "detalle": {
-      "gid": "myhaecq8712b3j471y52492g02"
+      "gid": "myhaecuh5c4u2d46412a066l02"
      }
     },
     {
@@ -1205,7 +1185,7 @@
      ]
     }
    },
-   "ms": 9511
+   "ms": 9791
   },
   {
    "id": "INV-R6",
@@ -1217,18 +1197,18 @@
      "detalle": {
       "marcado": {
        "c": {
-        "id": "cm-myhaect8682g2c4e1d0j1k6s02",
+        "id": "cm-myhaecul300x126b56423a3i02",
         "monto": 1000
        },
        "lote": {
-        "id": "myhaect70l5t5i711b6s603e01",
+        "id": "myhaecuk504h6c712r53686701",
         "cantidad": 1000,
         "unidad": "g"
        }
       },
       "consumido": [
        {
-        "id": "myhaect70l5t5i711b6s603e01",
+        "id": "myhaecuk504h6c712r53686701",
         "cantidad": 0,
         "agotado": true
        }
@@ -1299,18 +1279,18 @@
    "actual": {
     "marcado": {
      "c": {
-      "id": "cm-myhaect8682g2c4e1d0j1k6s02",
+      "id": "cm-myhaecul300x126b56423a3i02",
       "monto": 1000
      },
      "lote": {
-      "id": "myhaect70l5t5i711b6s603e01",
+      "id": "myhaecuk504h6c712r53686701",
       "cantidad": 1000,
       "unidad": "g"
      }
     },
     "consumido": [
      {
-      "id": "myhaect70l5t5i711b6s603e01",
+      "id": "myhaecuk504h6c712r53686701",
       "cantidad": 0,
       "agotado": true
      }
@@ -1339,7 +1319,7 @@
      "B": 300
     }
    },
-   "ms": 6539
+   "ms": 6747
   },
   {
    "id": "MEN-R6",
@@ -1378,17 +1358,17 @@
      }
     },
     {
-     "nombre": "R5-13 · la lista aplicada por la interfaz (Compras) es EXACTAMENTE la cotización de Jumbo: total 80091 y 4 sin precio; sin forzar TIENDA_SOLO",
+     "nombre": "R5-13 · la lista aplicada por la interfaz (Compras) es EXACTAMENTE la cotización de Jumbo: total 80366 y 4 sin precio; sin forzar TIENDA_SOLO",
      "ok": true,
      "detalle": {
       "fila": {
        "i": 0,
        "tienda": "Jumbo",
-       "compra": "80091",
+       "compra": "80366",
        "sinPrecio": 4
       },
       "lista": {
-       "total": 80091,
+       "total": 80366,
        "sinPrecio": 4,
        "tiendaSolo": null,
        "solo": "Jumbo",
@@ -1400,8 +1380,8 @@
      "nombre": "R5-13 · tras recargar la lista sigue siendo la de esa tienda",
      "ok": true,
      "detalle": {
-      "antes": "80091",
-      "despues": 80091
+      "antes": "80366",
+      "despues": 80366
      }
     }
    ],
@@ -1426,19 +1406,19 @@
      {
       "i": 0,
       "tienda": "Jumbo",
-      "compra": "80091",
+      "compra": "80366",
       "sinPrecio": 4
      },
      {
       "i": 1,
       "tienda": "Santa Isabel",
-      "compra": "47747",
-      "sinPrecio": 13
+      "compra": "43602",
+      "sinPrecio": 14
      },
      {
       "i": 2,
       "tienda": "Unimarc",
-      "compra": "50641",
+      "compra": "53406",
       "sinPrecio": 24
      },
      {
@@ -1449,14 +1429,14 @@
      }
     ],
     "lista": {
-     "total": 80091,
+     "total": 80366,
      "sinPrecio": 4,
      "tiendaSolo": null,
      "solo": "Jumbo",
      "texto": "solo con precios de Jumbo (el menú que elegiste; lo que no tiene precio ahí queda sin precio)"
     }
    },
-   "ms": 8465
+   "ms": 16251
   },
   {
    "id": "POR-R6",
@@ -1561,7 +1541,7 @@
        }
       ],
       "suma": 0,
-      "alcanza": false
+      "alcanza": null
      }
     },
     {
@@ -1722,7 +1702,7 @@
       }
      ],
      "suma": 0,
-     "alcanza": false
+     "alcanza": null
     },
     "normal (3,6)": {
      "r": [
@@ -1785,7 +1765,7 @@
      "alcanza": true
     }
    },
-   "ms": 246
+   "ms": 281
   },
   {
    "id": "GRA-R6",
@@ -1905,7 +1885,7 @@
     "consumo anotado ambiguo («100abc»)": "no_confirmado",
     "consumo anotado booleano (true)": "no_confirmado"
    },
-   "ms": 485
+   "ms": 470
   },
   {
    "id": "FEC-R6",
@@ -2134,7 +2114,7 @@
      }
     ]
    },
-   "ms": 2623
+   "ms": 3090
   },
   {
    "id": "A11Y-R6",
@@ -2396,7 +2376,7 @@
      }
     ]
    },
-   "ms": 3093
+   "ms": 3761
   },
   {
    "id": "IND-R6",
@@ -2569,7 +2549,7 @@
      "node": 300
     }
    },
-   "ms": 324
+   "ms": 382
   }
  ]
 }

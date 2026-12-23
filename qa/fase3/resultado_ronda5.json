@@ -2,8 +2,8 @@
  "ronda": 5,
  "auditoria": "4.ª auditoría independiente del PR #4 (7688def), R4-01 a R4-19",
  "app": "app",
- "html_sha": "77234519cb49",
- "base_commit": "b8e3b22",
+ "html_sha": "560bcf774294",
+ "base_commit": "508169b",
  "html_igual_a_commit": true,
  "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
  "reloj": "2027-01-04T10:00:00-03:00",
@@ -71,7 +71,10 @@
        "subidas": 2
       },
       "A": {
-       "sucio": [],
+       "sucio": [
+        "perfil",
+        "despensa"
+       ],
        "lotes": [
         "lot-antes",
         "lot-put"
@@ -111,7 +114,7 @@
        "ana": {
         "id": "m-ana",
         "nombre": "Ana",
-        "edad": 7,
+        "edad": null,
         "etapa": "",
         "alergias": [
          "huevo"
@@ -119,7 +122,24 @@
         "estilo": "",
         "excluye": [
          "cerdo"
-        ]
+        ],
+        "edadConflicto": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 7,
+           "de": "otra versión"
+          },
+          {
+           "v": 8,
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        }
        },
        "union": 0
       },
@@ -132,7 +152,7 @@
        "ana": {
         "id": "m-ana",
         "nombre": "Ana",
-        "edad": 7,
+        "edad": null,
         "etapa": "",
         "alergias": [
          "huevo"
@@ -140,7 +160,24 @@
         "estilo": "",
         "excluye": [
          "cerdo"
-        ]
+        ],
+        "edadConflicto": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 7,
+           "de": "otra versión"
+          },
+          {
+           "v": 8,
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        }
        },
        "union": 2
       }
@@ -159,7 +196,7 @@
        "ana": {
         "id": "m-ana",
         "nombre": "Ana",
-        "edad": 7,
+        "edad": null,
         "etapa": "",
         "alergias": [
          "huevo"
@@ -167,7 +204,24 @@
         "estilo": "",
         "excluye": [
          "cerdo"
-        ]
+        ],
+        "edadConflicto": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 7,
+           "de": "otra versión"
+          },
+          {
+           "v": 8,
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        }
        },
        "union": 0
       },
@@ -180,7 +234,7 @@
        "ana": {
         "id": "m-ana",
         "nombre": "Ana",
-        "edad": 7,
+        "edad": null,
         "etapa": "",
         "alergias": [
          "huevo"
@@ -188,7 +242,24 @@
         "estilo": "",
         "excluye": [
          "cerdo"
-        ]
+        ],
+        "edadConflicto": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 7,
+           "de": "otra versión"
+          },
+          {
+           "v": 8,
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        }
        },
        "union": 2
       }
@@ -292,7 +363,10 @@
      "estatura": 177
     },
     "put": {
-     "sucio": [],
+     "sucio": [
+      "perfil",
+      "despensa"
+     ],
      "lotes": [
       "lot-antes",
       "lot-put"
@@ -327,7 +401,7 @@
       "ana": {
        "id": "m-ana",
        "nombre": "Ana",
-       "edad": 7,
+       "edad": null,
        "etapa": "",
        "alergias": [
         "huevo"
@@ -335,7 +409,24 @@
        "estilo": "",
        "excluye": [
         "cerdo"
-       ]
+       ],
+       "edadConflicto": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 7,
+          "de": "otra versión"
+         },
+         {
+          "v": 8,
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       }
       },
       "union": 0
      },
@@ -348,7 +439,7 @@
       "ana": {
        "id": "m-ana",
        "nombre": "Ana",
-       "edad": 7,
+       "edad": null,
        "etapa": "",
        "alergias": [
         "huevo"
@@ -356,7 +447,24 @@
        "estilo": "",
        "excluye": [
         "cerdo"
-       ]
+       ],
+       "edadConflicto": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 7,
+          "de": "otra versión"
+         },
+         {
+          "v": 8,
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       }
       },
       "union": 2
      }
@@ -416,7 +524,7 @@
      ]
     }
    },
-   "ms": 6428
+   "ms": 6563
   },
   {
    "id": "FIN-R5",
@@ -524,14 +632,14 @@
      "ok": true,
      "detalle": {
       "lote1": {
-       "id": "myhaefmg730z6z3e1q052q1809",
+       "id": "myhaefpx502a085u2s1o2d1c09",
        "inicial": 1000,
        "ahora": 860
       },
       "lote": 860,
       "compromisos": [
        {
-        "lote": "myhaefmg730z6z3e1q052q1809",
+        "lote": "myhaefpx502a085u2s1o2d1c09",
         "anulado": false
        }
       ]
@@ -541,23 +649,23 @@
      "nombre": "R4-07 · comprar otra vez crea OTRO lote y otro compromiso (cada uno con su lote); deshacer la segunda quita solo su lote intacto; todo sigue igual al recargar",
      "ok": true,
      "detalle": {
-      "L1": "myhaefmg730z6z3e1q052q1809",
+      "L1": "myhaefpx502a085u2s1o2d1c09",
       "dosCompras": {
        "lotes": [
-        "myhaefmg730z6z3e1q052q1809",
-        "myhaegb06w5g5g6w5c1t6t460c"
+        "myhaefpx502a085u2s1o2d1c09",
+        "myhaegc66t2c1t52156r1f4b0c"
        ],
        "comp": [
-        "myhaefmg730z6z3e1q052q1809",
-        "myhaegb06w5g5g6w5c1t6t460c"
+        "myhaefpx502a085u2s1o2d1c09",
+        "myhaegc66t2c1t52156r1f4b0c"
        ]
       },
       "trasDeshacerYRecargar": {
        "lotes": [
-        "myhaefmg730z6z3e1q052q1809"
+        "myhaefpx502a085u2s1o2d1c09"
        ],
        "vivos": [
-        "myhaefmg730z6z3e1q052q1809"
+        "myhaefpx502a085u2s1o2d1c09"
        ],
        "anulados": 1
       }
@@ -627,7 +735,7 @@
     },
     "legado": "revision",
     "l1": {
-     "id": "myhaefmg730z6z3e1q052q1809",
+     "id": "myhaefpx502a085u2s1o2d1c09",
      "inicial": 1000,
      "ahora": 860
     },
@@ -635,32 +743,32 @@
      "lote": 860,
      "compromisos": [
       {
-       "lote": "myhaefmg730z6z3e1q052q1809",
+       "lote": "myhaefpx502a085u2s1o2d1c09",
        "anulado": false
       }
      ]
     },
     "l2": {
      "lotes": [
-      "myhaefmg730z6z3e1q052q1809",
-      "myhaegb06w5g5g6w5c1t6t460c"
+      "myhaefpx502a085u2s1o2d1c09",
+      "myhaegc66t2c1t52156r1f4b0c"
      ],
      "comp": [
-      "myhaefmg730z6z3e1q052q1809",
-      "myhaegb06w5g5g6w5c1t6t460c"
+      "myhaefpx502a085u2s1o2d1c09",
+      "myhaegc66t2c1t52156r1f4b0c"
      ]
     },
     "l3": {
      "lotes": [
-      "myhaefmg730z6z3e1q052q1809"
+      "myhaefpx502a085u2s1o2d1c09"
      ],
      "vivos": [
-      "myhaefmg730z6z3e1q052q1809"
+      "myhaefpx502a085u2s1o2d1c09"
      ],
      "anulados": 1
     }
    },
-   "ms": 6137
+   "ms": 6263
   },
   {
    "id": "MENU-R5",
@@ -777,17 +885,17 @@
      "detalle": [
       {
        "tienda": "Jumbo",
-       "compra": "80091",
+       "compra": "80366",
        "sinPrecio": 4
       },
       {
        "tienda": "Santa Isabel",
-       "compra": "47747",
-       "sinPrecio": 13
+       "compra": "43602",
+       "sinPrecio": 14
       },
       {
        "tienda": "Unimarc",
-       "compra": "50641",
+       "compra": "53406",
        "sinPrecio": 24
       },
       {
@@ -803,11 +911,11 @@
      "detalle": {
       "fila": {
        "tienda": "Jumbo",
-       "compra": "80091",
+       "compra": "80366",
        "sinPrecio": 4
       },
-      "lista": 80091,
-      "caja": 33051
+      "lista": 80366,
+      "caja": 34070
      }
     }
    ],
@@ -1387,17 +1495,17 @@
     "mt": [
      {
       "tienda": "Jumbo",
-      "compra": "80091",
+      "compra": "80366",
       "sinPrecio": 4
      },
      {
       "tienda": "Santa Isabel",
-      "compra": "47747",
-      "sinPrecio": 13
+      "compra": "43602",
+      "sinPrecio": 14
      },
      {
       "tienda": "Unimarc",
-      "compra": "50641",
+      "compra": "53406",
       "sinPrecio": 24
      },
      {
@@ -1407,11 +1515,11 @@
      }
     ],
     "usa": {
-     "lista": 80091,
-     "caja": 33051
+     "lista": 80366,
+     "caja": 34070
     }
    },
-   "ms": 8326
+   "ms": 14404
   },
   {
    "id": "PORC-R5",
@@ -1788,7 +1896,7 @@
      "malos": []
     }
    },
-   "ms": 6670
+   "ms": 9255
   },
   {
    "id": "DAT-R5",
@@ -1901,7 +2009,7 @@
     "may": null,
     "sinF": null
    },
-   "ms": 420
+   "ms": 538
   },
   {
    "id": "PRES-R5",
@@ -2027,7 +2135,7 @@
      "pago": "2026-12-31"
     }
    },
-   "ms": 2418
+   "ms": 2643
   },
   {
    "id": "CAJA-R5",
@@ -2100,7 +2208,7 @@
      "caja": 0
     }
    },
-   "ms": 795
+   "ms": 877
   },
   {
    "id": "PERS-R5",
@@ -2112,7 +2220,7 @@
      "detalle": [
       {
        "conflicto": 1,
-       "lote": "myhaecso1o0y39696n642m2g01",
+       "lote": "myhaectw6z1f6j3f534g5p3y01",
        "loteExiste": true,
        "inicial": 1000,
        "porciones": 1.6,
@@ -2121,7 +2229,7 @@
       },
       {
        "conflicto": 1,
-       "lote": "myhaecso1o0y39696n642m2g01",
+       "lote": "myhaectw6z1f6j3f534g5p3y01",
        "loteExiste": true,
        "inicial": 1000,
        "porciones": 1.6,
@@ -2130,7 +2238,7 @@
       },
       {
        "conflicto": 1,
-       "lote": "myhaecso1o0y39696n642m2g01",
+       "lote": "myhaectw6z1f6j3f534g5p3y01",
        "loteExiste": true,
        "inicial": 1000,
        "porciones": 1.6,
@@ -2143,7 +2251,7 @@
    "actual": {
     "f0": {
      "conflicto": 1,
-     "lote": "myhaecso1o0y39696n642m2g01",
+     "lote": "myhaectw6z1f6j3f534g5p3y01",
      "loteExiste": true,
      "inicial": 1000,
      "porciones": 1.6,
@@ -2152,7 +2260,7 @@
     },
     "f1": {
      "conflicto": 1,
-     "lote": "myhaecso1o0y39696n642m2g01",
+     "lote": "myhaectw6z1f6j3f534g5p3y01",
      "loteExiste": true,
      "inicial": 1000,
      "porciones": 1.6,
@@ -2161,7 +2269,7 @@
     },
     "f2": {
      "conflicto": 1,
-     "lote": "myhaecso1o0y39696n642m2g01",
+     "lote": "myhaectw6z1f6j3f534g5p3y01",
      "loteExiste": true,
      "inicial": 1000,
      "porciones": 1.6,
@@ -2169,7 +2277,7 @@
      "hoy": "2027-01-04"
     }
    },
-   "ms": 2213
+   "ms": 2612
   },
   {
    "id": "A11Y-R5",
@@ -2261,7 +2369,7 @@
      "fondoLibre": true
     }
    },
-   "ms": 2131
+   "ms": 2578
   }
  ]
 }

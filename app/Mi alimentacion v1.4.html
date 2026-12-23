@@ -926,10 +926,12 @@ function maxSemanaDesdeMeses(lunes){
 function reservaSemanal(){
   const pr = S.prefs, o = pr.presOrigen;
   if(o && o.monto===pr.presupuesto && !pr.sinLimite && (o.tipo==="meses" || !o.lunes || o.lunes===lunesISO(FECHA))) return 0;   // 5.ª ronda: recalculado desde el mes en cualquier semana
-  /* 8.ª ronda (R7-08/R7-11): sin elegir = 0 % (no se inventa una reserva que la persona no eligió; antes la pantalla mostraba
-     10 % como «objetivo» pero el motor no la restaba). Un valor elegido se lee ESTRICTO (número o texto solo con dígitos);
-     otra cosa no se convierte en 0: queda NaN (reserva inválida → «no verificable») */
-  const v = pr.reserva; if(v==null) return 0;
+  /* 8.ª ronda (R7-08/R7-11): sin elegir = 10 %, la regla que ya existía (piloto QA autorizado: el planificador apunta al 90 %
+     del máximo, y el presupuesto mensual también usa 10 % por defecto). Lo que cambia es que ahora el MOTOR la recibe y la
+     aparta una vez (antes la pantalla mostraba 10 % como «objetivo» pero el estado financiero comparaba con el bruto). Un
+     valor elegido se lee ESTRICTO (número o texto solo con dígitos); otra cosa no se convierte en 0: queda NaN (reserva
+     inválida → «no verificable») */
+  const v = pr.reserva; if(v==null) return 10;
   const x = typeof v==="number" ? v : typeof v==="string" && /^\s*\d+(?:[.,]\d+)?\s*$/.test(v) ? Number(v.trim().replace(",", ".")) : NaN;
   return isFinite(x) && x>=0 && x<=100 ? x : NaN;
 }
@@ -3814,8 +3816,10 @@ function lineaOtraTienda(x){
     return `<div class="chico" style="margin-top:.2rem">${d<0?"💡":"↔"} En ${esc(y.tienda)}: <strong>${clp(y.precio)}</strong> · ${txt}${y.disp===0?" · agotado":""}</div>`; }).join("");
 }
 function porMedida(x){            // precio por kilo/litro/unidad: el que informa la tienda o, si no, calculado del tamaño
-  if(x.precio==null || x.u==null) return null;   // 8.ª ronda (R7-12): sin precio válido o con unidad desconocida no hay precio por medida
-  const calc = x.tam > 0 ? (x.u === "un" ? x.precio/x.tam : x.precio/x.tam*1000) : null;
+  if(x.precio==null) return null;   // 8.ª ronda (R7-12): sin precio válido del envase no hay precio por medida
+  /* con unidad desconocida no se CALCULA desde el envase (no se supone gramos); el precio por medida que informa la tienda
+     (pm + med) es un dato distinto y sigue valiendo */
+  const calc = x.tam > 0 && (x.u==="g" || x.u==="ml" || x.u==="un") ? (x.u === "un" ? x.precio/x.tam : x.precio/x.tam*1000) : null;
   if(x.pm > 0 && x.med){
     let pm = x.pm;
     /* Jumbo calcula su precio por kilo con el precio de SU TARJETA (leche $1.000 → "$750 el litro"). Se usa el precio

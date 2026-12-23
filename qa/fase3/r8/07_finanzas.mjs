@@ -51,7 +51,8 @@ export default h => {
       {n:"reserva inválida (−5 %)", pct:-5, bruto:40000, pag:0, alt:1000, esperado: x=>x.alt.estado==="no_verificable"},
       {n:"presupuesto cero (reserva 10 %)", pct:10, bruto:0, pag:0, alt:1000, esperado: x=>x.alt.estado==="excede" && x.alt.exceso===1000 && x.alt.operativo===0},
       {n:"sin límite (reserva 10 % no aplica)", pct:10, bruto:null, pag:30000, alt:5000, esperado: x=>x.alt.estado==="sin_limite" && x.vista.motor.estado==="sin_limite"},
-      {n:"reserva sin elegir = 0 % (no se inventa una reserva que la persona no eligió)", pct:undefined, bruto:40000, pag:30000, alt:7000, esperado: x=>x.alt.operativo===40000 && x.alt.estado==="dentro" && x.alt.reserva===0},
+      // sin elegir = 10 % (regla existente del planificador y del presupuesto mensual): 40.000 − 4.000 = 36.000; 30.000 + 7.000 = 37.000 → excede 1.000
+      {n:"reserva sin elegir = 10 % por defecto (la regla existente), apartada UNA vez", pct:undefined, bruto:40000, pag:30000, alt:7000, esperado: x=>x.alt.operativo===36000 && x.alt.reserva===4000 && x.alt.estado==="excede" && x.alt.exceso===1000},
     ];
     for(const v of V){ await paso(cs, `R7-08 · ${v.n}: bruto ${v.bruto}, pagado ${v.pag}, alternativa ${v.alt}`, async ()=>{
       await pag.evaluate(PREP, [v.pct, v.bruto]);

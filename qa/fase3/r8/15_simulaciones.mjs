@@ -13,14 +13,14 @@ export default h => {
       ["qa-sr-6","Pan con maní QA","Once",[["qa-s-pan",60],["qa-s-mani",25]]], ["qa-sr-7","Pan solo QA","Once",[["qa-s-pan",80]]], ["qa-sr-8","Quinoa QA","Almuerzo",[["qa-s-raro",90]]],
       ["qa-sr-9","Avena con semillas QA","Desayuno",[["qa-s-avena",50],["qa-s-nn",10]]]] };
   const PREP = ([U, o]) => { __adulto(); Object.assign(S.perfil, o.perfil || {}); S.alimentos = S.alimentos.filter(a=>!/^qa-s-/.test(a.id)); S.precios = S.precios.filter(p=>!/^qa-s-/.test(p.alim));
-    for(const [id, nombre, kcal, prot, precio] of U.alim){ __alim({id, nombre, cat:"Otros", kcal, prot, carb:null, gras:null, fib:null, alergenos: id==="qa-s-mani" ? ["maní"] : []}); if(precio!=null) __precio(id, precio, 1); }
+    for(const [id, nombre, kcal, prot, precio] of U.alim){ __alim({id, nombre, cat:"Otros", kcal, prot, carb:null, gras:null, fib:null, alergenos: id==="qa-s-mani" ? ["maní"] : []}); if(precio!=null && !(o.sinPrecio||[]).includes(id)) __precio(id, precio, 1); }
     S.recetas = U.rec.map(([id, nombre, fr, ing])=>({id, nombre, porciones:1, ing: ing.map(([alim, g])=>({alim, g})), pasos:["x"], franja:[fr], momento: {Desayuno:"desayuno", Almuerzo:"almuerzo", Once:"colacion"}[fr]}));
     S.prefs.franjas = ["Desayuno","Almuerzo","Once"]; S.plan = {}; S.despensa = o.despensa || []; S.compras = {marcados:[], quitados:[], compromisos:[]}; S.prefs.gastos = [];
     S.prefs.alergias = o.alergias || []; S.prefs.miembros = o.miembros || []; if(typeof sincronizaHogar==="function") sincronizaHogar();
     S.prefs.sinLimite = o.presupuesto==null; S.prefs.presupuesto = o.presupuesto ?? null; S.prefs.presOrigen = null; delete S.prefs.reserva;
     guardar("perfil","prefs","alimentos","recetas","precios","plan","despensa","compras"); COMPRA_MEMO = null; };
   // evaluación independiente (corre en la página, solo LEE S.plan, S.recetas, S.alimentos, S.precios y el hogar)
-  const EVAL = ([U]) => { const A = Object.fromEntries(U.alim.map(([id, , kcal, prot, precio])=>[id, {kcal, prot, precio}]));
+  const EVAL = ([U, o]) => { const A = Object.fromEntries(U.alim.map(([id, , kcal, prot, precio])=>[id, {kcal, prot, precio: (o.sinPrecio||[]).includes(id) ? null : precio}]));
     const R = Object.fromEntries(U.rec.map(([id, , fr, ing])=>[id, {fr, ing}]));
     const ms = (S.prefs.miembros||[]).length ? S.prefs.miembros : [{id:"m-yo", titular:true}];
     const edadDe = m => m.titular ? S.perfil.edad : m.edad, etapaDe = m => m.titular ? S.perfil.etapa : m.etapa;
@@ -56,13 +56,13 @@ export default h => {
     const corre = async (o) => { await pag.evaluate(PREP, [U, o]); await pag.evaluate(()=>new Promise(ok=>preparaPlanificador(()=>{   // universo CERRADO: solo las recetas de la prueba
       S.recetas = S.recetas.filter(r=>/^qa-sr-/.test(r.id)); const r = conSobras(()=>planificaSemana("equilibrado")); S.plan = r.plan; S.prefs.ultimoPlan = anotaCaja(r.resumen);
       guardar("plan","prefs","recetas"); COMPRA_MEMO = null; ok(); }))); await espera(300);
-      return {ind: await pag.evaluate(EVAL, [U]), app: await pag.evaluate(APP), plan: await pag.evaluate(()=>JSON.parse(JSON.stringify(S.plan)))}; };
+      return {ind: await pag.evaluate(EVAL, [U, o]), app: await pag.evaluate(APP), plan: await pag.evaluate(()=>JSON.parse(JSON.stringify(S.plan)))}; };
     const NINO = {id:"m-n8", nombre:"Tomi QA", edad:8, etapa:"", alergias:[], estilo:"", excluye:[]}, YO = {id:"m-yo", titular:true};
     const base0 = {presupuesto:null};
     const ESC = {
       sinPresion: {presupuesto:null}, ajustado: {presupuesto:9000}, insuficiente: {presupuesto:1000},
       despensa: {presupuesto:null, despensa:[{id:"qa-s-l1", alim:"qa-s-arroz", nombre:"Arroz QA sim", cantidad:3000, unidad:"g", verificado:true}]},
-      alergia: {presupuesto:null, alergias:["maní"]}, protegidos: {presupuesto:9000, miembros:[YO, NINO]}, protegidosInsuf: {presupuesto:1000, miembros:[YO, NINO]} };
+      alergia: {presupuesto:null, alergias:["maní"]}, sinPrecio: {presupuesto:9000, sinPrecio:["qa-s-arroz","qa-s-pan"]}, protegidos: {presupuesto:9000, miembros:[YO, NINO]}, protegidosInsuf: {presupuesto:1000, miembros:[YO, NINO]} };
     const R = {}; for(const [k, o] of Object.entries(ESC)) R[k] = await corre(o);
     act.resumen = Object.fromEntries(Object.entries(R).map(([k, r])=>[k, {ind: {faltan: r.ind.faltanComidas, incompat: r.ind.incompatibles, desconocidos: r.ind.desconocidos, faltaProt: r.ind.faltaProtegido, costo: r.ind.costo, sinPrecio: r.ind.sinPrecio},
       app: {estado: r.app.estado, fin: r.app.finEstado, pendiente: r.app.pendiente, nIncompletos: (r.app.incompletos||[]).length}}]));
@@ -74,6 +74,15 @@ export default h => {
       cs.push(chk(`R7-20 · ${k}: el costo de compra calculado aquí (envases de 1 kg menos la despensa) = el pendiente de la app (±1 peso), o la app lo marca incompleto cuando falta un precio`,
         r.ind.sinPrecio ? r.app.pendiente==null || r.app.finEstado!=="dentro" : r.app.pendiente!=null && Math.abs(r.ind.costo - r.app.pendiente) <= 1, {aqui: r.ind.costo, sinPrecio: r.ind.sinPrecio, app: r.app.pendiente}));
     }
+    // datos desconocidos y cantidades preparadas, en cada escenario
+    for(const [k, r] of Object.entries(R)){
+      cs.push(chk(`R7-20 · ${k}: si el plan lleva un alimento sin nutrientes conocidos (contado aquí: ${r.ind.desconocidos} comidas), la app lo informa como dato incompleto y no lo da por apto`,
+        r.ind.desconocidos===0 || ((r.app.incompletos||[]).length > 0 && r.app.estado!=="apto"), {desconocidos: r.ind.desconocidos, incompletos: r.app.incompletos, estado: r.app.estado}));
+      cs.push(chk(`R7-20 · ${k}: en cada comida lo PREPARADO alcanza para lo que necesita cada integrante protegido (regla de la prueba), o la app lo informa`,
+        r.ind.faltaProtegido===0 || (r.app.incompletos||[]).some(x=>/no alcanza/.test(x)), {falta: r.ind.faltaProtegido}));
+    }
+    cs.push(chk("R7-20 · alimentos SIN precio (arroz y pan): el escenario sí los usa (contado aquí) y la app no presenta un costo exacto ni «dentro del presupuesto»", R.sinPrecio.ind.sinPrecio > 0 && (R.sinPrecio.app.pendiente==null || R.sinPrecio.app.finEstado!=="dentro"),
+      {sinPrecio: R.sinPrecio.ind.sinPrecio, app: {pend: R.sinPrecio.app.pendiente, fin: R.sinPrecio.app.finEstado}}));
     // condición de suficiencia: el presupuesto NO baja lo de los protegidos; sin plan que cumpla, se informa sin «apto»
     const pn = r => r.ind.dias.map(d=>(d.porMiembro["m-n8"]||{}).comidas);
     cs.push(chk("R7-20 · con presupuesto insuficiente el niño protegido conserva sus 3 comidas diarias y su porción completa (0,6) en cada una, igual que con presupuesto ajustado",

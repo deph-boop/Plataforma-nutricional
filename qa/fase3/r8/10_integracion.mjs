@@ -25,7 +25,7 @@ export default h => {
     const {ctx, pag, errores} = await abre(nav, base); const cs = [], act = {};
     // plan sintético cuya compra pendiente es EXACTAMENTE la alternativa: 7 almuerzos × 140 g = 980 g → 1 envase de 1 kg
     const prep = o => pag.evaluate(o=>{ __semana20(); __precio("qa-k", o.envase, 1); S.compras = {marcados:[], quitados:[], compromisos:[]}; S.prefs.presupuesto = o.presupuesto; S.prefs.sinLimite = o.presupuesto==null && !o.meses;
-      S.prefs.presOrigen = null; S.prefs.gastos = []; S.prefs.gastosInvalidos = []; S.prefs.boletasRevision = []; if(o.reserva==null) delete S.prefs.reserva; else S.prefs.reserva = o.reserva;
+      S.prefs.presOrigen = null; S.prefs.gastos = []; S.prefs.gastosInvalidos = []; S.prefs.boletasRevision = []; S.prefs.reserva = o.reserva ?? 0;   // el escenario del mandato no tiene reserva: 0 % explícito (sin elegir sería 10 %)
       __alim({id:"qa-c8", nombre:"Queso QA 8", cat:"Lácteos", kcal:350, prot:25});
       if(o.pagado) registraGasto({fecha:hoyISO(), tienda:"QA", monto:o.pagado, origen:"manual", ref:"pago|QA8|COH", historial:[]});
       if(o.comp!==undefined){ creaCompromiso("qa-c8", 500, o.comp, "marcado"); S.compras.marcados = ["qa-c8"]; }

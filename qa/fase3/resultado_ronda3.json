@@ -1,7 +1,7 @@
 {
  "ronda": 3,
- "html_sha": "77234519cb49",
- "base_commit": "b8e3b22",
+ "html_sha": "560bcf774294",
+ "base_commit": "508169b",
  "html_igual_a_commit": true,
  "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
  "reloj": "2027-01-04T10:00:00-03:00",
@@ -13,8 +13,8 @@
   "NOT_RUN": 1
  },
  "comprobaciones": {
-  "total": 101,
-  "PASS": 99,
+  "total": 102,
+  "PASS": 100,
   "BLOCKED": 1,
   "NOT_RUN": 1
  },
@@ -57,7 +57,7 @@
        "apto",
        {
         "estado": "dentro",
-        "exceso": null,
+        "exceso": 0,
         "pagado": null,
         "pendiente": null
        }
@@ -139,9 +139,9 @@
      "detalle": [
       {
        "tienda": "Jumbo",
-       "compra": 39650,
+       "compra": 39770,
        "estado": "fuera_presupuesto",
-       "exceso": 29650
+       "exceso": 29770
       },
       {
        "tienda": "Santa Isabel",
@@ -244,7 +244,7 @@
       "texto": "Plan apto fixture de prueba: no es una recomendación 🩺 Este plan mantiene tu presupuesto y los criterios de suficiencia verificados. Puedes comparar opciones. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo",
       "fin": {
        "estado": "dentro",
-       "exceso": null,
+       "exceso": 0,
        "pagado": null,
        "pendiente": null
       },
@@ -291,7 +291,7 @@
       "texto": "Fuera de tu presupuesto fixture de prueba: no es una recomendación 🩺 No encontré un plan adecuado dentro de tu presupuesto con esta búsqueda: la compra supera tu máximo en al menos $10.000 (no es prueba de que no exista). No bajo la suficiencia para cuadrar el precio; puedes comparar opciones. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína",
       "fin": {
        "estado": "excede",
-       "exceso": null,
+       "exceso": 10000,
        "pagado": null,
        "pendiente": null
       },
@@ -311,9 +311,9 @@
     "porTienda": [
      {
       "tienda": "Jumbo",
-      "compra": 39650,
+      "compra": 39770,
       "estado": "fuera_presupuesto",
-      "exceso": 29650
+      "exceso": 29770
      },
      {
       "tienda": "Santa Isabel",
@@ -373,7 +373,7 @@
       "texto": "Fuera de tu presupuesto fixture de prueba: no es una recomendación 🩺 No encontré un plan adecuado dentro de tu presupuesto con esta búsqueda: la compra supera tu máximo en al menos $10.000 (no es prueba de que no exista). No bajo la suficiencia para cuadrar el precio; puedes comparar opciones. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína",
       "fin": {
        "estado": "excede",
-       "exceso": null,
+       "exceso": 10000,
        "pagado": null,
        "pendiente": null
       },
@@ -392,7 +392,7 @@
      "pendiente": 0
     }
    },
-   "ms": 4719
+   "ms": 7026
   },
   {
    "id": "r3_c2_invalidacion",
@@ -646,7 +646,7 @@
        "texto": "Plan no vigente fixture de prueba: no es una recomendación 🩺 Tu perfil cambió (peso) después de armar este plan: queda en tu historial, pero ya no es una recomendación vigente. Vuelve a armar la semana. Qué puedes hacer: ↻ Volver a armar con mi perfil actual Revisar esta semana con mi perfil actual Revisar mi perfil Anotar lo que tengo",
        "fin": {
         "estado": "dentro",
-        "exceso": null,
+        "exceso": 0,
         "pagado": null,
         "pendiente": null
        },
@@ -700,7 +700,7 @@
      "estado": "incompleto"
     }
    },
-   "ms": 2127
+   "ms": 2371
   },
   {
    "id": "r3_c3_suficiencia_independiente",
@@ -726,62 +726,62 @@
      "detalle": {
       "motor": [
        [
-        2352,
-        112
+        2298,
+        145
        ],
        [
-        2276,
-        132
+        2338,
+        110
        ],
        [
-        2241,
-        100
+        2231,
+        170
        ],
        [
-        2268,
-        108
+        2255,
+        146
        ],
        [
-        2254,
-        115
+        2293,
+        152
        ],
        [
-        2270,
-        103
+        2308,
+        154
        ],
        [
-        2199,
-        94
+        2240,
+        120
        ]
       ],
       "indep": [
        [
-        2352,
-        112
+        2298,
+        145
        ],
        [
-        2276,
-        132
+        2338,
+        110
        ],
        [
-        2241,
-        100
+        2231,
+        170
        ],
        [
-        2268,
-        108
+        2255,
+        146
        ],
        [
-        2254,
-        115
+        2293,
+        152
        ],
        [
-        2270,
-        103
+        2308,
+        154
        ],
        [
-        2199,
-        94
+        2240,
+        120
        ]
       ]
      }
@@ -790,6 +790,11 @@
      "nombre": "presión real (máximo $25.000/semana): los 7 días (también los vacíos) cubren ≥ la semana sin presión − 2 pp de calorías y − 1 pp de proteína",
      "ok": true,
      "detalle": []
+    },
+    {
+     "nombre": "presión real (máximo $25.000/semana): cuando el motor vuelve a la semana sin presión, el plan es exactamente esa semana (misma versión)",
+     "ok": true,
+     "detalle": true
     },
     {
      "nombre": "presión mínima (máximo $10.000.000: vuelve a la semana sin presión): la meta del cálculo independiente coincide con la de la app",
@@ -885,7 +890,7 @@
      "nombre": "se ejecutó al menos una vez el caso en que el motor vuelve a la semana sin presión (la prueba no se omite)",
      "ok": true,
      "detalle": {
-      "presión real (máximo $25.000/semana)": false,
+      "presión real (máximo $25.000/semana)": true,
       "presión mínima (máximo $10.000.000: vuelve a la semana sin presión)": true
      }
     },
@@ -1012,7 +1017,7 @@
       },
       {
        "d": 1,
-       "ck": 0.9917,
+       "ck": 1,
        "libreCk": 1,
        "cp": 1,
        "libreCp": 1,
@@ -1021,7 +1026,7 @@
       },
       {
        "d": 2,
-       "ck": 0.9767,
+       "ck": 0.9725,
        "libreCk": 0.9725,
        "cp": 1,
        "libreCp": 1,
@@ -1030,7 +1035,7 @@
       },
       {
        "d": 3,
-       "ck": 0.9883,
+       "ck": 0.9827,
        "libreCk": 0.9827,
        "cp": 1,
        "libreCp": 1,
@@ -1039,7 +1044,7 @@
       },
       {
        "d": 4,
-       "ck": 0.9824,
+       "ck": 0.9991,
        "libreCk": 0.9991,
        "cp": 1,
        "libreCp": 1,
@@ -1048,7 +1053,7 @@
       },
       {
        "d": 5,
-       "ck": 0.9892,
+       "ck": 1,
        "libreCk": 1,
        "cp": 1,
        "libreCp": 1,
@@ -1057,7 +1062,7 @@
       },
       {
        "d": 6,
-       "ck": 0.9582,
+       "ck": 0.9762,
        "libreCk": 0.9762,
        "cp": 1,
        "libreCp": 1,
@@ -1065,8 +1070,8 @@
        "libreVacio": false
       }
      ],
-     "usada": false,
-     "versionIgualLibre": false,
+     "usada": true,
+     "versionIgualLibre": true,
      "metaApp": [
       2295,
       94
@@ -1077,62 +1082,62 @@
      ],
      "motorPorDia": [
       [
-       2352,
-       112
+       2298,
+       145
       ],
       [
-       2276,
-       132
+       2338,
+       110
       ],
       [
-       2241,
-       100
+       2231,
+       170
       ],
       [
-       2268,
-       108
+       2255,
+       146
       ],
       [
-       2254,
-       115
+       2293,
+       152
       ],
       [
-       2270,
-       103
+       2308,
+       154
       ],
       [
-       2199,
-       94
+       2240,
+       120
       ]
      ],
      "indepPorDia": [
       [
-       2352,
-       112
+       2298,
+       145
       ],
       [
-       2276,
-       132
+       2338,
+       110
       ],
       [
-       2241,
-       100
+       2231,
+       170
       ],
       [
-       2268,
-       108
+       2255,
+       146
       ],
       [
-       2254,
-       115
+       2293,
+       152
       ],
       [
-       2270,
-       103
+       2308,
+       154
       ],
       [
-       2199,
-       94
+       2240,
+       120
       ]
      ]
     },
@@ -1307,7 +1312,7 @@
      ]
     }
    },
-   "ms": 14530
+   "ms": 24080
   },
   {
    "id": "r3_c4_boletas_y_pagos",
@@ -1450,17 +1455,17 @@
       "monto": 3200,
       "historial": [
        {
-        "t": 1799067600200,
-        "ev": "myhaeclk1t6g6u3m4q0x533303",
+        "t": 1799067600304,
+        "ev": "myhaecoh035c5s5f6e55094503",
         "l": 1,
         "tipo": "anotada",
         "monto": 3000
        },
        {
-        "ev": "myhaecvo584b240j1m72283q05",
+        "ev": "myhaecz7052q6z2l023f675m05",
         "l": 2,
-        "prev": "myhaeclk1t6g6u3m4q0x533303",
-        "t": 1799067600563,
+        "prev": "myhaecoh035c5s5f6e55094503",
+        "t": 1799067600690,
         "tipo": "corrección",
         "antes": 3000,
         "despues": 3200,
@@ -1471,7 +1476,7 @@
       "anteriores": [
        {
         "precio": 2000,
-        "t": 1799067600563
+        "t": 1799067600690
        }
       ]
      }
@@ -1798,17 +1803,17 @@
      "monto": 3200,
      "historial": [
       {
-       "t": 1799067600200,
-       "ev": "myhaeclk1t6g6u3m4q0x533303",
+       "t": 1799067600304,
+       "ev": "myhaecoh035c5s5f6e55094503",
        "l": 1,
        "tipo": "anotada",
        "monto": 3000
       },
       {
-       "ev": "myhaecvo584b240j1m72283q05",
+       "ev": "myhaecz7052q6z2l023f675m05",
        "l": 2,
-       "prev": "myhaeclk1t6g6u3m4q0x533303",
-       "t": 1799067600563,
+       "prev": "myhaecoh035c5s5f6e55094503",
+       "t": 1799067600690,
        "tipo": "corrección",
        "antes": 3000,
        "despues": 3200,
@@ -1819,7 +1824,7 @@
      "anteriores": [
       {
        "precio": 2000,
-       "t": 1799067600563
+       "t": 1799067600690
       }
      ]
     },
@@ -1935,7 +1940,7 @@
      }
     }
    },
-   "ms": 2208
+   "ms": 2822
   },
   {
    "id": "r3_c5_stock_y_lotes",
@@ -2368,7 +2373,19 @@
        "ventajaPrecio": null,
        "conviene": null,
        "factible": null,
-       "motivo": "no sé cuánto espacio libre tienes para guardarlo"
+       "motivo": "no sé cuánto espacio libre tienes para guardarlo",
+       "dimensiones": {
+        "ventajaPrecio": null,
+        "desembolsoInicial": 8000,
+        "capacidad": "desconocida",
+        "demandaFutura": 100,
+        "vidaUtil": null,
+        "ahorroPotencial": null,
+        "factibilidadFinanciera": "factible",
+        "pendientes": [
+         "no sé cuánto espacio libre tienes para guardarlo"
+        ]
+       }
       },
       "noCabe": {
        "desembolsoChico": 2000,
@@ -2379,7 +2396,17 @@
        "ventajaPrecio": null,
        "conviene": false,
        "factible": false,
-       "motivo": "lo que sobra no cabe donde lo guardas"
+       "motivo": "lo que sobra no cabe donde lo guardas",
+       "dimensiones": {
+        "ventajaPrecio": null,
+        "desembolsoInicial": 8000,
+        "capacidad": "insuficiente",
+        "demandaFutura": 100,
+        "vidaUtil": null,
+        "ahorroPotencial": null,
+        "factibilidadFinanciera": "factible",
+        "pendientes": []
+       }
       },
       "sinPlata": {
        "desembolsoChico": 2000,
@@ -2390,7 +2417,17 @@
        "ventajaPrecio": null,
        "conviene": false,
        "factible": false,
-       "motivo": "el envase grande no cabe en lo que queda de tu presupuesto"
+       "motivo": "el envase grande no cabe en lo que queda de tu presupuesto",
+       "dimensiones": {
+        "ventajaPrecio": null,
+        "desembolsoInicial": 8000,
+        "capacidad": "suficiente",
+        "demandaFutura": 100,
+        "vidaUtil": null,
+        "ahorroPotencial": null,
+        "factibilidadFinanciera": "no_factible",
+        "pendientes": []
+       }
       },
       "sinConsumo": {
        "desembolsoChico": 2000,
@@ -2401,7 +2438,19 @@
        "ventajaPrecio": null,
        "conviene": null,
        "factible": null,
-       "motivo": "no sé cuánto usas por día después de esta semana"
+       "motivo": "no sé cuánto usas por día después de esta semana",
+       "dimensiones": {
+        "ventajaPrecio": null,
+        "desembolsoInicial": 8000,
+        "capacidad": "suficiente",
+        "demandaFutura": null,
+        "vidaUtil": null,
+        "ahorroPotencial": null,
+        "factibilidadFinanciera": "factible",
+        "pendientes": [
+         "no sé cuánto usas por día después de esta semana"
+        ]
+       }
       },
       "vence": {
        "desembolsoChico": 2000,
@@ -2412,7 +2461,19 @@
        "ventajaPrecio": null,
        "conviene": null,
        "factible": null,
-       "motivo": "no sé cuánto espacio libre tienes para guardarlo"
+       "motivo": "no sé cuánto espacio libre tienes para guardarlo",
+       "dimensiones": {
+        "ventajaPrecio": null,
+        "desembolsoInicial": 8000,
+        "capacidad": "desconocida",
+        "demandaFutura": 100,
+        "vidaUtil": 10,
+        "ahorroPotencial": null,
+        "factibilidadFinanciera": "factible",
+        "pendientes": [
+         "no sé cuánto espacio libre tienes para guardarlo"
+        ]
+       }
       },
       "conviene": {
        "desembolsoChico": 2000,
@@ -2425,7 +2486,17 @@
        "factible": true,
        "ventajaPrecio": true,
        "ahorroSiSeUsa": 2000,
-       "motivo": "sale más barato por lo que alcanzas a usar, cabe y está dentro del presupuesto"
+       "motivo": "sale más barato por lo que alcanzas a usar, cabe y está dentro del presupuesto",
+       "dimensiones": {
+        "ventajaPrecio": true,
+        "desembolsoInicial": 8000,
+        "capacidad": "suficiente",
+        "demandaFutura": 100,
+        "vidaUtil": 90,
+        "ahorroPotencial": 2000,
+        "factibilidadFinanciera": "factible",
+        "pendientes": []
+       }
       },
       "masBarato": {
        "desembolsoChico": 2000,
@@ -2436,7 +2507,19 @@
        "ventajaPrecio": true,
        "conviene": null,
        "factible": null,
-       "motivo": "no hay un máximo para comparar el desembolso"
+       "motivo": "no hay un máximo para comparar el desembolso",
+       "dimensiones": {
+        "ventajaPrecio": true,
+        "desembolsoInicial": 1900,
+        "capacidad": "desconocida",
+        "demandaFutura": null,
+        "vidaUtil": null,
+        "ahorroPotencial": null,
+        "factibilidadFinanciera": "no_verificable",
+        "pendientes": [
+         "no hay un máximo para comparar el desembolso"
+        ]
+       }
       }
      }
     },
@@ -2816,7 +2899,19 @@
       "ventajaPrecio": null,
       "conviene": null,
       "factible": null,
-      "motivo": "no sé cuánto espacio libre tienes para guardarlo"
+      "motivo": "no sé cuánto espacio libre tienes para guardarlo",
+      "dimensiones": {
+       "ventajaPrecio": null,
+       "desembolsoInicial": 8000,
+       "capacidad": "desconocida",
+       "demandaFutura": 100,
+       "vidaUtil": null,
+       "ahorroPotencial": null,
+       "factibilidadFinanciera": "factible",
+       "pendientes": [
+        "no sé cuánto espacio libre tienes para guardarlo"
+       ]
+      }
      },
      "noCabe": {
       "desembolsoChico": 2000,
@@ -2827,7 +2922,17 @@
       "ventajaPrecio": null,
       "conviene": false,
       "factible": false,
-      "motivo": "lo que sobra no cabe donde lo guardas"
+      "motivo": "lo que sobra no cabe donde lo guardas",
+      "dimensiones": {
+       "ventajaPrecio": null,
+       "desembolsoInicial": 8000,
+       "capacidad": "insuficiente",
+       "demandaFutura": 100,
+       "vidaUtil": null,
+       "ahorroPotencial": null,
+       "factibilidadFinanciera": "factible",
+       "pendientes": []
+      }
      },
      "sinPlata": {
       "desembolsoChico": 2000,
@@ -2838,7 +2943,17 @@
       "ventajaPrecio": null,
       "conviene": false,
       "factible": false,
-      "motivo": "el envase grande no cabe en lo que queda de tu presupuesto"
+      "motivo": "el envase grande no cabe en lo que queda de tu presupuesto",
+      "dimensiones": {
+       "ventajaPrecio": null,
+       "desembolsoInicial": 8000,
+       "capacidad": "suficiente",
+       "demandaFutura": 100,
+       "vidaUtil": null,
+       "ahorroPotencial": null,
+       "factibilidadFinanciera": "no_factible",
+       "pendientes": []
+      }
      },
      "sinConsumo": {
       "desembolsoChico": 2000,
@@ -2849,7 +2964,19 @@
       "ventajaPrecio": null,
       "conviene": null,
       "factible": null,
-      "motivo": "no sé cuánto usas por día después de esta semana"
+      "motivo": "no sé cuánto usas por día después de esta semana",
+      "dimensiones": {
+       "ventajaPrecio": null,
+       "desembolsoInicial": 8000,
+       "capacidad": "suficiente",
+       "demandaFutura": null,
+       "vidaUtil": null,
+       "ahorroPotencial": null,
+       "factibilidadFinanciera": "factible",
+       "pendientes": [
+        "no sé cuánto usas por día después de esta semana"
+       ]
+      }
      },
      "vence": {
       "desembolsoChico": 2000,
@@ -2860,7 +2987,19 @@
       "ventajaPrecio": null,
       "conviene": null,
       "factible": null,
-      "motivo": "no sé cuánto espacio libre tienes para guardarlo"
+      "motivo": "no sé cuánto espacio libre tienes para guardarlo",
+      "dimensiones": {
+       "ventajaPrecio": null,
+       "desembolsoInicial": 8000,
+       "capacidad": "desconocida",
+       "demandaFutura": 100,
+       "vidaUtil": 10,
+       "ahorroPotencial": null,
+       "factibilidadFinanciera": "factible",
+       "pendientes": [
+        "no sé cuánto espacio libre tienes para guardarlo"
+       ]
+      }
      },
      "conviene": {
       "desembolsoChico": 2000,
@@ -2873,7 +3012,17 @@
       "factible": true,
       "ventajaPrecio": true,
       "ahorroSiSeUsa": 2000,
-      "motivo": "sale más barato por lo que alcanzas a usar, cabe y está dentro del presupuesto"
+      "motivo": "sale más barato por lo que alcanzas a usar, cabe y está dentro del presupuesto",
+      "dimensiones": {
+       "ventajaPrecio": true,
+       "desembolsoInicial": 8000,
+       "capacidad": "suficiente",
+       "demandaFutura": 100,
+       "vidaUtil": 90,
+       "ahorroPotencial": 2000,
+       "factibilidadFinanciera": "factible",
+       "pendientes": []
+      }
      },
      "masBarato": {
       "desembolsoChico": 2000,
@@ -2884,7 +3033,19 @@
       "ventajaPrecio": true,
       "conviene": null,
       "factible": null,
-      "motivo": "no hay un máximo para comparar el desembolso"
+      "motivo": "no hay un máximo para comparar el desembolso",
+      "dimensiones": {
+       "ventajaPrecio": true,
+       "desembolsoInicial": 1900,
+       "capacidad": "desconocida",
+       "demandaFutura": null,
+       "vidaUtil": null,
+       "ahorroPotencial": null,
+       "factibilidadFinanciera": "no_verificable",
+       "pendientes": [
+        "no hay un máximo para comparar el desembolso"
+       ]
+      }
      }
     },
     "granelUI": {
@@ -2892,7 +3053,7 @@
      "texto": "¿Y el envase más grande? Lo necesario: $2.000 ($2.000/kg) · envase grande: $8.000 ($1.600/kg), sobran 4300 g. No se puede confirmar que convenga: no sé cuánto espacio libre tienes para guardarlo. Comprar más grande no siempre ahorra."
     }
    },
-   "ms": 590
+   "ms": 730
   },
   {
    "id": "r3_c6_presupuesto_civil",
@@ -3192,7 +3353,7 @@
      "maximo": 30485
     }
    },
-   "ms": 581
+   "ms": 802
   },
   {
    "id": "r3_c7_hogar_y_protegidos",
@@ -3269,7 +3430,7 @@
       "n": 28,
       "conMani": [],
       "conCarne": [],
-      "resumen": "✨ Semana armada · Equilibrado04/01 Esta semana: $136.996 · objetivo $36.000 · máximo $40.000 sobre el máximo Pagas hoy (envases completos): $171.165 · lo que sobra queda en tu despensa · 28 recetas distintas · porciones ajustadas cada día a tu meta (hogar = 2,6 porciones) Tu estimación por día (adul"
+      "resumen": "✨ Semana armada · Equilibrado04/01 Esta semana: $138.843 · objetivo $40.000 · máximo $40.000 sobre el máximo Pagas hoy (envases completos): $172.061 · lo que sobra queda en tu despensa · 28 recetas distintas · porciones ajustadas cada día a tu meta (hogar = 2,6 porciones) Tu estimación por día (adul"
      }
     },
     {
@@ -3277,7 +3438,7 @@
      "ok": true,
      "detalle": {
       "miembro": {
-       "id": "myhaedjw174g34163u0m3u3302",
+       "id": "myhaedov5v210r6f34663a3z02",
        "nombre": "Carla",
        "edad": 31,
        "etapa": "embarazo",
@@ -3356,11 +3517,11 @@
      "n": 28,
      "conMani": [],
      "conCarne": [],
-     "resumen": "✨ Semana armada · Equilibrado04/01 Esta semana: $136.996 · objetivo $36.000 · máximo $40.000 sobre el máximo Pagas hoy (envases completos): $171.165 · lo que sobra queda en tu despensa · 28 recetas distintas · porciones ajustadas cada día a tu meta (hogar = 2,6 porciones) Tu estimación por día (adulto que usa la app): 2194 kcal (meta 2295, estimada) · 138 g proteína (meta 94) 👧 Menores del hogar: porciones generales de cada receta, sin metas personales; esta estimación de adulto no aplica a ellos ni suma metas del hogar. 💪 Proteína de la semana: 963 g de 655 g estimados (147 %; una estimación, no una certificación) 602 de 1562 recetas compatibles contigo · descartadas: no es vegetariana (Beto) (837) · necesita licuadora (122) · contiene maní (Ana) (4) · necesita olla a presión (2). ♻ Aprovecha ingredientes entre recetas: tofu en 12, ajo en 11, salsa de soya (tamari) en 9, huevo en 9, tomates en 8 · 23 ingredientes distintos por comprar. Lo pagado más lo pendiente supera tu máximo en $131.165 (pagado $0 + por comprar $171.165 de un máximo de $40.000). No encontré una semana que cumpla todo con esta búsqueda; no es prueba de que no exista. No recorté comidas para lograrlo. Opciones: anota en Despensa lo que ya tienes (sale de la lista), prueba el modo Económico (repite ingredientes y termina envases), compra a granel o en feria la cantidad justa, o agrega recetas más baratas. Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Además, la compra supera tu máximo en al menos $131.165: no encontré un plan adecuado dentro de tu presupuesto con esta búsqueda (no es prueba de que no exista). No reduje las porciones para cuadrar el presupuesto. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína Las calorías y proteínas son estimaciones generales para adultos (fórmula Mifflin-St Jeor), no una evaluación profesional ni un protocolo validado. Cobertura estimada: cerca del 96 % de tus calorías estimadas por persona al día (promedio de los 7 días). Es una estimación, no una certificación. No reduje las porciones para cuadrar el presupuesto. 💰 Ver un menú simple de menor costo para tus metas estimadas"
+     "resumen": "✨ Semana armada · Equilibrado04/01 Esta semana: $138.843 · objetivo $40.000 · máximo $40.000 sobre el máximo Pagas hoy (envases completos): $172.061 · lo que sobra queda en tu despensa · 28 recetas distintas · porciones ajustadas cada día a tu meta (hogar = 2,6 porciones) Tu estimación por día (adulto que usa la app): 2194 kcal (meta 2295, estimada) · 138 g proteína (meta 94) 👧 Menores del hogar: porciones generales de cada receta, sin metas personales; esta estimación de adulto no aplica a ellos ni suma metas del hogar. 💪 Proteína de la semana: 963 g de 655 g estimados (147 %; una estimación, no una certificación) 602 de 1562 recetas compatibles contigo · descartadas: no es vegetariana (Beto) (837) · necesita licuadora (122) · contiene maní (Ana) (4) · necesita olla a presión (2). ♻ Aprovecha ingredientes entre recetas: tofu en 12, ajo en 11, salsa de soya (tamari) en 9, huevo en 9, tomates en 8 · 23 ingredientes distintos por comprar. Lo pagado más lo pendiente supera tu máximo en $132.061 (pagado $0 + por comprar $172.061 de un máximo de $40.000). No encontré una semana que cumpla todo con esta búsqueda; no es prueba de que no exista. No recorté comidas para lograrlo. Opciones: anota en Despensa lo que ya tienes (sale de la lista), prueba el modo Económico (repite ingredientes y termina envases), compra a granel o en feria la cantidad justa, o agrega recetas más baratas. Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Además, la compra supera tu máximo en al menos $132.061: no encontré un plan adecuado dentro de tu presupuesto con esta búsqueda (no es prueba de que no exista). No reduje las porciones para cuadrar el presupuesto. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína Las calorías y proteínas son estimaciones generales para adultos (fórmula Mifflin-St Jeor), no una evaluación profesional ni un protocolo validado. Cobertura estimada: cerca del 96 % de tus calorías estimadas por persona al día (promedio de los 7 días). Es una estimación, no una certificación. No reduje las porciones para cuadrar el presupuesto. 💰 Ver un menú simple de menor costo para tus metas estimadas"
     },
     "embarazo": {
      "miembro": {
-      "id": "myhaedjw174g34163u0m3u3302",
+      "id": "myhaedov5v210r6f34663a3z02",
       "nombre": "Carla",
       "edad": 31,
       "etapa": "embarazo",
@@ -3394,7 +3555,7 @@
      "mani": false
     }
    },
-   "ms": 22178
+   "ms": 36965
   },
   {
    "id": "r3_c8_accesibilidad",
@@ -3428,12 +3589,12 @@
        "ejemplo": []
       },
       "semana": {
-       "controles": 39,
+       "controles": 40,
        "sinNombre": 0,
        "ejemplo": []
       },
       "compras": {
-       "controles": 125,
+       "controles": 116,
        "sinNombre": 0,
        "ejemplo": []
       },
@@ -3453,8 +3614,8 @@
      "nombre": "teclado: con Tab se alcanzan todos los controles visibles de Mi semana (semana llena), cada uno con foco visible",
      "ok": true,
      "detalle": {
-      "controles": 33,
-      "alcanzados": 33,
+      "controles": 34,
+      "alcanzados": 34,
       "sinFocoVisible": [],
       "nSinFoco": 0
      }
@@ -3576,12 +3737,12 @@
       "ejemplo": []
      },
      "semana": {
-      "controles": 39,
+      "controles": 40,
       "sinNombre": 0,
       "ejemplo": []
      },
      "compras": {
-      "controles": 125,
+      "controles": 116,
       "sinNombre": 0,
       "ejemplo": []
      },
@@ -3597,8 +3758,8 @@
      }
     },
     "teclado": {
-     "controles": 33,
-     "alcanzados": 33,
+     "controles": 34,
+     "alcanzados": 34,
      "sinFocoVisible": [],
      "nSinFoco": 0
     },
@@ -3609,7 +3770,7 @@
      "foco": "armar-semana"
     }
    },
-   "ms": 7491
+   "ms": 14550
   },
   {
    "id": "r3_c4_d1_real",
