@@ -57,7 +57,11 @@ def test_vencido_no_cuenta_como_disponible():
     fns = [_bloque(html, "/* FASE3-MOTOR-INICIO", "/* FASE3-MOTOR-FIN */"), "let FECHA = \"2026-12-21\";",
            _linea(html, "const n = v =>"), _bloque(html, "function gramosDespensa(x){", "// HUEVOS-INICIO"),
            _bloque(html, "function descuentaReceta(rec, factor){", "/* §25 elegir"),
-           _bloque(html, "function diasHasta(iso){", "function etiquetaVence(")]
+           _bloque(html, "function diasHasta(iso){", "function etiquetaVence("),
+           # QA fase 3 · 6.ª ronda (R5-08/R5-11): el consumo se anota como evento del lote (registraConsumo) y el lote
+           # agotado se conserva; se agregan esas funciones de la app (mismas aserciones de antes)
+           _linea(html, "const uid = () =>"), _bloque(html, "function hashTxt(t){", "\n  return (h2>>>0)") + "\n  return (h2>>>0).toString(36) + (h1>>>0).toString(36); }",
+           _bloque(html, "const agotadoLote = x =>", "/* Cocinar descuenta")]
     js = "\n".join(fns) + """
 const hoyISO = () => "2026-12-21";
 const alimento = id => ({id, nombre:"Arroz"});

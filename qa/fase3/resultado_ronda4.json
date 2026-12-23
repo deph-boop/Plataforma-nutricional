@@ -2,22 +2,22 @@
  "ronda": 4,
  "auditoria": "3.ª auditoría independiente del PR #4 (90fedc5)",
  "app": "app",
- "html_sha": "62f0263f7f0b",
- "base_commit": "ced9c81",
+ "html_sha": "fc8ddd974a6c",
+ "base_commit": "6ea7441",
  "html_igual_a_commit": true,
  "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
  "reloj": "2027-01-04T10:00:00-03:00",
  "zona": "America/Santiago",
  "navegador": "Chromium 158.0.8127.36",
  "resumen": {
-  "PASS": 3,
-  "NOT_RUN": 3,
+  "PASS": 2,
+  "NOT_RUN": 4,
   "BLOCKED": 1
  },
  "comprobaciones": {
   "total": 87,
-  "PASS": 83,
-  "NOT_RUN": 3,
+  "PASS": 82,
+  "NOT_RUN": 4,
   "BLOCKED": 1
  },
  "pruebas": [
@@ -38,15 +38,15 @@
      "ok": true,
      "detalle": [
       {
-       "id": "cm-myhaecx0dcsoe",
+       "id": "cm-myhaeczmaq148",
        "alim": "qa-k",
        "g": 1000,
        "monto": 8000,
        "fecha": "2027-01-04",
-       "creado": 1799067600612,
+       "creado": 1799067600707,
        "origen": "marcado",
        "pago": null,
-       "lote": "myhaecx0dzodp"
+       "lote": "myhaeczmvahhp"
       }
      ]
     },
@@ -60,15 +60,15 @@
       "comprometido": 38000,
       "compromisos": [
        {
-        "id": "cm-myhaecx0dcsoe",
+        "id": "cm-myhaeczmaq148",
         "alim": "qa-k",
         "g": 1000,
         "monto": 8000,
         "fecha": "2027-01-04",
-        "creado": 1799067600612,
+        "creado": 1799067600707,
         "origen": "marcado",
         "pago": null,
-        "lote": "myhaecx0dzodp"
+        "lote": "myhaeczmvahhp"
        }
       ]
      }
@@ -141,8 +141,8 @@
      "detalle": {
       "pagado": 8000,
       "marcadoSinPago": 0,
-      "pago": "compra|cc-myhaee4f93fyk",
-      "ref": "compra|cc-myhaee4f93fyk"
+      "pago": "compra|cc-myhaeeee970wc",
+      "ref": "compra|cc-myhaeeee970wc"
      }
     },
     {
@@ -188,7 +188,7 @@
      "ok": true,
      "detalle": {
       "compromisos": [
-       "cm-myhaeexmozjoa|anulado"
+       "cm-myhaef4u3l56l|anulado"
       ]
      }
     },
@@ -210,15 +210,15 @@
      "comprometido": 38000,
      "compromisos": [
       {
-       "id": "cm-myhaecx0dcsoe",
+       "id": "cm-myhaeczmaq148",
        "alim": "qa-k",
        "g": 1000,
        "monto": 8000,
        "fecha": "2027-01-04",
-       "creado": 1799067600612,
+       "creado": 1799067600707,
        "origen": "marcado",
        "pago": null,
-       "lote": "myhaecx0dzodp"
+       "lote": "myhaeczmvahhp"
       }
      ]
     },
@@ -265,8 +265,8 @@
      "antes": {
       "pagado": 8000,
       "marcadoSinPago": 0,
-      "pago": "compra|cc-myhaee4f93fyk",
-      "ref": "compra|cc-myhaee4f93fyk"
+      "pago": "compra|cc-myhaeeee970wc",
+      "ref": "compra|cc-myhaeeee970wc"
      },
      "despues": {
       "pagado": 0,
@@ -293,11 +293,11 @@
     },
     "recarga": {
      "compromisos": [
-      "cm-myhaeexmozjoa|anulado"
+      "cm-myhaef4u3l56l|anulado"
      ]
     }
    },
-   "ms": 4468
+   "ms": 4806
   },
   {
    "id": "NUT-R4",
@@ -515,11 +515,11 @@
      "planIntacto": true
     }
    },
-   "ms": 2060
+   "ms": 2378
   },
   {
    "id": "HOG-R4",
-   "status": "PASS",
+   "status": "NOT_RUN",
    "checks": [
     {
      "nombre": "integrantes agregados por la interfaz (clic real) y tras recargar: Ana (8), Carla (embarazo) y Dani (lactancia) protegidas",
@@ -577,17 +577,14 @@
      }
     },
     {
-     "nombre": "menú de menor costo con integrantes protegidos (clic en «Pasar este menú a mi semana»): no se aplica, dice por qué y el plan no cambia",
-     "ok": true,
-     "detalle": {
-      "msg": "No cambié tu semana: este menú está hecho para tus metas de adulto y en tu hogar hay 3 integrantes con necesidades propias (Ana, Carla, Dani). Usa «Armar mi semana»: respeta a todos con porciones generales.Entendido",
-      "intacto": true
-     }
+     "nombre": "menú de menor costo con integrantes protegidos: no se pasa a la semana",
+     "ok": null,
+     "detalle": "NOT_RUN: el menú no cargó con el snapshot local"
     },
     {
      "nombre": "restricción del menú revisa a TODOS: el maní choca por Ana",
      "ok": true,
-     "detalle": "alergia: maní (Ana)"
+     "detalle": "contiene maní (Ana)"
     },
     {
      "nombre": "porciones: hogar 3.6 exacto (protegidas 2.6); con tu ajuste ×1,5 → 4.1, ×0,75 → 3.35 (solo tu parte se ajusta y se redondea hacia arriba)",
@@ -649,11 +646,7 @@
      "d0": null,
      "d1": "qa-r-pollo"
     },
-    "menu": {
-     "msg": "No cambié tu semana: este menú está hecho para tus metas de adulto y en tu hogar hay 3 integrantes con necesidades propias (Ana, Carla, Dani). Usa «Armar mi semana»: respeta a todos con porciones generales.Entendido",
-     "intacto": true
-    },
-    "menuMani": "alergia: maní (Ana)",
+    "menuMani": "contiene maní (Ana)",
     "porc": {
      "p": 3.6,
      "q": 2.6,
@@ -672,7 +665,7 @@
      "aviso": true
     }
    },
-   "ms": 9313
+   "ms": 28815
   },
   {
    "id": "SYNC-R4",
@@ -1728,7 +1721,7 @@
      "err": []
     }
    },
-   "ms": 19260
+   "ms": 19961
   },
   {
    "id": "INV-R4",
@@ -1934,7 +1927,7 @@
      }
     }
    },
-   "ms": 514
+   "ms": 681
   },
   {
    "id": "CAL-R4",
@@ -2112,7 +2105,7 @@
      "origen": "2026-12-28"
     }
    },
-   "ms": 2655
+   "ms": 3215
   },
   {
    "id": "A11Y-R4",
@@ -2350,7 +2343,7 @@
       ],
       [
        "compras",
-       3,
+       2,
        []
       ],
       [
@@ -2575,7 +2568,7 @@
       "culpables": []
      },
      "compras": {
-      "conFoco": 3,
+      "conFoco": 2,
       "tapados": [],
       "desborde": 0,
       "culpables": []
@@ -2623,7 +2616,7 @@
      }
     }
    },
-   "ms": 8520
+   "ms": 10766
   }
  ]
 }

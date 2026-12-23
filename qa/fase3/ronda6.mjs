@@ -419,6 +419,21 @@ const PRUEBAS = {
     // (4) una corrección POSTERIOR a la resolución no desaparece
     await corrige(B.pag, 15000); await B.pag.evaluate(()=>guardar("prefs")); await ronda([B.pag, A.pag, B.pag]); act.c4 = {A: await g(A.pag), B: await g(B.pag)};
     cs.push(chk("R5-07 · corrección POSTERIOR (15.000 en B) después de resolver: llega a A y no se descarta por estar «ya resuelta»", [act.c4.A, act.c4.B].every(x=>x.monto===15000 && !x.revisar.length), act.c4));
+    // (5) la MISMA boleta anotada por separado en dos equipos (dos ids, misma ref): se resuelve; después llega una corrección
+    // posterior de la copia del otro equipo (con la normalización que corre en cada sincronización de «prefs»)
+    await paso(cs, "R5-07 · boleta duplicada (dos ids) ya resuelta: una corrección POSTERIOR de la otra copia (22.000) no se descarta por tener un id «ya resuelto»", async ()=>{
+      act.c5 = await A.pag.evaluate(()=>{ const p0 = JSON.parse(JSON.stringify(S.prefs.gastos)), cop = x => JSON.parse(JSON.stringify(x));
+        const gA = {id:"g-dupA", ref:"boleta|QA|88", monto:20000, fecha:"2027-01-04", tienda:"QA", origen:"boleta", boleta:{clave:"boleta|QA|88"}, t:1, historial:[{t:1, tipo:"anotada", monto:20000}]};
+        const gB = {id:"g-dupB", ref:"boleta|QA|88", monto:21000, fecha:"2027-01-04", tienda:"QA", origen:"boleta", boleta:{clave:"boleta|QA|88"}, t:2, historial:[{t:2, tipo:"anotada", monto:21000}]};
+        const p = {gastos:[cop(gA), cop(gB)]}; normalizaDinero(p); S.prefs.gastos = p.gastos; const conflicto = (p.gastos[0].revisarSync||[]).map(x=>x.monto);
+        resuelveConflictoSync(p.gastos[0].id, 20000); const w = cop(gastos().find(g=>g.ref==="boleta|QA|88"));
+        // la otra copia recibe una corrección con la función de la app (aplicaBoleta), como en su equipo
+        S.prefs.gastos = [cop(gB)]; aplicaBoleta({idB:{clave:"boleta|QA|88"}, fecha:"2027-01-04", tienda:"QA", monto:22000, lineas:[]}, "correccion", {id:"g-dupB"}); const b2 = cop(gastos()[0]);
+        const q = {gastos:[w, b2]}; normalizaDinero(q); S.prefs.gastos = p0; guardar("prefs");
+        const r = q.gastos.filter(g=>g.ref==="boleta|QA|88");
+        return {conflicto, resuelto: w.id, quedan: r.map(g=>({id:g.id, monto:g.monto, revisar:(g.revisarSync||[]).map(x=>x.monto)}))}; });
+      const vis = act.c5.quedan.some(g=>g.monto===22000 || g.revisar.includes(22000));
+      return {ok: act.c5.conflicto.length>=2 && vis, det: act.c5}; });
     for(const e of [A, B]) if(e.errores.length) cs.push(chk("sin errores de página", false, e.errores.slice(0,3)));
     await cierra(A, B); return {checks: cs, actual: act};
   },

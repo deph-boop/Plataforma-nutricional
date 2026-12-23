@@ -1,5 +1,33 @@
 # Progreso
 
+## Estado actual (2026-12-23) — QA FASE 3 · P0, 6.ª RONDA (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+- 5.ª auditoría independiente (R5-01 … R5-19) resuelta con código (`6ea7441`, html `fc8ddd974a6c`, 2.088.808 bytes):
+  - sincronización con copias independientes y reintentos;
+  - combinar perfiles sin perder protecciones;
+  - el plan se valida justo después de sincronizar;
+  - una compra desconocida nunca aprueba;
+  - una sola regla de alérgenos;
+  - pagos repartidos uno a uno;
+  - boletas por eventos;
+  - lotes agotados conservados y consumos como eventos;
+  - validador único de precios;
+  - stock por fecha en el menú;
+  - la lista es igual a la cotización de la tienda;
+  - el reparto nunca supera lo preparado;
+  - el envase grande exige vida útil (también congelado).
+- Pruebas:
+  - ronda6: 78/81 PASS, 0 FAIL, 1 NOT_RUN, 2 BLOCKED (en ced9c81: 29 PASS, 49 FAIL);
+  - ronda5: 53/55;
+  - ronda4: 82/87 (HOG-R4 NOT_RUN por la regla de etiquetas);
+  - ronda3: 99/101;
+  - matriz: 260/268, igual que antes;
+  - pytest: 92 OK;
+  - auditoría: 0 errores.
+  Detalle: docs/QA_FASE_3.md §12.
+- Tamaño: quedan 8.344 bytes bajo los 2 MiB. Separación modular propuesta en docs/MODULOS.md; vigilancia con
+  `node scripts/tamano_html.mjs`.
+- Próxima acción: 6.ª auditoría independiente. No fusionar ni publicar sin autorización.
+
 ## Estado actual (2026-12-23) — QA FASE 3 · P0, 5.ª RONDA (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
 - 4.ª auditoría independiente (R4-01 … R4-19) resuelta con código (`ced9c81`) y pruebas negativas: cambios durante la
   sincronización ya no se pierden; restricciones de seguridad simultáneas se unen; el plan sincronizado se valida;

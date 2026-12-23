@@ -2,8 +2,8 @@
  "ronda": 5,
  "auditoria": "4.ª auditoría independiente del PR #4 (7688def), R4-01 a R4-19",
  "app": "app",
- "html_sha": "62f0263f7f0b",
- "base_commit": "ced9c81",
+ "html_sha": "fc8ddd974a6c",
+ "base_commit": "6ea7441",
  "html_igual_a_commit": true,
  "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
  "reloj": "2027-01-04T10:00:00-03:00",
@@ -68,12 +68,10 @@
       "sync": {
        "ok": true,
        "bajadas": 0,
-       "subidas": 1
+       "subidas": 2
       },
       "A": {
-       "sucio": [
-        "despensa"
-       ],
+       "sucio": [],
        "lotes": [
         "lot-antes",
         "lot-put"
@@ -294,9 +292,7 @@
      "estatura": 177
     },
     "put": {
-     "sucio": [
-      "despensa"
-     ],
+     "sucio": [],
      "lotes": [
       "lot-antes",
       "lot-put"
@@ -420,7 +416,7 @@
      ]
     }
    },
-   "ms": 6571
+   "ms": 8080
   },
   {
    "id": "FIN-R5",
@@ -528,14 +524,14 @@
      "ok": true,
      "detalle": {
       "lote1": {
-       "id": "myhaefsd0su8b",
+       "id": "myhaeg54ynhir",
        "inicial": 1000,
        "ahora": 860
       },
       "lote": 860,
       "compromisos": [
        {
-        "lote": "myhaefsd0su8b",
+        "lote": "myhaeg54ynhir",
         "anulado": false
        }
       ]
@@ -545,23 +541,23 @@
      "nombre": "R4-07 · comprar otra vez crea OTRO lote y otro compromiso (cada uno con su lote); deshacer la segunda quita solo su lote intacto; todo sigue igual al recargar",
      "ok": true,
      "detalle": {
-      "L1": "myhaefsd0su8b",
+      "L1": "myhaeg54ynhir",
       "dosCompras": {
        "lotes": [
-        "myhaefsd0su8b",
-        "myhaegekkaq1u"
+        "myhaeg54ynhir",
+        "myhaegup6hghi"
        ],
        "comp": [
-        "myhaefsd0su8b",
-        "myhaegekkaq1u"
+        "myhaeg54ynhir",
+        "myhaegup6hghi"
        ]
       },
       "trasDeshacerYRecargar": {
        "lotes": [
-        "myhaefsd0su8b"
+        "myhaeg54ynhir"
        ],
        "vivos": [
-        "myhaefsd0su8b"
+        "myhaeg54ynhir"
        ],
        "anulados": 1
       }
@@ -631,7 +627,7 @@
     },
     "legado": "revision",
     "l1": {
-     "id": "myhaefsd0su8b",
+     "id": "myhaeg54ynhir",
      "inicial": 1000,
      "ahora": 860
     },
@@ -639,32 +635,32 @@
      "lote": 860,
      "compromisos": [
       {
-       "lote": "myhaefsd0su8b",
+       "lote": "myhaeg54ynhir",
        "anulado": false
       }
      ]
     },
     "l2": {
      "lotes": [
-      "myhaefsd0su8b",
-      "myhaegekkaq1u"
+      "myhaeg54ynhir",
+      "myhaegup6hghi"
      ],
      "comp": [
-      "myhaefsd0su8b",
-      "myhaegekkaq1u"
+      "myhaeg54ynhir",
+      "myhaegup6hghi"
      ]
     },
     "l3": {
      "lotes": [
-      "myhaefsd0su8b"
+      "myhaeg54ynhir"
      ],
      "vivos": [
-      "myhaefsd0su8b"
+      "myhaeg54ynhir"
      ],
      "anulados": 1
     }
    },
-   "ms": 6339
+   "ms": 7151
   },
   {
    "id": "MENU-R5",
@@ -1415,7 +1411,7 @@
      "caja": 33051
     }
    },
-   "ms": 15316
+   "ms": 17754
   },
   {
    "id": "PORC-R5",
@@ -1792,7 +1788,7 @@
      "malos": []
     }
    },
-   "ms": 12173
+   "ms": 13170
   },
   {
    "id": "DAT-R5",
@@ -1905,7 +1901,7 @@
     "may": null,
     "sinF": null
    },
-   "ms": 626
+   "ms": 677
   },
   {
    "id": "PRES-R5",
@@ -2031,7 +2027,7 @@
      "pago": "2026-12-31"
     }
    },
-   "ms": 2776
+   "ms": 3054
   },
   {
    "id": "CAJA-R5",
@@ -2104,7 +2100,7 @@
      "caja": 0
     }
    },
-   "ms": 979
+   "ms": 1128
   },
   {
    "id": "PERS-R5",
@@ -2116,7 +2112,7 @@
      "detalle": [
       {
        "conflicto": 1,
-       "lote": "myhaecvmh8o74",
+       "lote": "myhaecxsxwq63",
        "loteExiste": true,
        "inicial": 1000,
        "porciones": 1.6,
@@ -2125,7 +2121,7 @@
       },
       {
        "conflicto": 1,
-       "lote": "myhaecvmh8o74",
+       "lote": "myhaecxsxwq63",
        "loteExiste": true,
        "inicial": 1000,
        "porciones": 1.6,
@@ -2134,7 +2130,7 @@
       },
       {
        "conflicto": 1,
-       "lote": "myhaecvmh8o74",
+       "lote": "myhaecxsxwq63",
        "loteExiste": true,
        "inicial": 1000,
        "porciones": 1.6,
@@ -2147,7 +2143,7 @@
    "actual": {
     "f0": {
      "conflicto": 1,
-     "lote": "myhaecvmh8o74",
+     "lote": "myhaecxsxwq63",
      "loteExiste": true,
      "inicial": 1000,
      "porciones": 1.6,
@@ -2156,7 +2152,7 @@
     },
     "f1": {
      "conflicto": 1,
-     "lote": "myhaecvmh8o74",
+     "lote": "myhaecxsxwq63",
      "loteExiste": true,
      "inicial": 1000,
      "porciones": 1.6,
@@ -2165,7 +2161,7 @@
     },
     "f2": {
      "conflicto": 1,
-     "lote": "myhaecvmh8o74",
+     "lote": "myhaecxsxwq63",
      "loteExiste": true,
      "inicial": 1000,
      "porciones": 1.6,
@@ -2173,7 +2169,7 @@
      "hoy": "2027-01-04"
     }
    },
-   "ms": 2742
+   "ms": 2944
   },
   {
    "id": "A11Y-R5",
@@ -2265,7 +2261,7 @@
      "fondoLibre": true
     }
    },
-   "ms": 2796
+   "ms": 3485
   }
  ]
 }

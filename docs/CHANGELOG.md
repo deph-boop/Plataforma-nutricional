@@ -1,4 +1,20 @@
 # Cambios
+## 2026-12-23 · QA fase 3 · P0, 6.ª ronda (rama qa/fase-3-p0, borrador, sin publicar)
+- app: la sincronización copia los datos antes de subir; un cambio hecho mientras baja o sube se reintenta y no se pierde.
+- app: al combinar dos equipos, la edad desconocida y las situaciones protegidas se conservan y quedan por revisar.
+- app: el plan se revisa apenas llega una alergia, aunque falle una petición posterior.
+- app: una compra desconocida nunca aprueba el plan.
+- app: una sola regla de alérgenos; un producto envasado sin etiqueta revisada no es seguro.
+- app: los pagos se reparten uno a uno, con pagos parciales y diferencias confirmadas.
+- app: las correcciones de boletas se guardan como eventos.
+- app: los lotes consumidos se conservan y los consumos de dos equipos se suman.
+- app: un solo validador de precios chilenos; desconocido nunca es 0 en el dinero.
+- app: el menú barato usa el stock por fecha; la lista aplicada es igual a la cotización de la tienda.
+- app: el reparto nunca supera lo preparado.
+- app: el envase grande exige vida útil también congelado; «amasado» ya no se lee como «asado».
+- qa/fase3: ronda6.mjs (81 comprobaciones) y evidencia antes/después.
+- scripts: tamano_html.mjs.
+- docs: MODULOS.md.
 ## 2026-12-23 · QA fase 3 · P0, 5.ª ronda (rama qa/fase-3-p0, borrador, sin publicar)
 - app: sincronización sin perder cambios hechos mientras baja o sube; alergias e integrantes cambiados a la vez se
   unen; el plan que llega se revisa con las alergias sincronizadas.

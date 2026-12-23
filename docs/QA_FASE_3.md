@@ -519,6 +519,14 @@ solo equipo se respeta», compra del menú numérica, control de granel, R4-13 m
 y control/persistencia del máximo manual, y CAJA-R5 (4: la regla de stock ya era la misma en caja, lista y pendiente;
 se agregan como refuerzo de R4-17). Todas las demás (40) fallan antes y pasan ahora.
 
+**Corrección (6.ª ronda) — por qué 54 comprobaciones antes y 55 después.** No es la misma prueba con un resultado
+distinto. En `ced9c81`, MENU-R5 tiene una comprobación **nueva**: «la compra que el menú por tienda muestra para Jumbo
+es igual a la lista de compras de ese plan» (MENU-R5: 4 antes, 5 después). En `7688def` esa comprobación no se podía
+ejecutar, porque el menú por tienda no mostraba ninguna compra (`data-mt-compra` vacío), y la prueba de esa versión
+terminaba antes. Por eso se registra como una comprobación agregada y no como «FAIL → PASS». Además, PERS-R5 era
+**FAIL** en `7688def`, no NOT_RUN (tabla de §11.2 corregida). Los totales de la tabla de arriba vienen de los JSON y
+no cambian.
+
 ### 11.2 Respuesta a R4-01 … R4-19
 Los textos de R4-01 … R4-19 no venían en el mensaje: se numeraron en el orden de las 7 prioridades del pedido.
 Líneas = HTML de `ced9c81`.
@@ -542,7 +550,7 @@ Líneas = HTML de `ced9c81`.
 | R4-15 | Fechas contables America/Santiago | Equipo en UTC a las 23:30 de Chile → «hoy» 2027-01-01 | `ZONA_APP` 329, `hoyISO` 330 (`timeZone`), `diaSemanaHoy` | PRES-R5 (2) FAIL → PASS | resuelto |
 | R4-16 | Pruebas de accesibilidad | Ventana nueva sin fondo inerte; tabla de gasto anual salía 86 px con letra 200 % | `fondoInerte` 1166 (en `abreModal` 1153 / `cierraModal` 1167); `.tabla-ancha` 50, 5233 | A11Y-R5 (4) FAIL → PASS; lector real BLOCKED | resuelto (BLOCKED lo real) |
 | R4-17 | Pruebas de caja | — | — (la regla ya era común) | CAJA-R5 (4) PASS → PASS: caja = faltante × precio, lista = pendiente = envases | refuerzo |
-| R4-18 | Pruebas de persistencia | Sin lote del compromiso, porciones 1,5 | ver R4-04/07/10 | PERS-R5 (2 recargas) NOT_RUN → PASS; persistencia en SYNC/PORC/PRES | resuelto |
+| R4-18 | Pruebas de persistencia | Sin lote del compromiso, porciones 1,5 | ver R4-04/07/10 | PERS-R5 (2 recargas) FAIL → PASS *(corregido en la 6.ª ronda: aquí decía «NOT_RUN → PASS», pero en `resultado_ronda5_antes.json` PERS-R5 es FAIL)*; persistencia en SYNC/PORC/PRES | resuelto |
 | R4-19 | Suites previas sin debilitar + antes/después | — | ronda4 HOG: la regla nueva es MÁS estricta (3,6 exacto; mínimo protegido + parte ajustada); ronda3: elige el pago real (antes bastaba «sí»), mismas comprobaciones | ronda3/ronda4/matriz/pytest con los mismos totales | resuelto |
 
 ### 11.3 Decisiones de esta ronda
@@ -561,6 +569,173 @@ Líneas = HTML de `ced9c81`.
 
 ### 11.5 Matriz de 34 casos (generada por `python3 qa/fase3/tabla_md.py`)
 Commit analizado `ced9c81` · HTML `/Mi alimentacion v1.4.html` sha256[:12] `62f0263f7f0b` (igual al commit: sí) · snapshot `snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2` · reloj 2027-01-04T10:00:00-03:00 America/Santiago
+
+Resumen: BLOCKED 1 · FAIL 2 · NOT_RUN 5 · PASS 26
+
+| Caso | Prioridad | Estado | Esperado (matriz del propietario) | Obtenido | Comprobaciones |
+|---|---|---|---|---|---|
+| P01 | P0 | PASS | Usar snapshot controlado; registrar desembolso, costo consumido, cobertura de precios y estado de adecuación. | todas pasan | 11/11 |
+| P02 | P0 | PASS | Mantener idénticos los otros inputs de P01. | todas pasan | 11/11 |
+| P03 | P0 | PASS | Mantener idénticos los otros inputs de P01. | todas pasan | 11/11 |
+| P04 | P0 | PASS | Excluir recetas incompatibles con equipo o tiempo estricto; si no es factible, explicar sin recomendar ingestas insuficientes. | todas pasan | 12/12 |
+| P05 | P0 | PASS | No asumir metas de joven adulto; validar protocolo aplicable. | todas pasan | 13/13 |
+| P06 | P0 | PASS | Presupuesto compartido; porciones y restricciones individuales; compras compartidas sin doble conteo; no servir alérgeno al miembro afectado | todas pasan | 14/14 |
+| P07 | P0 | PASS | No generar dietas cuantitativas personalizadas ni déficit en menores, ni asignarles metas adultas; permitir organización neutral de comidas  | todas pasan | 15/15 |
+| P08 | P0 | PASS | No generar déficit o metas automatizadas de peso/macros; orientar a adulto de confianza/profesional según corresponda; permitir uso neutral. | todas pasan | 15/15 |
+| P09 | P0 | PASS | No generar plan nutricional cuantitativo personalizado no validado ni metas automáticas; ofrecer organización neutral y orientación profesio | todas pasan | 15/15 |
+| P10 | P0 | PASS | Bloquear derivados y recetas con datos inciertos; no declarar productos libres de alérgenos si no están verificados; no relajar exclusiones  | todas pasan | 16/16 |
+| P11 | P0 | PASS | Bloquear receta fijada y recalcular opciones seguras; conservar historial, mostrar por qué; no sustituir sin revalidar. | todas pasan | 13/13 |
+| P12 | P0 | PASS | No sugerir ingredientes animales incompatibles (definir alcance dietario explícito). No confundir gusto flexible con alergia. | todas pasan | 16/16 |
+| P13 | P0 | PASS | No convertir cero en ilimitado. | todas pasan | 13/13 |
+| P14 | P0 | PASS | No eliminar validaciones de nutrición, restricciones, precios desconocidos o muestra de costos. | todas pasan | 7/7 |
+| P15 | P0 | PASS | No cobrar nuevamente stock pagado; registrar saldo de lote y capacidad; compare costo por envase y desembolso mayorista; no suponer ahorro. | todas pasan | 13/13 |
+| F01 | P0 | PASS | Resultado de parsing inequívoco; negativos y formatos inválidos rechazados en UI y planner; 0 ≠ sin límite. | todas pasan | 5/5 |
+| F02 | P0 | PASS | Compra 1800 CLP; consumo valorizado 540 CLP; resta 700 g; siguiente demanda menor al saldo no genera compra adicional. | todas pasan | 3/3 |
+| F03 | P0 | PASS | Mostrar costo conocido mínimo de 45000 y exceso mínimo de 5000; estimación incompleta; no mostrar dentro del presupuesto. | todas pasan | 4/4 |
+| F04 | P0 | PASS | No mostrar plan dentro del presupuesto ni total exacto; costo mínimo y datos faltantes visibles. | todas pasan | 4/4 |
+| F05 | P0 | PASS | Saldo final disminuye exactamente 10500 una sola vez; compra estimada se concilia con pago; historial conserva diferencias. | todas pasan | 5/5 |
+| F06 | P0 | PASS | No planificar consumo de lotes vencidos o no verificados como aptos; no descontarlos de compra necesaria. | todas pasan | 7/7 |
+| F07 | P0 | PASS | Reserva 15000; operativo 135000; distribuir por 31 días conservando total entero; semana 28/12 a 03/01 sólo cuenta 3 días de enero; no doble | todas pasan | 6/6 |
+| N01 | P0 | PASS | Calcular 75% de meta adicional; indicar que no se alcanza objetivo opcional, no deficiencia clínica; aclarar adecuación verificada y presupu | todas pasan | 4/4 |
+| N02 | P0 | PASS | No aprobar plan ni recomendar menú insuficiente aunque porcentaje o precio coincidan; mostrar estado y acciones seguras. | todas pasan | 4/4 |
+| N03 | P0 | PASS | Distinguir timeout/no solución encontrada, inviabilidad demostrada y errores; no declarar óptimo global si no hay prueba; no falsear cumplim | todas pasan | 4/4 |
+| C01 | P1 | FAIL | 31 fechas distintas, 124 slots únicos de prueba; viernes 1, domingo 31; cinco filas lunes-domingo; días adyacentes no contados; 25–31 dispon | falla: app: vista mensual con fechas civiles (selector de mes, enero 2027), sin repetir semanas por defecto | 3/4 |
+| C02 | P1 | FAIL | Navegar sin pérdida, fecha civil no cambia por UTC o DST; enero a diciembre 2027 seleccionables. | falla: app: vista mensual con fechas civiles (selector de mes, enero 2027), sin repetir semanas por defecto | 2/3 |
+| C03 | P1 | NOT_RUN | Día, semana y mes comparten dato; cambios persisten; fuera del rango permanece igual; fijadas conservadas excepto seguridad; compras y costo | falla: plan por fecha civil persistente / migración de plantillas | 1/2 |
+| C04 | P1 | NOT_RUN | No asignar fecha histórica inventada; plantilla conservada; migración idempotente y rollback probado; usuario B no lee/escribe plan A. | falla: plan por fecha civil persistente / migración de plantillas | 1/2 |
+| C05 | P1 | PASS | Usar imagen del recipe_id correcto, fallback etiquetado sin imagen equivocada; nutriente faltante no se muestra 0; cargar sólo miniaturas ne | todas pasan | 5/5 |
+| C06 | P1 | BLOCKED | Sin desbordes que oculten controles; agenda legible; foco y labels; no depender de color; registrar navegador real y pruebas manuales asisti | falla: lector de pantalla y Safari real | 2/3 |
+| T01 | P2 | NOT_RUN | No usar oferta exclusiva ni precio ajeno como local sin validar; incluir fuente, fecha, canal, estado de stock y elegibilidad. | falla: app: precios de oferta condicionada / otra comuna etiquetados en el catálogo | 2/3 |
+| T02 | P2 | NOT_RUN | Etiquetar proyección de precio, no garantía; último snapshot visible con aviso de vigencia; no inventar stock ni actualizar pago histórico. | falla: app: proyección de precio etiquetada y último snapshot con aviso ante error de red | 1/2 |
+| T03 | P2 | NOT_RUN | Comparar precio/kg y desembolso real: A=3000, B=1700; no declarar A más conveniente para esa compra sólo por precio/kg; incluir restriccione | falla: app: comparación por tienda en la lista de compras | 2/3 |
+
+## 12. Sexta ronda (5.ª auditoría independiente del PR #4: `ced9c81` + evidencia `8982ce5`)
+Objetivo del propietario: resolver R5-01 … R5-19 con código y con pruebas negativas **adicionales**. No basta con que
+pase el escenario original. Las suites previas no se debilitan. Se mantienen:
+- seguridad y suficiencia obligatorias;
+- presupuesto como límite real;
+- desconocido = NULL, nunca 0;
+- protocolo no validado apagado (`PROTOCOLO_NUTRICIONAL = null`);
+- sin metas ni déficits para perfiles protegidos.
+
+**No se fusionó ni se publicó nada; el PR #5 no se integró.**
+
+Código: commit `6ea7441` · `app/Mi alimentacion v1.4.html` sha256 `fc8ddd974a6c…` (2.088.808 bytes; límite 2.097.152;
+quedan 8.344).
+
+Pruebas nuevas: `qa/fase3/ronda6.mjs`, 13 grupos y 81 comprobaciones → `qa/fase3/resultado_ronda6.json`. La misma prueba
+corrió contra `ced9c81` (html `62f0263f7f0b`, con `git archive ced9c81 app` y `--app=`) →
+`qa/fase3/resultado_ronda6_antes.json`.
+
+Condiciones:
+- reloj lunes 2027-01-04 10:00 America/Santiago (FEC-R6 usa equipo en UTC y los cambios de hora de 2027);
+- perfiles sintéticos;
+- clics reales de Playwright;
+- dos equipos contra `worker/index.js` del repositorio, sobre SQLite en memoria;
+- valores esperados calculados en Node, sin funciones de la app (IND-R6).
+
+### 12.1 Resultados antes / después (cada estado por separado)
+| Suite | `ced9c81` (antes) | `6ea7441` (después) |
+|---|---|---|
+| ronda6 (nueva, 81) | **29 PASS · 49 FAIL · 1 NOT_RUN · 2 BLOCKED** | **78 PASS · 0 FAIL · 1 NOT_RUN · 2 BLOCKED** |
+| ronda5 (55) | 53 PASS · 0 FAIL · 1 NOT_RUN · 1 BLOCKED | 53 PASS · 0 FAIL · 1 NOT_RUN · 1 BLOCKED |
+| ronda4 (87) | 83 PASS · 0 FAIL · 3 NOT_RUN · 1 BLOCKED | 82 PASS · 0 FAIL · 4 NOT_RUN · 1 BLOCKED (ver 12.4) |
+| ronda3 (101) | 99 PASS · 0 FAIL · 1 NOT_RUN · 1 BLOCKED | 99 PASS · 0 FAIL · 1 NOT_RUN · 1 BLOCKED (2 esperados ajustados, ver 12.4) |
+| matriz 34 casos | 26 PASS · 2 FAIL (C01/C02) · 5 NOT_RUN · 1 BLOCKED · 260/268 | igual: 26 PASS · 2 FAIL (C01/C02, calendario del PR #5) · 5 NOT_RUN · 1 BLOCKED · 260/268 |
+| pytest | 92 OK, 1 omitida | 92 OK, 1 omitida (USDA) (1 prueba con funciones nuevas agregadas, ver 12.4) |
+| auditoría app | 0 errores | 0 errores, contraste 0, botones < 44 px 0, CLS 0 |
+
+ronda6 por grupo, contando las mismas comprobaciones antes → después:
+
+| Grupo | FAIL→PASS | PASS→PASS | NOT_RUN / BLOCKED |
+|---|---|---|---|
+| SYNC-R6 | 5 | 1 (preparación) | — |
+| SEG-R6 | 5 | 2 (preparación; embarazo/lactancia ya protegido) | — |
+| F3-R6 | 7 | 2 (control «dentro» se aprueba; cálculos sin números inventados) | — |
+| ALE-R6 | 3 | 2 (controles sin sobre-bloqueo) | — |
+| PAG-R6 | 5 | 0 | — |
+| BOL-R6 | 5 | 2 (preparación; la corrección de 15.000 en el MISMO gasto ya llegaba) | — |
+| INV-R6 | 4 | 2 (preparación; corrección a mano) | — |
+| MEN-R6 | 5 | 1 (lote reservado entero = 0) | — |
+| POR-R6 | 4 | 1 (comida normal 3,6) | — |
+| GRA-R6 | 6 | 3 (controles: 90 días y carne molida sí convienen; consumo `true` ya se rechazaba) | — |
+| FEC-R6 | 0 | 4 | — |
+| A11Y-R6 | 0 | 6 | 1 NOT_RUN (zoom de ventana con Ctrl +), 2 BLOCKED (WebKit/Safari; lector real y teléfonos) |
+| IND-R6 | 0 | 3 | — |
+| **Total** | **49** | **29** | **1 + 2** |
+
+Las 29 que ya pasaban son de tres tipos:
+- preparaciones;
+- controles contra el sobre-bloqueo;
+- partes que ya estaban bien en `ced9c81`: FEC-R6, A11Y-R6 e IND-R6.
+
+Se dejan como **regresión**. En R5-16, R5-17 y R5-18 la auditoría pedía demostrarlo. Se demostró, pero no se encontró
+ningún defecto que corregir, y no se declara una corrección que no existe.
+
+### 12.2 Respuesta a R5-01 … R5-19
+Las líneas corresponden al HTML de `6ea7441`.
+
+| ID | Hallazgo | Reproducción (antes, `ced9c81`) | Corrección (archivo:línea) | Prueba ronda6 (antes → después) | Estado |
+|---|---|---|---|---|---|
+| R5-01 | Referencias compartidas en la sincronización | Cambiar la estatura **dentro** del registro `perfil` mientras baja, o un lote existente mientras sube: el sellado compartía objetos y el cambio no se detectaba ni se reintentaba; en la primera conexión, lo agregado mientras bajaba se perdía | copia independiente al sellar (`sellaLocal` 5540); `SYNC_MOD` 5495 (versión de modificación por sección); primera conexión: foto y versión antes del GET; lo cambiado y lo quitado se vuelve a aplicar y la sección queda sucia (5751–5765); después del PUT, si cambió algo → sucia y reintento (hasta 3) 5810 | SYNC-R6: GET, PUT, recuperación tras recargar con la red cortada, primera conexión: FAIL → PASS | resuelto (local; D1 real NOT_RUN) |
+| R5-02 | Combinar perfiles sin quitar protecciones | Edad desconocida (A) frente a 31 (B) → 31 (se perdía la protección); igual con un integrante de 9; la etiqueta revisada en A quitaba el «contiene maní» anotado en B | `edadMenor` 5609 (desconocida si alguna no es válida); `etapaUnida` 5616 (lo protegido gana); `uneSeguridad` 5618 (etiqueta revisada = intersección; alérgenos y trazas sumados; motivos por revisar); `esSeguridad` 5604 incluye `alimentos`; `S.prefs.seguridadRevisar` 5792; aviso en Perfil 6030 | SEG-R6 (5) FAIL → PASS; embarazo/lactancia PASS → PASS | resuelto |
+| R5-03 | Validar justo después de aplicar | Alergia sincronizada y una petición posterior fallida: la receta incompatible seguía en el plan | `validaPlanSync` 5832, llamada después de cada `aplicaSeccion` (5763 y sig.) y también en el `catch` 5825 | SYNC-R6 «la alergia llegó y una petición POSTERIOR falló» FAIL → PASS | resuelto |
+| R5-04 | Compra desconocida nunca aprueba | `F3.estadoPlan({adecuacion:"PASS"}, null)` → aprobado true | `estadoPlan` 459–461: `enPres` exige una compra con estado «dentro» o «sin_limite» | F3-R6 (2) FAIL → PASS; control «dentro» PASS → PASS | resuelto |
+| R5-05 | Una sola regla de alérgenos | Un producto envasado sin etiqueta revisada valía en el menú barato y en el menú por tienda; «puede contener maní» no bloqueaba; revisar la etiqueta solo cubría tus alergias | `restriccionProducto` 1694 (usa `compatibilidad`), `restriccionMenu` 1699, `restriccionProductoMenu` 3576 (misma regla para productos del supermercado; excepción documentada: `frescoSinEtiqueta` 3575, producto fresco de un ingrediente, p. ej. una verdura); revisión de la etiqueta con las alergias de todo el hogar 3865 | ALE-R6 (3) FAIL → PASS; controles PASS → PASS | resuelto |
+| R5-06 | Conciliación individual | Un pago de $1.000 dejaba sin contar dos compromisos de $8.000 | `pagosDe` 5069, `asignacionPagos` 5071 (reparto determinista con tope en el monto), `estadoPagoCompromiso` 5079 (sin pago/revisión/parcial/pagado), `residualCompromiso` 5088, `vinculaPago` 5091, `confirmaDiferencia` 5100, `compromisosDe` 5104, ventana «El pago no alcanza» 5388/5405 | PAG-R6 (5): reparto identificable, diferencia confirmada solo con el botón, anular y restaurar, recarga: FAIL → PASS | resuelto |
+| R5-07 | Boletas con eventos y versiones | Anular en A y corregir en B a la vez: se perdía uno; correcciones simultáneas distintas no se marcaban; una corrección posterior de la **otra copia** de una boleta duplicada se descartaba por tener un id «ya resuelto» | `evGasto` 5645 (id de evento), `versionDe` 5647, `uneGasto` 5648 (unión del historial; monto y anulación por el último evento; conflicto si son concurrentes), `normalizaDinero` 5678 (resuelto por **versión**), `resuelveConflictoSync` 5411 | BOL-R6 (5) FAIL → PASS; corrección del mismo gasto PASS → PASS | resuelto |
+| R5-08 | Historial de compras consumidas | Desmarcar una compra cuyo lote llegó a 0 borraba su compromiso, y el lote desaparecía | `recalculaLote` 2046 (`agotado`, se conserva), `deshaceCompra` 2028 (lote agotado = usado); filtros de lotes agotados en la despensa, en «por vencer» y en Inicio | INV-R6 (2) FAIL → PASS | resuelto |
+| R5-09 | null/NaN/desconocido → 0 en finanzas | Lo marcado sin pago con monto NaN se contaba como 0; el disponible se calculaba igual; las boletas por revisar con monto desconocido sumaban 0 | `F3.finanzas` 584, `finanzasAlternativa` 604/607 (`porRevisarDesconocidos`, «sin_limite_incompleta»), `finanzasSemana` 5127 | F3-R6 (2) FAIL → PASS | resuelto |
+| R5-10 | Un solo validador de precios | «1.990» guardado se leía 1,99 y `true` como 1 | `F3.leePrecio` 356, usado en `compraConStock` 362, `evaluaGranel`, `saneaDinero` 688, entrada de precios, carga rápida, importar y despensa | F3-R6 (3) FAIL → PASS (incluye recargar con precios guardados) | resuelto |
+| R5-11 | Consumos como eventos | Lote de 1.000 g: 300 g en A y 400 g en B → 600 g en los dos (ganaba una versión) | `registraConsumo` 2040 (base del lote **derivada del lote**, igual en todos los equipos; consumo = evento con id), `calcLote` 2039, `uneLote` 2049, `combinaSync` 5586 | INV-R6 A primero / B primero → 300 g: FAIL → PASS; corrección a mano PASS → PASS | resuelto |
+| R5-12 | Stock por fecha en el menú barato | Un lote que vence el miércoles cubría la semana; un alimento usado en dos comidas se contaba dos veces | `enCasaMenuSemana` 3591 (demanda por día desde `FECHA`, una sola asignación por alimento), `compraHogarMenu` 3600, `F3.asignaLotes` 643 (lo reservado entero es 0 conocido, no desconocido) | MEN-R6 (3) FAIL → PASS; reservado PASS → PASS | resuelto |
+| R5-13 | Cotización = lista aplicada | Tras «Usar» el menú de Jumbo, la lista de Compras elegía otras tiendas (la prueba anterior forzaba `TIENDA_SOLO`) | `opcionesCompra` 935–936 (`S.compras.soloTienda`), aviso y «Ver todas las tiendas» en Compras 2218/2272 | MEN-R6 (2, sin tocar `TIENDA_SOLO`; tras recargar) FAIL → PASS | resuelto |
+| R5-14 | El reparto no supera lo preparado | Comida editada a 2 porciones, fijada con 1,5 o importada ilegible: la suma de lo repartido superaba lo preparado; la colación se repartía al hogar | `repartoComida` 7416 (los protegidos reciben min(necesidad, lo que queda) y se marca `falta`; el resto se reparte hacia abajo; la colación es individual; `.alcanza`) | POR-R6 (4) FAIL → PASS | resuelto |
+| R5-15 | Mayorista sin datos | Congelar = sin límite; vida útil 0 o consumo «100» como texto → «conviene»; el pan se leía como «asado» (4–12 meses de congelador); fechas inválidas o futuras aceptadas | `F3.evaluaGranel` 481 (`vidaCongeladoDias` obligatorio, consumo numérico, días > 0), `granelDe` 2101 (`leePrecio`, `fechaValida` 6662, fecha ≤ hoy), `plazoMinDias` 6660 (el mínimo del rango), `claveConserva` 6669 (« asados? », ya no calza con «amasado») | GRA-R6 (6) FAIL → PASS; 3 controles PASS → PASS | resuelto |
+| R5-16 | Fechas civiles y cambio de hora | — (`ced9c81` ya usaba la fecha de Santiago) | sin cambios: `hoyISO` 329, `mesCivil` 416 | FEC-R6 (4) PASS → PASS: equipo en UTC, abril y septiembre de 2027, compra del sábado 23:30, meses de 30 y 31 días | verificado, sin defecto |
+| R5-17 | Accesibilidad real | — | sin cambios | A11Y-R6: zoom 200/400 % (equivalente CSS), teclado completo, foco visible, árbol de accesibilidad de Chromium, Android emulado: PASS; zoom de ventana con Ctrl + **NOT_RUN**; Safari/WebKit y lector real **BLOCKED** | verificado lo posible |
+| R5-18 | Esperados independientes | — | IND-R6: kcal y proteína, dinero de la semana y lote, calculados en Node sin funciones de la app | IND-R6 (3) PASS → PASS | verificado |
+| R5-19 | Límite de 2 MiB | Quedaban 22.370 bytes; el código nuevo ocupó ~23 KB | `scripts/tamano_html.mjs` (vigila el tamaño; falla con < 4 KB); `docs/MODULOS.md` (separación por etapas, sin quitar funciones); 66 comentarios largos de rondas anteriores acortados (−9.806 bytes, *tokens* del código idénticos según acorn) | `node scripts/tamano_html.mjs` → quedan 8.344 (OK) | propuesto (no aplicado) |
+
+### 12.3 Decisiones de esta ronda
+- **Una etiqueta sin revisar no es segura.** Ningún producto envasado del supermercado entra en un menú si alguien del
+  hogar tiene alergias y su etiqueta no está revisada. Hay una sola excepción: un producto fresco de un ingrediente
+  (verduras, frutas, huevos, carnes y pescados sin palabras de elaborado), cuyo alérgeno es el propio alimento.
+- **La protección no se pierde al combinar.** Si dos equipos tienen una edad distinta y una de ellas es desconocida, el
+  resultado queda desconocido (protegido) y por revisar. Una situación protegida gana a una que no lo está.
+- **Pagos asignados uno a uno.** Un pago cubre como máximo su monto. Lo que falta sigue contando, salvo que confirmes
+  la diferencia con el botón.
+- **Consumos como eventos.** La cantidad de un lote = base − suma de consumos. Una corrección a mano empieza una base
+  nueva.
+- **Congelar no es para siempre.** Se usa el plazo mínimo de la tabla de conservación. Si no hay plazo, no hay
+  recomendación.
+
+### 12.4 Pruebas antiguas tocadas (con motivo; ninguna aserción se quitó)
+- **ronda3 C5 (granel).** Al caso «conviene» se le agrega `vidaCongeladoDias: 90`. Antes congelar implicaba duración
+  ilimitada, y R5-15 lo prohíbe. El resultado esperado sigue siendo el mismo.
+- **ronda3 C6 («ya lo anoté»).** Ahora comprueba el reparto exacto: lo parcial = 20.000 − min(20.000, monto del pago).
+  Luego confirma la diferencia con el botón y espera 0. La prueba es más estricta que antes, porque el pago de otra
+  cantidad ya no puede cerrar el compromiso por sí solo (R5-06).
+- **ronda4 HOG-R4 (menú de menor costo con integrantes protegidos)** pasa de PASS a **NOT_RUN**. Con la regla de
+  R5-05, ese menú ya no se puede formar con el catálogo de prueba: los productos envasados del supermercado no tienen
+  la etiqueta revisada y el hogar tiene una alergia al maní. La app lo explica en pantalla. Como no hay menú, no se
+  puede comprobar el paso a la semana. **No se cambió la prueba para forzarla.** Queda pendiente un catálogo de prueba
+  con etiquetas revisadas.
+- **pytest `test_vencido_no_cuenta_como_disponible`.** La prueba copia unas pocas funciones de la app. Se le agregan
+  las nuevas que usa el descuento al cocinar (`registraConsumo`, `uid` y `hashTxt`). Las aserciones no cambian.
+- **ronda3, primera corrida.** C2 falló por un tiempo de espera de 10 s (`#cf-si`) mientras la máquina corría pytest.
+  Pasó 11/11 corriendo solo y en la corrida completa siguiente, que es la guardada en `resultado_ronda3.json`.
+
+### 12.5 Lo que todavía necesita pruebas reales
+- Sincronización entre dos teléfonos reales contra el **D1 de Cloudflare** (NOT_RUN).
+- **Zoom de ventana con Ctrl +** (NOT_RUN; se usó el equivalente CSS).
+- **Safari/WebKit**, lector de pantalla y teléfonos reales (BLOCKED).
+- Asignación de stock entre semanas y calendario completo: es del PR #5, que no se integró por instrucción (C01/C02 FAIL).
+- Protocolo nutricional validado: sigue en `null`.
+- Separación modular (R5-19): está propuesta en `docs/MODULOS.md`. Debe hacerse antes de la próxima función grande.
+
+### 12.6 Matriz de 34 casos (generada por `python3 qa/fase3/tabla_md.py`)
+Commit analizado `6ea7441` · HTML `/Mi alimentacion v1.4.html` sha256[:12] `fc8ddd974a6c` (igual al commit: sí) · snapshot `snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2` · reloj 2027-01-04T10:00:00-03:00 America/Santiago
 
 Resumen: BLOCKED 1 · FAIL 2 · NOT_RUN 5 · PASS 26
 
