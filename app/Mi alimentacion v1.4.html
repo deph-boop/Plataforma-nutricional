@@ -323,7 +323,7 @@ if(window.__ARRANQUE_BLOQUEADO) throw new Error("arranque bloqueado: " + window.
    abierta (ma_pestanas: versión + latido cada 5 s). Si hay otra pestaña viva con una versión MÁS NUEVA, esta queda solo
    para mirar: no guarda en el teléfono ni sincroniza, y pide recargar. Abrir una versión anterior cuando no hay otra
    más nueva abierta (volver atrás tras un problema) sí está permitido. */
-const VERSION_APP = "2026-12-24-r7", PESTANA = Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const VERSION_APP = "2026-12-26-r8", PESTANA = Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 let SOLO_LECTURA = null;
 (()=>{ const set0 = Storage.prototype.setItem, K = "ma_pestanas";
   Storage.prototype.setItem = function(k, v){ if(SOLO_LECTURA && this===window.localStorage && String(k).startsWith("ma_") && k!==K) return; return set0.call(this, k, v); };
@@ -867,6 +867,48 @@ const S = {
   tiendas:TIENDAS_BASE,
   alimentos:[], precios:[], recetas:[], plan:{}, registro:[], compras:{marcados:[],tienda:""}, despensa:[]
 };
+const S_FABRICA = JSON.parse(JSON.stringify(S));   // 8.ª ronda (R7-04): valores de fábrica, para un propietario sin datos
+
+/* ---------- 8.ª ronda (R7-04 · R7-24): almacenamiento por PROPIETARIO, con esquema versionado ----------
+   Antes todo vivía en claves compartidas (ma_perfil, ma_prefs, ma_sync, ma_seg_revisar…): al cambiar de cuenta en el
+   mismo teléfono, los datos, avisos, respaldos y la cuarentena de una cuenta quedaban a la vista (y se podían subir) en
+   otra. Ahora cada propietario tiene su espacio: ma_8/<propietario>/<nombre>. Propietario = «c-» + huella del código de
+   la cuenta, o «local» (datos sin cuenta). ma_8/dueno dice cuál está activo y ma_8/esquema anota la migración.
+   Migración desde ma_*: NO destructiva (las claves antiguas quedan como estaban, para volver atrás), idempotente (solo
+   copia lo que falta) y segura ante cortes (la marca se escribe al final; si se corta, se repite sin duplicar).
+   Las versiones antiguas de la app solo conocen ma_*: ya no pueden pisar los datos de esta versión en el teléfono. */
+const ESQUEMA_LOCAL = 8, ALM_PRE = "ma_8/", ALM_NOMBRES = [...CLAVES, "sync", "seg_revisar", "respaldo_antes_sync", "plan_cuarentena"];
+function huellaCorta(t){ let h1 = 0x811c9dc5, h2 = 0x01000193; const s = String(t);
+  for(let i=0; i<s.length; i++){ const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619); h2 = Math.imul(h2 ^ c, 2246822519); }
+  return ((h1>>>0).toString(36) + (h2>>>0).toString(36)); }
+const duenoDeCodigo = c => { const x = String(c||"").toUpperCase().replace(/[^A-Z0-9]/g, ""); return x ? "c-" + huellaCorta("ma-cuenta|" + x) : "local"; };
+let DUENO = "local", ESQUEMA_ERROR = null;
+/* 8.ª ronda (R7-05): lo último que ESTA pestaña leyó o escribió de cada sección. Si otra pestaña (de la misma versión)
+   escribe la misma sección, se combinan registro por registro: lo que esta cambió desde esa base se aplica sobre lo de la
+   otra; nada de la otra se pisa con una copia vieja en memoria. */
+const BASE_PESTANA = {};
+const duenoMigrado = () => { try{ return (JSON.parse(localStorage.getItem(ALM_PRE + "esquema")||"null")||{}).dueno || null; }catch(e){ return null; } };
+const claveLocal = (nombre, d) => ALM_PRE + (d || DUENO) + "/" + nombre;
+const ALM = {
+  raw: (nombre, d) => { try{ return localStorage.getItem(claveLocal(nombre, d)); }catch(e){ return null; } },
+  get: (nombre, d) => { try{ const r = localStorage.getItem(claveLocal(nombre, d)); return r==null ? null : JSON.parse(r); }catch(e){ return null; } },
+  set: (nombre, v, d) => { try{ const j = JSON.stringify(v); localStorage.setItem(claveLocal(nombre, d), j); if(!d || d===DUENO) BASE_PESTANA[nombre] = j; return true; }catch(e){ return false; } },
+  del: (nombre, d) => { try{ localStorage.removeItem(claveLocal(nombre, d)); }catch(e){} },
+  hay: d => ALM_NOMBRES.some(nm=>nm!=="sync" && ALM.raw(nm, d)!=null) };
+(function migraEsquemaLocal(){
+  try{
+    const esq = JSON.parse(localStorage.getItem(ALM_PRE + "esquema") || "null"), d0 = localStorage.getItem(ALM_PRE + "dueno");
+    if(esq && esq.version >= ESQUEMA_LOCAL && d0){ DUENO = d0; return; }
+    let s = null; try{ s = JSON.parse(localStorage.getItem("ma_sync")); }catch(e){}
+    const d = d0 || duenoDeCodigo(s && s.codigo), copiadas = {};
+    ALM_NOMBRES.forEach(nm=>{ const viejo = localStorage.getItem("ma_" + nm); if(viejo==null) return;
+      if(localStorage.getItem(claveLocal(nm, d))==null) localStorage.setItem(claveLocal(nm, d), viejo);
+      copiadas[nm] = huellaCorta(viejo); });
+    localStorage.setItem(ALM_PRE + "dueno", d);
+    localStorage.setItem(ALM_PRE + "esquema", JSON.stringify({version: ESQUEMA_LOCAL, desde: "ma_*", dueno: d, fecha: new Date().toISOString(), copiadas, app: VERSION_APP}));
+    DUENO = d;
+  }catch(e){ ESQUEMA_ERROR = String(e && e.message || e); try{ DUENO = localStorage.getItem(ALM_PRE + "dueno") || "local"; }catch(_){} }
+})();
 
 let DB = null, sucio = {}, guardando = false;
 
@@ -891,22 +933,23 @@ function desempaca(doc){
 async function leer(clave){
   if(DB){
     try{
-      const d = await DB.doc("datos/"+clave).get();
-      const v = desempaca(d);
+      const d = await DB.doc("datos8/"+DUENO+"/"+clave).get();
+      let v = desempaca(d);
+      if((v===null || v===undefined) && duenoMigrado()===DUENO) v = desempaca(await DB.doc("datos/"+clave).get());   // ruta antigua: solo del propietario migrado
       if(v !== null && v !== undefined) return v;
     }catch(e){}
   }
   try{
-    const raw = localStorage.getItem("ma_"+clave);
+    const raw = ALM.raw(clave);   // 8.ª ronda (R7-04): del propietario activo
     if(raw) return JSON.parse(raw);
   }catch(e){}
   return null;
 }
 async function escribir(clave){
   const v = S[clave];
-  try{ localStorage.setItem("ma_"+clave, JSON.stringify(v)); }catch(e){}
+  ALM.set(clave, v);
   if(DB){
-    try{ await DB.doc("datos/"+clave).set({v}); }catch(e){}
+    try{ await DB.doc("datos8/"+DUENO+"/"+clave).set({v}); }catch(e){}
   }
 }
 /* 8.ª ronda (R7-01): secciones que este equipo NUNCA guardó (valores de fábrica, p. ej. la edad 30 del perfil inicial). No son
@@ -916,10 +959,9 @@ var SIN_DATOS_PROPIOS = new Set();
    vez, a la composición que el alimento tiene en este equipo al actualizar. Las que lleguen después sin versión (de un
    equipo con la versión antigua) no valen: hay que volver a revisar. Idempotente (marca por cuenta en ma_etq_v8). */
 function sellaEtiquetasAntiguas(){
-  try{ const marca = "ma_etq_v8" + (typeof SYNC!=="undefined" && SYNC && SYNC.codigo ? ":" + hashTxt(String(SYNC.codigo)) : "");
-    if(localStorage.getItem(marca)) return; let n = 0;
+  try{ if(ALM.raw("etq_v8")) return; let n = 0;   // una vez por propietario
     (S.alimentos||[]).forEach(a=>{ if(a && a.etiquetaOk && !a.etiquetaOk.version && !compConflictoVivo(a)){ a.etiquetaOk.version = versionComposicion(a); n++; } });
-    localStorage.setItem(marca, "1"); if(n) guardar("alimentos"); }catch(e){} }
+    ALM.set("etq_v8", {fecha: new Date().toISOString(), selladas: n}); if(n) guardar("alimentos"); }catch(e){} }
 function guardar(...claves){
   if(SIN_DATOS_PROPIOS) claves.forEach(c=>SIN_DATOS_PROPIOS.delete(c));
   if(typeof COMPRA_MEMO!=="undefined") COMPRA_MEMO = null;   // QA fase 3: la compra estimada se recalcula tras cualquier cambio
@@ -934,7 +976,43 @@ function guardar(...claves){
   }, 250);
 }
 /* QA fase 3 (F05): si la página se cierra, recarga o pasa a segundo plano dentro de esos 250 ms, lo pendiente se… (detalle: docs/QA_FASE_3.md) */
-function guardaPendienteYa(){ Object.keys(sucio).forEach(c=>{ try{ localStorage.setItem("ma_"+c, JSON.stringify(S[c])); }catch(e){} }); }
+function guardaPendienteYa(){ Object.keys(sucio).forEach(c=>{ ALM.set(c, S[c]); }); }
+/* 8.ª ronda (R7-04): cambio de propietario. Lo pendiente se guarda en el propietario ANTERIOR, se cancela toda
+   sincronización en curso (SYNC_GEN; vigente() compara además el propietario) y se cargan los datos del nuevo (o los de
+   fábrica): nada de uno queda en memoria ni se sube en el otro. Avisos, respaldo y cuarentena son de cada propietario. */
+function cambiaDueno(nuevo){
+  if(!nuevo || nuevo===DUENO) return false;
+  guardaPendienteYa(); sucio = {};
+  if(typeof SYNC_GEN!=="undefined") SYNC_GEN++;
+  if(typeof SYNC_PROG!=="undefined") clearTimeout(SYNC_PROG);
+  DUENO = nuevo; try{ localStorage.setItem(ALM_PRE + "dueno", nuevo); }catch(e){}
+  SIN_DATOS_PROPIOS.clear();
+  CLAVES.forEach(k=>{ const v = ALM.get(k), f = JSON.parse(JSON.stringify(S_FABRICA[k])); BASE_PESTANA[k] = ALM.raw(k);
+    if(v==null){ S[k] = f; SIN_DATOS_PROPIOS.add(k); } else S[k] = Array.isArray(f) || typeof f!=="object" ? v : Object.assign(f, v); });
+  if(!S.tiendas || !S.tiendas.length) S.tiendas = TIENDAS_BASE;
+  SYNC = ALM.get("sync") || {};
+  if(typeof COMPRA_MEMO!=="undefined") COMPRA_MEMO = null; if(typeof CAL_MEMO!=="undefined") CAL_MEMO = new Map(); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
+  return true;
+}
+/* datos SIN cuenta («local») que pasan a una cuenta: solo por una decisión explícita (crear la cuenta con estos datos o
+   «sumar los datos de este equipo»). Se COPIAN (lo local queda igual, recuperable). */
+function adoptaLocal(nuevo){
+  if(DUENO!=="local" || !nuevo || nuevo==="local") return false;
+  guardaPendienteYa(); sucio = {};
+  ALM_NOMBRES.forEach(nm=>{ if(nm==="sync") return; const r = ALM.raw(nm, "local"); if(r!=null && ALM.raw(nm, nuevo)==null){ try{ localStorage.setItem(claveLocal(nm, nuevo), r); }catch(e){} } });
+  DUENO = nuevo; try{ localStorage.setItem(ALM_PRE + "dueno", nuevo); }catch(e){}
+  return true;
+}
+/* la sincronización solo corre si el código es del propietario activo. Un equipo sin cuenta al que se le asigna un código
+   por fuera de la interfaz (p. ej. una versión anterior que dejó ma_sync) se trata como «sumar este equipo»; datos de OTRA
+   cuenta nunca se suben con este código: se cambia de propietario. */
+function vinculaDueno(){
+  if(!SYNC.codigo) return;
+  const d = duenoDeCodigo(SYNC.codigo); if(d===DUENO) return;
+  const s = JSON.parse(JSON.stringify(SYNC));
+  if(DUENO==="local") adoptaLocal(d); else { cambiaDueno(d); SYNC = Object.assign(ALM.get("sync") || {}, s); }
+  guardaSync();
+}
 addEventListener("pagehide", guardaPendienteYa);
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="hidden") guardaPendienteYa(); });
 
@@ -5707,10 +5785,32 @@ function modalGasto(){
    Cada sección guarda la hora de su último cambio; al sincronizar gana la más nueva (por sección). */
 const SYNC_ALFA = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 const SYNC_PARTE = 900000;
-let SYNC = (()=>{ try{ return JSON.parse(localStorage.getItem("ma_sync")) || {}; }catch(e){ return {}; } })();
+/* 8.ª ronda (R7-05): versión del protocolo de escritura. El servidor anota la más alta que escribió en cada cuenta y
+   rechaza (426) las escrituras de versiones anteriores: una pestaña o un teléfono con la app antigua ya no puede pisar
+   lo que guardó esta versión, aunque no coopere. Leer sigue permitido. */
+const PROTO_SYNC = 8;
+let SYNC = ALM.get("sync") || {};   // 8.ª ronda (R7-04): la sincronización del propietario activo
 let SYNC_CORRE = null, SYNC_PROG = null;
 const SYNC_LLAVES = {};
-function guardaSync(){ if(typeof CAMBIANDO_DUENO!=="undefined" && CAMBIANDO_DUENO) return; try{ localStorage.setItem("ma_sync", JSON.stringify(SYNC)); }catch(e){} }   // Etapa 2: no escribe durante un cambio de cuenta
+/* 8.ª ronda (R7-05): dos pestañas de la misma cuenta guardan el MISMO estado de sincronización. Antes cada una lo
+   reemplazaba entero con su copia en memoria (una podía borrar la marca «falta subir» de la otra). Ahora se combinan:
+   sellos y lápidas por registro (gana el sello mayor, que solo crece), revisiones por máximo y «falta subir» por unión. */
+function mezclaSync(dest, src){   // trae a «dest» (en el mismo objeto: las referencias de una sincronización en curso siguen valiendo) lo más nuevo de «src»
+  if(!dest || !src || !src.codigo || (dest.codigo||null)!==(src.codigo||null)) return dest;
+  dest.L = Math.max(n(dest.L), n(src.L));
+  dest.rev = dest.rev || {}; Object.entries(src.rev||{}).forEach(([k,v])=>{ if(n(v) > n(dest.rev[k])) dest.rev[k] = v; });
+  dest.sucio = dest.sucio || {}; Object.keys(src.sucio||{}).forEach(k=>{ dest.sucio[k] = 1; });
+  dest.est = dest.est || {}; dest.tum = dest.tum || {};
+  const sello = (x, k, c) => { const ex = ((x.est||{})[k]||{})[c], tx = ((x.tum||{})[k]||{})[c];
+    const a = ex && [ex[1], ex[2]], b = tx && [tx[0], tx[1]]; return !a ? b : !b ? a : selloMayor(b, a) ? b : a; };
+  new Set([...Object.keys(src.est||{}), ...Object.keys(src.tum||{})]).forEach(k=>{
+    new Set([...Object.keys((src.est||{})[k]||{}), ...Object.keys((src.tum||{})[k]||{})]).forEach(c=>{
+      const s = sello(src, k, c), d = sello(dest, k, c); if(!s || !selloMayor(s, d) || (d && s[0]===d[0] && String(s[1])===String(d[1]))) return;
+      const ex = ((src.est||{})[k]||{})[c], tx = ((src.tum||{})[k]||{})[c], e = dest.est[k] = dest.est[k] || {}, u = dest.tum[k] = dest.tum[k] || {};
+      if(ex && (!tx || selloMayor([ex[1], ex[2]], [tx[0], tx[1]]))){ e[c] = ex; delete u[c]; } else { u[c] = tx; delete e[c]; } }); });
+  return dest;
+}
+function guardaSync(){ const g = ALM.get("sync"); if(g && g.codigo && g.codigo===SYNC.codigo) mezclaSync(SYNC, g); ALM.set("sync", SYNC); }
 function nuevoCodigo(){ return [...crypto.getRandomValues(new Uint8Array(20))].map(x=>SYNC_ALFA[x%32]).join("").match(/.{5}/g).join("-"); }
 function limpiaCodigo(t){
   const c = String(t||"").toUpperCase().replace(/[\s\-_.]/g,"");
@@ -5762,7 +5862,7 @@ const SYNC_ARR = ["tiendas","alimentos","precios","recetas","registro","despensa
 let SYNC_MOD = {};
 const SYNC_MAPAS = {compras:["marcados","pagados","quitados","tiendaItem","aDespensa"], prefs:["presMeses","consumoHabitual"]};
 const SYNC_LISTAS = {prefs:["gastos","boletasRevision","miembros","planBloqueadas"], compras:["compromisos"]};
-const duenoSync = () => typeof duenoDatos==="function" ? duenoDatos() : "";
+const duenoSync = () => DUENO;   // 8.ª ronda (R7-04): una sincronización que empezó con otro propietario se corta
 const cambiandoCuenta = () => typeof CAMBIANDO_DUENO!=="undefined" && !!CAMBIANDO_DUENO;
 /* 7.ª ronda (R6-22): las lápidas (registros borrados) ya NO se descartan por cantidad (antes, pasadas 5.000, lo borrado
    más antiguo podía volver desde un equipo que aún lo tenía). Solo se descartan las de más de 400 días (riesgo documentado:
@@ -5904,9 +6004,9 @@ function vuelcaConflictos(recs){ const cambia = [];
 /* 7.ª ronda (R6-02): los avisos de seguridad por revisar viven en su PROPIA clave del teléfono (ma_seg_revisar), no dentro
    de «prefs»: aplicar otra versión de prefs (sincronización, versión 1, respaldo) ya no los borra. Solo «Ya lo revisé»
    los quita. Los que llegaran dentro de prefs (versiones anteriores) se suman aquí. */
-const SEG_AVISOS_K = "ma_seg_revisar";
+const SEG_AVISOS_K = "seg_revisar";   // 8.ª ronda (R7-04): nombre dentro del espacio del propietario (ALM)
 const idAviso = x => hashTxt([x.k, x.c, (x.motivos||[]).join("|"), x.fecha||""].join("·"));
-function leeAvisosLocal(){ let a; try{ a = JSON.parse(localStorage.getItem(SEG_AVISOS_K)); }catch(e){} return Array.isArray(a) ? {avisos:a, revisados:[]} : (a && typeof a==="object" ? {avisos: a.avisos||[], revisados: a.revisados||[]} : {avisos:[], revisados:[]}); }
+function leeAvisosLocal(){ let a = ALM.get("seg_revisar"); return Array.isArray(a) ? {avisos:a, revisados:[]} : (a && typeof a==="object" ? {avisos: a.avisos||[], revisados: a.revisados||[]} : {avisos:[], revisados:[]}); }
 /* une lo del teléfono con lo que llegó en prefs (de otros equipos); lo marcado «revisado» en cualquier equipo no vuelve */
 function avisosTodos(){ const L = leeAvisosLocal(), P = S.prefs || {};
   const rev = [...new Set([...L.revisados, ...(P.seguridadRevisados||[])])].slice(-200);
@@ -5914,12 +6014,12 @@ function avisosTodos(){ const L = leeAvisosLocal(), P = S.prefs || {};
   return {avisos: Object.values(m).filter(x=>!rev.includes(x.id)).slice(-20), revisados: rev}; }
 function avisosSeguridad(){ return avisosTodos().avisos; }
 /* guarda en el teléfono y vuelve a poner los avisos en prefs (para que lleguen a los otros equipos) si una sección los quitó */
-function reinyectaAvisos(){ const t = avisosTodos(); try{ localStorage.setItem(SEG_AVISOS_K, JSON.stringify(t)); }catch(e){}
+function reinyectaAvisos(){ const t = avisosTodos(); ALM.set("seg_revisar", t);
   if(!S.prefs) return; const a = t.avisos.length ? t.avisos : undefined, r = t.revisados.length ? t.revisados : undefined;
   if(JSON.stringify(S.prefs.seguridadRevisar)!==JSON.stringify(a) || JSON.stringify(S.prefs.seguridadRevisados)!==JSON.stringify(r)){
     if(a) S.prefs.seguridadRevisar = a; else delete S.prefs.seguridadRevisar; if(r) S.prefs.seguridadRevisados = r; else delete S.prefs.seguridadRevisados; guardar("prefs"); } }
-function anotaAvisosSeguridad(lista){ const L = leeAvisosLocal(); L.avisos = L.avisos.concat(lista.map(x=>Object.assign({}, x, {id: idAviso(x)}))); try{ localStorage.setItem(SEG_AVISOS_K, JSON.stringify(L)); }catch(e){} reinyectaAvisos(); }
-function borraAvisosSeguridad(){ const t = avisosTodos(); const L = {avisos: [], revisados: [...new Set([...t.revisados, ...t.avisos.map(x=>x.id)])].slice(-200)}; try{ localStorage.setItem(SEG_AVISOS_K, JSON.stringify(L)); }catch(e){} if(S.prefs) delete S.prefs.seguridadRevisar; reinyectaAvisos(); }
+function anotaAvisosSeguridad(lista){ const L = leeAvisosLocal(); L.avisos = L.avisos.concat(lista.map(x=>Object.assign({}, x, {id: idAviso(x)}))); ALM.set("seg_revisar", L); reinyectaAvisos(); }
+function borraAvisosSeguridad(){ const t = avisosTodos(); const L = {avisos: [], revisados: [...new Set([...t.revisados, ...t.avisos.map(x=>x.id)])].slice(-200)}; ALM.set("seg_revisar", L); if(S.prefs) delete S.prefs.seguridadRevisar; reinyectaAvisos(); }
 const rangoEstilo = e => { const x = typeof ESTILO_EXCLUYE!=="undefined" && ESTILO_EXCLUYE[e]; return x ? x.cats.length*1000 + x.pal.length : 0; };
 const estiloEstricto = (a, b) => !a ? (b || "") : !b ? a : rangoEstilo(a)!==rangoEstilo(b) ? (rangoEstilo(a) > rangoEstilo(b) ? a : b) : [a, b].sort()[0];
 /* etapa: una etapa protegida (embarazo, lactancia, condición, TCA) nunca se pierde frente a otra que no lo es; dos
@@ -6069,14 +6169,14 @@ function aplicaSeccion0(k, v){
   if(v===null || v===undefined) return;
   if(typeof CAMBIANDO_DUENO!=="undefined" && CAMBIANDO_DUENO) return;   // nunca se escribe en la cuenta que está entrando
   S[k] = v; if(SIN_DATOS_PROPIOS) SIN_DATOS_PROPIOS.delete(k);
-  if(k==="prefs"){ normalizaDinero(S.prefs); if(typeof semanaDesdeFechas==="function"){ S.plan = semanaDesdeFechas(semanaLunes()); try{ localStorage.setItem("ma_plan", JSON.stringify(S.plan)); }catch(e){} } }
+  if(k==="prefs"){ normalizaDinero(S.prefs); if(typeof semanaDesdeFechas==="function"){ S.plan = semanaDesdeFechas(semanaLunes()); ALM.set("plan", S.plan); } }
   if(k==="tiendas" && (!S.tiendas || !S.tiendas.length)) S.tiendas = TIENDAS_BASE;
   if(k==="despensa" && !Array.isArray(S.despensa)) S.despensa = [];
   if(k==="registro"){ if(!Array.isArray(S.registro)) S.registro = []; if(typeof normalizaRegistro==="function") normalizaRegistro(); }
   if(k==="prefs" || k==="precios"){ saneaPresupuesto(S.prefs); saneaDinero(); }   // QA fase 3: lo sincronizado se valida igual
   if(typeof COMPRA_MEMO!=="undefined") COMPRA_MEMO = null;
   if(typeof CAL_MEMO!=="undefined") CAL_MEMO = new Map();
-  try{ localStorage.setItem("ma_"+k, JSON.stringify(S[k])); }catch(e){}
+  ALM.set(k, S[k]);
 }
 function marcaCambioSync(claves){
   if(!SYNC.codigo || (typeof CAMBIANDO_DUENO!=="undefined" && CAMBIANDO_DUENO)) return;
@@ -6091,6 +6191,7 @@ async function leeV1(k, codigo, llave){
   return {t: n(r.j.t), v: await descifraSync(r.j.partes.join(""), llave)};
 }
 function sincroniza(){
+  vinculaDueno();   // 8.ª ronda (R7-04)
   if(SOLO_LECTURA) return;   // R6-31: una pestaña con versión vieja no sube datos
   if(!SYNC.codigo) return Promise.resolve(null);
   if(SYNC_CORRE) return SYNC_CORRE.then(()=>sincroniza(), ()=>sincroniza());
@@ -6227,13 +6328,13 @@ function validaPlanSync(){
   const q = leeCuarentena();
   bl.forEach(b=>{ q[b.k] = {x: S.plan[b.k], nombre: b.nombre, motivo: b.motivo, fecha: b.fecha, codigo: SYNC.codigo || null}; delete S.plan[b.k]; });   // R6-20: anotada con su cuenta
   S.prefs.planBloqueadas = (S.prefs.planBloqueadas||[]).concat(bl.map(b=>Object.assign({}, b, {provisional:true}))).slice(-200);   // anotada al tiro
-  guardaCuarentena(q); SYNC.bloqueadas = bl.map(b=>({k:b.k, nombre:b.nombre, motivo:b.motivo})); try{ localStorage.setItem("ma_plan", JSON.stringify(S.plan)); }catch(e){}
+  guardaCuarentena(q); SYNC.bloqueadas = bl.map(b=>({k:b.k, nombre:b.nombre, motivo:b.motivo})); ALM.set("plan", S.plan);
   if(typeof revalidaPlan==="function") revalidaPlan("sincronización"); guardar("plan","prefs");
   return bl;
 }
-const CUAR_K = "ma_plan_cuarentena";
-function leeCuarentena(){ try{ return JSON.parse(localStorage.getItem(CUAR_K)) || {}; }catch(e){ return {}; } }
-function guardaCuarentena(q){ try{ Object.keys(q).length ? localStorage.setItem(CUAR_K, JSON.stringify(q)) : localStorage.removeItem(CUAR_K); }catch(e){} }
+const CUAR_K = "plan_cuarentena";   // 8.ª ronda (R7-04): del propietario activo
+function leeCuarentena(){ return ALM.get(CUAR_K) || {}; }
+function guardaCuarentena(q){ Object.keys(q).length ? ALM.set(CUAR_K, q) : ALM.del(CUAR_K); }
 /* revisa la cuarentena con el estado COMBINADO: lo que ahora cumple vuelve (si su lugar sigue libre); con final=true, lo que
    sigue sin cumplir pasa a «bloqueadas» (historial) y deja la cuarentena. Devuelve lo bloqueado definitivamente. */
 function cierraCuarentena(final){
@@ -6245,19 +6346,21 @@ function cierraCuarentena(final){
     const prov = b => b && b.provisional && b.k===k && b.rec===z.x.rec;
     if(e.ok){ if(!S.plan[k]){ S.plan[k] = z.x; } S.prefs.planBloqueadas = (S.prefs.planBloqueadas||[]).filter(b=>!prov(b)); cambia = true; delete q[k]; }
     else if(final){ defin.push({k, rec: z.x.rec, nombre: z.nombre || z.x.rec, motivo: e.motivo || z.motivo, origen:"sincronización", fecha: hoyISO()});
-      (S.prefs.planBloqueadas||[]).forEach(b=>{ if(prov(b)) delete b.provisional; }); cambia = true; delete q[k]; } });
+      const pb = S.prefs.planBloqueadas = S.prefs.planBloqueadas || [];
+      if(!pb.some(b=>b.k===k && b.rec===z.x.rec)) pb.push(defin[defin.length-1]);   // 8.ª ronda: nunca sale de la cuarentena sin quedar anotada
+      pb.forEach(b=>{ if(prov(b)) delete b.provisional; }); S.prefs.planBloqueadas = pb.slice(-200); cambia = true; delete q[k]; } });
   guardaCuarentena(q);
   if(cambia || defin.length){ if(typeof revalidaPlan==="function") revalidaPlan("sincronización"); guardar("plan","prefs"); }
   return defin;
 }
 async function apiSync2(ruta, codigo, opts){
   const {token} = await llavesSync(codigo);
-  const r = await fetch("api/sync2"+ruta, Object.assign({cache:"no-store"}, opts||{}, {headers:{"authorization":"Bearer "+token, "content-type":"application/json"}}));
+  const r = await fetch("api/sync2"+ruta, Object.assign({cache:"no-store"}, opts||{}, {headers:{"authorization":"Bearer "+token, "content-type":"application/json", "x-ma-proto": String(PROTO_SYNC)}}));
   let j = {}; try{ j = await r.json(); }catch(e){}
   return {ok:r.ok, status:r.status, j};
 }
 /* Etapa 2 (bloque 1): el respaldo de lo que había en este equipo antes de conectarlo a una cuenta se puede recuperar cuando sea (también… */
-function respaldoSync(){ try{ return JSON.parse(localStorage.getItem("ma_respaldo_antes_sync")||"null"); }catch(e){ return null; } }
+function respaldoSync(){ return ALM.get("respaldo_antes_sync"); }
 function recuperaRespaldoSync(){
   const r = respaldoSync(); if(!r || !r.datos) return null;
   const borrado = (k, c) => !!(SYNC.tum && SYNC.tum[k] && SYNC.tum[k][c]), cuenta = {}, tocadas = new Set();
@@ -6269,7 +6372,7 @@ function recuperaRespaldoSync(){
     pv.gastos.forEach(g=>{ if(!g || hay.has(g.id) || (g.ref && refs.has(g.ref)) || borrado("prefs", "l:gastos:"+idReg(g))) return; gs.push(g); cuenta.gastos = (cuenta.gastos||0) + 1; tocadas.add("prefs"); }); }
   if(typeof planFechas==="function" && pv.planFechas && typeof pv.planFechas==="object"){ const pf = planFechas();
     Object.entries(pv.planFechas).forEach(([k,v])=>{ if(pf[k] || !vivoPF(v) || borrado("prefs", "m:planFechas:"+k)) return; pf[k] = v; cuenta.comidasPorFecha = (cuenta.comidasPorFecha||0) + 1; tocadas.add("prefs"); }); }
-  r.recuperado = new Date().toISOString(); try{ localStorage.setItem("ma_respaldo_antes_sync", JSON.stringify(r)); }catch(e){}
+  r.recuperado = new Date().toISOString(); ALM.set("respaldo_antes_sync", r);
   if(tocadas.has("prefs") && typeof semanaDesdeFechas==="function") S.plan = semanaDesdeFechas(semanaLunes());
   if(tocadas.size) guardar(...tocadas);
   return cuenta;
@@ -6310,13 +6413,18 @@ function modalSync(msg){
       const t = Object.entries(c).map(([k,v])=>v+" "+({registro:"comida(s) registrada(s)", gastos:"gasto(s)", recetas:"receta(s)", alimentos:"alimento(s)", precios:"precio(s)", despensa:"lote(s)", tiendas:"tienda(s)", comidasPorFecha:"comida(s) planificada(s)"}[k]||k));
       dice(t.length ? "Recuperé: "+t.join(", ")+". Se sincroniza enseguida." : "Todo lo del respaldo ya estaba en la cuenta."); });
     $("#sy-sale").addEventListener("click", ()=>confirma("¿Desconectar este equipo? Tus datos quedan aquí y en la cuenta; para volver a conectarlo necesitas el código.",
-      ()=>{ SYNC = {}; SYNC_GEN++; guardaSync(); modalSync("Equipo desconectado."); }, "Desconectar"));
+      ()=>{ /* 8.ª ronda (R7-04): lo que faltaba subir NO se pierde: el estado de la sincronización queda guardado (en pausa) en el
+           espacio de esta cuenta y se retoma al volver a conectarla */
+        ALM.set("sync_pausa", Object.assign({}, SYNC, {pausa: new Date().toISOString()})); SYNC = {}; SYNC_GEN++; guardaSync(); modalSync("Equipo desconectado."); }, "Desconectar"));
     return;
   }
   $("#sy-crea").addEventListener("click", async ()=>{
     dice("Revisando el servidor…");
     if(!(await syncActiva())){ dice("⚠ La sincronización todavía no está activada en el servidor (o no hay internet)."); return; }
     const codigo = nuevoCodigo();
+    const dNuevo = duenoDeCodigo(codigo); if(DUENO==="local") adoptaLocal(dNuevo); else {   // 8.ª ronda (R7-04): crear la cuenta CON los datos que se ven
+      guardaPendienteYa(); ALM_NOMBRES.forEach(nm=>{ if(nm==="sync") return; const r = ALM.raw(nm); if(r!=null) try{ localStorage.setItem(claveLocal(nm, dNuevo), r); }catch(e){} });
+      DUENO = dNuevo; try{ localStorage.setItem(ALM_PRE + "dueno", dNuevo); }catch(e){} }
     SYNC = {codigo}; SYNC_GEN++; guardaSync();
     try{ const r = await sincroniza(); modalSync(`Código creado y ${r.subidas} sección(es) guardadas en la cuenta.`); }
     catch(e){ modalSync("Código creado, pero aún no se pudo subir: "+e.message+" Se reintentará al usar la app."); }
@@ -6329,11 +6437,27 @@ function modalSync(msg){
     let meta, meta1; try{ meta = await apiSync2("", codigo); meta1 = await apiSync("", codigo); }catch(e){ dice("⚠ No hay conexión con el servidor."); return; }
     if(!meta.ok){ dice("⚠ "+(meta.j.error||"Error del servidor.")); return; }
     if(!Object.keys(meta.j.revs||{}).length && !(meta1.ok && Object.keys(meta1.j.claves||{}).length)){ dice("⚠ No encontré datos con ese código. Revisa que esté bien escrito."); return; }
-    // respaldo de lo que había en este equipo antes de reemplazarlo por los datos de la cuenta (no se borra nada)
-    try{ localStorage.setItem("ma_respaldo_antes_sync", JSON.stringify({fecha:new Date().toISOString(), datos:Object.fromEntries(CLAVES.map(k=>[k,S[k]]))})); }catch(e){}
-    SYNC = {codigo, inicial:true}; SYNC_GEN++; guardaSync();
-    try{ const r = await sincroniza(); render(); modalSync(`Equipo conectado: ${r.bajadas} sección(es) recibida(s). Lo que había antes en este equipo quedó respaldado.`); }
-    catch(e){ modalSync("⚠ "+e.message); }
+    /* 8.ª ronda (R7-04): los datos de este equipo NO se mezclan con la cuenta sin una decisión. Si son de OTRA cuenta,
+       quedan en su espacio (vuelven al reconectar esa cuenta). Si no tienen cuenta («local»), se pregunta. */
+    const dNuevo = duenoDeCodigo(codigo), deLocal = DUENO==="local", respaldo = {fecha:new Date().toISOString(), de: DUENO, datos:Object.fromEntries(CLAVES.map(k=>[k,S[k]]))};
+    const conecta = async (modo) => {
+      const mismo = dNuevo===DUENO;
+      if(modo==="sumar") adoptaLocal(dNuevo); else cambiaDueno(dNuevo);
+      /* el respaldo de lo que había SIN cuenta queda en la cuenta nueva («Recuperar» lo trae solo si la persona lo pide);
+         los datos de OTRA cuenta no se respaldan dentro de esta (quedan en su propio espacio) */
+      if(deLocal || mismo) ALM.set("respaldo_antes_sync", respaldo);
+      const pausa = ALM.get("sync_pausa");
+      if(pausa && pausa.codigo===codigo){ SYNC = Object.assign({}, pausa); delete SYNC.pausa; delete SYNC.inicial;
+        SYNC.sucio = Object.fromEntries(CLAVES.map(k=>[k, 1])); ALM.del("sync_pausa"); }   // se revisa todo: lo cambiado mientras estaba desconectado también sube
+      else { SYNC = Object.assign(ALM.get("sync") || {}, {codigo}); if(modo==="sumar" || !SYNC.est) SYNC.inicial = true; }
+      SYNC_GEN++; guardaSync();
+      try{ const r = await sincroniza(); render(); modalSync(`Equipo conectado: ${r.bajadas} sección(es) recibida(s). ${modo==="sumar" ? "Las restricciones de este equipo se sumaron a la cuenta (revísalas en Perfil)." : "Los datos que había antes en este equipo quedaron aparte, sin mezclarse."}`); }
+      catch(e){ modalSync("⚠ "+e.message); } };
+    if(dNuevo===DUENO || DUENO!=="local" || !ALM.hay("local")) return conecta(DUENO==="local" && ALM.hay("local") ? "sumar" : "aparte");
+    abreModal(`<h2>¿De quién son los datos de este equipo?</h2><p>Este equipo tiene datos que no están en ninguna cuenta. No los mezclo con la cuenta sin que me digas.</p>
+      <button class="btn bloque" id="sy-suma">Son míos: sumarlos a esta cuenta</button>
+      <button class="btn sec bloque" id="sy-aparte" style="margin-top:.5rem">Dejarlos aparte (no mezclar)</button>`);
+    $("#sy-suma").addEventListener("click", ()=>conecta("sumar")); $("#sy-aparte").addEventListener("click", ()=>conecta("aparte"));
   });
 }
 
@@ -9541,7 +9665,7 @@ async function iniciar(){
   $("#estado").textContent = DB ? "Guardado en servidor" : "Solo en este equipo";
   $("#estado").className = DB ? "estado" : "estado local";
   for(const k of CLAVES){
-    const v = await leer(k);
+    const v = await leer(k); BASE_PESTANA[k] = ALM.raw(k);
     if(v===null || v===undefined) SIN_DATOS_PROPIOS.add(k);   // 8.ª ronda (R7-01): este equipo nunca guardó esta sección
     if(v !== null && v !== undefined){
       if(Array.isArray(S[k]) || typeof S[k] !== "object") S[k] = v;
@@ -9577,6 +9701,25 @@ async function iniciar(){
   window.addEventListener("resize", midaBarras);
 }
 iniciar();
+addEventListener("storage", e=>{   // 8.ª ronda (R7-05): otra pestaña de la MISMA cuenta guardó algo
+  const pre = ALM_PRE + DUENO + "/"; if(!e.key || !e.key.startsWith(pre) || e.newValue==null || SOLO_LECTURA) return;
+  const nm = e.key.slice(pre.length);
+  if(nm==="sync"){ try{ const b = JSON.parse(e.newValue); if(b && b.codigo && b.codigo===SYNC.codigo) mezclaSync(SYNC, b); }catch(_){} return; }
+  if(!CLAVES.includes(nm)) return;
+  let suyo; try{ suyo = JSON.parse(e.newValue); }catch(_){ return; }
+  if(sucio[nm]){   // esta pestaña tiene un cambio sin guardar en la misma sección: se aplica SOLO lo que cambió aquí
+    const base = descompone(nm, BASE_PESTANA[nm]!=null ? JSON.parse(BASE_PESTANA[nm]) : null), mio = descompone(nm, S[nm]), r = descompone(nm, suyo);
+    Object.keys(mio).forEach(c=>{ if(JSON.stringify(mio[c])!==JSON.stringify(base[c])) r[c] = mio[c]; });
+    Object.keys(base).forEach(c=>{ if(!(c in mio)) delete r[c]; });
+    suyo = recompone(nm, r, Object.assign({}, suyo, nm==="prefs" ? Object.fromEntries(PREF_LOCALES.filter(p=>S.prefs[p]!==undefined).map(p=>[p, S.prefs[p]])) : {})); }
+  const f = JSON.parse(JSON.stringify(S_FABRICA[nm]));
+  S[nm] = Array.isArray(f) || typeof f!=="object" ? suyo : Object.assign(f, suyo); BASE_PESTANA[nm] = e.newValue; SIN_DATOS_PROPIOS.delete(nm);
+  if(typeof COMPRA_MEMO!=="undefined") COMPRA_MEMO = null; if(typeof CAL_MEMO!=="undefined") CAL_MEMO = new Map(); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
+  clearTimeout(window.__repinta); window.__repinta = setTimeout(()=>{ if(!$("#modal") && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) try{ render(); }catch(_){} }, 300); });
+addEventListener("storage", e=>{ if(e.key===ALM_PRE + "dueno" && e.newValue && e.newValue!==DUENO && !document.querySelector("[data-otro-dueno]")){
+  const d = document.createElement("div"); d.className = "aviso"; d.setAttribute("role", "alert"); d.dataset.otroDueno = e.newValue; d.style.cssText = "position:sticky;top:0;z-index:50;margin:0";
+  d.innerHTML = '<strong>En otra pestaña se cambió de cuenta.</strong> Esta pestaña sigue mostrando y guardando solo la cuenta anterior. <button class="btn chica" onclick="location.reload()">Recargar</button>';
+  document.body.prepend(d); } });   // 8.ª ronda (R7-04)
 // Sin internet: sw.js guarda la app y los datos ya usados (solo en el sitio publicado o en localhost, no como archivo suelto)
 if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost"))
   addEventListener("load", ()=> navigator.serviceWorker.register("sw.js").catch(()=>{}));

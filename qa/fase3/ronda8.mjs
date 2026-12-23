@@ -14,7 +14,10 @@ import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { DatabaseSync } from "node:sqlite";
-import { api as apiWorker } from "../../worker/index.js";
+// --worker=archivo: usa OTRO worker (el de b8e3b22, para la evidencia «antes»); por defecto, el del repositorio
+const ARG_W = (process.argv.find(x=>x.startsWith("--worker="))||"").slice(9);
+const WORKER = ARG_W ? path.resolve(ARG_W) : fileURLToPath(new URL("../../worker/index.js", import.meta.url));
+const { api: apiWorker } = await import(WORKER);
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -218,7 +221,7 @@ async function dosEquiposReloj(nav, base, prepara, relB){
 
 // ───────────── grupos (qa/fase3/r8/*.mjs: cada archivo exporta h => ({ "GRUPO-R8": async (nav, base) => {checks, actual} })) ─────────────
 const H = {fs, path, crypto, RAIZ, APP, HTML, RELOJ, AYUDA, AYUDA7, abre, recarga, chk, paso, pasoReq, tiene, sync, espera, clic, cierraAviso, menuBarato, sinTildesN,
-  zonaCL, sumaDiasN, lunesN, dosEquipos, dosEquiposReloj, equipoNuevo, ronda, cierra, ayuda7, d1Memoria, d1Nueva, conServidorSync, nuevoCod};
+  apiWorker, WORKER, execSync, zonaCL, sumaDiasN, lunesN, dosEquipos, dosEquiposReloj, equipoNuevo, ronda, cierra, ayuda7, d1Memoria, d1Nueva, conServidorSync, nuevoCod};
 const PRUEBAS = {};
 for(const f of fs.readdirSync(path.join(RAIZ, "qa/fase3/r8")).filter(x=>/^\d.*\.mjs$/.test(x)).sort()){
   const m = await import(path.join(RAIZ, "qa/fase3/r8", f)); Object.assign(PRUEBAS, m.default(H)); }
@@ -248,7 +251,7 @@ fs.writeFileSync(SALIDA, JSON.stringify({ronda: 8, auditoria: "7.ª auditoría i
   html_sha256: shaC(path.join(APP, "Mi alimentacion v1.4.html")), html_bytes: fs.statSync(path.join(APP, "Mi alimentacion v1.4.html")).size,
   sw_sha256: shaC(path.join(APP, "sw.js")), modulos: MODULOS,
   servidos: [...SERVIDOS].sort().map(f=>({archivo:f, sha256: shaC(path.join(APP, f))})),
-  commit_repo: git("git rev-parse HEAD"), html_igual_a_commit: HTML_IGUAL, worker: {archivo:"worker/index.js", sha256: shaC(path.join(RAIZ, "worker/index.js")), commit: git("git log -1 --format=%H -- worker/index.js")},
+  commit_repo: git("git rev-parse HEAD"), html_igual_a_commit: HTML_IGUAL, worker: {archivo: path.relative(RAIZ, WORKER), sha256: shaC(WORKER), commit: ARG_W ? "copia externa (ver archivo)" : git("git log -1 --format=%H -- worker/index.js")},
   snapshot_id: SNAPSHOT_ID, fixtures: SNAP.map(f=>({archivo:f, sha256: shaC(path.join(APP, f))})), pruebas: pruebasArch,
   entorno: {node: process.version, so: process.platform + " " + (await import("node:os")).release(), navegador: "Chromium " + nav.version(), zona_prueba: "America/Santiago", reloj_prueba: RELOJ,
     inicio: inicio.toISOString(), fin: new Date().toISOString()},

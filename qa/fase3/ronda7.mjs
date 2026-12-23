@@ -44,7 +44,7 @@ async function abre(nav, base, {vp, reloj, dsf, tz} = {}){
   const pag = await ctx.newPage(); const errores = [], r = new Date(reloj || RELOJ);
   pag.on("pageerror", e=>errores.push(e.message));
   await pag.clock.install({time:r}); await pag.clock.pauseAt(r); await pag.clock.resume();
-  await ctx.addInitScript(()=>{ if(!localStorage.getItem("ma_prefs")) localStorage.setItem("ma_prefs", JSON.stringify({bienvenida:{hecho:true}})); });
+  await ctx.addInitScript(()=>{ if(!localStorage.getItem(typeof claveLocal==="function" ? claveLocal("prefs") : "ma_prefs")) localStorage.setItem("ma_prefs", JSON.stringify({bienvenida:{hecho:true}})); });
   await pag.goto(base + HTML);
   await pag.waitForFunction(()=>typeof S!=="undefined" && typeof planificaSemana==="function" && typeof render==="function");
   await pag.addScriptTag({content: AYUDA}); await pag.addScriptTag({content: AYUDA7});
@@ -289,7 +289,7 @@ const PRUEBAS = {
     const E = await dosEquipos(nav, base, prep); const {A, B} = E;
     const plan = p => p.evaluate(()=>({d2: (S.plan["2|Almuerzo"]||{}).rec || null, d3: (S.plan["3|Almuerzo"]||{}).rec || null,
       bloqDef: (S.prefs.planBloqueadas||[]).filter(b=>!b.provisional).map(b=>b.rec), bloqProv: (S.prefs.planBloqueadas||[]).filter(b=>b.provisional).map(b=>b.rec),
-      cuarentena: Object.keys(JSON.parse(localStorage.getItem("ma_plan_cuarentena")||"{}")), ing: ((S.recetas.find(r=>r.id==="qa-r-ens")||{}).ing||[]).map(i=>i.alim)}));
+      cuarentena: Object.keys(JSON.parse(localStorage.getItem(typeof claveLocal==="function" ? claveLocal("plan_cuarentena") : "ma_plan_cuarentena")||"{}")), ing: ((S.recetas.find(r=>r.id==="qa-r-ens")||{}).ing||[]).map(i=>i.alim)}));
     cs.push(chk("preparación: A y B con «Ensalada QA crocante» (maní) el miércoles y «Ensalada QA con maní» el jueves", E.ok && (await plan(B.pag)).d2==="qa-r-ens", {s0:E.s0, s1:E.s1}));
     // A corrige la receta del miércoles (semillas en vez de maní) y agrega la alergia; B baja prefs ANTES que recetas
     await A.pag.evaluate(()=>{ S.recetas.find(r=>r.id==="qa-r-ens").ing = [{alim:"qa-sem", g:30}]; S.prefs.alergias = ["maní"]; guardar("recetas","prefs"); validaPlanSync(); });
@@ -306,12 +306,12 @@ const PRUEBAS = {
     await B.pag.evaluate(cy=>{ const of = window.fetch; window.__x = true;
       window.fetch = async (u, o) => { if(window.__x && /sync2\/plan$/.test(String(u))){ window.__x = false;
           SYNC = {codigo: cy, inicial: true}; SYNC_GEN++; guardaSync();   // la persona cambió de cuenta mientras bajaba «plan»
-          S.prefs.planBloqueadas = []; localStorage.removeItem("ma_plan_cuarentena"); S.plan = {"5|Almuerzo": {rec:"qa-r-ens2", porciones:1}, "6|Almuerzo": {rec:"qa-r-ens", porciones:1}}; guardar("plan","prefs");
+          S.prefs.planBloqueadas = []; localStorage.removeItem(typeof claveLocal==="function" ? claveLocal("plan_cuarentena") : "ma_plan_cuarentena"); S.plan = {"5|Almuerzo": {rec:"qa-r-ens2", porciones:1}, "6|Almuerzo": {rec:"qa-r-ens", porciones:1}}; guardar("plan","prefs");
           window.__antesY = JSON.stringify(S.plan); throw new TypeError("Failed to fetch"); }
         return of(u, o); }; }, codY);
     await B.pag.evaluate(()=>{ SYNC.sucio = Object.assign(SYNC.sucio||{}, {perfil:1}); guardaSync(); });
     const sx = await sync(B.pag);
-    act.r620 = await B.pag.evaluate(()=>({codigo: SYNC.codigo, plan: JSON.stringify(S.plan), antes: window.__antesY, bloq: (S.prefs.planBloqueadas||[]).length, cuar: localStorage.getItem("ma_plan_cuarentena"), error: SYNC.error || null}));
+    act.r620 = await B.pag.evaluate(()=>({codigo: SYNC.codigo, plan: JSON.stringify(S.plan), antes: window.__antesY, bloq: (S.prefs.planBloqueadas||[]).length, cuar: localStorage.getItem(typeof claveLocal==="function" ? claveLocal("plan_cuarentena") : "ma_plan_cuarentena"), error: SYNC.error || null}));
     act.r620.sync = sx;
     cs.push(chk("R6-20 · la sincronización vieja (cuenta X) falla después del cambio a la cuenta Y: el plan, las bloqueadas, la cuarentena y el error de la cuenta Y quedan intactos",
       act.r620.codigo===codY && act.r620.plan===act.r620.antes && act.r620.bloq===0 && act.r620.cuar===null && act.r620.error===null, act.r620));
@@ -796,7 +796,7 @@ const PRUEBAS = {
 
     // ── 1) instalar con un archivo del conjunto que falta ──
     const ctx1 = await nav.newContext({viewport:{width:390, height:844}, serviceWorkers:"allow"});
-    await ctx1.addInitScript(()=>{ if(!localStorage.getItem("ma_prefs")) localStorage.setItem("ma_prefs", JSON.stringify({bienvenida:{hecho:true}})); });
+    await ctx1.addInitScript(()=>{ if(!localStorage.getItem(typeof claveLocal==="function" ? claveLocal("prefs") : "ma_prefs")) localStorage.setItem("ma_prefs", JSON.stringify({bienvenida:{hecho:true}})); });
     if(MOD) S0.falta.add(MOD);
     let P = await abreP(ctx1); await espera(2500);
     act.i1 = {estado: await estado(P.p), caches: await cachesDe(P.p)};
@@ -824,15 +824,15 @@ const PRUEBAS = {
 
     // ── 3) dos pestañas durante la actualización ──
     S0.v = 1; const ctx3 = await nav.newContext({viewport:{width:390, height:844}, serviceWorkers:"allow"});
-    await ctx3.addInitScript(()=>{ if(!localStorage.getItem("ma_prefs")) localStorage.setItem("ma_prefs", JSON.stringify({bienvenida:{hecho:true}})); });
+    await ctx3.addInitScript(()=>{ if(!localStorage.getItem(typeof claveLocal==="function" ? claveLocal("prefs") : "ma_prefs")) localStorage.setItem("ma_prefs", JSON.stringify({bienvenida:{hecho:true}})); });
     const A = await abreP(ctx3); const okA = await esperaSW(A.p, "ma-prueba-1"); await A.p.reload(); await espera(800);
     await A.p.evaluate(()=>{ S.prefs.presupuesto = 45678; guardar("prefs"); }); await espera(700);
     S0.v = 2; const B = await abreP(ctx3); await espera(800); const okB = await esperaSW(B.p, "ma-prueba-2", 20000); await espera(6000);   // latido de pestañas: 5 s
     act.t3 = {okA, okB, A: await estado(A.p), B: await estado(B.p)};
-    const antesA = await A.p.evaluate(()=>localStorage.getItem("ma_prefs")).catch(()=>null);
+    const antesA = await A.p.evaluate(()=>localStorage.getItem(typeof claveLocal==="function" ? claveLocal("prefs") : "ma_prefs")).catch(()=>null);
     await A.p.evaluate(()=>{ S.prefs.presupuesto = 1; guardar("prefs"); }).catch(()=>{}); await espera(700);
-    act.t3.escribeA = (await A.p.evaluate(()=>localStorage.getItem("ma_prefs")).catch(()=>null))!==antesA;
-    act.t3.presB = await B.p.evaluate(()=>{ return JSON.parse(localStorage.getItem("ma_prefs")).presupuesto; }).catch(()=>null);
+    act.t3.escribeA = (await A.p.evaluate(()=>localStorage.getItem(typeof claveLocal==="function" ? claveLocal("prefs") : "ma_prefs")).catch(()=>null))!==antesA;
+    act.t3.presB = await B.p.evaluate(()=>{ return JSON.parse(localStorage.getItem(typeof claveLocal==="function" ? claveLocal("prefs") : "ma_prefs")).presupuesto; }).catch(()=>null);
     act.t3.modViejo = MOD ? await A.p.evaluate(u=>caches.match(u).then(r=>!!r), `datos/incrustados.js?v=${h0}`).catch(()=>null) : null;
     cs.push(chk("3 · dos pestañas: con la v1 abierta se publica la v2 y se abre en otra pestaña; la v2 arranca completa, la v1 queda «solo para mirar» y NO puede escribir (el presupuesto sigue en 45.678)",
       okA && okB && act.t3.B.app && !act.t3.B.bloqueado && (!MOD || act.t3.B.marca==="v2") && !!act.t3.A.soloLectura && !act.t3.escribeA && act.t3.presB===45678, act.t3));

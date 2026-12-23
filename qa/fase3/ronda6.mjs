@@ -298,7 +298,7 @@ const PRUEBAS = {
     await paso(cs, "R5-10 · reproducción del error: un precio guardado como «1.990» se leía 1,99 y true como 1; al abrir la app «1.990» queda 1990 y true/«1,99» se apartan (no se suman)", async ()=>{
       await pag.evaluate(()=>{ const f = hoyISO(); S.precios = S.precios.filter(p=>!/^qa-p\d$/.test(p.id)).concat([{id:"qa-p1", alim:"qa-a", tienda:"Feria (prom. Temuco)", tipo:"pag", precio:"1.990", cant:1, unidad:"kg", fecha:f},
         {id:"qa-p2", alim:"qa-b", tienda:"Feria (prom. Temuco)", tipo:"pag", precio:true, cant:1, unidad:"kg", fecha:f}, {id:"qa-p3", alim:"qa-c", tienda:"Feria (prom. Temuco)", tipo:"pag", precio:"1,99", cant:1, unidad:"kg", fecha:f},
-        {id:"qa-p4", alim:"qa-d", tienda:"Feria (prom. Temuco)", tipo:"pag", precio:2500, cant:true, unidad:"kg", fecha:f}]); localStorage.setItem("ma_precios", JSON.stringify(S.precios)); });
+        {id:"qa-p4", alim:"qa-d", tienda:"Feria (prom. Temuco)", tipo:"pag", precio:2500, cant:true, unidad:"kg", fecha:f}]); localStorage.setItem(typeof claveLocal==="function" ? claveLocal("precios") : "ma_precios", JSON.stringify(S.precios)); });   // 8.ª ronda (R7-04): clave del propietario activo
       await recarga(pag);
       act.precios = await pag.evaluate(()=>({p1: (S.precios.find(p=>p.id==="qa-p1")||{}).precio ?? "ausente", p2: (S.precios.find(p=>p.id==="qa-p2")||{}).precio ?? "ausente",
         p3: (S.precios.find(p=>p.id==="qa-p3")||{}).precio ?? "ausente", p4: (S.precios.find(p=>p.id==="qa-p4")||{}).cant ?? "ausente", apartados: (S.prefs.preciosInvalidos||[]).map(p=>p.id)}));

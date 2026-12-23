@@ -40,6 +40,8 @@ const ESQUEMA = [
      partes INTEGER NOT NULL, tam INTEGER NOT NULL, actualizado TEXT NOT NULL, PRIMARY KEY (cuenta, clave))`,
   `CREATE TABLE IF NOT EXISTS sync2_parte (cuenta TEXT NOT NULL, clave TEXT NOT NULL, rev INTEGER NOT NULL, n INTEGER NOT NULL,
      datos TEXT NOT NULL, PRIMARY KEY (cuenta, clave, rev, n))`,
+  // 8.ª ronda (R7-05): versión MÍNIMA del protocolo de escritura de cada cuenta (la más alta que ya escribió)
+  `CREATE TABLE IF NOT EXISTS sync2_proto (cuenta TEXT NOT NULL PRIMARY KEY, minimo INTEGER NOT NULL, actualizado TEXT NOT NULL)`,
 ];
 let esquemaListo = false;
 
@@ -137,6 +139,12 @@ async function sync2(request, env, cuenta, clave){
     return json({rev: sec.rev, partes: results.map(r => r.datos)});
   }
   if(request.method === "PUT"){
+    /* 8.ª ronda (R7-05): una app ANTIGUA (sin cabecera x-ma-proto, o con una versión menor que la que ya escribió en esta
+       cuenta) no puede escribir: se responde 426 y no se guarda nada. Así una pestaña o un teléfono sin actualizar no
+       pisa lo que guardó la versión nueva aunque no coopere. Leer sigue permitido. */
+    const proto = /^\d{1,4}$/.test(request.headers.get("x-ma-proto") || "") ? Number(request.headers.get("x-ma-proto")) : 0;
+    const pr = await env.DB.prepare("SELECT minimo FROM sync2_proto WHERE cuenta = ?").bind(cuenta).first();
+    if(pr && proto < pr.minimo) return json({error: "Esta versión de la app es antigua: recarga la página para actualizarla. No se guardó nada.", minimo: pr.minimo}, 426);
     let cuerpo;
     try { cuerpo = await request.json(); } catch(e){ return json({error: "Cuerpo inválido."}, 400); }
     const base = cuerpo && cuerpo.base, partes = cuerpo && cuerpo.partes;   // número entero, no texto
@@ -162,6 +170,8 @@ async function sync2(request, env, cuenta, clave){
       return json({error: "Otro equipo guardó antes.", rev: ya ? ya.rev : 0}, 409);
     }
     await env.DB.prepare("DELETE FROM sync2_parte WHERE cuenta = ? AND clave = ? AND rev < ?").bind(cuenta, clave, rev - 1).run();
+    if(proto > (pr ? pr.minimo : 0)) await env.DB.prepare(`INSERT INTO sync2_proto (cuenta, minimo, actualizado) VALUES (?, ?, ?)
+      ON CONFLICT (cuenta) DO UPDATE SET minimo = MAX(minimo, excluded.minimo), actualizado = excluded.actualizado`).bind(cuenta, proto, ahora).run();
     return json({ok: true, rev});
   }
   return json({error: "Método no permitido."}, 405);
