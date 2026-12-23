@@ -1427,3 +1427,125 @@ Chromium, el mismo equipo y la misma corrida. Más `node scripts/tamano_html.mjs
 - **Cloudflare D1 real.** Correr `worker/index.js` en un entorno de prueba aislado (no producción). Necesita
   autorización, porque toca infraestructura externa.
 - No se pidió ningún despliegue.
+
+## 15. Novena ronda — estabilización integral (mandato del propietario sobre `aa6fb3a` + evidencia `d25dee1`)
+
+Mandato «Ronda 9». El texto recibido llega cortado a mitad de R8-05 («No debe reutilizarse en otra cuenta»). Se
+trabajó lo que estaba disponible (Bloque A: R8-01, R8-02, R8-03; Bloque B: R8-04, R8-05). Lo que siga en el texto
+completo queda pendiente hasta recibirlo. No se fusionó, no se publicó, no se tocó el PR #5. No se agregaron recetas,
+imágenes, alimentos ni servicios externos, y no se cambió ninguna tolerancia.
+
+### 15.1 Qué se probó y cómo
+- `qa/fase3/ronda9.mjs`, que es la copia del arnés de la 8.ª ronda con el ayudante `pestana()`. Usa el servidor del
+  repositorio (`worker/index.js` sobre SQLite en memoria), y Chromium con el reloj fijo y la zona horaria America/Santiago.
+- La misma batería corrió sobre una copia de `aa6fb3a` (antes) y sobre el código final (después).
+- Cuatro grupos (`qa/fase3/r9/`):
+  - **TAB-R9 (R8-01).** Dos pestañas del mismo propietario cambian a la vez los 10 casos del mandato, en los dos órdenes
+    de escritura. Después se recargan las dos pestañas, se sincroniza y se revisa desde un TERCER equipo.
+  - **ETQ-R9 (R8-02).** Los 10 casos de etiquetas (código de barras con ingredientes nuevos; marca o nombre original;
+    trazas de maní añadidas; alérgeno quitado mientras otro equipo edita nutrientes; revisión antigua sin huella; huella
+    incorrecta; respaldo antiguo importado con clic real; dos composiciones revisadas en dos equipos; tres composiciones
+    contradictorias en tres equipos; resolución explícita y nueva revisión con clic real). Más los controles.
+  - **RUT-R9 (R8-03).** Las 14 rutas con productos que llevan el alérgeno en un campo SECUNDARIO: una bebida de nombre
+    genérico con «leche en polvo» en los ingredientes, y un alimento personalizado con leche. Hay controles compatibles.
+    En mayorista se comprueba la recomendación CONCRETA: el envase de 5 L cuyo listado declara leche.
+  - **CTA-R9 (R8-04 / R8-05).** Los 10 casos de cuentas y la cola de borrados. En cada caso se miran la memoria, lo que
+    se ve en pantalla, el almacenamiento del teléfono por propietario y el servidor de cada cuenta.
+
+### 15.2 Resultados antes / después (generado por `python3 qa/fase3/tabla_r9.py`)
+| Grupo | Hallazgo | Antes (aa6fb3a) | Después |
+|---|---|---|---|
+| TAB-R9 | R8-01 | 18 FAIL / 2 PASS | 20 PASS |
+| ETQ-R9 | R8-02 | 3 FAIL / 14 PASS | 17 PASS |
+| RUT-R9 | R8-03 | 3 FAIL / 4 PASS | 7 PASS |
+| CTA-R9 | R8-04 / R8-05 | 4 FAIL / 7 PASS | 11 PASS |
+| **Total** | | 28 FAIL / 27 PASS | 55 PASS |
+
+Verificaciones que pasaron de FAIL a PASS: 28 (lista completa: `python3 qa/fase3/tabla_r9.py`). Ninguna pasó de PASS a otro estado.
+
+### 15.3 Causas y arreglos (agrupados por causa común)
+- **R8-01 · una sola política de unión.**
+  - **Causa.** La pestaña con un cambio sin guardar ponía sus registros encima (`r[c] = mio[c]`). Además, `escribir()`
+    guardaba la sección entera sin mirar lo que otra pestaña acababa de escribir: ganaba la última en guardar.
+  - **Arreglo.** `uneVersiones(k, c, a, b)` es la ÚNICA regla para dos versiones vivas de un registro: seguridad, lotes,
+    boletas y compromisos. La usan:
+    - `combinaSync` (servidor), que antes tenía esas reglas copiadas;
+    - `uneTresVias(k, base, mio, suyo)`, para las pestañas, en el aviso «storage» y en `escribeLocal()` antes de cada
+      escritura.
+
+    En `uneTresVias`, si cambió un solo lado, vale ese cambio. Si cambiaron los dos, primero se suman los campos que
+    cambió solo uno (por ejemplo, la edad de un integrante aquí y sus alergias allá), y lo que sigue distinto se une con
+    la regla conservadora. Si una pestaña elimina y la otra cambia un dato de seguridad, el dato se conserva con aviso.
+    Un dato común eliminado queda «por revisar».
+- **R8-02 · la revisión de una etiqueta cubre solo la composición revisada.**
+  - **Causa.** `sellaEtiquetasAntiguas` le ponía la huella actual a las revisiones antiguas. `restriccionProducto` y
+    `productoComoAlimento` le ponían a la revisión la huella del objeto temporal, así que valía para cualquier
+    composición.
+  - **Arreglo.**
+    - Ya no se calcula ninguna huella para darle validez a una revisión. La revisión antigua queda guardada, sin valer,
+      y la app pide revisar de nuevo.
+    - `fichaSeguridad(pub, a, nombreBase)` es el contrato único del producto evaluado al vuelo. Si la tienda publica algo
+      que no está en la composición revisada (otro nombre, otro alérgeno, otras trazas), es otra composición y la revisión
+      no se aplica. El tamaño del envase («1 L», «300 g») no cuenta como cambio.
+    - La revisión guarda producto (id y ref), versión, alérgenos, fecha, equipo y estado del conflicto
+      (`revisionEtiqueta`).
+    - `desdeEtiqueta` copia los alérgenos y trazas de la ficha al alimento.
+- **R8-03 · el mismo contrato en las 14 rutas.**
+  - **Causa.** `opcionesCompra` y `granelDe` usaban precios guardados desde un producto CONCRETO de tienda sin revisar
+    ese producto. Por eso el envase grande de un producto que declara leche se ofrecía si el alimento genérico era
+    compatible. Además, `opcionesCompra` daba opciones para un alimento incompatible.
+  - **Arreglo.** `precioProductoSeguro`: un precio con url pasa por `productoSeguro`, con lo que la tienda publica hoy o,
+    sin conexión, con lo guardado en el registro (`fichaPrecio`: código, alérgenos, trazas). `opcionesCompra` no ofrece
+    nada para un alimento que no cumple.
+- **R8-04 · cuentas.**
+  - **Causa.**
+    - «Desconectar» dejaba en pantalla y en memoria los datos de la cuenta.
+    - Lo que escribía una versión antigua se guardaba en la cuenta abierta (`ma_8/<cuenta abierta>/version_antigua`).
+  - **Arreglo.**
+    - Al desconectar, lo pendiente se guarda en la cuenta, la sincronización en curso se invalida y el equipo pasa a un
+      espacio neutro y vacío (`sin_sesion`). No pasa al espacio «local», que puede tener la copia de antes de crear la
+      cuenta.
+    - Volver a una cuenta de la que el equipo se desconectó abre su espacio sin preguntar ni mezclar.
+    - Lo de una versión antigua va a `ma_8/sin_dueno/version_antigua`, sin propietario y recuperable.
+- **R8-05 · cola de borrados por propietario.**
+  - **Causa.** `BORR_PEND` era global. Una sincronización cortada por un cambio de cuenta dejaba la cola de A, y la
+    siguiente vuelta, de B, la volcaba en los datos de B.
+  - **Arreglo.**
+    - Cada operación lleva propietario, código, generación, id y estado («pendiente» o «aplicado»). `aplicaSeccion` marca
+      «aplicado».
+    - `vuelcaBorrados` solo vuelca lo aplicado del propietario abierto.
+    - `cambiaDueno` y `adoptaLocal` guardan primero lo de la cuenta que sale.
+    - Lo pendiente de una vuelta cortada se descarta: la combinación no se aplicó, así que la próxima sincronización de
+      esa cuenta lo vuelve a encontrar.
+
+### 15.4 Pruebas históricas (regresión)
+Cadena completa sobre el código final (corrida después de la última corrección):
+
+| Suite | Resultado | 8.ª ronda |
+|---|---|---|
+| ronda8 | 287 PASS / 1 AUSENTE / 1 BLOCKED / 3 NO_APLICA (292) | igual |
+| ronda7 | 111 PASS / 1 BLOCKED | igual |
+| ronda6 | 78 / 81 (1 NOT_RUN, 2 BLOCKED) | igual |
+| ronda5 | 53 / 55 | igual |
+| ronda4 | 82 / 87 | igual |
+| ronda3 | 99 / 101 | igual |
+| matriz | 25 PASS / 3 FAIL (C01, C02: PR #5; P02: R8-N1) / 5 NOT_RUN / 1 BLOCKED | igual |
+| pytest | 93 + 1 omitida | igual |
+| auditoría | 0 errores | igual |
+
+### 15.5 Cambios en pruebas anteriores
+- Ninguna prueba anterior se modificó.
+- En una corrida intermedia, el control ALE-R6 «etiqueta revisada que cubre maní» falló. `restriccionProducto` evaluaba
+  el ítem sin buscar su alimento enlazado por ref; se corrigió en la app, no en la prueba. Tras la corrección, ALE-R6
+  pasa 5/5 y la cadena completa se volvió a correr.
+
+### 15.6 Tamaño
+- HTML: 869.979 → 882.526 bytes (+12.547). Es el 42,1 % del límite de 2.097.152, según `node scripts/tamano_html.mjs`.
+- Módulo de datos: sin cambios (1.336.030 bytes, huella 86f0cfb184c7).
+- Conjunto HTML + módulo: 2.206.009 → 2.218.556 (+0.6 %).
+- `node scripts/integridad.mjs --verificar`: ok.
+
+### 15.7 Pendiente
+- **El resto del mandato**, desde R8-05 en adelante, porque el texto llegó cortado.
+- **R8-N1 (matriz P02)** sigue abierto, sin cambio de tolerancia.
+- **Validación externa:** Safari/WebKit, lectores de pantalla, teléfonos reales y Cloudflare D1 real. No se probaron.

@@ -1,6 +1,27 @@
 # Progreso
 
-## Estado actual (2026-12-23) — QA FASE 3 · 8.ª RONDA: ESTABILIZACIÓN INTEGRAL (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+## Estado actual (2026-12-23) — QA FASE 3 · 9.ª RONDA: ESTABILIZACIÓN INTEGRAL (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+- Mandato del propietario sobre `aa6fb3a` + `d25dee1`. **El texto recibido llegó cortado a mitad de R8-05**: se
+  trabajaron R8-01 … R8-05 y falta recibir el resto.
+- `qa/fase3/ronda9.mjs`, 4 grupos, 55 verificaciones:
+  - en `aa6fb3a`: 27 PASS / 28 FAIL;
+  - en el código final: 55 PASS / 0 FAIL.
+- Arreglos:
+  - R8-01: una sola política de unión (`uneVersiones`), usada por el servidor y por las pestañas (`uneTresVias`).
+  - R8-02: ninguna revisión de etiqueta recibe una huella automática.
+  - R8-03: `fichaSeguridad` y `precioProductoSeguro`; la recomendación mayorista concreta pasa por el contrato único.
+  - R8-04: desconectar oculta los datos (espacio `sin_sesion`); lo de una versión antigua queda sin propietario.
+  - R8-05: la cola de borrados queda atada a propietario, código, generación, id y estado.
+- Regresión igual a la 8.ª ronda: ronda8 287/292, ronda7 111/112, ronda6 78/81, ronda5 53/55, ronda4 82/87,
+  ronda3 99/101, matriz 25 PASS / 3 FAIL (C01, C02 del PR #5; P02 = R8-N1, abierto), pytest 93 + 1, auditoría 0 errores.
+- HTML 882.526 bytes (42,1 % del límite). Detalle en docs/QA_FASE_3.md §15.
+- **Próxima acción:**
+  - recibir el resto del mandato de la 9.ª ronda;
+  - auditoría de ChatGPT;
+  - decisión sobre R8-N1.
+  - No fusionar, no publicar y no integrar el PR #5.
+
+## Estado anterior (2026-12-23) — QA FASE 3 · 8.ª RONDA: ESTABILIZACIÓN INTEGRAL (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
 - Mandato del propietario sobre `b8e3b22`: los 24 hallazgos R7-01 … R7-24 y 22 hallazgos de la sexta ronda reabiertos.
 - `qa/fase3/ronda8.mjs`, 19 grupos:
   - en `b8e3b22`: 134 PASS / 135 FAIL / 10 AUSENTE / 1 BLOCKED / 2 NO_APLICA;

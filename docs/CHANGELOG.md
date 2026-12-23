@@ -1,4 +1,24 @@
 # Cambios
+## 2026-12-23 · QA fase 3 · 9.ª ronda, estabilización integral (rama qa/fase-3-p0, borrador, sin publicar)
+- R8-01:
+  - `uneVersiones`: una sola regla para unir dos versiones de un registro (seguridad, lotes, boletas, compromisos).
+  - `uneTresVias` / `escribeLocal`: las pestañas del mismo propietario ya no se pisan.
+  - `combinaSync` usa la misma regla.
+- R8-02:
+  - sin huella automática para revisiones antiguas ni para objetos temporales;
+  - `fichaSeguridad`: contrato único del producto;
+  - `revisionEtiqueta` guarda producto, versión, alérgenos, fecha, equipo y conflicto;
+  - `desdeEtiqueta` copia los alérgenos y trazas de la ficha.
+- R8-03:
+  - `precioProductoSeguro` en `opcionesCompra` y `granelDe`;
+  - sin opciones de compra para alimentos que no cumplen;
+  - `fichaPrecio`: lo que publica la tienda queda en el registro del precio.
+- R8-04:
+  - desconectar pasa al espacio neutro `sin_sesion`; volver a la cuenta no pregunta ni mezcla;
+  - lo de una versión antigua va a `ma_8/sin_dueno/version_antigua`.
+- R8-05: la cola `BORR_PEND` queda por propietario, código, generación, id y estado.
+- Pruebas: `qa/fase3/ronda9.mjs`, `qa/fase3/r9/01–04`, `qa/fase3/tabla_r9.py`.
+
 ## 2026-12-23 · QA fase 3 · 8.ª ronda, estabilización integral (rama qa/fase-3-p0, borrador, sin publicar)
 - app: edad y situación (embarazo, lactancia) en conflicto: la persona queda protegida y sin metas hasta que alguien
   elija a mano; la última escritura ya no quita una protección.
