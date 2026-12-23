@@ -167,7 +167,9 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.112 | Revisar uno a uno los demás textos compartidos (lista de compras) con las restricciones del hogar | Pendiente | 4.110 |
 | 4.113 | QA fase 3 · 5.ª ronda: R4-01 … R4-19 de la 4.ª auditoría (sincronización GET/PUT y seguridad, boletas, pagos identificables, lotes, menús con compra real, porciones exactas, precios nulos, máximo semanal, fecha de Chile, accesibilidad) | Implementado y probado en qa/fase-3-p0 (ced9c81; ronda5 53/55 PASS, 1 NOT_RUN, 1 BLOCKED), sin publicar; espera 5.ª auditoría | 4.110 |
 | 4.115 | QA fase 3 · 6.ª ronda: R5-01 … R5-19 de la 5.ª auditoría | Implementado y probado en qa/fase-3-p0 (6ea7441; ronda6 78/81 PASS, 0 FAIL, 1 NOT_RUN, 2 BLOCKED), sin publicar; espera 6.ª auditoría | 4.113 |
-| 4.116 | Separación modular del HTML (docs/MODULOS.md, etapa 1: datos incrustados en app/datos/incrustados.js) | Pendiente; quedan 8.344 bytes | 4.115 |
-| 4.117 | Catálogo de prueba con etiquetas revisadas para volver a ejecutar HOG-R4 (hoy NOT_RUN por la regla R5-05) | Pendiente | 4.115 |
+| 4.116 | Separación modular del HTML (docs/MODULOS.md, etapa 1: datos incrustados en app/datos/incrustados.js) | Hecho en la 7.ª ronda: HTML 786.827 bytes, quedan 1.310.325; SW-R7 9/9 | 4.115 |
+| 4.117 | Catálogo de prueba con etiquetas revisadas para volver a ejecutar HOG-R4 (hoy NOT_RUN por la regla R5-05) | Hecho como HOG-R7 (R6-30, escenarios A y B, 5/5) | 4.115 |
 | 4.114 | Sincronización con el D1 real de Cloudflare entre dos teléfonos | Pendiente (NOT_RUN: el entorno no llega a Cloudflare) | 4.113 |
 | 4.115 | Lector de pantalla real (VoiceOver/TalkBack/NVDA), Safari de iPhone y «Texto más grande» de iOS | Pendiente (BLOCKED) | 4.113 |
+| 4.118 | QA fase 3 · 7.ª ronda: estabilización integral, R6-01 … R6-31 | Implementado y probado en qa/fase-3-p0 (ronda7 antes 48/109, después 111/112; 0 FAIL); sin publicar; espera auditoría de ChatGPT y autorización | 4.115 |
+| 4.119 | Probar el service worker y la accesibilidad en Safari de iPhone y teléfonos reales; revisar el desborde de «Hoy» a 195 px CSS | Pendiente (fuera del alcance de este entorno) | 4.118 |

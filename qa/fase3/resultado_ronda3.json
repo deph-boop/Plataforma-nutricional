@@ -1,7 +1,7 @@
 {
  "ronda": 3,
- "html_sha": "fc8ddd974a6c",
- "base_commit": "6ea7441",
+ "html_sha": "77234519cb49",
+ "base_commit": "b8e3b22",
  "html_igual_a_commit": true,
  "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
  "reloj": "2027-01-04T10:00:00-03:00",
@@ -392,7 +392,7 @@
      "pendiente": 0
     }
    },
-   "ms": 7124
+   "ms": 4719
   },
   {
    "id": "r3_c2_invalidacion",
@@ -700,7 +700,7 @@
      "estado": "incompleto"
     }
    },
-   "ms": 2492
+   "ms": 2127
   },
   {
    "id": "r3_c3_suficiencia_independiente",
@@ -1307,7 +1307,7 @@
      ]
     }
    },
-   "ms": 28489
+   "ms": 14530
   },
   {
    "id": "r3_c4_boletas_y_pagos",
@@ -1450,13 +1450,17 @@
       "monto": 3200,
       "historial": [
        {
-        "t": 1799067600289,
+        "t": 1799067600200,
+        "ev": "myhaeclk1t6g6u3m4q0x533303",
+        "l": 1,
         "tipo": "anotada",
         "monto": 3000
        },
        {
-        "t": 1799067600652,
-        "ev": "myhaecy5n96p8",
+        "ev": "myhaecvo584b240j1m72283q05",
+        "l": 2,
+        "prev": "myhaeclk1t6g6u3m4q0x533303",
+        "t": 1799067600563,
         "tipo": "corrección",
         "antes": 3000,
         "despues": 3200,
@@ -1467,7 +1471,7 @@
       "anteriores": [
        {
         "precio": 2000,
-        "t": 1799067600652
+        "t": 1799067600563
        }
       ]
      }
@@ -1794,13 +1798,17 @@
      "monto": 3200,
      "historial": [
       {
-       "t": 1799067600289,
+       "t": 1799067600200,
+       "ev": "myhaeclk1t6g6u3m4q0x533303",
+       "l": 1,
        "tipo": "anotada",
        "monto": 3000
       },
       {
-       "t": 1799067600652,
-       "ev": "myhaecy5n96p8",
+       "ev": "myhaecvo584b240j1m72283q05",
+       "l": 2,
+       "prev": "myhaeclk1t6g6u3m4q0x533303",
+       "t": 1799067600563,
        "tipo": "corrección",
        "antes": 3000,
        "despues": 3200,
@@ -1811,7 +1819,7 @@
      "anteriores": [
       {
        "precio": 2000,
-       "t": 1799067600652
+       "t": 1799067600563
       }
      ]
     },
@@ -1927,7 +1935,7 @@
      }
     }
    },
-   "ms": 2617
+   "ms": 2208
   },
   {
    "id": "r3_c5_stock_y_lotes",
@@ -2884,7 +2892,7 @@
      "texto": "¿Y el envase más grande? Lo necesario: $2.000 ($2.000/kg) · envase grande: $8.000 ($1.600/kg), sobran 4300 g. No se puede confirmar que convenga: no sé cuánto espacio libre tienes para guardarlo. Comprar más grande no siempre ahorra."
     }
    },
-   "ms": 749
+   "ms": 590
   },
   {
    "id": "r3_c6_presupuesto_civil",
@@ -3184,7 +3192,7 @@
      "maximo": 30485
     }
    },
-   "ms": 832
+   "ms": 581
   },
   {
    "id": "r3_c7_hogar_y_protegidos",
@@ -3258,10 +3266,10 @@
      "nombre": "plan armado del hogar: sin maní ni carne, y el resumen dice que los menores reciben porciones generales sin metas",
      "ok": true,
      "detalle": {
-      "n": 27,
+      "n": 28,
       "conMani": [],
       "conCarne": [],
-      "resumen": "✨ Semana armada · Equilibrado04/01 Esta semana: $125.303 · objetivo $36.000 · máximo $40.000 sobre el máximo Pagas hoy (envases completos): $157.154 · lo que sobra queda en tu despensa · 27 recetas distintas · porciones ajustadas cada día a tu meta (hogar = 2,6 porciones) Tu estimación por día (adul"
+      "resumen": "✨ Semana armada · Equilibrado04/01 Esta semana: $136.996 · objetivo $36.000 · máximo $40.000 sobre el máximo Pagas hoy (envases completos): $171.165 · lo que sobra queda en tu despensa · 28 recetas distintas · porciones ajustadas cada día a tu meta (hogar = 2,6 porciones) Tu estimación por día (adul"
      }
     },
     {
@@ -3269,7 +3277,7 @@
      "ok": true,
      "detalle": {
       "miembro": {
-       "id": "myhaednk46hcj",
+       "id": "myhaedjw174g34163u0m3u3302",
        "nombre": "Carla",
        "edad": 31,
        "etapa": "embarazo",
@@ -3345,14 +3353,14 @@
      "kcalMiembros": false
     },
     "plan": {
-     "n": 27,
+     "n": 28,
      "conMani": [],
      "conCarne": [],
-     "resumen": "✨ Semana armada · Equilibrado04/01 Esta semana: $125.303 · objetivo $36.000 · máximo $40.000 sobre el máximo Pagas hoy (envases completos): $157.154 · lo que sobra queda en tu despensa · 27 recetas distintas · porciones ajustadas cada día a tu meta (hogar = 2,6 porciones) Tu estimación por día (adulto que usa la app): 2214 kcal (meta 2295, estimada) · 126 g proteína (meta 94) 👧 Menores del hogar: porciones generales de cada receta, sin metas personales; esta estimación de adulto no aplica a ellos ni suma metas del hogar. 💪 Proteína de la semana: 882 g de 655 g estimados (135 %; una estimación, no una certificación) 602 de 1562 recetas compatibles contigo · descartadas: no es vegetariana (Beto) (837) · necesita licuadora (122) · contiene maní (Ana) (4) · necesita olla a presión (2). ♻ Aprovecha ingredientes entre recetas: ajo en 13, tofu en 11, tomates en 11, salsa de soya (tamari) en 10, cebollas en 8 · 28 ingredientes distintos por comprar. Quedaron sin comida: Ensalada (1 día). Esas comidas no suman nutrientes: los promedios las cuentan como vacías. Lo pagado más lo pendiente supera tu máximo en $117.154 (pagado $0 + por comprar $157.154 de un máximo de $40.000). No encontré una semana que cumpla todo con esta búsqueda; no es prueba de que no exista. No recorté comidas para lograrlo. Opciones: anota en Despensa lo que ya tienes (sale de la lista), prueba el modo Económico (repite ingredientes y termina envases), compra a granel o en feria la cantidad justa, o agrega recetas más baratas. Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Además, la compra supera tu máximo en al menos $117.154: no encontré un plan adecuado dentro de tu presupuesto con esta búsqueda (no es prueba de que no exista). No reduje las porciones para cuadrar el presupuesto. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína Las calorías y proteínas son estimaciones generales para adultos (fórmula Mifflin-St Jeor), no una evaluación profesional ni un protocolo validado. Cobertura estimada: cerca del 96 % de tus calorías estimadas por persona al día (promedio de los 7 días). Es una estimación, no una certificación. No reduje las porciones para cuadrar el presupuesto. 💰 Ver un menú simple de menor costo para tus metas estimadas"
+     "resumen": "✨ Semana armada · Equilibrado04/01 Esta semana: $136.996 · objetivo $36.000 · máximo $40.000 sobre el máximo Pagas hoy (envases completos): $171.165 · lo que sobra queda en tu despensa · 28 recetas distintas · porciones ajustadas cada día a tu meta (hogar = 2,6 porciones) Tu estimación por día (adulto que usa la app): 2194 kcal (meta 2295, estimada) · 138 g proteína (meta 94) 👧 Menores del hogar: porciones generales de cada receta, sin metas personales; esta estimación de adulto no aplica a ellos ni suma metas del hogar. 💪 Proteína de la semana: 963 g de 655 g estimados (147 %; una estimación, no una certificación) 602 de 1562 recetas compatibles contigo · descartadas: no es vegetariana (Beto) (837) · necesita licuadora (122) · contiene maní (Ana) (4) · necesita olla a presión (2). ♻ Aprovecha ingredientes entre recetas: tofu en 12, ajo en 11, salsa de soya (tamari) en 9, huevo en 9, tomates en 8 · 23 ingredientes distintos por comprar. Lo pagado más lo pendiente supera tu máximo en $131.165 (pagado $0 + por comprar $171.165 de un máximo de $40.000). No encontré una semana que cumpla todo con esta búsqueda; no es prueba de que no exista. No recorté comidas para lograrlo. Opciones: anota en Despensa lo que ya tienes (sale de la lista), prueba el modo Económico (repite ingredientes y termina envases), compra a granel o en feria la cantidad justa, o agrega recetas más baratas. Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Además, la compra supera tu máximo en al menos $131.165: no encontré un plan adecuado dentro de tu presupuesto con esta búsqueda (no es prueba de que no exista). No reduje las porciones para cuadrar el presupuesto. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína Las calorías y proteínas son estimaciones generales para adultos (fórmula Mifflin-St Jeor), no una evaluación profesional ni un protocolo validado. Cobertura estimada: cerca del 96 % de tus calorías estimadas por persona al día (promedio de los 7 días). Es una estimación, no una certificación. No reduje las porciones para cuadrar el presupuesto. 💰 Ver un menú simple de menor costo para tus metas estimadas"
     },
     "embarazo": {
      "miembro": {
-      "id": "myhaednk46hcj",
+      "id": "myhaedjw174g34163u0m3u3302",
       "nombre": "Carla",
       "edad": 31,
       "etapa": "embarazo",
@@ -3386,7 +3394,7 @@
      "mani": false
     }
    },
-   "ms": 41150
+   "ms": 22178
   },
   {
    "id": "r3_c8_accesibilidad",
@@ -3601,7 +3609,7 @@
      "foco": "armar-semana"
     }
    },
-   "ms": 12758
+   "ms": 7491
   },
   {
    "id": "r3_c4_d1_real",

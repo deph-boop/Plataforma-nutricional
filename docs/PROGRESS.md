@@ -1,6 +1,25 @@
 # Progreso
 
-## Estado actual (2026-12-23) — QA FASE 3 · P0, 6.ª RONDA (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+## Estado actual (2026-12-23) — QA FASE 3 · 7.ª RONDA: ESTABILIZACIÓN INTEGRAL (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+- Mandato del propietario sobre `6ea7441`: los 31 hallazgos R6-01 … R6-31.
+  - Cada hallazgo se reprodujo primero en `6ea7441`: ronda7 antes daba 48 PASS / 59 FAIL.
+  - Después se corrigió: ronda7 da 111 PASS / 0 FAIL / 1 BLOCKED, de 112.
+  - Estados finales: 29 Resuelto, R6-27 No reproducido con evidencia, R6-31 Pendiente de validación externa (Safari y
+    teléfonos).
+  - P0 abiertos: 0.
+- Los datos salieron del HTML (`app/datos/incrustados.js`). El HTML pasó de 2.088.808 a 786.827 bytes; el conjunto
+  creció un 1,6 %.
+- El service worker guarda el conjunto completo o nada y conserva la versión anterior.
+- Regresión sin fallas nuevas:
+  - ronda6 78/81, ronda5 53/55, ronda4 82/87, ronda3 99/101;
+  - matriz 26 PASS / 2 FAIL (C01/C02, PR #5) / 5 NOT_RUN / 1 BLOCKED;
+  - pytest 92 + 1 omitida;
+  - auditoría 0 errores.
+- Detalle en docs/QA_FASE_3.md §13.
+- **Próxima acción:** auditoría de ChatGPT y autorización del propietario. No fusionar, no publicar y no integrar el
+  PR #5 hasta entonces.
+
+## Estado anterior (2026-12-23) — QA FASE 3 · P0, 6.ª RONDA
 - 5.ª auditoría independiente (R5-01 … R5-19) resuelta con código (`6ea7441`, html `fc8ddd974a6c`, 2.088.808 bytes):
   - sincronización con copias independientes y reintentos;
   - combinar perfiles sin perder protecciones;

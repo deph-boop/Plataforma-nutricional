@@ -2,8 +2,8 @@
  "ronda": 6,
  "auditoria": "5.ª auditoría independiente del PR #4 (ced9c81), R5-01 a R5-19",
  "app": "app",
- "html_sha": "fc8ddd974a6c",
- "base_commit": "6ea7441",
+ "html_sha": "77234519cb49",
+ "base_commit": "b8e3b22",
  "html_igual_a_commit": true,
  "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
  "reloj": "2027-01-04T10:00:00-03:00",
@@ -199,7 +199,7 @@
      }
     }
    },
-   "ms": 11111
+   "ms": 10731
   },
   {
    "id": "SEG-R6",
@@ -315,7 +315,7 @@
      "union": 0
     }
    },
-   "ms": 3410
+   "ms": 3289
   },
   {
    "id": "F3-R6",
@@ -463,10 +463,10 @@
          "sinPrecio": true
         }
        ],
-       "envases": 0,
-       "desembolso": 0,
-       "consumido": 0,
-       "stock": 0,
+       "envases": null,
+       "desembolso": null,
+       "consumido": null,
+       "stock": null,
        "sinPrecio": true
       },
       "granel": null
@@ -621,10 +621,10 @@
         "sinPrecio": true
        }
       ],
-      "envases": 0,
-      "desembolso": 0,
-      "consumido": 0,
-      "stock": 0,
+      "envases": null,
+      "desembolso": null,
+      "consumido": null,
+      "stock": null,
       "sinPrecio": true
      },
      "granel": null
@@ -655,7 +655,7 @@
      "alt": "incompleta"
     }
    },
-   "ms": 1208
+   "ms": 1126
   },
   {
    "id": "ALE-R6",
@@ -675,8 +675,8 @@
      "nombre": "R5-05 · «puede contener maní» en las trazas del producto: bloqueado en las cuatro rutas",
      "ok": true,
      "detalle": {
-      "menu": "contiene maní (Ana)",
-      "producto": "contiene maní (Ana)",
+      "menu": "puede contener maní (trazas declaradas en la etiqueta) (Ana)",
+      "producto": "puede contener maní (trazas declaradas en la etiqueta) (Ana)",
       "receta": true,
       "planificador": false
      }
@@ -715,8 +715,8 @@
      "planificador": false
     },
     "trazas": {
-     "menu": "contiene maní (Ana)",
-     "producto": "contiene maní (Ana)",
+     "menu": "puede contener maní (trazas declaradas en la etiqueta) (Ana)",
+     "producto": "puede contener maní (trazas declaradas en la etiqueta) (Ana)",
      "receta": true,
      "planificador": false
     },
@@ -734,7 +734,7 @@
      "r": null
     }
    },
-   "ms": 1192
+   "ms": 1041
   },
   {
    "id": "PAG-R6",
@@ -827,7 +827,7 @@
     "anulado": 16000,
     "restaurado": 8000
    },
-   "ms": 2579
+   "ms": 2543
   },
   {
    "id": "BOL-R6",
@@ -837,7 +837,7 @@
      "nombre": "preparación: la boleta de $10.000 está en los dos equipos",
      "ok": true,
      "detalle": {
-      "gid": "myhaecui8d3zb"
+      "gid": "myhaecq8712b3j471y52492g02"
      }
     },
     {
@@ -1205,7 +1205,7 @@
      ]
     }
    },
-   "ms": 9688
+   "ms": 9511
   },
   {
    "id": "INV-R6",
@@ -1217,18 +1217,18 @@
      "detalle": {
       "marcado": {
        "c": {
-        "id": "cm-myhaecwfhl05g",
+        "id": "cm-myhaect8682g2c4e1d0j1k6s02",
         "monto": 1000
        },
        "lote": {
-        "id": "myhaecwfthn2b",
+        "id": "myhaect70l5t5i711b6s603e01",
         "cantidad": 1000,
         "unidad": "g"
        }
       },
       "consumido": [
        {
-        "id": "myhaecwfthn2b",
+        "id": "myhaect70l5t5i711b6s603e01",
         "cantidad": 0,
         "agotado": true
        }
@@ -1299,18 +1299,18 @@
    "actual": {
     "marcado": {
      "c": {
-      "id": "cm-myhaecwfhl05g",
+      "id": "cm-myhaect8682g2c4e1d0j1k6s02",
       "monto": 1000
      },
      "lote": {
-      "id": "myhaecwfthn2b",
+      "id": "myhaect70l5t5i711b6s603e01",
       "cantidad": 1000,
       "unidad": "g"
      }
     },
     "consumido": [
      {
-      "id": "myhaecwfthn2b",
+      "id": "myhaect70l5t5i711b6s603e01",
       "cantidad": 0,
       "agotado": true
      }
@@ -1339,7 +1339,7 @@
      "B": 300
     }
    },
-   "ms": 6718
+   "ms": 6539
   },
   {
    "id": "MEN-R6",
@@ -1456,7 +1456,7 @@
      "texto": "solo con precios de Jumbo (el menú que elegiste; lo que no tiene precio ahí queda sin precio)"
     }
    },
-   "ms": 14274
+   "ms": 8465
   },
   {
    "id": "POR-R6",
@@ -1785,7 +1785,7 @@
      "alcanza": true
     }
    },
-   "ms": 308
+   "ms": 246
   },
   {
    "id": "GRA-R6",
@@ -1905,7 +1905,7 @@
     "consumo anotado ambiguo («100abc»)": "no_confirmado",
     "consumo anotado booleano (true)": "no_confirmado"
    },
-   "ms": 649
+   "ms": 485
   },
   {
    "id": "FEC-R6",
@@ -2134,7 +2134,7 @@
      }
     ]
    },
-   "ms": 3346
+   "ms": 2623
   },
   {
    "id": "A11Y-R6",
@@ -2396,7 +2396,7 @@
      }
     ]
    },
-   "ms": 4103
+   "ms": 3093
   },
   {
    "id": "IND-R6",
@@ -2569,7 +2569,7 @@
      "node": 300
     }
    },
-   "ms": 360
+   "ms": 324
   }
  ]
 }

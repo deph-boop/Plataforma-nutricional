@@ -1,6 +1,9 @@
 # Separación modular segura del HTML (R5-19)
 
-**Estado:** propuesta, no aplicada. Fecha 2026-12-23. Sin eliminar funciones para ganar espacio.
+**Estado (7.ª ronda, 2026-12-23):** la **etapa 1 está aplicada** (los datos salen del HTML; ver §6). Las etapas 2 y 3
+no se aplicaron. No se eliminaron funciones para ganar espacio.
+
+Las secciones 1 a 5 son la propuesta original de la 6.ª ronda y se dejan tal cual como historia.
 
 ## 1. Situación medida (`node scripts/tamano_html.mjs`)
 El archivo `app/Mi alimentacion v1.4.html` tiene un límite de **2 MiB (2.097.152 bytes)**, exigido por
@@ -68,3 +71,41 @@ Se hace con el mismo patrón. Solo si las etapas 1 y 2 no bastan.
 ## 5. Vigilancia mientras tanto
 `node scripts/tamano_html.mjs` termina con error si quedan menos de 4.096 bytes (se puede cambiar con
 `--minimo=`). Conviene correrlo en cada ronda junto con pytest.
+
+## 6. Aplicado en la 7.ª ronda (R6-31)
+
+**Archivos:**
+- `app/datos/incrustados.js`: `window.__DATOS`, el reemplazo de `fetch` y `window.__DATOS_HUELLA`.
+  - Lo genera `scripts/datos_app.py`, que también arma la copia de un solo archivo (`--copia`).
+  - Los scripts de datos leen y escriben este archivo mediante esa función común.
+- El HTML lo carga con `<script id="datos-app" src="datos/incrustados.js?v=HUELLA" data-huella="HUELLA">`.
+  - Si el módulo falta o su huella no calza, la app **no arranca ni escribe nada**: muestra el motivo y un botón
+    «Reintentar».
+
+**Service worker (`app/sw.js`, versión `ma-2026-12-24-r7b`):**
+- Guarda el conjunto HTML + módulo **completo o nada**. Rechaza un módulo de otra versión (`moduloCalza`).
+- Un service worker solo guarda el HTML de su propia versión.
+- Al activarse conserva la versión actual y la **anterior completa**.
+- Sin internet abre la última versión completa; si la actual está incompleta, abre la anterior.
+
+**Dos pestañas:** si se abre una versión nueva, la pestaña antigua pasa a «solo para mirar» y no escribe sobre los datos
+nuevos.
+
+**Pruebas:** `ronda7.mjs` SW-R7 cubre 6 escenarios reales en Chromium:
+1. instalación con el módulo faltante;
+2. actualización con la conexión cortada a mitad;
+3. dos pestañas;
+4. arranque sin internet;
+5. volver a la versión anterior;
+6. migración y recuperación de datos locales.
+
+`resultado_ronda7.json` da 9/9; en `6ea7441` daba 2 PASS / 3 FAIL / 1 NOT_RUN.
+
+**Medición antes / después** (`node qa/fase3/medicion_r7.mjs --antes=<copia de 6ea7441>`): ver
+`qa/fase3/medicion_r7.json` y `docs/QA_FASE_3.md` §13.1.
+- El HTML bajó de 2.088.808 a 786.827 bytes (37,5 % del límite de 2 MiB).
+- El conjunto (HTML + datos) subió un 1,6 %, por el código nuevo de las correcciones.
+- No se quitaron comentarios ni se minificó.
+
+**No aplicado:** el motor F3 en un archivo aparte (etapa 2). Son ~35 KB, la ganancia es poca y pytest y la matriz lo
+extraen del HTML.

@@ -775,3 +775,287 @@ Resumen: BLOCKED 1 · FAIL 2 · NOT_RUN 5 · PASS 26
 | T01 | P2 | NOT_RUN | No usar oferta exclusiva ni precio ajeno como local sin validar; incluir fuente, fecha, canal, estado de stock y elegibilidad. | falla: app: precios de oferta condicionada / otra comuna etiquetados en el catálogo | 2/3 |
 | T02 | P2 | NOT_RUN | Etiquetar proyección de precio, no garantía; último snapshot visible con aviso de vigencia; no inventar stock ni actualizar pago histórico. | falla: app: proyección de precio etiquetada y último snapshot con aviso ante error de red | 1/2 |
 | T03 | P2 | NOT_RUN | Comparar precio/kg y desembolso real: A=3000, B=1700; no declarar A más conveniente para esa compra sólo por precio/kg; incluir restriccione | falla: app: comparación por tienda en la lista de compras | 2/3 |
+
+## 13. Séptima ronda — estabilización integral (mandato del propietario sobre `6ea7441` + evidencia `0a84e4a`)
+
+**Alcance:** solo estabilización. No se fusionó el PR #4, no se publicó ni desplegó y no se tocó el PR #5. Tampoco se
+agregaron funciones ajenas ni se quitaron funciones para ganar espacio. Todos los perfiles son sintéticos.
+
+**Método:**
+- Cada hallazgo se **reprodujo primero en `6ea7441`**. Para eso se armó una copia exacta con
+  `git archive 6ea7441 app` y sobre ella se corrió `qa/fase3/ronda7.mjs --app=…`; el resultado está en
+  `resultado_ronda7_antes.json`.
+- Después se corrigió el código y se repitió la misma prueba sobre el código nuevo (`resultado_ronda7.json`).
+- Los valores esperados se calculan en la prueba, no con la función probada. No hay comprobaciones de solo existencia,
+  de solo «no lanza error», de «no es nulo» ni de comparar una cosa consigo misma.
+
+### 13.1 Commits, huellas y tamaños
+
+**Commits de código:**
+
+| Commit | Contenido |
+|---|---|
+| `d3a49f6` | Datos fuera del HTML, conjunto versionado |
+| `ad24f07` | Bloque 1 |
+| `1e9a77b` | Bloques 2 y 3 |
+| `d51f23b` | Bloque 4 |
+| `add185f` | Service worker |
+| `b8e3b22` | Simulaciones y medición |
+
+El commit de evidencia y documentación es el que contiene esta sección.
+
+**Huellas SHA-256 del código:**
+
+| Archivo | SHA-256 |
+|---|---|
+| `app/Mi alimentacion v1.4.html` | `77234519cb49d8c9902e0991e3c51cac9787b4aaa095910f94e930f605b0a6be` |
+| `app/sw.js` | `e1eb94e58bd738b7…` |
+| `app/datos/incrustados.js` | `52e9921b56463753…` (huella interna de datos `86f0cfb184c7`, sin cambios) |
+
+**Huellas de las pruebas (SHA-256, primeros 16 caracteres):**
+
+| Archivo | Huella |
+|---|---|
+| `ronda7.mjs` | `ff9ecbd51fa11ee9` |
+| `medicion_r7.mjs` | `18d647bf350cad44` |
+| `ronda6.mjs` | `768fb4f01f3600ad` |
+| `ronda5.mjs` | `3d3cb36fb19ae5fc` |
+| `ronda4.mjs` | `5e51034f0171dc26` |
+| `ronda3.mjs` | `65b4e081639432cb` |
+| `matriz.mjs` | `221da6f4302bed9f` |
+| `scripts/datos_app.py` | `61ae1d05634df188` |
+
+ronda3, ronda4, ronda5, ronda6 y matriz **no se modificaron en esta ronda**.
+
+**Tamaños y medición** (`scripts/tamano_html.mjs` y `qa/fase3/medicion_r7.mjs --n=5`, mediana de 5 cargas, Chromium; resultado en `qa/fase3/medicion_r7.json`):
+
+| Medida | Antes (`6ea7441`) | Después | Cambio |
+|---|---|---|---|
+| HTML (límite 2 MiB) | 2.088.808 bytes (99,6 %, quedaban 8.344) | 786.827 bytes (37,5 %, quedan 1.310.325) | −62,3 % |
+| Módulo de datos `datos/incrustados.js` | (dentro del HTML) | 1.336.030 bytes, huella `86f0cfb184c7` | — |
+| `sw.js` | 2.155 bytes | 7.605 bytes | — |
+| Conjunto (HTML + módulos) | 2.088.808 | 2.122.857 | +1,6 % |
+| Tiempo hasta «lista» (mediana) | 155 ms | 132 ms | −14,8 % |
+| Memoria JS usada | 4.169.164 bytes | 4.175.812 bytes | +0,2 % |
+| Arranque sin internet (tras primera visita) | arranca, 167 ms | arranca, 119 ms | — |
+
+Parte del HTML nuevo: código de la app 759.655 bytes (motor F3 35.444), HTML y CSS 27.172. Los tiempos dependen del
+equipo y varían entre corridas; en una corrida de prueba anterior dieron 218 → 167 ms.
+
+### 13.2 Resultados (PASS / FAIL / NOT_RUN / BLOCKED, por separado)
+
+| Suite | Total | PASS | FAIL | NOT_RUN | BLOCKED | Detalle |
+|---|---|---|---|---|---|---|
+| ronda7 **antes** (`6ea7441`) | 109 | 48 | **59** | 1 | 1 | `resultado_ronda7_antes.json`. Hay 3 comprobaciones menos porque SW-R7 no puede correr los escenarios del módulo en una versión que no lo tiene |
+| ronda7 **después** | 112 | 111 | 0 | 0 | 1 | `resultado_ronda7.json`; BLOCKED = lector de pantalla real y Safari |
+| ronda6 | 81 | 78 | 0 | 1 | 2 | igual que en `6ea7441` |
+| ronda5 | 55 | 53 | 0 | 1 | 1 | igual |
+| ronda4 | 87 | 82 | 0 | 4 | 1 | igual; HOG-R4 sigue NOT_RUN y lo cubre HOG-R7 |
+| ronda3 | 101 | 99 | 0 | 1 | 1 | igual |
+| matriz (34 casos) | 34 | 26 | 2 | 5 | 1 | C01/C02 (calendario mensual) fallan porque están en el PR #5, que no se integra |
+| pytest | 93 | 92 | 0 | 1 omitida | — | 2 extracciones de texto ajustadas (§13.5) |
+| auditoría de la app | — | 0 errores | — | — | — | LCP 496 ms, CLS 0, contraste malo 0, botones < 44 px 0, letra < 11 px 0 |
+
+Por grupo, antes → después:
+
+| Grupo | Antes | Después |
+|---|---|---|
+| SEG-R7 | 1/8 | 8/8 |
+| PLA-R7 | 2/4 | 4/4 |
+| ALE-R7 | 6/14 | 14/14 |
+| EST-R7 | 2/10 | 10/10 |
+| NUT-R7 | 1/5 | 5/5 |
+| SYN-R7 | 2/10 | 10/10 |
+| FIN-R7 | 3/10 | 10/10 |
+| PRE-R7 | 2/8 | 8/8 |
+| INV-R7 | 6/12 | 12/12 |
+| HOG-R7 | 5/5 | 5/5 |
+| SW-R7 | 2 PASS / 3 FAIL / 1 NOT_RUN | 9/9 |
+| SIM-R7 | 16/17 | 16/17 (1 BLOCKED) |
+
+SIM-R7 (simulaciones A–L) pasa también en `6ea7441`: ahí se revisan reglas de extremo a extremo que ya cumplía el
+código anterior. Los hallazgos se prueban en los otros grupos.
+
+**Entorno:**
+- Contenedor Linux.
+- Node 22.
+- Chromium sin interfaz (Playwright), con el service worker real de Chromium en `localhost`.
+- Python 3 con pytest.
+- Servidor de sincronización: `worker/index.js` del repositorio, sobre SQLite en memoria.
+
+**No se probó** (y no se declara probado):
+- el D1 real de Cloudflare;
+- Safari o WebKit de iPhone, ni Firefox;
+- VoiceOver, TalkBack y NVDA;
+- teléfonos reales.
+
+### 13.3 Los 31 hallazgos
+
+Leyenda de la columna «antes → después»: número de comprobaciones de `ronda7.mjs` que llevan el ID, en `6ea7441` y
+en el código nuevo. Las líneas son las del HTML nuevo.
+
+| ID | Prior. | Estado inicial | Causa | Reproducción (en `6ea7441`) | Corrección | Archivo:línea nueva | Prueba negativa | Antes → después | Estado final | Riesgos |
+|---|---|---|---|---|---|---|---|---|---|---|
+| R6-01 | P0 | Abierto | La primera bajada (GET) reemplazaba las preferencias locales | Una alergia («maní») agregada durante la primera conexión se perdía | La primera sincronización une los registros de seguridad (`uneSeguridad`), conserva lo agregado durante el GET y anota el aviso | HTML:5798 (`uneSeguridad`), 5818, 5986 | SEG-R7 «R6-01 …» + control | 0/2 → 2/2 | Resuelto | — |
+| R6-02 | P0 | Abierto | Los avisos de seguridad vivían en `S.prefs` y otro `aplica` de prefs los pisaba | Con dos conflictos (edad del titular y de una integrante), un cambio de presupuesto borraba los avisos | Los avisos se guardan aparte (`ma_seg_revisar`) y se reinyectan en cada `aplicaSeccion` de prefs (`avisosSeguridad`, `reinyectaAvisos`) | HTML:5772, 5783–5785 | SEG-R7: un aviso por conflicto, persiste tras cambiar el presupuesto y recargar, «Ya lo revisé» | 0/3 → 3/3 | Resuelto | — |
+| R6-03 | P0 | Abierto | `frescoSinEtiqueta` aceptaba cualquier nombre de Verduras/Frutas/Carnes | Pollo inyectado, «con solución», condimentado o marinado pasaba sin etiqueta con alergia a la soya | Solo frutas y verduras cuyo nombre son únicamente palabras de la categoría y de cantidad; carnes, pescados y huevos siempre exigen etiqueta revisada con restricciones | HTML:3685–3686 | ALE-R7: 5 pollos + mezcla de tomate (deben bloquearse) + tomate (control) | 3/7 → 7/7 | Resuelto | Hogares con alergias verán más «precio desconocido» en carnes hasta revisar etiquetas |
+| R6-04 | P0 | Abierto | `textoIngredientes` miraba solo el nombre | Un alérgeno declarado en `alerg`, `ingredientes` o `trazas` no bloqueaba | `textoSeguridad` (nombre, nombre original, ingredientes, alérgenos) y `textoTrazas`; las trazas dan «puede contener X» | HTML:1770 (`restriccionProducto`), 7615 | ALE-R7: trazas, alerg, ingredientes, control | 2/4 → 4/4 | Resuelto | — |
+| R6-05 | P0 | Abierto | `opcionesCompra` y la mediana de `aplicaSuperWeb` elegían el producto más barato sin mirar compatibilidad | Con maní en el hogar, el precio de referencia salía de un producto con maní | `productoSeguro` filtra antes del precio; si la tienda solo tiene productos incompatibles, no ofrece opción | HTML:1001, 1006 | ALE-R7: referencia 3000, solo incompatibles, sin alergia | 1/3 → 3/3 | Resuelto | — |
+| R6-06 | P0 | Abierto | `estadoPlan` aceptaba compras contradictorias (dentro y no exacto, desconocidos > 0, exceso, NaN…) | 8 compras contradictorias aprobaban el plan con adecuación PASS | `F3.compraCoherente` exige estado, exactitud, 0 desconocidos, mínimo finito y saldo coherente | HTML:500, 507 | EST-R7: 8 contradictorias + 2 controles | 2/10 → 10/10 | Resuelto | — |
+| R6-07 | P1 | Abierto | La diferencia confirmada no quedaba atada al pago | Con $8.000 / $1.000 / $7.000 confirmados, al corregir el pago a $1 seguía «pagado» | La confirmación guarda una foto (`fotoDiferencia`: monto, cubierto y versión del monto de cada pago); si algo cambia deja de valer. Anular y restaurar sin cambiar el monto no la invalida | HTML:5228–5233 | FIN-R7: pago corregido a $1 → «parcial», faltan $7.999; anular → no «pagado» | 0/2 → 2/2 | Resuelto | Las confirmaciones antiguas sin foto dejan de valer: hay que confirmar de nuevo |
+| R6-08 | P1 | Abierto | Solo se vinculaba el último compromiso de cada alimento | Con dos compras pendientes del mismo producto, el diálogo mostraba una sola | Vínculo por id de compromiso (`vinculaPagoComp`); el diálogo lista todos los pendientes con casillas | HTML:5210–5217 | FIN-R7 (clic real): 2 casillas, ambas pagadas, 0 pendiente | 0/1 → 1/1 | Resuelto | — |
+| R6-09 | P1 | Abierto | El historial de una boleta se ordenaba por la hora del teléfono | B, con el reloj atrasado, veía y corregía después de A y perdía su corrección | Cada evento lleva una versión causal `l` (máximo visto + 1) y se ordena por `l`, luego hora y luego id | HTML:5853–5855 | SYN-R7: corrección y restauración con el reloj de B 2 días atrasado | 0/2 → 2/2 | Resuelto | — |
+| R6-10 | P1 | Abierto | Un compromiso NULL se contaba como $0 y «exacto» | `finanzas` y `saldoPeriodo` daban «dentro/exacto» con marcado o pendiente desconocido | Marcado NULL = desconocido; pendiente NULL → saldo como máximo, `exacto:false`; vista del mes igual | HTML:626 y `finanzas` | FIN-R7: 2 del motor + 1 de pantallas | 1/3 → 3/3 | Resuelto | La comprobación de pantallas ya pasaba en `6ea7441` |
+| R6-11 | P1 | Abierto | «Sin límite» escondía costos desconocidos o por revisar | Con el pago de una compra anulado, el estado era «sin límite» a secas | Nuevo estado `sin_limite_incompleta`; el desglose se muestra | HTML:419, 663, 5293 | FIN-R7 | 0/1 → 1/1 | Resuelto | — |
+| R6-12 | P1 | Abierto | Cada ruta leía el precio a su manera (`n()` aceptaba «1,99», texto→0, NaN→0) | «1,99» pasaba como $1,99; «abc», NaN o ∞ costaban $0 (gratis); «$ 1.990» no se leía | `precioRegistro` = `F3.leePrecio` en costo por gramo y por unidad, dónde comprar, envase mínimo, mayorista y exportación; gratis solo con `gratis:true` | HTML:915 | PRE-R7: 5 formatos válidos, 19 entradas malas, NaN/∞ numéricos, gratis vs 0 sin marca | 0/3 → 3/3 | Resuelto | Precios calculados por la app (medianas) pueden tener decimales y se aceptan; lo que escribe la persona con decimales se rechaza |
+| R6-13 | P1 | Abierto | `compraConStock` sumaba 0 por los pasos sin precio | Con precio NULL o envase de tamaño 0, el total era $0 | Con un paso sin precio o sin tamaño: desembolso, consumido, envases y stock = null | HTML:406 | PRE-R7: null, «abc», NaN, 0; envase 0 | 0/2 → 2/2 | Resuelto | — |
+| R6-14 | P0 op. | Abierto | Lo comido por la persona seguía el factor del perfil, no el reparto real | Con 1 porción y protegidas que la usaban toda, se contaban 400 kcal | `partePersona` = mínimo entre lo planificado (`ajuste`) y lo asignado por `repartoComida`; colación individual = todo | HTML:7703 | NUT-R7: 1 porción → 0; 3 porciones ×0,8 → 320 kcal; 1,8 porciones → 80 kcal; colación 600; consumido ≠ planificado | 1/5 → 5/5 | Resuelto | — |
+| R6-15 | P1 | Abierto | Redondeo temprano en los lotes | 1 kg − 3 g quedaba en 1 kg | `R6D` (precisión 1e-6) en `calcLote`, consumos y `recalculaLote` | HTML:2119 | INV-R7: 997 g; 5 × 0,1 g → 996,5 g | 0/1 → 1/1 | Resuelto | — |
+| R6-16 | P1 | Abierto | Coincidencia de texto suelta; precios viejos; espacio sin cantidad contado como libre | «Pan de carne», «filete de tofu», «huevo de chocolate», «salsa de carne» y «papas molidas» recibían plazos de carne o huevo; con un precio de hace 2 años se recomendaba el mayorista; un paquete sin cantidad en el congelador contaba como vacío | Exclusiones antes de asignar plazo y «molid» solo con carne; mayorista solo con precios ≤ 60 días y sin oferta vencida; espacio desconocido si algo no tiene cantidad | HTML:6928, 2200–2207 | INV-R7: 7 nombres + 4 controles; precio viejo; 30-feb; congelador 0; sin cantidad; consumo desconocido | 4/7 → 7/7 | Resuelto | Congelador en 0, fecha inválida y consumo desconocido ya se comportaban bien en `6ea7441` |
+| R6-17 | P1 | Abierto | Una boleta con dos ids perdía la historia del perdedor | La misma boleta anotada en dos equipos quedaba con la historia de uno solo | En `normalizaDinero` la canónica une la historia de ambas (`de: id`) y guarda el id descartado como `alias`; `gastoDeRef` y `pagoIdentificable` lo reconocen | HTML:5184, 5888 | SYN-R7 | 0/1 → 1/1 | Resuelto | — |
+| R6-18 | P1 | Abierto | El inventario se evaluaba en `FECHA` (el día mirado en pantalla) | Mirando un día pasado y cocinando ahora, se descontaba arroz que venció ayer | `loteAptoEn(x, fecha)`; cocinar ahora usa `hoyISO()`; la lista y la caja usan la fecha de cada comida | HTML:2043, 2152 | INV-R7: vencido ayer, llega pasado mañana, control vigente, lista por fecha | 2/4 → 4/4 | Resuelto | — |
+| R6-19 | P0 riesgo | Abierto | Validación del plan por sección, antes de tener las alergias | Una receta corregida quedaba bloqueada para siempre si llegaba antes que la alergia | Cuarentena (`ma_plan_cuarentena`) con bloqueo provisional; `cierraCuarentena(final)` decide al final | HTML:6067, 6087 | PLA-R7 + control | 1/2 → 2/2 | Resuelto | — |
+| R6-20 | P0 riesgo | Abierto | El `catch` de una sincronización vieja tocaba la cuenta nueva | Un error tardío de la cuenta X marcaba errores en Y | El `catch` exige `!e.cancelada && vigente()`; las entradas de cuarentena llevan su `codigo` | HTML:6058–6059 | PLA-R7 | 0/1 → 1/1 | Resuelto | — |
+| R6-21 | P1 riesgo | Abierto | La migración v1 reemplazaba alergias y seguridad | Un equipo v1 borraba alergias locales | Las rutas v1 usan `conSeguridad` (unión) | HTML:5818–5823 | SEG-R7: equipo nuevo y equipo antiguo | 0/2 → 2/2 | Resuelto | — |
+| R6-22 | P1 riesgo | Abierto | Tope de 5.000 lápidas | Con 5.100 registros borrados, 100 volvían | Lápidas `[L, equipo, fecha]`, descartadas solo con más de 400 días | HTML:5657 | SYN-R7 | 0/1 → 1/1 | Resuelto | Un equipo desconectado más de 400 días podría devolver algo borrado |
+| R6-23 | P1 riesgo | Abierto | Corrección a mano y consumo simultáneos | 700 g puestos a mano + 200 g consumidos en otro equipo daban 800 g | Base nueva con `prev` y `vistos`; `uneLote` suma los consumos no vistos y anota `reconcilia`; dos correcciones a la vez → `revisarCantidad` | HTML:2124, 2136 | SYN-R7: 500 g en ambos + reconciliación | 0/1 → 1/1 | Resuelto | — |
+| R6-24 | P1 riesgo | Abierto | `uid` dependía de la hora y de `Math.random` | 4 repetidos en 200.000; dos equipos en el mismo instante con la misma secuencia daban 1.000 iguales | `uid` = hora + 64 bits de `crypto.getRandomValues` + contador | HTML:353 | SYN-R7: 200.000; mismo instante y mismo `Math.random`; borrar y recrear | 1/3 → 3/3 | Resuelto | — |
+| R6-25 | P1 riesgo | Abierto | El mismo compromiso cambiado en dos equipos: ganaba uno | Pagos de $3.000 y $4.000 vinculados a la vez: quedaba uno solo | `uneCompromiso` une los pagos por referencia y toma la diferencia más reciente | HTML:5237, 5749 | SYN-R7: cubre $7.000, faltan $1.000 en ambos | 0/1 → 1/1 | Resuelto | — |
+| R6-26 | P1 riesgo | Abierto | La fecha contable de la compra planificada cambiaba con cada versión del plan | Cambiar una receta el miércoles movía la compra del lunes | La fecha se fija por semana civil real; los cambios se anotan en `fechaPlanHist`; un cambio en una semana posterior es una compra nueva | HTML:5255 | FIN-R7 + CAL-R4 (ronda4) | 0/1 → 1/1 | Resuelto | — |
+| R6-27 | P2 | Abierto | (sospecha) Reserva y presupuesto 0 / sin límite incoherentes | 0 → «excede» $1.000; sin límite → «sin límite»; reserva $3.100 y semana $6.300 ya eran correctos en `6ea7441` | Ninguna (no hacía falta) | — | FIN-R7 R6-27 | 1/1 → 1/1 | No reproducido con evidencia | — |
+| R6-28 | P2 | Abierto | Una tienda elegida que luego se desactiva | «Solo Jumbo» con Jumbo desactivada dejaba la lista vacía sin aviso | `soloTiendaActiva`, `tiendaElegida` y aviso visible `tiendasElegidasInactivas` | HTML:894–896 | PRE-R7 | 0/1 → 1/1 | Resuelto | Los precios PAGADOS de una tienda desactivada siguen contando como tu historial (decisión ya documentada) |
+| R6-29 | P1 prueba | Abierto | `ronda6.mjs` 304–308 aceptaba resultados aproximados | — (el motor ya daba 1.990 / 995 / 500) | Prueba estricta: desembolso 1.990, costo 995 y 500 g exactos, más un control con stock | — | PRE-R7 R6-29 ×2 | 2/2 → 2/2 | Resuelto (prueba fortalecida; el motor ya era correcto) | — |
+| R6-30 | P1 prueba | Abierto | HOG-R4 quedaba NOT_RUN porque el menú no se armaba (etiquetas sin revisar) | En `6ea7441` el comportamiento era correcto; faltaba la prueba | HOG-R7, escenario A (productos verificados: se arma sin maní y no reemplaza la semana con protegidas, 1,6 porciones intactas) y escenario B (seguridad desconocida: no se aprueba) | — | HOG-R7 | 4/4 → 4/4 (más 1 de preparación) | Resuelto (cobertura recuperada) | ronda4 HOG-R4 sigue con su NOT_RUN histórico; lo cubre HOG-R7 |
+| R6-31 | P1 | Abierto | Separación modular sin pruebas del service worker | En `6ea7441`: una pestaña vieja escribía sobre los datos de la nueva (presupuesto 45.678 → 1); los escenarios del módulo no existían | El conjunto se guarda completo o nada; el módulo debe calzar con su huella; un service worker solo guarda el HTML de su versión; se conserva la versión anterior; sin internet se abre la última versión completa; la pestaña vieja queda «solo para mirar» | `app/sw.js`; HTML:307–339 | SW-R7: 6 escenarios en 9 comprobaciones | 2 PASS / 3 FAIL / 1 NOT_RUN → 9/9 | Pendiente de validación externa | Probado solo en Chromium: falta Safari de iPhone y teléfonos reales |
+
+**P0 o de riesgo alto abiertos: 0.** R6-31 (P1) queda pendiente de validación externa en Safari y en teléfonos.
+
+### 13.4 Motores únicos y ejemplo obligatorio
+
+Una sola función decide cada tema en todas las pantallas:
+
+| Tema | Motor único |
+|---|---|
+| Compatibilidad | `compatibilidad` / `restriccionProducto` / `productoSeguro` |
+| Precios | `precioRegistro` → `F3.leePrecio` |
+| Presupuesto | `F3.finanzas`, `finanzasSemana`, `F3.finanzasAlternativa` |
+| Pagos | `asignacionPagos`, `estadoPagoCompromiso` |
+| Inventario por fecha | `loteAptoEn` / `F3.loteApto` / `F3.asignaLotes` |
+| Porciones | `repartoComida` / `partePersona` |
+| Nutrición | `metas`, `adecuacionPlan` |
+| Identidad | `uid`, `normalizaDinero` y sus alias |
+| Sincronización | `combinaSync` (`uneSeguridad`, `uneLote`, `uneGasto`, `uneCompromiso`) |
+
+Ejemplo del propietario (FIN-R7), con los esperados calculados en la prueba:
+
+| Dato | Monto |
+|---|---|
+| Presupuesto | 40.000 |
+| Pagado | 30.000 |
+| Compromisos | 8.000 |
+| Alternativa | 5.000 |
+| Total | 43.000 |
+| Exceso | 3.000 |
+
+`F3.finanzasAlternativa` da «excede». Con el plan vigente (compra pendiente de $20.000), las pantallas Semana, Compras
+y Presupuesto dan el mismo estado «excede», el mismo exceso de 18.000 y el mismo pagado de 30.000. **Inicio no muestra
+el desglose financiero**, así que no se compara.
+
+### 13.5 Simulaciones A–L (SIM-R7)
+
+| Simulación | Qué se comprueba | Resultado |
+|---|---|---|
+| A · adulto con presupuesto limitado | Nunca «dentro» con compra desconocida o sobre el máximo; si no cabe, lo dice | PASS |
+| B · deportista | La meta adicional no es necesidad clínica; el protocolo sigue desactivado; sin adecuación, «no confirmado» | PASS |
+| C · familia | 1,6 porciones protegidas exactas en cada comida | PASS |
+| D · alergia | Ningún ingrediente con maní en el plan armado | PASS |
+| E · 15 años | Sin metas (kcal y proteína nulas); el menú por metas se rechaza con aviso | PASS |
+| F · mayorista | Con presupuesto /bin/bash no se recomienda | PASS |
+| G · boleta | El costo pasa al precio pagado | PASS |
+| H · dos equipos | Remite a SYN-R7 y SYNC-R6, que lo prueban con el servidor | PASS (la unión real está en SYN-R7 y SYNC-R6) |
+| I · cambio de mes y año | Semana 28-dic → 3-ene = 0.000; febrero sin presupuesto ≠ /bin/bash; marzo 0 = /bin/bash; sin límite = null; horario de Santiago del 4-abr-2027 | PASS ×2 |
+| J · presupuesto .000 | «No encontré un plan adecuado…» visible, no «dentro» | PASS |
+| K · accesibilidad | 320 px, zoom 200 % y letra 200 % sin desborde, con nombres; 25 Tab con foco visible | PASS ×4; lector real BLOCKED |
+| L · respaldo | Exportado → importado con clic real en un equipo nuevo → recarga: datos intactos | PASS |
+
+### 13.6 Cambios a pruebas históricas (sin bajar la cobertura)
+
+**ronda3 C5 (mayorista):**
+- `7688def`: el caso «más barato» pasó de `conviene===true` a `conviene===null && ventajaPrecio===true`.
+  - Motivo: R3/R4-B4. Ser más barato sin un presupuesto conocido no prueba que sea factible.
+  - Cobertura: la aserción nueva exige dos cosas donde antes se exigía una.
+  - Evidencia: ronda3 C5 16/16.
+- `6ea7441`: el caso «conviene» agregó `vidaCongeladoDias:90`.
+  - Motivo: R5-15. Congelar no da una duración ilimitada.
+  - Cobertura: la negativa sin plazo está en GRA-R6 (9/9).
+
+**ronda3 C6:** sin cambios en sus aserciones. Solo cambió la forma de esperar el diálogo: en `7688def` se pasó de
+300 ms fijos a esperar `#cf-si`.
+
+**ronda4 HOG-R4:**
+- `ced9c81` cambió la regla de porciones. Antes todo se redondeaba a cuartos (3,6 → 3,5); ahora lo protegido es exacto
+  y solo tu parte se redondea hacia arriba.
+- La aserción nueva es más estricta: exige el hogar exacto 3,6 y que lo tuyo sea ≥ lo planificado.
+- Su NOT_RUN histórico (el menú con protegidas) **no se tocó**; se recuperó en HOG-R7 (R6-30).
+
+**`tests/test_qa_fase2.py::test_vencido_no_cuenta_como_disponible`:**
+- Las 4 aserciones son idénticas desde `dc7d1e4`: t = {hay, 300}, leche 1000, vencido intacto 1000 y bueno 200,
+  porVencer = [b].
+- `4dd3ded` agregó `verificado:true` a los lotes del ejemplo. Desde F06 un lote no verificado no cuenta; su negativa
+  está en `test_qa_fase3.py` y en INV-R6.
+- `0a84e4a` agregó funciones auxiliares que el código extraído necesita (`registraConsumo`, `agotadoLote`, `uid`).
+  Las aserciones no cambiaron.
+
+**Esta ronda, `tests/test_qa_fase2.py` (extracción de texto, sin cambiar aserciones):**
+- `test_vencido_no_cuenta_como_disponible`:
+  - extrae `descuentaReceta(rec, factor, fecha)` (R6-18);
+  - extrae `uid` como bloque de dos líneas con `UID_N` (R6-24).
+- Con el texto antiguo la prueba fallaba al no encontrar la función (no por el comportamiento). Las 4 aserciones
+  siguen idénticas y pasan.
+
+**Esta ronda, otros cambios:**
+- `ronda6.mjs` F3-R6, control positivo:
+  - antes: `compra:{estado:"dentro", exacto:true}`;
+  - ahora: `compra:F3.estadoCompra({maximo:100, conocido:50})`.
+- `tests/test_qa_fase3.py::test_estado_plan_no_confirma_sin_protocolo`, r[2]: el mismo cambio.
+- Motivo: R6-06. Un objeto incompleto ya no es una compra coherente. El control positivo necesita una compra real
+  completa.
+- Las aserciones negativas no cambiaron, y EST-R7 agrega 8 negativas nuevas.
+
+### 13.7 Arquitectura y decisiones
+
+1. **Datos fuera del HTML** (etapa 1 de `docs/MODULOS.md`, aplicada):
+   - Archivo `app/datos/incrustados.js`, cargado con `?v=HUELLA` y `data-huella`.
+   - Si falta o es de otra versión, el HTML no arranca ni escribe y ofrece «Reintentar».
+   - La copia independiente de un solo archivo se sigue armando (`scripts/datos_app.py --copia`).
+   - El motor F3 sigue dentro del HTML (etapa 2 no aplicada): son ~35 KB, la ganancia es poca y su extracción la usan
+     pytest y la matriz.
+2. **Service worker:**
+   - Guarda el conjunto completo o nada y conserva una versión anterior.
+   - Sin internet abre la última versión completa.
+   - Las pestañas viejas se vuelven de solo lectura.
+3. **Avisos de seguridad** guardados aparte (`ma_seg_revisar`), para que ningún `aplica` de preferencias los borre.
+4. **Versiones causales** (`l`) en los eventos de dinero; lápidas por antigüedad (400 días).
+5. **Fecha efectiva por uso** (comida del plan u hoy al cocinar), nunca el día mirado en pantalla.
+
+### 13.8 Limitaciones y riesgos
+
+- **No probado aquí:**
+  - D1 real (NOT_RUN en ronda3, ronda4, ronda5 y ronda6);
+  - Safari, VoiceOver, TalkBack y NVDA (BLOCKED);
+  - teléfonos reales.
+- **Accesibilidad a 195 px CSS (observación, no criterio WCAG):** con zoom 200 % en un teléfono de 390 px, la pantalla
+  «Hoy» mide 294 px de ancho.
+  - Los criterios usados (320 px, zoom 200 % de 1.280 px, letra 200 %) pasan.
+  - Queda anotado y **no** corregido en esta ronda.
+- **Tamaño:**
+  - El HTML bajó un 62 %.
+  - El conjunto (HTML + datos) **subió** un 1,6 %, por el código nuevo de las correcciones.
+  - El «~20 % de espacio» del mandato se cumple para el HTML, que es el que tiene el límite de 2 MiB, no para el
+    conjunto.
+  - No se quitaron comentarios ni se minificó.
+- **Efectos de las correcciones más estrictas:**
+  - más «precio desconocido» para carnes en hogares con alergias;
+  - confirmaciones de diferencia antiguas que hay que repetir;
+  - el mayorista se recomienda menos (exige precios recientes y espacio conocido).
+- **Protocolo de adecuación nutricional:** sigue **desactivado**. Ningún plan queda «apto» sin validación profesional.

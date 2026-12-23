@@ -1,4 +1,26 @@
 # Cambios
+## 2026-12-23 · QA fase 3 · 7.ª ronda, estabilización integral (rama qa/fase-3-p0, borrador, sin publicar)
+- app: los datos de recetas y precios van en un archivo aparte (`datos/incrustados.js`). Si falta, la app avisa y no
+  toca tus datos.
+- app: sin internet se abre la última versión completa; una pestaña vieja ya no escribe sobre los datos nuevos.
+- app: la primera sincronización y los equipos antiguos ya no borran alergias; los avisos de seguridad no se pierden.
+- app: carnes y productos con ingredientes, alérgenos o trazas declarados se revisan contra las alergias del hogar; el
+  precio de referencia sale solo de productos compatibles.
+- app: un plan no se aprueba con una compra contradictoria o incompleta.
+- app: pagos y compromisos:
+  - una diferencia confirmada deja de valer si cambia el pago;
+  - se pueden vincular varias compras del mismo producto;
+  - un monto desconocido nunca es $0.
+- app: un solo lector de precios; un total con precio desconocido queda desconocido; los lotes no se redondean antes
+  de tiempo.
+- app: mayorista solo con precios recientes y espacio conocido; el inventario se evalúa en la fecha de uso; aviso si la
+  tienda elegida está desactivada.
+- app: sincronización:
+  - correcciones ordenadas aunque el reloj de un equipo esté atrasado;
+  - boletas duplicadas sin perder historia;
+  - lotes y pagos simultáneos se unen;
+  - ids únicos.
+- pruebas: qa/fase3/ronda7.mjs (112 comprobaciones, antes y después), qa/fase3/medicion_r7.mjs y simulaciones A–L.
 ## 2026-12-23 · QA fase 3 · P0, 6.ª ronda (rama qa/fase-3-p0, borrador, sin publicar)
 - app: la sincronización copia los datos antes de subir; un cambio hecho mientras baja o sube se reintenta y no se pierde.
 - app: al combinar dos equipos, la edad desconocida y las situaciones protegidas se conservan y quedan por revisar.
