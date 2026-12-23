@@ -534,7 +534,9 @@ const PRUEBAS = {
     for(const [nom, s, f] of [["editada a mano con 2 porciones", {porciones:2}, "Almuerzo"], ["fijada con 1,5 porciones", {porciones:1.5, fija:true}, "Cena"], ["importada con porciones ilegibles", {porciones:"abc"}, "Almuerzo"], ["normal (3,6)", {porciones:3.6}, "Almuerzo"]]){
       await paso(cs, `R5-14 · comida ${nom}: la suma del reparto ≤ lo preparado; cada protegido recibe ≤ lo que necesita y lo que falta queda dicho`, async ()=>{
         const r = await rep(s, f), tot = Number(s.porciones) || 0, prot = r.r.filter(x=>NEC[x.n]!=null);
-        const ok = r.suma <= tot + 0.001 && prot.every(x=>x.p <= NEC[x.n] + 1e-9 && Math.abs(x.p + x.falta - NEC[x.n]) < 0.002) && (tot >= 2.6 ? r.alcanza!==false : r.alcanza===false);
+        const ok = r.suma <= tot + 0.001 && prot.every(x=>x.p <= NEC[x.n] + 1e-9 && Math.abs(x.p + x.falta - NEC[x.n]) < 0.002)
+          // 8.ª ronda (R7-17): con porciones ilegibles «alcanza» queda SIN VERIFICAR (null), no «no alcanza» (no es un dato conocido)
+          && (s.porciones==="abc" ? r.alcanza===null : tot >= 2.6 ? r.alcanza!==false : r.alcanza===false);
         act[nom] = r; return {ok, det: r}; });
     }
     await paso(cs, "R5-14 · colación (individual): solo la persona que la planificó recibe su porción; la suma = lo preparado", async ()=>{

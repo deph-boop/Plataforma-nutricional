@@ -202,7 +202,11 @@ const PRUEBAS = {
     cs.push(chk("R4-02 · alergias cambiadas en los dos equipos a la vez: se UNEN (gluten, maní y mariscos) en ambos; ninguna se pierde",
       act.base3.alergias.join()==="gluten" && ["A","B"].every(k=>act.al[k].alergias.join()===esperado.join()), {base: act.base3, ...act.al}));
     cs.push(chk("R4-02 · integrante editado en los dos equipos (A: alergia huevo; B: edad 7 y excluye cerdo): quedan las tres cosas en ambos",
-      ["A","B"].every(k=>{ const a = act.al[k].ana; return a && (a.alergias||[]).join()==="huevo" && (a.excluye||[]).join()==="cerdo" && Number(a.edad)===7; }), act.al));
+      ["A","B"].every(k=>{ const a = act.al[k].ana; return a && (a.alergias||[]).join()==="huevo" && (a.excluye||[]).join()==="cerdo"
+        // 8.ª ronda (R7-01, política conservadora única): la edad 7 de B ya no se impone por ser la última escrita; queda como
+        // conflicto PENDIENTE con los dos valores (8 y 7), la persona protegida y la edad sin confirmar hasta que se resuelva
+        && (Number(a.edad)===7 || (a.edad==null && a.edadConflicto && a.edadConflicto.estado==="pendiente" && a.edadConflicto.protege===true
+          && [7,8].every(v=>(a.edadConflicto.valores||[]).some(x=>Number(x.v)===v)))); }), act.al));
     cs.push(chk("R4-02 · la unión queda anotada como conflicto para revisar", act.al.A.union + act.al.B.union > 0, {A: act.al.A.union, B: act.al.B.union}));
     // control: quitar una alergia en UN solo equipo se respeta (no se vuelve a unir)
     await A.pag.evaluate(()=>{ S.prefs.alergias = ["maní","mariscos"]; guardar("prefs"); }); await espera(400); await sync(A.pag); await sync(B.pag); await sync(A.pag);
