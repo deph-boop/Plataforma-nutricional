@@ -1,4 +1,14 @@
 # Cambios
+## 2026-12-23 · QA fase 3 · P0, 5.ª ronda (rama qa/fase-3-p0, borrador, sin publicar)
+- app: sincronización sin perder cambios hechos mientras baja o sube; alergias e integrantes cambiados a la vez se
+  unen; el plan que llega se revisa con las alergias sincronizadas.
+- app: conflicto de una boleta guardado hasta que eliges el monto; «ya lo anoté» pide elegir el pago; cada compra
+  marcada tiene su lote y deshacer no borra lo ya usado; alternativas «incompletas» cuando hay dudas.
+- app: menú de menor costo con restricciones por producto y lo que tienes en casa; menú por tienda con su compra real.
+- app: porciones del hogar exactas y reparto por persona; precio nulo nunca es $0; envase grande exige precio con
+  fecha y tienda activa; máximo semanal recalculado por semana; fecha de Chile.
+- app: fondo inerte mientras hay una ventana abierta; tabla de gasto anual con desplazamiento propio.
+- qa/fase3: ronda5.mjs (55 comprobaciones) y evidencia antes/después.
 ## 2026-12-22 · QA fase 3 · P0, 4.ª ronda (rama qa/fase-3-p0, borrador, sin publicar)
 - app: restricciones de todos los integrantes en menú barato, menú por tienda, sustituciones, semanas guardadas e
   importación; porciones de integrantes protegidos fuera del ajuste a tus metas; el informe copiado marca lo que no cumple.

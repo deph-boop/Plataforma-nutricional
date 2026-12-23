@@ -1,5 +1,17 @@
 # Progreso
 
+## Estado actual (2026-12-23) — QA FASE 3 · P0, 5.ª RONDA (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+- 4.ª auditoría independiente (R4-01 … R4-19) resuelta con código (`ced9c81`) y pruebas negativas: cambios durante la
+  sincronización ya no se pierden; restricciones de seguridad simultáneas se unen; el plan sincronizado se valida;
+  conflicto de boletas persistente; alternativas «incompletas» con dudas; pagos identificables; lotes por compra;
+  menú barato y por tienda con compra real; porciones exactas; precios nulos, compras desconocidas y mayorista sin
+  datos rechazados; máximo semanal recalculado; fecha de Chile; fondo inerte en ventanas.
+- Pruebas: ronda5 53/55 PASS, 1 NOT_RUN, 1 BLOCKED (en 7688def: 12/54 PASS, 40 FAIL); ronda4 83/87; ronda3 99/101;
+  matriz 26 PASS, 2 FAIL (C01/C02, PR #5), 5 NOT_RUN, 1 BLOCKED, 260/268; pytest 92 OK, 1 omitida; auditoría 0 errores.
+  Detalle: docs/QA_FASE_3.md §11.
+- Pendiente real: D1 de Cloudflare, lector de pantalla y Safari reales, asignación entre semanas y calendario (PR #5).
+- Próxima acción: 5.ª auditoría independiente. No fusionar ni publicar sin autorización.
+
 ## Estado actual (2026-12-22) — QA FASE 3 · P0, 4.ª RONDA (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
 - 3.ª auditoría independiente (bloques B1–B7) resuelta con código y pruebas negativas: restricciones de todo el hogar
   en cada entrada al plan; finanzas de las alternativas con pagos y compromisos (40.000/30.000/8.000/5.000 → exceso

@@ -165,3 +165,6 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.110 | QA fase 3 · 4.ª ronda: B1–B7 de la 3.ª auditoría (hogar, finanzas de alternativas, compromisos, sincronización v2, reservas/granel, comidas obligatorias, fechas contables, barra fija y letra grande) | Implementado y probado en qa/fase-3-p0 (ronda4 83/87 PASS, 3 NOT_RUN, 1 BLOCKED), sin publicar; espera 4.ª auditoría | 4.107 |
 | 4.111 | Asignación de stock acumulada entre semanas en el PR #4 | Parcial: existe en el PR #5 (demandasPrevias); se integra al rebasar | 4.110 |
 | 4.112 | Revisar uno a uno los demás textos compartidos (lista de compras) con las restricciones del hogar | Pendiente | 4.110 |
+| 4.113 | QA fase 3 · 5.ª ronda: R4-01 … R4-19 de la 4.ª auditoría (sincronización GET/PUT y seguridad, boletas, pagos identificables, lotes, menús con compra real, porciones exactas, precios nulos, máximo semanal, fecha de Chile, accesibilidad) | Implementado y probado en qa/fase-3-p0 (ced9c81; ronda5 53/55 PASS, 1 NOT_RUN, 1 BLOCKED), sin publicar; espera 5.ª auditoría | 4.110 |
+| 4.114 | Sincronización con el D1 real de Cloudflare entre dos teléfonos | Pendiente (NOT_RUN: el entorno no llega a Cloudflare) | 4.113 |
+| 4.115 | Lector de pantalla real (VoiceOver/TalkBack/NVDA), Safari de iPhone y «Texto más grande» de iOS | Pendiente (BLOCKED) | 4.113 |
