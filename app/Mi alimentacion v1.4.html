@@ -483,13 +483,70 @@ const F3 = (()=>{
      organización neutral con porciones generales del recetario y orientación profesional). */
   const ETAPAS_PROTEGIDAS = {embarazo:"embarazo", lactancia:"lactancia", condicion:"condición de salud que requiere control profesional",
     tca:"antecedente de trastorno de la conducta alimentaria"};
+  /* 8.ª ronda (R7-01, caso K): la edad se lee de forma ESTRICTA: un número de 0 a 120, o un texto que sea solo ese número
+     («30», «9.5»). «30 años», «9,5», «-3», true, «» o NaN son edad DESCONOCIDA (antes parseFloat leía «30 años» como 30). */
+  function edadNum(x){
+    if(x==null || typeof x==="boolean" || (typeof x==="object")) return null;
+    const v = typeof x==="number" ? x : (/^\s*\d{1,3}(\.\d+)?\s*$/.test(String(x)) ? Number(String(x).trim()) : NaN);
+    return Number.isFinite(v) && v>=0 && v<=120 ? v : null;
+  }
+  const confVivo = c => !!(c && typeof c==="object" && c.estado!=="resuelto");
   function perfilProtegido(p){
-    const e = parseFloat(p && p.edad), motivos = [];
-    if(!(p && p.edad!=null && p.edad!=="" && isFinite(e) && e>=1 && e<=120)) motivos.push("sin edad válida");
+    const e = edadNum(p && p.edad), motivos = [];
+    if(e==null) motivos.push("sin edad válida");
     else if(e < 18) motivos.push("menor de 18 años");
     if(p && ETAPAS_PROTEGIDAS[p.etapa]) motivos.push(ETAPAS_PROTEGIDAS[p.etapa]);
+    /* 8.ª ronda (R7-01): un conflicto de edad o de situación que implica protección (una versión dice menor, desconocida o
+       una situación protegida) PROTEGE hasta que la persona lo resuelva de forma explícita; no basta con que otra
+       sincronización traiga un valor adulto */
+    if(p && confVivo(p.edadConflicto) && p.edadConflicto.protege!==false) motivos.push("edad distinta entre versiones, por confirmar");
+    if(p && confVivo(p.etapaConflicto)) motivos.push("situación de salud distinta entre versiones, por confirmar");
     return {protegido: motivos.length>0, motivos};
   }
+  /* 8.ª ronda (R7-01): política ÚNICA y conservadora para unir la EDAD de una persona cuando dos versiones no coinciden (dos
+     equipos, primera conexión, versión 1, versión antigua, respaldo importado, integrante o titular). a/b: valores; ca/cb:
+     conflictos ya anotados; oa/ob: de dónde viene cada valor. Reglas:
+     - mismo número (o ambos desconocidos) y ningún conflicto pendiente → ese valor, sin conflicto;
+     - si no: conflicto PENDIENTE que conserva todos los valores originales y su procedencia. Protege si algún valor es
+       menor de 18 o desconocido: la edad queda la menor conocida si es de menor, o DESCONOCIDA (nunca se elige la conocida
+       frente a una desconocida). Si todas son de adulto (30 frente a 35), queda la de «a» (la versión que se aplica) y el
+       conflicto queda anotado sin proteger.
+     Solo «resuelveConflicto» (acción explícita de la persona) cierra un conflicto. */
+  function valoresConf(lista){ const out = []; lista.filter(Boolean).map(x=>({v: x.v===undefined ? null : x.v, de: x.de || null}))
+      .sort((x,y)=>JSON.stringify([x.v, x.de]).localeCompare(JSON.stringify([y.v, y.de])))   // orden fijo: A∪B = B∪A
+      .forEach(x=>{ const k = JSON.stringify(x.v); if(!out.some(y=>JSON.stringify(y.v)===k)) out.push(x); }); return out; }
+  function uneEdad(a, ca, b, cb, oa, ob){
+    const vals = valoresConf([{v:a, de:oa}, {v:b, de:ob}, ...[ca, cb].filter(confVivo).flatMap(c=>c.valores||[])]);
+    const nums = vals.map(x=>edadNum(x.v));
+    if(nums.every(x=>x===nums[0]) && !confVivo(ca) && !confVivo(cb)){
+      const res = [ca, cb].filter(c=>c && c.estado==="resuelto").sort((x,y)=>String(y.fecha||"").localeCompare(String(x.fecha||"")))[0] || null;
+      return {edad: edadNum(a)!=null ? a : (b===undefined ? (a ?? null) : (b ?? a ?? null)), conflicto: res}; }
+    const conocidas = nums.filter(x=>x!=null), protege = nums.some(x=>x==null || x<18);
+    /* mientras haya duda la edad queda DESCONOCIDA (null), no la menor: así el perfil queda protegido (sin metas) y su
+       porción no se rebaja a la de un niño por una versión que podría estar equivocada (suficiencia). Los valores quedan. */
+    const edad = protege ? null : (edadNum(a)!=null ? edadNum(a) : Math.min(...conocidas));
+    return {edad, conflicto: {estado:"pendiente", tipo:"edad", valores: vals, protege,
+      motivo: protege ? (conocidas.some(x=>x<18) ? "una versión dice que es menor de 18 años" : "una versión no tiene una edad válida") : "dos edades de adulto distintas"}}; }
+  /* la SITUACIÓN (etapa): una situación protegida nunca se pierde; dos distintas, o protegida frente a ninguna, quedan en
+     conflicto pendiente con los dos valores (protege) */
+  function uneEtapa(a, ca, b, cb, oa, ob){
+    const vals = valoresConf([{v:a||"", de:oa}, {v:b||"", de:ob}, ...[ca, cb].filter(confVivo).flatMap(c=>c.valores||[])]);
+    const vs = vals.map(x=>x.v||"");
+    if(vs.every(x=>x===vs[0]) && !confVivo(ca) && !confVivo(cb)){
+      const res = [ca, cb].filter(c=>c && c.estado==="resuelto").sort((x,y)=>String(y.fecha||"").localeCompare(String(x.fecha||"")))[0] || null;
+      return {etapa: vs[0], conflicto: res}; }
+    const prot = vs.filter(x=>ETAPAS_PROTEGIDAS[x]).sort(), etapa = prot[0] || vs.filter(Boolean).sort()[0] || "";
+    return {etapa, conflicto: {estado:"pendiente", tipo:"etapa", valores: vals, protege: prot.length>0,
+      motivo: prot.length>1 ? "dos situaciones protegidas distintas" : "una versión indica una situación protegida"}}; }
+  /* dos conflictos del mismo dato (p. ej. desde dos equipos): pendiente gana a resuelto (conservador); se suman los valores */
+  function uneConflicto(a, b){
+    if(!confVivo(a) && !confVivo(b)){ const r = [a, b].filter(Boolean).sort((x,y)=>String(y.fecha||"").localeCompare(String(x.fecha||"")))[0]; return r || null; }
+    const vivos = [a, b].filter(confVivo), base = vivos[0];
+    return Object.assign({}, base, {valores: valoresConf(vivos.flatMap(c=>c.valores||[])), protege: vivos.some(c=>c.protege!==false),
+      desde: vivos.map(c=>c.desde).filter(Boolean).sort()[0] || base.desde || null}); }
+  /* resolución EXPLÍCITA: la persona elige el valor correcto; queda anotado (valores descartados, elegido, fecha, equipo) */
+  function resuelveConflicto(c, elegido, fecha, equipo){
+    return {estado:"resuelto", tipo: c && c.tipo || null, valores: (c && c.valores) || [], elegido, fecha: fecha || null, equipo: equipo || null}; }
   /* Estado honesto del plan. La adecuación nutricional solo se da por verificada con un protocolo validado
      (adecuacion:"PASS"); hoy la app NO tiene uno, así que en producción el estado es «no confirmado». La meta adicional
      opcional (p. ej. proteína) es un porcentaje informativo, nunca un «déficit» clínico. */
@@ -707,7 +764,7 @@ const F3 = (()=>{
       saldos: Object.fromEntries(lotes.map(l=>[l.id, quedan[l.id]]))};   // lo que queda de cada lote después de esta semana
   }
   return {huellaPerfil, cambiosPerfil, estadoEfectivo, saldoPeriodo, finanzas, finanzasAlternativa, refBoleta, identidadBoleta, clasificaBoleta, asignaLotes, leeCLP, compraConStock, estadoCompra, compraCoherente, TXT_COMPRA, libroCompras, sumaDias, diaSemana, lunesDeISO, diasEntre, diasDelMes,
-    mesCivil, repartePresupuesto, loteApto, estadoLote, evaluaGranel, cubreConLotes, perfilProtegido, ETAPAS_PROTEGIDAS, estadoPlan, NO_CONFIRMA, estadoBusqueda,
+    mesCivil, repartePresupuesto, loteApto, estadoLote, evaluaGranel, cubreConLotes, perfilProtegido, ETAPAS_PROTEGIDAS, edadNum, uneEdad, uneEtapa, uneConflicto, resuelveConflicto, confVivo, estadoPlan, NO_CONFIRMA, estadoBusqueda,
     comparaEnvases, precioAplicable, leePrecio};
 })();
 /* FASE3-MOTOR-FIN */
@@ -852,7 +909,19 @@ async function escribir(clave){
     try{ await DB.doc("datos/"+clave).set({v}); }catch(e){}
   }
 }
+/* 8.ª ronda (R7-01): secciones que este equipo NUNCA guardó (valores de fábrica, p. ej. la edad 30 del perfil inicial). No son
+   evidencia de nada: en la primera conexión no se «unen» como si fueran datos de la persona. Basta guardarlas una vez. */
+var SIN_DATOS_PROPIOS = new Set();
+/* 8.ª ronda (R7-02): una revisión de etiqueta guardada por una versión anterior (sin versión de composición) se ata, UNA
+   vez, a la composición que el alimento tiene en este equipo al actualizar. Las que lleguen después sin versión (de un
+   equipo con la versión antigua) no valen: hay que volver a revisar. Idempotente (marca por cuenta en ma_etq_v8). */
+function sellaEtiquetasAntiguas(){
+  try{ const marca = "ma_etq_v8" + (typeof SYNC!=="undefined" && SYNC && SYNC.codigo ? ":" + hashTxt(String(SYNC.codigo)) : "");
+    if(localStorage.getItem(marca)) return; let n = 0;
+    (S.alimentos||[]).forEach(a=>{ if(a && a.etiquetaOk && !a.etiquetaOk.version && !compConflictoVivo(a)){ a.etiquetaOk.version = versionComposicion(a); n++; } });
+    localStorage.setItem(marca, "1"); if(n) guardar("alimentos"); }catch(e){} }
 function guardar(...claves){
+  if(SIN_DATOS_PROPIOS) claves.forEach(c=>SIN_DATOS_PROPIOS.delete(c));
   if(typeof COMPRA_MEMO!=="undefined") COMPRA_MEMO = null;   // QA fase 3: la compra estimada se recalcula tras cualquier cambio
   claves.forEach(c => sucio[c]=true);
   if(typeof marcaCambioSync === "function") marcaCambioSync(claves);
@@ -998,10 +1067,12 @@ function productosSW(a){
 var SEG_MEMO = new Map();
 /* hay alguna restricción en el hogar (alergia, dieta o alimento excluido)? Sin restricciones todo producto sirve */
 const hayRestricciones = () => restriccionesHogar().some(q=>(q.alergias||[]).length || q.estilo || (q.excluye||[]).length);
+/* 8.ª ronda (R7-03): la memoria se indexa con TODO lo que decide: restricciones del hogar y la descripción completa del
+   producto (composición, versión, revisión vigente, conflicto, alimento base). Cambia cualquiera → se vuelve a evaluar. */
 function productoSeguro(a, x, rk){ if(rk===undefined) rk = JSON.stringify(restriccionesHogar());
-  const ref = x.ean ? "ean:"+x.ean : "sw:"+x.url, al = S.alimentos.find(z=>z.ref===ref);
-  const k = rk + "|" + (x.url||x.nombre) + "|" + (a && a.id) + "|" + JSON.stringify(al ? [al.etiquetaOk, al.alerg, al.trazas, al.ingredientes] : null);
-  if(!SEG_MEMO.has(k)){ if(SEG_MEMO.size > 5000) SEG_MEMO.clear(); SEG_MEMO.set(k, restriccionProductoMenu({nombre: a && a.nombre, cat: a && a.cat}, x)===null); }
+  const it = {nombre: a && a.nombre, cat: a && a.cat}, p = productoComoAlimento(it, x);
+  const k = rk + "|" + JSON.stringify(p);
+  if(!SEG_MEMO.has(k)){ if(SEG_MEMO.size > 5000) SEG_MEMO.clear(); SEG_MEMO.set(k, seguridadDe(p).estado==="compatible"); }
   return SEG_MEMO.get(k); }
 function opcionesCompra(id, gramos){
   const v = vigentesPorTienda(id), a = alimento(id), solo = !TIENDA_SOLO && soloTiendaActiva();   // 6.ª ronda (R5-13); 7.ª (R6-28): solo si sigue activa
@@ -1101,8 +1172,9 @@ function metas(){
   /* Modo seguro (issue #1, piloto QA; autorizado 2026-12-17): menor de 18 o edad sin dato/no válida. Mifflin-St Jeor está
      validada en adultos: en modo seguro NO se calcula nada con edad, peso, estatura, sexo ni actividad. Sin metas, sin
      déficit/superávit y sin metas manuales; el planificador usa porciones generales del recetario (ver planificaSemana). */
-  const edad = n(p.edad);
-  const edadOk = !sinDato(p.edad) && edad >= 1 && edad <= 120;
+  /* 8.ª ronda (R7-01, K): misma lectura estricta de la edad que el motor (F3.edadNum) */
+  const edad = F3.edadNum(p.edad);
+  const edadOk = edad!=null && edad >= 1;
   /* QA fase 3 (P08/P09): también embarazo, lactancia, condición de salud con control o antecedente de TCA (dato… (detalle: docs/QA_FASE_3.md) */
   const pp = F3.perfilProtegido(p);
   const menor = edadOk && edad < 18, seguro = !edadOk || menor || pp.protegido;
@@ -1768,9 +1840,9 @@ const MB = {kcal:null, prot:null};
    recetas y el planificador (compatibilidad): mismas palabras de alérgenos, «puede contener», dieta, exclusiones de cada
    integrante y la regla de los envasados: con alergias en el hogar, una etiqueta SIN REVISAR no se da por segura. */
 function restriccionProducto(p){
-  const a = {id:"__producto", nombre: p.nombre || "", alerg: p.alerg || "", trazas: p.trazas || "", cat: p.cat || "", ref: p.ref || "", etiquetaOk: p.etiquetaOk || null};
-  const c = compatibilidad({nombre: p.nombre || "", ing:[{alim:"__producto", g:100}], pasos:[]}, id=>id==="__producto" ? a : alimento(id));
-  return c.estricta ? c.motivosEstrictos[0] : null;
+  const a = {id:"__producto", nombre: p.nombre || "", alerg: p.alerg || "", trazas: p.trazas || "", cat: p.cat || "", ref: p.ref || ""};
+  if(p.etiquetaOk) a.etiquetaOk = Object.assign({}, p.etiquetaOk, {version: versionComposicion(a)});   // la revisión que trae el propio ítem
+  const s = seguridadDe(a); return s.estado==="compatible" ? null : s.motivos[0] || s.estado;
 }
 function restriccionMenu(it){
   if(it && (it.ref || it.etiquetaOk!==undefined)) return restriccionProducto(it);
@@ -3678,21 +3750,44 @@ function compraSemanaMenu(l, dias, enCasaG){
 /* un producto de supermercado es un ENVASADO (su alérgeno puede estar en la etiqueta o en «puede contener»), salvo lo FRESCO
    de un solo ingrediente (verdura, fruta, huevo, sin palabras de proceso en el nombre): eso no tiene etiqueta y su alérgeno
    está en su nombre (regla de palabras). La ref es la misma con que el producto se agrega a Alimentos. */
-const PROCESADO = /conserva|lata|congelad|deshidrat|polvo|mermelada|salsa|snack|chips|jugo|nectar|pasta|crema|sopa|mix|aderez|encurtid|almibar|cocid|apanad|frit|rellen|galleta|aceite|pure|compota|barra|cereal|longaniza|salchicha|vienesa|jamon|hamburguesa|nugget|marinad|alinad|ahumad|chorizo|pate|fiambre|arrollado|prieta|empanad|surimi|kanikama/;
+const PROCESADO = /conserva|lata|congelad|deshidrat|polvo|mermelada|salsa|snack|chips|jugo|nectar|pasta|crema|sopa|mix|aderez|encurtid|almibar|cocid|apanad|frit|rellen|galleta|aceite|pure|compota|barra|cereal|longaniza|salchicha|vienesa|jamon|hamburguesa|nugget|marinad|alinad|ahumad|chorizo|pate|fiambre|arrollado|prieta|empanad|surimi|kanikama|mezcla|preparad|picad|trozad|rallad|cortad|pelad|lavad|listo|lista|ensalad|bastones|cubos|laminad|surtid|bolsa|bandeja|envasad|organico mix/;
 /* 7.ª ronda (R6-03): la excepción exige EVIDENCIA POSITIVA. Solo frutas y verduras enteras cuyo nombre de producto no dice
    NADA más que el alimento del catálogo y su cantidad («Tomate granel kg»). Carnes, pescados y huevos quedan fuera
    (inyectados, con solución, sazonados, marinados, «huevo de chocolate»…): sin etiqueta revisada no se dan por seguros. */
-const PALABRAS_CANTIDAD = new Set("kg g gr grs gramos kilo kilos un und unid unidad unidades granel malla bolsa bandeja aprox aproximado x de del la el los las en por a fresco fresca frescos frescas nacional chileno chilena entero entera".split(" "));
+/* 8.ª ronda (R7-03): «bolsa» y «bandeja» ya no cuentan como palabras de cantidad: un producto embolsado o en bandeja
+   (ensaladas, mezclas, cortes, preparados) tiene envase y etiqueta, y se trata como envasado. La malla y el granel siguen. */
+const PALABRAS_CANTIDAD = new Set("kg g gr grs gramos kilo kilos un und unid unidad unidades granel malla aprox aproximado x de del la el los las en por a fresco fresca frescos frescas nacional chileno chilena entero entera".split(" "));
 const frescoSinEtiqueta = x => { const c = x && catPorId(x.al); if(!c || !["Verduras","Frutas"].includes(c.c) || PROCESADO.test(sinTildes(x.nombre||""))) return false;
   const pal = t => sinTildes(t||"").split(/[^a-z0-9ñ]+/).filter(Boolean), cat = new Set(pal(c.n).flatMap(w=>[w, w+"s", w+"es", w.replace(/s$/, ""), w.replace(/es$/, "")]));
   const resto = pal(x.nombre).filter(w=>!PALABRAS_CANTIDAD.has(w) && !/^\d+([.,]\d+)?(kg|g|gr|un)?$/.test(w));
   return resto.length > 0 && resto.every(w=>cat.has(w)); };
-function restriccionProductoMenu(it, x){
-  const ref = !x || !x.url || frescoSinEtiqueta(x) ? "" : x.ean ? "ean:"+x.ean : "sw:"+x.url, a = ref && S.alimentos.find(z=>z.ref===ref);
-  /* R6-04: los alérgenos y trazas anotados en el alimento enlazado (etiqueta revisada) cuentan igual que los del producto */
-  return restriccionProducto({nombre: (x && x.nombre || "") + " " + (it && it.nombre || ""), cat: it && it.cat,
-    alerg: [x && x.alerg, a && a.alerg, a && a.ingredientes].map(txtCampo).filter(Boolean).join(" "), trazas: [x && x.trazas, a && a.trazas].map(txtCampo).filter(Boolean).join(" "),
-    ref, etiquetaOk: a ? a.etiquetaOk : null}); }
+/* 8.ª ronda (R7-03): UNA descripción de seguridad por producto concreto, la misma para todas las rutas (menú barato, menú
+   por tienda, opciones de compra, lista, sustituciones, mayorista…). Junta el producto de la tienda (nombre, alérgenos y
+   trazas que publica), el alimento enlazado por su ref (nombre, nombre ORIGINAL, ingredientes, alérgenos, trazas, revisión
+   de la etiqueta vigente para su composición, conflicto de composición) y el alimento base del plan. Antes se perdían el
+   nombre original y los alérgenos declarados del alimento enlazado, y lo fresco no buscaba su alimento enlazado. */
+function productoComoAlimento(it, x){
+  const refReal = x && x.url ? (x.ean ? "ean:"+x.ean : "sw:"+x.url) : "", a = refReal ? S.alimentos.find(z=>z.ref===refReal) : null;
+  const envasado = !!refReal && !frescoSinEtiqueta(x);
+  const p = {id:"__producto", nombre: [x && x.nombre, it && it.nombre].filter(Boolean).join(" "), cat: it && it.cat || "", ref: envasado ? refReal : "",
+    nombreOriginal: a ? txtCampo(a.nombreOriginal) : "", ingredientes: a ? a.ingredientes || "" : "", alergenos: a ? a.alergenos || "" : "",
+    alerg: [x && x.alerg, a && a.alerg].map(txtCampo).filter(Boolean).join(" "), trazas: [x && x.trazas, a && a.trazas].map(txtCampo).filter(Boolean).join(" ")};
+  if(a && a.nombre) p.nombre += " " + a.nombre;
+  if(a && compConflictoVivo(a)) p.composicionConflicto = a.composicionConflicto;
+  /* la revisión de la etiqueta vale si es la de la composición ACTUAL del alimento enlazado; lo que la tienda publica se suma al texto */
+  if(a && etiquetaVigente(a)) p.etiquetaOk = Object.assign({}, a.etiquetaOk, {version: versionComposicion(p)});
+  return p;
+}
+/* estado de seguridad: compatible / incompatible / desconocida (falta evidencia) / conflicto (versiones distintas), con motivos */
+function seguridadDe(p){
+  const c = compatibilidad({nombre: p.nombre || "", ing:[{alim:"__producto", g:100}], pasos:[]}, id=>id==="__producto" ? p : alimento(id));
+  const m = c.motivosEstrictos;
+  const estado = !c.estricta ? "compatible" : m.some(x=>/^(contiene|puede contener|no es |tiene )/.test(x)) ? "incompatible"
+    : m.some(x=>/distinta entre versiones/.test(x)) ? "conflicto" : "desconocida";
+  return {estado, motivos: m};
+}
+const seguridadProducto = (it, x) => seguridadDe(productoComoAlimento(it, x));
+function restriccionProductoMenu(it, x){ const s = seguridadProducto(it, x); return s.estado==="compatible" ? null : s.motivos[0] || s.estado; }
 /* lo que ya hay en casa del alimento de una línea (sin crear el alimento): misma regla que la lista (tengoEnCasa) */
 const refMenu = x => !x ? null : x.et ? (x.ean ? "ean:"+x.ean : "sw:"+x.url) : ((catPorId(x.al)||{}).i || null);
 function enCasaMenu(l){
@@ -3977,13 +4072,31 @@ async function cargaNutCompleto(el){
 
 /* §73 Alergias y productos envasados: la app no tiene su lista de ingredientes ni de trazas. La persona revisa el
    envase y lo marca; queda la fecha. Si cambian sus alergias, se vuelve a pedir para las nuevas. */
+/* 8.ª ronda (R7-02): dos composiciones distintas del mismo alimento llegaron de equipos distintos. Se muestran las dos; la
+   persona elige la que dice el envase. Elegir NO cuenta como revisar la etiqueta: hay que revisarla de nuevo. */
+function tarjetaComposicion(a){
+  if(!compConflictoVivo(a)) return "";
+  const vs = a.composicionConflicto.valores || [], f = v => COMP_CAMPOS.filter(c=>c!=="ref").map(c=>{ const x = txtCampo(v[c]); return x ? `<div><strong>${esc(c)}:</strong> ${esc(x)}</div>` : ""; }).join("");
+  return `<div class="aviso" id="comp-conflicto" data-comp-conflicto="${esc(a.id)}" role="alert" style="margin-top:.6rem">⚠ Llegaron dos versiones distintas de este producto (ingredientes, alérgenos, trazas o nombre). Mientras no elijas una, cuenta todo alérgeno o traza de cualquiera de ellas.
+    ${vs.map((x,i)=>`<div class="tarjeta ajustada" style="margin-top:.4rem"><div class="chico">${f(x.v||{})}</div><button class="btn sec chica" data-comp-elige="${esc(a.id)}|${i}">Esta es la del envase</button></div>`).join("")}</div>`;
+}
+function eligeComposicion(id, i){
+  const a = alimento(id); if(!a || !compConflictoVivo(a)) return false;
+  const c = a.composicionConflicto, el = (c.valores||[])[i]; if(!el || !el.v) return false;
+  COMP_CAMPOS.forEach(k=>{ const v = el.v[k]; if(v==="" || (Array.isArray(v) && !v.length)) delete a[k]; else a[k] = JSON.parse(JSON.stringify(v)); });
+  a.composicionConflicto = {estado:"resuelto", tipo:"composicion", valores: c.valores, elegido: el.v, fecha: new Date().toISOString(), equipo: equipoSync()};
+  delete a.etiquetaOk;   // elegir la composición no es revisar el envase
+  guardar("alimentos"); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear(); return true;
+}
 function bloqueEtiquetaAlergias(a){
   const als = [...new Set(restriccionesHogar().flatMap(q=>q.alergias||[]))];   // 6.ª ronda (R5-05): las alergias de TODO el hogar
+  if(compConflictoVivo(a)) return tarjetaComposicion(a);
   if(!esEnvasado(a) || !als.length) return "";
   const ok = als.filter(al=>etiquetaCubre(a, al)), falta = als.filter(al=>!etiquetaCubre(a, al));
   return `<div class="${falta.length ? "aviso" : "chico"}" style="margin-top:.6rem">
     ${falta.length ? `⚠ Producto envasado: no conozco sus ingredientes ni sus trazas. Mientras no revises el envase, las recetas con este producto no se usan con tu alergia a <strong>${esc(falta.join(", "))}</strong>.`
       : `✓ Revisaste la etiqueta (${esc(fechaCorta(a.etiquetaOk.fecha||hoyISO()))}): sin ${esc(ok.join(", "))} ni trazas según el envase.`}
+    ${a.etiquetaOk && !etiquetaVigente(a) ? `<div class="chico" data-etiqueta-vieja>La revisión anterior era de otra composición (cambiaron ingredientes, alérgenos, trazas o el nombre): vuelve a revisar el envase.</div>` : ""}
     <div style="margin-top:.4rem">${falta.length
       ? `<button class="btn sec chica" data-etiqueta-ok="${a.id}">Revisé el envase: no tiene ${esc(falta.join(", "))} ni «puede contener»</button>`
       : `<button class="btn gris chica" data-etiqueta-no="${a.id}">Deshacer</button>`}</div></div>`;
@@ -5715,7 +5828,7 @@ function paqueteSync(k, recs){
 /* combina lo de aquí con lo del servidor, registro por registro; devuelve {recs, subir, conflictos} */
 function combinaSync(k, recs, rem){
   const est = SYNC.est[k]||{}, tum = SYNC.tum[k]||{}, rr = (rem && rem.r) || {}, rb = (rem && rem.b) || {};
-  const out = {}, est2 = {}, tum2 = {}, conflictos = []; let subir = false;
+  const out = {}, est2 = {}, tum2 = {}, conflictos = []; let subir = false; SEG_CONF = [];
   new Set([...Object.keys(recs), ...Object.keys(tum), ...Object.keys(rr), ...Object.keys(rb)]).forEach(c=>{
     const cands = [];
     if(c in recs && est[c]) cands.push({s:[est[c][1], est[c][2]], v:recs[c], vivo:true, local:true});
@@ -5756,19 +5869,38 @@ function combinaSync(k, recs, rem){
     if(perdedor) conflictos.push({k, c, gana:g.s, pierde:perdedor.s, valor:perdedor.v});
     if(g.vivo){ out[c] = g.v; est2[c] = [hashTxt(JSON.stringify(g.v)), g.s[0], g.s[1]]; } else tum2[c] = [g.s[0], g.s[1], (tum[c] && tum[c][2]) || Date.now()];
   });
+  /* 8.ª ronda (R7-01): el conflicto de edad/situación que dejó la unión de p:edad / p:etapa se anota en su registro */
+  if(SEG_CONF.length) vuelcaConflictos(out).forEach(c=>{ SYNC.L = n(SYNC.L) + 1; if(c in out){ est2[c] = [hashTxt(JSON.stringify(out[c])), SYNC.L, equipoSync()]; delete tum2[c]; } subir = true; });
   SYNC.est[k] = est2; SYNC.tum[k] = tum2;
   return {recs: out, subir, conflictos};
 }
 /* QA fase 3 · 5.ª ronda (R4-02): registros de seguridad y cómo se unen */
-const SEG_CLAVES = {perfil:["p:edad","p:etapa"], prefs:["p:alergias","p:disgustos","p:estilo"]};
+const SEG_CLAVES = {perfil:["p:edad","p:etapa","p:edadConflicto","p:etapaConflicto"], prefs:["p:alergias","p:disgustos","p:estilo"]};
 /* 6.ª ronda (R5-02): también la etiqueta revisada de un alimento (lo revisado de un producto envasado) */
 const esSeguridad = (k, c) => (SEG_CLAVES[k]||[]).includes(c) || (k==="prefs" && String(c).startsWith("l:miembros:")) || k==="alimentos";
 const unLista = (a, b) => [...new Set([...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])].filter(x=>x!=null && x!==""))].sort();
 /* 6.ª ronda (R5-02): una edad DESCONOCIDA frente a una conocida queda desconocida (= protegida, sin metas) y por revisar;
    antes ganaba la conocida (p. ej. 30) y se perdía la protección */
-const edadValida = x => x!=null && x!=="" && typeof x!=="boolean" && isFinite(+x) && +x>=1 && +x<=120;
-const edadMenor = (a, b) => edadValida(a) && edadValida(b) ? Math.min(+a, +b) : null;
-let SEG_REVISAR = [];
+/* 8.ª ronda (R7-01): la edad y la situación se unen SIEMPRE con la política única F3.uneEdad / F3.uneEtapa (ver el motor).
+   Un conflicto queda anotado JUNTO a la persona (edadConflicto / etapaConflicto), con sus valores y procedencia, y protege
+   hasta que la persona lo resuelve (resuelveConflictoPersona). En el perfil del titular son registros propios
+   (p:edadConflicto): al unir p:edad se dejan en SEG_CONF y se vuelcan al final (vuelcaConflictos). */
+let SEG_REVISAR = [], SEG_CONF = [];
+const ORIGEN_AQUI = () => "este equipo (" + String(equipoSync()).slice(-4) + ")";
+const conFecha = c => c && c.estado==="pendiente" && !c.desde ? Object.assign({}, c, {desde: hoyISO()}) : c;
+function ponConflicto(o, campo, c){ c = conFecha(c); if(c) o[campo] = c; else delete o[campo]; return o; }
+function uneMiembro(g, o, og, oo){
+  const e = F3.uneEdad(g.edad, g.edadConflicto, o.edad, o.edadConflicto, og, oo), et = F3.uneEtapa(g.etapa, g.etapaConflicto, o.etapa, o.etapaConflicto, og, oo);
+  const v = Object.assign({}, g, {alergias: unLista(g.alergias, o.alergias), excluye: unLista(g.excluye, o.excluye), estilo: estiloEstricto(g.estilo, o.estilo), edad: e.edad, etapa: et.etapa});
+  ponConflicto(v, "edadConflicto", e.conflicto); ponConflicto(v, "etapaConflicto", et.conflicto); return v; }
+/* registros del perfil: edad/etapa + sus conflictos; devuelve los registros a cambiar */
+function unePerfilSeg(ga, oa, og, oo){
+  const e = F3.uneEdad(ga["p:edad"], ga["p:edadConflicto"], oa["p:edad"], oa["p:edadConflicto"], og, oo);
+  const et = F3.uneEtapa(ga["p:etapa"], ga["p:etapaConflicto"], oa["p:etapa"], oa["p:etapaConflicto"], og, oo);
+  return {"p:edad": e.edad, "p:edadConflicto": conFecha(e.conflicto) || undefined, "p:etapa": et.etapa, "p:etapaConflicto": conFecha(et.conflicto) || undefined}; }
+function vuelcaConflictos(recs){ const cambia = [];
+  SEG_CONF.forEach(({c, v})=>{ const u = conFecha(F3.uneConflicto(recs[c], v)); if(JSON.stringify(u)!==JSON.stringify(recs[c])){ if(u) recs[c] = u; else delete recs[c]; cambia.push(c); } });
+  SEG_CONF = []; return [...new Set(cambia)]; }
 /* 7.ª ronda (R6-02): los avisos de seguridad por revisar viven en su PROPIA clave del teléfono (ma_seg_revisar), no dentro
    de «prefs»: aplicar otra versión de prefs (sincronización, versión 1, respaldo) ya no los borra. Solo «Ya lo revisé»
    los quita. Los que llegaran dentro de prefs (versiones anteriores) se suman aquí. */
@@ -5798,23 +5930,37 @@ const interseca = (a, b) => (Array.isArray(a) && Array.isArray(b)) ? a.filter(x=
 function uneSeguridad(c, a, b){
   const rev = motivo => SEG_REVISAR.push({c, motivo});
   if(c==="p:alergias" || c==="p:disgustos") return unLista(a, b);
-  if(c==="p:edad"){ const e = edadMenor(a, b); if(e==null) rev("edad desconocida en un equipo"); return e; }
+  if(c==="p:edad"){ const r = F3.uneEdad(a, null, b, null, "una versión", "otra versión"); if(r.conflicto){ rev("edad distinta entre versiones: " + r.conflicto.motivo); SEG_CONF.push({c:"p:edadConflicto", v: r.conflicto}); } return r.edad; }
   if(c==="p:estilo") return estiloEstricto(a, b);
-  if(c==="p:etapa"){ if(etapaProt(a) && etapaProt(b) && a!==b) rev("dos situaciones protegidas distintas"); return etapaUnida(a, b); }
+  if(c==="p:etapa"){ const r = F3.uneEtapa(a, null, b, null, "una versión", "otra versión"); if(r.conflicto){ rev("situación distinta entre versiones: " + r.conflicto.motivo); SEG_CONF.push({c:"p:etapaConflicto", v: r.conflicto}); } return r.etapa; }
+  if(c==="p:edadConflicto" || c==="p:etapaConflicto") return conFecha(F3.uneConflicto(a, b)) || null;
   if(String(c).startsWith("l:miembros:") && a && b && typeof a==="object" && typeof b==="object"){
-    const e = edadMenor(a.edad, b.edad); if(e==null && (edadValida(a.edad) || edadValida(b.edad))) rev("edad de un integrante desconocida en un equipo");
-    if(etapaProt(a.etapa) && etapaProt(b.etapa) && a.etapa!==b.etapa) rev("dos situaciones protegidas distintas de un integrante");
-    return Object.assign({}, a, {alergias: unLista(a.alergias, b.alergias), excluye: unLista(a.excluye, b.excluye), estilo: estiloEstricto(a.estilo, b.estilo),
-      edad: e, etapa: etapaUnida(a.etapa, b.etapa)}); }
+    const v = uneMiembro(a, b, "una versión", "otra versión");
+    if(F3.confVivo(v.edadConflicto) && !F3.confVivo(a.edadConflicto)) rev("edad de un integrante distinta entre versiones: " + v.edadConflicto.motivo);
+    if(F3.confVivo(v.etapaConflicto) && !F3.confVivo(a.etapaConflicto)) rev("situación de un integrante distinta entre versiones");
+    return v; }
   /* alimento cambiado en dos equipos: lo REVISADO de su etiqueta es solo lo que los dos revisaron (intersección); los
      alérgenos o trazas anotados se suman. Nada queda «revisado» porque un solo equipo lo dijo a la vez que otro lo cambió. */
   if(String(c).startsWith("i:") && a && b && typeof a==="object" && typeof b==="object"){
-    const ok = a.etiquetaOk && b.etiquetaOk ? {alergias: interseca(a.etiquetaOk.alergias, b.etiquetaOk.alergias), fecha: [a.etiquetaOk.fecha, b.etiquetaOk.fecha].sort()[0] || null} : null;
-    const v = Object.assign({}, a, {etiquetaOk: ok && ok.alergias.length ? ok : null});
-    ["alerg","trazas","nombreOriginal"].forEach(p=>{ if(a[p]!==b[p] && (a[p] || b[p])) v[p] = [...new Set([a[p], b[p]].filter(Boolean))].join(" · "); });
-    if(!v.etiquetaOk) delete v.etiquetaOk; return v; }
+    return uneAlimentoSeg(a, b, rev); }
   return a;
 }
+/* 8.ª ronda (R7-02): dos versiones de un mismo alimento. Misma composición: la revisión vale solo si las DOS la tienen
+   para esa composición (lo revisado es la intersección). Composición distinta: se conserva la de «a» para mostrar, las dos
+   quedan anotadas en composicionConflicto (pendiente, cuenta todo alérgeno de cualquiera) y ninguna revisión vale. */
+function uneAlimentoSeg(a, b, rev){
+  const ca = composicionDe(a), cb = composicionDe(b), igual = JSON.stringify(ca)===JSON.stringify(cb), ver = hashTxt(JSON.stringify(ca));
+  const v = JSON.parse(JSON.stringify(a));
+  const cfA = a.composicionConflicto || null, cfB = b.composicionConflicto || null;
+  let cf = cfA && cfB ? F3.uneConflicto(cfA, cfB) : (cfA || cfB);
+  if(!igual){ const nuevo = {estado:"pendiente", tipo:"composicion", valores:[{v: ca, de:"una de las versiones"}, {v: cb, de:"una de las versiones"}], protege:true,
+      motivo:"la composición (ingredientes, alérgenos, trazas o nombre) es distinta entre versiones", desde: hoyISO()};
+    cf = cf ? F3.uneConflicto(cf, nuevo) : nuevo; if(rev) rev("composición distinta entre versiones de «"+String(a.nombre||"").split(",")[0]+"»"); }
+  if(cf) v.composicionConflicto = cf; else delete v.composicionConflicto;
+  const vale = x => x.etiquetaOk && x.etiquetaOk.version===ver;
+  const ok = igual && vale(a) && vale(b) ? {alergias: interseca(a.etiquetaOk.alergias, b.etiquetaOk.alergias), fecha: [a.etiquetaOk.fecha, b.etiquetaOk.fecha].sort()[0] || null, version: ver} : null;
+  if(ok && ok.alergias.length && !compConflictoVivo(v)) v.etiquetaOk = ok; else delete v.etiquetaOk;
+  return v; }
 /* 7.ª ronda (R6-01/R6-21): suma, registro por registro, las restricciones de «otra» versión de una sección (descompuesta) a
    la versión que «gana»: alergias, exclusiones y alérgenos se unen; la etapa protegida y el estilo más estricto se
    conservan; un integrante que solo está en «otra» se agrega. La edad no se mezcla (queda la de «gana»; si difieren, por
@@ -5828,13 +5974,17 @@ function conSeguridad(k, gana, otra, motivo){
   return recompone(k, g, gana);
 }
 function sumaSeguridad(k, gana, otra, motivo){
-  const out = [], copia = x => JSON.parse(JSON.stringify(x));
+  const out = [], copia = x => JSON.parse(JSON.stringify(x)); let perfilHecho = false;
   Object.keys(otra||{}).filter(c=>esSeguridad(k, c) && JSON.stringify(otra[c])!==JSON.stringify(gana[c])).forEach(c=>{
     const g = gana[c], o = otra[c], hay = c in gana;
-    if(c==="p:edad"){ if(edadValida(g) && edadValida(o) && +g!==+o) out.push({c, motivo:"edad distinta en otra versión: se conserva " + g}); return; }
+    /* 8.ª ronda (R7-01): edad y situación con la política única (antes quedaba la edad de «gana», p. ej. 30 frente a 9) */
+    if(c==="p:edad" || c==="p:etapa" || c==="p:edadConflicto" || c==="p:etapaConflicto"){ if(perfilHecho) return; perfilHecho = true;
+      const u = unePerfilSeg(gana, otra, motivo && /respaldo/.test(motivo) ? "respaldo importado" : "la versión que se aplica", motivo && /respaldo/.test(motivo) ? "este equipo" : "la otra versión");
+      Object.entries(u).forEach(([cc, v])=>{ if(JSON.stringify(v)!==JSON.stringify(gana[cc])){ if(v===undefined) delete gana[cc]; else gana[cc] = v;
+        out.push({c: cc, motivo: cc.endsWith("Conflicto") ? "datos de " + (cc==="p:edadConflicto" ? "edad" : "situación") + " distintos entre versiones: quedan protegidos hasta que los confirmes" : motivo}); } }); return; }
     const u = !hay ? (String(c).startsWith("l:miembros:") ? copia(o) : undefined)
       : c==="p:alergias" || c==="p:disgustos" ? unLista(g, o) : c==="p:etapa" ? etapaUnida(g, o) : c==="p:estilo" ? estiloEstricto(g, o)
-      : String(c).startsWith("l:miembros:") && g && o && typeof g==="object" && typeof o==="object" ? Object.assign({}, g, {alergias: unLista(g.alergias, o.alergias), excluye: unLista(g.excluye, o.excluye), estilo: estiloEstricto(g.estilo, o.estilo), etapa: etapaUnida(g.etapa, o.etapa)})
+      : String(c).startsWith("l:miembros:") && g && o && typeof g==="object" && typeof o==="object" ? uneMiembro(g, o, "la versión que se aplica", "la otra versión")
       : String(c).startsWith("i:") && g && o && typeof g==="object" && typeof o==="object" ? uneSeguridad(c, g, o) : undefined;
     if(u!==undefined && JSON.stringify(u)!==JSON.stringify(g)){ out.push({c, motivo: hay ? motivo : "integrante de otra versión agregado: revísalo"}); gana[c] = u; } });
   return out;
@@ -5918,7 +6068,7 @@ function aplicaSeccion(k, v){ aplicaSeccion0(k, v); if(k==="prefs") reinyectaAvi
 function aplicaSeccion0(k, v){
   if(v===null || v===undefined) return;
   if(typeof CAMBIANDO_DUENO!=="undefined" && CAMBIANDO_DUENO) return;   // nunca se escribe en la cuenta que está entrando
-  S[k] = v;
+  S[k] = v; if(SIN_DATOS_PROPIOS) SIN_DATOS_PROPIOS.delete(k);
   if(k==="prefs"){ normalizaDinero(S.prefs); if(typeof semanaDesdeFechas==="function"){ S.plan = semanaDesdeFechas(semanaLunes()); try{ localStorage.setItem("ma_plan", JSON.stringify(S.plan)); }catch(e){} } }
   if(k==="tiendas" && (!S.tiendas || !S.tiendas.length)) S.tiendas = TIENDAS_BASE;
   if(k==="despensa" && !Array.isArray(S.despensa)) S.despensa = [];
@@ -5983,10 +6133,12 @@ function sincroniza(){
                que este equipo ya tenía se suman a los de la cuenta; borrar aquí no borra una restricción de la cuenta que
                difiere de lo que este equipo tenía. Lo unido queda por revisar y se sube como cambio de este equipo. */
             SEG_REVISAR = []; const segExtra = [], recCuenta = JSON.parse(JSON.stringify(remR));
-            loc.forEach(c=>{ remR[c] = esSeguridad(k, c) && c in remR && remR[c]!=null ? uneSeguridad(c, ahora[c], remR[c]) : JSON.parse(JSON.stringify(ahora[c])); });
-            const previos = Object.fromEntries(Object.keys(ahora).filter(c=>!loc.includes(c)).map(c=>[c, ahora[c]]));
+            SEG_CONF = []; loc.forEach(c=>{ remR[c] = esSeguridad(k, c) && c in remR && remR[c]!=null ? uneSeguridad(c, ahora[c], remR[c]) : JSON.parse(JSON.stringify(ahora[c])); });
+            vuelcaConflictos(remR).forEach(c=>{ if(!loc.includes(c)) loc.push(c); });   // 8.ª ronda (R7-01)
+            const previos = SIN_DATOS_PROPIOS && SIN_DATOS_PROPIOS.has(k) ? {} : Object.fromEntries(Object.keys(ahora).filter(c=>!loc.includes(c)).map(c=>[c, ahora[c]]));
             SEG_REVISAR.push(...sumaSeguridad(k, remR, previos, "restricciones de este equipo sumadas a las de la cuenta"));
-            Object.keys(previos).forEach(c=>{ if(esSeguridad(k, c) && JSON.stringify(remR[c])!==JSON.stringify(recCuenta[c])) segExtra.push(c); });
+            /* 8.ª ronda (R7-01): también los registros NUEVOS que dejó la unión (p. ej. p:edadConflicto) se suben */
+            [...new Set([...Object.keys(previos), ...Object.keys(remR)])].forEach(c=>{ if(esSeguridad(k, c) && !loc.includes(c) && JSON.stringify(remR[c])!==JSON.stringify(recCuenta[c])) segExtra.push(c); });
             const quitaSeg = c => esSeguridad(k, c) && c in remR && JSON.stringify(remR[c])!==JSON.stringify(antes[c]);
             quitados.forEach(c=>{ if(quitaSeg(c)) SEG_REVISAR.push({c, motivo:"borrado en este equipo mientras la cuenta lo cambiaba: se conserva"}); else delete remR[c]; });
             if(SEG_REVISAR.length) anotaAvisosSeguridad(SEG_REVISAR.map(x=>({k, c:x.c, motivos:[x.motivo], fecha: hoyISO()})));
@@ -6279,14 +6431,38 @@ function modalMiembro(id){
     if(e!=null && !(Number.isInteger(e) && e>=0 && e<=120)){ $("#mi-msg").textContent = "Escribe la edad en años (0 a 120), o déjala vacía."; return; }
     const lista = v => [...new Set(String(v||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean))];
     const d = {id: m.id || uid(), nombre: $("#mi-nombre").value.trim(), edad: e, etapa: $("#mi-etapa").value, alergias: lista($("#mi-alergias").value), estilo: $("#mi-estilo").value, excluye: lista($("#mi-excluye").value)};
+    /* 8.ª ronda (R7-01): editar no cierra un conflicto de edad o situación (se confirma en «Datos por confirmar») */
+    ["edadConflicto","etapaConflicto"].forEach(f=>{ if(m[f]) d[f] = m[f]; });
     let ms = miembrosHogar(); if(!ms.length) ms = [{id:"titular", titular:true}];   // el primero que agregas: el hogar pasa a contarse por integrantes, contigo incluido
     S.prefs.miembros = ms.some(x=>x.id===d.id) ? ms.map(x=>x.id===d.id ? d : x) : ms.concat(d);
     sincronizaHogar(); guardar("prefs"); cierraModal(); render(); avisa("Guardado. Las comidas del plan cumplirán también sus restricciones.");
   });
 }
+/* 8.ª ronda (R7-01): datos de edad o situación en CONFLICTO entre versiones (titular e integrantes). Mientras estén pendientes
+   la persona queda protegida (sin metas); solo se cierran con «Confirmar» (acción explícita, queda anotada). */
+function conflictosPersona(){
+  const out = [], mira = (quien, nombre, o) => ["edad","etapa"].forEach(campo=>{ const c = o && o[campo+"Conflicto"]; if(F3.confVivo(c)) out.push({quien, nombre, campo, conf: c}); });
+  mira("titular", "tú", S.perfil); miembrosHogar().filter(m=>!m.titular).forEach(m=>mira(m.id, nombreMiembro(m), m)); return out; }
+function tarjetaConflictos(){
+  const cs = conflictosPersona(); if(!cs.length) return "";
+  const val = (x, campo) => campo==="edad" ? (F3.edadNum(x.v)!=null ? F3.edadNum(x.v) + " años" : "sin edad válida" + (x.v!=null && x.v!=="" ? " («" + String(x.v) + "»)" : "")) : (x.v ? (NOM_ETAPA[x.v]||x.v) : "ninguna");
+  return `<div class="tarjeta" id="conflictos-persona" data-conflictos="${cs.length}"><h2>⚠️ Datos por confirmar</h2>
+    <p class="chico">Dos versiones de tus datos no coinciden. Mientras no lo confirmes, esa persona queda <strong>protegida</strong>: no calculamos metas de calorías ni proteína ni déficit.</p>
+    ${cs.map((c,i)=>`<fieldset class="conf-persona" data-conf="${esc(c.quien)}|${c.campo}"><legend>${c.campo==="edad" ? "Edad" : "Situación"} de ${esc(c.nombre)} · ${esc(c.conf.motivo||"")}</legend>
+      ${c.conf.valores.map((x,j)=>`<label class="chico"><input type="radio" name="conf-${i}" value="${esc(JSON.stringify(x.v))}"> ${esc(val(x, c.campo))}${x.de ? " · " + esc(x.de) : ""}</label>`).join("<br>")}
+      ${c.campo==="edad" ? `<br><label class="chico" for="conf-otra-${i}">u otra edad (años)</label><input id="conf-otra-${i}" data-conf-otra="${i}" type="number" inputmode="numeric" min="0" max="120">` : ""}
+      <button class="btn sec chica" data-resuelve="${i}" style="margin-top:.4rem">Confirmar</button></fieldset>`).join("")}
+  </div>`; }
+function resuelveConflictoPersona(quien, campo, valor){
+  const c = conflictosPersona().find(x=>x.quien===quien && x.campo===campo); if(!c) return false;
+  if(campo==="edad" && F3.edadNum(valor)==null) return false;
+  const v = campo==="edad" ? F3.edadNum(valor) : String(valor||""), r = F3.resuelveConflicto(c.conf, v, new Date().toISOString(), equipoSync());
+  if(quien==="titular"){ S.perfil[campo] = v; S.perfil[campo+"Conflicto"] = r; guardar("perfil"); }
+  else { S.prefs.miembros = miembrosHogar().map(m=>m.id===quien ? Object.assign({}, m, {[campo]: v, [campo+"Conflicto"]: r}) : m); sincronizaHogar(); guardar("prefs"); }
+  return true; }
 function vistaPerfil(){
   const p = S.perfil, pr = S.prefs, m = metas(), sr = avisosSeguridad();
-  return `${sr.length ? `<div class="aviso" data-seguridad-revisar="${sr.length}">⚠️ Al sincronizar dejé protegido lo que cambió en dos equipos a la vez (${esc([...new Set(sr.flatMap(x=>x.motivos||[]))].slice(0,3).join("; "))}). Revisa edad, situación y alergias. <a href="#" id="seg-revisado">Ya lo revisé</a></div>` : ""}
+  return `${tarjetaConflictos()}${sr.length ? `<div class="aviso" data-seguridad-revisar="${sr.length}">⚠️ Al sincronizar dejé protegido lo que cambió en dos equipos a la vez (${esc([...new Set(sr.flatMap(x=>x.motivos||[]))].slice(0,3).join("; "))}). Revisa edad, situación y alergias. <a href="#" id="seg-revisado">Ya lo revisé</a></div>` : ""}
   <div class="menu2">
     <button data-ir="alimentos"><span class="oi">🥕</span><strong>Mis alimentos</strong><small>Precios, nutrición y catálogo</small></button>
     <button data-ir-super="1"><span class="oi">🛍</span><strong>Supermercados</strong><small>Jumbo, Santa Isabel, Unimarc y Alvi</small></button>
@@ -7280,7 +7456,9 @@ function pasosBV(){
 function modoBV(bv){ return bv.modo || (bv.paso ? "completa" : "corta"); }   // quien iba en la larga sigue en la larga
 /* QA fase 3 · 3.ª ronda (C7): integrantes del hogar (S.prefs.miembros), cada uno con su edad, su etapa y sus… (detalle: docs/QA_FASE_3.md) */
 function miembrosHogar(){ return Array.isArray(S.prefs.miembros) ? S.prefs.miembros.filter(m=>m && typeof m==="object") : []; }
-function edadMiembro(m){ const e = parseFloat(m.titular ? S.perfil.edad : m.edad); return isFinite(e) && e>=0 && e<=120 ? e : null; }
+function edadMiembro(m){ return F3.edadNum(m.titular ? S.perfil.edad : m.edad); }
+/* 8.ª ronda (R7-01): lo que decide la protección de una persona, con sus conflictos pendientes */
+function personaSeg(m){ const o = m.titular ? S.perfil : m; return {edad: edadMiembro(m), etapa: etapaMiembro(m), edadConflicto: o.edadConflicto, etapaConflicto: o.etapaConflicto}; }
 function etapaMiembro(m){ return m.titular ? (S.perfil.etapa||"") : (m.etapa||""); }
 function nombreMiembro(m){ return m.titular ? "tú" : (String(m.nombre||"").trim() || `integrante de ${edadMiembro(m)!=null ? edadMiembro(m)+" años" : "edad sin anotar"}`); }
 function hogar(){
@@ -7291,7 +7469,7 @@ function hogar(){
   return S.prefs.hogar || {adultos: Math.max(1, S.prefs.personas||1), adolescentes:0, ninos:0};
 }
 function sincronizaHogar(){ if(!miembrosHogar().length) return; const h = hogar(); S.prefs.hogar = h; S.prefs.personas = h.adultos + h.adolescentes + h.ninos; }
-function protegidosHogar(){ return miembrosHogar().filter(m=>!m.titular && F3.perfilProtegido({edad: edadMiembro(m), etapa: etapaMiembro(m)}).protegido); }
+function protegidosHogar(){ return miembrosHogar().filter(m=>!m.titular && F3.perfilProtegido(personaSeg(m)).protegido); }
 function opc(k, v, ic, t, d, on, multi){
   return `<button class="opcion ${on?"on":""}" data-bvk="${esc(k)}" data-bvv="${esc(JSON.stringify(v))}" ${multi?'data-multi="1"':""} aria-pressed="${on?"true":"false"}">
     <span class="oi">${ic}</span><span class="ot">${esc(t)}</span>${d?`<span class="od">${esc(d)}</span>`:""}</button>`;
@@ -7580,7 +7758,7 @@ const PUEDE_CONTENER = [
 /* Producto envasado (etiqueta de supermercado u Open Food Facts): la app no tiene su lista de ingredientes ni de
    trazas. Con alergias no se da por seguro hasta que la persona revise el envase y lo marque en el alimento. */
 const esEnvasado = a => !!a && /^(ean:|sw:|off:)/.test(String(a.ref||""));
-const etiquetaCubre = (a, al) => !!(a && a.etiquetaOk && (a.etiquetaOk.alergias||[]).map(sinTildes).includes(sinTildes(al)));
+const etiquetaCubre = (a, al) => etiquetaVigente(a) && (a.etiquetaOk.alergias||[]).map(sinTildes).includes(sinTildes(al));   // R7-02: solo la revisión de ESTA composición
 const CARNE_PAL = ["pollo","carne","vacuno","cerdo","jamon","tocino","pavo","cordero","chorizo","longaniza","salchicha","vienesa","lomo","posta","pechuga","trutro","charqui","chicken","beef","pork","ham","hamburg","bacon","turkey","lamb","sausage"];
 const ESTILO_EXCLUYE = {
   "vegetariana": {cats:["Carnes","Pescados"], pal: CARNE_PAL.concat(ALERGENO_PAL["pescado"], ALERGENO_PAL["crustáceos"], ALERGENO_PAL["moluscos"])},
@@ -7612,8 +7790,20 @@ function contienePalabra(texto, pal){
 /* 7.ª ronda (R6-04): UN modelo de seguridad por alimento: nombre, nombre original, ingredientes y alérgenos declarados
    (alerg) forman el texto de «contiene»; las trazas van aparte («puede contener»). Ningún campo vacío anula a otro. */
 const txtCampo = v => Array.isArray(v) ? v.filter(Boolean).join(" ") : (v==null ? "" : String(v));
-const textoSeguridad = a => a ? [a.nombre, a.nombreOriginal, a.ingredientes, a.alerg, a.alergenos].map(txtCampo).filter(Boolean).join(" ") : "";
-const textoTrazas = a => a ? [a.trazas].map(txtCampo).filter(Boolean).join(" ") : "";
+/* 8.ª ronda (R7-02): modelo explícito de seguridad del alimento. La COMPOSICIÓN (lo que dice el envase: nombre comercial,
+   nombre original, ingredientes, alérgenos, trazas, marca y ref) tiene una versión (huella). La revisión de la etiqueta
+   (etiquetaOk) queda atada a esa versión: si la composición cambia (aquí, en otro equipo o por una combinación), la
+   revisión deja de valer sola. Si dos versiones de la composición chocan, NO se concatenan como si fueran una revisada:
+   quedan las dos en «composicionConflicto» (pendiente) y, mientras tanto, cuenta CUALQUIER alérgeno o traza de cualquiera. */
+const COMP_CAMPOS = ["ref","nombre","nombreOriginal","marca","ingredientes","alerg","alergenos","trazas"];
+const normComp = v => Array.isArray(v) ? v.map(x=>String(x==null ? "" : x).trim()).filter(Boolean) : (v==null ? "" : String(v).trim());
+const composicionDe = a => Object.fromEntries(COMP_CAMPOS.map(c=>[c, normComp(a && a[c])]));
+const versionComposicion = a => hashTxt(JSON.stringify(composicionDe(a)));
+const compConflictoVivo = a => !!(a && a.composicionConflicto && a.composicionConflicto.estado!=="resuelto");
+const etiquetaVigente = a => !!(a && a.etiquetaOk && a.etiquetaOk.version && a.etiquetaOk.version===versionComposicion(a) && !compConflictoVivo(a));
+const valoresComp = a => compConflictoVivo(a) ? (a.composicionConflicto.valores||[]).map(x=>x && x.v || {}) : [];
+const textoSeguridad = a => a ? [a, ...valoresComp(a)].flatMap(z=>[z.nombre, z.nombreOriginal, z.ingredientes, z.alerg, z.alergenos]).map(txtCampo).filter(Boolean).join(" ") : "";
+const textoTrazas = a => a ? [a, ...valoresComp(a)].map(z=>txtCampo(z.trazas)).filter(Boolean).join(" ") : "";
 function textoIngredientes(rec, busca = alimento, conNombre = true){
   const t = (conNombre ? [rec.nombre] : []).concat((rec.ing||[]).map(i=>{ const a = busca(i.alim); return a ? textoSeguridad(a) : ""; })).join(" | ");
   return sinTildes(t).replace(/pasta de (tomate|aji|curry|pimenton)/g, "salsa de $1").replace(/tomato paste/g, "tomato puree");
@@ -7640,9 +7830,17 @@ function compatibilidad(rec, busca = alimento){   // busca: para revisar recetas
     if(contienePalabra(txt, pal.map(sinTildes)) || contienePalabra(txtIng, platos)) motivos.push("contiene "+al+de(q));
     else if(txtTr && contienePalabra(txtTr, pal.map(sinTildes))) motivos.push("puede contener "+al+" (trazas declaradas en la etiqueta)"+de(q));
     else PUEDE_CONTENER.forEach(([pp, als, nota, conNombre])=>{   // conNombre: la palabra también vale en el nombre del plato
-      if(als.includes(k) && contienePalabra(conNombre ? txt : txtIng, pp)) motivos.push("puede contener "+al+" ("+nota+"; revisa la etiqueta)"+de(q)); });
+      /* 8.ª ronda: (1) la lista de alérgenos se compara SIN tildes (antes «maní» y «sésamo» nunca calzaban con k = «mani»,
+         y el aviso «puede contener maní» de chocolates, galletas o helados no salía); (2) se mira ingrediente por ingrediente:
+         un envasado cuya etiqueta se revisó para ESTA composición y ESTE alérgeno ya tiene la evidencia que el aviso pide. */
+      if(!als.map(sinTildes).includes(k)) return;
+      const porIng = (rec.ing||[]).some(i=>{ const a = busca(i.alim); if(!a || (esEnvasado(a) && etiquetaCubre(a, al))) return false;
+        return contienePalabra(textoIngredientes({ing:[i]}, busca, false), pp); });
+      if(porIng || (conNombre && contienePalabra(sinTildes(rec.nombre||""), pp))) motivos.push("puede contener "+al+" ("+nota+"; revisa la etiqueta)"+de(q)); });
   }));
   if(todasAl.length && faltaIng) motivos.push("ingrediente desconocido (no se puede asegurar que no tenga alérgenos)");
+  if(todasAl.length){ const cf = (rec.ing||[]).map(i=>busca(i.alim)).filter(compConflictoVivo);   // R7-02: dos composiciones distintas sin confirmar
+    if(cf.length) motivos.push(`composición distinta entre versiones (${[...new Set(cf.map(a=>String(a.nombre).split(",")[0]))].slice(0,2).join(", ")}): confírmala en Alimentos`); }
   if(todasAl.length){
     const env = (rec.ing||[]).map(i=>busca(i.alim)).filter(a=>esEnvasado(a) && todasAl.some(al=>!etiquetaCubre(a, al)));
     if(env.length) motivos.push(`producto envasado sin revisar (${[...new Set(env.map(a=>String(a.nombre).split(",")[0]))].slice(0,2).join(", ")}): revisa su etiqueta y las trazas y márcalo en Alimentos`);
@@ -7997,7 +8195,7 @@ function planificaSemanaBase(modo, evita, opc = {}){   // evita: {k: id de recet
       const antes = elegido[e.k];
       let mejor = antes, mp = actual;
       e.cands.forEach(x=>{ if(x===antes) return; elegido[e.k] = x; const v = puntaje(); if(v < mp - 1e-9){ mp=v; mejor=x; } });
-      elegido[e.k] = mejor;
+      if(mejor) elegido[e.k] = mejor; else delete elegido[e.k];   // 8.ª ronda: un espacio sin elección no queda como «undefined» (rompía el resumen)
       if(mejor!==antes){ actual = mp; mejoro = true; }
     });
     if(!mejoro) break;
@@ -8862,7 +9060,8 @@ function conecta(){
   if($("#editar-alimento")) $("#editar-alimento").addEventListener("click", ()=>modalAlimento(ALIM_ABIERTO));
   on("[data-etiqueta-ok]","click", e=>{ const a = alimento(e.currentTarget.dataset.etiquetaOk); if(!a) return;
     confirma(`¿Leíste el envase de «${a.nombre}» y no dice ${[...new Set(restriccionesHogar().flatMap(q=>q.alergias||[]))].join(", ")} en ingredientes ni en «puede contener»? Si cambias de marca, vuelve a revisarlo.`,
-      ()=>{ a.etiquetaOk = {alergias:[...new Set(restriccionesHogar().flatMap(q=>q.alergias||[]))], fecha:hoyISO()}; guardar("alimentos"); render(); }, "Sí, lo revisé"); });
+      ()=>{ a.etiquetaOk = {alergias:[...new Set(restriccionesHogar().flatMap(q=>q.alergias||[]))], fecha:hoyISO(), version: versionComposicion(a)}; guardar("alimentos"); render(); }, "Sí, lo revisé"); });
+  on("[data-comp-elige]","click", e=>{ const [id, i] = e.currentTarget.dataset.compElige.split("|"); if(eligeComposicion(id, Number(i))) render(); });
   on("[data-etiqueta-no]","click", e=>{ const a = alimento(e.currentTarget.dataset.etiquetaNo); if(!a) return; delete a.etiquetaOk; guardar("alimentos"); render(); });
   if($("#nuevo-precio")) $("#nuevo-precio").addEventListener("click", ()=>modalPrecio(ALIM_ABIERTO));
   on("[data-borra-precio]","click", e=>{ const id=e.currentTarget.dataset.borraPrecio; S.precios=S.precios.filter(p=>p.id!==id); guardar("precios"); render(); });
@@ -8876,6 +9075,13 @@ function conecta(){
       guardar("prefs"); render(); }, "Borrar"); });
   on("[data-marcado-pagado]","click", e=>{ e.preventDefault(); modalVinculaPago(); });
   if($("#seg-revisado")) $("#seg-revisado").addEventListener("click", e=>{ e.preventDefault(); borraAvisosSeguridad(); render(); });
+  /* 8.ª ronda (R7-01): confirmar EXPLÍCITAMENTE una edad o situación en conflicto */
+  document.querySelectorAll("[data-resuelve]").forEach(b=>b.addEventListener("click", ()=>{
+    const fs = b.closest("[data-conf]"), [quien, campo] = fs.dataset.conf.split("|"), otra = fs.querySelector("[data-conf-otra]"), r = fs.querySelector("input[type=radio]:checked");
+    const v = otra && otra.value.trim()!=="" ? Number(otra.value) : r ? JSON.parse(r.value) : undefined;
+    if(v===undefined){ avisa("Elige uno de los valores (o escribe la edad correcta) antes de confirmar."); return; }
+    if(!resuelveConflictoPersona(quien, campo, v)){ avisa("Esa edad no es válida: escribe un número de años entre 0 y 120."); return; }
+    render(); avisa("Confirmado. Quedó anotado qué valor elegiste."); }));
   on("[data-sync-elige]","click", e=>{ const b = e.currentTarget; if(resuelveConflictoSync(b.dataset.syncElige, n(b.dataset.monto))){ render(); avisa(`Listo: la boleta queda en ${clp(n(b.dataset.monto))}.`); } });
   on("[data-gasto-anula]","click", e=>{ const b = e.currentTarget; anulaGasto(b.dataset.gastoAnula, b.dataset.anular==="1"); render(); });
   on("[data-boleta-pend]","click", e=>{ const p = (S.prefs.boletasRevision||[]).find(x=>x.id===e.currentTarget.dataset.boletaPend); if(!p) return;
@@ -9045,12 +9251,16 @@ function conecta(){
         const j = JSON.parse(lector.result);
         const d = j.datos || j;
         confirma("Esto reemplaza todos los datos actuales por los del respaldo. ¿Seguir?", ()=>{
+          /* 8.ª ronda (R7-01/R7-02): las protecciones de ESTE equipo no se pierden al importar: edad y situación con la política
+             única (un conflicto queda por confirmar), alergias y restricciones sumadas */
+          const segAntes = {perfil: JSON.parse(JSON.stringify(S.perfil||{})), prefs: JSON.parse(JSON.stringify(S.prefs||{})), alimentos: JSON.parse(JSON.stringify(S.alimentos||[]))};
           CLAVES.forEach(k=>{
             if(d[k]===undefined) return;
             /* QA fase 3 · 3.ª ronda: el plan y la lista se REEMPLAZAN (mezclarlos dejaba comidas del plan anterior junto a las… (detalle: docs/QA_FASE_3.md) */
             S[k] = (Array.isArray(S[k]) || typeof S[k] !== "object" || k==="plan" || k==="compras") ? d[k] : Object.assign({}, S[k], d[k]);
           });
           if(!S.tiendas || !S.tiendas.length) S.tiendas = TIENDAS_BASE;
+          ["perfil","prefs","alimentos"].forEach(k=>{ if(d[k]!==undefined) S[k] = conSeguridad(k, S[k], segAntes[k], "restricciones de este equipo sumadas al respaldo importado"); });
           /* QA fase 3 · 4.ª ronda (B1): el plan del respaldo pasa por las restricciones del hogar ACTUAL (lo bloqueado queda anotado) */
           { const fp = filtraPlanSeguro(S.plan, "respaldo"); S.plan = fp.plan; if(fp.bloqueadas.length) setTimeout(()=>avisa("Respaldo cargado."+textoBloqueadas(fp.bloqueadas)), 0); }
           { const malos = saneaDinero(); if(malos.length) setTimeout(()=>avisa("El respaldo traía datos de dinero que no entendí; los aparté sin sumarlos: "+malos.join(", ")+"."), 0); }
@@ -9332,6 +9542,7 @@ async function iniciar(){
   $("#estado").className = DB ? "estado" : "estado local";
   for(const k of CLAVES){
     const v = await leer(k);
+    if(v===null || v===undefined) SIN_DATOS_PROPIOS.add(k);   // 8.ª ronda (R7-01): este equipo nunca guardó esta sección
     if(v !== null && v !== undefined){
       if(Array.isArray(S[k]) || typeof S[k] !== "object") S[k] = v;
       else S[k] = Object.assign({}, S[k], v);
@@ -9339,6 +9550,7 @@ async function iniciar(){
   }
   if(!S.tiendas || !S.tiendas.length) S.tiendas = TIENDAS_BASE;
   if(!Array.isArray(S.despensa)) S.despensa = [];
+  sellaEtiquetasAntiguas();
   saneaPresupuesto(S.prefs);   // QA fase 3 · F01: un monto guardado inválido no se lee como 0
   { const malos = saneaDinero(); if(malos.length) setTimeout(()=>avisa("Aparté datos de dinero que no entendí (no se suman como $0): "+malos.join(", ")+". Están en Presupuesto."), 800); }
   // primero traer lo más nuevo de la cuenta (antes de que este equipo actualice precios de referencia)

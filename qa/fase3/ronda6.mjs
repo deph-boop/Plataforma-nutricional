@@ -259,6 +259,8 @@ const PRUEBAS = {
     const foto = p => p.evaluate(()=>{ const a = S.alimentos.find(x=>x.id==="qa-env") || {}, c = compatibilidad({nombre:"Plato QA", ing:[{alim:"qa-env", g:30}], pasos:[]});
       return {edad: S.perfil.edad ?? null, protegido: F3.perfilProtegido(S.perfil).protegido, ana: (S.prefs.miembros.find(x=>x.id==="m-ana")||{}).edad ?? null,
         eva: (S.prefs.miembros.find(x=>x.id==="m-eva")||{}).etapa || "", alerg: a.alerg || "", etiqueta: a.etiquetaOk || null, estricta: c.estricta,
+        /* 8.ª ronda (R7-02): las dos composiciones ya no se concatenan; la que dice «contiene maní» queda en el conflicto pendiente */
+        alergConf: a.composicionConflicto && a.composicionConflicto.estado==="pendiente" ? (a.composicionConflicto.valores||[]).map(v=>(v.v||{}).alerg||"").join(" | ") : "",
         revisar: (S.prefs.seguridadRevisar||[]).flatMap(x=>x.motivos||[]), union: (SYNC.conflictos||[]).filter(x=>x.union).length}; });
     act.A = await foto(A.pag); act.B = await foto(B.pag);
     const dos = f => [act.A, act.B].every(f);
@@ -268,7 +270,7 @@ const PRUEBAS = {
     cs.push(chk("R5-02 · lo unido «por si acaso» queda PENDIENTE DE REVISIÓN (edad y situación) en los dos equipos",
       dos(x=>x.revisar.some(m=>/edad/.test(m)) && x.revisar.some(m=>/situaci/.test(m))), {A:act.A.revisar, B:act.B.revisar}));
     cs.push(chk("R5-02 · etiqueta revisada en un equipo mientras el otro anotaba «contiene maní»: se conservan los alérgenos y la etiqueta deja de contar como revisada; la receta con el producto queda bloqueada",
-      dos(x=>/maní/.test(x.alerg) && !x.etiqueta && x.estricta), {A:{alerg:act.A.alerg, etiqueta:act.A.etiqueta, estricta:act.A.estricta}, B:{alerg:act.B.alerg, etiqueta:act.B.etiqueta, estricta:act.B.estricta}}));
+      dos(x=>(/maní/.test(x.alerg) || /maní/.test(x.alergConf)) && !x.etiqueta && x.estricta), {A:{alerg:act.A.alerg, conflicto:act.A.alergConf, etiqueta:act.A.etiqueta, estricta:act.A.estricta}, B:{alerg:act.B.alerg, conflicto:act.B.alergConf, etiqueta:act.B.etiqueta, estricta:act.B.estricta}}));
     await paso(cs, "R5-02 · la persona lo ve en Perfil (aviso «revisa edad, situación y alergias»)", async ()=>{
       const r = await A.pag.evaluate(()=>{ SUBVISTA = null; ir("perfil"); render(); const e = document.querySelector("#vista [data-seguridad-revisar]"); return e ? e.textContent.replace(/\s+/g," ").trim().slice(0,200) : null; });
       return {ok: !!r, det: r}; });
@@ -345,7 +347,8 @@ const PRUEBAS = {
       await clic(pag, '[data-etiqueta-ok="qa-gal"]'); await pag.waitForTimeout(60); if(await pag.locator("#cf-si").count()) await clic(pag, "#cf-si"); await pag.waitForTimeout(60);
       act.etq = await pag.evaluate(()=>(S.alimentos.find(a=>a.id==="qa-gal").etiquetaOk||{}).alergias || null); return {ok: Array.isArray(act.etq) && act.etq.includes("maní"), det: act.etq}; });
     await paso(cs, "R5-05 (control, sin sobre-bloqueo) · etiqueta revisada que cubre «maní» y sin trazas: el producto vale en las cuatro rutas", async ()=>{
-      await pag.evaluate(()=>{ S.alimentos.find(a=>a.id==="qa-gal").etiquetaOk = {alergias:["maní"], fecha: hoyISO()}; guardar("alimentos"); });
+      await pag.evaluate(()=>{ const g = S.alimentos.find(a=>a.id==="qa-gal"); g.etiquetaOk = {alergias:["maní"], fecha: hoyISO()};
+        if(typeof versionComposicion==="function") g.etiquetaOk.version = versionComposicion(g); guardar("alimentos"); });   // 8.ª ronda (R7-02): atada a la composición
       act.ok = await evalua(""); return {ok: !act.ok.menu && !act.ok.producto && act.ok.receta===false && act.ok.planificador===true, det: act.ok}; });
     await paso(cs, "R5-05 (control) · verdura fresca de un solo ingrediente del supermercado no necesita etiqueta (su alérgeno estaría en el nombre)", async ()=>{
       act.fresco = await pag.evaluate(async ()=>{ if(!CATALOGO) await new Promise(ok=>cargaCatalogo(ok)); const c = (CATALOGO||[]).find(z=>z.c==="Verduras" && /^Tomate/i.test(z.n)) || (CATALOGO||[]).find(z=>z.c==="Verduras");
