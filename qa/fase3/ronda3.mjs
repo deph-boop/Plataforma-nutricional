@@ -475,7 +475,8 @@ const PRUEBAS = {
         sinPlata: F3.evaluaGranel({...base, capacidadLibreG:20000, disponible:5000}),
         sinConsumo: F3.evaluaGranel({...base, consumoDiarioG:null, capacidadLibreG:20000, disponible:50000}),
         vence: F3.evaluaGranel({...base, congela:false, vidaUtilDias:10, capacidadLibreG:null, disponible:50000}),
-        conviene: F3.evaluaGranel({...base, capacidadLibreG:20000, disponible:50000}),
+        // 6.ª ronda (R5-15): congelar no es duración ilimitada: el caso que conviene trae su plazo de congelador (90 días); sin él ya no se aprueba (ronda6 GRA-R6)
+        conviene: F3.evaluaGranel({...base, capacidadLibreG:20000, disponible:50000, vidaCongeladoDias:90}),
         // 4.ª ronda (B4): más barato pero SIN presupuesto conocido ya no se aprueba antes de revisar el resto (ventaja de precio ≠ factible)
         masBarato: F3.evaluaGranel({chico:{g:1000, clp:2000}, grande:{g:2000, clp:1900}, requeridoG:700})}; });
     const G = act.granel;
@@ -523,14 +524,18 @@ const PRUEBAS = {
       PM_VER = null; SUBVISTA = null; ir("presupuesto"); render(); const antes = finanzasSemana().marcadoSinPago; const a = document.querySelector("#vista [data-marcado-pagado]");
       let declarado = null; if(a){ a.click(); await new Promise(ok=>setTimeout(ok, 20));
         // 5.ª ronda (R4-06): ya no basta «sí, ya está anotado»: se elige EL pago (hay dos en esta semana); la comprobación no cambia
-        const elige = document.querySelector("#modal [data-vincula-gasto]") || document.querySelector("#cf-si"); elige.click(); await new Promise(ok=>setTimeout(ok, 20)); if(document.querySelector("#av-ok")) cierraModal(); COMPRA_MEMO = null;
-        declarado = {antes, despues: finanzasSemana().marcadoSinPago, sigueMarcado: (S.compras.marcados||[]).includes("qa-k")}; delete S.compras.pagados["qa-k"]; COMPRA_MEMO = null; }
+        const elige = document.querySelector("#modal [data-vincula-gasto]") || document.querySelector("#cf-si"); const montoElegido = elige.dataset.vinculaGasto ? (gastos().find(g=>g.id===elige.dataset.vinculaGasto)||{}).monto : null;
+        elige.click(); await new Promise(ok=>setTimeout(ok, 20)); if(document.querySelector("#av-ok")) cierraModal(); COMPRA_MEMO = null;
+        // 6.ª ronda (R5-06): un pago cubre solo SU monto; lo que falta se cierra solo si la persona CONFIRMA la diferencia (botón de la interfaz)
+        const parcial = finanzasSemana().marcadoSinPago, conf = document.querySelector("#modal [data-confirma-dif]"); if(conf){ conf.click(); await new Promise(ok=>setTimeout(ok, 20)); } if(document.querySelector("#vp-listo")) document.querySelector("#vp-listo").click(); COMPRA_MEMO = null;
+        declarado = {antes, montoElegido, parcial, confirmoDiferencia: !!conf, despues: finanzasSemana().marcadoSinPago, sigueMarcado: (S.compras.marcados||[]).includes("qa-k")};
+        const cq = compromisoAbierto("qa-k"); if(cq){ delete cq.pagos; delete cq.pago; delete cq.diferencia; } delete S.compras.pagados["qa-k"]; COMPRA_MEMO = null; }
       registraGasto({fecha:"2026-12-30", fechaCompra:"2026-12-29", tienda:"QA", monto:21000, origen:"compra", ref:"qa-compra-dic"}); S.compras.pagados = {"qa-k": "qa-compra-dic"}; guardar("prefs","compras"); COMPRA_MEMO = null;
       const pagado = lee(); SUBVISTA = null; ir("presupuesto"); render(); const fila = [...document.querySelectorAll("#vista [data-gasto]")].map(e=>e.textContent.replace(/\s+/g," ")).find(t=>/compra del/.test(t)) || null; PM_VER = null;
       return {marcado, declarado, pagado, fila}; });
     const M = act.marca;
     cs.push(chk("marcado como comprado sin pago anotado (aunque la semana ya tenga OTROS pagos, de $17.000): cuenta UNA vez en el mes ($20.000 como compromiso; saldo igual 109.500)", M.marcado.marcado==="20000" && M.marcado.pendiente==="0" && M.marcado.saldo==="109500", M.marcado));
-    cs.push(chk("«ya lo anoté como gasto» (interfaz de Presupuesto): deja de contarse como compromiso, sin borrar la marca", M.declarado && M.declarado.antes===20000 && M.declarado.despues===0 && M.declarado.sigueMarcado, M.declarado));
+    cs.push(chk("«ya lo anoté como gasto» (interfaz de Presupuesto): el pago elegido cubre solo su monto (queda 20.000 − pago) y con la diferencia CONFIRMADA deja de contarse, sin borrar la marca", M.declarado && M.declarado.antes===20000 && M.declarado.montoElegido>0 && M.declarado.parcial===20000 - Math.min(20000, M.declarado.montoElegido) && M.declarado.confirmoDiferencia===(M.declarado.montoElegido<20000) && M.declarado.despues===0 && M.declarado.sigueMarcado, M.declarado));
     cs.push(chk("al anotar su pago real vinculado a lo marcado ($21.000, pagado 30 dic, compra del 29 dic): deja de contarse como marcado, cuenta el pago (31.000 pagado) y el saldo baja solo por la diferencia (108.500); se ven las dos fechas",
       M.pagado.marcado===null && M.pagado.pagado==="31000" && M.pagado.saldo==="108500" && /compra del 29/.test(M.fila||""), M));
     act.reserva = await pag.evaluate(()=>{ FECHA = "2027-01-06"; S.compras = {marcados:[], quitados:[]}; COMPRA_MEMO = null; PM_VER = "2027-01"; SUBVISTA = null; ir("presupuesto"); render();
