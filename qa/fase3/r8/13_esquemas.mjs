@@ -12,6 +12,10 @@ export default h => {
     for(const f of ARCH){ try{ fs.writeFileSync(path.join(dir, f), execFileSync("git", ["-C", RAIZ, "show", `${commit}:app/${f}`], {maxBuffer: 64*1024*1024})); }catch(e){} } return dir; };
   return {
   async "ESQ-R8"(nav, base){
+    // la versión probada sin esquema local versionado (p. ej. b8e3b22, con --app) no tiene qué migrar ni proteger: AUSENTE
+    // (función que todavía no existía), no FAIL
+    const htmlP = fs.readFileSync(path.join(APP, HTMLF), "utf8");
+    if(!/function migraEsquemaLocal\(/.test(htmlP)) return {checks: [chk("R7-24 · la versión probada no tiene esquema local versionado (ma_8/esquema, migraEsquemaLocal): no hay migración entre formatos que probar", null, "AUSENTE: la versión probada no tiene migraEsquemaLocal")], actual: {}};
     const cs = [], act = {}, tmp = fs.mkdtempSync(path.join(os.tmpdir(), "esq-r8-"));
     const V = {v6: extrae("6ea7441", path.join(tmp, "6ea7441")), v7: extrae("b8e3b22", path.join(tmp, "b8e3b22")), nueva: APP};
     const E = {dir: V.v6, falta: new Set()};

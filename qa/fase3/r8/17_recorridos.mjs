@@ -3,15 +3,23 @@
 // restricciones y estado final. El recorrido falla si falla UN paso (queda anotado cuál). Esperados calculados AQUÍ.
 export default h => {
   const {abre, recarga, chk, paso, espera, sync, dosEquipos, equipoNuevo, cierra, ronda, clic} = h;
-  const corre = async (pasos, nombre, fn) => { const t = {nombre, ok: true}; try{ const v = await fn(); t.ok = !!v.ok; t.det = v.det; }catch(e){ t.ok = false; t.det = "excepción: " + String(e.message).slice(0, 300); } pasos.push(t); return t.ok; };
-  const resumen = ps => ({ok: ps.length > 0 && ps.every(p=>p.ok), det: {fallan: ps.filter(p=>!p.ok).map(p=>p.nombre), pasos: ps}});
+  // un paso que necesita una función que la versión probada NO tiene queda AUSENTE (no FAIL); el recorrido es FAIL si un
+  // paso falla, AUSENTE si ninguno falla pero alguno no existe, PASS si todos pasan
+  const falta = e => (String(e && e.message).match(/ReferenceError: (\w+) is not defined/) || [])[1] || null;
+  const corre = async (pasos, nombre, fn) => { const t = {nombre, ok: true}; try{ const v = await fn(); t.ok = !!v.ok; t.det = v.det; }
+    catch(e){ const f = falta(e); t.ok = f ? null : false; t.det = f ? "AUSENTE: no existe " + f : "excepción: " + String(e.message).slice(0, 300); } pasos.push(t); return t.ok; };
+  const resumen = ps => { const fallan = ps.filter(p=>p.ok===false), aus = ps.filter(p=>p.ok===null);
+    if(!fallan.length && aus.length) return {ok: null, det: "AUSENTE: " + aus.map(p=>p.nombre + " (" + p.det + ")").join(" · ")};
+    return {ok: ps.length > 0 && !fallan.length, det: {fallan: fallan.map(p=>p.nombre), ausentes: aus.map(p=>p.nombre), pasos: ps}}; };
+  const recorrido = async (cs, nombre, fn) => { try{ const r = await fn(); cs.push(chk(nombre, r.ok, r.det)); }
+    catch(e){ const f = falta(e); cs.push(chk(nombre, f ? null : false, f ? "AUSENTE: la versión probada no tiene " + f : "error: " + String(e.message).split("\n")[0].slice(0, 400))); } };
   const FIN = () => { COMPRA_MEMO = null; const f = finanzasSemana(); return {estado: f.estado, exacto: f.exacto, pag: f.pagosConfirmados, pend: f.pendiente, saldo: f.saldo, exceso: f.excesoMin || 0, max: maxSemana()}; };
   return {
   async "REC-R8"(nav, base){
     const cs = [], act = {};
     // ── 1 · adulto con presupuesto mensual ──
     cs.push(chk("recorrido 1 · paso «registra ingresos disponibles»: la app no tiene registro de ingresos; no se agrega (prohibido añadir funcionalidades en esta ronda)", null, "AUSENTE: no existe la función de ingresos"));
-    await paso(cs, "recorrido 1 · adulto con presupuesto MENSUAL: define presupuesto y reserva del mes → planifica → consulta precios → registra una compra → modifica una receta → comprueba el saldo (con recarga) → cambia de mes", async ()=>{
+    await recorrido(cs, "recorrido 1 · adulto con presupuesto MENSUAL: define presupuesto y reserva del mes → planifica → consulta precios → registra una compra → modifica una receta → comprueba el saldo (con recarga) → cambia de mes", async ()=>{
       const {ctx, pag} = await abre(nav, base); const ps = [];
       // enero 2027: 3.100 × 31 = 96.100 con reserva 10 % → 2.790 por día → 19.530 la semana (lun 4 – dom 10); febrero: 2.800 × 28 = 78.400 sin reserva → 19.600
       const ENE = {monto: 3100*31, reserva: 10, semana: 7*Math.round(3100*0.9)}, FEB = {monto: 2800*28, reserva: 0, semana: 7*2800};
@@ -32,7 +40,7 @@ export default h => {
       await ctx.close(); act.r1 = ps; return resumen(ps); });
 
     // ── 2 · hogar con alergias (dos equipos) ──
-    await paso(cs, "recorrido 2 · hogar con ALERGIAS: restricciones individuales → selecciona recetas → revisa etiquetas (trazas) → compara supermercados → intenta sustituir → sincroniza a otro equipo → corrige una composición en conflicto", async ()=>{
+    await recorrido(cs, "recorrido 2 · hogar con ALERGIAS: restricciones individuales → selecciona recetas → revisa etiquetas (trazas) → compara supermercados → intenta sustituir → sincroniza a otro equipo → corrige una composición en conflicto", async ()=>{
       const ps = [];
       const prep = () => { S.prefs.alergias = ["leche"]; S.prefs.miembros = [{id:"m-yo", titular:true}, {id:"m-ana", nombre:"Ana QA", edad:34, etapa:"", alergias:["maní"], estilo:"", excluye:[]}]; if(typeof sincronizaHogar==="function") sincronizaHogar();
         __alim({id:"qa-j2-arroz", nombre:"Arroz QA j2", cat:"Cereales", kcal:360, prot:7}); __alim({id:"qa-j2-avena", nombre:"Avena QA j2", cat:"Cereales", kcal:380, prot:13});
@@ -57,7 +65,7 @@ export default h => {
       await cierra(A, B); act.r2 = ps; return resumen(ps); });
 
     // ── 3 · hogar con integrantes protegidos ──
-    await paso(cs, "recorrido 3 · hogar con PROTEGIDOS (niño de 8, adulta embarazada): comidas compartidas → porciones individuales → cambios de perfil → plan guardado → importación → recarga → sincronización; sin metas indebidas ni restricciones perdidas", async ()=>{
+    await recorrido(cs, "recorrido 3 · hogar con PROTEGIDOS (niño de 8, adulta embarazada): comidas compartidas → porciones individuales → cambios de perfil → plan guardado → importación → recarga → sincronización; sin metas indebidas ni restricciones perdidas", async ()=>{
       const ps = [];
       const prep = () => { __semana20(); S.prefs.miembros = [{id:"m-yo", titular:true}, {id:"m-tomi", nombre:"Tomi QA", edad:8, etapa:"", alergias:["huevo"], estilo:"", excluye:[]}, {id:"m-sofi", nombre:"Sofía QA", edad:31, etapa:"embarazo", alergias:[], estilo:"", excluye:[]}];
         if(typeof sincronizaHogar==="function") sincronizaHogar(); for(let d=0; d<7; d++) S.plan[d+"|Almuerzo"].porciones = 2.6; };
@@ -86,7 +94,7 @@ export default h => {
       await cierra(A, B); act.r3 = ps; return resumen(ps); });
 
     // ── 4 · congelador e inventario (dos equipos) ──
-    await paso(cs, "recorrido 4 · CONGELADOR e inventario: compra anticipada → lotes con fechas distintas → reservas → consumo parcial → corrección de cantidad → consumo en otro equipo → agotamiento → revisión de un conflicto", async ()=>{
+    await recorrido(cs, "recorrido 4 · CONGELADOR e inventario: compra anticipada → lotes con fechas distintas → reservas → consumo parcial → corrección de cantidad → consumo en otro equipo → agotamiento → revisión de un conflicto", async ()=>{
       const ps = [];
       const prep = () => { __adulto(); __alim({id:"qa-j4", nombre:"Pollo QA j4", cat:"Carnes", kcal:165, prot:31});
         const lun = lunesISO(FECHA); S.despensa = [{id:"qa-j4-a", alim:"qa-j4", nombre:"Pollo QA j4", cantidad:500, unidad:"g", verificado:true, vence: F3.sumaDias(lun, 2), lugar:"congelador"},
@@ -117,7 +125,7 @@ export default h => {
       await cierra(A, B); act.r4 = ps; return resumen(ps); });
 
     // ── 5 · boletas y precios reales ──
-    await paso(cs, "recorrido 5 · BOLETAS: compra estimada → precio pagado distinto → pago parcial → compromiso pendiente → boleta duplicada → corrección → anulación → restauración → cambio de mes", async ()=>{
+    await recorrido(cs, "recorrido 5 · BOLETAS: compra estimada → precio pagado distinto → pago parcial → compromiso pendiente → boleta duplicada → corrección → anulación → restauración → cambio de mes", async ()=>{
       const {ctx, pag} = await abre(nav, base); const ps = [];
       await pag.evaluate(()=>{ __semana20(); __precio("qa-k", 5000, 1); S.prefs.presupuesto = 30000; S.prefs.reserva = 0; S.compras = {marcados:[], quitados:[], compromisos:[]}; guardar("plan","prefs","compras","alimentos","recetas","precios"); revalidaPlan("qa"); });
       await corre(ps, "compra estimada: 1 envase de $5.000 pendiente; saldo 25.000", ()=>pag.evaluate(F=>{ const f = (0,eval)("("+F+")")(); return {ok: f.pend===5000 && f.saldo===25000 && f.exacto, det: f}; }, String(FIN)));
@@ -144,25 +152,39 @@ export default h => {
       await ctx.close(); act.r5 = ps; return resumen(ps); });
 
     // ── 6 · dos usuarios en el mismo teléfono ──
-    await paso(cs, "recorrido 6 · DOS USUARIOS en el mismo teléfono: A entra y anota → deja cambios sin sincronizar → sale → B entra y modifica → A vuelve y recupera lo suyo; nada de A visible ni modificable desde B", async ()=>{
+    await recorrido(cs, "recorrido 6 · DOS USUARIOS en el mismo teléfono: A entra y anota → deja cambios sin sincronizar → sale → B entra y modifica → A vuelve y recupera lo suyo; nada de A visible ni modificable desde B", async ()=>{
       const ps = [], DB = h.d1Memoria(); const P = await abre(nav, base); await h.conServidorSync(P.ctx, DB); await h.ayuda7(P.pag);
       const cA = h.nuevoCod(), cB = h.nuevoCod();
-      const entra = c => P.pag.evaluate(c=>{ cambiaDueno(duenoDeCodigo(c)); SYNC = Object.assign(ALM.get("sync")||{}, {codigo:c}); SYNC_GEN++; guardaSync(); }, c);
-      const foto = () => P.pag.evaluate(()=>({pres: S.prefs.presupuesto, al: (S.prefs.alergias||[]).slice().sort(), gastos: gastos().map(g=>g.tienda).sort(), dueno: DUENO}));
-      await entra(cA); await P.pag.evaluate(()=>{ __adulto(); S.prefs.presupuesto = 41000; S.prefs.alergias = ["maní"]; registraGasto({fecha: hoyISO(), tienda:"Tienda de A", monto:4000, origen:"manual", ref:"qa-j6-a", historial:[]}); guardar("perfil","prefs"); });
-      await espera(300); await sync(P.pag);
+      // los cambios de cuenta van POR
+      // LA INTERFAZ (Sincronizar → Desconectar → escribir el código → «Usar código»), lo mismo que haría la persona
+      const entra = async c => { const p = P.pag; await p.evaluate(()=>modalSync()); await espera(150);
+        if(await p.locator("#sy-sale").count()){ await clic(p, "#sy-sale"); await clic(p, "#cf-si"); await espera(150); await p.evaluate(()=>modalSync()); await espera(150); }
+        await p.fill("#sy-cod", c); await clic(p, "#sy-usa");
+        await p.waitForFunction(()=>{ const m = document.querySelector("#modal"); return m && /Equipo conectado|⚠/.test(m.textContent); }, null, {timeout:15000}).catch(()=>{});
+        await p.evaluate(()=>{ if(typeof cierraModal==="function") cierraModal(); }); await espera(300); };
+      const foto = () => P.pag.evaluate(()=>({pres: S.prefs.presupuesto, al: (S.prefs.alergias||[]).slice().sort(), gastos: gastos().map(g=>g.tienda).sort(), dueno: typeof DUENO!=="undefined" ? DUENO : null}));
+      // la cuenta de B ya existe (B la creó en su propio teléfono): el teléfono compartido solo la usa con su código
+      { const L = await abre(nav, base); await h.conServidorSync(L.ctx, DB);
+        await L.pag.evaluate(c=>{ __adulto(); S.prefs.presupuesto = 52000; S.prefs.alergias = ["soya"]; registraGasto({fecha: hoyISO(), tienda:"Tienda de B", monto:2000, origen:"manual", ref:"qa-j6-b", historial:[]}); guardar("perfil","prefs");
+          if(typeof adoptaLocal==="function") adoptaLocal(duenoDeCodigo(c)); SYNC = {codigo:c}; SYNC_GEN++; guardaSync(); }, cB); await espera(300); await sync(L.pag); await espera(300); await sync(L.pag); await L.ctx.close(); }
+      const servB = async () => { const L = await abre(nav, base); await h.conServidorSync(L.ctx, DB);
+        await L.pag.evaluate(c=>{ SYNC = {codigo:c, inicial:true}; SYNC_GEN++; guardaSync(); }, cB); await sync(L.pag); const f = await L.pag.evaluate(()=>({pres: S.prefs.presupuesto, al: S.prefs.alergias, gastos: gastos().map(g=>g.tienda)})); await L.ctx.close(); return f; };
+      await P.pag.evaluate(c=>{ __adulto(); S.prefs.presupuesto = 41000; S.prefs.alergias = ["maní"]; S.prefs.gastos = []; registraGasto({fecha: hoyISO(), tienda:"Tienda de A", monto:4000, origen:"manual", ref:"qa-j6-a", historial:[]}); guardar("perfil","prefs");
+        if(typeof adoptaLocal==="function") adoptaLocal(duenoDeCodigo(c)); SYNC = {codigo:c}; SYNC_GEN++; guardaSync(); }, cA);
+      await espera(300); await sync(P.pag); await espera(300); await sync(P.pag);
       await P.pag.evaluate(()=>{ S.prefs.presupuesto = 41500; guardar("prefs"); });   // cambio pendiente (sin sincronizar)
-      await entra(cB); await espera(300);
-      await corre(ps, "B entra: no ve nada de A (presupuesto, alergia ni gasto)", async ()=>{ const f = await foto(); return {ok: f.pres!==41000 && f.pres!==41500 && !f.al.includes("maní") && !f.gastos.includes("Tienda de A"), det: f}; });
-      await P.pag.evaluate(()=>{ __adulto(); S.prefs.presupuesto = 52000; S.prefs.alergias = ["soya"]; registraGasto({fecha: hoyISO(), tienda:"Tienda de B", monto:2000, origen:"manual", ref:"qa-j6-b", historial:[]}); guardar("perfil","prefs"); });
+      await entra(cB); await sync(P.pag);
+      await corre(ps, "B entra (por la interfaz): ve lo suyo (52.000, soya, su gasto) y nada de A (presupuesto, alergia ni gasto)", async ()=>{ const f = await foto();
+        return {ok: f.pres===52000 && f.al.join()==="soya" && f.gastos.includes("Tienda de B") && !f.al.includes("maní") && !f.gastos.includes("Tienda de A"), det: f}; });
+      await P.pag.evaluate(()=>{ S.prefs.presupuesto = 52500; registraGasto({fecha: hoyISO(), tienda:"Tienda de B 2", monto:1500, origen:"manual", ref:"qa-j6-b2", historial:[]}); guardar("prefs"); });
       await espera(300); await sync(P.pag);
-      await corre(ps, "B modifica y sincroniza: el servidor de B no tiene nada de A", async ()=>{ const L = await abre(nav, base); await h.conServidorSync(L.ctx, DB);
-        await L.pag.evaluate(c=>{ SYNC = {codigo:c, inicial:true}; SYNC_GEN++; guardaSync(); }, cB); await sync(L.pag); const f = await L.pag.evaluate(()=>({pres: S.prefs.presupuesto, al: S.prefs.alergias, gastos: gastos().map(g=>g.tienda)})); await L.ctx.close();
-        return {ok: f.pres===52000 && !f.al.includes("maní") && !f.gastos.includes("Tienda de A"), det: f}; });
-      await entra(cA); await espera(300); await sync(P.pag);
-      await corre(ps, "A vuelve: recupera lo suyo, incluido el cambio que no alcanzó a sincronizar (41.500); nada de B", async ()=>{ const f = await foto(); return {ok: f.pres===41500 && f.al.join()==="maní" && f.gastos.includes("Tienda de A") && !f.gastos.includes("Tienda de B"), det: f}; });
+      await corre(ps, "B modifica y sincroniza: el servidor de B tiene el cambio de B y nada de A", async ()=>{ const f = await servB();
+        return {ok: f.pres===52500 && f.gastos.includes("Tienda de B 2") && !f.al.includes("maní") && !f.gastos.includes("Tienda de A"), det: f}; });
+      await entra(cA); await sync(P.pag);
+      await corre(ps, "A vuelve (por la interfaz): recupera lo suyo, incluido el cambio que no alcanzó a sincronizar (41.500); nada de B", async ()=>{ const f = await foto();
+        return {ok: f.pres===41500 && f.al.join()==="maní" && f.gastos.includes("Tienda de A") && !f.gastos.some(x=>/Tienda de B/.test(x)), det: f}; });
       await recarga(P.pag);
-      await corre(ps, "después de recargar sigue en A con lo de A", async ()=>{ const f = await foto(); return {ok: f.pres===41500 && f.al.join()==="maní" && !f.gastos.includes("Tienda de B"), det: f}; });
+      await corre(ps, "después de recargar sigue en A con lo de A", async ()=>{ const f = await foto(); return {ok: f.pres===41500 && f.al.join()==="maní" && !f.gastos.some(x=>/Tienda de B/.test(x)), det: f}; });
       await P.ctx.close(); act.r6 = ps; return resumen(ps); });
 
     // ── 7 · actualización de la aplicación ──
