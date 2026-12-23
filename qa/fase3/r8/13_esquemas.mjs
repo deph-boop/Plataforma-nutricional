@@ -116,8 +116,14 @@ export default h => {
     cs.push(chk("R7-24 E · sin conexión la versión nueva abre desde la caché con los MISMOS datos migrados", swOk && mismasIds(E0, E1) && E1.pres===40000, act.E));
     const lsE = await lsTodo(pE);
     const borrado = await pE.evaluate(async ()=>{ let n = 0; for(const k of await caches.keys()){ const c = await caches.open(k); for(const r of await c.keys()) if(/incrustados\.js/.test(r.url)){ await c.delete(r); n++; } } return n; }).catch(()=>null);
-    await pE.reload().catch(()=>{}); await espera(1200);
-    const F = await pE.evaluate(()=>({bloqueado: window.__ARRANQUE_BLOQUEADO || null, aviso: !!document.querySelector("[data-arranque-bloqueado]")})).catch(e=>({error:String(e)}));
+    await pE.reload().catch(()=>{});
+    // se espera a que la página TERMINE de decidir (arranque bloqueado o app lista), no un tiempo fijo: con la máquina cargada
+    // (corrida completa) 1,2 s no alcanzaba y se leía la página a medio cargar
+    // (S es «let»: si el arranque se detuvo antes de declararlo, leerlo lanza ReferenceError; de ahí el try)
+    const listo = () => { try{ return typeof S!=="undefined" && typeof render==="function" && !!document.querySelector("#vista"); }catch(e){ return false; } };
+    await pE.waitForFunction(l=>{ const ok = (0, eval)("(" + l + ")"); return !!(window.__ARRANQUE_BLOQUEADO || document.querySelector("[data-arranque-bloqueado]") || ok()); }, String(listo), {timeout:20000}).catch(()=>{});
+    await espera(300);
+    const F = await pE.evaluate(()=>({bloqueado: window.__ARRANQUE_BLOQUEADO || null, aviso: !!document.querySelector("[data-arranque-bloqueado]"), appArranco: (()=>{ try{ return typeof S!=="undefined"; }catch(e){ return false; } })()})).catch(e=>({error:String(e)}));
     const lsF = await lsTodo(pE); await cE.setOffline(false); await pE.reload().catch(()=>{}); await espera(1200); const F2 = await idsDe(pE);
     act.F = {borrado, ...F, datosIntactos: JSON.stringify(lsE)===JSON.stringify(lsF), alVolver: F2};
     cs.push(chk("R7-24 F · el teléfono pierde parte de la caché (el módulo de datos) y sin internet: aviso recuperable, no arranca a medias, los datos no cambian ni un byte; con internet vuelve con todo",
@@ -125,7 +131,9 @@ export default h => {
     await cE.close();
 
     // ── I) reconexión con operaciones pendientes ──
-    const DB = d1Nueva(), codigo = nuevoCod(); const cI = await ctxNuevo(false); const red = await conServidorSync(cI, DB);
+    // la base compartida de la corrida (el worker crea sus tablas una vez por proceso: una base nueva NO tiene tablas si otro
+    // grupo ya inició el worker; por eso fallaba solo en la corrida completa). Cada prueba usa su propio código.
+    const DB = h.d1Memoria(), codigo = nuevoCod(); const cI = await ctxNuevo(false); const red = await conServidorSync(cI, DB);
     const I0 = await preparaAntigua(cI, codigo); const pI = await abreV(cI, "nueva");
     const s1 = await sync(pI); red.estado = "caida";
     await pI.evaluate(()=>{ registraGasto({fecha: hoyISO(), tienda:"Feria QA", monto: 777, origen:"manual", ref:"pago|QA|PEND", historial:[]}); guardar("prefs"); }); await espera(600);

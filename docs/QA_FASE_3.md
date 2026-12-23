@@ -825,7 +825,12 @@ El commit de evidencia y documentación es el que contiene esta sección.
 | `matriz.mjs` | `221da6f4302bed9f` |
 | `scripts/datos_app.py` | `61ae1d05634df188` |
 
-ronda3, ronda4, ronda5, ronda6 y matriz **no se modificaron en esta ronda**.
+ronda3, ronda4, ronda5 y matriz no se modificaron en esta ronda. **Corrección (8.ª ronda):** aquí decía que
+`ronda6.mjs` tampoco se modificó, y eso era falso. `git diff 6ea7441 b8e3b22 -- qa/fase3/ronda6.mjs` muestra dos
+cambios: (1) el control positivo de F3-R6 pasó de `compra:{estado:"dentro", exacto:true}` a
+`compra:F3.estadoCompra({maximo:100, conocido:50})` (explicado en §13.6), y (2) se agregó un caso nuevo de R5-07
+(boleta duplicada ya resuelta que recibe una corrección posterior de la otra copia: 22.000 debe seguir visible). Ninguna
+aserción anterior se quitó.
 
 **Tamaños y medición** (`scripts/tamano_html.mjs` y `qa/fase3/medicion_r7.mjs --n=5`, mediana de 5 cargas, Chromium; resultado en `qa/fase3/medicion_r7.json`):
 
