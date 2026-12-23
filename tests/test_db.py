@@ -1536,3 +1536,16 @@ console.log(JSON.stringify(casos));"""
         assert r[k] is False, k
     assert r["panqueCasero"] is True and r["tamarindo"] is True and r["envasadoRevisado"] is True and r["sinAlergia"] is True
     assert "producto envasado sin revisar" in r["envasado"]
+
+
+def test_integridad_conjunto_r8():
+    """8.ª ronda (R7-22): al construir, el HTML exige integrity (SRI) de los bytes reales del módulo de datos y
+    app/integridad.json corresponde a los archivos actuales (scripts/integridad.mjs --verificar)."""
+    import shutil
+    import subprocess
+    if not shutil.which("node"):
+        import pytest
+        pytest.skip("sin node")
+    r = subprocess.run(["node", str(ROOT / "scripts" / "integridad.mjs"), "--verificar"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert datos_app.verifica(ROOT / "app" / "Mi alimentacion v1.4.html")

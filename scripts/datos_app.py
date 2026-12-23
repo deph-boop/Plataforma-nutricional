@@ -3,8 +3,8 @@
 
 Desde la 7.ª ronda de QA (2026-12-24) estos datos no van dentro del HTML: viven en app/datos/incrustados.js. El HTML
 los carga con
-    <script id="datos-app" src="datos/incrustados.js?v=HUELLA" data-huella="HUELLA"></script>
-y, antes de arrancar, comprueba que el archivo cargado tenga esa misma HUELLA (window.__DATOS_HUELLA). Así el HTML y los
+    <script id="datos-app" src="datos/incrustados.js?v=HUELLA" data-huella="HUELLA" integrity="sha256-…"></script>
+(integrity desde la 8.ª ronda: el navegador rechaza bytes que no calzan) y, antes de arrancar, comprueba que el archivo cargado tenga esa misma HUELLA (window.__DATOS_HUELLA). Así el HTML y los
 datos se publican y se guardan sin conexión como un conjunto: nunca se mezcla un HTML nuevo con datos viejos
 (docs/MODULOS.md).
 
@@ -18,6 +18,7 @@ Este módulo es la ÚNICA forma de ubicar, leer y volver a sellar esos datos des
 
 Uso: python3 scripts/datos_app.py [--separa | --sella | --copia SALIDA | --verifica] [ruta_html]
 """
+import base64
 import hashlib
 import json
 import pathlib
@@ -28,7 +29,11 @@ RAIZ = pathlib.Path(__file__).resolve().parents[1]
 HTML = RAIZ / "app" / "Mi alimentacion v1.4.html"
 MARCA = "window.__DATOS="
 RELATIVO = "datos/incrustados.js"
-ETIQUETA = re.compile(r'<script id="datos-app" src="datos/incrustados\.js\?v=([0-9a-f]+)" data-huella="([0-9a-f]+)"></script>')
+# 8.ª ronda (R7-22): la etiqueta lleva además integrity="sha256-…" (Subresource Integrity, SRI) de los BYTES del módulo:
+# el navegador no ejecuta un módulo cuyo contenido no calza (modificado aunque conserve la huella declarada, incompleto,
+# de otra versión). La huella (?v=) sigue sirviendo para nombrar la versión; la protección la da integrity.
+ETIQUETA = re.compile(r'<script id="datos-app" src="datos/incrustados\.js\?v=([0-9a-f]+)" data-huella="([0-9a-f]+)"(?: integrity="(sha256-[A-Za-z0-9+/=]+)")?></script>')
+COPIA_EXTRA = ["datos/catalogo.json", "datos/precios_alimento.json"]
 LINEA_HUELLA = re.compile(r'^window\.__DATOS_HUELLA="([0-9a-f]*)";$', re.M)
 
 
@@ -54,6 +59,11 @@ def huella_de(texto_json):
     return hashlib.sha256(texto_json.encode("utf-8")).hexdigest()[:12]
 
 
+def sri_de(bytes_modulo):
+    """Valor de integrity (SRI) de los bytes exactos del módulo."""
+    return "sha256-" + base64.b64encode(hashlib.sha256(bytes_modulo).digest()).decode("ascii")
+
+
 def sella(html=HTML):
     html = pathlib.Path(html)
     d = html.resolve().parent / RELATIVO
@@ -65,10 +75,25 @@ def sella(html=HTML):
     if s2 != s:
         d.write_text(s2, encoding="utf-8")
     t = html.read_text(encoding="utf-8")
-    t2 = ETIQUETA.sub(f'<script id="datos-app" src="{RELATIVO}?v={h}" data-huella="{h}"></script>', t)
+    sri = sri_de(d.read_bytes())
+    t2 = ETIQUETA.sub(f'<script id="datos-app" src="{RELATIVO}?v={h}" data-huella="{h}" integrity="{sri}"></script>', t)
     if t2 != t:
         html.write_text(t2, encoding="utf-8")
+    actualiza_manifest(html)
     return h
+
+
+def actualiza_manifest(html=HTML):
+    """8.ª ronda (R7-22): rehace app/integridad.json (scripts/integridad.mjs) si hay node; si no, lo avisa."""
+    import shutil
+    import subprocess
+    if not shutil.which("node"):
+        print("aviso: sin node no se actualizó integridad.json (ejecutar node scripts/integridad.mjs)", file=sys.stderr)
+        return False
+    r = subprocess.run(["node", str(RAIZ / "scripts" / "integridad.mjs"), f"--html={pathlib.Path(html).resolve()}"], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+    if r.returncode != 0:   # p. ej. una carpeta de prueba sin sw.js: no se escribe un manifest a medias
+        print("aviso: integridad.json no se actualizó: " + r.stderr.strip()[:200], file=sys.stderr)
+    return r.returncode == 0
 
 
 def separa(html=HTML):
@@ -107,7 +132,16 @@ def arma_copia(html=HTML, salida=None):
     if not m:
         raise SystemExit("El HTML no tiene la etiqueta de datos separados")
     js = (html.resolve().parent / RELATIVO).read_text(encoding="utf-8")
-    copia = t[:m.start()] + "<script>\n" + js.replace("</script", "<\\/script") + "</script>" + t[m.end():]
+    # 8.ª ronda (R7-23): la copia lleva también los datos LOCALES que la app necesita sin internet (catálogo de alimentos,
+    # del que depende el recetario, y precios por alimento). Lo que requiere internet por diseño o es demasiado grande
+    # para un solo archivo queda fuera y la app lo informa: detalle de nutrientes (datos/nutrientes/, ~9 MB) y vitrina de
+    # supermercados (datos/supermercados.json, ~9 MB).
+    extra = ""
+    for rel in COPIA_EXTRA:
+        f = html.resolve().parent / rel
+        if f.exists():
+            extra += f'window.__DATOS[{json.dumps(rel)}]=' + f.read_text(encoding="utf-8").strip() + ";\n"
+    copia = (t[:m.start()] + "<script>\n" + (js + extra).replace("</script", "<\\/script") + "</script>" + t[m.end():])
     salida = pathlib.Path(salida or RAIZ / "dist" / "Mi alimentacion (copia independiente).html")
     salida.parent.mkdir(parents=True, exist_ok=True)
     salida.write_text(copia, encoding="utf-8")
@@ -126,7 +160,7 @@ def verifica(html=HTML):
     _, fin = json.JSONDecoder().raw_decode(s, i)
     h = huella_de(s[i:fin])
     lh = LINEA_HUELLA.search(s)
-    return m.group(1) == m.group(2) == h and bool(lh) and lh.group(1) == h
+    return m.group(1) == m.group(2) == h and bool(lh) and lh.group(1) == h and m.group(3) == sri_de(d.read_bytes())
 
 
 if __name__ == "__main__":

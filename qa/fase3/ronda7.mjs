@@ -770,7 +770,11 @@ const PRUEBAS = {
       if(h0) h = h.split(`?v=${h0}" data-huella="${h0}"`).join(`?v=${hv}" data-huella="${hv}"`);
       f["/" + HTMLF] = Buffer.from(h); f["/"] = f["/" + HTMLF];
       f["/sw.js"] = Buffer.from(sw0.replace(/const VERSION = "[^"]+"/, `const VERSION = "ma-prueba-${k}"`));
-      if(modRuta){ let m = leeA(modRuta).toString("utf8"); m = m.split(`__DATOS_HUELLA="${h0}"`).join(`__DATOS_HUELLA="${hv}"`) + `;window.__MARCA_DATOS="v${k}";`; f["/" + modRuta] = Buffer.from(m); }
+      if(modRuta){ let m = leeA(modRuta).toString("utf8"); m = m.split(`__DATOS_HUELLA="${h0}"`).join(`__DATOS_HUELLA="${hv}"`) + `;window.__MARCA_DATOS="v${k}";`; f["/" + modRuta] = Buffer.from(m);
+        /* 8.ª ronda (R7-22): si el HTML exige integrity (SRI), la versión sintética lleva la de SU módulo (calculada aquí);
+           sin esto la versión sintética sería incoherente y el navegador, con razón, no ejecutaría el módulo */
+        h = h.replace(/(<script id="datos-app" [^>]*?) integrity="sha256-[A-Za-z0-9+\/=]+"/, (_, a)=>`${a} integrity="sha256-${crypto.createHash("sha256").update(f["/" + modRuta]).digest("base64")}"`);
+        f["/" + HTMLF] = Buffer.from(h); f["/"] = f["/" + HTMLF]; }
       ["manifest.webmanifest", "iconos/icono-180.png", "iconos/icono-192.png"].forEach(x=>{ try{ f["/" + x] = leeA(x); }catch(e){} });
       return f; };
     const V = {1: arma(1), 2: arma(2)}; const S0 = {v: 1, falta: new Set(), corta: new Set(), pedidos: []};

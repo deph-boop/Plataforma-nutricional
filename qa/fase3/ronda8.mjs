@@ -138,7 +138,9 @@ async function conServidorSync(ctx, DB, red = {estado:"ok"}){
     catch(e){ try{ await route.fulfill({status: 500, headers: {"content-type":"application/json"}, body: JSON.stringify({error: "servidor de prueba: "+String(e.message||e)})}); }catch(_){} } });
   return red;
 }
-const chk = (nombre, ok, detalle) => ({nombre, ok: ok===null ? null : !!ok, detalle: detalle===undefined ? null : detalle});
+// 8.ª ronda (más estricto): un resultado null solo cuenta como «no ejecutado» si se declara (BLOCKED / AUSENTE / NO_APLICA /
+// NOT_RUN al comienzo del detalle). Una condición que DA null (p. ej. un dato que faltó en la pantalla) es FAIL.
+const chk = (nombre, ok, detalle) => ({nombre, ok: ok===null && /^(BLOCKED|AUSENTE|NO_APLICA|NOT_RUN)/.test(String(detalle)) ? null : !!ok, detalle: detalle===undefined ? null : detalle});
 // 8.ª ronda: además de PASS/FAIL/NOT_RUN/BLOCKED, AUSENTE (la versión probada no tiene la función que el caso necesita: no es
 // un fallo de comportamiento) y NO_APLICA (el escenario no corresponde a esa arquitectura). Se informan por separado.
 const claseDe = c => c.ok===true ? "PASS" : c.ok===false ? "FAIL" : /^BLOCKED/.test(String(c.detalle)) ? "BLOCKED" : /^AUSENTE/.test(String(c.detalle)) ? "AUSENTE" : /^NO_APLICA/.test(String(c.detalle)) ? "NO_APLICA" : "NOT_RUN";

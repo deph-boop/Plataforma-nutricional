@@ -256,15 +256,15 @@ body.en-ficha header.top{display:none}
 .modal.quieto,.modal.quieto .hoja{animation:none}
 /* Inicio: anillos, mensaje del día, gasto de hoy · Mi semana: calendario */
 .anillos{text-align:center}
-.anillo-grande{position:relative;width:200px;height:200px;margin:.2rem auto .6rem}
+.anillo-grande{position:relative;width:min(200px,100%);height:auto;aspect-ratio:1;margin:.2rem auto .6rem}.anillo-grande svg{width:100%;height:100%}
 .anillo-centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .ac-ic{font-size:var(--t6)}.ac-v{font-size:var(--t8);font-weight:800;line-height:1.05}.ac-t{color:var(--verde);font-weight:600}
 .anillo-arco{stroke:var(--verde);animation:llena 1s ease-out}.anillo-arco.pasa{stroke:var(--ambar)}
 @keyframes llena{from{stroke-dashoffset:var(--c)}}
-.anillos-chicos{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem}
+.anillos-chicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem}
 .anillo-chico{background:none;border:0;color:inherit;font:inherit;display:flex;flex-direction:column;align-items:center;gap:.1rem;cursor:pointer;padding:.2rem;border-radius:12px}
 .anillo-chico:active{background:var(--suave)}
-.ach-svg{position:relative;width:78px;height:78px}.ach-ic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:var(--t6)}
+.ach-svg{position:relative;width:min(78px,100%);aspect-ratio:1}.ach-svg svg{width:100%;height:100%;display:block}.anillo-chico{min-width:0}.ach-ic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:var(--t6)}
 .ach-v{font-weight:700}
 .msg-dia{text-align:center;margin:.2rem .6rem 1rem;font-style:italic;color:var(--gris);line-height:1.4}
 .moneda{display:inline-block;perspective:200px;flex:none}
@@ -304,16 +304,18 @@ body.en-ficha header.top{display:none}
 <nav class="tabs" id="tabs"></nav>
 <div id="capa"></div>
 
-<script id="datos-app" src="datos/incrustados.js?v=86f0cfb184c7" data-huella="86f0cfb184c7"></script>
+<script id="datos-app" src="datos/incrustados.js?v=86f0cfb184c7" data-huella="86f0cfb184c7" integrity="sha256-UumSG1ZGN1NP2QhY9CqB+bZkKuKHfnpWZjM7vcYJwbI="></script>
 <script>
 /* 7.ª ronda (R6-31): el HTML y datos/incrustados.js son un CONJUNTO. Si los datos no cargaron o son de otra versión
    (actualización a medias, caché vieja, conexión cortada), la app NO arranca ni escribe nada: muestra un error y
-   permite reintentar. La copia independiente (datos dentro del HTML) no tiene esta etiqueta y no necesita la prueba. */
+   permite reintentar. La copia independiente (datos dentro del HTML) no tiene esta etiqueta y no necesita la prueba.
+   8.ª ronda (R7-22): la etiqueta lleva integrity="sha256-…" de los bytes del módulo: un módulo alterado (aunque conserve la
+   huella declarada), incompleto o de otra versión NO se ejecuta y aquí queda como «faltan». */
 (function(){ var e = document.getElementById("datos-app"); if(!e) return;
   if(window.__DATOS && window.__DATOS_HUELLA === e.dataset.huella) return;
   window.__ARRANQUE_BLOQUEADO = window.__DATOS ? "version" : "faltan";
   var v = document.getElementById("vista"); if(v) v.innerHTML = '<div class="aviso" role="alert" data-arranque-bloqueado="' + window.__ARRANQUE_BLOQUEADO + '" style="margin:1rem">'
-    + '<strong>No pude cargar la app completa.</strong> ' + (window.__ARRANQUE_BLOQUEADO === "faltan" ? "Faltan los datos de la app (¿conexión cortada durante una actualización?)." : "Los datos guardados son de otra versión de la app.")
+    + '<strong>No pude cargar la app completa.</strong> ' + (window.__ARRANQUE_BLOQUEADO === "faltan" ? "Faltan los datos de la app o no pasaron la verificación de integridad (¿conexión cortada durante una actualización o archivo alterado?)." : "Los datos guardados son de otra versión de la app.")
     + ' Tus datos no se tocaron. <button class="btn" onclick="location.reload()">Reintentar</button></div>'; })();
 </script>
 <script>
@@ -977,7 +979,23 @@ function huellaCorta(t){ let h1 = 0x811c9dc5, h2 = 0x01000193; const s = String(
   for(let i=0; i<s.length; i++){ const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619); h2 = Math.imul(h2 ^ c, 2246822519); }
   return ((h1>>>0).toString(36) + (h2>>>0).toString(36)); }
 const duenoDeCodigo = c => { const x = String(c||"").toUpperCase().replace(/[^A-Z0-9]/g, ""); return x ? "c-" + huellaCorta("ma-cuenta|" + x) : "local"; };
-let DUENO = "local", ESQUEMA_ERROR = null;
+let DUENO = "local", ESQUEMA_ERROR = null, ESQUEMA_POSTERIOR = null;
+/* 8.ª ronda (R7-24): una versión ANTERIOR de la app (que solo conoce ma_*) puede abrirse después de actualizar y cambiar
+   ma_*. Esos cambios no se mezclan solos (su formato es otro y pisarían datos nuevos) ni se pierden: si una clave ma_*
+   cambió desde la migración (huella distinta a la anotada en ma_8/esquema.copiadas), su contenido se guarda APARTE en
+   ma_8/<dueño>/version_antigua (una entrada por cambio, sin duplicar) y la app lo avisa en Mi perfil › Tus datos. */
+function revisaVersionAntigua(esq){
+  const cop = esq.copiadas || {}, vistas = esq.antiguasVistas || {}, nuevas = [];
+  ALM_NOMBRES.forEach(nm=>{ const v = localStorage.getItem("ma_" + nm); if(v==null) return; const hv = huellaCorta(v);
+    if(cop[nm]===hv || (vistas[nm]||[]).includes(hv)) return;
+    nuevas.push({clave: nm, huella: hv, valor: v}); (vistas[nm] = vistas[nm] || []).push(hv); });
+  if(!nuevas.length) return;
+  const k = ALM_PRE + DUENO + "/version_antigua"; let l = []; try{ l = JSON.parse(localStorage.getItem(k) || "[]") || []; }catch(e){ l = []; }
+  const fecha = new Date().toISOString(); nuevas.forEach(n=>{ if(!l.some(x=>x.clave===n.clave && x.huella===n.huella)) l.push({...n, fecha}); });
+  localStorage.setItem(k, JSON.stringify(l));                                         // primero lo guardado aparte…
+  localStorage.setItem(ALM_PRE + "esquema", JSON.stringify(Object.assign({}, esq, {antiguasVistas: vistas})));   // …después la marca
+}
+const versionAntigua = () => { try{ return JSON.parse(localStorage.getItem(ALM_PRE + DUENO + "/version_antigua") || "[]") || []; }catch(e){ return []; } };
 /* 8.ª ronda (R7-05): lo último que ESTA pestaña leyó o escribió de cada sección. Si otra pestaña (de la misma versión)
    escribe la misma sección, se combinan registro por registro: lo que esta cambió desde esa base se aplica sobre lo de la
    otra; nada de la otra se pisa con una copia vieja en memoria. */
@@ -993,7 +1011,10 @@ const ALM = {
 (function migraEsquemaLocal(){
   try{
     const esq = JSON.parse(localStorage.getItem(ALM_PRE + "esquema") || "null"), d0 = localStorage.getItem(ALM_PRE + "dueno");
-    if(esq && esq.version >= ESQUEMA_LOCAL && d0){ DUENO = d0; return; }
+    /* 8.ª ronda (R7-24): un esquema POSTERIOR (lo escribió una versión más nueva de la app) no se interpreta ni se pisa:
+       esta pestaña queda solo para mirar (no guarda ni sincroniza) y lo dice. Nada se borra. */
+    if(esq && esq.version > ESQUEMA_LOCAL){ DUENO = d0 || "local"; SOLO_LECTURA = "esquema-" + esq.version; ESQUEMA_POSTERIOR = esq.version; return; }
+    if(esq && esq.version === ESQUEMA_LOCAL && d0){ DUENO = d0; revisaVersionAntigua(esq); return; }
     let s = null; try{ s = JSON.parse(localStorage.getItem("ma_sync")); }catch(e){}
     const d = d0 || duenoDeCodigo(s && s.codigo), copiadas = {};
     ALM_NOMBRES.forEach(nm=>{ const viejo = localStorage.getItem("ma_" + nm); if(viejo==null) return;
@@ -1004,6 +1025,11 @@ const ALM = {
     DUENO = d;
   }catch(e){ ESQUEMA_ERROR = String(e && e.message || e); try{ DUENO = localStorage.getItem(ALM_PRE + "dueno") || "local"; }catch(_){} }
 })();
+
+if(ESQUEMA_POSTERIOR){ const pinta = () => { if(document.querySelector("[data-esquema-posterior]")) return; const d = document.createElement("div");
+    d.className = "aviso"; d.setAttribute("role", "alert"); d.dataset.esquemaPosterior = ESQUEMA_POSTERIOR; d.dataset.soloLectura = SOLO_LECTURA; d.style.cssText = "position:sticky;top:0;z-index:50;margin:0";
+    d.innerHTML = "<strong>Tus datos los guardó una versión más nueva de la app.</strong> Esta versión no los entiende por completo, así que quedó solo para mirar: no guarda ni sincroniza, para no dañarlos. Abre la versión más nueva (o recarga para actualizar).";
+    document.body.prepend(d); }; document.body ? pinta() : addEventListener("DOMContentLoaded", pinta); }
 
 let DB = null, sucio = {}, guardando = false;
 
@@ -1462,12 +1488,16 @@ function ir(tab){
 /* ---------- modal ---------- */
 /* Accesibilidad (4.82): la hoja es un diálogo con nombre, el foco entra al abrir, Esc cierra y el foco vuelve
    al botón que la abrió. */
-let MODAL_ORIGEN = null;
+let MODAL_ORIGEN = null, MODAL_ORIGEN_SEL = null;
+/* 8.ª ronda (R7-21): cómo volver a encontrar el botón que abrió la ventana si la pantalla se redibujó al guardar (el
+   elemento original ya no existe): por su id o por su primer atributo data-* con valor */
+function selectorDe(e){ if(!e || e===document.body) return null; if(e.id) return "#" + CSS.escape(e.id);
+  const d = [...(e.attributes||[])].find(a=>a.name.startsWith("data-") && a.value); return d ? `[${d.name}="${CSS.escape(d.value)}"]` : null; }
 function midaBarras(){ const r = document.documentElement.style, n = document.querySelector("nav.tabs"), h = document.querySelector("header.top");
   if(n) r.setProperty("--alto-barra", n.offsetHeight + "px"); if(h) r.setProperty("--alto-cab", h.offsetHeight + "px"); }
 function abreModal(html){
   const yaAbierto = !!$("#modal"); // al refrescar un modal abierto no se repite la animación
-  if(!yaAbierto) MODAL_ORIGEN = document.activeElement;
+  if(!yaAbierto){ MODAL_ORIGEN = document.activeElement; MODAL_ORIGEN_SEL = selectorDe(MODAL_ORIGEN); }
   $("#capa").innerHTML = `<div class="modal${yaAbierto?" quieto":""}" id="modal"><div class="hoja" role="dialog" aria-modal="true"><div class="agarre"></div>${html}</div></div>`;
   $("#modal").addEventListener("click", e => { if(e.target.id==="modal") cierraModal(); });
   const hoja = $("#modal .hoja"), tit = hoja.querySelector("h1,h2,h3");
@@ -1479,7 +1509,10 @@ function abreModal(html){
 /* QA fase 3 · 5.ª ronda (R4-16): con una ventana abierta el fondo queda inerte (ni Tab, ni clic, ni lector de… (detalle: docs/QA_FASE_3.md) */
 function fondoInerte(si){ [...document.body.children].forEach(e=>{ if(e.id==="capa" || /^(SCRIPT|STYLE|TEMPLATE)$/.test(e.tagName)) return; if(si) e.setAttribute("inert",""); else e.removeAttribute("inert"); }); }
 function cierraModal(){ if(DICTADO) try{ DICTADO.abort(); }catch(e){} DICTADO = null; $("#capa").innerHTML = ""; fondoInerte(false);
-  const o = MODAL_ORIGEN; MODAL_ORIGEN = null; if(o && o.isConnected && o.focus) try{ o.focus({preventScroll:true}); }catch(e){} }
+  const o = MODAL_ORIGEN, sel = MODAL_ORIGEN_SEL; MODAL_ORIGEN = null; MODAL_ORIGEN_SEL = null; if(o && o.isConnected && o.focus) try{ o.focus({preventScroll:true}); }catch(e){}
+  /* si al guardar la pantalla se vuelve a dibujar (render justo después de cerrar), el foco vuelve al botón equivalente */
+  setTimeout(()=>{ const a = document.activeElement; if($("#modal") || (a && a!==document.body && a.isConnected)) return;
+    const n = sel && document.querySelector(sel); if(n && n.focus) try{ n.focus({preventScroll:true}); }catch(e){} }, 0); }
 document.addEventListener("keydown", e => { if(e.key==="Escape" && $("#modal")) { e.preventDefault(); cierraModal(); } });
 /* QA fase 3 · 3.ª ronda (C8): con una ventana abierta, Tab y Mayús+Tab recorren solo sus controles (no se escapa al fondo) */
 document.addEventListener("keydown", e => { if(e.key!=="Tab" || !$("#modal")) return;
@@ -7023,6 +7056,7 @@ ${m.seguro ? `  <div class="tarjeta" id="perfil-seguro">
   <div class="tarjeta">
     <h2>Tus datos</h2>
     <div class="chico">${S.alimentos.length} alimentos · ${S.precios.length} precios · ${S.recetas.length} recetas · ${S.registro.length} registros</div>
+    ${versionAntigua().length ? `<div class="aviso" style="margin-top:.5rem" data-version-antigua="${versionAntigua().length}">Una versión anterior de la app cambió datos en este teléfono después de actualizar (${esc([...new Set(versionAntigua().map(x=>x.clave))].join(", "))}). No los mezclé con los actuales para no pisar nada; quedaron guardados aparte. <button class="btn chica sec" id="ver-version-antigua">Ver y copiar</button></div>` : ""}
     <div class="grid2" style="margin-top:.6rem">
       <button class="btn sec" id="exportar">Exportar respaldo</button>
       <button class="btn gris" id="importar">Importar respaldo</button>
@@ -9679,6 +9713,9 @@ function conecta(){
     const v = $("#nueva-tienda").value.trim();
     if(v && !S.tiendas.some(t=>t.nombre===v)){ S.tiendas.push({nombre:v, grupo:"Otro", ok:true}); guardar("tiendas"); render(); }
   });
+  if($("#ver-version-antigua")) $("#ver-version-antigua").addEventListener("click", ()=>{   // 8.ª ronda (R7-24): lo guardado aparte, para revisarlo
+    const ta = document.createElement("textarea"); ta.value = JSON.stringify(versionAntigua(), null, 2); ta.rows = 8; ta.style.width = "100%"; ta.readOnly = true;
+    $("#ver-version-antigua").closest("[data-version-antigua]").insertAdjacentElement("afterend", ta); ta.select(); });
   if($("#exportar")) $("#exportar").addEventListener("click", async ()=>{
     const datos = {}; CLAVES.forEach(k=>datos[k]=S[k]);
     const texto = JSON.stringify({version:"0.1", fecha:hoyISO(), datos}, null, 2);
