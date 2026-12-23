@@ -521,7 +521,9 @@ const PRUEBAS = {
       const marcado = lee();
       // la persona declara que ya está en un gasto anotado → deja de ser compromiso; luego se deshace para seguir la prueba
       PM_VER = null; SUBVISTA = null; ir("presupuesto"); render(); const antes = finanzasSemana().marcadoSinPago; const a = document.querySelector("#vista [data-marcado-pagado]");
-      let declarado = null; if(a){ a.click(); await new Promise(ok=>setTimeout(ok, 20)); document.querySelector("#cf-si").click(); await new Promise(ok=>setTimeout(ok, 20)); COMPRA_MEMO = null;
+      let declarado = null; if(a){ a.click(); await new Promise(ok=>setTimeout(ok, 20));
+        // 5.ª ronda (R4-06): ya no basta «sí, ya está anotado»: se elige EL pago (hay dos en esta semana); la comprobación no cambia
+        const elige = document.querySelector("#modal [data-vincula-gasto]") || document.querySelector("#cf-si"); elige.click(); await new Promise(ok=>setTimeout(ok, 20)); if(document.querySelector("#av-ok")) cierraModal(); COMPRA_MEMO = null;
         declarado = {antes, despues: finanzasSemana().marcadoSinPago, sigueMarcado: (S.compras.marcados||[]).includes("qa-k")}; delete S.compras.pagados["qa-k"]; COMPRA_MEMO = null; }
       registraGasto({fecha:"2026-12-30", fechaCompra:"2026-12-29", tienda:"QA", monto:21000, origen:"compra", ref:"qa-compra-dic"}); S.compras.pagados = {"qa-k": "qa-compra-dic"}; guardar("prefs","compras"); COMPRA_MEMO = null;
       const pagado = lee(); SUBVISTA = null; ir("presupuesto"); render(); const fila = [...document.querySelectorAll("#vista [data-gasto]")].map(e=>e.textContent.replace(/\s+/g," ")).find(t=>/compra del/.test(t)) || null; PM_VER = null;

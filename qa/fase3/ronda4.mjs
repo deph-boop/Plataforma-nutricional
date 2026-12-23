@@ -323,11 +323,15 @@ const PRUEBAS = {
     cs.push(chk("restricción del menú revisa a TODOS: el maní choca por Ana", typeof act.menuMani==="string" && /Ana/.test(act.menuMani), act.menuMani));
     // porciones: el ajuste a TUS metas no cambia las porciones de los integrantes protegidos
     act.porc = await pag.evaluate(()=>{ const p = porcionesHogar(), q = porcionesProtegidas(); return {p, q, f15: porcionesConAjuste(1.5), f075: porcionesConAjuste(0.75), f1: porcionesConAjuste(1)}; });
-    const hog = 1 + 0.6 + 1 + 1, prot = 0.6 + 1 + 1, r4 = x => Math.round(x*4)/4;   // tú + Ana (niña, 0,6) + Carla + Dani; protegidas = 2,6
-    cs.push(chk(`porciones: hogar ${hog} (protegidas ${prot}); con tu ajuste ×1,5 → ${r4((hog-prot)*1.5+prot)}, ×0,75 → ${r4((hog-prot)*0.75+prot)} (solo tu parte se ajusta)`,
-      Math.abs(act.porc.q-prot)<1e-9 && act.porc.f15===r4((act.porc.p-prot)*1.5+prot) && act.porc.f075===r4((act.porc.p-prot)*0.75+prot) && act.porc.f1===r4(act.porc.p), {...act.porc, esperadoHogar: hog}));
+    const hog = 1 + 0.6 + 1 + 1, prot = 0.6 + 1 + 1;   // tú + Ana (niña, 0,6) + Carla + Dani; protegidas = 2,6
+    /* 5.ª ronda (R4-10): la regla anterior redondeaba TODO a cuartos (y el hogar a medias: 3,6 → 3,5), lo que podía dejar corta
+       una porción protegida. Ahora lo protegido va exacto y solo tu parte se redondea hacia arriba (a cuartos). Esta prueba
+       es más estricta que la de la 4.ª ronda: además exige el hogar exacto (3,6). */
+    const esp = fd => Math.round((prot + Math.ceil((hog-prot)*fd*4 - 1e-9)/4)*100)/100;
+    cs.push(chk(`porciones: hogar ${hog} exacto (protegidas ${prot}); con tu ajuste ×1,5 → ${esp(1.5)}, ×0,75 → ${esp(0.75)} (solo tu parte se ajusta y se redondea hacia arriba)`,
+      Math.abs(act.porc.p-hog)<1e-9 && Math.abs(act.porc.q-prot)<1e-9 && act.porc.f15===esp(1.5) && act.porc.f075===esp(0.75) && act.porc.f1===esp(1) && act.porc.f075 >= prot + (hog-prot)*0.75 - 1e-9, {...act.porc, esperadoHogar: hog}));
     act.arma = await pag.evaluate(()=>new Promise(ok=>preparaPlanificador(()=>{ const r = conSobras(()=>planificaSemana("equilibrado")); const p = porcionesHogar(), q = porcionesProtegidas();
-      const malos = Object.entries(r.plan).filter(([k,s])=>s && s.ajuste && s.ajuste!==1 && !k.endsWith("|Colación") && Math.abs(s.porciones - Math.round(((p-q)*s.ajuste+q)*4)/4) > 1e-9).map(([k,s])=>[k, s.porciones, s.ajuste]);
+      const malos = Object.entries(r.plan).filter(([k,s])=>s && s.ajuste && s.ajuste!==1 && !k.endsWith("|Colación") && Math.abs(s.porciones - Math.round((q + Math.ceil((p-q)*s.ajuste*4 - 1e-9)/4)*100)/100) > 1e-9).map(([k,s])=>[k, s.porciones, s.ajuste]);
       const comidas = Object.values(r.plan).filter(Boolean), conAjuste = comidas.filter(s=>s.ajuste && s.ajuste!==1).length;
       const incompat = comidas.filter(s=>receta(s.rec) && compatibilidad(receta(s.rec)).estricta).length; ok({n: comidas.length, conAjuste, malos, incompat}); })));
     cs.push(chk("planificador con integrantes: ninguna comida incompatible y las porciones ajustadas dejan fija la parte protegida", act.arma.n>0 && act.arma.incompat===0 && act.arma.malos.length===0, act.arma));
