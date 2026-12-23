@@ -6,6 +6,7 @@ qa/fase2/recetas_auditoria.json (cifras + ejemplos) y lo resume por consola. Las
 un hallazgo heurístico no es un error confirmado."""
 import json, re, sys, unicodedata, collections
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent)); import datos_app  # noqa: E402  (7.ª ronda: datos en app/datos/incrustados.js)
 
 RAIZ = Path(__file__).resolve().parent.parent
 HTML = RAIZ / "app" / "Mi alimentacion v1.4.html"
@@ -17,7 +18,7 @@ def plano(t):
     return "".join(c for c in t if unicodedata.category(c) != "Mn")
 
 def recetario():
-    for linea in HTML.read_text(encoding="utf-8").split("\n"):
+    for linea in datos_app.archivo_datos(HTML).read_text(encoding="utf-8").split("\n"):
         if linea.startswith("window.__DATOS="):
             txt = linea[len("window.__DATOS="):].rstrip()
             txt = re.sub(r";?\s*(</script>)?\s*$", "", txt)

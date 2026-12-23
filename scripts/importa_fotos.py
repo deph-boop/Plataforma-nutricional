@@ -22,6 +22,7 @@ Uso:
 import argparse, csv, difflib, hashlib, io, json, re, subprocess, sys, unicodedata, zipfile
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
+sys.path.insert(0, str(Path(__file__).resolve().parent)); import datos_app  # noqa: E402  (7.ª ronda: datos en app/datos/incrustados.js)
 
 RAIZ = Path(__file__).resolve().parent.parent
 HTML = RAIZ / "app" / "Mi alimentacion v1.4.html"
@@ -156,7 +157,7 @@ def main(argv=None):
     if not a.origen:
         n = miniaturas_faltantes(a.destino); print(json.dumps({"miniaturas_creadas": n})); return {"miniaturas_creadas": n}
 
-    html = Path(a.html); s = html.read_text(encoding="utf-8")
+    html = Path(a.html); fuente = datos_app.archivo_datos(html); s = fuente.read_text(encoding="utf-8")
     i = s.index(MARCA) + len(MARCA); datos, fin = json.JSONDecoder().raw_decode(s, i)
     recetas = datos["recetario.json"]["recetas"]
     por_receta = {r["nombre"].strip(): r for r in recetas}
@@ -198,7 +199,8 @@ def main(argv=None):
             r["img"] = f"datos/fotos_propias/{slug}.jpg"; r["credito"] = dict(CREDITO)
         res["reemplazadas" if tenia else "importadas"].append(receta)
     if not a.probar and (res["importadas"] or res["reemplazadas"]):
-        html.write_text(s[:i] + json.dumps(datos, ensure_ascii=False, separators=(",", ":")) + s[fin:], encoding="utf-8")
+        fuente.write_text(s[:i] + json.dumps(datos, ensure_ascii=False, separators=(",", ":")) + s[fin:], encoding="utf-8")
+        if fuente != html: datos_app.sella(html)   # 7.ª ronda: HTML y datos con la misma huella
         if html.resolve() == HTML.resolve():       # la lista de fotos del servidor deja estas recetas al final de la cola
             subprocess.run([sys.executable, str(RAIZ / "scripts" / "exporta_recetas_fotos.py")], check=True)
             subprocess.run([sys.executable, str(RAIZ / "scripts" / "fotos_faltantes.py")], check=True)   # lista de las que faltan

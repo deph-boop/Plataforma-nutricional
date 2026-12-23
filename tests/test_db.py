@@ -14,6 +14,7 @@ import pytest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import build_db  # noqa: E402
+import datos_app  # noqa: E402  (7.ª ronda: los datos incrustados viven en app/datos/incrustados.js)
 
 HTML = ROOT / "app" / "Mi alimentacion v1.4.html"
 
@@ -704,7 +705,7 @@ def test_recetas_fitness():
     assert len(R) == 500 and len({r[1] for r in R}) == 500 and len({r[0] for r in R}) == 500
     assert all(p.split(":")[0].strip() in ing for r in R for p in r[7].split(","))
     assert all(r[6] == "fitness" and r[8] for r in R)
-    html = (raiz / "app" / "Mi alimentacion v1.4.html").read_text(encoding="utf-8")
+    html = datos_app.archivo_datos(raiz / "app" / "Mi alimentacion v1.4.html").read_text(encoding="utf-8")   # 7.ª ronda: datos aparte
     assert html.count('"id":"casa:fit-') == 500
 
 
@@ -718,7 +719,7 @@ def test_recetas_fitness2():
     ing = json.loads((raiz / "data" / "recetas" / "ingredientes.json").read_text(encoding="utf-8"))
     assert len(R2) == 500 and len({r[1] for r in R1 + R2}) == 1000 and len({r[0] for r in R1 + R2}) == 1000
     assert all(p.split(":")[0].strip() in ing for r in R2 for p in r[7].split(","))
-    html = (raiz / "app" / "Mi alimentacion v1.4.html").read_text(encoding="utf-8")
+    html = datos_app.archivo_datos(raiz / "app" / "Mi alimentacion v1.4.html").read_text(encoding="utf-8")   # 7.ª ronda: datos aparte
     assert html.count('"id":"casa:fit2-') == 500
 
 
@@ -959,7 +960,7 @@ def test_importa_fotos_del_propietario(tmp_path):
     import importa_fotos as imp
     html = tmp_path / "app.html"
     # copia de la app sin foto en las 3 recetas de la prueba (puede que ya la tengan de verdad) y con foto en "Avena caliente"
-    s0 = (ROOT / "app" / "Mi alimentacion v1.4.html").read_text(encoding="utf-8"); i0 = s0.index(imp.MARCA) + len(imp.MARCA)
+    s0 = datos_app.archivo_datos(ROOT / "app" / "Mi alimentacion v1.4.html").read_text(encoding="utf-8"); i0 = s0.index(imp.MARCA) + len(imp.MARCA)
     d0, f0 = json.JSONDecoder().raw_decode(s0, i0)
     for x in d0["recetario.json"]["recetas"]:
         if x["nombre"] in ("Arroz caldoso con huevo y cebollín", "Avena cocida con pera y canela", "Avena cocida con plátano y canela"):
@@ -1029,8 +1030,7 @@ def test_app_recetario_vitrina(tmp_path):
     """Recetas como vitrina (estudio A1): filtro de alergias sobre los ingredientes del recetario, rápidas ≤ 20 min,
     destacadas = con foto primero, precio por gramo = mediana sin tarjeta, y costo NULL mientras no hay precios."""
     html = HTML.read_text(encoding="utf-8")
-    ini = html.index("window.__DATOS=") + len("window.__DATOS=")
-    datos = json.loads(html[ini:html.index("};\n", ini) + 1])
+    datos = datos_app.lee(HTML)[0]   # 7.ª ronda: datos en app/datos/incrustados.js
     (tmp_path / "cat.json").write_text((ROOT / "app" / "datos" / "catalogo.json").read_text(encoding="utf-8"), encoding="utf-8")
     (tmp_path / "rec.json").write_text(json.dumps(datos["recetario.json"]), encoding="utf-8")
     compat = html[html.index("const ALERGENO_PAL = {"):html.index("function compatibilidad(")]
@@ -1134,8 +1134,8 @@ def test_app_escala_de_letra():
     y los números son tabulares."""
     import re
     html = HTML.read_text(encoding="utf-8")
-    i = html.index("window.__DATOS="); j = html.index("};\n", i)
-    codigo = html[:i] + html[j:]
+    codigo = html                    # 7.ª ronda: los datos ya no van dentro del HTML (app/datos/incrustados.js)
+    assert "window.__DATOS=" not in codigo
     tamanos = set(re.findall(r'font-size:\s*([^;}"]+)', codigo))
     assert tamanos <= {f"var(--t{k})" for k in range(1, 9)} | {".5rem"}, tamanos
     assert "--t1:.6875rem" in codigo and "font-variant-numeric:tabular-nums" in codigo
@@ -1198,7 +1198,7 @@ def test_importa_fotos_por_indice(tmp_path):
     Image = pytest.importorskip("PIL.Image")
     sys.path.insert(0, str(ROOT / "scripts"))
     import importa_fotos as imp
-    s0 = (ROOT / "app" / "Mi alimentacion v1.4.html").read_text(encoding="utf-8"); i0 = s0.index(imp.MARCA) + len(imp.MARCA)
+    s0 = datos_app.archivo_datos(ROOT / "app" / "Mi alimentacion v1.4.html").read_text(encoding="utf-8"); i0 = s0.index(imp.MARCA) + len(imp.MARCA)
     d0, f0 = json.JSONDecoder().raw_decode(s0, i0)
     rs = d0["recetario.json"]["recetas"]
     sin = ([x for x in rs if not str(x.get("img", "")).startswith("datos/fotos_propias/")] + rs)[:4]   # todas con foto: se quita a 4
@@ -1239,8 +1239,8 @@ def test_catalogo_fuera_del_html(tmp_path):
     """§66: el catálogo de alimentos ya no va dentro del HTML (5,3 → 1,6 MB); la app lo baja de datos/catalogo.json y los
     scripts que lo leían del HTML lo toman de ese archivo."""
     html = HTML.read_text(encoding="utf-8")
-    ini = html.index("window.__DATOS=") + len("window.__DATOS=")
-    datos = json.JSONDecoder().raw_decode(html, ini)[0]
+    datos = datos_app.lee(HTML)[0]   # 7.ª ronda: app/datos/incrustados.js, con la misma huella que el HTML
+    assert datos_app.verifica(HTML) and 'id="datos-app" src="datos/incrustados.js?v=' in html and "window.__DATOS=" not in html
     assert "catalogo.json" not in datos and {"recetario.json", "odepa.json", "super.json"} <= set(datos)
     assert HTML.stat().st_size < 2 * 1024 * 1024
     carga = html[html.index("function cargaCatalogo("):html.index("const palabrasDe")]
@@ -1271,6 +1271,8 @@ def test_app_instalable_y_sin_internet():
     assert 'url.pathname.startsWith("/api/")' in sw and 'url.pathname === "/ingresar"' in sw and 'req.method !== "GET"' in sw
     assert "!r.redirected" in sw and 'r.type === "basic"' in sw and "r.status === 200" in sw
     assert "k !== VERSION" in sw                                   # versiones viejas se borran al activar
+    # 7.ª ronda (R6-31): el HTML y sus módulos se guardan como conjunto y un módulo se busca por su URL exacta
+    assert "guardaConjunto" in sw and "modulosDe" in sw and 'url.searchParams.has("v")' in sw
     subprocess.run(["node", "--check", str(ROOT / "app" / "sw.js")], check=True)
 
 

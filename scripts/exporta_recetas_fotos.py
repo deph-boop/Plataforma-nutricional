@@ -6,6 +6,7 @@ Uso: python3 scripts/exporta_recetas_fotos.py
 """
 import csv, json, re, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent)); import datos_app  # noqa: E402  (7.ª ronda: datos en app/datos/incrustados.js)
 
 RAIZ = Path(__file__).resolve().parent.parent
 HTML = RAIZ / "app" / "Mi alimentacion v1.4.html"
@@ -36,6 +37,7 @@ NO_SE_VE = re.compile(r"^(sal|aceite|agua|especias|pimienta|oregano|comino|vinag
 
 def main():
     html = HTML.read_text(encoding="utf-8")
+    if datos_app.archivo_datos(HTML) != HTML: html += "\n" + datos_app.archivo_datos(HTML).read_text(encoding="utf-8")
     cat = {m.group(1): m.group(2) for m in re.finditer(r'\{"i":"([^"]+)","n":"([^"]+)"', html)}
     if CATALOGO.exists():   # desde 2026-12-14 (§66) el catálogo ya no va dentro del HTML: app/datos/catalogo.json
         cat.update({x["i"]: x["n"] for x in json.loads(CATALOGO.read_text(encoding="utf-8")) if x.get("i") and x.get("n")})

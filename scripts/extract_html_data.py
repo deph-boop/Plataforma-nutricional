@@ -10,6 +10,7 @@ app/datos/catalogo.json (la versión completa que usa la app), así build_db.py 
 import json
 import pathlib
 import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent)); import datos_app  # noqa: E402  (7.ª ronda)
 
 MARK = "window.__DATOS="
 
@@ -20,7 +21,7 @@ def catalogo_app(html_path: str) -> list:
 
 
 def main(html_path: str, out_dir: str) -> None:
-    text = pathlib.Path(html_path).read_text(encoding="utf-8")
+    text = datos_app.archivo_datos(html_path).read_text(encoding="utf-8")
     start = text.index(MARK) + len(MARK)
     obj, _end = json.JSONDecoder().raw_decode(text, start)
     if "catalogo.json" not in obj:
