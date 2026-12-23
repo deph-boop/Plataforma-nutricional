@@ -5861,13 +5861,32 @@ const SYNC_ARR = ["tiendas","alimentos","precios","recetas","registro","despensa
    después de cada petición para saber si la persona cambió algo mientras esperaba la red */
 let SYNC_MOD = {};
 const SYNC_MAPAS = {compras:["marcados","pagados","quitados","tiendaItem","aDespensa"], prefs:["presMeses","consumoHabitual"]};
-const SYNC_LISTAS = {prefs:["gastos","boletasRevision","miembros","planBloqueadas"], compras:["compromisos"]};
+const SYNC_LISTAS = {prefs:["gastos","boletasRevision","miembros","planBloqueadas","borradosRevisar"], compras:["compromisos"]};
 const duenoSync = () => DUENO;   // 8.ª ronda (R7-04): una sincronización que empezó con otro propietario se corta
 const cambiandoCuenta = () => typeof CAMBIANDO_DUENO!=="undefined" && !!CAMBIANDO_DUENO;
 /* 7.ª ronda (R6-22): las lápidas (registros borrados) ya NO se descartan por cantidad (antes, pasadas 5.000, lo borrado
    más antiguo podía volver desde un equipo que aún lo tenía). Solo se descartan las de más de 400 días (riesgo documentado:
    un equipo sin conectarse más de 400 días). */
-const SYNC_DIAS_LAPIDA = 400;
+const SYNC_DIAS_LAPIDA = null;   // 8.ª ronda (R7-06): sin caducidad por hora local (ver sellaLocal)
+/* 8.ª ronda (R7-06): registros eliminados que reaparecieron o se editaron sin saber del borrado. Quedan en la cuenta
+   (prefs.borradosRevisar, se sincroniza: se ve en todos los equipos) y SOLO vuelven si la persona elige «Restaurar». Se
+   anotan al terminar la sincronización (vuelcaBorrados) para no tocar una sección mientras se combina. */
+let BORR_PEND = [];
+const RESTAURA = {   // restauraciones pedidas por la persona: se guardan con el estado de la sincronización (sobreviven a recargar)
+  has: id => !!(SYNC.restaura||{})[id], add: id => { (SYNC.restaura = SYNC.restaura||{})[id] = 1; guardaSync(); },
+  delete: id => { if(SYNC.restaura && SYNC.restaura[id]) delete SYNC.restaura[id]; } };
+function anotaBorrado(k, c, v, motivo){ if(k==="prefs" && String(c).startsWith("l:borradosRevisar:")) return; BORR_PEND.push({k, c, valor: v, motivo}); }
+function vuelcaBorrados(){
+  if(!BORR_PEND.length) return 0; const l = S.prefs.borradosRevisar = S.prefs.borradosRevisar || []; let nuevos = 0;
+  BORR_PEND.forEach(x=>{ const h = hashTxt(JSON.stringify(x.valor)), id = "br-" + hashTxt(x.k + "|" + x.c + "|" + h);
+    if(!l.some(y=>y.id===id)){ l.push({id, k: x.k, c: x.c, valor: x.valor, motivo: x.motivo, fecha: new Date().toISOString()}); nuevos++; } });
+  BORR_PEND = []; if(l.length > 300) S.prefs.borradosRevisar = l.slice(-300); if(nuevos) guardar("prefs"); return nuevos;
+}
+function restauraBorrado(id){
+  const l = S.prefs.borradosRevisar || [], x = l.find(y=>y.id===id); if(!x) return false;
+  const recs = descompone(x.k, S[x.k]); recs[x.c] = x.valor; S[x.k] = recompone(x.k, recs, S[x.k]);
+  RESTAURA.add(x.k + "|" + x.c); S.prefs.borradosRevisar = l.filter(y=>y.id!==id); guardar(x.k, "prefs"); return true;
+}
 let SYNC_GEN = 0;
 function hashTxt(t){ let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
   for(let i=0; i<t.length; i++){ const c = t.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
@@ -5911,11 +5930,17 @@ function sellaLocal(k){
   /* 6.ª ronda (R5-01): copia INDEPENDIENTE (antes eran los mismos objetos de S: un cambio dentro de un registro existente
      durante la bajada o la subida cambiaba también «lo sellado» y no se notaba) */
   const recs = JSON.parse(JSON.stringify(descompone(k, S[k]))), est = (SYNC.est = SYNC.est||{})[k] = SYNC.est[k] || {}, tum = (SYNC.tum = SYNC.tum||{})[k] = SYNC.tum[k] || {};
-  const dev = equipoSync();
+  const dev = equipoSync(), revividos = [];
   Object.entries(recs).forEach(([c,v])=>{ const h = hashTxt(JSON.stringify(v));
-    if(!est[c] || est[c][0]!==h){ SYNC.L = n(SYNC.L) + 1; est[c] = [h, SYNC.L, dev]; delete tum[c]; } });
-  Object.keys(est).forEach(c=>{ if(!(c in recs)){ SYNC.L = n(SYNC.L) + 1; tum[c] = [SYNC.L, dev, Date.now()]; delete est[c]; } });
-  const lim = Date.now() - SYNC_DIAS_LAPIDA*86400000; Object.keys(tum).forEach(c=>{ if(!tum[c][2]) tum[c] = [tum[c][0], tum[c][1], Date.now()]; else if(tum[c][2] < lim) delete tum[c]; });
+    /* 8.ª ronda (R7-06): un registro que este equipo YA SABE eliminado (lápida) y reaparece sin que la persona lo restaure
+       (copia vieja, respaldo importado, otra versión) NO se revive: no se sella; la lápida gana y queda «por revisar» */
+    if(!est[c] && tum[c] && !RESTAURA.has(k + "|" + c)){ anotaBorrado(k, c, v, "estaba eliminado y volvió a aparecer (copia anterior o respaldo): no se revivió"); revividos.push(c); return; }
+    if(!est[c] || est[c][0]!==h){ SYNC.L = n(SYNC.L) + 1; est[c] = [h, SYNC.L, dev]; delete tum[c]; RESTAURA.delete(k + "|" + c); } });
+  Object.keys(est).forEach(c=>{ if(!(c in recs)){ SYNC.L = n(SYNC.L) + 1; tum[c] = [SYNC.L, dev]; delete est[c]; } });
+  /* 8.ª ronda (R7-06): las lápidas ya NO caducan por la hora del teléfono (antes: 400 días por Date.now(); un equipo
+     desconectado más tiempo, o con la hora adelantada, revivía lo eliminado). Se guardan compactas: [sello, equipo]. */
+  Object.keys(tum).forEach(c=>{ if(tum[c].length > 2) tum[c] = [tum[c][0], tum[c][1]]; });
+  if(revividos.length){ revividos.forEach(c=>{ delete recs[c]; }); aplicaSeccion(k, recompone(k, recs, S[k])); return JSON.parse(JSON.stringify(descompone(k, S[k]))); }
   return recs;
 }
 const firmaSync = k => hashTxt(JSON.stringify([SYNC.est && SYNC.est[k], SYNC.tum && SYNC.tum[k]]));
@@ -5928,6 +5953,12 @@ function paqueteSync(k, recs){
 /* combina lo de aquí con lo del servidor, registro por registro; devuelve {recs, subir, conflictos} */
 function combinaSync(k, recs, rem){
   const est = SYNC.est[k]||{}, tum = SYNC.tum[k]||{}, rr = (rem && rem.r) || {}, rb = (rem && rem.b) || {};
+  /* 8.ª ronda (R7-07): un lugar del plan que está en cuarentena aquí y que OTRO equipo eliminó queda marcado: la cuarentena
+     no lo repondrá aunque la lápida de aquí (la de la propia cuarentena) tenga un sello mayor */
+  const qc = k==="plan" ? leeCuarentena() : {};
+  if(k==="plan"){ const q = qc; let cam = false;
+    Object.keys(q).forEach(sl=>{ const b = rb["p:"+sl]; if(b && String(b[1])!==String(equipoSync()) && !q[sl].eliminadaFuera){ q[sl].eliminadaFuera = [b[0], b[1]]; cam = true; } });
+    if(cam) guardaCuarentena(q); }
   const out = {}, est2 = {}, tum2 = {}, conflictos = []; let subir = false; SEG_CONF = [];
   new Set([...Object.keys(recs), ...Object.keys(tum), ...Object.keys(rr), ...Object.keys(rb)]).forEach(c=>{
     const cands = [];
@@ -5952,6 +5983,21 @@ function combinaSync(k, recs, rem){
         }
       }
     }
+    /* 8.ª ronda (R7-06): eliminado en un equipo y EDITADO en otro que no sabía del borrado (los dos cambiaron desde lo
+       último que este equipo vio). No es de seguridad (eso se conserva arriba): el borrado se mantiene —no se revive por
+       tener un sello mayor— y la versión editada queda «por revisar» para restaurarla si corresponde. */
+    /* 8.ª ronda (R7-07): que la cuarentena de AQUÍ haya sacado la comida no es una eliminación de la persona: si otro equipo
+       puso o cambió algo en ese lugar desde lo último que se vio, gana lo de él (y vuelve a revisarse con validaPlanSync) */
+    const enCuar = k==="plan" && String(c).startsWith("p:") && qc[String(c).slice(2)];
+    if(enCuar){ const bs = (SYNC.base && SYNC.base[k] || {})[c], loc = cands.find(x=>x.local), re = cands.find(x=>!x.local);
+      if(loc && !loc.vivo && re && re.vivo && (!bs || re.s[0]!==bs[0] || String(re.s[1])!==String(bs[1]))) g = re; }
+    if(!esSeguridad(k, c) && !enCuar){ const bs = (SYNC.base && SYNC.base[k] || {})[c], cambio = s => !bs || s[0]!==bs[0] || String(s[1])!==String(bs[1]);
+      const loc = cands.find(x=>x.local), re = cands.find(x=>!x.local);
+      if(loc && re && loc.vivo!==re.vivo && !RESTAURA.has(k + "|" + c) && (bs ? cambio(loc.s) && cambio(re.s) : loc.vivo)){
+        const vivo = loc.vivo ? loc : re, muerto = loc.vivo ? re : loc;
+        anotaBorrado(k, c, vivo.v, !bs ? "estaba eliminado en la cuenta y este equipo tenía una copia anterior" : loc.vivo ? "se eliminó en otro equipo mientras aquí se editaba" : "se editó en otro equipo mientras aquí se eliminaba");
+        if(g===vivo){ SYNC.L = n(SYNC.L) + 1; g = {s:[Math.max(SYNC.L, muerto.s[0] + 1), equipoSync()], vivo:false, local:true, unido:true}; lamport(g.s[0]); }
+        conflictos.push({k, c, borrado:true, gana: g.s, pierde: vivo.s, valor: vivo.v}); } }
     /* 6.ª ronda (R5-11): mismo lote cambiado en dos equipos → se suman sus consumos (eventos) */
     if(k==="despensa" && g.vivo){ const o = cands.find(x=>x!==g && x.vivo && x.v && x.v.base && JSON.stringify(x.v)!==JSON.stringify(g.v)); const v = o ? uneLote(g.v, o.v) : g.v;
       if(o && JSON.stringify(v)!==JSON.stringify(g.v)){ SYNC.L = n(SYNC.L) + 1; g = {s:[SYNC.L, equipoSync()], v, vivo:true, local:true, unido:true}; } }
@@ -5967,7 +6013,7 @@ function combinaSync(k, recs, rem){
     if(!remS || remS[0]!==g.s[0] || String(remS[1])!==String(g.s[1])) subir = true;   // el servidor no tiene esta versión
     const perdedor = g.unido ? null : cands.find(x=>x!==g && x.vivo && g.vivo && JSON.stringify(x.v)!==JSON.stringify(g.v) && !(x.s[0]===g.s[0] && x.s[1]===g.s[1]));
     if(perdedor) conflictos.push({k, c, gana:g.s, pierde:perdedor.s, valor:perdedor.v});
-    if(g.vivo){ out[c] = g.v; est2[c] = [hashTxt(JSON.stringify(g.v)), g.s[0], g.s[1]]; } else tum2[c] = [g.s[0], g.s[1], (tum[c] && tum[c][2]) || Date.now()];
+    if(g.vivo){ out[c] = g.v; est2[c] = [hashTxt(JSON.stringify(g.v)), g.s[0], g.s[1]]; } else tum2[c] = [g.s[0], g.s[1]];
   });
   /* 8.ª ronda (R7-01): el conflicto de edad/situación que dejó la unión de p:edad / p:etapa se anota en su registro */
   if(SEG_CONF.length) vuelcaConflictos(out).forEach(c=>{ SYNC.L = n(SYNC.L) + 1; if(c in out){ est2[c] = [hashTxt(JSON.stringify(out[c])), SYNC.L, equipoSync()]; delete tum2[c]; } subir = true; });
@@ -6302,6 +6348,7 @@ function sincroniza(){
     /* 5.ª ronda (R4-03) / 6.ª ronda (R5-03): la revisión del plan se hace JUSTO después de aplicar cada sección que llega
        (validaPlanSync); si una petición posterior falla, lo ya recibido igual quedó revisado. Aquí solo se avisa. */
     const defin = cierraCuarentena(true);   // R6-19: solo lo que sigue sin cumplir con TODO combinado queda bloqueado
+    vuelcaBorrados();   // 8.ª ronda (R7-06): lo «por revisar» queda en la cuenta (sube en la próxima vuelta)
     if(defin.length && !$("#modal")) avisa("🔄 Sincronicé."+textoBloqueadas(defin));
     if(!pendiente) delete SYNC.inicial;
     SYNC.ult = new Date().toISOString(); SYNC.error = null; guardaSync();
@@ -6326,7 +6373,7 @@ function validaPlanSync(){
      teléfono, no borrado: si al terminar de llegar todas las secciones (p. ej. la receta corregida) vuelve a cumplir,
      regresa a su lugar; si no, se anota como bloqueada. Si la sincronización se corta, sigue fuera del plan. */
   const q = leeCuarentena();
-  bl.forEach(b=>{ q[b.k] = {x: S.plan[b.k], nombre: b.nombre, motivo: b.motivo, fecha: b.fecha, codigo: SYNC.codigo || null}; delete S.plan[b.k]; });   // R6-20: anotada con su cuenta
+  bl.forEach(b=>{ q[b.k] = {x: S.plan[b.k], nombre: b.nombre, motivo: b.motivo, fecha: b.fecha, codigo: SYNC.codigo || null, estado:"pendiente"}; delete S.plan[b.k]; });   // R6-20: anotada con su cuenta
   S.prefs.planBloqueadas = (S.prefs.planBloqueadas||[]).concat(bl.map(b=>Object.assign({}, b, {provisional:true}))).slice(-200);   // anotada al tiro
   guardaCuarentena(q); SYNC.bloqueadas = bl.map(b=>({k:b.k, nombre:b.nombre, motivo:b.motivo})); ALM.set("plan", S.plan);
   if(typeof revalidaPlan==="function") revalidaPlan("sincronización"); guardar("plan","prefs");
@@ -6344,8 +6391,19 @@ function cierraCuarentena(final){
     if(z.codigo && z.codigo!==(SYNC.codigo||null)) return;   // R6-20: lo de otra cuenta no se toca desde esta
     const e = receta(z.x.rec) ? puedeEntrarAlPlan(z.x.rec) : {ok:false, motivo: z.motivo};
     const prov = b => b && b.provisional && b.k===k && b.rec===z.x.rec;
-    if(e.ok){ if(!S.plan[k]){ S.plan[k] = z.x; } S.prefs.planBloqueadas = (S.prefs.planBloqueadas||[]).filter(b=>!prov(b)); cambia = true; delete q[k]; }
-    else if(final){ defin.push({k, rec: z.x.rec, nombre: z.nombre || z.x.rec, motivo: e.motivo || z.motivo, origen:"sincronización", fecha: hoyISO()});
+    /* 8.ª ronda (R7-07): la cuarentena distingue lo que pasó con ese lugar del plan mientras la comida estaba apartada.
+       eliminada: otro equipo la borró → NO vuelve (no se revive). reemplazada: el lugar tiene otra comida → no se pisa.
+       ya está: volvió por otra vía. Solo si el lugar sigue libre por la cuarentena misma, vuelve. Todo queda anotado. */
+    const cierra = (estado, motivo) => { const pb = S.prefs.planBloqueadas = (S.prefs.planBloqueadas||[]).filter(b=>!prov(b));
+      if(estado) pb.push({k, rec: z.x.rec, nombre: z.nombre || z.x.rec, motivo, estado, origen:"sincronización", fecha: hoyISO()}); S.prefs.planBloqueadas = pb.slice(-200); cambia = true; delete q[k]; };
+    if(z.eliminadaFuera && !(S.plan[k] && S.plan[k].rec===z.x.rec)){
+      if(e.ok) cierra("eliminada", "se eliminó en otro equipo mientras estaba en revisión: no se repuso");
+      else if(final){ defin.push({k, rec: z.x.rec, nombre: z.nombre || z.x.rec, motivo: e.motivo || z.motivo, estado:"bloqueada", origen:"sincronización", fecha: hoyISO()}); cierra("bloqueada", e.motivo || z.motivo); }
+      return; }
+    if(S.plan[k] && S.plan[k].rec!==z.x.rec){ cierra("reemplazada", "en otro equipo pusieron otra comida en ese lugar: se mantiene la nueva"); return; }
+    if(S.plan[k] && S.plan[k].rec===z.x.rec){ cierra(null); return; }
+    if(e.ok && final){ S.plan[k] = z.x; RESTAURA.add("plan|p:" + k); cierra(null); }   // 8.ª ronda (R7-07): repone solo DESPUÉS de combinar el plan (antes no se sabe si otro equipo lo borró)
+    else if(final){ defin.push({k, rec: z.x.rec, nombre: z.nombre || z.x.rec, motivo: e.motivo || z.motivo, estado:"bloqueada", origen:"sincronización", fecha: hoyISO()});
       const pb = S.prefs.planBloqueadas = S.prefs.planBloqueadas || [];
       if(!pb.some(b=>b.k===k && b.rec===z.x.rec)) pb.push(defin[defin.length-1]);   // 8.ª ronda: nunca sale de la cuarentena sin quedar anotada
       pb.forEach(b=>{ if(prov(b)) delete b.provisional; }); S.prefs.planBloqueadas = pb.slice(-200); cambia = true; delete q[k]; } });
@@ -6390,6 +6448,9 @@ function modalSync(msg){
       <div class="grid2"><button class="btn sec" id="sy-copia">Copiar código</button><button class="btn" id="sy-ahora">Sincronizar ahora</button></div>
       <div class="chico" id="sy-estado" style="margin-top:.4rem">${esc(textoEstadoSync())}</div>
       ${respaldoSync() ? `<button class="btn sec bloque" id="sy-recupera" style="margin-top:.6rem">Recuperar lo que había en este equipo antes de conectarlo (${esc(new Date(respaldoSync().fecha).toLocaleDateString("es-CL"))})</button>` : ""}
+      ${(S.prefs.borradosRevisar||[]).length ? `<div class="tarjeta" id="sy-borrados" style="margin-top:.6rem"><strong>Eliminados por revisar (${S.prefs.borradosRevisar.length})</strong>
+        <p class="chico">Se eliminaron en un equipo mientras en otro se editaban, o volvieron a aparecer desde una copia anterior. Siguen eliminados; restaura solo lo que corresponda.</p>
+        ${S.prefs.borradosRevisar.slice(-20).reverse().map(x=>`<div class="fila-borrado" style="display:flex;gap:.5rem;align-items:center;justify-content:space-between;margin:.25rem 0"><span class="chico">${esc(({prefs:"Preferencias",registro:"Comida registrada",despensa:"Despensa",compras:"Compras",recetas:"Receta",alimentos:"Alimento",precios:"Precio"})[x.k] || x.k)}: ${esc(String((x.valor && (x.valor.nombre || x.valor.tienda || x.valor.alim || x.valor.id)) || x.c).slice(0,60))} · ${esc(x.motivo)}</span><button class="btn chica sec" data-restaura="${esc(x.id)}">Restaurar</button></div>`).join("")}</div>` : ""}
       <div class="aviso" style="margin-top:.6rem">Guarda el código en un lugar seguro (por ejemplo, en Notas con clave). Quien lo tenga puede ver tus datos, y si lo pierdes no se puede recuperar.</div>
       <button class="btn gris bloque" id="sy-sale" style="margin-top:.6rem">Desconectar este equipo</button>`
     : `<p class="chico">Hoy tus datos están solo en este equipo. Con un código de sincronización los ves también en tu otro teléfono o computador, sin correo ni contraseña.
@@ -6409,6 +6470,7 @@ function modalSync(msg){
       dice("Sincronizando…");
       try{ const r = await sincroniza(); dice(`Listo: ${r.bajadas} sección(es) recibida(s), ${r.subidas} enviada(s).`); }catch(e){ dice("⚠ "+e.message); }
       const st = $("#sy-estado"); if(st) st.textContent = textoEstadoSync(); });
+    document.querySelectorAll("[data-restaura]").forEach(b=>b.addEventListener("click", ()=>{ if(restauraBorrado(b.dataset.restaura)) modalSync("Restaurado. Se sincroniza enseguida."); }));
     if($("#sy-recupera")) $("#sy-recupera").addEventListener("click", ()=>{ const c = recuperaRespaldoSync(); if(!c){ dice("⚠ No encontré el respaldo."); return; }
       const t = Object.entries(c).map(([k,v])=>v+" "+({registro:"comida(s) registrada(s)", gastos:"gasto(s)", recetas:"receta(s)", alimentos:"alimento(s)", precios:"precio(s)", despensa:"lote(s)", tiendas:"tienda(s)", comidasPorFecha:"comida(s) planificada(s)"}[k]||k));
       dice(t.length ? "Recuperé: "+t.join(", ")+". Se sincroniza enseguida." : "Todo lo del respaldo ya estaba en la cuenta."); });
