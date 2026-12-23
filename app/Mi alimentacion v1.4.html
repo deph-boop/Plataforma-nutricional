@@ -403,7 +403,9 @@ const F3 = (()=>{
       stock += k*gEnvase - g; envases += k; desembolso += k*precio; const c = g*precio/gEnvase; consumido += c;
       return {g, envases:k, desembolso:k*precio, consumido:Math.round(c), stock};
     });
-    return {pasos, envases, desembolso, consumido:Math.round(consumido), stock, sinPrecio: pasos.some(p=>p.sinPrecio)};
+    /* 7.ª ronda (R6-13): con un paso sin precio (o sin tamaño de envase) el total NO es $0: es desconocido (null) */
+    const sinPrecio = pasos.some(p=>p.sinPrecio);
+    return {pasos, envases: sinPrecio ? null : envases, desembolso: sinPrecio ? null : desembolso, consumido: sinPrecio ? null : Math.round(consumido), stock: sinPrecio ? null : stock, sinPrecio};
   }
   /* Estado de una compra frente al máximo. Lo conocido es un MÍNIMO si faltan precios: nunca «dentro» con datos
      faltantes; si lo conocido ya supera el máximo, el exceso es al menos esa brecha. */
@@ -887,6 +889,11 @@ function dondeOk(nombre){
   return DONDE_CACHE.set.has(nombre);
 }
 function tiendaOk(nombre){ const t = S.tiendas.find(t=>t.nombre===nombre); return (!t || t.ok) && dondeOk(nombre); }
+/* 7.ª ronda (R6-28): una tienda elegida («solo esta tienda», «todo en una tienda», o la de un producto) que después se
+   desactiva deja de usarse en TODAS las rutas, y la lista lo dice (no queda vacía en silencio ni marcada «elegida») */
+const soloTiendaActiva = () => { const t = S.compras && S.compras.soloTienda; return t && tiendaOk(t) ? t : null; };
+const tiendaElegida = id => { const t = ((S.compras||{}).tiendaItem||{})[id] || (S.compras||{}).tiendaTodo; return t && tiendaOk(t) ? t : null; };
+const tiendasElegidasInactivas = () => { const c = S.compras || {}; return [...new Set([c.soloTienda, c.tiendaTodo, ...Object.values(c.tiendaItem||{})].filter(t=>t && !tiendaOk(t)))]; };
 
 // gramos (o ml) totales y útiles de un registro de precio
 function gramosDePrecio(p){
@@ -901,17 +908,23 @@ function gramosDePrecio(p){
   if(!(utiles>0)) utiles = base;
   return {base, utiles};
 }
+/* 7.ª ronda (R6-12): UN SOLO lector del precio de un registro, en todas las rutas (costo por gramo, por unidad, dónde comprar,
+   envase mínimo, mayorista, exportación). Usa el validador de pesos (F3.leePrecio): "1,99", "1.99", texto, vacío, negativo,
+   NaN, ∞, booleano u objeto = DESCONOCIDO (null), nunca un número adivinado ni $0. Gratis solo con la marca expresa
+   gratis: true (costo conocido $0); un 0 sin esa marca es desconocido. */
+function precioRegistro(p){ if(!p) return null; if(p.gratis===true) return 0; return F3.leePrecio(p.precio); }
 function costoPorGramo(p){
-  const g = gramosDePrecio(p);
-  if(!(g.utiles>0)) return null;
-  return n(p.precio)/g.utiles;
+  const g = gramosDePrecio(p), pr = precioRegistro(p);
+  if(!(g.utiles>0) || pr==null) return null;
+  return pr/g.utiles;
 }
 function costoUnidadUtil(p){
   if(p.unidad!=="un") return null;
+  const pr = precioRegistro(p); if(pr==null) return null;
   let u = n(p.cant);
   if(p.mermaTipo==="pct") u = u*(1-n(p.merma)/100);
   else if(p.mermaTipo==="un") u = u - n(p.merma);
-  return u>0 ? n(p.precio)/u : null;
+  return u>0 ? pr/u : null;
 }
 /* §26 C: mientras TIENDA_SOLO tiene una tienda, la app costea solo con los precios de esa tienda (menú por supermercado) */
 let TIENDA_SOLO = null;
@@ -991,12 +1004,12 @@ function productoSeguro(a, x, rk){ if(rk===undefined) rk = JSON.stringify(restri
   if(!SEG_MEMO.has(k)){ if(SEG_MEMO.size > 5000) SEG_MEMO.clear(); SEG_MEMO.set(k, restriccionProductoMenu({nombre: a && a.nombre, cat: a && a.cat}, x)===null); }
   return SEG_MEMO.get(k); }
 function opcionesCompra(id, gramos){
-  const v = vigentesPorTienda(id), a = alimento(id), solo = !TIENDA_SOLO && S.compras && S.compras.soloTienda;   // 6.ª ronda (R5-13)
+  const v = vigentesPorTienda(id), a = alimento(id), solo = !TIENDA_SOLO && soloTiendaActiva();   // 6.ª ronda (R5-13); 7.ª (R6-28): solo si sigue activa
   return Object.keys(v).filter(tn=>!solo || tn===solo).map(tn=>{
     let m = null;
     const mejor = o => { if(!m || o.costo < m.costo || (o.costo === m.costo && o.sobrante < m.sobrante)) m = o; };
     Object.values(v[tn]).forEach(p=>{
-      const gr = gramosDePrecio(p); if(!(gr.utiles > 0) || !(n(p.precio) > 0)) return;
+      const gr = gramosDePrecio(p), pr = precioRegistro(p); if(!(gr.utiles > 0) || pr==null) return;   // R6-12: el mismo validador
       const porKilo = p.tipo==="ref" && (p.unidad==="kg" || p.unidad==="l") && n(p.cant)===1;
       if(porKilo && p.origen==="superweb"){
         const todos = productosSW(a).filter(x=>x.tienda===tn && x.precio>0 && gramosProductoSW(x,a)>0);
@@ -1007,14 +1020,14 @@ function opcionesCompra(id, gramos){
         if(todos.length && !reales.length) return;
         if(reales.length){ reales.forEach(x=>{ const g1 = gramosProductoSW(x,a), env = Math.max(1, Math.ceil(gramos/g1));
           mejor({tienda:tn, precio:p, envases:env, costo:env*x.precio, sobrante:env*g1 - gramos, producto:x.nombre, url:x.url}); }); return; }
-        if(SW_ESTADO!=="error"){ mejor({tienda:tn, precio:p, envases:1, costo:n(p.precio)*gramos/gr.utiles, sobrante:0, estimado:true}); return; }
+        if(SW_ESTADO!=="error"){ mejor({tienda:tn, precio:p, envases:1, costo:pr*gramos/gr.utiles, sobrante:0, estimado:true}); return; }
       }
       if(porKilo && p.origen==="odepa"){
         const granel = /feria|vega|mercado/i.test(tn);
-        mejor({tienda:tn, precio:p, envases:1, costo:n(p.precio)*gramos/gr.utiles, sobrante:0, granel, estimado:!granel}); return;
+        mejor({tienda:tn, precio:p, envases:1, costo:pr*gramos/gr.utiles, sobrante:0, granel, estimado:!granel}); return;
       }
       const envases = Math.max(1, Math.ceil(gramos / gr.utiles));
-      mejor({tienda:tn, precio:p, envases, costo:envases*n(p.precio), sobrante:envases*gr.utiles - gramos});
+      mejor({tienda:tn, precio:p, envases, costo:envases*pr, sobrante:envases*gr.utiles - gramos});
     });
     return m;
   }).filter(Boolean).sort((a,b)=> (!!a.estimado - !!b.estimado) || a.costo - b.costo || a.sobrante - b.sobrante);
@@ -2025,8 +2038,11 @@ function gramosDespensa(x){
 function vencidoDesp(x){ const k = x && x.vence ? diasHasta(x.vence) : null; return k!==null && k < 0; }
 /* QA fase 3 (F06): un lote marcado «no verificado» (verificado:false) tampoco cuenta como disponible ni se descuenta */
 /* QA fase 3 · 3.ª ronda (C5): la MISMA regla de aptitud (F3.loteApto) en todo: lista de compras, costo en caja,… (detalle: docs/QA_FASE_3.md) */
-function loteAptoHoy(x){ if(agotadoLote(x)) return false; return x.tipo==="sobra" ? (x.verificado!==false && !vencidoDesp(x)) : F3.loteApto(x, FECHA); }
-function despensaUtil(){ return (S.despensa||[]).filter(loteAptoHoy); }
+/* 7.ª ronda (R6-18): la aptitud se evalúa en la FECHA EFECTIVA de cada uso: la de la comida del plan (lista, caja), o HOY
+   (hoyISO) al cocinar ahora; nunca el día que se está mirando en pantalla (FECHA), que puede ser otro. */
+function loteAptoEn(x, f){ if(agotadoLote(x)) return false; return x.tipo==="sobra" ? (x.verificado!==false && !(x.vence && x.vence < f) && !vencidoDesp(x)) : F3.loteApto(x, f); }
+function loteAptoHoy(x){ return loteAptoEn(x, FECHA); }
+function despensaUtil(f){ return (S.despensa||[]).filter(x=>loteAptoEn(x, f || FECHA)); }
 function lotesDe(id){ return (S.despensa||[]).filter(x=>x.alim===id && x.tipo!=="sobra" && !agotadoLote(x)).map(x=>{ const g = gramosDespensa(x), res = Math.max(0, n(x.reservadoG)||0);
   return {id:x.id, g: g==null ? null : Math.max(0, g - res), vence: x.vence || null, verificado: x.verificado, desde: x.desde || null, lugar: x.lugar || "despensa", reservadoG: res}; }); }
 /* QA fase 3 (auditoría): para la compra solo se descuenta stock CUANTIFICADO, verificado y apto en la fecha de cada… (detalle: docs/QA_FASE_3.md) */
@@ -2133,12 +2149,12 @@ function uneLote(g0, o0){
   g.revisarCantidad = [...new Set([n(g.base.c), n(o.base.c)])].sort((a,b)=>a-b); return g;
 }
 /* Cocinar descuenta de la despensa lo que la receta usa (solo lo que está en gramos o unidades conocidas) */
-function descuentaReceta(rec, factor){
-  const hechos = [], faltas = [];
+function descuentaReceta(rec, factor, fecha){
+  const f = fecha || hoyISO(), hechos = [], faltas = [];   // R6-18: se cocina AHORA → fecha real de hoy
   (rec.ing||[]).forEach(i=>{
     let falta = n(i.g)*factor;
     /* QA fase 3 · 4.ª ronda (B4): solo lo DISPONIBLE: lote apto hoy (verificado, ya llegó, no vencido) y sin la parte… (detalle: docs/QA_FASE_3.md) */
-    const items = despensaUtil().filter(x=>x.alim===i.alim && gramosDespensa(x)!=null && gramosDespensa(x) - Math.max(0, n(x.reservadoG)||0) > 0)
+    const items = despensaUtil(f).filter(x=>x.alim===i.alim && gramosDespensa(x)!=null && gramosDespensa(x) - Math.max(0, n(x.reservadoG)||0) > 0)
       .sort((p,q)=> (p.vence||"9999") < (q.vence||"9999") ? -1 : 1);   // primero lo que vence antes
     items.forEach(x=>{
       if(falta<=0) return;
@@ -2154,7 +2170,7 @@ function descuentaReceta(rec, factor){
     if(falta > 0.5){ const a = alimento(i.alim); faltas.push(`${Math.round(falta)} g de ${a ? nomCorto(a) : i.alim}`); }   // no había disponible: no se inventa
   });
   if(faltas.length) hechos.faltan = faltas;
-  const sinConfirmar = [...new Set((rec.ing||[]).map(i=>i.alim))].filter(id=>(S.despensa||[]).some(x=>x.alim===id && x.tipo!=="sobra" && !agotadoLote(x) && !loteAptoHoy(x) && !vencidoDesp(x)));
+  const sinConfirmar = [...new Set((rec.ing||[]).map(i=>i.alim))].filter(id=>(S.despensa||[]).some(x=>x.alim===id && x.tipo!=="sobra" && !agotadoLote(x) && !loteAptoEn(x, f) && !vencidoDesp(x) && !(x.vence && x.vence < f)));
   if(sinConfirmar.length) hechos.sinConfirmar = sinConfirmar.map(id=>nomCorto(alimento(id)||{nombre:id}));
   return hechos;
 }
@@ -2179,18 +2195,27 @@ function htmlProductosEnlazados(a){
 }
 /* ❄️ lo que ocupa el congelador (gramos de lo guardado ahí; lo que no tiene cantidad no se puede sumar) */
 function ocupaCongeladorG(){ return (S.despensa||[]).filter(x=>(x.lugar||"")==="congelador").reduce((a,x)=>a + (gramosDespensa(x)||0), 0); }
+/* 7.ª ronda (R6-16): para DECIDIR (mayorista) lo que está en el congelador sin cantidad hace desconocido el espacio libre
+   (null): no se cuenta como vacío. Lo agotado no ocupa. La vista sigue mostrando la suma de lo conocido. */
+function ocupaCongeladorDecision(){ const xs = (S.despensa||[]).filter(x=>(x.lugar||"")==="congelador" && !(typeof agotadoLote==="function" && agotadoLote(x)));
+  return xs.some(x=>gramosDespensa(x)==null) ? null : xs.reduce((a,x)=>a + gramosDespensa(x), 0); }
+/* precio vigente para comparar envases: fecha válida, no futura, no más antigua que PRECIO_GRANEL_DIAS y sin vencer
+   (oferta con «hasta» ya pasado). Un precio viejo no sirve para recomendar gastar más de una vez. */
+const PRECIO_GRANEL_DIAS = 60;
+const precioVigenteGranel = p => fechaValida(p.fecha) && p.fecha <= hoyISO() && diasEntre(p.fecha, hoyISO()) <= PRECIO_GRANEL_DIAS && !(p.hasta && (!fechaValida(p.hasta) || p.hasta < hoyISO()));
 /* QA fase 3 · 3.ª ronda (P15): comparar el envase chico (lo necesario) con el más grande que hay, sin suponer ahorro */
 function granelDe(id, g){
   const a = alimento(id); if(!a) return null;
   /* 5.ª ronda (R4-13): solo envases con precio numérico, fecha conocida y de una tienda tuya (un mayorista que no usas… (detalle: docs/QA_FASE_3.md) */
   const packs = []; Object.values(vigentesPorTienda(id)).forEach(porT=>Object.values(porT).forEach(p=>{ const gr = gramosDePrecio(p);
-    if(gr.utiles > 0 && F3.leePrecio(p.precio)!=null && fechaValida(p.fecha) && p.fecha <= hoyISO() && (typeof tiendaOk!=="function" || !p.tienda || tiendaOk(p.tienda))
-      && !(p.tipo==="ref" && n(p.cant)===1 && (p.unidad==="kg"||p.unidad==="l"))) packs.push({store:p.tienda||"", g: gr.utiles, clp: p.precio, fecha: p.fecha}); }));
+    const pr = precioRegistro(p);
+    if(gr.utiles > 0 && pr!=null && pr > 0 && precioVigenteGranel(p) && (typeof tiendaOk!=="function" || !p.tienda || tiendaOk(p.tienda))
+      && !(p.tipo==="ref" && n(p.cant)===1 && (p.unidad==="kg"||p.unidad==="l"))) packs.push({store:p.tienda||"", g: gr.utiles, clp: pr, fecha: p.fecha}); }));
   if(packs.length < 2) return null;
   const chico = packs.slice().sort((x,y)=>Math.ceil(g/x.g)*x.clp - Math.ceil(g/y.g)*y.clp)[0], grande = packs.slice().sort((x,y)=>y.g-x.g)[0];
   if(grande.g <= chico.g) return null;
   const congela = ["Carnes","Pescados","Mariscos","Pan"].includes(a.cat), cap = S.prefs.capacidadCongelador!=null ? n(S.prefs.capacidadCongelador)*1000 : null;
-  const libre = congela ? (cap==null ? null : Math.max(0, cap - ocupaCongeladorG())) : null;
+  const ocu = congela ? ocupaCongeladorDecision() : null, libre = congela ? (cap==null || !isFinite(cap) || ocu==null ? null : Math.max(0, cap - ocu)) : null;
   /* QA fase 3 · 4.ª ronda (B4): sin límite = el presupuesto no lo impide (Infinity); compra no calculable =… (detalle: docs/QA_FASE_3.md) */
   /* 5.ª ronda (R4-12): con compras DESCONOCIDAS en la semana (sin precio, compromisos sin monto o por revisar, boletas… (detalle: docs/QA_FASE_3.md) */
   const fin = finanzasSemana(), incierto = (fin.desconocidos||0) + (fin.compromisosDesconocidos||0) + (fin.compromisosRevision||0) + (fin.nPorRevisar||0) > 0;
@@ -2260,7 +2285,7 @@ function vistaCompras(){
     necesita[id] = g;
     const ops = opcionesCompra(id, g);
     // tienda elegida para este producto, o "todo en una tienda"; si no tiene precio ahí, la más barata
-    const elegida = (S.compras.tiendaItem||{})[id] || S.compras.tiendaTodo;
+    const elegida = tiendaElegida(id);
     const mejor = (elegida && ops.find(o=>o.tienda===elegida)) || ops[0];
     let envases = null, costo = null, sobrante = null, tienda = null, ahorro = 0, caro = null, fechaP = null;
     if(mejor){
@@ -2297,7 +2322,7 @@ function vistaCompras(){
   <div class="tarjeta">
     <div class="fila sep"><strong>Lista de compras</strong>
       <button class="btn gris chica" id="volver-semana">Mi semana</button></div>
-    <div class="chico">${Object.keys(necesita).length} productos por comprar${enCasa.length?` · ${enCasa.length} ya en casa`:""} · ${S.compras.soloTienda ? `<span data-solo-tienda="${esc(S.compras.soloTienda)}">solo con precios de <strong>${esc(S.compras.soloTienda)}</strong> (el menú que elegiste; lo que no tiene precio ahí queda sin precio)</span> <a href="#" id="tienda-todo-quita">quitar</a>` : S.compras.tiendaTodo ? `todo en <strong>${esc(S.compras.tiendaTodo)}</strong> (lo que no tiene precio ahí, donde sale más barato) <a href="#" id="tienda-todo-quita">quitar</a>` : "comprando cada cosa donde sale más barato"}:</div>
+    <div class="chico">${Object.keys(necesita).length} productos por comprar${enCasa.length?` · ${enCasa.length} ya en casa`:""} · ${tiendasElegidasInactivas().length ? `<span class="pastilla aviso" data-tienda-inactiva="${esc(tiendasElegidasInactivas().join("|"))}">${esc(tiendasElegidasInactivas().join(", "))} está${tiendasElegidasInactivas().length>1?"n":""} desactivada${tiendasElegidasInactivas().length>1?"s":""} en Tiendas: uso tus otras tiendas activas</span> · ` : ""}${soloTiendaActiva() ? `<span data-solo-tienda="${esc(S.compras.soloTienda)}">solo con precios de <strong>${esc(S.compras.soloTienda)}</strong> (el menú que elegiste; lo que no tiene precio ahí queda sin precio)</span> <a href="#" id="tienda-todo-quita">quitar</a>` : S.compras.tiendaTodo ? `todo en <strong>${esc(S.compras.tiendaTodo)}</strong> (lo que no tiene precio ahí, donde sale más barato) <a href="#" id="tienda-todo-quita">quitar</a>` : "comprando cada cosa donde sale más barato"}:</div>
     ${(()=>{ /* QA fase 3: estado de la compra frente al máximo; con precios faltantes es un mínimo («≥»), nunca «dentro» */
       /* QA fase 3 · 3.ª ronda (C1): el mismo motor que Mi semana, Inicio y Presupuesto (pagado + pendiente) */
       const mx = maxSemana(), finC = finanzasSemana(isFinite(totalLista) ? {total: totalLista, pendiente, pendienteSinPrecio, sinPrecio, costoMarcado, marcadoSinPrecio} : null), ec = finC.compra;
@@ -2367,7 +2392,7 @@ function vistaCompras(){
           <div class="crece">
             <div class="tit">${esc(x.a.nombre)}</div>
             <div class="chico" ${x.envases!=null || x.a.ref ? `data-tienda-item="${esc(x.a.id)}" data-tienda-g="${r0(x.g)}" style="cursor:pointer" role="button"` : ""}>${x.tengo && x.tengo.g ? `tienes ${r0(x.tengo.g)} g · ` : x.tengo && x.tengo.hay ? "tienes algo en casa (sin cantidad) · " : ""}${r0(x.g)} g por comprar${x.envases!=null
-              ? ` · ${esc(textoEnvase(x.op))} en <u>${esc(x.tienda)}</u>${(S.compras.tiendaItem||{})[x.a.id] ? " (elegida)" : ""}${x.sobrante>0 ? ` · sobran ${r0(x.sobrante)} g` : ""}${x.fechaP && esAntiguo({fecha:x.fechaP}) ? ` · <span class="pastilla aviso" title="precio del ${esc(fechaCorta(x.fechaP))}">precio de hace ${diasDesde(x.fechaP)} días</span>` : ""}${x.ahorro > 0 ? ` · ahorras ${clp(x.ahorro)} frente a ${esc(x.caro.tienda)}` : ""}`
+              ? ` · ${esc(textoEnvase(x.op))} en <u>${esc(x.tienda)}</u>${tiendaElegida(x.a.id)===x.tienda && (S.compras.tiendaItem||{})[x.a.id] ? " (elegida)" : ""}${x.sobrante>0 ? ` · sobran ${r0(x.sobrante)} g` : ""}${x.fechaP && esAntiguo({fecha:x.fechaP}) ? ` · <span class="pastilla aviso" title="precio del ${esc(fechaCorta(x.fechaP))}">precio de hace ${diasDesde(x.fechaP)} días</span>` : ""}${x.ahorro > 0 ? ` · ahorras ${clp(x.ahorro)} frente a ${esc(x.caro.tienda)}` : ""}`
               : " · sin precio registrado"}</div>
           </div>
           <div style="text-align:right">
@@ -4865,7 +4890,7 @@ function tablaCSV(tipo){
   const nom = id => (alimento(id)||{}).nombre || "";
   switch(tipo){
     case "precios": return [["fecha","alimento","tienda","precio","cantidad","unidad","tipo","oferta","origen"],
-      ...S.precios.map(p=>[p.fecha, nom(p.alim), p.tienda, n(p.precio), n(p.cant), p.unidad, ({ref:"referencia",pag:"pagado"})[p.tipo]||p.tipo||"", p.oferta?"sí":"", p.origen||""])];
+      ...S.precios.map(p=>[p.fecha, nom(p.alim), p.tienda, precioRegistro(p) ?? "", n(p.cant), p.unidad, ({ref:"referencia",pag:"pagado"})[p.tipo]||p.tipo||"", p.oferta?"sí":"", p.origen||""])];
     case "registro": return [["fecha","comida","alimento o receta","cantidad","kcal","proteína g","carbohidratos g","grasa g"],
       ...S.registro.map(r=>[r.fecha, r.franja, r.nombre||"", r.cantidad||"", r.nut?r.nut.kcal:null, r.nut?r.nut.prot:null, r.nut?r.nut.carb:null, r.nut?r.nut.gras:null])];
     case "despensa": return [["producto","cantidad","unidad","vence","alimento enlazado"],
@@ -5230,11 +5255,12 @@ function compromisosDe(ini, fin){
 function fechaCompraPlan(){
   const c = S.compras = S.compras || {}, v = typeof versionPlan==="function" ? versionPlan(S.plan) : "";
   if(SIMULA_PLAN) return c.fechaPlan || hoyContable();   // 5.ª ronda: simular otro plan no cambia la fecha contable del tuyo
-  /* 7.ª ronda (R6-26): la fecha se fija UNA vez por semana del plan; cambiar recetas o días de ESA semana no la mueve (antes
-     cada cambio del plan la pasaba a hoy y la compra «saltaba» de mes). Cada cambio de versión queda anotado. */
-  const sem = typeof semanaLunes==="function" ? semanaLunes() : lunesISO(hoyContable());
+  /* 7.ª ronda (R6-26): la fecha se fija UNA vez por semana CIVIL REAL (la de hoy, no la que se mira en pantalla); cambiar
+     recetas o días del plan dentro de esa semana no la mueve (antes cada cambio la pasaba a hoy y la compra «saltaba» de
+     mes). Un cambio del plan hecho en una semana posterior es una compra nueva (fecha nueva). Cada cambio queda anotado. */
+  const sem = lunesISO(hoyContable());
   const pon = () => { if(!CALCULANDO_LISTA) guardar("compras"); else setTimeout(()=>guardar("compras"), 0); };
-  if(!c.fechaPlan || (c.fechaPlanSemana && c.fechaPlanSemana!==sem) || (!c.fechaPlanSemana && c.fechaPlanVersion!==v)){ c.fechaPlan = hoyContable(); c.fechaPlanSemana = sem; c.fechaPlanVersion = v; pon(); }
+  if(!c.fechaPlan || (c.fechaPlanVersion!==v && lunesISO(c.fechaPlan) < sem)){ c.fechaPlan = hoyContable(); c.fechaPlanSemana = sem; c.fechaPlanVersion = v; pon(); }
   else if(c.fechaPlanVersion!==v || !c.fechaPlanSemana){ c.fechaPlanHist = (c.fechaPlanHist||[]).concat({v: c.fechaPlanVersion, a: v, t: Date.now()}).slice(-20); c.fechaPlanVersion = v; c.fechaPlanSemana = sem; pon(); }   // 4.ª ronda: se guarda siempre (antes, calculada dentro de la lista, se perdía al recargar)
   return c.fechaPlan;
 }
@@ -5309,7 +5335,7 @@ function resumenCompra(){
     if(g <= 0.5) return;   // QA fase 3: solo stock cuantificado, verificado y apto en la fecha del consumo
     necesita[id] = g;
     const ops = opcionesCompra(id, g);
-    const elegida = (S.compras.tiendaItem||{})[id] || S.compras.tiendaTodo;
+    const elegida = tiendaElegida(id);
     const m = (elegida && ops.find(o=>o.tienda===elegida)) || ops[0];
     if(!m){ sinPrecio++; return; }
     total += m.costo; lugares.add(m.tienda); if(m.precio && m.precio.fecha && esAntiguo(m.precio)) antiguos++;
@@ -6902,6 +6928,10 @@ const MARINO = "atun|jurel|sardinas?|salmon|caballa|choritos?|almejas?|machas?|m
 function claveConserva(nombre, abierto){
   const t = " " + plano(nombre).replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ") + " ";
   const r = re => new RegExp(re).test(t);
+  /* 7.ª ronda (R6-16): una palabra suelta no basta. Lo que NO es carne cruda ni huevo fresco aunque lo nombre (preparados,
+     salsas, dulces, vegetales «tipo carne», papas molidas…) queda sin plazo de carne/huevo → sin plazo, el mayorista no
+     se recomienda (desconocido), en vez de usar el plazo de un bistec. */
+  if(r("tofu|seitan|tempeh|soya|vegetal|veggie|vegan|chocolate|cacao|bombon|caramelo|dulce|gomita|confit|turron|salsa|ketchup|mayonesa|aderezo|pate |pure | papas? |camote|zapallo| pan |panes |queque|galleta|empanada|pastel |pastelera|lasana|canelon|pizza|sandwich|completo")) return null;
   if(r("soya|vegetal|veggie|vegan|sabor a |galleta|snack|sopa en sobre|en polvo|deshidrat|caldo en cubo|fruta|jugo|nectar|mermelada|mango|frutilla|durazno|pina|maracuya")) return null;
   if(r(" huevos? ") || r(" huevo,")){
     if(r("duro|cocid")) return "huevo_duro";
@@ -6919,7 +6949,7 @@ function claveConserva(nombre, abierto){
   if(r("longaniza|chorizo|salchicha|prieta")) return "longaniza_cruda";
   if(r("nugget")) return "nuggets";
   if(r("hamburguesa")) return "hamburguesa_guiso";
-  if(r("molid")) return "molida";
+  if(r("molid")) return r("carne|vacuno|res |cerdo|pollo|pavo|cordero|ternera") ? "molida" : null;
   if(r("higado|rinon|corazon|lengua|guatita|chunchul|visceras?")) return "visceras";
   if(r("menudencia|contre|molleja")) return "menudencias";
   if(r("sopa|cazuela|guiso|estofado|charquican|carbonada|porotos con")) return "sopa_guiso";
@@ -7704,7 +7734,7 @@ function envaseMinDe(id){
   if(ENVASE_CACHE.k !== k) ENVASE_CACHE = {k, m:{}};
   if(ENVASE_CACHE.m[id] == null){
     let m = 0; Object.values(vigentesPorTienda(id)).forEach(t=>Object.values(t).forEach(p=>{
-      if(gramosDePrecio(p).utiles > 0 && n(p.precio) > 0 && (!m || n(p.precio) < m)) m = n(p.precio); }));
+      const pr = precioRegistro(p); if(gramosDePrecio(p).utiles > 0 && pr > 0 && (!m || pr < m)) m = pr; }));
     ENVASE_CACHE.m[id] = m;
   }
   return ENVASE_CACHE.m[id];
@@ -8792,7 +8822,7 @@ function conecta(){
   if($("#descuenta-desp")) $("#descuenta-desp").addEventListener("click", ()=>{
     const rec = receta(RECETA_ABIERTA); if(!rec) return;
     const factor = (PORCIONES_VISTA || rec.porciones || 1)/(rec.porciones || 1);
-    const hechos = descuentaReceta(rec, factor);
+    const hechos = descuentaReceta(rec, factor, hoyISO());
     guardar("despensa"); render();
     avisa((hechos.length ? "Descontado de tu despensa: " + hechos.join(", ") + "." : "Ningún ingrediente de tu despensa tiene cantidad en gramos o unidades; no se descontó nada.")
       + (hechos.sinConfirmar ? " No descontó " + hechos.sinConfirmar.join(", ") + ": no está confirmado en tu despensa (confírmalo en Despensa)." : ""));

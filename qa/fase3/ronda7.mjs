@@ -585,6 +585,172 @@ const PRUEBAS = {
     await ctx.close(); return {checks: cs, actual: act};
   },
 
+  // ───────────── R6-12 · R6-13 · R6-28 · R6-29 · PRE-R7: un solo validador de dinero, totales con precio nulo, tiendas desactivadas ─────────────
+  async "PRE-R7"(nav, base){
+    const {ctx, pag, errores} = await abre(nav, base); const cs = [], act = {};
+    // valor por kilo esperado, calculado aquí: $1.990 el kilo → 1,99 $/g
+    const ENV = Math.ceil(500/1000) * 1990;   // se compra el envase ENTERO de 1 kg para 500 g: $1.990 (calculado aquí)
+    const VALIDOS = [1990, "1990", "1.990", "$ 1.990", "$1.990"], MALOS = ["1,99", "1.99", "1,990", "19,90", "", "  ", "abc", "-500", -500, 0, "0", NaN, Infinity, -Infinity, true, null, {}, "1990.00", "1.990,5"];
+    await paso(cs, `R6-12 · un precio se lee igual en TODO: ${VALIDOS.length} formas válidas de $1.990/kg dan 1,99 $/g y un envase de ${ENV}; ${MALOS.length} entradas malas (texto, coma o punto decimal ambiguo, vacío, negativo, 0 sin marcar gratis, NaN, ∞, booleano, null, objeto) dan costo DESCONOCIDO y ninguna tienda las ofrece`, async ()=>{
+      const r = await pag.evaluate(([V, M])=>{ __alim({id:"qa-p12", nombre:"Lentejas QA 12", cat:"Legumbres", kcal:350, prot:24}); TIENDA_SOLO = null; if(S.compras) delete S.compras.soloTienda;
+        const prueba = v => { S.precios = S.precios.filter(p=>p.alim!=="qa-p12").concat({id:"qa-p12", alim:"qa-p12", tienda:"Feria Pinto", tipo:"pag", precio:v, cant:1, unidad:"kg", fecha:hoyISO(), merma:0, mermaTipo:"pct"});
+          const p = S.precios.find(x=>x.id==="qa-p12"); return {v: String(v), cpg: costoPorGramo(p), ops: opcionesCompra("qa-p12", 500).map(o=>o.costo), elegido: costoElegido("qa-p12")}; };
+        return {validos: V.map(prueba), malos: M.map(prueba)}; }, [VALIDOS, MALOS.map(v=>typeof v==="number" && !isFinite(v) ? String(v) : v)]).catch(e=>({error:String(e)}));
+      // NaN / ±Infinity viajan como texto ("NaN", "Infinity") porque JSON no los admite; se prueban también como número abajo
+      act.r612 = r; const ok = r.validos && r.validos.every(x=>Math.abs(x.cpg - 1.99)<1e-9 && x.ops.length===1 && x.ops[0]===ENV)
+        && r.malos.every(x=>x.cpg==null && x.ops.length===0 && x.elegido==null);
+      return {ok, det: r.error ? r : {validosMal: r.validos.filter(x=>!(Math.abs(x.cpg - 1.99)<1e-9)), malosAceptados: r.malos.filter(x=>!(x.cpg==null && x.ops.length===0 && x.elegido==null))}}; });
+    await paso(cs, "R6-12 · NaN e Infinity como NÚMERO en el precio guardado: costo desconocido (no 0, no ∞)", async ()=>{
+      const r = await pag.evaluate(()=>[NaN, Infinity, -Infinity].map(v=>{ const p = {alim:"qa-p12", tienda:"Feria Pinto", tipo:"pag", precio:v, cant:1, unidad:"kg", fecha:hoyISO()}; return costoPorGramo(p); }));
+      act.r612b = r; return {ok: r.every(x=>x==null), det: r}; });
+    await paso(cs, "R6-12 · producto GRATIS marcado de forma expresa (gratis: true, precio 0): costo conocido $0 (no desconocido); el mismo 0 sin la marca es desconocido", async ()=>{
+      const r = await pag.evaluate(()=>{ S.precios = S.precios.filter(p=>p.alim!=="qa-p12").concat({id:"qa-p12", alim:"qa-p12", tienda:"Feria Pinto", tipo:"pag", precio:0, gratis:true, cant:1, unidad:"kg", fecha:hoyISO(), merma:0, mermaTipo:"pct"});
+        const a = {cpg: costoPorGramo(S.precios.find(x=>x.id==="qa-p12")), ops: opcionesCompra("qa-p12", 500).map(o=>o.costo)};
+        S.precios.find(x=>x.id==="qa-p12").gratis = false; const b = {cpg: costoPorGramo(S.precios.find(x=>x.id==="qa-p12")), ops: opcionesCompra("qa-p12", 500).map(o=>o.costo)}; return {gratis:a, sinMarca:b}; });
+      act.r612c = r; return {ok: r.gratis.cpg===0 && r.gratis.ops.length===1 && r.gratis.ops[0]===0 && r.sinMarca.cpg==null && r.sinMarca.ops.length===0, det: r}; });
+    // R6-13 / R6-29: compra con stock
+    await paso(cs, "R6-13 · compraConStock con precio NULL (o texto ilegible): desembolso y costo consumido DESCONOCIDOS (null), no $0", async ()=>{
+      const r = await pag.evaluate(()=>[null, "abc", NaN, 0].map(p=>{ const x = F3.compraConStock({precio:p, gEnvase:1000, stockG:0, demandas:[500]}); return {desembolso:x.desembolso, consumido:x.consumido, sinPrecio:x.sinPrecio}; }));
+      act.r613 = r; return {ok: r.every(x=>x.desembolso===null && x.consumido===null && x.sinPrecio===true), det: r}; });
+    await paso(cs, "R6-13 · con dos demandas y el envase sin tamaño válido (gEnvase 0): total desconocido, no $0", async ()=>{
+      const r = await pag.evaluate(()=>{ const x = F3.compraConStock({precio:1990, gEnvase:0, demandas:[300, 300]}); return {desembolso:x.desembolso, consumido:x.consumido, sinPrecio:x.sinPrecio}; });
+      act.r613b = r; return {ok: r.desembolso===null && r.consumido===null, det: r}; });
+    const EXP = {desembolso: 1 * 1990, consumido: 500 * 1990 / 1000, stock: 1000 - 500};   // calculado aquí
+    await paso(cs, `R6-29 · envase de 1.000 g a $1.990, se consumen 500 g: desembolso EXACTO ${EXP.desembolso}, costo consumido EXACTO ${EXP.consumido}, quedan EXACTOS ${EXP.stock} g (1 envase)`, async ()=>{
+      const r = await pag.evaluate(()=>{ const x = F3.compraConStock({precio:1990, gEnvase:1000, stockG:0, demandas:[500]}); return {desembolso:x.desembolso, consumido:x.consumido, stock:x.stock, envases:x.envases}; });
+      act.r629 = r; return {ok: r.desembolso===EXP.desembolso && r.consumido===EXP.consumido && r.stock===EXP.stock && r.envases===1, det: r}; });
+    await paso(cs, "R6-29 · control: con 500 g ya en casa la misma demanda no compra nada (desembolso 0, envases 0) y el costo consumido sigue siendo 995", async ()=>{
+      const r = await pag.evaluate(()=>{ const x = F3.compraConStock({precio:1990, gEnvase:1000, stockG:500, demandas:[500]}); return {desembolso:x.desembolso, consumido:x.consumido, stock:x.stock, envases:x.envases}; });
+      act.r629b = r; return {ok: r.desembolso===0 && r.envases===0 && r.consumido===995 && r.stock===0, det: r}; });
+    // R6-28: tienda desactivada
+    await paso(cs, "R6-28 · «solo esta tienda» apunta a Jumbo y después Jumbo se DESACTIVA en Tiendas: la lista no queda vacía en silencio; usa tus otras tiendas y AVISA que Jumbo está desactivada", async ()=>{
+      const r = await pag.evaluate(()=>{ __semana20(); const id = Object.keys(ingredientesSemana())[0];
+        S.precios = S.precios.filter(p=>p.alim!==id).concat({id:"qa-j", alim:id, tienda:"Jumbo", tipo:"pag", precio:1500, cant:1, unidad:"kg", fecha:hoyISO(), merma:0, mermaTipo:"pct"},
+          {id:"qa-u", alim:id, tienda:"Unimarc", tipo:"pag", precio:1800, cant:1, unidad:"kg", fecha:hoyISO(), merma:0, mermaTipo:"pct"});
+        S.tiendas = S.tiendas.filter(t=>!["Jumbo","Unimarc"].includes(t.nombre)).concat({nombre:"Jumbo", ok:false}, {nombre:"Unimarc", ok:true});
+        S.compras.soloTienda = "Jumbo"; S.compras.tiendaTodo = "Jumbo"; S.compras.tiendaItem = {[id]: "Jumbo"}; guardar("precios","compras"); COMPRA_MEMO = null;
+        const ops = opcionesCompra(id, 500).map(o=>o.tienda); SUBVISTA = "lista"; ir("compras"); render();
+        const txt = document.querySelector("main") ? document.querySelector("main").textContent.replace(/\s+/g," ") : document.body.textContent.replace(/\s+/g," ");
+        return {ops, aviso: /Jumbo[^.]{0,80}desactivada/i.test(txt), elegidaFalsa: /en Jumbo \(elegida\)/.test(txt), muestra: (txt.match(/solo con precios de[^.]{0,160}/)||[""])[0]}; });
+      act.r628 = r; return {ok: r.ops.length===1 && r.ops[0]==="Unimarc" && r.aviso && !r.elegidaFalsa, det: r}; });
+    if(errores.length) cs.push(chk("sin errores de página", false, errores.slice(0,3)));
+    await ctx.close(); return {checks: cs, actual: act};
+  },
+
+  // ───────────── R6-15 · R6-16 · R6-18 · INV-R7: lotes sin redondeo, mayorista sin coincidencias de texto, fecha de cada comida ─────────────
+  async "INV-R7"(nav, base){
+    const {ctx, pag, errores} = await abre(nav, base); const cs = [], act = {};
+    await paso(cs, "R6-15 · lote de 1 kg y se consumen 3 g: quedan 0,997 kg = 997 g exactos (sin redondear en el camino); 5 consumos de 0,1 g dejan 996,5 g", async ()=>{
+      const r = await pag.evaluate(()=>{ const x = {id:"L15", alim:null, nombre:"Lote QA 15", cantidad:1, unidad:"kg", verificado:true}; registraConsumo(x, 0.003); const a = {cant:x.cantidad, g:gramosDespensa(x)};
+        for(let i=0;i<5;i++) registraConsumo(x, 0.0001); return {a, b:{cant:x.cantidad, g:gramosDespensa(x)}}; });
+      act.r615 = r; return {ok: r.a.cant===0.997 && r.a.g===997 && Math.abs(r.b.g - 996.5) < 1e-6, det: r}; });
+    const MAL = ["Pan de carne casero", "Filete de tofu", "Huevo de chocolate", "Salsa de carne", "Papas molidas", "Bistec de soya", "Pure de papas con carne molida"], BIEN = [["Carne molida de vacuno", "molida"], ["Bistec de vacuno", "bistec"], ["Huevos de gallina", "huevo_cascara"], ["Posta negra", "bistec"]];
+    await paso(cs, `R6-16 · el plazo de conservación (y con él, el mayorista) no se elige por una palabra suelta: ${MAL.length} productos que NO son carne cruda ni huevo fresco no reciben plazo de carne/huevo; ${BIEN.length} controles sí`, async ()=>{
+      const r = await pag.evaluate(([M, B])=>({mal: M.map(t=>[t, claveConserva(t)]), bien: B.map(([t, k])=>[t, claveConserva(t), k])}), [MAL, BIEN]);
+      act.r616 = r; const carne = new Set(["molida","bistec","asado","chuletas","huevo_cascara","ave_presas","ave_entera"]);
+      return {ok: r.mal.every(([, k])=>!carne.has(k)) && r.bien.every(([, k, e])=>k===e), det: {malos: r.mal.filter(([, k])=>carne.has(k)), bien: r.bien}}; });
+    // mayorista: carne en el congelador, 500 g → envase chico $5.000 / 500 g y grande $30.000 / 5 kg; necesitas 500 g; consumo 200 g/día
+    const prepG = (o = {}) => pag.evaluate(o=>{ __adulto(); S.plan = {}; S.compras = {marcados:[], quitados:[], compromisos:[]}; S.prefs.gastos = []; S.prefs.presupuesto = 100000; S.prefs.sinLimite = false; S.prefs.presOrigen = null;
+      __alim({id:"qa-g16", nombre:"Posta de vacuno QA", cat:"Carnes", kcal:150, prot:21});
+      S.precios = S.precios.filter(p=>p.alim!=="qa-g16").concat({id:"qa-g16a", alim:"qa-g16", tienda:"Unimarc", tipo:"pag", precio:5000, cant:500, unidad:"g", fecha: o.fechaChico || hoyISO(), merma:0, mermaTipo:"pct"},
+        {id:"qa-g16b", alim:"qa-g16", tienda:"Mayorista 10", tipo:"pag", precio:30000, cant:5, unidad:"kg", fecha: o.fechaGrande || hoyISO(), merma:0, mermaTipo:"pct"});
+      S.tiendas = S.tiendas.filter(t=>!["Unimarc","Mayorista 10"].includes(t.nombre)).concat({nombre:"Unimarc", ok:true}, {nombre:"Mayorista 10", ok:true}); S.prefs.superTiendas = [];
+      if(o.cap===undefined) S.prefs.capacidadCongelador = 20; else if(o.cap===null) delete S.prefs.capacidadCongelador; else S.prefs.capacidadCongelador = o.cap;
+      S.prefs.consumoHabitual = o.consumo===null ? {} : {"qa-g16": o.consumo || 200};
+      S.despensa = (o.desp || []); guardar("perfil","plan","compras","prefs","alimentos","precios","despensa"); COMPRA_MEMO = null;
+      const r = granelDe("qa-g16", 500); return r ? {conviene: r.conviene, factible: r.factible, motivo: r.motivo, grande: r.grande && r.grande.clp} : {conviene:"sin-comparación"}; }, o);
+    await paso(cs, "R6-16 · control: precios de HOY, cabe en el congelador (20 kg), consumo 200 g/día → el mayorista sí se evalúa (conviene: true)", async ()=>{
+      const r = await prepG(); act.g0 = r; return {ok: r.conviene===true, det: r}; });
+    await paso(cs, "R6-16 · el precio del envase grande es de hace 2 años (vencido): NO se recomienda el mayorista con ese precio", async ()=>{
+      const r = await prepG({fechaGrande: "2024-12-01"}); act.g1 = r; return {ok: r.conviene!==true, det: r}; });
+    await paso(cs, "R6-16 · fecha del precio inválida (30 de febrero): no se usa", async ()=>{
+      const r = await prepG({fechaGrande: "2027-02-30"}); act.g2 = r; return {ok: r.conviene!==true, det: r}; });
+    await paso(cs, "R6-16 · capacidad del congelador 0 kg: lo que sobra no cabe → conviene: false (no «sin dato»)", async ()=>{
+      const r = await prepG({cap: 0}); act.g3 = r; return {ok: r.conviene===false && r.factible===false, det: r}; });
+    await paso(cs, "R6-16 · en el congelador hay un paquete SIN cantidad: el espacio libre es desconocido → no se recomienda (conviene: null), no se cuenta como vacío", async ()=>{
+      const r = await prepG({desp: [{id:"qa-cg", nombre:"Paquete QA sin cantidad", cantidad:null, unidad:"g", lugar:"congelador"}]}); act.g4 = r; return {ok: r.conviene===null, det: r}; });
+    await paso(cs, "R6-16 · consumo futuro desconocido (no anotado): no se recomienda (conviene: null)", async ()=>{
+      const r = await prepG({consumo: null}); act.g5 = r; return {ok: r.conviene===null, det: r}; });
+    // R6-18: cocinar AHORA usa la fecha real de hoy, no el día que se está mirando
+    const prepD = (desp, ver) => pag.evaluate(([desp, ver])=>{ __alim({id:"qa-d18", nombre:"Arroz QA 18", cat:"Cereales", kcal:350, prot:7}); __receta("qa-r18", "Arroz QA", [{alim:"qa-d18", g:100}]);
+      S.despensa = desp.map(x=>Object.assign({alim:"qa-d18", nombre:"Arroz QA 18", unidad:"g", verificado:true}, x)); guardar("despensa","recetas","alimentos");
+      FECHA = F3.sumaDias(hoyISO(), ver); RECETA_ABIERTA = "qa-r18"; PORCIONES_VISTA = null; ir("recetas"); RECETA_ABIERTA = "qa-r18"; render(); if(document.querySelector("#modal")) cierraModal(); return {fecha: FECHA, hoy: hoyISO(), boton: !!document.querySelector("#descuenta-desp")}; }, [desp, ver]);
+    await paso(cs, "R6-18 · miras un día de hace 3 días y cocinas AHORA: el arroz que venció AYER no se descuenta (no se cocina con algo vencido)", async ()=>{
+      const p0 = await pag.evaluate(()=>F3.sumaDias(hoyISO(), -1)); const v = await prepD([{id:"L18a", cantidad:500, vence:p0}], -3);
+      if(v.boton) await clic(pag, "#descuenta-desp"); await pag.waitForTimeout(80);
+      const r = await pag.evaluate(()=>({queda: gramosDespensa(S.despensa.find(x=>x.id==="L18a")), aviso: (document.querySelector("#toast, .toast, [role=status]")||{}).textContent || ""}));
+      act.r618a = {...v, ...r}; return {ok: v.boton && r.queda===500, det: act.r618a}; });
+    await paso(cs, "R6-18 · miras un día de dentro de 3 días y cocinas AHORA: el arroz que recién llega PASADO MAÑANA no se descuenta", async ()=>{
+      const p0 = await pag.evaluate(()=>F3.sumaDias(hoyISO(), 2)); const v = await prepD([{id:"L18b", cantidad:500, desde:p0}], 3);
+      if(v.boton) await clic(pag, "#descuenta-desp"); await pag.waitForTimeout(80);
+      const r = await pag.evaluate(()=>({queda: gramosDespensa(S.despensa.find(x=>x.id==="L18b"))}));
+      act.r618b = {...v, ...r}; return {ok: v.boton && r.queda===500, det: act.r618b}; });
+    await paso(cs, "R6-18 · control: lote vigente hoy (vence en 5 días): cocinar AHORA sí descuenta 100 g (quedan 400)", async ()=>{
+      const p0 = await pag.evaluate(()=>F3.sumaDias(hoyISO(), 5)); const v = await prepD([{id:"L18c", cantidad:500, vence:p0}], -3);
+      if(v.boton) await clic(pag, "#descuenta-desp"); await pag.waitForTimeout(80);
+      const r = await pag.evaluate(()=>({queda: gramosDespensa(S.despensa.find(x=>x.id==="L18c"))}));
+      act.r618c = {...v, ...r}; return {ok: v.boton && r.queda===400, det: act.r618c}; });
+    await paso(cs, "R6-18 · la lista de compras evalúa cada comida en SU fecha: un lote que vence el miércoles cubre el lunes pero no el viernes", async ()=>{
+      const r = await pag.evaluate(()=>{ const lun = lunesISO(hoyISO()); FECHA = hoyISO(); __alim({id:"qa-d18", nombre:"Arroz QA 18", cat:"Cereales", kcal:350, prot:7});
+        S.despensa = [{id:"L18d", alim:"qa-d18", nombre:"Arroz QA 18", cantidad:500, unidad:"g", verificado:true, vence: F3.sumaDias(lun, 2)}];
+        const t = tengoEnCasaPara("qa-d18", [{fecha: lun, g:100, ref:"0|Almuerzo"}, {fecha: F3.sumaDias(lun, 4), g:100, ref:"4|Almuerzo"}]); return {usa: t.usaG, comprar: t.comprarG}; });
+      act.r618d = r; return {ok: r.usa===100 && r.comprar===100, det: r}; });
+    if(errores.length) cs.push(chk("sin errores de página", false, errores.slice(0,3)));
+    await ctx.close(); return {checks: cs, actual: act};
+  },
+
+  // ───────────── R6-30 · HOG-R7: menú de menor costo con integrantes protegidos (recupera el NOT_RUN de HOG-R4) ─────────────
+  async "HOG-R7"(nav, base){
+    const {ctx, pag, errores} = await abre(nav, base); const cs = [], act = {};
+    // hogar sintético: tú (adulto) + Ana QA (6 años, alergia al maní) + Carla QA (embarazada)
+    const hogar = (verifica) => pag.evaluate(v=>new Promise(ok=>{ __adulto(); S.prefs.alergias = []; S.prefs.miembros = [{id:"m-yo", titular:true},
+        {id:"m-ana", nombre:"Ana QA", edad:6, etapa:"", alergias:["maní"], estilo:"", excluye:[]}, {id:"m-carla", nombre:"Carla QA", edad:30, etapa:"embarazo", alergias:[], estilo:"", excluye:[]}];
+      sincronizaHogar(); S.prefs.menuProd = {}; S.prefs.menuMin = {};
+      S.plan = {}; for(let d=0; d<7; d++) S.plan[d+"|Almuerzo"] = {rec:"qa-rk", porciones: 2.6, ajuste:1, porcionesProtegidas: 1.6};
+      __alim({id:"qa-k", nombre:"Arroz QA", cat:"Cereales", kcal:350, prot:7}); __receta("qa-rk", "Arroz QA", [{alim:"qa-k", g:100}]);
+      S.alimentos = S.alimentos.filter(a=>!/^qa-et-/.test(a.id)); guardar("perfil","prefs","plan","alimentos","recetas");
+      cargaSuperWeb(); if(CAT_ESTADO==="sin cargar") cargaCatalogo();
+      const t = setInterval(()=>{ if(!(["listo","error"].includes(SW_ESTADO) && ["listo","error"].includes(CAT_ESTADO))) return; clearInterval(t);
+        let n = 0;
+        if(v){ /* escenario A: la persona REVISÓ la etiqueta de los candidatos (sin maní ni trazas): queda anotado en su alimento enlazado */
+          const items = SW.items.filter(x=>tiendaOk(x.tienda));
+          MENU_BASE.forEach(it=>{ if(restriccionMenu(it)) return; candidatosMenu(it, items, nutSuper, x=>{ const c = catPorId(x.al); return c && c.u; }).slice(0, 4).forEach(c=>{
+            const ref = c.x.ean ? "ean:"+c.x.ean : "sw:"+c.x.url; if(frescoSinEtiqueta(c.x) || S.alimentos.some(a=>a.ref===ref)) return;
+            if(/man[ií]|cacahuate/i.test(c.x.nombre)) return;
+            S.alimentos.push({id:"qa-et-"+(n++), nombre:c.x.nombre, cat:it.cat || "", ref, ingredientes:"ingredientes revisados en el envase, sin los alérgenos del hogar", etiquetaOk:{alergias:["maní"], fecha:hoyISO()}}); }); });
+          guardar("alimentos"); }
+        ok({n, SW_ESTADO, CAT_ESTADO, prot: protegidosHogar().map(nombreMiembro), porcProt: porcionesProtegidas()}); }, 100); }), verifica);
+    const abreMenu = async () => { const plan0 = await pag.evaluate(()=>{ cierraModal(); return JSON.stringify(S.plan); }); await pag.evaluate(()=>modalMenuBarato());
+      await pag.waitForFunction(()=>{ const m = document.querySelector("#modal"); return m && !/Cargando precios/.test(m.textContent); }, null, {timeout:30000}).catch(()=>{});
+      return {plan0, ...(await pag.evaluate(()=>{ const m = document.querySelector("#modal"); const txt = m ? m.textContent.replace(/\s+/g," ") : "";
+        /* líneas que ENTRAN al menú (las que «no entra» se ven atenuadas) y el nombre real del producto de cada una */
+        const lin = [...document.querySelectorAll("#modal [data-mb-k]")].filter(e=>!/opacity/.test(e.getAttribute("style")||"")).map(e=>{ const ref = e.dataset.mbRef;
+          const x = SW.items.find(z=>(z.ean ? "ean:"+z.ean : "sw:"+z.url)===ref), al = S.alimentos.find(a=>a.ref===ref);
+          return {k:e.dataset.mbK, ref, nombre: x ? x.nombre : null, ingredientes: al ? al.ingredientes || null : null}; });
+        return {boton: !!document.querySelector("#mb-semana"), lineas: lin, mani: lin.some(l=>/man[ií]|cacahuate/i.test((l.nombre||"")+" "+(l.ingredientes||"").replace(/sin man[ií]/gi,""))), texto: txt.slice(0, 1600)}; }))}; };
+    // escenario A
+    act.A0 = await hogar(true);
+    cs.push(chk("preparación A: hogar con 2 protegidas (Ana 6 años, Carla embarazada), 1,6 porciones protegidas (0,6 + 1), etiquetas revisadas de los candidatos", act.A0.SW_ESTADO==="listo" && act.A0.n > 0 && act.A0.prot.length===2 && Math.abs(act.A0.porcProt - 1.6) < 1e-9, act.A0));
+    act.A = await abreMenu();
+    cs.push(chk("R6-30 A · con productos VERIFICADOS el menú de menor costo SE ARMA (antes quedaba NOT_RUN) y ninguna de sus líneas trae maní", act.A.boton && act.A.lineas.length > 0 && !act.A.mani, {boton: act.A.boton, n: act.A.lineas.length, texto: act.A.texto.slice(0, 200)}));
+    if(act.A.boton){ await clic(pag, "#mb-semana"); await pag.waitForTimeout(120); if(await pag.locator("#cf-si").count()){ await clic(pag, "#cf-si"); await pag.waitForTimeout(120); } }
+    act.A2 = await pag.evaluate(p0=>({msg: ((document.querySelector("#mb-sem-res")||document.querySelector("#modal")||{}).textContent||"").replace(/\s+/g," ").trim().slice(0,240), intacto: JSON.stringify(S.plan)===p0,
+      protegidas: Object.values(S.plan).filter(s=>s && s.rec).every(s=>s.porcionesProtegidas===1.6)}), act.A.plan0);
+    cs.push(chk("R6-30 A · «Pasar este menú a mi semana» (clic real): NO reemplaza la semana del hogar (metas de adulto), deja intactas las 1,6 porciones protegidas de cada comida y dice por qué (nombra a Ana y Carla)",
+      act.A.boton && act.A2.intacto && act.A2.protegidas && /Ana QA/.test(act.A2.msg) && /Carla QA/.test(act.A2.msg), act.A2));
+    // escenario B: los mismos productos SIN etiqueta revisada (seguridad desconocida)
+    act.B0 = await hogar(false);
+    act.B = await abreMenu();
+    const usaEnvasado = act.B.lineas.filter(l=>/^(ean|sw):/.test(l.ref||""));
+    cs.push(chk("R6-30 B · seguridad DESCONOCIDA (etiquetas sin revisar) con alergia al maní: ningún producto envasado sin revisar entra al menú; si no alcanza, el menú no se arma y lo dice (no se aprueba)",
+      usaEnvasado.length===0 && (act.B.boton ? act.B.lineas.length > 0 : /no se puede|no pude|no encontr/i.test(act.B.texto)), {boton: act.B.boton, envasados: usaEnvasado.slice(0,5), n: act.B.lineas.length, texto: act.B.texto.slice(0, 240)}));
+    if(act.B.boton){ await clic(pag, "#mb-semana"); await pag.waitForTimeout(120); if(await pag.locator("#cf-si").count()){ await clic(pag, "#cf-si"); await pag.waitForTimeout(120); } }
+    act.B2 = await pag.evaluate(p0=>({intacto: JSON.stringify(S.plan)===p0}), act.B.plan0);
+    cs.push(chk("R6-30 B · la semana del hogar queda intacta", act.B2.intacto, act.B2));
+    if(errores.length) cs.push(chk("sin errores de página", false, errores.slice(0,3)));
+    await ctx.close(); return {checks: cs, actual: act};
+  },
+
 };
 
 const nav = await chromium.launch();
