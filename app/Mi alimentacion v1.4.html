@@ -3430,7 +3430,9 @@ function fuenteFoto(url){
 
 const MOMENTO_IC = {desayuno:"☕", almuerzo:"🍲", cena:"🌙", colacion:"🍎", postentreno:"💪", ensalada:"🥗", postre:"🍮"};
 function minutosReceta(r){ const m = (n(r.minPrep)||0) + (n(r.minCoc)||0); return m>0 ? m : null; }
-function sinTildes(t){ return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
+/* 14.ª ronda (auditoría interna AUD.2): también se quitan los caracteres INVISIBLES (espacio de ancho cero, guion blando,
+   marcas de dirección, BOM). Antes «ma\u200bní» no calzaba con «maní» y el alérgeno no se encontraba. */
+function sinTildes(t){ return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/g,""); }
 /* §16: recetas redactadas con ayuda de IA que aún no revisa una persona */
 function esPropuesta(r){ return !!r && r.origen==="propuesta-ia" && !r.revisada; }
 /* Fotos aprobadas por el administrador (worker/fotos_reales.js): quedan fijas y reemplazan a la del recetario */
@@ -9231,18 +9233,33 @@ const palabrasClase = v => sinTildes(txtCampo(v)).split(/[^a-z0-9ñ]+/).filter(B
    Riesgo residual (docs/RONDA14_REGISTRO.md): un código de 1–2 letras que sí signifique algo para la composición. */
 const palabraNeutra = w => PALABRAS_CANTIDAD.has(w) || DESCRIPTOR_NEUTRO.has(w) || /^\d+(?:[.,]\d+)?(?:kg|g|gr|grs|ml|cc|l|lt|un|und|x)?$/.test(w)
   || /^x?\d+x\d+$/.test(w) || /^x\d+$/.test(w) || /^[a-zñ]{1,2}\d+[a-zñ]{0,2}$/.test(w) || (/^[a-zñ]{1,2}$/.test(w) && w!=="te");   // 1–2 letras («XL», «AA», siglas), salvo «té»
+/* auditoría interna (AUD.1): una palabra SUELTA de 1–2 letras no puede nombrar un alérgeno ni un excluido (todos tienen 3 o
+   más letras), pero VARIOS trozos cortos seguidos sí pueden esconder uno («Pollo ma ni» = maní): un nombre así no es simple */
+/* letras de OTRO alfabeto que se ven iguales («а» cirílica en «mаní»): un texto así no se puede leer con seguridad (AUD.3) */
+const textoLegible = t => !/[^\x00-\x7f°º½¼¾·–—’“”«»¿¡€$]/.test(sinTildes(t));
+const trozosCortos = v => { const ws = palabrasClase(v); return ws.some((w, i)=>i > 0 && /^[a-zñ]{1,2}$/.test(w) && /^[a-zñ]{1,2}$/.test(ws[i-1])); };
 /* lista de ingredientes declarada: cada elemento nombra algo (al menos una palabra de 3 letras) y ninguno es un comodín
    («varios», «otros», «etc.», «condimentos», «no sé»…) que pueda esconder un alérgeno o un excluido */
 const COMODIN_ING = /^(?:varios|varias|otros?|otras?|etc|etcetera|ingredientes?|condimentos?|especias?|aditivos?|saborizantes?|aromas?|aromatizantes?|colorantes?|preservantes?|conservantes?|no se|nose|no lo se|desconocid[oa]s?|sin datos?|s\/?d|n\/?a|ninguno|nada|lo de siempre|lo que haya|cosas|de todo|mezcla|surtido)$/;
+const COMPUESTO_ING = /^(?:salsas?|masas?|rellenos?|aderezos?|alinos?|adobos?|marinad[oa]s?|caldos?|fondos?|bases?|coberturas?|glaseados?|bano|pastas?|cremas?|premezclas?|preparad[oa]s?|sazonador(?:es)?|saborizador(?:es)?|pure|compota|mermelada|dulce|relleno cremoso)$/;
+/* lista publicada en OTRO idioma (inglés, de Open Food Facts): el excluido se busca en español («cebolla»), así que no
+   sirve como evidencia de que no lo tiene («onion powder») → pide revisión */
+const LISTA_OTRO_IDIOMA = /\b(?:water|salt|sugar|flour|oil|powder|milk|extract|flavou?rs?|flavou?ring|starch|syrup|juice|acid|and|with|contains|may contain|onion|garlic|wheat|corn|soy|egg|eggs|butter|cream|cheese|peanuts?|vegetable|spices?|modified|dried|whole|acucar|farinha|oleo|leite)\b/;
+const listaEnEspanol = v => !LISTA_OTRO_IDIOMA.test(sinTildes(txtCampo(v)));
 function listaIngredientes(v){
   const t = sinTildes(txtCampo(v)); if(!t) return {ok:false, motivo:"vacía"};
   const items = t.split(/[,;\n\/]+|\s+y\s+|\s+e\s+/).map(x=>x.replace(/[().:*·-]+/g, " ").replace(/\s+/g, " ").trim()).filter(Boolean);
   if(!items.length) return {ok:false, motivo:"vacía"};
-  const malo = items.find(x=>COMODIN_ING.test(x) || !/[a-zñ]{3,}/.test(x) || /\betc\b|\bentre otros\b|\by otros\b/.test(x));
+  if(!textoLegible(t)) return {ok:false, motivo:"letras que no se pueden leer"};   // AUD.3
+  /* auditoría interna (AUD.9/10): un ingrediente COMPUESTO sin decir cuál («salsa», «masa», «relleno») puede esconder
+     cualquier alérgeno; «salsa de tomate» sí dice qué es */
+  const malo = items.find(x=>COMODIN_ING.test(x) || COMPUESTO_ING.test(x) || !/[a-zñ]{3,}/.test(x) || /\betc\b|\bentre otros\b|\by otros\b/.test(x));
   return malo ? {ok:false, motivo:"«" + malo + "»"} : {ok:true, motivo:null, items};
 }
 const palabraSimple = w => SIMPLES_NOMBRE.has(w) || SIMPLES_NOMBRE.has(w.replace(/es$/, "")) || SIMPLES_NOMBRE.has(w.replace(/s$/, "")) || (/ces$/.test(w) && SIMPLES_NOMBRE.has(w.slice(0, -3) + "z"));
 function simpleIdentificado(a){
+  if(![a.nombre, a.nombreOriginal, a.variedad].every(v=>textoLegible(txtCampo(v)))) return false;   // AUD.3: otro alfabeto
+  if(trozosCortos(a.nombre) || trozosCortos(a.variedad)) return false;   // AUD.1: «ma ni»
   const nom = palabrasClase(a.nombre).filter(w=>!palabraNeutra(w)); if(!nom.length || !nom.every(palabraSimple)) return false;
   /* 14.ª ronda (R13-AUD A.3): el nombre ORIGINAL (si lo hay, a menudo en inglés: «Eggplant, raw») tampoco puede decir que es
      otra cosa: ninguna señal de producto compuesto o elaborado, en español o en inglés («Pollo» · «Chicken nuggets») */
@@ -9359,7 +9376,8 @@ const revisionEtiqueta0 = (a, alergias, otras) => ({alimento: a.id || null, ref:
   envase: (presentacionDe(a)||{}).cant || null, envaseU: (presentacionDe(a)||{}).u || null, nombre: txtCampo(a.nombre), marca: txtCampo(a.marca) || null,
   equipo: typeof equipoSync==="function" ? equipoSync() : null, conflicto: compConflictoVivo(a) ? "pendiente" : a.composicionConflicto ? "resuelto" : "ninguno"});
 const valoresComp = a => compConflictoVivo(a) ? (a.composicionConflicto.valores||[]).map(x=>x && x.v || {}) : [];
-const textoSeguridad = a => a ? [a, ...valoresComp(a)].flatMap(z=>[z.nombre, z.nombreOriginal, z.ingredientes, z.alerg, z.alergenos]).map(txtCampo).filter(Boolean).join(" ") : "";
+/* 14.ª ronda (auditoría interna AUD.6/7): la VARIEDAD también se busca («Palta» · «con camarón»): antes no se miraba */
+const textoSeguridad = a => a ? [a, ...valoresComp(a)].flatMap(z=>[z.nombre, z.nombreOriginal, z.variedad, z.ingredientes, z.alerg, z.alergenos]).map(txtCampo).filter(Boolean).join(" ") : "";
 const textoTrazas = a => a ? [a, ...valoresComp(a)].map(z=>txtCampo(z.trazas)).filter(Boolean).join(" ") : "";
 function textoIngredientes(rec, busca = alimento, conNombre = true){
   const t = (conNombre ? [rec.nombre] : []).concat((rec.ing||[]).map(i=>{ const a = busca(i.alim); return a ? textoSeguridad(a) : ""; })).join(" | ");
@@ -9414,7 +9432,7 @@ function compatibilidad(rec, busca = alimento){   // busca: para revisar recetas
     const cubre = (a, ks) => todasAl.every(al=>etiquetaCubre(a, al)) && ks.every(k=>etiquetaCubreR(a, k));
     const ings = (rec.ing||[]).map(i=>busca(i.alim)).filter(Boolean), clase = a => clasificaComposicion(a).clase;
     const excl = otrasR.filter(k=>!/^estilo:/.test(k)), dietas = otrasR.filter(k=>/^estilo:/.test(k));
-    const cubreProc = a => cubre(a, dietas) && excl.every(k=>etiquetaCubreR(a, k) || listaIngredientes(a.ingredientes).ok);
+    const cubreProc = a => cubre(a, dietas) && excl.every(k=>etiquetaCubreR(a, k) || (listaIngredientes(a.ingredientes).ok && listaEnEspanol(a.ingredientes)));   // AUD.12
     const env = ings.filter(a=>clase(a)==="procesado" && !cubreProc(a)), desc = ings.filter(a=>clase(a)==="desconocida" && !cubre(a, otrasR));
     if(env.length) motivos.push(`producto envasado sin revisar (${nomb(env)}): revisa su etiqueta y las trazas y márcalo en Alimentos`);
     if(desc.length) motivos.push(`composición desconocida (${nomb(desc)}): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos`);
@@ -10376,10 +10394,16 @@ function estadoAlternativa(resumenAlt, compraAlt, desconocidos, plan){
   const e = F3.estadoEfectivo({adecuacion: a.adecuacion, compra: fin.compra, meta:a.meta, logrado:a.logrado, nombreMeta:a.nombreMeta||"proteína",
     incompatibles: vivo ? vivo.incompatibles : [], datosIncompletos: vivo ? vivo.datosIncompletos : [], espaciosSinPlan: vivo ? vivo.espaciosSinPlan : 0, diasSinPlan: vivo ? vivo.diasSinPlan : 0});
   if(resumenAlt && resumenAlt.menuBarato && prot && e.estado==="apto"){ e.estado = "no_confirmado"; e.aprobado = false; }
+  /* 14.ª ronda (auditoría interna AUD.14): una ALTERNATIVA con su semana (menú por tienda) pasa por la misma revisión que la
+     semana actual (R13-AUD C.13). Antes, una que no la pasaba (porciones ilegibles, porción de un protegido) mostraba la misma
+     pastilla que una válida («Plan no confirmado»). */
+  if(plan){ let vv; try{ vv = verificaCandidato({plan}, {plan}); }catch(err){ vv = {ok:false, motivos:["no se pudo revisar"]}; }
+    e.valido = !!vv.ok; e.motivosValidez = vv.motivos || [];
+    if(!vv.ok && e.estado!=="incompatible"){ e.estado = "no_valido"; e.aprobado = false; } }
   e.finanzas = fin; e.fixture = !!a.fixture; return e;
 }
 function pastillaAlternativa(e){
-  const cls = e.estado==="apto" ? "pastilla ok" : e.estado==="insuficiente" || e.estado==="fuera_presupuesto" ? "pastilla mal" : "pastilla aviso";
+  const cls = e.estado==="apto" ? "pastilla ok" : e.estado==="insuficiente" || e.estado==="fuera_presupuesto" || e.estado==="no_valido" ? "pastilla mal" : "pastilla aviso";
   const fin = e.finanzas;
   /* 13.ª ronda (R12-01): el estado FINANCIERO de la alternativa queda visible aunque el nutricional mande en la pastilla
      (antes «Plan no confirmado» tapaba que el presupuesto tampoco se podía confirmar por un gasto de monto desconocido) */
@@ -10389,7 +10413,7 @@ function pastillaAlternativa(e){
   return `<span class="${cls}" data-estado-alt="${esc(e.estado)}" data-alt-fin="${esc(fin.estado||"")}" data-alt-exceso="${fin.estado==="excede" ? fin.excesoMin : 0}">${esc(TXT_ESTADO_PLAN[e.estado] || e.estado)}</span>${finTxt}`;
 }
 const TXT_ESTADO_PLAN = {incompatible:"No cumple tus restricciones", incompleto:"Plan incompleto", apto:"Plan apto", no_confirmado:"Plan no confirmado", insuficiente:"Plan insuficiente", fuera_presupuesto:"Fuera de tu presupuesto",
-  presupuesto_no_confirmado:"Presupuesto no confirmado", no_vigente:"Plan no vigente"};
+  presupuesto_no_confirmado:"Presupuesto no confirmado", no_vigente:"Plan no vigente", no_valido:"No pasó su revisión"};
 function avisoEstadoPlan(e){
   if(!e) return "";
   const cls = e.estado==="apto" ? "pastilla ok" : e.estado==="no_vigente" || e.estado==="insuficiente" ? "pastilla mal" : "pastilla aviso";
