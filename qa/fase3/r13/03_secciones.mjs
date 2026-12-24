@@ -51,8 +51,10 @@ export default h => {
           aplicaSeccion("despensa", [{id:"qa13-l9", alim:"qa13-s-ar", cantidad:100, unidad:"g", verificado:true}]); o.datos = estadoSeccion("despensa");
           window.__fallaPat = "despensa$"; try{ aplicaSeccion("despensa", [{id:"qa13-l10", alim:"qa13-s-ar", cantidad:200, unidad:"g", verificado:true}]); o.lanzo = false; }catch(e){ o.lanzo = true; }
           window.__fallaPat = null; o.fallo = estadoSeccion("despensa"); o.memoria = (S.despensa||[]).map(x=>x.id);
-          o.reconcilia = reconciliaComprasLocal(); return o; });
-        act.c35 = r; return {ok: r.pendiente==="pendiente" && r.vacia==="vacia" && r.datos==="datos" && r.lanzo && r.fallo==="fallo" && r.memoria.includes("qa13-l9") && r.reconcilia===false, det: r}; });
+          o.reconcilia = reconciliaComprasLocal();
+          // 14.ª ronda (R13-AUD E.27, más estricta): un guardado LOCAL posterior no convierte la sección fallida en «datos»
+          guardar("despensa"); o.trasGuardar = estadoSeccion("despensa"); return o; });
+        act.c35 = r; return {ok: r.pendiente==="pendiente" && r.vacia==="vacia" && r.datos==="datos" && r.lanzo && r.fallo==="fallo" && r.memoria.includes("qa13-l9") && r.reconcilia===false && r.trasGuardar==="fallo", det: r}; });
       await paso(cs, "3.6 RECARGA con la despensa nunca guardada en este equipo: al abrir, la regla de compras no borra el vínculo ni guarda la despensa vacía", async ()=>{
         const x = await pag.evaluate(()=>{ __adulto(); S.compras = {marcados:[], quitados:[], compromisos:[]}; S.despensa = []; return __compra13(250); });
         await espera(600); await pag.evaluate(()=>__pendiente13("despensa"));   // tras el guardado diferido: este equipo «nunca recibió» la despensa
@@ -97,14 +99,18 @@ export default h => {
       const r1 = await sync(C.pag); const e1 = await C.pag.evaluate(()=>__est13());
       await C.pag.evaluate(()=>{ window.__fallaPat = null; }); await espera(300); const r2 = await sync(C.pag); const e2 = await C.pag.evaluate(()=>__est13());
       act.c39 = {x, r1, e1, r2, e2};
-      return {ok: r1.ok===false && e1.vinculo===x.lote && e1.despensaGuardada===null && (e1.estado==null || e1.estado.despensa==="fallo" || e1.estado.despensa==="pendiente") && e2.vinculo===x.lote && e2.lotes.includes(x.lote), det: act.c39}; });
+      // 14.ª ronda (R13-AUD E.27, más estricta): la segunda sincronización RESULTA y, si la versión distingue estados, la despensa
+      // ya no queda «fallo» (lo recibido se aplicó y se guardó)
+      return {ok: r1.ok===false && e1.vinculo===x.lote && e1.despensaGuardada===null && (e1.estado==null || e1.estado.despensa==="fallo" || e1.estado.despensa==="pendiente") && e2.vinculo===x.lote && e2.lotes.includes(x.lote)
+        && r2.ok===true && (e2.estado==null || e2.estado.despensa!=="fallo") && e2.despensaGuardada!==null, det: act.c39}; });
     await dos("3.10 el servidor responde 409 al SUBIR desde C (otro equipo guardó antes): tras combinar, A y C tienen el mismo vínculo y el lote, una vez", async (E, C, x)=>{
       let n = 0; await C.pag.route(/\/api\/sync2\//, route=>route.request().method()==="PUT" && n++===0 ? route.fulfill({status:409, headers:{"content-type":"application/json"}, body: JSON.stringify({error:"conflicto de prueba", rev: 0})}) : route.fallback());
       const r1 = await sync(C.pag); await C.pag.evaluate(()=>{ S.prefs.presupuesto = 41313; guardar("prefs"); }); await espera(400); const r2 = await sync(C.pag); await C.pag.unroute(/\/api\/sync2\//);
       await sync(E.A.pag); await sync(C.pag);
-      const eA = await E.A.pag.evaluate(()=>__est13()), eC = await C.pag.evaluate(()=>__est13());
+      const eA = await E.A.pag.evaluate(()=>Object.assign(__est13(), {pres: S.prefs.presupuesto})), eC = await C.pag.evaluate(()=>__est13());
       act.c310 = {x, n, r1, r2, eA, eC};
-      return {ok: eA.vinculo===x.lote && eC.vinculo===x.lote && eC.lotes.filter(l=>l===x.lote).length===1 && eA.lotes.filter(l=>l===x.lote).length===1, det: act.c310}; });
+      // 14.ª ronda (R13-AUD E.27, más estricta): el 409 ocurrió de verdad (n ≥ 1) y el cambio hecho en C después del conflicto llegó a A
+      return {ok: eA.vinculo===x.lote && eC.vinculo===x.lote && eC.lotes.filter(l=>l===x.lote).length===1 && eA.lotes.filter(l=>l===x.lote).length===1 && n >= 1 && eA.pres===41313, det: act.c310}; });
     return {checks: cs, actual: act};
   }};
 };

@@ -471,7 +471,8 @@ async function casoMotor(nav, base, c){
       else cs.push(chk("motor: incompleta (no «dentro»), mínimo 30.000 visible", mot && mot.estado==="incompleta" && mot.minimo===30000, null));
       const app = await pag.evaluate(i=>{
         const k = i.known_purchase_clp;
-        __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:100, prot:5, carb:10, gras:1});
+        /* 14.ª ronda (R13-AUD A.3): «qa-k» se llamaba «Producto QA con precio» y era «simple» solo por su referencia inventada fdc:qa-k; el prefijo ya no prueba la composición. Ahora su nombre dice qué es (un alimento básico). */
+        __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Arroz blanco QA", cat:"Cereales", kcal:100, prot:5, carb:10, gras:1});
         __precio("qa-k", k, 1);
         const ings = [{alim:"qa-k", g:1000}];
         for(let j=0;j<i.unknown_items;j++){ __alim({id:"qa-u"+j, nombre:"Producto QA sin precio "+j, cat:"Verduras", kcal:20, prot:1, carb:3, gras:0}); S.precios = S.precios.filter(p=>p.alim!=="qa-u"+j); ings.push({alim:"qa-u"+j, g:100}); }
@@ -592,7 +593,8 @@ async function casoMotor(nav, base, c){
     if(["N01","N02","N03"].includes(c.id)){
       // Plan sintético de 1 receta con precio conocido; el protocolo nutricional es un FIXTURE marcado «solo prueba»
       const arma = (adecuacion, presupuesto) => pag.evaluate(async ([adecuacion, presupuesto, i])=>{
-        __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:100, prot:5, carb:10, gras:1}); __precio("qa-k", 5000, 1);
+        /* 14.ª ronda (R13-AUD A.3): «qa-k» se llamaba «Producto QA con precio» y era «simple» solo por su referencia inventada fdc:qa-k; el prefijo ya no prueba la composición. Ahora su nombre dice qué es (un alimento básico). */
+        __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Arroz blanco QA", cat:"Cereales", kcal:100, prot:5, carb:10, gras:1}); __precio("qa-k", 5000, 1);
         // 3.ª ronda: semana COMPLETA (7 almuerzos de 140 g → 1 envase de $5.000); la evaluación queda atada a esta versión del plan
         __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:140}]);
         S.despensa = []; S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"]; S.prefs.presupuesto = presupuesto; S.prefs.sinLimite = false; S.prefs.gastos = [];

@@ -14,7 +14,8 @@ export default h => {
       S.compras = {marcados:[], quitados:[], compromisos:[]}; S.despensa = []; S.plan = {}; S.prefs.presupuesto = 40000; S.prefs.sinLimite = false; S.prefs.presOrigen = null; S.prefs.reserva = 0; COMPRA_MEMO = null; };
     // alimentos sintéticos: el nombre lleva la palabra que la app reconoce como alérgeno (o ninguna)
     const ALS = Object.keys(ALERGENO_PAL).slice(0, 8);
-    const ALIM = [["qa-p-arroz","Arroz QA prop"],["qa-p-lent","Lentejas QA prop"],["qa-p-zana","Zanahoria QA prop"], ...ALS.map((a, i)=>["qa-p-al"+i, ALERGENO_PAL[a][0] + " QA prop"])];
+    /* 14.ª ronda (R13-AUD A.3): «X QA prop» → «X QA»: la referencia inventada fdc: ya no prueba la composición; el nombre dice qué alimento es. */
+    const ALIM = [["qa-p-arroz","Arroz QA"],["qa-p-lent","Lentejas QA"],["qa-p-zana","Zanahoria QA"], ...ALS.map((a, i)=>["qa-p-al"+i, ALERGENO_PAL[a][0] + " QA"])];
     /* 12.ª ronda (R11-06): «Otros» es ahora una categoría de productos ELABORADOS (pide etiqueta con alergias); estos alimentos
        sintéticos son básicos y se anotan en una categoría de alimentos simples. La relación que se prueba no cambia. */
     /* 13.ª ronda (R12-02): un alimento anotado a mano cuyo nombre lleva palabras no identificables («QA prop») es ahora de composición

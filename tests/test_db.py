@@ -1389,7 +1389,10 @@ def test_despensa_sin_cantidad_se_compra_y_se_avisa():
     fecha del consumo. Lo anotado sin cantidad ("tengo avena") ya no se da por tenido: se compra y la lista lo avisa."""
     html = HTML.read_text(encoding="utf-8")
     assert "if(t.hay && t.g==null)" not in html                                      # la regla antigua ya no está
-    assert html.count("tengoEnCasaPara(id, demandasDe(id, mapa[id]))") == 3          # lista, resumen de la compra y caja (3.ª ronda: misma asignación)
+    # 14.ª ronda (R13-AUD B.12): lista y resumen de la compra usan asignaInventario (lo cocinado para el plan + tengoEnCasaPara
+    # sobre lo que queda); la caja sigue con tengoEnCasaPara. Antes eran 3 llamadas directas a tengoEnCasaPara.
+    assert html.count("asignaInventario(id, demandasDe(id, mapa[id]))") == 2 and html.count("tengoEnCasaPara(id, demandasDe(id, mapa[id]))") == 1
+    assert "Object.assign({}, tengoEnCasaPara(id, resto), {cocinadoG})" in html                  # la misma regla de lotes por debajo
     assert "data-sin-cantidad" in html
     assert 'id="dicta-desp"' in html and 'id="ver-diario"' in html
 
@@ -1533,7 +1536,9 @@ const S = {prefs:{alergias:[], equipos:["Horno"]}};
 const A = {}; let nA = 0;   // 12.ª ronda: el contador ya no se llama «n» (la regla de presentación usa n() de la app)
 // 13.ª ronda (R12-02): un nombre de tabla («Plátanos, crudo», «Abadejo de Alaska, crudo») es un alimento de TABLA de composición:
 // lleva su referencia (fdc:). Sin ella, sin categoría ni ingredientes, la app lo trata ahora como composición desconocida.
-const rec = (nombre, ...ing) => ({nombre, pasos:[], ing: ing.map(x=>{ const id = "a"+(nA++); A[id] = typeof x === "string" ? {nombre:x, ref:"fdc:"+id} : x; return {alim:id}; })});
+// 14.ª ronda (R13-AUD A.3): el prefijo fdc: ya no basta; un alimento copiado de la tabla lleva su fuente (como lo deja
+// desdeCatalogo: «… · FDC <id>»), que es lo que se verifica cuando el catálogo no está cargado.
+const rec = (nombre, ...ing) => ({nombre, pasos:[], ing: ing.map(x=>{ const id = "a"+(nA++); A[id] = typeof x === "string" ? {nombre:x, ref:"fdc:"+id, fuente:"USDA FoodData Central (prueba) · FDC "+id} : x; return {alim:id}; })});
 const prueba = (al, r) => { S.prefs.alergias = [al]; return compatibilidad(r, id=>A[id]); };
 const casos = {
   pescado: prueba("pescado", rec("Pescado al horno", "Abadejo de Alaska, crudo")).ok,

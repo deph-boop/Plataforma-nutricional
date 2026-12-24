@@ -125,7 +125,10 @@ export default h => {
       const r1 = await sync(E.B.pag), pend = await E.B.pag.evaluate(()=>!!(SYNC.sucio && SYNC.sucio.prefs)); await sync(E.B.pag); await sync(E.A.pag);
       const gA = await E.A.pag.evaluate(()=>(S.prefs.gastos||[]).filter(x=>x.id==="qa12-h").length), gB = await E.B.pag.evaluate(()=>(S.prefs.gastos||[]).filter(x=>x.id==="qa12-h").length);
       await E.B.pag.unroute(/\/api\/sync2\//);
-      return {ok: n >= 1 && (r1.ok===false || st===409) && pend && gA===1 && gB===1, det: {n, r1, pend, gA, gB}}; });
+      // 14.ª ronda (R13-NEW-02 corregido): con 409 la misma sincronización baja, combina y vuelve a subir. Si esa sincronización
+      // terminó bien (r1.ok), el cambio YA subió y la marca de pendiente se limpia (antes quedaba puesta para siempre por el
+      // defecto R13-NEW-02, y esta prueba lo tomaba como «sigue pendiente»). Si falló, debe seguir pendiente, como antes.
+      return {ok: n >= 1 && (r1.ok===false || st===409) && (r1.ok===false ? pend : !pend) && gA===1 && gB===1, det: {n, r1, pend, gA, gB}}; });
     return {checks: cs, actual: act};
   }};
 };

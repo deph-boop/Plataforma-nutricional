@@ -58,7 +58,7 @@ def test_vencido_no_cuenta_como_disponible():
            _linea(html, "const n = v =>"), _bloque(html, "function gramosDespensa(x){", "// HUEVOS-INICIO"),
            # QA fase 3 · 7.ª ronda (R6-18): la firma pasó a descuentaReceta(rec, factor, fecha) (fecha efectiva de uso;
            # sin fecha = hoy); solo cambia el texto que se extrae, las aserciones son las mismas
-           _bloque(html, "function descuentaReceta(rec, factor, fecha){", "/* §25 elegir"),
+           _bloque(html, "function descuentaReceta(rec, factor, fecha, delPlan){", "/* §25 elegir"),   # 14.ª ronda: 4.º parámetro (consumo del plan)
            _bloque(html, "function diasHasta(iso){", "function etiquetaVence("),
            # QA fase 3 · 6.ª ronda (R5-08/R5-11): el consumo se anota como evento del lote (registraConsumo) y el lote
            # agotado se conserva; se agregan esas funciones de la app (mismas aserciones de antes)

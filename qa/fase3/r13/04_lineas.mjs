@@ -62,7 +62,11 @@ export default h => {
     // 4.6 lote consumido en parte (comida del plan ya cocinada): no se vuelve a pedir lo que ya se comió
     await paso(cs, "4.6 el lote comprado (100 g) se consumió en parte (60 g, para la comida del plan): no se pide de nuevo; si el plan sube a 300 g faltan 200 g ($1.000), no 260 g", async ()=>{
       await ev(()=>__l13()); await ev(()=>__clic('[data-marca="qa13-c-ar"]')); await espera(150);
-      await ev(()=>{ const l = S.despensa.find(d=>d.alim==="qa13-c-ar"); l.cantidad = 40; guardar("despensa"); });
+      /* 14.ª ronda (R13-AUD B.7): antes se bajaba la cantidad del lote a mano (l.cantidad = 40), lo que en la app no se distingue
+         de un consumo FUERA del plan o de una corrección; ahora se cocina la comida del plan con el botón real («Descontar de
+         la despensa», 0,6 porciones = 60 g), que deja anotado que ese consumo fue para esa comida. El esperado no cambia. */
+      await ev(()=>{ const a0 = window.avisa; window.avisa = ()=>{}; try{ TAB = "recetas"; SUBVISTA = null; RECETA_ABIERTA = "qa13-c-r"; PORCIONES_VISTA = 0.6; render(); document.querySelector("#descuenta-desp").click(); }
+        finally{ window.avisa = a0; RECETA_ABIERTA = null; PORCIONES_VISTA = null; TAB = "compras"; render(); } });
       const r1 = await ev(()=>__lin()); await ev(()=>__porciones(3)); const r2 = await ev(()=>__lin()); act.c46 = {r1, r2};
       return {ok: r1.pendiente===0 && !r1.botonExtra && r2.pendiente===1000 && r2.botonExtra && r2.botonExtra.g===200, det: act.c46}; });
     // 4.7 vencimiento: lo comprado vence antes de la comida → esa comida necesita otra compra

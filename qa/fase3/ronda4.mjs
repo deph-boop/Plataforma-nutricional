@@ -69,7 +69,8 @@ window.__adulto = () => { Object.assign(S.perfil, {edad:30, sexo:"H", estatura:1
 // Semana sintética: 7 almuerzos de 140 g de un producto a $20.000 el kg (1 envase de 1 kg = $20.000 de compra pendiente)
 window.__semana20 = () => {
   __adulto();
-  __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
+  /* 14.ª ronda (R13-AUD A.3): «qa-k» se llamaba «Producto QA con precio» y era «simple» solo por su referencia inventada fdc:qa-k; el prefijo ya no prueba la composición. Ahora su nombre dice qué es (un alimento básico). */
+  __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Arroz blanco QA", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
   __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:140}]);
   S.despensa = []; S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"]; S.prefs.sinLimite = false; S.prefs.presOrigen = null;
   S.plan = {}; for(let d=0; d<7; d++) S.plan[d+"|Almuerzo"] = {rec:"qa-rk", porciones:1};
@@ -444,7 +445,8 @@ const PRUEBAS = {
     cs.push(chk("«¿Dónde comprar?»: sin presupuesto ni espacio libre el grande no se recomienda", act.ui.sinNada!=="si", act.ui));
     cs.push(chk("control: con consumo anotado, espacio y presupuesto el grande sí se recomienda", act.ui.conConsumo==="si", act.ui));
     // reservas: cocinar respeta lo reservado y dice lo que faltó
-    act.cocina = await pag.evaluate(()=>{ __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __receta("qa-r300", "Plato QA 300", [{alim:"qa-k", g:300}]);
+    /* 14.ª ronda (R13-AUD A.3): «qa-k» se llamaba «Producto QA con precio» y era «simple» solo por su referencia inventada fdc:qa-k; el prefijo ya no prueba la composición. Ahora su nombre dice qué es (un alimento básico). */
+    act.cocina = await pag.evaluate(()=>{ __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Arroz blanco QA", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __receta("qa-r300", "Plato QA 300", [{alim:"qa-k", g:300}]);
       S.despensa = [{id:"lot-r", alim:"qa-k", nombre:"Producto QA", cantidad:1000, unidad:"g", reservadoG:800, verificado:true, vence:null}]; guardar("alimentos","recetas","despensa");
       const h = descuentaReceta(receta("qa-r300"), 1), l = S.despensa.find(x=>x.id==="lot-r");
       return {queda: l ? gramosDespensa(l) : null, reservado: l ? l.reservadoG : null, faltan: (h && h.faltan) || null}; });

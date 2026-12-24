@@ -67,7 +67,8 @@ window.__adulto = () => { Object.assign(S.perfil, {edad:30, sexo:"H", estatura:1
 // Semana sintética: 7 almuerzos de 140 g de un producto a $20.000 el kg (1 envase de 1 kg = $20.000 de compra pendiente)
 window.__semana20 = () => {
   __adulto();
-  __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
+  /* 14.ª ronda (R13-AUD A.3): «qa-k» se llamaba «Producto QA con precio» y era «simple» solo por su referencia inventada fdc:qa-k; el prefijo ya no prueba la composición. Ahora su nombre dice qué es (un alimento básico). */
+  __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Arroz blanco QA", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
   __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:140}]);
   S.despensa = []; S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"]; S.prefs.sinLimite = false; S.prefs.presOrigen = null;
   S.plan = {}; for(let d=0; d<7; d++) S.plan[d+"|Almuerzo"] = {rec:"qa-rk", porciones:1};
@@ -172,7 +173,11 @@ const PRUEBAS = {
     cs.push(chk("tras recargar: sigue «fuera de presupuesto» con exceso 10.000", TRES.every(v=>act.trasRecargar[v].estado==="fuera_presupuesto") && act.trasRecargar.semana.fin.exceso===esperado, TRES.map(v=>[v, act.trasRecargar[v].estado])));
     // compra marcada como comprada sin pago anotado: se cuenta como compromiso (no desaparece del saldo)
     act.marcado = await pag.evaluate(()=>{ S.prefs.gastos = []; S.compras.marcados = ["qa-k"]; guardar("prefs","compras"); COMPRA_MEMO = null; const f = finanzasSemana(); return {comprometido: f.comprometido, marcadoSinPago: f.marcadoSinPago, pendiente: f.pendiente}; });
-    cs.push(chk("marcado como comprado sin pago anotado: cuenta 20.000 (pendiente 0), no desaparece", act.marcado.comprometido===20000 && act.marcado.marcadoSinPago===20000 && act.marcado.pendiente===0, act.marcado));
+    // 14.ª ronda (R13-AUD B.10/B.11): esta marca es ANTIGUA (sin lote ni cantidad: se pone a mano en S.compras.marcados, no con el
+    // botón «Comprado», que crea el lote). Una marca sin cantidad ya no da por cubierto lo que pide el plan: los 20.000 siguen
+    // como POR COMPRAR (antes: 20.000 «marcado sin pago» y pendiente 0). Lo que se comprueba no cambia: el monto no desaparece
+    // (comprometido 20.000) y no se cuenta dos veces (marcado sin pago + pendiente = 20.000).
+    cs.push(chk("marcado como comprado sin pago anotado (marca antigua, sin cantidad): cuenta 20.000 una vez, no desaparece; sin cantidad no cubre el plan (sigue por comprar)", act.marcado.comprometido===20000 && act.marcado.marcadoSinPago + act.marcado.pendiente===20000 && act.marcado.pendiente===20000, act.marcado));
     cs.push(chk("sin errores de página", !errores.length, errores.slice(0,3)));
     await ctx.close(); return {checks: cs, actual: act};
   },

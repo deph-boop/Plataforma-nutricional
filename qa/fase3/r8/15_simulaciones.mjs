@@ -6,7 +6,8 @@ export default h => {
   const {abre, chk, paso, espera} = h;
   // universo: alimentos (kcal y prot por 100 g; precio por kg) y recetas (1 porción cada una)
   const U = {
-    alim: [["qa-s-arroz","Arroz QA sim",360,7,1500],["qa-s-lent","Lentejas QA sim",350,24,2600],["qa-s-pollo","Pollo QA sim",165,31,6000],["qa-s-avena","Avena QA sim",380,13,2200],
+    /* 14.ª ronda (R13-AUD A.3): «X QA sim» → «X QA»: «sim» no es un alimento; antes la referencia inventada fdc: los hacía simples. */
+    alim: [["qa-s-arroz","Arroz QA",360,7,1500],["qa-s-lent","Lentejas QA",350,24,2600],["qa-s-pollo","Pollo QA",165,31,6000],["qa-s-avena","Avena QA",380,13,2200],
       ["qa-s-pan","Pan QA sim",260,9,1900],["qa-s-mani","Maní QA sim",590,26,5000],["qa-s-raro","Quinoa QA sin precio",370,14,null],["qa-s-nn","Semilla QA sin nutrientes",null,null,3000]],
     rec: [["qa-sr-1","Arroz con lentejas QA","Almuerzo",[["qa-s-arroz",80],["qa-s-lent",70]]], ["qa-sr-2","Pollo con arroz QA","Almuerzo",[["qa-s-pollo",120],["qa-s-arroz",70]]],
       ["qa-sr-3","Lentejas guisadas QA","Almuerzo",[["qa-s-lent",110]]], ["qa-sr-4","Avena cocida QA","Desayuno",[["qa-s-avena",60]]], ["qa-sr-5","Pan tostado QA","Desayuno",[["qa-s-pan",70]]],

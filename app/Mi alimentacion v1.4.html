@@ -1156,7 +1156,7 @@ function reintentaRetenidos(){
     for(const k of retenidosDe(d)){ let v; try{ v = valorRetenido(d, k); }catch(e){ continue; }
       if(!ALM.set(k, v, d)) continue;
       /* lo escrito queda pendiente de sincronizar EN SU cuenta; si esa marca no se puede guardar, se reintenta todo */
-      const sy = ALM.get("sync", d); if(sy && sy.codigo){ sy.sucio = Object.assign({}, sy.sucio || {}, {[k]: 1}); if(!ALM.set("sync", sy, d)) continue; }
+      const sy = ALM.get("sync", d); if(sy && sy.codigo){ sy.sucio = Object.assign({}, sy.sucio || {}, {[k]: tickSucio()}); if(!ALM.set("sync", sy, d)) continue; }
       sueltaRetenido(d, k); } }
   programaRetenidos(); }
 /* al volver a ser el propietario activo (cambio de cuenta o recarga): lo retenido vuelve a la memoria y queda por guardar */
@@ -1176,6 +1176,9 @@ function pintaEstadoGuardado(){ const e = document.getElementById("estado"); if(
   const ep = estadoPersistencia(), falta = ep.pendientes.length > 0;
   if(falta){ e.textContent = ep.copia==="memoria" ? "⚠ Cambios SOLO en esta pantalla" : "⚠ Cambios sin guardar (copia temporal)"; e.className = "estado local"; e.dataset.sinGuardar = "1"; e.dataset.persistencia = ep.copia;
     e.hidden = false; e.setAttribute("role", "button"); e.tabIndex = 0; e.title = textoPersistencia(ep); e.onclick = ()=>modalEmergencia(); }
+  else if(memoriaSinCopia().length || Object.keys(RETENIDOS).some(d=>d!==DUENO && retenidosDe(d).length)){   // 14.ª ronda (D.21): de OTRA cuenta (ni quién ni qué)
+    const mem = memoriaSinCopia().length > 0; e.textContent = mem ? "⚠ Otra cuenta tiene cambios SOLO en esta pantalla" : "⚠ Otra cuenta tiene cambios sin guardar"; e.className = "estado local"; e.dataset.sinGuardar = "otra"; e.dataset.persistencia = mem ? "memoria" : "pestana";
+    e.hidden = false; e.removeAttribute("role"); e.onclick = null; e.title = (mem ? "Otra cuenta de este equipo tiene cambios que no se pudieron guardar y no tienen ninguna copia: si cierras o recargas, se pierden." : "Otra cuenta de este equipo tiene cambios que no se pudieron guardar (copia temporal de esta pestaña).") + " Vuelve a esa cuenta para exportar su respaldo de emergencia o libera espacio."; }
   else if(e.dataset.sinGuardar){ delete e.dataset.sinGuardar; delete e.dataset.persistencia; e.onclick = null; e.removeAttribute("role"); e.removeAttribute("title");
     e.textContent = DB ? "Guardado en servidor" : "Solo en este equipo"; e.className = DB ? "estado" : "estado local"; } }
 /* respaldo de EMERGENCIA: solo los datos de la cuenta activa (lo que está en pantalla, que incluye lo no guardado); nunca lo
@@ -1196,7 +1199,10 @@ function modalEmergencia(){ const ep = estadoPersistencia(); if(!ep.pendientes.l
     <button class="btn gris bloque" id="emergencia-cerrar" style="margin-top:.5rem">Cerrar</button>`);
   $("#exporta-emergencia").addEventListener("click", ()=>exportaEmergencia()); $("#emergencia-cerrar").addEventListener("click", cierraModal); }
 /* sin ninguna copia, recargar o cerrar pierde lo último: el navegador pregunta antes (aviso estándar del navegador) */
-addEventListener("beforeunload", e=>{ try{ if(!SOLO_LECTURA && estadoPersistencia().copia==="memoria"){ e.preventDefault(); e.returnValue = ""; } }catch(_){} });
+/* 14.ª ronda (R13-AUD D.21): también lo que OTRA cuenta de este equipo dejó solo en memoria (antes solo se miraba la activa: al
+   cambiar de cuenta, cerrar perdía esos cambios sin aviso). El aviso del navegador no muestra datos de nadie. */
+const memoriaSinCopia = () => Object.keys(RETENIDOS).filter(d=>estadoPersistencia(d).copia==="memoria");
+addEventListener("beforeunload", e=>{ try{ if(!SOLO_LECTURA && memoriaSinCopia().length){ e.preventDefault(); e.returnValue = ""; } }catch(_){} });
 /* 9.ª ronda (R8-01): si OTRA pestaña del mismo propietario guardó esta sección después de lo último que esta leyó (el aviso
    «storage» todavía no llegó), se une con la MISMA política (uneTresVias) antes de escribir: nunca se pisa lo suyo */
 function escribeLocal(clave, union){
@@ -1224,6 +1230,13 @@ var SIN_DATOS_PROPIOS = new Set();
    Estado de una sección en este equipo: «pendiente» (nunca recibida ni guardada: valores de fábrica, no son evidencia),
    «fallo» (llegó pero no se pudo aplicar), «vacia» (recibida o guardada, igual a fábrica) o «datos». */
 var FALLO_SECCION = new Set();
+/* 14.ª ronda (R13-AUD D.19/D.20): la marca es de CADA propietario y se guarda en su espacio (ma_8/<dueño>/fallo_sec): recargar,
+   cambiar de cuenta y volver, o reconectar, ya no la pierden (antes vivía solo en memoria y se vaciaba al cambiar de cuenta).
+   Si ni siquiera eso se puede guardar, sigue en memoria mientras la pestaña esté abierta (riesgo residual documentado). */
+function persisteFallo(){ try{ const k = ALM_PRE + DUENO + "/fallo_sec", v = [...FALLO_SECCION]; if(v.length) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); }catch(e){} }
+function cargaFallo(){ try{ const v = JSON.parse(localStorage.getItem(ALM_PRE + DUENO + "/fallo_sec") || "[]"); FALLO_SECCION = new Set(Array.isArray(v) ? v.filter(k=>CLAVES.includes(k)) : []); }catch(e){ FALLO_SECCION = new Set(); } }
+const sueltaFallo = k => { if(FALLO_SECCION.delete(k)) persisteFallo(); };
+cargaFallo();
 function estadoSeccion(k){
   if(FALLO_SECCION.has(k)) return "fallo";
   if(SIN_DATOS_PROPIOS && SIN_DATOS_PROPIOS.has(k)) return "pendiente";
@@ -1251,7 +1264,9 @@ function migraRevisionesSinProcedencia(){
     ALM.set("etq_v10", {fecha: new Date().toISOString(), pendientes: n}); if(n) guardar("alimentos"); }catch(e){} }
 function guardar(...claves){
   if(SIN_DATOS_PROPIOS) claves.forEach(c=>SIN_DATOS_PROPIOS.delete(c));
-  if(typeof FALLO_SECCION!=="undefined") claves.forEach(c=>FALLO_SECCION.delete(c));   // R12-03: lo que la persona guarda aquí es dato propio
+  /* 14.ª ronda (R13-AUD D.19): guardar ya NO suelta la marca de fallo (antes se borraba al llamar a guardar, aunque el
+     almacenamiento siguiera lleno, y también con los guardados automáticos al abrir la app). Lo que quedó en este equipo sigue
+     sin ser lo recibido: la marca se suelta solo cuando lo recibido se aplica y se guarda (aplicaSeccion), p. ej. al reconectar. */
   if(typeof COMPRA_MEMO!=="undefined") COMPRA_MEMO = null;   // QA fase 3: la compra estimada se recalcula tras cualquier cambio
   claves.forEach(c => sucio[c]=true);
   if(typeof marcaCambioSync === "function") marcaCambioSync(claves);
@@ -1272,7 +1287,7 @@ function guardar(...claves){
 let EN_CURSO = null;
 function guardaPendienteYa(){ let ok = true; const ks = new Set(Object.keys(sucio));
   if(EN_CURSO && EN_CURSO.d===DUENO){ EN_CURSO.k.forEach(k=>ks.add(k)); EN_CURSO.k.clear(); }   // 12.ª ronda (R11-04)
-  ks.forEach(c=>{ if(escribeLocal(c)) delete sucio[c]; else { sucio[c] = true; ok = false; } }); return ok; }   // 11.ª (R10-04): lo no escrito sigue pendiente
+  ks.forEach(c=>{ if(escribeLocal(c)){ delete sucio[c]; } else { sucio[c] = true; ok = false; } }); return ok; }   // 11.ª (R10-04): lo no escrito sigue pendiente
 /* 8.ª ronda (R7-04): cambio de propietario. Lo pendiente se guarda en el propietario ANTERIOR, se cancela toda
    sincronización en curso (SYNC_GEN; vigente() compara además el propietario) y se cargan los datos del nuevo (o los de
    fábrica): nada de uno queda en memoria ni se sube en el otro. Avisos, respaldo y cuarentena son de cada propietario. */
@@ -1285,7 +1300,7 @@ function cambiaDueno(nuevo){
   if(typeof SYNC_GEN!=="undefined") SYNC_GEN++;
   if(typeof SYNC_PROG!=="undefined") clearTimeout(SYNC_PROG);
   DUENO = nuevo; try{ localStorage.setItem(ALM_PRE + "dueno", nuevo); }catch(e){}
-  SIN_DATOS_PROPIOS.clear(); FALLO_SECCION.clear();
+  SIN_DATOS_PROPIOS.clear(); cargaFallo();   // 14.ª ronda (D.19): la marca de fallo es la de ESTA cuenta (guardada en su espacio)
   CLAVES.forEach(k=>{ const v = ALM.get(k), f = JSON.parse(JSON.stringify(S_FABRICA[k])); vioPestana(k, ALM.raw(k));
     if(v==null){ S[k] = f; SIN_DATOS_PROPIOS.add(k); } else S[k] = Array.isArray(f) || typeof f!=="object" ? v : Object.assign(f, v); });
   if(!S.tiendas || !S.tiendas.length) S.tiendas = TIENDAS_BASE;
@@ -2472,7 +2487,12 @@ function modalMenuBarato(){
   const r = usados.length ? armaMenuBarato({kcal, prot, fib:m.fib, min:minimos}, usados) : null;
   const fechas = Object.entries(SW.tiendas||{}).map(([t,v])=>`${t} ${fechaCorta(v.fecha)}`).join(" · ");
   let cuerpo;
-  if(!r) cuerpo = `<div class="tarjeta ajustada">Con estos alimentos no se puede llegar a <strong>${prot} g de proteína</strong> con
+  /* 14.ª ronda (R13-AUD C.15): si las restricciones del hogar dejaron productos fuera, se dice que NO HAY un menú SEGURO con lo
+     disponible y por qué (antes solo se sugería bajar la proteína, como si la causa fuera la meta) */
+  if(!r && (quitadosProd.length || quitados.length)) cuerpo = `<div class="tarjeta ajustada" data-mb-estado="sin_menu_seguro" data-mb-compra=""><strong>No hay un menú seguro con los productos disponibles.</strong>
+    Las restricciones del hogar dejan fuera ${quitadosProd.length ? `${quitadosProd.length} producto${quitadosProd.length===1 ? "" : "s"}` : ""}${quitadosProd.length && quitados.length ? " y " : ""}${quitados.length ? `${quitados.length} alimento${quitados.length===1 ? "" : "s"}` : ""} (abajo):
+    sin una etiqueta revisada (o su lista de ingredientes) no se puede asegurar que no tengan lo que el hogar no come. Revisa sus etiquetas en Alimentos; bajar la proteína o subir las calorías solo ayuda si con lo que queda se puede.</div>`;
+  else if(!r) cuerpo = `<div class="tarjeta ajustada">Con estos alimentos no se puede llegar a <strong>${prot} g de proteína</strong> con
     <strong>${kcal} kcal</strong> (y la grasa, fibra, verduras y fruta mínimas). Prueba con menos proteína o más calorías.</div>`;
   else {
     /* 5.ª ronda (R4-08): la primera compra descuenta lo que ya tienes en casa (la misma regla de la lista: lotes aptos,… (detalle: docs/QA_FASE_3.md) */
@@ -2682,6 +2702,20 @@ function tengoEnCasaPara(id, demandas){
   return {hay:true, g: r.usaG, usaG: r.usaG, comprarG: r.comprarG, sinCantidad: r.sinCantidad.length>0, noAptos: r.noAptos.length,
     desconocidos: r.desconocidos.length, noVerificados: r.noVerificados.length, pasos: r.pasos, saldos: r.saldos};
 }
+/* 14.ª ronda (R13-AUD B.6–B.12): UNA sola asignación de inventario para la lista, el resumen de compra, la cotización del plan y
+   las finanzas. Una demanda del plan se cubre (1) con lo que ya se cocinó PARA ESA comida (planUsos) o (2) con el stock que
+   QUEDA hoy (lotesDe: sin agotados, sin lo reservado, verificado, apto en la fecha, cantidad conocida). Lo comprado antes NO
+   cuenta por lo que se compró: lo que se consumió fuera del plan, se agotó, se reservó, venció o no se sabe cuánto es no cubre.
+   Cada gramo se asigna una vez: lo cocinado ya salió del lote y el stock se reparte una sola vez entre las demandas. */
+function cocinadoPlanDe(id){ const m = {};
+  (S.despensa||[]).filter(x=>x.alim===id).forEach(x=>Object.values(x.planUsos||{}).forEach(u=>{ if(u && u.f && u.ref!=null && n(u.g) > 0){ const k = u.f + "|" + u.ref; m[k] = (m[k]||0) + n(u.g); } }));
+  return m; }
+function asignaInventario(id, demandas){
+  const hechos = cocinadoPlanDe(id); let cocinadoG = 0;
+  const resto = demandas.map(d=>{ const k = d.fecha + "|" + d.ref, c = d.ref!=null ? Math.min(d.g, hechos[k]||0) : 0;
+    if(c > 0){ hechos[k] -= c; cocinadoG += c; } return Object.assign({}, d, {g: R6D(d.g - c)}); }).filter(d=>d.g > 1e-6);
+  return Object.assign({}, tengoEnCasaPara(id, resto), {cocinadoG});
+}
 function demandasDe(id, total){
   const ds = (ING_DIAS[id] || []).slice(), suma = ds.reduce((a,d)=>a+d.g, 0);
   const f0 = lunesISO(FECHA);   // 8.ª ronda (R7-14): sin fecha propia, el primer día de la semana del plan (no el día mirado)
@@ -2775,14 +2809,22 @@ function registraConsumo(x, cant){
   /* la base sin corrección a mano se deriva del lote (mismo lote = misma base en todos los equipos) */
   if(!x.base || x.base.c==null) { x.base = {ep: baseImplicita(x), c: n(x.cantidad)}; x.consumos = {}; }
   else normLote(x); x.consumos = x.consumos || {};
-  x.consumos[uid()] = R6D(cant); recalculaLote(x); }
+  const ev = uid(); x.consumos[ev] = R6D(cant); recalculaLote(x); return ev; }
 function recalculaLote(x){ x.cantidad = calcLote(x); if(x.cantidad <= 1e-6){ x.cantidad = 0; x.agotado = true; } else delete x.agotado;
   /* 8.ª ronda (R7-16): consumos que superan lo que había NO se esconden con el 0: se anota el exceso y la cantidad queda por revisar */
   const crudo = R6D(n(x.base && x.base.c) - Object.values(x.consumos||{}).reduce((a,v)=>a + n(v), 0));
   if(x.base && crudo < -1e-6){ x.excesoConsumo = -crudo; x.revisarCantidad = x.revisarCantidad || [0]; } else delete x.excesoConsumo; }
 /* combina dos versiones del mismo lote: con la misma base, se suman los eventos de consumo; con base distinta (alguien
    corrigió la cantidad a mano) gana la versión elegida por la sincronización */
+/* 14.ª ronda (R13-AUD B.7): el vínculo «este consumo fue para tal comida del plan» (planUsos: id del evento → {f, ref, g}) se une
+   como los consumos (por id de evento): ninguno de los dos equipos lo pierde. Sin vínculo, un consumo cuenta como FUERA del plan. */
 function uneLote(g0, o0){
+  const r = uneLote0(g0, o0);
+  if(r && typeof r==="object" && g0 && o0 && typeof g0==="object" && typeof o0==="object" && g0.alim===o0.alim && (g0.planUsos || o0.planUsos))
+    r.planUsos = Object.assign({}, o0.planUsos || {}, g0.planUsos || {}, r.planUsos || {});
+  return r;
+}
+function uneLote0(g0, o0){
   if(!g0 || !o0 || typeof g0!=="object" || typeof o0!=="object") return g0;
   /* 8.ª ronda (R7-16): el MISMO id usado para dos lotes distintos (otro alimento) no se mezcla: se conserva el otro dentro
      del lote y ambos quedan por revisar (no se usan como stock confirmado) */
@@ -2806,7 +2848,18 @@ function uneLote(g0, o0){
   return g;
 }
 /* Cocinar descuenta de la despensa lo que la receta usa (solo lo que está en gramos o unidades conocidas) */
-function descuentaReceta(rec, factor, fecha){
+/* 14.ª ronda (R13-AUD B.7): cocinar una receta del plan de ESTA semana se anota como consumo «del plan» de esa comida (la de hoy;
+   si no hay, la más cercana anterior de la semana que aún no se cocinó). Lo que no calza con ninguna comida del plan es consumo
+   FUERA del plan: no cubre lo que el plan pide. No se adivina hacia adelante (cocinar para el jueves es una sobra). */
+function comidaPlanCocinada(recId){
+  const hoy = hoyISO(), lun = lunesISO(FECHA); if(!recId || lunesISO(hoy)!==lun) return null;
+  const iHoy = (new Date(hoy + "T12:00:00").getDay() + 6) % 7;
+  const hechas = new Set((S.despensa||[]).flatMap(x=>Object.values(x.planUsos||{}).map(u=>u && u.f + "|" + u.ref)));
+  for(let i = iHoy; i >= 0; i--) for(const fr of (S.prefs.franjas||[])){ const s = slot(i, fr);
+    if(s && s.rec===recId && !s.sobraCasa){ const fe = F3.sumaDias(lun, i), ref = i + "|" + fr; if(!hechas.has(fe + "|" + ref)) return {fecha: fe, ref}; } }
+  return null;
+}
+function descuentaReceta(rec, factor, fecha, delPlan){
   const f = fecha || hoyISO(), hechos = [], faltas = [];   // R6-18: se cocina AHORA → fecha real de hoy
   (rec.ing||[]).forEach(i=>{
     let falta = n(i.g)*factor;
@@ -2821,7 +2874,8 @@ function descuentaReceta(rec, factor, fecha){
       /* 6.ª ronda (R5-11/R5-08): cada consumo es un EVENTO del lote (id propio) sobre una base fija; la cantidad = base −
          consumos. Dos equipos que consumen del mismo lote suman sus eventos al sincronizar (en cualquier orden). Un lote que
          llega a cero queda «agotado» (no se borra): su compra y su compromiso se conservan. */
-      registraConsumo(x, usa/div);
+      const ev = registraConsumo(x, usa/div);
+      if(delPlan && ev){ x.planUsos = x.planUsos || {}; x.planUsos[ev] = {f: delPlan.fecha, ref: delPlan.ref, g: R6D(usa)}; }   // R13-AUD B.7
       hechos.push(`${Math.round(usa)} g de ${x.nombre}`);
     });
     if(falta > 0.5){ const a = alimento(i.alim); faltas.push(`${Math.round(falta)} g de ${a ? nomCorto(a) : i.alim}`); }   // no había disponible: no se inventa
@@ -2946,15 +3000,18 @@ function vistaCompras(){
     // lo marcado como comprado ya está en la despensa: no se descuenta de su propia línea
     /* 13.ª ronda (R12-04): la línea marcada muestra lo COMPRADO; lo que falta va en una línea aparte («falta comprar») */
     const lm = marcados0.includes(id) ? lineaMarcada(id, demandasDe(id, mapa[id])) : null;
-    const t = lm ? {hay:false, g:null, comprarG: lm.compradoG} : marcados0.includes(id) ? {hay:false, g:null, comprarG: mapa[id]} : tengoEnCasaPara(id, demandasDe(id, mapa[id]));
-    const g = Math.max(0, t.comprarG);
+    const t = lm ? {hay:false, g:null, comprarG: lm.compradoG} : asignaInventario(id, demandasDe(id, mapa[id]));   // R13-AUD B: una sola asignación
+    const g = Math.max(0, t.comprarG), sinCant = !!lm && lm.compradoG <= 0.5, elegida = tiendaElegida(id);
+    (()=>{
+    /* R13-AUD B.10: marcado sin cantidad conocida (o de otra semana): queda marcado, sin monto inventado, y lo que el plan pide va
+       entero como «falta comprar» (salvo lo que de verdad queda en la despensa) */
+    if(sinCant){ (porCat[pasilloDe(a.cat)] = porCat[pasilloDe(a.cat)] || []).push({a, g:0, envases:null, costo:null, sobrante:null, tienda:null, ahorro:0, caro:null, tengo:{hay:false, g:0}, fechaP:null, op:null, sinCant:true}); return; }
     // QA fase 3 (auditoría): sin cantidad anotada NO se da por tenido (antes §67 no se pedía): se compra y se avisa
     if(t.sinCantidad) sinCantidad.push(a.nombre.split(",")[0]);
     if(g <= 0.5){ enCasa.push({a, g: mapa[id], tengo: t.usaG}); return; }
     necesita[id] = g;
     const ops = opcionesCompra(id, g);
     // tienda elegida para este producto, o "todo en una tienda"; si no tiene precio ahí, la más barata
-    const elegida = tiendaElegida(id);
     const mejor = (elegida && ops.find(o=>o.tienda===elegida)) || ops[0];
     let envases = null, costo = null, sobrante = null, tienda = null, ahorro = 0, caro = null, fechaP = null;
     if(mejor){
@@ -2969,6 +3026,7 @@ function vistaCompras(){
       if(ops.length > 1){ caro = ops[ops.length-1]; ahorro = Math.max(0, caro.costo - costo); ahorroTotal += ahorro; }
     } else { sinPrecio++; if(!marcados0.includes(id)) pendienteSinPrecio++; else marcadoSinPrecio.push(id); }
     (porCat[pasilloDe(a.cat)] = porCat[pasilloDe(a.cat)] || []).push({a,g,envases,costo,sobrante,tienda,ahorro,caro, tengo:t, fechaP, op:mejor});
+    })();
     if(lm && lm.faltaG > 0.5){   // R12-04: lo que falta además de lo ya comprado: pendiente, con su propio precio y su propio botón
       const gx = lm.faltaG, opx = opcionesCompra(id, gx), mx = (elegida && opx.find(o=>o.tienda===elegida)) || opx[0];
       const e = {a, g: gx, envases:null, costo:null, sobrante:null, tienda:null, ahorro:0, caro:null, tengo:{hay:false, g:0}, fechaP:null, op:mx || null, extra:true};
@@ -2976,7 +3034,7 @@ function vistaCompras(){
         totalLista += mx.costo; pendiente += mx.costo; usoSemana += (gx + mx.sobrante) > 0 ? mx.costo * gx/(gx + mx.sobrante) : mx.costo; }
       else { sinPrecio++; pendienteSinPrecio++; }
       necesita[id] = (necesita[id] || 0) + gx;
-      porCat[pasilloDe(a.cat)].push(e); }
+      (porCat[pasilloDe(a.cat)] = porCat[pasilloDe(a.cat)] || []).push(e); }
   });
   const ordenPas = PASILLOS.map(p=>p[0]+" "+p[1]).concat("🛒 Otros");
 
@@ -3068,7 +3126,7 @@ function vistaCompras(){
         return `<div class="item ${ok?"lista-ok":""}"${x.extra ? ` data-linea-extra="${esc(x.a.id)}"` : ""}>
           <div class="crece">
             <div class="tit">${esc(x.a.nombre)}${x.extra ? ` <span class="pastilla aviso">falta comprar: además de lo ya comprado</span>` : ""}</div>
-            <div class="chico" ${x.envases!=null || x.a.ref ? `data-tienda-item="${esc(x.a.id)}" data-tienda-g="${r0(x.g)}" style="cursor:pointer" role="button"` : ""}>${x.tengo && x.tengo.g ? `tienes ${r0(x.tengo.g)} g · ` : x.tengo && x.tengo.hay ? "tienes algo en casa (sin cantidad) · " : ""}${r0(x.g)} g por comprar${x.envases!=null
+            <div class="chico" ${x.envases!=null || x.a.ref ? `data-tienda-item="${esc(x.a.id)}" data-tienda-g="${r0(x.g)}" style="cursor:pointer" role="button"` : ""}>${x.tengo && x.tengo.g ? `tienes ${r0(x.tengo.g)} g · ` : x.tengo && x.tengo.hay ? "tienes algo en casa (sin cantidad) · " : ""}${x.sinCant ? "comprado, sin cantidad anotada: no se da por cubierto lo que pide el plan" : r0(x.g) + " g por comprar"}${x.sinCant ? "" : x.envases!=null
               ? ` · ${esc(textoEnvase(x.op))} en <u>${esc(x.tienda)}</u>${tiendaElegida(x.a.id)===x.tienda && (S.compras.tiendaItem||{})[x.a.id] ? " (elegida)" : ""}${x.sobrante>0 ? ` · sobran ${r0(x.sobrante)} g` : ""}${x.fechaP && esAntiguo({fecha:x.fechaP}) ? ` · <span class="pastilla aviso" title="precio del ${esc(fechaCorta(x.fechaP))}">precio de hace ${diasDesde(x.fechaP)} días</span>` : ""}${x.ahorro > 0 ? ` · ahorras ${clp(x.ahorro)} frente a ${esc(x.caro.tienda)}` : ""}`
               : " · sin precio registrado"}</div>
           </div>
@@ -6046,14 +6104,14 @@ function comprasMarcadasDe(id){
 function lineaMarcada(id, demandas){
   const cs = comprasMarcadasDe(id);
   /* sin compra de esta semana (marca de una versión anterior) o con una cantidad comprada desconocida: regla anterior (riesgo
-     residual registrado en docs/RONDA13_REGISTRO.md) */
-  if(!cs.length || cs.some(c=>!(n(c.g) > 0))) return null;
-  const propios = new Set(cs.map(c=>c.lote).filter(Boolean));
-  const otros = lotesDe(id).filter(x=>!propios.has(x.id));
-  const comprados = cs.map(c=>{ const x = c.lote ? (S.despensa||[]).find(z=>z.id===c.lote) : null;
-    return {id: c.lote || c.id, g: Math.round(n(c.g)), vence: (x && x.vence) || null, verificado: x ? x.verificado : true, desde: (x && x.desde) || null, lugar: (x && x.lugar) || "despensa", reservadoG: 0}; });
-  const r = F3.asignaLotes(otros.concat(comprados), demandas);
-  return {compradoG: comprados.reduce((a, x)=>a + x.g, 0), faltaG: Math.max(0, n(r.comprarG)), compras: cs.map(c=>c.id)};
+     residual registrado en docs/RONDA13_REGISTRO.md); 14.ª ronda: ya no se usa la regla anterior (ver abajo) */
+  /* 14.ª ronda (R13-AUD B.6): «ya comprado» es lo que se COMPRÓ (dinero comprometido); «falta comprar» sale de la asignación
+     única (asignaInventario): lo cocinado para esa comida del plan + lo que QUEDA en la despensa. Antes la cantidad comprada
+     se usaba como si siguiera en la despensa (comprado 100 g, consumido fuera del plan o reservado, nueva necesidad de 100 g:
+     $0 pendiente). Una marca sin compra de esta semana o sin cantidad ya no cubre la línea entera: compradoG = 0. */
+  const conG = cs.filter(c=>n(c.g) > 0), r = asignaInventario(id, demandas);
+  return {compradoG: conG.reduce((a, c)=>a + Math.round(n(c.g)), 0), sinCantidad: !cs.length || conG.length < cs.length,
+    faltaG: Math.max(0, n(r.comprarG)), cocinadoG: r.cocinadoG, compras: cs.map(c=>c.id)};
 }
 /* 6.ª ronda (R5-06): CONCILIACIÓN INDIVIDUAL. Cada compromiso guarda sus asignaciones (c.pagos = [{ref, monto}]); un pago
    reparte SU monto entre los compromisos (por fecha y hora de creación) y nunca cubre más de lo que pagó: un pago de $1.000
@@ -6231,8 +6289,7 @@ function resumenCompra(){
   Object.keys(mapa).filter(id=>!quit.includes(id)).forEach(id=>{
     /* 13.ª ronda (R12-04): la misma partición que la lista: lo ya comprado (confirmado) y lo que falta (pendiente) */
     const lm = marc.includes(id) ? lineaMarcada(id, demandasDe(id, mapa[id])) : null;
-    const partes = lm ? [[lm.compradoG, true], [lm.faltaG, false]]
-      : [[Math.max(0, (marc.includes(id) ? {comprarG: mapa[id]} : tengoEnCasaPara(id, demandasDe(id, mapa[id]))).comprarG), marc.includes(id)]];
+    const partes = lm ? [[lm.compradoG, true], [lm.faltaG, false]] : [[Math.max(0, asignaInventario(id, demandasDe(id, mapa[id])).comprarG), false]];   // R13-AUD B
     partes.forEach(([g, conf])=>{
       if(g <= 0.5) return;   // QA fase 3: solo stock cuantificado, verificado y apto en la fecha del consumo
       necesita[id] = (necesita[id] || 0) + g;
@@ -6513,11 +6570,22 @@ const SYNC_LLAVES = {};
 /* 8.ª ronda (R7-05): dos pestañas de la misma cuenta guardan el MISMO estado de sincronización. Antes cada una lo
    reemplazaba entero con su copia en memoria (una podía borrar la marca «falta subir» de la otra). Ahora se combinan:
    sellos y lápidas por registro (gana el sello mayor, que solo crece), revisiones por máximo y «falta subir» por unión. */
+/* 14.ª ronda (R13-NEW-02): la marca «falta subir» lleva el MOMENTO en que se marcó (reloj de este equipo, siempre creciente) y
+   cada sección guarda hasta qué momento quedó confirmada por el servidor (SYNC.limpio). Antes la marca era «1» y al combinar con
+   la copia guardada se unía siempre: borrarla tras subir no duraba (la copia guardada la volvía a poner) y «prefs» quedaba
+   pendiente para siempre. Una marca solo se borra si es ANTERIOR al sellado que se subió. */
+let SUCIO_T = 0;
+const tickSucio = () => (SUCIO_T = Math.max(SUCIO_T + 1, Date.now()));
+function limpiaSucio(k, t0){ SYNC.limpio = SYNC.limpio || {}; if(n(t0) > n(SYNC.limpio[k])) SYNC.limpio[k] = n(t0); if(SYNC.sucio && n(SYNC.sucio[k]) <= n(t0)) delete SYNC.sucio[k]; }
 function mezclaSync(dest, src){   // trae a «dest» (en el mismo objeto: las referencias de una sincronización en curso siguen valiendo) lo más nuevo de «src»
   if(!dest || !src || !src.codigo || (dest.codigo||null)!==(src.codigo||null)) return dest;
   dest.L = Math.max(n(dest.L), n(src.L));
   dest.rev = dest.rev || {}; Object.entries(src.rev||{}).forEach(([k,v])=>{ if(n(v) > n(dest.rev[k])) dest.rev[k] = v; });
-  dest.sucio = dest.sucio || {}; Object.keys(src.sucio||{}).forEach(k=>{ dest.sucio[k] = 1; });
+  /* R13-NEW-02: una marca de la otra copia se trae solo si es POSTERIOR a lo ya confirmado por el servidor para esa sección (lo
+     anterior ya se subió). Las marcas propias nunca se borran aquí: si otra pestaña marcó justo antes de un sellado de esta y sus
+     datos aún no llegaban, esa pestaña conserva su marca y lo sube en su propia sincronización (riesgo residual documentado). */
+  dest.limpio = dest.limpio || {}; Object.entries(src.limpio||{}).forEach(([k,v])=>{ if(n(v) > n(dest.limpio[k])) dest.limpio[k] = n(v); });
+  dest.sucio = dest.sucio || {}; Object.entries(src.sucio||{}).forEach(([k,v])=>{ if(n(v) > n(dest.limpio[k])) dest.sucio[k] = Math.max(n(dest.sucio[k]), n(v)); });
   dest.est = dest.est || {}; dest.tum = dest.tum || {};
   const sello = (x, k, c) => { const ex = ((x.est||{})[k]||{})[c], tx = ((x.tum||{})[k]||{})[c];
     const a = ex && [ex[1], ex[2]], b = tx && [tx[0], tx[1]]; return !a ? b : !b ? a : selloMayor(b, a) ? b : a; };
@@ -6987,8 +7055,15 @@ function uneAlimentoSeg(a, b, rev){
     cf = cf ? F3.uneConflicto(cf, nuevo) : nuevo; if(rev) rev("composición distinta entre versiones de «"+String(a.nombre||"").split(",")[0]+"»"); }
   if(cf) v.composicionConflicto = cf; else delete v.composicionConflicto;
   const vale = x => x.etiquetaOk && x.etiquetaOk.version===ver && !x.etiquetaOk.pendiente && procedenciaRevision(x.etiquetaOk, x);   // 11.ª (R10-02)
-  const ok = igual && vale(a) && vale(b) && (mismaPresentacion(presentacionRevisada(a.etiquetaOk), presentacionRevisada(b.etiquetaOk)) || (!presentacionRevisada(a.etiquetaOk) && !presentacionRevisada(b.etiquetaOk))) ? Object.assign({}, a.etiquetaOk, {alergias: interseca(a.etiquetaOk.alergias, b.etiquetaOk.alergias), fecha: [a.etiquetaOk.fecha, b.etiquetaOk.fecha].sort()[0] || null, version: ver}) : null;
-  if(ok && ok.alergias.length && !compConflictoVivo(v)) v.etiquetaOk = ok; else delete v.etiquetaOk;
+  /* 14.ª ronda (R13-AUD, bloque A.1): lo revisado es la INTERSECCIÓN de las dos revisiones, en alergias Y en las otras
+     restricciones (dieta, excluidos); antes «restricciones» se copiaba de «a» y el resultado dependía del orden de llegada.
+     La base del registro (sello, equipo, presentación) es la misma elija quien elija: la de menor JSON (determinista).
+     Una revisión que solo cubre restricciones (sin alergias) también vale: antes se borraba. */
+  const presOk = mismaPresentacion(presentacionRevisada(a.etiquetaOk), presentacionRevisada(b.etiquetaOk)) || (!presentacionRevisada(a.etiquetaOk) && !presentacionRevisada(b.etiquetaOk));
+  const base = igual && vale(a) && vale(b) && presOk ? [a.etiquetaOk, b.etiquetaOk].map(r=>[JSON.stringify(r), r]).sort((x, y)=>x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0)[0][1] : null;
+  const ok = base ? Object.assign({}, base, {alergias: interseca(a.etiquetaOk.alergias, b.etiquetaOk.alergias), restricciones: [...new Set(interseca(a.etiquetaOk.restricciones, b.etiquetaOk.restricciones))].sort(),
+    fecha: [a.etiquetaOk.fecha, b.etiquetaOk.fecha].sort()[0] || null, version: ver}) : null;
+  if(ok && (ok.alergias.length || ok.restricciones.length) && !compConflictoVivo(v)) v.etiquetaOk = ok; else delete v.etiquetaOk;
   return v; }
 /* 7.ª ronda (R6-01/R6-21): suma, registro por registro, las restricciones de «otra» versión de una sección (descompuesta) a
    la versión que «gana»: alergias, exclusiones y alérgenos se unen; la etapa protegida y el estilo más estricto se
@@ -7151,6 +7226,18 @@ function importaDinero(d, prefsAntes, comprasAntes){
 const compromisoDeMarca = c => !!c && !!c.alim;
 function masConsumido(a, b){
   if(a && b && a.base && b.base){ try{ return uneLote(a, b); }catch(e){} }
+  /* 14.ª ronda (R13-AUD D.23): si solo UNA copia tiene el historial de consumos (base + eventos, p. ej. la otra viene de una versión
+     anterior), se conserva ese historial y su vínculo con el plan; antes se elegía la copia por la cantidad y el historial se perdía.
+     Si la copia sin historial dice que queda MENOS (o que se agotó), hay evidencia contradictoria: la cantidad queda POR REVISAR
+     (no se usa como stock) con las dos versiones a la vista. */
+  if(a && b && typeof a==="object" && typeof b==="object" && (!!a.base)!==(!!b.base) && (!a.alim || !b.alim || a.alim===b.alim)){
+    const hc = a.base ? a : b, sc = hc===a ? b : a, r = JSON.parse(JSON.stringify(hc));
+    if(sc.planUsos) r.planUsos = Object.assign({}, sc.planUsos, r.planUsos || {});
+    const agz = x => agotadoLote(x) || (x.agotado && !(n(x.cantidad) > 0)), num = x => x.cantidad!=null && isFinite(Number(x.cantidad)) ? Number(x.cantidad) : null;
+    const cs = agz(sc) ? 0 : num(sc), ch = agz(r) ? 0 : num(r);
+    if(cs!=null && ch!=null && cs < ch - 1e-6){ r.revisarCantidad = [cs, ch]; r.versionesCantidad = [{c: cs, cantidad: cs, unidad: sc.unidad || null, sinHistorial: true}, {c: ch, cantidad: ch, unidad: r.unidad || null, consumos: Object.assign({}, r.consumos || {})}];
+      r.revisarHistorial = {motivo: "una copia de este lote dice que queda menos, pero no trae su historial de consumos: revisa cuánto queda", desde: hoyISO()}; }
+    return r; }
   const ag = x => !!x && (agotadoLote(x) || (x.agotado && !(n(x.cantidad) > 0)));
   if(ag(a) !== ag(b)) return ag(a) ? a : b;
   const ca = a && a.cantidad!=null && isFinite(Number(a.cantidad)) ? Number(a.cantidad) : null, cb = b && b.cantidad!=null && isFinite(Number(b.cantidad)) ? Number(b.cantidad) : null;
@@ -7297,20 +7384,20 @@ function aplicaSeccion0(k, v){
   if(k==="prefs" || k==="precios"){ saneaPresupuesto(S.prefs); saneaDinero(); }   // QA fase 3: lo sincronizado se valida igual
   if(typeof COMPRA_MEMO!=="undefined") COMPRA_MEMO = null;
   if(typeof CAL_MEMO!=="undefined") CAL_MEMO = new Map();
-  if(typeof FALLO_SECCION!=="undefined") FALLO_SECCION.delete(k);   // R12-03 (si falla abajo, se vuelve a marcar)
   /* 11.ª ronda (R10-04): si la sección no quedó escrita, se vuelve a lo que había (memoria = teléfono) y la vuelta se detiene:
      nada se da por aplicado sin estar guardado */
   if(!ALM.set(k, S[k])){ S[k] = prev; if(k==="prefs"){ S.plan = prevPlan; if(prevPlanRaw!=null) try{ localStorage.setItem(claveLocal("plan"), prevPlanRaw); }catch(_){} }
     restauraFotoSync(k);   // 12.ª ronda (R12-NEW-01)
     /* 13.ª ronda (R12-03): lo que queda en memoria NO es lo recibido: la sección queda «fallida» (y, si nunca tuvo datos propios,
        sigue «pendiente»), para que ninguna regla la tome como evidencia */
-    if(eraPendiente && SIN_DATOS_PROPIOS) SIN_DATOS_PROPIOS.add(k); if(typeof FALLO_SECCION!=="undefined") FALLO_SECCION.add(k);
+    if(eraPendiente && SIN_DATOS_PROPIOS) SIN_DATOS_PROPIOS.add(k); if(typeof FALLO_SECCION!=="undefined"){ FALLO_SECCION.add(k); persisteFallo(); }
     const e = new Error("No pude guardar en este teléfono lo recibido de «" + k + "» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."); e.almacenamiento = true; throw e; }
+  if(typeof sueltaFallo==="function") sueltaFallo(k);   // R12-03 · 14.ª ronda (D.19): solo después de guardar lo recibido
 }
 function marcaCambioSync(claves){
   if(!SYNC.codigo || (typeof CAMBIANDO_DUENO!=="undefined" && CAMBIANDO_DUENO)) return;
   SYNC.sucio = SYNC.sucio || {};
-  claves.forEach(c=>{ SYNC.sucio[c] = 1; SYNC_MOD[c] = (SYNC_MOD[c]||0) + 1; });
+  claves.forEach(c=>{ SYNC.sucio[c] = tickSucio(); SYNC_MOD[c] = (SYNC_MOD[c]||0) + 1; });
   guardaSync();
   clearTimeout(SYNC_PROG); SYNC_PROG = setTimeout(()=>sincroniza().catch(()=>{}), 4000);
 }
@@ -7344,8 +7431,11 @@ function sincroniza(){
       if(k==="plan") cierraCuarentena(false);   // R6-19: con perfil, prefs, alimentos y recetas ya combinados
       SYNC_FOTO = fotoSyncK(k);   // 12.ª ronda (R12-NEW-01)
       for(let intento = 0; intento < 5; intento++){
+        let t0 = tickSucio();   // R13-NEW-02: lo marcado hasta aquí queda cubierto por lo que se selle y se suba en este intento
         const revR = n(revs[k]), revL = n(SYNC.rev[k]);
-        if(revR && revR===revL && !SYNC.sucio[k] && SYNC.ok[k]) break;           // nada cambió aquí ni allá
+        if(revR && revR===revL && !SYNC.sucio[k] && SYNC.ok[k] && !FALLO_SECCION.has(k)) break;           // nada cambió aquí ni allá
+        /* 14.ª ronda (D.20): lo recibido que NO se pudo aplicar se vuelve a bajar al reconectar (antes la revisión ya contaba como vista) */
+        if(FALLO_SECCION.has(k) && revR && revR===revL){ SYNC.rev[k] = 0; continue; }
         let recs, rem = null, base = revR;
         if(intento===4){ pendiente = true; break; }                              // mucho movimiento: se reintenta enseguida
         if(SYNC.inicial && !SYNC.est[k]){
@@ -7378,8 +7468,8 @@ function sincroniza(){
             loc.push(...segExtra);
             aplicaSeccion(k, recompone(k, remR, S[k])); bajadas++; bloqSync.push(...validaPlanSync());
             SYNC.rev[k] = base; SYNC.ok[k] = firmaSync(k); baseSync(k, recCuenta);
-            if(loc.length || quitados.length){ SYNC.sucio[k] = 1; SYNC.ok[k] = null; revs[k] = base; guardaSync(); continue; }
-            delete SYNC.sucio[k]; break;
+            if(loc.length || quitados.length){ SYNC.sucio[k] = tickSucio(); SYNC.ok[k] = null; revs[k] = base; guardaSync(); continue; }
+            limpiaSucio(k, t0); break;
           }
           if(v1 && v1[k]){ const x = await leeV1(k, codigo, llave); if(!vigente()) throw corta(); if(x){ aplicaSeccion(k, conSeguridad(k, x.v, S[k], "restricciones de este equipo sumadas a las de la cuenta antigua")); bajadas++; bloqSync.push(...validaPlanSync()); } }
           (SYNC.est = SYNC.est||{})[k] = {};
@@ -7401,7 +7491,7 @@ function sincroniza(){
           rem = await descifraSync(r.j.partes.join(""), llave); if(!vigente()) throw corta();
           base = r.j.rev;
           /* QA fase 3 · 5.ª ronda (R4-01): si la persona cambió algo MIENTRAS se bajaba, se sella ahora (sin esperas entre… (detalle: docs/QA_FASE_3.md) */
-          if((SYNC_MOD[k]||0)!==mod0 || JSON.stringify(descompone(k, S[k]))!==JSON.stringify(recs)){ recs = sellaLocal(k); mod0 = SYNC_MOD[k]||0; }
+          if((SYNC_MOD[k]||0)!==mod0 || JSON.stringify(descompone(k, S[k]))!==JSON.stringify(recs)){ t0 = tickSucio(); recs = sellaLocal(k); mod0 = SYNC_MOD[k]||0; }
           const antes = JSON.stringify(recs), c = combinaSync(k, recs, rem);
           conflictos += c.conflictos.length;
           if(c.conflictos.length){ SYNC.conflictos = (SYNC.conflictos||[]).concat(c.conflictos.map(x=>Object.assign(x, {rev: base}))).slice(-50);
@@ -7426,8 +7516,8 @@ function sincroniza(){
         SYNC.rev[k] = base; SYNC.ok[k] = firmaSync(k); baseSync(k, recs); cierraPendientesBorrado(k);
         /* R4-01 / 6.ª ronda (R5-01): lo cambiado MIENTRAS se subía no estaba en lo subido: se vuelve a sellar y a subir en
            esta misma sincronización (reintento); si no alcanza, queda pendiente (también tras recargar: SYNC.sucio se guarda) */
-        if((SYNC_MOD[k]||0)!==mod0 || JSON.stringify(descompone(k, S[k]))!==JSON.stringify(recs)){ SYNC.sucio[k] = 1; SYNC.ok[k] = null; revs[k] = base; guardaSync();
-          if(intento < 3) continue; pendiente = true; } else delete SYNC.sucio[k];
+        if((SYNC_MOD[k]||0)!==mod0 || JSON.stringify(descompone(k, S[k]))!==JSON.stringify(recs)){ SYNC.sucio[k] = tickSucio(); SYNC.ok[k] = null; revs[k] = base; guardaSync();
+          if(intento < 3) continue; pendiente = true; } else limpiaSucio(k, t0);
         guardaSync();
         break;
       }
@@ -7636,7 +7726,7 @@ function modalSync(msg){
       if(deLocal || mismo) ALM.set("respaldo_antes_sync", respaldo);
       const pausa = ALM.get("sync_pausa");
       if(pausa && pausa.codigo===codigo){ SYNC = Object.assign({}, pausa); delete SYNC.pausa; delete SYNC.inicial;
-        SYNC.sucio = Object.fromEntries(CLAVES.map(k=>[k, 1])); ALM.del("sync_pausa"); }   // se revisa todo: lo cambiado mientras estaba desconectado también sube
+        SYNC.sucio = Object.fromEntries(CLAVES.map(k=>[k, tickSucio()])); ALM.del("sync_pausa"); }   // se revisa todo: lo cambiado mientras estaba desconectado también sube
       else { SYNC = Object.assign(ALM.get("sync") || {}, {codigo}); if(modo==="sumar" || !SYNC.est) SYNC.inicial = true; }
       SYNC_GEN++; guardaSync();
       try{ const r = await sincroniza(); render(); modalSync(`Equipo conectado: ${r.bajadas} sección(es) recibida(s). ${modo==="sumar" ? "Las restricciones de este equipo se sumaron a la cuenta (revísalas en Perfil)." : "Los datos que había antes en este equipo quedaron aparte, sin mezclarse."}`); }
@@ -9081,6 +9171,22 @@ const PUEDE_CONTENER = [
    a mano (verduras, frutas, carnes…, sin palabras de proceso) y una preparación PROPIA de la persona (origen «personal»,
    con sus ingredientes declarados por ella) se siguen evaluando por su nombre, ingredientes, alérgenos y trazas. */
 const refTabla = a => /^(fdc|inta):/.test(String(a && a.ref || ""));
+/* 14.ª ronda (R13-AUD, bloque A.3): el PREFIJO de la referencia (fdc:/inta:) no basta. Un alimento es «de una tabla de
+   composición» solo si su procedencia es real: con el catálogo cargado, la entrada existe y el nombre (y el original) es el
+   del catálogo; sin catálogo, la fuente anotada al copiarlo (desdeCatalogo) nombra ESA misma entrada. Además, la tabla
+   también tiene productos compuestos (vienesas, galletas, pan, salsas, apanados, polvo de hornear): esos son «procesado».
+   La CATEGORÍA (Abarrotes, Condimentos) no lo es: la sal, el orégano o el jugo de limón de la tabla son un solo alimento. */
+const COMPUESTO_TABLA = /apanad|empanizad|rebozad|rellen|salchich|vienesa|longaniza|chorizo|jamon|hamburgues|nugget|fiambre|\bpate\b|surimi|kanikama|galleta|\bpan\b|cereal|mezcla|\bmix\b|salsa|sopa|caldo|consome|aderez|marinad|adobad|sazonad|condimentad|saborizad|endulzad|azucarad|almibar|mermelada|untable|preparad[oa]|instantane|snack|chips|barra|leudante|polvo de hornear|curry|proteina en polvo|\bbread|\bbatter|\bsausage|\bfrankfurter|\bcookie|\bcracker|\bpatt(?:y|ies)\b|\bsauce|\bsoup|\bbroth|\bbouillon|\bseasoned|\bmarinated|\bsweetened|\bsyrup|\bprepared\b(?! with)|\bcandied|\bstuffed|\bdessert|\bcandy|\bpastry|\bpie\b|\bpizza|\bsandwich|\bburrito|\btaco|\blasagna|\bcasserole|\bentree|\bdish\b|\bformula\b|\bbaking powder|\bprotein powder/;
+const fuenteTabla = a => { const r = String(a && a.ref || ""), fu = String(a && a.fuente || "");
+  return /^fdc:/.test(r) ? new RegExp("FDC " + r.slice(4).replace(/[^0-9a-z-]/gi, "") + "(?![0-9])").test(fu) : /^inta:/.test(r) ? /INTA/.test(fu) : false; };
+function tablaVerificada(a){
+  if(!refTabla(a)) return false;
+  if(typeof CATALOGO!=="undefined" && CATALOGO && typeof catPorId==="function"){ const c = catPorId(a.ref);
+    return !!c && txtCampo(c.n)===txtCampo(a.nombre) && txtCampo(c.o)===txtCampo(a.nombreOriginal); }
+  return fuenteTabla(a);
+}
+const ORIGINAL_ELABORADO = /\b(?:fried|breaded|battered|coated|glazed|teriyaki|bbq|barbecue|smoked|cured|canned|processed|flavou?red|nuggets?|strips|fingers|tenders|patties|ready[- ]to|frozen meal|with sauce)\b/;
+const compuestoTabla = a => COMPUESTO_TABLA.test(sinTildes([a.nombre, a.nombreOriginal, a.variedad].map(txtCampo).join(" ")));
 /* R12-NEW-07 (P2): las palabras de proceso se buscan al COMIENZO de una palabra (con prefijos como «pre», «ultra», «semi», «en»):
    antes, dentro de cualquier palabra, «plátano» contenía «lata» y «pasado» contenía «asad», y un alimento simple anotado a
    mano pedía etiqueta (con alergias, quedaba fuera de las recetas). Lo procesado de verdad («en lata», «precocido»,
@@ -9089,7 +9195,8 @@ let PROC_RE = null;
 const procRe = () => PROC_RE || (PROC_RE = [PROCESADO, PROCESO_EXTRA].map(r=>new RegExp("(?:^|[^a-z0-9ñ])(?:pre|ultra|semi|sobre|re|en|multi|super|mini)?(?:" + r.source + ")")));
 const procesadoManual = a => { if(a.origen==="personal") return false; const t = sinTildes([a.nombre, a.nombreOriginal, a.variedad].map(txtCampo).join(" "));
   return muestraProceso(t) || !!txtCampo(a.marca) || CAT_PROCESADA.has(a.cat); };   // R12-08: la misma regla que la tienda
-const esEnvasado = a => !!a && (/^(ean:|sw:|off:)/.test(String(a.ref||"")) || a.envasado===true || (a.id!=="__producto" && !refTabla(a) && procesadoManual(a)));
+const esEnvasado = a => !!a && (/^(ean:|sw:|off:)/.test(String(a.ref||"")) || a.envasado===true
+  || (a.id!=="__producto" && (tablaVerificada(a) ? (compuestoTabla(a) || !!txtCampo(a.marca)) : procesadoManual(a))));   // R13-AUD A.3: en la tabla, la categoría no es evidencia; el producto compuesto sí
 /* 13.ª ronda (R12-02): CLASIFICACIÓN EXPLÍCITA DE LA COMPOSICIÓN de cada alimento. Antes era implícita («simple salvo que el
    nombre muestre proceso»): «Pollo rebozado», «Pollo inyectado», «Pechuga reconstituida», «Bocaditos crocantes» o una
    preparación propia sin ingredientes se daban por simples y compatibles con cualquier alergia. Ahora se exige EVIDENCIA
@@ -9117,10 +9224,30 @@ const DESCRIPTOR_NEUTRO = new Set(("crudo cruda crudos crudas maduro madura madu
   + "grado integral grano largo corto").split(" "));   // «Arroz grado 2», «Arroz integral grano largo»: descriptores de un solo ingrediente
 const CAT_ENTERA = new Set(["Verduras","Frutas","Legumbres","Cereales","Carnes","Pescados","Huevos","Lácteos","Frutos secos"]);
 const palabrasClase = v => sinTildes(txtCampo(v)).split(/[^a-z0-9ñ]+/).filter(Boolean);
-const palabraNeutra = w => PALABRAS_CANTIDAD.has(w) || DESCRIPTOR_NEUTRO.has(w) || /\d/.test(w);   // con dígitos: tamaño, código o lote
+/* 14.ª ronda (R13-AUD A.3): una palabra con números ya no se ignora por tener un dígito («omega3», «mani2», «x2sabor» dicen
+   algo del contenido). Es neutra solo si es un NÚMERO o una MEDIDA («2», «1kg», «500g», «3x160», «x6») o un CÓDIGO cuya parte
+   en letras es demasiado corta para nombrar un ingrediente (1–2 letras: «g1», «a23», «b12», códigos de lote o modelo), y las
+   palabras de 1–2 letras («XL», «AA» de los huevos, siglas), salvo «té», que sí nombra un ingrediente.
+   Riesgo residual (docs/RONDA14_REGISTRO.md): un código de 1–2 letras que sí signifique algo para la composición. */
+const palabraNeutra = w => PALABRAS_CANTIDAD.has(w) || DESCRIPTOR_NEUTRO.has(w) || /^\d+(?:[.,]\d+)?(?:kg|g|gr|grs|ml|cc|l|lt|un|und|x)?$/.test(w)
+  || /^x?\d+x\d+$/.test(w) || /^x\d+$/.test(w) || /^[a-zñ]{1,2}\d+[a-zñ]{0,2}$/.test(w) || (/^[a-zñ]{1,2}$/.test(w) && w!=="te");   // 1–2 letras («XL», «AA», siglas), salvo «té»
+/* lista de ingredientes declarada: cada elemento nombra algo (al menos una palabra de 3 letras) y ninguno es un comodín
+   («varios», «otros», «etc.», «condimentos», «no sé»…) que pueda esconder un alérgeno o un excluido */
+const COMODIN_ING = /^(?:varios|varias|otros?|otras?|etc|etcetera|ingredientes?|condimentos?|especias?|aditivos?|saborizantes?|aromas?|aromatizantes?|colorantes?|preservantes?|conservantes?|no se|nose|no lo se|desconocid[oa]s?|sin datos?|s\/?d|n\/?a|ninguno|nada|lo de siempre|lo que haya|cosas|de todo|mezcla|surtido)$/;
+function listaIngredientes(v){
+  const t = sinTildes(txtCampo(v)); if(!t) return {ok:false, motivo:"vacía"};
+  const items = t.split(/[,;\n\/]+|\s+y\s+|\s+e\s+/).map(x=>x.replace(/[().:*·-]+/g, " ").replace(/\s+/g, " ").trim()).filter(Boolean);
+  if(!items.length) return {ok:false, motivo:"vacía"};
+  const malo = items.find(x=>COMODIN_ING.test(x) || !/[a-zñ]{3,}/.test(x) || /\betc\b|\bentre otros\b|\by otros\b/.test(x));
+  return malo ? {ok:false, motivo:"«" + malo + "»"} : {ok:true, motivo:null, items};
+}
 const palabraSimple = w => SIMPLES_NOMBRE.has(w) || SIMPLES_NOMBRE.has(w.replace(/es$/, "")) || SIMPLES_NOMBRE.has(w.replace(/s$/, "")) || (/ces$/.test(w) && SIMPLES_NOMBRE.has(w.slice(0, -3) + "z"));
 function simpleIdentificado(a){
   const nom = palabrasClase(a.nombre).filter(w=>!palabraNeutra(w)); if(!nom.length || !nom.every(palabraSimple)) return false;
+  /* 14.ª ronda (R13-AUD A.3): el nombre ORIGINAL (si lo hay, a menudo en inglés: «Eggplant, raw») tampoco puede decir que es
+     otra cosa: ninguna señal de producto compuesto o elaborado, en español o en inglés («Pollo» · «Chicken nuggets») */
+  const no = sinTildes(txtCampo(a.nombreOriginal));
+  if(no && (COMPUESTO_TABLA.test(no) || ORIGINAL_ELABORADO.test(no) || muestraProceso(no))) return false;
   /* la variedad de una fruta, verdura o legumbre («Fuji», «Hass») no cambia su composición (las palabras de proceso ya se miraron);
      en carnes, pescados, cereales y lácteos la variedad también debe ser identificable («Pollo» · «rebozado» no lo es) */
   return ["Frutas","Verduras","Legumbres"].includes(a.cat) || palabrasClase(a.variedad).filter(w=>!palabraNeutra(w)).every(palabraSimple);
@@ -9128,15 +9255,21 @@ function simpleIdentificado(a){
 function clasificaComposicion(a){
   if(!a) return {clase:"desconocida", motivo:"ingrediente desconocido"};
   if(compConflictoVivo(a)) return {clase:"contradictoria", motivo:"composición distinta entre versiones"};
-  if(a.origen==="personal") return txtCampo(a.ingredientes) ? {clase:"preparacion", motivo:null} : {clase:"desconocida", motivo:"preparación propia sin lista de ingredientes"};
+  const li = listaIngredientes(a.ingredientes);   // R13-AUD A.3: un texto cualquiera no es una lista de ingredientes
+  if(a.origen==="personal") return li.ok ? {clase:"preparacion", motivo:null} : {clase:"desconocida", motivo: txtCampo(a.ingredientes) ? "lista de ingredientes incompleta o no identificable (" + li.motivo + ")" : "preparación propia sin lista de ingredientes"};
   if(esEnvasado(a)) return {clase:"procesado", motivo:null};
-  if(a.id==="__producto" || refTabla(a)) return {clase:"simple", motivo:null};   // fresco simple de la tienda (frescoSinEtiqueta) o tabla de composición
-  if(txtCampo(a.ingredientes)) return {clase:"preparacion", motivo:null};
+  if(a.id==="__producto" || tablaVerificada(a)) return {clase:"simple", motivo:null};   // fresco simple de la tienda (frescoSinEtiqueta) o tabla de composición VERIFICADA
+  if(li.ok) return {clase:"preparacion", motivo:null};
+  if(txtCampo(a.ingredientes)) return {clase:"desconocida", motivo:"lista de ingredientes incompleta o no identificable (" + li.motivo + ")"};
   if(CAT_ENTERA.has(a.cat) && simpleIdentificado(a)) return {clase:"simple", motivo:null};
   return {clase:"desconocida", motivo:"no se sabe qué contiene"};
 }
 /* restricciones del hogar que no son alergias (dieta e ítems excluidos de cada integrante), como claves de revisión */
-const otrasRestriccionesHogar = () => [...new Set(restriccionesHogar().flatMap(q=>[q.estilo ? "estilo:" + q.estilo : null].concat((q.excluye||[]).filter(Boolean).map(d=>"excluye:" + sinTildes(d)))).filter(Boolean))];
+/* 14.ª ronda (R14-NEW-01): un «estilo» cuenta como restricción (que pide evidencia de composición) solo si EXCLUYE ingredientes
+   (ESTILO_EXCLUYE: vegetariana, vegana…). Un hábito como «baja en carbohidratos» no excluye nada: antes pedía revisar la
+   etiqueta de cada procesado para esa «dieta» y cambiaba el plan (también el de un perfil protegido, que lo ignora). */
+const estiloExcluye = e => !!e && typeof ESTILO_EXCLUYE!=="undefined" && !!ESTILO_EXCLUYE[e];
+const otrasRestriccionesHogar = () => [...new Set(restriccionesHogar().flatMap(q=>[estiloExcluye(q.estilo) ? "estilo:" + q.estilo : null].concat((q.excluye||[]).filter(Boolean).map(d=>"excluye:" + sinTildes(d)))).filter(Boolean))];
 const textoRestriccion = k => /^estilo:/.test(k) ? "dieta " + k.slice(7) : k.replace(/^excluye:/, "");
 const etiquetaCubreR = (a, k) => etiquetaVigente(a) && (a.etiquetaOk.restricciones||[]).includes(k);
 const etiquetaCubre = (a, al) => etiquetaVigente(a) && (a.etiquetaOk.alergias||[]).map(sinTildes).includes(sinTildes(al));   // R7-02: solo la revisión de ESTA composición
@@ -9269,15 +9402,20 @@ function compatibilidad(rec, busca = alimento){   // busca: para revisar recetas
   if(hayRestr && faltaIng) motivos.push("ingrediente desconocido (no se puede asegurar que no tenga alérgenos)");
   if(hayRestr){ const cf = (rec.ing||[]).map(i=>busca(i.alim)).filter(compConflictoVivo);   // R7-02: dos composiciones distintas sin confirmar
     if(cf.length) motivos.push(`composición distinta entre versiones (${nomb(cf)}): confírmala en Alimentos`); }
-  /* evidencia según el TIPO de restricción (decisión D13-01, docs/RONDA13_REGISTRO.md): alergias y dietas dependen de
-     ingredientes ocultos → un procesado necesita revisión que las cubra; un alimento excluido es un alimento con nombre → un
-     procesado IDENTIFICADO se revisa por su nombre, marca e ingredientes publicados (como antes). Lo de composición
-     DESCONOCIDA (no se sabe ni qué es) necesita revisión para TODAS, también los excluidos. */
-  const dietas = otrasR.filter(k=>/^estilo:/.test(k));
+  /* evidencia según el TIPO de restricción (decisión D13-01, docs/RONDA13_REGISTRO.md; endurecida en la 14.ª ronda, abajo).
+     Lo de composición DESCONOCIDA (no se sabe ni qué es) necesita revisión para TODAS, también los excluidos. */
+  /* 14.ª ronda (R13-AUD A.2, D13-01 con la regla ESTRICTA del mandato): un alimento EXCLUIDO («nunca») es una restricción
+     obligatoria y un procesado puede tenerlo entre sus ingredientes aunque el nombre, la marca o el código de barras no lo
+     digan: eso NO es evidencia. Evidencia para un excluido = (1) una revisión que lo cubra o (2) una lista de ingredientes
+     PUBLICADA y completa (listaIngredientes: sin comodines como «aromas», «varios», «etc.»), contra la que se busca el
+     excluido más arriba. Alergias y dietas siguen pidiendo revisión (trazas, derivados ocultos). Antes (13.ª ronda) un
+     procesado identificado pasaba para un excluido mirando solo nombre y marca. */
   if(hayRestr){
     const cubre = (a, ks) => todasAl.every(al=>etiquetaCubre(a, al)) && ks.every(k=>etiquetaCubreR(a, k));
     const ings = (rec.ing||[]).map(i=>busca(i.alim)).filter(Boolean), clase = a => clasificaComposicion(a).clase;
-    const env = (todasAl.length || dietas.length) ? ings.filter(a=>clase(a)==="procesado" && !cubre(a, dietas)) : [], desc = ings.filter(a=>clase(a)==="desconocida" && !cubre(a, otrasR));
+    const excl = otrasR.filter(k=>!/^estilo:/.test(k)), dietas = otrasR.filter(k=>/^estilo:/.test(k));
+    const cubreProc = a => cubre(a, dietas) && excl.every(k=>etiquetaCubreR(a, k) || listaIngredientes(a.ingredientes).ok);
+    const env = ings.filter(a=>clase(a)==="procesado" && !cubreProc(a)), desc = ings.filter(a=>clase(a)==="desconocida" && !cubre(a, otrasR));
     if(env.length) motivos.push(`producto envasado sin revisar (${nomb(env)}): revisa su etiqueta y las trazas y márcalo en Alimentos`);
     if(desc.length) motivos.push(`composición desconocida (${nomb(desc)}): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos`);
   }
@@ -10215,6 +10353,15 @@ function estadoPlanActual(u){
   if(!u.huella || !u.versionPlan){ e.estado = "no_vigente"; e.aprobado = false; e.vigente = false; }
   e.versionPlan = ver; e.versionEvaluada = planCambiado ? ver : u.versionPlan || null; e.planCambiado = planCambiado;
   e.compra = compra; e.finanzas = fin; e.fixture = !!a.fixture;
+  /* 14.ª ronda (R13-AUD C.13/C.14): la semana TAL COMO ESTÁ pasa por la misma revisión que un candidato del planificador
+     (verificaCandidato: recetas que existen, seguridad de cada integrante, porciones válidas, porción de cada protegido). Antes
+     una semana base (sin presión o única) que no la pasaba se mostraba igual como «Semana armada», sin decir que no era válida.
+     Cuatro estados separados: generado · válido · factibilidad económica · adecuación nutricional (sin protocolo: UNKNOWN). */
+  let vv; try{ vv = verificaCandidato({plan: S.plan}, {plan: S.plan}); }catch(err){ vv = {ok:false, motivos:["no se pudo revisar"]}; }
+  e.valido = !!vv.ok; e.motivosValidez = vv.motivos || [];
+  if(!vv.ok){ e.aprobado = false; e.avisos = [`Esta semana no pasó su propia revisión (${e.motivosValidez.join(", ")}): no la presento como un plan válido. Corrige esas comidas o vuelve a armar la semana.`].concat(e.avisos || []); }
+  e.estadosPlan = {generado: Object.values(S.plan||{}).some(s=>s && s.rec), valido: e.valido, economico: compra ? compra.estado || null : null,
+    desembolso: fin && fin.pendiente!=null ? fin.pendiente : null, adecuacion: a.adecuacion || "UNKNOWN"};
   return e;
 }
 /* QA fase 3 · 3.ª ronda (C1): estado de una ALTERNATIVA (menú barato, menú por tienda) con el mismo motor: su compra… (detalle: docs/QA_FASE_3.md) */
@@ -10283,8 +10430,12 @@ function textoResumenPlan(u){
     <div class="fila sep"><strong>Semana armada el ${fechaCorta(u.fecha)}</strong><span class="chico">historial</span></div>${avisoEstadoPlan(ef)}</div>`;
   return `<div class="tarjeta destacada" id="resumen-plan">
     <div class="fila sep"><strong>✨ Semana armada · ${esc(modo)}</strong><span class="chico">${fechaCorta(u.fecha)}</span></div>
+    ${ef.valido===false ? `<div class="aviso" style="margin:.4rem 0 0" data-plan-no-valido="${esc(ef.motivosValidez.join("|"))}">⚠️ Esta semana no pasó su propia revisión (${esc(ef.motivosValidez.join(", "))}): no la presento como un plan válido. Corrige esas comidas o vuelve a armar la semana.</div>` : ""}
+    ${(()=>{ const ep = ef.estadosPlan || {}, eco = {dentro:"dentro del máximo", excede:"sobre el máximo", incompleta:"sin confirmar (faltan precios)", no_verificable:"no verificable", sin_limite:"sin límite", sin_limite_incompleta:"sin límite (faltan precios)"};
+      return `<div class="chico" style="margin-top:.3rem" data-estados-plan data-generado="${ep.generado ? "si" : "no"}" data-valido="${ep.valido ? "si" : "no"}" data-economico="${esc(ep.economico || "")}" data-adecuacion="${esc(ep.adecuacion || "UNKNOWN")}">
+        Plan generado: ${ep.generado ? "sí" : "no"} · Revisión del plan: ${ep.valido ? "la pasa" : "<strong>no la pasa</strong>"} · Presupuesto: ${esc(eco[ep.economico] || "sin calcular")} · Adecuación nutricional: ${ep.adecuacion==="PASS" ? "confirmada" : "sin confirmar (no hay un protocolo nutricional validado)"}</div>`; })()}
     <div class="chico" style="margin-top:.3rem">
-      Esta semana: ${u.nSinPrecio ? "≥ " : ""}<strong>${clp(gasto)}</strong>${u.caja!=null && u.caja < u.costo - 500 ? ` en caja (≈ ${clp(u.caja/7)} al día; con lo que ya tienes, la comida vale ${clp(u.costo)})` : ""} · ${sinMax ? "elegiste «Sin límite»: el plan no se limita por precio (puedes poner un máximo en Mi perfil)" : sinDatoU ? "Presupuesto sin configurar: no puedo decir si la semana cabe (anota un máximo en Mi perfil)" : `objetivo ${clp(u.objetivo)} · máximo ${clp(u.maximo)}`}
+      Esta semana: ${u.nSinPrecio ? "≥ " : ""}<strong>${clp(gasto)}</strong>${u.caja!=null && u.caja < u.costo - 500 ? ` en caja (≈ ${clp(u.caja/7)} al día; con lo que ya tienes, la comida vale ${clp(u.costo)})` : ""} · ${sinMax ? "elegiste «Sin límite»: el plan no se limita por precio (puedes poner un máximo en Mi perfil)" : sinDatoU ? "Presupuesto sin configurar: no puedo decir si la semana cabe (anota un máximo en Mi perfil)" : u.maxEstado===undefined ? `<span data-maximo-no-registrado>el máximo de ese momento no quedó registrado (lo armó una versión anterior): no lo supongo; revalida la semana para compararla con tu presupuesto actual</span>` : `objetivo ${clp(u.objetivo)} · máximo ${clp(u.maximo)}`}
       ${pastilla}
       ${compra!=null ? `<br>${u.yaComprados ? `Te falta comprar (ya marcaste ${u.yaComprados} producto${u.yaComprados>1?"s":""}; están en tu despensa)` : "Pagas hoy (envases completos)"}: ${u.compraSinPrecio ? "≥ " : ""}<strong>${clp(compra)}</strong>${compra > gasto + 500 ? " · lo que sobra queda en tu despensa" : ""}` : ""}
       · ${u.distintas} recetas distintas · ${seg ? "porciones generales" : "porciones ajustadas cada día a tu meta"}${u.porc!==1?` (hogar = ${String(u.porc).replace(".",",")} porciones)`:""}
@@ -10316,7 +10467,9 @@ function textoResumenPlan(u){
       return avisoEstadoPlan(ef) + `<div class="chico" role="note" style="margin:.4rem 0 0">${pp.protegido
         ? `No calculamos metas de calorías ni proteínas para este perfil (${esc(pp.motivos.join(", "))}): las porciones son las generales de cada receta. No te saltes comidas. Para una pauta propia, consulta a un profesional de salud (pediatra, matrona o nutricionista)${pp.motivos.includes("menor de 18 años") ? " junto a un adulto de confianza" : ""}.`
         : "Las calorías y proteínas son estimaciones generales para adultos (fórmula Mifflin-St Jeor), no una evaluación profesional ni un protocolo validado."}</div>`; })()}
-    ${(()=>{ const cc = u.comparacionCosto; if(!cc || cc.estado!=="inconclusa") return "";   // R12-06: la duda de costo queda a la vista
+    ${(()=>{ const cc = u.comparacionCosto; if(cc && cc.estado==="no_verificable")   // 14.ª ronda (R13-AUD E.25): tampoco se calla una comparación imposible
+        return `<div class="chico" role="note" data-comparacion-costo="no_verificable" style="margin:.4rem 0 0">No pude calcular el costo de una de las semanas que comparé (faltan precios o la lista de compras): no di ninguna por más barata y dejé ${cc.usada==="con_presion" ? "la más económica que sí pasó todas las revisiones" : "la semana sin presión de precio"}.</div>`;
+      if(!cc || cc.estado!=="inconclusa") return "";   // R12-06: la duda de costo queda a la vista
       return `<div class="chico" role="note" data-comparacion-costo="inconclusa" style="margin:.4rem 0 0">Comparé una semana más económica (al menos ${clp(cc.minimoA)} + ${cc.sinPrecioA} ingrediente(s) sin precio) con esta (al menos ${clp(cc.minimoB)}${cc.sinPrecioB ? ` + ${cc.sinPrecioB} sin precio` : ""}): con precios faltantes no se puede saber cuál cuesta menos, así que dejé esta. Pendiente: anota esos precios para comparar.</div>`; })()}
     ${cubre!=null ? `<div class="chico" style="margin:.4rem 0 0">Cobertura estimada: cerca del ${r0(cubre*100)} % de tus calorías estimadas por persona al día (promedio de los 7 días). Es una estimación, no una certificación.${u.suficienciaProtegida ? " No reduje las porciones para cuadrar el presupuesto." : ""}${u.referenciaLibre && u.presion ? ` Referencia sin presión de precio: ${clp(u.referenciaLibre.caja)} en caja.` : ""}</div>
       ${cubre < 1 ? `<button class="btn sec bloque" data-menu-barato style="margin-top:.5rem">💰 Ver un menú simple de menor costo para tus metas estimadas</button>` : ""}` : ""}
@@ -10650,9 +10803,9 @@ function conecta(){
   if($("#descuenta-desp")) $("#descuenta-desp").addEventListener("click", ()=>{
     const rec = receta(RECETA_ABIERTA); if(!rec) return;
     const factor = (PORCIONES_VISTA || rec.porciones || 1)/(rec.porciones || 1);
-    const hechos = descuentaReceta(rec, factor, hoyISO());
+    const delPlan = comidaPlanCocinada(rec.id), hechos = descuentaReceta(rec, factor, hoyISO(), delPlan);
     guardar("despensa"); render();
-    avisa((hechos.length ? "Descontado de tu despensa: " + hechos.join(", ") + "." : "Ningún ingrediente de tu despensa tiene cantidad en gramos o unidades; no se descontó nada.")
+    avisa((hechos.length ? "Descontado de tu despensa: " + hechos.join(", ") + (delPlan ? ` (para ${(S.prefs.franjas||[]).length > 1 ? delPlan.ref.split("|")[1].toLowerCase() + " del " : ""}${DIAS[+delPlan.ref.split("|")[0]].toLowerCase()} de tu plan).` : " (fuera de tu plan de esta semana: no cubre lo que el plan pide).") : "Ningún ingrediente de tu despensa tiene cantidad en gramos o unidades; no se descontó nada.")
       + (hechos.sinConfirmar ? " No descontó " + hechos.sinConfirmar.join(", ") + ": no está confirmado en tu despensa (confírmalo en Despensa)." : ""));
   });
   if($("#cocinada")) $("#cocinada").addEventListener("click", ()=>{

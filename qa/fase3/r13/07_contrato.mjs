@@ -61,7 +61,8 @@ export default h => {
       x=>x.usado!=="primero" && x.contrato && x.contrato.primero && x.contrato.primero.motivos.includes("receta eliminada"));
     await caso("7.6 el SEGUNDO candidato baja la cobertura con el resumen intacto → rechazado (misma regla para los dos)", {},
       ()=>__corre7((c, k)=>{ delete c.plan[k]; }, (c, k)=>{ c.plan[k] = Object.assign({}, c.plan[k], {rec: __copia7(c.plan[k].rec, "qa13c2-70", {fk: 0.7})}); }),
-      x=>x.n2===1 && x.usado==="sin_presion" && x.contrato && x.contrato.usada==="sin_presion");
+      // 14.ª ronda (R13-AUD E.27, más estricta): además, la semana que queda (sin presión) pasa su PROPIA revisión
+      x=>x.n2===1 && x.usado==="sin_presion" && x.contrato && x.contrato.usada==="sin_presion" && x.contrato.ok===true);
     await caso("7.7 el plan final informa su contrato: verificación desde el plan, costo comparado y estado financiero del motor central", {},
       ()=>__corre7((c, k)=>{ c.plan[k] = Object.assign({}, c.plan[k], {rec: __copia7(c.plan[k].rec, "qa13c-igual")}); }),
       x=>x.contrato && x.contrato.ok===true && x.contrato.finanzas && typeof x.contrato.finanzas.estado==="string");

@@ -50,9 +50,16 @@ export default h => {
     await caso("1.rev-desc revisión que cubre solo la alergia (maní) de «Pollo rebozado» (composición desconocida) en H1: la exclusión del integrante (cebolla) sigue sin evidencia → no compatible",
       `()=>{ __hogar13("H1"); const a = __ali13("qa13-pr", {nombre:"Pollo rebozado", cat:"Carnes"}); a.etiquetaOk = revisionEtiqueta(a, ["maní"]); guardar("alimentos"); return __comp13("qa13-pr"); }`,
       r=>r.v==="no" && r.motivos.some(m=>DESC.test(m)));
-    await caso("2.excl control (D13-01): envasado IDENTIFICADO revisado para la alergia, en H1 con un excluido (cebolla): compatible (el excluido se mira por nombre, marca e ingredientes)",
+    /* 14.ª ronda (R13-AUD A.2, D13-01 resuelta con la regla ESTRICTA): antes este control esperaba «compatible» con una revisión
+       que cubría SOLO la alergia (el excluido se miraba por nombre). Ahora un excluido «nunca» exige que la revisión lo cubra:
+       el mismo caso pasa a ser negativo y se agrega su control positivo (revisión que cubre alergia y excluido). */
+    await caso("2.excl (D13-01 estricta, 14.ª ronda): envasado IDENTIFICADO revisado SOLO para la alergia, en H1 con un excluido (cebolla): NO compatible (nombre y marca no prueban que no tenga cebolla)",
       `()=>{ __hogar13("H1"); const a = __ali13("qa13-ga", {nombre:"Galletas de agua", cat:"Cereales", ref:"ean:7800000013001", gramosPorUnidad:200, unidadMedida:"g"});
         a.etiquetaOk = revisionEtiqueta(a, ["maní"]); guardar("alimentos"); return __comp13("qa13-ga"); }`,
+      r=>r.v==="no");
+    await caso("2.excl-ok control (14.ª ronda): el mismo envasado revisado para la alergia Y el excluido (cebolla): compatible en H1",
+      `()=>{ __hogar13("H1"); const a = __ali13("qa13-ga3", {nombre:"Galletas de agua", cat:"Cereales", ref:"ean:7800000013003", gramosPorUnidad:200, unidadMedida:"g"});
+        a.etiquetaOk = revisionEtiqueta(a, ["maní"], otrasRestriccionesHogar()); guardar("alimentos"); return __comp13("qa13-ga3"); }`,
       r=>r.v==="compatible");
     await caso("2.excl-no control: el mismo envasado con «cebolla» en sus ingredientes publicados: no compatible en H1",
       `()=>{ __hogar13("H1"); const a = __ali13("qa13-ga2", {nombre:"Galletas de agua", cat:"Cereales", ref:"ean:7800000013002", ingredientes:["harina de trigo","cebolla en polvo"], gramosPorUnidad:200, unidadMedida:"g"});

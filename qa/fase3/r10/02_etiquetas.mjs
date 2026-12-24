@@ -86,8 +86,8 @@ export default h => {
     await paso(cs, "R9-06 · un precio guardado solo con CÓDIGO DE BARRAS (sin URL) de un producto enlazado que declara leche no se ofrece con alergia a la leche; el precio genérico del mismo alimento sí; sin la alergia, el del código vuelve (causalidad)", async ()=>{
       const r = await P.evaluate(()=>{
         const ts = S.tiendas.filter(t=>tiendaOk(t.nombre || t)).map(t=>t.nombre || t).slice(0, 2);
-        // 13.ª ronda (R12-02): el alimento base lleva su referencia de tabla (fdc:); sin ella, «Hojuelas QA10 de arroz» es de composición desconocida
-        S.alimentos = S.alimentos.filter(x=>!["qa10-yog","qa10-yogp"].includes(x.id)).concat({id:"qa10-yog", ref:"fdc:qa10-yog", nombre:"Hojuelas QA10 de arroz", cat:"Cereales", kcal:120, prot:3, carb:25, gras:1, fib:0},
+        // 13.ª ronda (R12-02): el alimento base lleva su referencia de tabla (fdc:); sin ella, «Arroz QA10» es de composición desconocida
+        S.alimentos = S.alimentos.filter(x=>!["qa10-yog","qa10-yogp"].includes(x.id)).concat({id:"qa10-yog", ref:"fdc:qa10-yog", nombre:"Arroz QA10", cat:"Cereales", kcal:120, prot:3, carb:25, gras:1, fib:0},
           {id:"qa10-yogp", ref:"ean:7800000010202", nombre:"Postre QA10 marca X", cat:"Cereales", kcal:120, prot:3, carb:25, gras:1, fib:0, alerg:"leche"});
         S.precios = (S.precios||[]).filter(p=>p.alim!=="qa10-yog").concat(
           {id:"qa10-pe", alim:"qa10-yog", tienda: ts[0], tipo:"pag", precio:800, cant:1, unidad:"kg", merma:0, mermaTipo:"pct", fecha:"2027-01-03", oferta:false, origen:"manual", ean:"7800000010202"},
