@@ -67,3 +67,4 @@ No está en el workflow semanal porque requiere las descargas USDA (data/raw/, n
 - 2026-12-23 · QA fase 3, 5.ª ronda: sin importaciones nuevas ni cambios de fuentes (lógica de la app y pruebas con datos sintéticos)
 - 2026-12-23 · QA fase 3, 10.ª ronda: sin importaciones nuevas ni cambios de fuentes. Al importar un RESPALDO (archivo de la persona), los pagos y compromisos que la app ya tenía se conservan (unión por id) y lo eliminado no revive.
 - 2026-12-24 · QA fase 3, 11.ª ronda: sin importaciones nuevas ni cambios de fuentes. Al importar un RESPALDO de la persona, lo que aquí estaba anulado o eliminado no vuelve a sumar y queda en «Eliminados por revisar».
+- 2026-12-24 · QA fase 3, 13.ª ronda: sin importaciones nuevas ni cambios de fuentes; el módulo de datos `app/datos/incrustados.js` no cambió. Observación de datos: «Nectarines, crudo» está en la categoría Bebidas del catálogo (no se corrige en esta ronda).

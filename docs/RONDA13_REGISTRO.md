@@ -333,7 +333,7 @@ Estados: PASS solo si la prueba se ejecutó y cumplió. NOT_RUN, BLOCKED, NO_APL
 | LIN-R13 | 10 de 12 | — |
 | ANU-R13 | 5.1, 5.3, 5.4 | — |
 | CMP-COSTO-R13 | 6.1 (decisión) | 6.2–6.5 (informe), 6.6 (función) |
-| CON-R13 | 7.1–7.6 | 7.7 (`contratoFinal`) |
+| CON-R13 | 7.1–7.6, 7.9 (7.9 falla en b6b7aa2 porque usa el candidato que no cumple; en la rama antes del arreglo, por R13-NEW-03) | 7.7 (`contratoFinal`) |
 | EME-R13 | 8.1, 8.3, 8.4, 8.5 | 8.2 (`modalEmergencia`; el error que mide sí existe) |
 | FRE-R13 | 9.1, 9.2 (9.5, 9.7 ya los corrigió R12-02) | — (mide conducta sin `clasificaComposicion`) |
 | PRE-R13 | 10.1–10.4, 10.6 | — |

@@ -1,6 +1,31 @@
 # Progreso
 
-## Estado actual (2026-12-24) — QA FASE 3 · 12.ª RONDA: ESTABILIZACIÓN PROFUNDA Y AUDITORÍA INTERNA (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+## Estado actual (2026-12-24) — QA FASE 3 · 13.ª RONDA: ESTABILIZACIÓN DE RAÍZ (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+- Mandato del propietario sobre `b6b7aa2` + `8725500`, recibido completo.
+- `qa/fase3/ronda13.mjs`, 12 grupos, 139 verificaciones:
+  - en `b6b7aa2`: 55 PASS / 83 FAIL / 1 NOT_RUN;
+  - en el código final: 138 PASS / 0 FAIL / 1 NOT_RUN (D1 real), repetida: igual.
+- Arreglos R12-01 … R12-10:
+  - dinero con incertidumbre explícita; composición desconocida ≠ compatible; secciones incompletas; «falta comprar» aunque
+    esté marcado; lote anulado; semanas con precios desconocidos no comparables; un contrato final para el planificador;
+  - una sola regla de «procesado» (plátano ya no es «lata»); «Presupuesto sin configurar» en vez de $0;
+  - aviso y exportación de emergencia cuando no se puede guardar.
+- Hallazgos nuevos:
+  - R13-NEW-01: prueba intermitente, corregida;
+  - R13-NEW-02: marca de pendiente de prefs, abierta y sin pérdida de datos;
+  - **R13-NEW-03**: regresión de esta ronda, el planificador se caía con perfiles protegidos bajo presión de precio.
+    La encontró la regresión completa y está corregida.
+- Regresión (segunda pasada): ronda3 … ronda12 sin ningún FAIL; matriz 26 PASS / 2 FAIL (C01, C02: calendario 2027);
+  pytest 93 + 1 omitida. HTML 1.004.656 bytes (47,9 % del límite); módulo de datos sin cambio.
+- Preparado y NO activado: mínimo global de protocolo en el Worker (`PROTO_MINIMO_GLOBAL`).
+- Detalle en docs/QA_FASE_3.md §19 y docs/RONDA13_REGISTRO.md.
+- **Próxima acción:**
+  - auditoría independiente del propietario;
+  - decisiones: D13-01, activar el mínimo global, D1 de prueba;
+  - validación manual M1–M6 (teléfonos y lectores de pantalla);
+  - No fusionar, no publicar y no integrar el PR #5 sin autorización.
+
+## Estado anterior (2026-12-24) — QA FASE 3 · 12.ª RONDA: ESTABILIZACIÓN PROFUNDA Y AUDITORÍA INTERNA (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
 - Mandato del propietario sobre `4bcb714` + `a57138e`, recibido completo (bloques A a Q).
 - `qa/fase3/ronda12.mjs`, 9 grupos, 160 verificaciones:
   - en `4bcb714`: 55 PASS / 104 FAIL / 1 NO_APLICA;

@@ -2556,3 +2556,110 @@ D1 real de Cloudflare. Todo se probó en Chromium sin interfaz, con servidores l
 - R12-NEW-07: un procesado escrito pegado con un prefijo no previsto no se detecta por la palabra (siguen categoría y marca).
 - El menú barato calcula su compra con sus propios productos (`compraHogarMenu`): no es un plan de recetas.
 - Las mutaciones E2 y E6 son equivalentes: esas líneas quedan como defensa de respaldo sin prueba que las distinga.
+
+## 19. Decimotercera ronda — estabilización de raíz (mandato del propietario sobre `b6b7aa2` + evidencia `8725500`)
+
+Mandato «Ronda 13», recibido completo. PR #4 sigue en **borrador**: no se fusionó, no se publicó, no se integró el PR #5,
+no se agregaron funcionalidades, no se activó el protocolo de adecuación nutricional, no se aumentó ninguna tolerancia
+(siguen 2 pp en calorías y 1 pp en proteína) y no se debilitó, borró ni ocultó ninguna prueba. Todo usa datos y cuentas
+sintéticos y servidores locales sobre SQLite en memoria (nunca producción ni datos reales). No se tocó la infraestructura
+de producción: el mínimo global de protocolo quedó preparado e INACTIVO. Bitácora completa, con una ficha por hallazgo
+(causa raíz, repro en b6b7aa2, archivo/línea, corrección, prueba negativa, control, antes/después, riesgo residual):
+`docs/RONDA13_REGISTRO.md`.
+
+- Base auditada: copia inmutable de `b6b7aa2` (`git archive`), con su propio servidor (`worker/`).
+- Código final: commit `1ca00aa`, HTML SHA-256 `2f44715795cdabfc43ba891c20427e35cd64726b805205e6f9ac8c463061755d` (1.004.656 bytes; 1.004.656 de 2.097.152 bytes (47.9 %) · quedan 1.092.496 · OK).
+- Módulo de datos `app/datos/incrustados.js`: sin cambio (huella verificada con `node scripts/integridad.mjs --verificar`).
+
+### 19.1 Qué se probó y cómo
+- `qa/fase3/ronda13.mjs` + `qa/fase3/r13/*.mjs` (12 grupos). Opciones `--solo`, `--app`, `--worker`, `--salida`.
+- «Antes» = la copia de b6b7aa2 con las MISMAS pruebas (`resultado_ronda13_antes.json`); «después» = la rama
+  (`resultado_ronda13.json`), repetida una segunda vez (`regresion_r13/repeticion_ronda13.json`).
+- Tabla generada con `python3 qa/fase3/tabla_r13.py`:
+
+| Grupo | Antes (b6b7aa2) | Después |
+|---|---|---|
+| FIN-R13 | 10 FAIL / 8 PASS | 18 PASS |
+| CMP-R13 | 22 FAIL / 5 PASS | 27 PASS |
+| SEC-R13 | 6 FAIL / 5 PASS | 11 PASS |
+| LIN-R13 | 10 FAIL / 2 PASS | 12 PASS |
+| ANU-R13 | 3 FAIL / 4 PASS | 7 PASS |
+| CMP-COSTO-R13 | 7 FAIL / 4 PASS | 11 PASS |
+| CON-R13 | 8 FAIL / 3 PASS | 11 PASS |
+| EME-R13 | 5 FAIL / 2 PASS | 7 PASS |
+| FRE-R13 | 4 FAIL / 5 PASS | 9 PASS |
+| PRE-R13 | 5 FAIL / 1 PASS | 6 PASS |
+| SIMP-R13 | 12 PASS | 12 PASS |
+| PRO-R13 | 3 FAIL / 1 NOT_RUN / 4 PASS | 1 NOT_RUN / 7 PASS |
+| **Total** | 83 FAIL / 1 NOT_RUN / 55 PASS | 1 NOT_RUN / 138 PASS |
+
+### 19.2 Hallazgos (fichas completas en `docs/RONDA13_REGISTRO.md`)
+| Id | Prio. | Qué pasaba en b6b7aa2 | Corrección | Prueba negativa | Estado real |
+|---|---|---|---|---|---|
+| R12-01 | P0 | una alternativa con precios desconocidos o pagos inciertos podía darse por «dentro del máximo» | incertidumbre explícita en el motor financiero central | FIN-R13 | corregido |
+| R12-02 | P0 | un alimento de composición desconocida podía pasar por compatible | clasificación explícita (simple / identificado / desconocido); D13-01 pendiente | CMP-R13 | corregido |
+| R12-03 | P0 | una sección incompleta (despensa pendiente) dejaba compras recibidas sin vínculo | la reconciliación espera la sección completa | SEC-R13 | corregido |
+| R12-04 | P0 | marcar comprado ocultaba la cantidad que aún faltaba | «falta comprar: además de lo ya comprado» con su costo | LIN-R13 | corregido |
+| R12-05 | P1 | el lote de una compra anulada se combinaba antes de mirar la anulación | la anulación se revisa primero; con uso → «por revisar» | ANU-R13 | corregido |
+| R12-06 | P1 | igual NÚMERO de precios desconocidos hacía «comparables» dos semanas | `comparaDesembolso`: solo «cierta» sin desconocidos | CMP-COSTO-R13 | corregido |
+| R12-07 | P1 | el primer candidato se juzgaba por su propio resumen | contrato final único (`verificaCandidato`) | CON-R13 | corregido |
+| R12-08 | P2 | «plátano» contenía «lata» en la tienda; «nectarina» era «néctar» a mano | una sola regla de proceso, por palabra | FRE-R13 | corregido |
+| R12-09 | P2 | máximo sin anotar se veía como «$0» y «sin límite» como «Te pasas» | `maxSemanaUI`: cero / monto / sin configurar / sin límite | PRE-R13 | corregido |
+| R12-10 | P1 | con el almacenamiento caído no se avisaba ni había cómo exportar | estado persistente/temporal, aviso antes de cerrar, exportación de emergencia | EME-R13 | corregido |
+| R13-NEW-01 | prueba | SIM-R7 L fallaba a veces por esperar una sola vez | espera hasta 8 s; mismo esperado | — | corregido |
+| R13-NEW-02 | P2 | «prefs» queda marcada como pendiente tras sincronizar (ya en b6b7aa2) | **no corregido** (fuera del mandato; sin pérdida de datos) | — | abierto |
+| R13-NEW-03 | P0 | **regresión de esta ronda** (R12-07): el planificador se caía con perfiles protegidos bajo presión de precio | sin segundo intento con `seg` | CON-R13 7.9 | corregido |
+
+### 19.3 Auditoría de pruebas
+- Las pruebas históricas se conservan. Las modificadas en esta ronda (diff completo: `qa/fase3/regresion_r13/pruebas_historicas.diff`):
+  `ronda7.mjs` (SIM-R7 L espera hasta 8 s, mismo esperado), `r12/09_perfiles.mjs` r1 (plurales en «-es»: solo más
+  estricta), `r12/02_etiquetas.mjs` J.2 (pan amasado ahora es desconocido por R12-02; lo que protege no cambia),
+  fixtures con referencias `fdc:` (R12-02) y `tests/test_db.py` (lista de globales copiadas tal cual del HTML).
+- r4 y r5 de SIM-R12 miden coherencia entre pantallas del mismo motor, no valores independientes; SIMP-R13 13.6–13.9
+  agrega esperados calculados en la prueba. SIMP-R13 tiene 12 verificaciones (el mensaje del commit 6b3fa57 dice «13/13»
+  por error; la cifra correcta es 12/12).
+- Negativas que detectan un error real vs. las que fallan en b6b7aa2 solo por un campo nuevo: tabla en el registro.
+- NOT_RUN, BLOCKED, NO_APLICA y AUSENTE se cuentan aparte y nunca como PASS.
+
+### 19.4 Regresión completa (segunda pasada sobre el código final; `qa/fase3/regresion_r13/`)
+| Archivo | total | PASS | FAIL | NOT_RUN | BLOCKED | NO_APLICA | AUSENTE |
+|---|---|---|---|---|---|---|---|
+| repeticion_ronda13 | 139 | 138 | 0 | 1 | 0 | 0 | 0 |
+| resultado_matriz | 34 | 26 | 2 | 5 | 1 | 0 | 0 |
+| resultado_ronda10 | 71 | 71 | 0 | 0 | 0 | 0 | 0 |
+| resultado_ronda11 | 65 | 65 | 0 | 0 | 0 | 0 | 0 |
+| resultado_ronda12 | 160 | 159 | 0 | 0 | 0 | 1 | 0 |
+| resultado_ronda3 | 102 | 100 | 0 | 1 | 1 | 0 | 0 |
+| resultado_ronda4 | 87 | 82 | 0 | 4 | 1 | 0 | 0 |
+| resultado_ronda5 | 55 | 53 | 0 | 1 | 1 | 0 | 0 |
+| resultado_ronda6 | 81 | 78 | 0 | 1 | 2 | 0 | 0 |
+| resultado_ronda7 | 112 | 111 | 0 | 0 | 1 | 0 | 0 |
+| resultado_ronda8 | 293 | 288 | 0 | 0 | 1 | 3 | 1 |
+| resultado_ronda9 | 55 | 55 | 0 | 0 | 0 | 0 | 0 |
+
+- pytest: 93 passed, 1 skipped in 299.05s (0:04:59).
+- Matriz de 34 casos: 26 PASS / 2 FAIL / 5 NOT_RUN / 1 BLOCKED (C01, C02 = calendario 2027, fuera de esta rama por instrucción, igual que en la ronda 12).
+- La primera pasada (antes de corregir R13-NEW-03) está en `qa/fase3/regresion_r13/primera_pasada/`: pytest 87 / 6 FAIL
+  y matriz 25 / 3 FAIL (P09). Causa y corrección de cada fallo: registro, «Primera pasada de la regresión completa».
+
+### 19.5 Trabajo externo preparado (nada activado)
+- **Mínimo global de protocolo:** `PROTO_MINIMO_GLOBAL` en el Worker; sin la variable no cambia nada. PRO-R13: 7 PASS +
+  1 NOT_RUN (D1 real). Activarlo es una decisión del propietario (pasos y reversión en el registro).
+- **D1 real:** plan para una base y un Worker de PRUEBA separados; NOT_RUN, necesita autorización.
+- **Safari/WebKit, iPhone, Android, VoiceOver, TalkBack, NVDA:** BLOQUEADOS en este entorno; instrucciones manuales M1–M6
+  en el registro. Nada se declara probado.
+
+### 19.6 Decisiones pendientes del propietario
+1. **D13-01:** con un alimento EXCLUIDO (no alergia), un procesado identificado se revisa por nombre/marca/ingredientes
+   publicados sin exigir revisión de etiqueta; lo desconocido sí la exige. Confirmar o pedir la regla más estricta.
+2. **Activar el mínimo global de protocolo en producción** (deja a las apps antiguas sin poder escribir hasta actualizarse).
+3. **D1 de prueba** (crea recursos en la cuenta de Cloudflare).
+
+### 19.7 Riesgos conocidos
+- R13-NEW-02 abierto (marca de pendiente de «prefs»).
+- `beforeunload` puede no mostrarse en iPhone/Safari ni sin interacción previa: la exportación de emergencia es la
+  salida real, y no se promete recuperación sin copia.
+- Listas cerradas de alimentos simples y de raíces de proceso: lo que no esté queda «desconocido» (pide revisión).
+- «Nectarines, crudo» está en la categoría Bebidas del catálogo (módulo de datos sin cambio en esta ronda).
+- En las pruebas aisladas del planificador (pytest) sin `miembrosHogar`, el contrato no revisa la porción de los
+  protegidos; en la app completa siempre lo hace.
