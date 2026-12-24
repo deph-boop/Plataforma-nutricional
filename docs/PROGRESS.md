@@ -1,6 +1,28 @@
 # Progreso
 
-## Estado actual (2026-12-23) — QA FASE 3 · 10.ª RONDA: ESTABILIZACIÓN INTEGRAL Y CIERRE DE ERRORES (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+## Estado actual (2026-12-24) — QA FASE 3 · 11.ª RONDA: ESTABILIZACIÓN INTEGRAL (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+- Mandato del propietario sobre `ec45a95` + `86cc3d4`, recibido completo (bloques A a G).
+- `qa/fase3/ronda11.mjs`, 4 grupos, 65 verificaciones:
+  - en `ec45a95`: 18 PASS / 46 FAIL / 1 NO_APLICA;
+  - en el código final: 65 PASS / 0 FAIL.
+- Arreglos R10-01 … R10-10:
+  - privacidad: un espacio de una cuenta no se adopta para otra; errores 500/503/inválido/caído ya no abren datos;
+    operaciones pendientes se cancelan al cambiar de cuenta; cuarentena con procedencia y sesión confirmada;
+  - etiquetas: la revisión necesita procedencia y envase al USARSE; ficha completa del producto sin conexión; precio
+    manual concreto verificado;
+  - persistencia: la cola de «eliminados por revisar» no se pierde si el almacenamiento falla (aviso y reintento);
+  - dinero: importar o recuperar no revive lo anulado o eliminado (queda «por revisar»); el planificador usa el motor
+    central (40.000 / 30.000 / 8.000 / 5.000 → 43.000, exceso 3.000, nunca «cabe»); segundo intento con 3 comprobaciones.
+- Regresión (segunda pasada): ronda3 … ronda10 sin ningún FAIL; ESQ-R8 R7-24 F y ronda3 r3_c2 estables (3 de 3 cada una);
+  matriz 26 PASS / 2 FAIL (C01, C02 del PR #5) igual que antes; pytest 93 + 1; auditoría 0 errores.
+- HTML 931.705 bytes (44,4 % del límite); módulo de datos sin cambio. Detalle en docs/QA_FASE_3.md §17 y
+  docs/RONDA11_REGISTRO.md.
+- **Próxima acción:**
+  - auditoría independiente del propietario (ChatGPT u otra);
+  - validación externa (Safari/WebKit, lectores de pantalla, teléfonos reales, D1 real);
+  - No fusionar, no publicar y no integrar el PR #5 sin autorización.
+
+## Estado anterior (2026-12-23) — QA FASE 3 · 10.ª RONDA: ESTABILIZACIÓN INTEGRAL Y CIERRE DE ERRORES (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
 - Mandato del propietario sobre `a3a0eac` + `b08d6b7`, recibido completo (bloques A a F).
 - `qa/fase3/ronda10.mjs`, 6 grupos, 71 verificaciones:
   - en `a3a0eac`: 35 PASS / 36 FAIL;

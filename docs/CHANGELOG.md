@@ -1,4 +1,19 @@
 # Cambios
+## 2026-12-24 · QA fase 3 · 11.ª ronda, estabilización integral (rama qa/fase-3-p0, borrador, sin publicar)
+- R10-01/R10-07: `espacioDeOtraCuenta` (un espacio de una cuenta no se adopta para otra), `preguntaSesion` (solo 404 o
+  «abierto» = sin cuentas; 500/503/inválido/caído bloquean la pestaña y reintentan), `cierraEnServidor`, `marcaCuenta` /
+  `mismaCuenta` (lo pendiente, la importación y la sincronización se cancelan si cambió la cuenta), cuarentena con
+  procedencia y sesión confirmada.
+- R10-02/R10-03/R10-06: `procedenciaRevision` al usar la revisión; ficha del precio completa (`fichaPrecio`, `uneFichas`);
+  revisión sin envase no vale frente a un envase publicado; `precioConcreto` reconoce precios manuales concretos.
+- R10-04: `falloAlmacen` (aviso y reintento), `exigeColaGuardada`, `vuelcaBorrados` solo vacía lo verificado, ids por
+  propietario.
+- R10-05/R10-08: `uneCompromisosDeOtraEpoca`, `gastoEliminado`, `apartaEliminados`: importar o recuperar no revive lo
+  anulado o eliminado; queda en «Eliminados por revisar».
+- R10-09: factibilidad del planificador por `F3.finanzasAlternativa`; segundo intento con seguridad, cobertura y costo real.
+- Pruebas: `qa/fase3/ronda11.mjs` + `qa/fase3/r11/`, `qa/fase3/tabla_r11.py`; entorno de ESQ-R8 R7-24 F y r3_c2; datos de
+  entrada de controles positivos históricos con procedencia (ver QA_FASE_3 §17.8).
+- Versión `2026-12-29-r11` (caché del service worker `ma-2026-12-29-r11`). HTML 931.705 bytes.
 ## 2026-12-23 · QA fase 3 · 10.ª ronda, estabilización integral y cierre de errores (rama qa/fase-3-p0, borrador, sin publicar)
 - R9-01: `uneRegistro` une campo por campo; un campo de seguridad cuyo cambio quita protección no se pliega solo (queda
   la protección y un aviso). Dos composiciones distintas quedan en conflicto hasta una resolución explícita. Base por

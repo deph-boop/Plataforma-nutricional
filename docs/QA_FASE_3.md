@@ -1737,3 +1737,358 @@ cifras salen de `qa/fase3/regresion_r10/` (JSON y registros de cada suite).
 - **Validación externa:** Safari/WebKit, lectores de pantalla, teléfonos reales y Cloudflare D1 real. No se probaron.
 - **C01 y C02** de la matriz son la vista mensual del PR #5 (no integrado).
 - La autorización para fusionar o publicar es del propietario, después de una nueva auditoría independiente.
+
+## 17. Undécima ronda — estabilización integral (mandato del propietario sobre `ec45a95` + evidencia `86cc3d4`)
+
+Mandato «Ronda 11», recibido completo (bloques A a G). Se trabajó por causa común: A (privacidad), B (etiquetas), C
+(persistencia), D/E (dinero y planificador), F (pruebas intermitentes) y G (arquitectura). No se fusionó, no se publicó
+y no se tocó el PR #5. No se agregaron funciones comerciales, recetas, imágenes ni integraciones. No se activó ningún
+protocolo nutricional (adecuación sigue APAGADA). No se aumentó ninguna tolerancia. Ninguna afirmación de una prueba
+anterior se quitó ni se relajó; los DATOS de entrada de algunos controles positivos se actualizaron (ver 17.8). Todo usa
+datos y cuentas sintéticos y servidores locales de prueba (nunca producción).
+
+### 17.1 Qué se probó y cómo
+- `qa/fase3/ronda11.mjs` es el arnés de la 10.ª ronda (mismas ayudas, `versionApp`, servidores) con la carpeta
+  `qa/fase3/r11/` y la opción `--r11=<carpeta>`.
+- Servidores: sincronización (`worker/index.js`) y cuentas REAL (`worker/acceso.js`) sobre SQLite en memoria. No es el
+  D1 de Cloudflare.
+- La misma batería corrió sobre una copia de `ec45a95` (antes) y sobre el código final (después).
+- Cuatro grupos:
+  - **CTA-R11 (R10-01, R10-07), 19 verificaciones.** Cuentas sintéticas A y B en el mismo navegador; un observador guarda
+    todo texto que la pantalla llegó a mostrar; se revisan pantalla, almacenamiento y cada petición de sincronización.
+  - **ETQ-R11 (R10-02, R10-03, R10-06), 18.** Revisión sin procedencia por cuatro caminos, ficha sin conexión y tras
+    recargar, envase, precio manual concreto, referencias genéricas, seis rutas y perfiles protegidos.
+  - **COL-R11 (R10-04), 9.** Falla de almacenamiento inyectada (`QuotaExceededError`) con la sincronización real.
+  - **DIN-R11 (R10-05, R10-08, R10-09), 19.** Exportar → anular → importar (y variantes), recuperar el respaldo interno,
+    importar y sincronizar en tres equipos, y el planificador con 9 presupuestos más la búsqueda real del segundo intento.
+
+### 17.2 Resultados antes / después (generado por `python3 qa/fase3/tabla_r11.py`)
+| Grupo | Hallazgo | Antes (ec45a95) | Después |
+|---|---|---|---|
+| CTA-R11 | R10-01 · R10-07 | 16 FAIL / 3 PASS | 19 PASS |
+| ETQ-R11 | R10-02 · R10-03 · R10-06 | 13 FAIL / 5 PASS | 18 PASS |
+| COL-R11 | R10-04 | 3 FAIL / 6 PASS | 9 PASS |
+| DIN-R11 | R10-05 · R10-08 · R10-09 | 14 FAIL / 1 NO_APLICA / 4 PASS | 19 PASS |
+| **Total** | | 46 FAIL / 1 NO_APLICA / 18 PASS | 65 PASS |
+
+Cambios de estado (antes → después):
+- CTA-R11: FAIL → PASS · R10-01 · dos pestañas de A en el mismo teléfono; la pestaña 2 cambia DIRECTO a la cuenta B: la pestaña 1 deja de mostrar datos (su cambio pendiente qu
+- CTA-R11: FAIL → PASS · R10-07 · cambio de cuenta en la MISMA pestaña con una escritura pendiente (A cambió algo hace 50 ms y la sesión pasa a B): lo pendiente queda en A, na
+- CTA-R11: FAIL → PASS · R10-07 · cambio de cuenta MIENTRAS se lee un respaldo elegido en la cuenta A (lectura del archivo en curso): no se importa nada en B ni en A
+- CTA-R11: FAIL → PASS · R10-07 · cambio de cuenta con la pregunta «¿reemplazar con el respaldo?» ABIERTA (elegido en A) y la persona confirma después: no se importa nada en B
+- CTA-R11: FAIL → PASS · R10-07 · al abrir, la verificación de sesión recibe error 500: no se muestra NADA del espacio de A (ni un instante), no sincroniza y los datos de A si
+- CTA-R11: FAIL → PASS · R10-07 · al abrir, la verificación de sesión recibe error 503: no se muestra NADA del espacio de A (ni un instante), no sincroniza y los datos de A si
+- CTA-R11: FAIL → PASS · R10-07 · al abrir, la verificación de sesión recibe una respuesta inválida (HTML): no se muestra NADA del espacio de A (ni un instante), no sincroniza
+- CTA-R11: FAIL → PASS · R10-07 · al abrir, la verificación de sesión recibe servidor inaccesible (conexión rechazada, con internet): no se muestra NADA del espacio de A (ni u
+- CTA-R11: FAIL → PASS · R10-07 · al abrir, la verificación de sesión recibe error 500: no se muestra NADA del espacio de A (ni un instante), no sincroniza y los datos de A si
+- CTA-R11: FAIL → PASS · R10-07 · al abrir, la verificación de sesión recibe error 503: no se muestra NADA del espacio de A (ni un instante), no sincroniza y los datos de A si
+- CTA-R11: FAIL → PASS · R10-07 · al abrir, la verificación de sesión recibe una respuesta inválida (HTML): no se muestra NADA del espacio de A (ni un instante), no sincroniza
+- CTA-R11: FAIL → PASS · R10-07 · al abrir, la verificación de sesión recibe servidor inaccesible (conexión rechazada, con internet): no se muestra NADA del espacio de A (ni u
+- CTA-R11: FAIL → PASS · R10-07 (control positivo) · sin internet (navigator.onLine = false y sin respuesta): sigue la última sesión NO cerrada de A en este teléfono, pero no 
+- CTA-R11: FAIL → PASS · R10-07 · A cierra sesión y el aviso al servidor FALLA (la cookie sobrevive); al volver a abrir: no se reabre la cuenta de A, la sesión queda cerrada e
+- CTA-R11: FAIL → PASS · R10-07 · lo que escribió una versión antigua SIN propietario demostrable (cuarentena sin candidato): la administración del sitio NO ve su contenido (s
+- CTA-R11: FAIL → PASS · R10-07 · cuarentena con candidato «local» mientras la sesión NO está confirmada (sin internet, última sesión de A no cerrada): no se abre su contenido
+- ETQ-R11: FAIL → PASS · R10-02 · IMPORTAR un respaldo cuya revisión antigua tiene la huella correcta pero NO tiene procedencia (llega con la migración ya terminada): no da co
+- ETQ-R11: FAIL → PASS · R10-02 · la misma revisión sin procedencia llega por SINCRONIZACIÓN (se aplica la sección «alimentos» recibida de otro equipo): no da compatibilidad
+- ETQ-R11: FAIL → PASS · R10-02 · la misma revisión vuelve al RESTAURAR un registro desde «Eliminados por revisar»: no da compatibilidad
+- ETQ-R11: FAIL → PASS · R10-02 · la revisión sin procedencia queda guardada por EDICIÓN directa y se RECARGA la app (la migración no vuelve a correr): sigue sin dar compatibi
+- ETQ-R11: FAIL → PASS · R10-02 · una revisión con procedencia de OTRO producto (otro id de alimento) no se aplica a éste
+- ETQ-R11: FAIL → PASS · R10-03 · producto del catálogo → precio guardado → SIN conexión y tras RECARGAR (composición): misma marca, mismo código y envase; la tienda publica i
+- ETQ-R11: FAIL → PASS · R10-03 · producto del catálogo → precio guardado → SIN conexión y tras RECARGAR (alérgenos): la tienda publica el campo «alergenos» con leche. En líne
+- ETQ-R11: FAIL → PASS · R10-03 · producto del catálogo → precio guardado → SIN conexión y tras RECARGAR (marca): la tienda publica OTRA marca que la declarada en el producto 
+- ETQ-R11: FAIL → PASS · R10-03 · producto del catálogo → precio guardado → SIN conexión y tras RECARGAR (envase): el mismo código, pero un envase de 500 g (se revisó el de 30
+- ETQ-R11: FAIL → PASS · R10-03 · revisión que NO dice qué envase se revisó (producto sin tamaño anotado) frente a un envase publicado de 500 g: la revisión no se puede demost
+- ETQ-R11: FAIL → PASS · R10-06 · precio MANUAL de un producto concreto sin URL ni código («Manjar QA11», marca declarada, alérgenos «leche»): no se ofrece con alergia a la le
+- ETQ-R11: FAIL → PASS · R10-06 · un precio de referencia GENÉRICO (ODEPA / mediana online: solo su nota) sigue disponible con la alergia y NO certifica ningún producto (no es
+- ETQ-R11: FAIL → PASS · R10-02 · seis rutas (menú barato, menú por tienda, sustituciones, lista de compras, mayorista, granel) con revisión antigua SIN procedencia: el produc
+- COL-R11: FAIL → PASS · R10-04 #4 · falla escribir «Eliminados por revisar» (sección prefs) al VOLCAR la copia y la pestaña se cierra: la operación sigue en la cola y se vuel
+- COL-R11: FAIL → PASS · R10-04 #6 · dos cuentas en el mismo navegador con el MISMO registro y la misma versión: los ids de sus operaciones no chocan; volcar en una no saca de
+- COL-R11: FAIL → PASS · R10-04 #9 · la persona cambia su presupuesto con el espacio LLENO: la pantalla avisa que no se pudo guardar, el cambio sigue pendiente y se guarda sol
+- DIN-R11: FAIL → PASS · R10-05 · compromiso de $8.000 → exportar → desmarcar (anulado) → importar ese respaldo: el compromiso NO vuelve; presupuesto antes 43.000/exceso 3.000
+- DIN-R11: FAIL → PASS · R10-05 · lo mismo SIN CONEXIÓN (el teléfono sin internet al importar): el compromiso anulado no vuelve
+- DIN-R11: FAIL → PASS · R10-05 · con la LISTA LOCAL VACÍA (el compromiso se eliminó y la sincronización dejó su lápida): importar el respaldo antiguo no lo revive
+- DIN-R11: FAIL → PASS · R10-05 · con OTROS compromisos: después del respaldo se anula el de $8.000 y se crea uno nuevo de $2.000; importar: el de 8.000 sigue anulado y el de 
+- DIN-R11: FAIL → PASS · R10-08 · RECUPERAR el respaldo interno previo a la sincronización: un pago eliminado aquí (lista de eliminados) y el compromiso de $8.000 anulado aquí
+- DIN-R11: FAIL → PASS · R10-09 · caso del propietario en el PLANIFICADOR: máximo 40.000, pagado 30.000, compromisos 8.000: la semana planificada (costo real > 2.000) EXCEDE (
+- DIN-R11: FAIL → PASS · R10-09 (control) · presupuesto NORMAL (200.000, sin pagos ni compromisos): la semana cabe (motor central «dentro», cabe = true) y no aparece el aviso
+- DIN-R11: FAIL → PASS · R10-09 · presupuesto REDUCIDO (1.000): excede, cabe = false, aviso; la suficiencia no se rebaja (mismo número de comidas que con presupuesto normal) y
+- DIN-R11: FAIL → PASS · R10-09 · presupuesto CERO (sin dinero nuevo): nunca «cabe» si la semana cuesta algo
+- DIN-R11: FAIL → PASS · R10-09 · presupuesto DESCONOCIDO / sin límite: cabe = null (no se puede afirmar que cabe ni que excede)
+- DIN-R11: FAIL → PASS · R10-09 · compromisos PENDIENTES solos (máximo 40.000, sin pagos, comprometido 39.000): la semana planificada excede
+- DIN-R11: FAIL → PASS · R10-09 · hogar con alergia a la leche: toda receta del plan es compatible (seguridad revisada en el plan final) y la factibilidad sigue saliendo del m
+- DIN-R11: FAIL → PASS · R10-09 · el segundo intento (pisoEstricto) SE EJECUTA de verdad: se buscan presupuestos hasta que el planificador lo usa (catálogo completo de recetas
+- DIN-R11: NO_APLICA → PASS · R10-09 · segundo intento del planificador (pisoEstricto): si se ejecutó, se anotan las TRES comprobaciones independientes (seguridad, cobertura, costo
+- DIN-R11: FAIL → PASS · R10-05 · importar y DESPUÉS sincronizar: A tenía el compromiso de $8.000 sincronizado, exporta, lo anula, sincroniza, importa el respaldo y sincroniza
+
+| Hallazgo | Antes (ec45a95) | Después |
+|---|---|---|
+| R10-01 | 1 FAIL / 1 PASS | 2 PASS |
+| R10-02 | 6 FAIL / 2 PASS | 8 PASS |
+| R10-03 | 5 FAIL / 2 PASS | 7 PASS |
+| R10-04 | 3 FAIL / 6 PASS | 9 PASS |
+| R10-05 | 5 FAIL / 3 PASS | 8 PASS |
+| R10-06 | 2 FAIL | 2 PASS |
+| R10-07 | 15 FAIL / 2 PASS | 17 PASS |
+| R10-08 | 1 FAIL | 1 PASS |
+| R10-09 | 8 FAIL / 1 NO_APLICA / 1 PASS | 10 PASS |
+| control / regresión (ETQ-R11) | 1 PASS | 1 PASS |
+
+### 17.3 Hallazgo por hallazgo (R10-01 … R10-10)
+Líneas: «ec45a95» es la base auditada; «ahora» es el código de esta ronda (`app/Mi alimentacion v1.4.html`, salvo que se
+diga otro archivo). La prueba negativa y el control positivo están en `qa/fase3/r11/`; el resultado antes/después sale de
+`resultado_ronda11_antes.json` y `resultado_ronda11.json`.
+
+#### R10-01 · Un espacio que ya fue de una cuenta lo adopta otra (P0, privacidad)
+- **Causa raíz.** `adoptaLocal` adoptaba el espacio local de la última sesión para quien entrara, sin mirar si ese espacio
+  ya estaba atado a otra cuenta (`cuenta_acceso`). Con A sin sesión (cookie vencida) y B entrando directo, B heredaba
+  el espacio de A.
+- **Archivo y línea.** ec45a95: llamadas a `adoptaLocal` en 1175, 1218 y 1234. Ahora: `espacioDeOtraCuenta` 1199,
+  `adoptaLocal` 1200, `marcaCuenta`/`mismaCuenta` 1226–1227.
+- **Reproducción sobre ec45a95.** CTA-R11 caso 1 y caso 2 (dos pestañas de A; la 2 pasa directo a B).
+- **Prueba negativa.** B no puede ver, copiar ni subir NADA de A: se revisa la pantalla (un observador guarda todo texto
+  que se llegó a mostrar), el almacenamiento y cada petición de sincronización. Marcador ficticio «Zorquiluma».
+- **Antes.** Caso 2 FAIL: la pestaña de B recibió la alergia ficticia de A («Zorquiluma») y su presupuesto (detalle en
+  `resultado_ronda11_antes.json`). Caso 1 ya pasaba en ec45a95.
+- **Corrección.** `adoptaLocal` rechaza espacios de otra cuenta (`espacioDeOtraCuenta`); cada operación anota la cuenta y
+  su generación (`CUENTA_GEN`) y se cancela si cambió (`mismaCuenta`); el aviso `storage` bloquea la pestaña cuando otra
+  pestaña cambia de cuenta.
+- **Después.** PASS.
+- **Control positivo.** A vuelve a entrar y recupera todo (mismo caso 1).
+- **Riesgo pendiente.** Una versión ANTIGUA de la app guardada en la caché del teléfono y abierta sin internet no tiene
+  esta regla (ver 17.7).
+- **Estado.** Corregido y probado en Chromium.
+
+#### R10-02 · Revisión de etiqueta antigua sin procedencia aprueba compatibilidad (P0, alergias)
+- **Causa raíz.** La procedencia se exigía solo durante una migración (`migraRevisionesSinProcedencia`). Una revisión sin
+  procedencia que llegaba DESPUÉS (importar, sincronizar, restaurar, editar) se usaba igual.
+- **Archivo y línea.** ec45a95: `etiquetaVigente` 8618. Ahora: `procedenciaRevision` 8762, `etiquetaVigente` 8764 (y en
+  `uneAlimentoSeg`, `vale`).
+- **Reproducción.** ETQ-R11: el mismo producto con una revisión con huella correcta pero sin `equipo` ni producto, por
+  importación, sincronización, restauración y edición + recarga; revisión de otro producto; seis rutas.
+- **Antes.** FAIL en los cuatro caminos, en «otro producto» y en las seis rutas.
+- **Corrección.** La validación ocurre al USAR la revisión: exige equipo y que el producto revisado sea éste
+  (`procedenciaRevision`). Una sola política para todos los caminos.
+- **Después.** PASS.
+- **Control positivo.** «Revisé el envase» en este equipo: compatible y sigue al recargar; seis rutas con revisión
+  legítima: el producto se ofrece.
+- **Riesgo pendiente.** Una revisión legítima hecha con una versión antigua queda pendiente y hay que volver a revisarla
+  (es lo seguro; se explica en la pantalla).
+- **Estado.** Corregido y probado.
+
+#### R10-03 · La ficha del producto se pierde sin conexión o al recargar (P0, alergias)
+- **Causa raíz.** `fichaPrecio` guardaba solo parte de la ficha (sin marca, nombre original, ingredientes, alérgenos,
+  trazas ni envase). Sin conexión la app comparaba contra una ficha incompleta y lo ausente pasaba como «sin alérgenos».
+  Además, una revisión que no decía qué envase se revisó valía para cualquier envase.
+- **Archivo y línea.** ec45a95: `fichaPrecio` 1391, `otroEnvase` 4202. Ahora: `fichaPrecio` 1460, `uneFichas` 1465,
+  `precioProductoSeguro` 1482, `otroEnvase` 4287.
+- **Reproducción.** ETQ-R11: producto del catálogo → precio guardado → sin conexión y recargar, con composición,
+  alérgenos, trazas, marca o envase distintos de lo revisado; revisión sin envase frente a un envase publicado de 500 g.
+- **Antes.** FAIL en composición, alérgenos, marca, envase y «revisión sin envase» (trazas ya pasaba).
+- **Corrección.** La ficha guardada conserva código, marca, nombre original, ingredientes, alérgenos, trazas, nombre del
+  producto, envase y unidad; `uneFichas` junta lo guardado y lo publicado sin perder texto de composición; si el envase
+  publicado se conoce y el revisado no, la revisión no aplica.
+- **Después.** PASS.
+- **Control positivo.** Exactamente el producto revisado: se ofrece en línea, sin conexión y tras recargar.
+- **Estado.** Corregido y probado.
+
+#### R10-04 · La cola de «Eliminados por revisar» se pierde si el almacenamiento falla (P0, persistencia)
+- **Causa raíz.** `ALM.set` tragaba el error de almacenamiento lleno; la cola se daba por guardada; `vuelcaBorrados` la
+  vaciaba aunque «Eliminados por revisar» no se hubiera escrito; los ids de operación de dos cuentas podían chocar.
+- **Archivo y línea.** ec45a95: temporizador de `guardar` 1145, `guardaColaBorrados` 6295, `vuelcaBorrados` 6312,
+  `aplicaSeccion` 6843. Ahora: `falloAlmacen` 1046, `guardaPendienteYa` 1171, `guardaColaBorrados` 6387,
+  `exigeColaGuardada` 6393, `vuelcaBorrados` 6414, `aplicaSeccion` 6958.
+- **Reproducción.** COL-R11 con falla inyectada (`QuotaExceededError`), sincronización y servidor reales.
+- **Antes.** FAIL en #4 (pérdida silenciosa de la copia), #6 (choque de ids entre cuentas) y #9 (presupuesto cambiado con
+  el espacio lleno sin aviso ni reintento).
+- **Corrección.** El fallo se avisa (una vez por minuto) y lo no guardado sigue pendiente y se reintenta; la sección no se
+  aplica ni se sube si su cola no quedó guardada; la cola se vacía solo cuando «Eliminados por revisar» quedó escrito y
+  verificado; ids por propietario.
+- **Después.** PASS 9/9.
+- **Control positivo.** Con espacio, la copia aparece UNA vez en A, en B (dos recargas) y en un tercer equipo.
+- **Estado.** Corregido y probado.
+
+#### R10-05 · Importar un respaldo revive compromisos anulados y gastos eliminados (P0, dinero)
+- **Causa raíz.** `importaDinero` reemplazaba la lista de compromisos por la del archivo y sumaba gastos que aquí ya se
+  habían eliminado (había lápida de sincronización).
+- **Archivo y línea.** ec45a95: `importaDinero` 6767, `uneCompromiso` 5811. Ahora: `gastoEliminado` 6875,
+  `compromisoEliminado` 6876, `uneCompromisosDeOtraEpoca` 6877, `apartaEliminados` 6888, `importaDinero` 6890,
+  `uneCompromiso` 5905 (gana la anulación más antigua de cualquiera de los lados).
+- **Reproducción.** DIN-R11: compromiso de $8.000 → exportar → desmarcar (anulado) → importar; sin conexión; con la lista
+  vacía y lápida; con otros compromisos; importar y después sincronizar en dos equipos más uno nuevo.
+- **Antes.** FAIL: el compromiso volvía (A = B = C = $8.000 comprometidos después de sincronizar).
+- **Corrección.** Una sola regla de unión para compromisos de otra época; lo eliminado no vuelve a sumar y queda en
+  «Eliminados por revisar» para restaurarlo a mano si se quiere; el mensaje dice cuántos movimientos no se volvieron a
+  sumar.
+- **Después.** PASS. Caso del propietario: 40.000 / pagado 30.000 / compromisos 8.000 / alternativa 5.000 → total
+  43.000, exceso 3.000, nunca «cabe» (también en las 6 rutas de DIN-R10).
+- **Control positivo.** Sin lápida (nada dice que se eliminó), importar sí trae el compromiso; movimientos nuevos sí se
+  importan; pagos anulados y restaurados cuentan una vez.
+- **Estado.** Corregido y probado.
+
+#### R10-06 · Precio manual de un producto concreto sin verificar; referencias genéricas (P0, alergias)
+- **Causa raíz.** `precioConcreto` miraba solo URL o código: un precio manual con nombre, marca y alérgenos se trataba
+  como genérico y no pasaba por la seguridad del producto.
+- **Archivo y línea.** ec45a95: `precioConcreto` 1396. Ahora: 1477.
+- **Reproducción.** ETQ-R11: precio manual «Manjar QA11» con marca y alérgeno «leche», con alergia a la leche.
+- **Antes.** FAIL (se ofrecía). El control genérico también sale FAIL en ec45a95 porque la misma verificación comprueba
+  que el precio manual SÍ se reconozca como concreto.
+- **Corrección.** También es concreto si trae descripción, nombre del producto, marca, ingredientes o alérgenos.
+- **Después.** PASS.
+- **Control positivo.** Un precio de referencia genérico (ODEPA / mediana online) sigue disponible con la alergia y no
+  certifica ningún producto.
+- **Estado.** Corregido y probado.
+
+#### R10-07 · Errores del servidor de cuentas se leían como «no hay cuentas» (P0, privacidad)
+- **Causa raíz.** `preguntaSesion` trataba todo lo que no fuera 401 o un usuario como «sin_cuentas» (modo abierto):
+  un 500, 503, una respuesta HTML o un servidor caído abrían el espacio local sin confirmar la identidad. Además: lo
+  pendiente al cambiar de cuenta se escribía en la cuenta nueva; la importación de un archivo terminaba en la cuenta
+  nueva; la cookie que sobrevivía a un cierre de sesión local reabría la cuenta; la administración veía contenido en
+  cuarentena sin propietario demostrable.
+- **Archivo y línea.** ec45a95: `preguntaSesion` 1205–1211, `verificaSesion` 1212, `autorizadoCuarentena` 1017. Ahora:
+  `SESION_OK` 1021, `autorizadoCuarentena` 1025, `preguntaSesion` 1243, `cierraEnServidor` 1253, `verificaSesion` 1258,
+  importación con `cuentaAlElegir` 10286–10295.
+- **Reproducción.** CTA-R11: 500, 503, respuesta inválida y servidor caído, con y sin sincronización; escritura
+  pendiente; GET y PUT retenidos; importación y pregunta abierta durante el cambio; cookie que sobrevive; cuarentena.
+- **Antes.** FAIL en 15 de esos casos (se mostraba el espacio de A sin sesión confirmada).
+- **Corrección.** Solo 404 o «abierto» significan «sin cuentas»; cualquier otro error bloquea la pestaña y reintenta en
+  30 s; sin internet sigue solo la última sesión NO cerrada y sin sincronizar; al cerrar sesión se avisa al servidor y
+  la cookie sobreviviente se cierra; la cuarentena exige procedencia y sesión confirmada.
+- **Después.** PASS.
+- **Control positivo.** Sin internet, la última sesión no cerrada de A sigue en este teléfono (sin sincronizar).
+- **Estado.** Corregido y probado.
+
+#### R10-08 · «Recuperar el respaldo previo a la sincronización» revive lo eliminado (P0/P1, dinero)
+- **Causa raíz.** `recuperaRespaldoSync` sumaba gastos y compromisos del respaldo interno sin mirar lo eliminado aquí y
+  no recalculaba.
+- **Archivo y línea.** ec45a95: 7042. Ahora: 7175 (usa `gastoEliminado`, `uneCompromisosDeOtraEpoca`, `apartaEliminados`
+  y recalcula con `saneaPresupuesto`/`saneaDinero`).
+- **Reproducción.** DIN-R11: pago eliminado y compromiso de $8.000 anulado aquí, después recuperar.
+- **Antes.** FAIL (volvían). **Después.** PASS (35.600 / exceso 0, como dice la aritmética del caso).
+- **Control positivo.** Un pago que solo estaba en el respaldo sí se recupera.
+- **Estado.** Corregido y probado.
+
+#### R10-09 · El planificador decía «cabe» sin contar lo pagado ni los compromisos (P0/P1, dinero)
+- **Causa raíz.** `r.resumen.cabeEnMaximo = caja <= máximo`: comparaba solo la compra de la semana con el máximo, sin lo
+  pagado, lo comprometido ni lo desconocido. El segundo intento sin holgura (`pisoEstricto`) se aceptaba solo por
+  cobertura.
+- **Archivo y línea.** ec45a95: 8861. Ahora: `seguroPlan`/`cajaReal` 9002–9003, segundo intento 9004–9009,
+  `segundoIntento` 9013, `factibilidad` 9032–9034.
+- **Reproducción.** DIN-R11 planificador: 40.000 / 30.000 / 8.000; normal 200.000; reducido 1.000; cero; desconocido;
+  sin precios; compromisos 39.000; alergia a la leche; segundo intento.
+- **Antes.** FAIL (decía «cabe» en el caso del propietario; sin campo de factibilidad).
+- **Corrección.** La factibilidad sale del motor central `F3.finanzasAlternativa` (pagado + comprometido + semana +
+  desconocido); «cabe» es true solo si el motor dice «dentro», false si «excede» y null si no se puede saber. El segundo
+  intento se acepta solo con tres comprobaciones independientes: seguridad del plan, cobertura (día y semana) y costo
+  real (la caja de la lista de compras) menor que la semana sin presión. La suficiencia no se rebaja; si no cabe, se
+  dice «no encontré un plan adecuado dentro de tu presupuesto». El protocolo de adecuación sigue APAGADO.
+- **Después.** PASS 10/10. El segundo intento se EJECUTÓ de verdad (no se fuerza a mano): con el catálogo completo
+  (1.561 recetas), el adulto de prueba, cuatro comidas al día, modo equilibrado y máximo 28.229 (el de la matriz P02),
+  las tres comprobaciones salieron verdaderas y se aceptó: caja 28.179 frente a 51.642 sin presión de precio, 28
+  recetas, todas seguras. Antes: FAIL (el campo no existía).
+- **Control positivo.** Presupuesto normal 200.000: «dentro», cabe = true, sin aviso.
+- **Riesgo pendiente.** La rama «se rechaza el segundo intento porque una de las tres falla» se comprueba por su
+  consecuencia lógica (si alguna es falsa, la suficiencia queda protegida y se usa la semana sin presión), pero en los
+  escenarios probados no se encontró uno real donde alguna fallara.
+- **Estado.** Corregido y probado.
+
+#### R10-10 · Arquitectura y tamaño
+- **Causa raíz.** Riesgo de crecer el HTML y de duplicar motores al corregir.
+- **Corrección.** Sin motores nuevos: las correcciones reutilizan `F3.finanzasAlternativa`, `compatibilidad`,
+  `anotaBorrado`/`vuelcaBorrados` y la ficha existente. Ver 17.6.
+- **Estado.** Revisado con cifras de script.
+
+### 17.4 Pruebas intermitentes (bloque F) — todas las corridas, también las que fallaron
+| Prueba | Primera pasada | Causa | Corrección | Segunda pasada |
+|---|---|---|---|---|
+| ESQ-R8 R7-24 F (módulo borrado de la caché, sin internet) | FAIL en `ronda8` completa, FAIL en la repetición 1, PASS en las repeticiones 2 y 3 | La verificación nueva mostró `porRed: true` estando «sin conexión»: en Chromium, `setOffline()` no corta las peticiones del service worker, y a veces el módulo llegaba igual por la red | Entorno de prueba: el servidor de prueba no entrega ese archivo mientras dura el caso. Criterio más estricto (`enCache === false` **y** `porRed === false`) | PASS en `ronda8` completa y en las 3 repeticiones seguidas |
+| ronda3 r3_c2_invalidacion | PASS en la corrida completa y en las 3 repeticiones | Archivo temporal borrado antes de que el lector terminara (carrera) | Archivo en memoria; errores del lector anotados; captura y estado de pantalla si vence el tiempo | PASS en la corrida completa y en las 3 repeticiones |
+
+Ninguna de las dos devuelve `null` como PASS: un valor ausente es FAIL.
+
+### 17.5 Regresión completa (segunda pasada, código final; `qa/fase3/regresion_r11/`)
+| Suite | total | PASS | FAIL | NOT_RUN | BLOCKED | NO_APLICA | AUSENTE | 10.ª ronda (total/PASS/FAIL) |
+|---|---|---|---|---|---|---|---|---|
+| ronda10 | 71 | 71 | 0 | 0 | 0 | 0 | 0 | 70/70/0 |
+| ronda9 | 55 | 55 | 0 | 0 | 0 | 0 | 0 | 55/55/0 |
+| ronda8 | 292 | 287 | 0 | 0 | 1 | 3 | 1 | 292/286/1 |
+| ronda7 | 112 | 111 | 0 | 0 | 1 | 0 | 0 | 112/111/0 |
+| ronda6 | 81 | 78 | 0 | 1 | 2 | 0 | 0 | 81/78/0 |
+| ronda5 | 55 | 53 | 0 | 1 | 1 | 0 | 0 | 55/53/0 |
+| ronda4 | 87 | 82 | 0 | 4 | 1 | 0 | 0 | 87/82/0 |
+| ronda3 | 101 | 99 | 0 | 1 | 1 | 0 | 0 | 91/88/1 |
+| rep_esq_1 | 11 | 10 | 0 | 0 | 0 | 1 | 0 | — |
+| rep_esq_2 | 11 | 10 | 0 | 0 | 0 | 1 | 0 | — |
+| rep_esq_3 | 11 | 10 | 0 | 0 | 0 | 1 | 0 | — |
+| rep_r3c2_1 | 11 | 11 | 0 | 0 | 0 | 0 | 0 | — |
+| rep_r3c2_2 | 11 | 11 | 0 | 0 | 0 | 0 | 0 | — |
+| rep_r3c2_3 | 11 | 11 | 0 | 0 | 0 | 0 | 0 | — |
+
+- **ronda11** (después): 65 total · 65 PASS · 0 FAIL · 0 NOT_RUN · 0 BLOCKED · 0 NO_APLICA. Antes (ec45a95): 18 PASS · 46
+  FAIL · 1 NO_APLICA.
+- **Matriz de 34 casos:** 26 PASS · 2 FAIL · 5 NOT_RUN · 1 BLOCKED (igual que en la 10.ª ronda). Los 2 FAIL (C01 «Enero
+  completo 2027», C02 «Navegación meses/años») y los NOT_RUN C03/C04 son del calendario completo, que por instrucción está
+  en el PR #5 y no se integra. T01–T03 NOT_RUN (ofertas, precio futuro, comparación de tienda: sin datos reales). C06
+  BLOCKED (móvil y lectores reales).
+- **pytest:** 93 passed · 1 skipped · 0 failed.
+- **Auditoría** (`scripts/auditoria_app.mjs`): 0 errores de página, contraste 0, botones bajo 44 px 0, letra bajo 11 px 0,
+  CLS 0.
+- **NOT_RUN / BLOCKED / NO_APLICA / AUSENTE de suites anteriores (sin cambio, ninguno cuenta como aprobado):** D1 real
+  (ronda3/4/5, NOT_RUN: este entorno no llega a Cloudflare); Safari/WebKit, VoiceOver, TalkBack, NVDA y teléfonos reales
+  (BLOCKED en ronda3–8); zoom de ventana (ronda6, NOT_RUN); calendario y reparto por fechas (ronda4, NOT_RUN: PR #5);
+  menú de menor costo con el snapshot local (ronda4 HOG-R4, NOT_RUN; recuperado en HOG-R7); «ingresos» (ronda8,
+  AUSENTE: la función no existe); tres NO_APLICA de ronda8 cubiertos por otros grupos.
+
+Primera pasada (antes de corregir las pruebas y la regresión de 17.8; `regresion_r11/primera_pasada/`):
+
+| Suite | total | PASS | FAIL | NOT_RUN | BLOCKED | NO_APLICA | AUSENTE  |
+|---|---|---|---|---|---|---|--- |
+| ronda11 | 64 | 63 | 0 | 0 | 0 | 1 | 0  |
+| ronda10 | 71 | 71 | 0 | 0 | 0 | 0 | 0  |
+| ronda9 | 55 | 52 | 3 | 0 | 0 | 0 | 0  |
+| ronda8 | 292 | 282 | 5 | 0 | 1 | 3 | 1  |
+| ronda7 | 112 | 107 | 4 | 0 | 1 | 0 | 0  |
+| ronda6 | 81 | 77 | 1 | 1 | 2 | 0 | 0  |
+| ronda5 | 55 | 53 | 0 | 1 | 1 | 0 | 0  |
+| ronda4 | 87 | 82 | 0 | 4 | 1 | 0 | 0  |
+| ronda3 | 101 | 99 | 0 | 1 | 1 | 0 | 0  |
+| rep_esq_1 | 11 | 9 | 1 | 0 | 0 | 1 | 0  |
+| rep_esq_2 | 11 | 10 | 0 | 0 | 0 | 1 | 0  |
+| rep_esq_3 | 11 | 10 | 0 | 0 | 0 | 1 | 0  |
+| rep_r3c2_1 | 11 | 11 | 0 | 0 | 0 | 0 | 0  |
+| rep_r3c2_2 | 11 | 11 | 0 | 0 | 0 | 0 | 0  |
+| rep_r3c2_3 | 11 | 11 | 0 | 0 | 0 | 0 | 0  |
+
+### 17.6 Arquitectura y tamaño (R10-10), cifras de `scripts/tamano_html.mjs` y `gzip -9`
+| Recurso | ec45a95 | Ahora |
+|---|---|---|
+| HTML (`app/Mi alimentacion v1.4.html`) | 910.827 bytes · gzip 291.741 | 931.705 bytes (44,4 % de 2.097.152) · gzip 298.345 |
+| Módulo de datos `app/datos/incrustados.js` | 1.336.030 · huella 86f0cfb184c7 | sin cambio (misma huella, verificada) |
+| `app/sw.js` | 9.014 | 9.014 (solo cambia la etiqueta de caché a `ma-2026-12-29-r11`) |
+| Conjunto HTML + módulos | 2.246.857 | 2.267.735 |
+- Integridad: `node scripts/integridad.mjs --verificar` → ok.
+- Sin motores paralelos: dinero por `F3.finanzasAlternativa`; seguridad por `compatibilidad`/`procedenciaRevision`;
+  copias por `anotaBorrado`/`vuelcaBorrados`; una sola regla `uneCompromisosDeOtraEpoca` para importar y recuperar.
+- Contrato de datos: no cambió la forma de lo que se sincroniza, así que NO se subió la versión del protocolo. Los campos
+  nuevos (`etiquetaOk.equipo/alimento/ref/envase`, ficha ampliada del precio) son opcionales: un cliente antiguo los
+  ignora y uno nuevo trata su ausencia como «sin procedencia» (pendiente de revisión, lo seguro).
+- **Versiones antiguas que todavía pueden escribir:** una app anterior a r11 guardada en la caché de un teléfono y abierta
+  sin internet sigue con sus reglas viejas hasta que se actualiza. No se puede corregir desde la versión nueva un código
+  que no corre. Al actualizarse, la versión nueva aplica las reglas a lo que encuentre.
+
+### 17.7 Lo que NO se probó (no cuenta como aprobado)
+Safari / WebKit, iPhone, Android y cualquier teléfono físico, lectores de pantalla reales (VoiceOver, TalkBack, NVDA) y el
+D1 real de Cloudflare. Todo se probó en Chromium sin interfaz, con servidores locales sobre SQLite en memoria.
+
+### 17.8 Pruebas históricas actualizadas y regresión de la app encontrada en esta ronda
+- **Regresión de la app (corregida en la app; prueba sin cambio):** BOR-R8 R7-06. Al corregir R10-05, el gasto eliminado
+  que traía un respaldo ya no llegaba a «Eliminados por revisar». Ahora `importaDinero` y `recuperaRespaldoSync` lo
+  dejan allí (`apartaEliminados`, línea 6888) con el motivo.
+- **Datos de entrada de controles positivos (las afirmaciones no cambiaron):** ETQ-R9, RUT-R9, ALI-R8, ALE-R7, HOG-R7,
+  ALE-R6 y pytest `test_alergias_sin_falsos_negativos_conocidos` fabricaban a mano una revisión de etiqueta SIN
+  procedencia ni envase. Es exactamente lo que R10-02 y R10-03 obligan a rechazar, así que sus controles («revisada →
+  compatible») fallaron. Ahora la revisión se arma como la deja el botón «Revisé el envase» (`revisionEtiqueta` o los
+  campos `alimento`, `ref`, `equipo` y, si la tienda publica envase, `envase`). Archivos: `qa/fase3/r9/02_etiquetas.mjs`,
+  `qa/fase3/r9/03_rutas.mjs`, `qa/fase3/r8/02_alimentos.mjs`, `qa/fase3/ronda7.mjs`, `qa/fase3/ronda6.mjs`,
+  `tests/test_db.py`. Cada cambio lleva un comentario «11.ª ronda». Las pruebas NEGATIVAS (sin revisión, revisión de otra
+  alergia, composición cambiada) no se tocaron y siguen pasando.
+- **Entorno de prueba:** `qa/fase3/r8/13_esquemas.mjs` (17.4) y `qa/fase3/ronda3.mjs` (17.4).
