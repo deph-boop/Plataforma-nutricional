@@ -17,7 +17,9 @@ export default h => {
     const ALIM = [["qa-p-arroz","Arroz QA prop"],["qa-p-lent","Lentejas QA prop"],["qa-p-zana","Zanahoria QA prop"], ...ALS.map((a, i)=>["qa-p-al"+i, ALERGENO_PAL[a][0] + " QA prop"])];
     /* 12.ª ronda (R11-06): «Otros» es ahora una categoría de productos ELABORADOS (pide etiqueta con alergias); estos alimentos
        sintéticos son básicos y se anotan en una categoría de alimentos simples. La relación que se prueba no cambia. */
-    limpia(); ALIM.forEach(([id, nombre])=>__alim({id, nombre, cat: id==="qa-p-lent" ? "Legumbres" : id==="qa-p-zana" ? "Verduras" : "Cereales", kcal:100, prot:5}));
+    /* 13.ª ronda (R12-02): un alimento anotado a mano cuyo nombre lleva palabras no identificables («QA prop») es ahora de composición
+       DESCONOCIDA. Estos son alimentos básicos de una tabla: llevan su referencia de tabla (fdc:), como «Arroz QA12» en la 12.ª ronda. */
+    limpia(); ALIM.forEach(([id, nombre])=>__alim({id, nombre, cat: id==="qa-p-lent" ? "Legumbres" : id==="qa-p-zana" ? "Verduras" : "Cereales", ref: "fdc:" + id, kcal:100, prot:5}));
     const receta = ids => ({id:"qa-p-r", nombre:"Plato QA prop", porciones:1, ing: ids.map(a=>({alim:a, g:50})), pasos:["x"]});
     const compat = (rec, al) => { S.prefs.alergias = al; return compatibilidad(rec).ok; };
     // ── seguridad alimentaria ──

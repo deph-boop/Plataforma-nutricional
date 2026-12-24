@@ -70,7 +70,7 @@ window.__adulto = () => { Object.assign(S.perfil, {edad:30, sexo:"H", estatura:1
 // Semana sintética: 7 almuerzos de 140 g de un producto a $20.000 el kg (1 envase de 1 kg = $20.000 de compra pendiente)
 window.__semana20 = () => {
   __adulto();
-  __alim({id:"qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
+  __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
   __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:140}]);
   S.despensa = []; S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"]; S.prefs.sinLimite = false; S.prefs.presOrigen = null;
   S.plan = {}; for(let d=0; d<7; d++) S.plan[d+"|Almuerzo"] = {rec:"qa-rk", porciones:1};
@@ -214,7 +214,7 @@ const PRUEBAS = {
     cs.push(chk("control: quitar «gluten» en un solo equipo se respeta en los dos (la unión es solo para cambios simultáneos)", act.quita.A.join()==="maní,mariscos" && act.quita.B.join()==="maní,mariscos", act.quita));
     // (4) R4-03 plan sincronizado: A agrega alergia a la soya mientras B pone en su plan una receta con soya
     await A.pag.evaluate(()=>{ __alim({id:"qa-soya", nombre:"Soya QA texturizada", cat:"Legumbres", kcal:330, prot:50, carb:30, gras:1}); __receta("qa-r-soya", "Guiso QA de soya", [{alim:"qa-soya", g:80}]);
-      __alim({id:"qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:140}]); guardar("alimentos","recetas"); });
+      __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:140}]); guardar("alimentos","recetas"); });
     await espera(400); await sync(A.pag); await sync(B.pag);
     await A.pag.evaluate(()=>{ S.prefs.alergias = (S.prefs.alergias||[]).concat("soya"); guardar("prefs"); });
     await B.pag.evaluate(()=>{ S.plan["2|Almuerzo"] = {rec:"qa-r-soya", porciones:1}; S.plan["3|Almuerzo"] = {rec:"qa-rk", porciones:1}; guardar("plan"); });

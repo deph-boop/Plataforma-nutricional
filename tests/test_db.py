@@ -137,7 +137,8 @@ ODEPA_HEADER = ('"Anio","Mes","Semana","Fecha inicio","Fecha termino","ID region
 def _globales_seguridad(html):
     """12.ª ronda (R11-06): la regla de «envasado» del bloque del planificador usa constantes globales de la app (PROCESADO,
     PROCESO_EXTRA, CAT_PROCESADA) y el reparto por integrante usa miembrosHogar(); se toman tal cual del HTML (no son stubs)."""
-    pref = ("const PROCESADO =", "const PROCESO_EXTRA =", "const CAT_PROCESADA =", "function miembrosHogar(){")
+    # 13.ª ronda (R12-02): la clasificación de composición usa también PALABRAS_CANTIDAD (palabras neutras de cantidad)
+    pref = ("const PROCESADO =", "const PROCESO_EXTRA =", "const CAT_PROCESADA =", "const PALABRAS_CANTIDAD =", "function miembrosHogar(){")
     lineas = html.splitlines()   # en versiones anteriores (4bcb714) alguna no existe: se omite
     return "\n".join(l for l in (next((l for l in lineas if l.startswith(x)), None) for x in pref) if l) + "\n"
 
@@ -527,7 +528,11 @@ console.log(JSON.stringify({a, igual: JSON.stringify(a.plan)===JSON.stringify(b.
     sobras = {k: s for k, s in plan.items() if s.get("sobraDe") is not None}
     assert {k.split("|")[0] for k in sobras} == {"1", "3", "5"}                    # martes, jueves y sábado comen sobras
     assert all(plan[f'{s["sobraDe"]}|{k.split("|")[1]}']["rec"] == s["rec"] for k, s in sobras.items())
-    assert res["descartes"] == {"contiene maní": 2, "necesita horno": 1}
+    # 13.ª ronda (R12-02): «Mantequilla de maní» anotada a mano (sin ingredientes) es además de composición DESCONOCIDA: las 2
+    # recetas con maní suman ese motivo; los demás descartes no cambian.
+    desc = {k: v for k, v in res["descartes"].items() if k.startswith("composición desconocida (Mantequilla de maní)")}
+    assert {k: v for k, v in res["descartes"].items() if k not in desc} == {"contiene maní": 2, "necesita horno": 1}
+    assert list(desc.values()) == [2]
     assert r["aprov"][0] <= r["aprov"][1]                                          # §22: menos ingredientes distintos
     assert all(x.startswith(("desayuno", "plato")) and "pollo" not in x for x in r["veg"]) and \
         not set(r["veg"]) & {"plato0", "plato3", "plato6"}                         # vegetariana: sin recetas con pollo
@@ -1524,7 +1529,9 @@ const sinTildes = t => String(t==null?"":t).toLowerCase().normalize("NFD").repla
 const S = {prefs:{alergias:[], equipos:["Horno"]}};
 """ + _globales_seguridad(html) + next(l for l in html.splitlines() if l.startswith("const n = v =>")) + "\n" + tr("const ALERGENO_PAL", "const CARNE_PAL") + "const ESTILO_EXCLUYE = {};" + tr("const EQUIPO_PASOS", "function porcionesHogar") + tr("function hashTxt(t){", "function equipoSync(){") + """
 const A = {}; let nA = 0;   // 12.ª ronda: el contador ya no se llama «n» (la regla de presentación usa n() de la app)
-const rec = (nombre, ...ing) => ({nombre, pasos:[], ing: ing.map(x=>{ const id = "a"+(nA++); A[id] = typeof x === "string" ? {nombre:x} : x; return {alim:id}; })});
+// 13.ª ronda (R12-02): un nombre de tabla («Plátanos, crudo», «Abadejo de Alaska, crudo») es un alimento de TABLA de composición:
+// lleva su referencia (fdc:). Sin ella, sin categoría ni ingredientes, la app lo trata ahora como composición desconocida.
+const rec = (nombre, ...ing) => ({nombre, pasos:[], ing: ing.map(x=>{ const id = "a"+(nA++); A[id] = typeof x === "string" ? {nombre:x, ref:"fdc:"+id} : x; return {alim:id}; })});
 const prueba = (al, r) => { S.prefs.alergias = [al]; return compatibilidad(r, id=>A[id]); };
 const casos = {
   pescado: prueba("pescado", rec("Pescado al horno", "Abadejo de Alaska, crudo")).ok,

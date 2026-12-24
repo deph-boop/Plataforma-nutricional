@@ -69,7 +69,7 @@ window.__adulto = () => { Object.assign(S.perfil, {edad:30, sexo:"H", estatura:1
 // Semana sintética: 7 almuerzos de 140 g de un producto a $20.000 el kg (1 envase de 1 kg = $20.000 de compra pendiente)
 window.__semana20 = () => {
   __adulto();
-  __alim({id:"qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
+  __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
   __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:140}]);
   S.despensa = []; S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"]; S.prefs.sinLimite = false; S.prefs.presOrigen = null;
   S.plan = {}; for(let d=0; d<7; d++) S.plan[d+"|Almuerzo"] = {rec:"qa-rk", porciones:1};
@@ -281,7 +281,7 @@ const PRUEBAS = {
     const {ctx, pag, errores} = await abre(nav, base); const cs = [], act = {}, avisos = [];
     await pag.evaluate(()=>{ __semana20(); S.prefs.presupuesto = 100000; __fixture("PASS");
       __alim({id:"qa-mani", nombre:"Maní QA tostado", cat:"Frutos secos", kcal:600, prot:25, carb:15, gras:50}); __receta("qa-r-mani", "Arroz QA con maní", [{alim:"qa-mani", g:30}, {alim:"qa-k", g:100}]);
-      __alim({id:"qa-pollo", nombre:"Pollo QA, pechuga", cat:"Carnes", kcal:165, prot:31, carb:0, gras:4}); __receta("qa-r-pollo", "Pollo QA", [{alim:"qa-pollo", g:150}]);
+      __alim({id:"qa-pollo", ref:"fdc:qa-pollo", nombre:"Pollo QA, pechuga", cat:"Carnes", kcal:165, prot:31, carb:0, gras:4}); __receta("qa-r-pollo", "Pollo QA", [{alim:"qa-pollo", g:150}]);
       guardar("alimentos","precios","recetas","plan","prefs"); SUBVISTA = null; ir("perfil"); render(); });
     const agrega = async (nombre, edad, etapa, alergias) => { await clic(pag, "#vista #miembro-nuevo"); await pag.fill("#mi-nombre", nombre); await pag.fill("#mi-edad", String(edad));
       if(etapa) await pag.selectOption("#mi-etapa", etapa); if(alergias) await pag.fill("#mi-alergias", alergias); await clic(pag, "#mi-guarda"); await pag.waitForTimeout(60);
@@ -444,7 +444,7 @@ const PRUEBAS = {
     cs.push(chk("«¿Dónde comprar?»: sin presupuesto ni espacio libre el grande no se recomienda", act.ui.sinNada!=="si", act.ui));
     cs.push(chk("control: con consumo anotado, espacio y presupuesto el grande sí se recomienda", act.ui.conConsumo==="si", act.ui));
     // reservas: cocinar respeta lo reservado y dice lo que faltó
-    act.cocina = await pag.evaluate(()=>{ __alim({id:"qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __receta("qa-r300", "Plato QA 300", [{alim:"qa-k", g:300}]);
+    act.cocina = await pag.evaluate(()=>{ __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __receta("qa-r300", "Plato QA 300", [{alim:"qa-k", g:300}]);
       S.despensa = [{id:"lot-r", alim:"qa-k", nombre:"Producto QA", cantidad:1000, unidad:"g", reservadoG:800, verificado:true, vence:null}]; guardar("alimentos","recetas","despensa");
       const h = descuentaReceta(receta("qa-r300"), 1), l = S.despensa.find(x=>x.id==="lot-r");
       return {queda: l ? gramosDespensa(l) : null, reservado: l ? l.reservadoG : null, faltan: (h && h.faltan) || null}; });

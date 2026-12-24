@@ -17,7 +17,9 @@ export default h => {
        alimentos sintéticos son básicos (arroz, lentejas, pollo…): se anotan en su categoría real. En 4bcb714 la categoría no
        cambiaba nada (se comprobó: SIM-R8 igual), así que la prueba no se debilita. */
     const CAT_SIM = {"qa-s-lent":"Legumbres","qa-s-mani":"Legumbres","qa-s-pollo":"Carnes"};
-    for(const [id, nombre, kcal, prot, precio] of U.alim){ __alim({id, nombre, cat: CAT_SIM[id] || "Cereales", kcal, prot, carb:null, gras:null, fib:null, alergenos: id==="qa-s-mani" ? ["maní"] : []}); if(precio!=null && !(o.sinPrecio||[]).includes(id)) __precio(id, precio, 1); }
+    /* 13.ª ronda (R12-02): un alimento anotado a mano cuyo nombre lleva palabras no identificables («QA sim») es ahora de composición
+       DESCONOCIDA. Estos son alimentos básicos de una tabla: llevan su referencia de tabla (fdc:), como «Arroz QA12» en la 12.ª ronda. */
+    for(const [id, nombre, kcal, prot, precio] of U.alim){ __alim({id, nombre, cat: CAT_SIM[id] || "Cereales", ref: "fdc:" + id, kcal, prot, carb:null, gras:null, fib:null, alergenos: id==="qa-s-mani" ? ["maní"] : []}); if(precio!=null && !(o.sinPrecio||[]).includes(id)) __precio(id, precio, 1); }
     S.recetas = U.rec.map(([id, nombre, fr, ing])=>({id, nombre, porciones:1, ing: ing.map(([alim, g])=>({alim, g})), pasos:["x"], franja:[fr], momento: {Desayuno:"desayuno", Almuerzo:"almuerzo", Once:"colacion"}[fr]}));
     S.prefs.franjas = ["Desayuno","Almuerzo","Once"]; S.plan = {}; S.despensa = o.despensa || []; S.compras = {marcados:[], quitados:[], compromisos:[]}; S.prefs.gastos = [];
     S.prefs.alergias = o.alergias || []; S.prefs.miembros = o.miembros || []; if(typeof sincronizaHogar==="function") sincronizaHogar();

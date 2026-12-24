@@ -92,13 +92,16 @@ export default h => {
       ()=>{ __prep12(); return {producto: __prod12({tienda:"Feria", nombre:"Salsa QA12 de tomate", precio:990, tam:250, u:"g"}),
         manual: (()=>{ __alim({id:"qa12-salsa", nombre:"Salsa QA12 de tomate", cat:"Condimentos", kcal:80, prot:2}); __receta("qa12-rs", "Arroz QA12 con salsa", [{alim:"qa12-salsa", g:40}], "Almuerzo"); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
           return compatibilidad(receta("qa12-rs")).estricta ? "no" : "compatible"; })()}; }, r=>r.producto==="no" && r.manual==="no");
-    await caso("J.2 (R12-NEW-07) · un alimento SIMPLE anotado a mano cuyo nombre CONTIENE una palabra de proceso dentro de otra («Plátanos», «Pan amasado», «Durazno pelado»…) no pide etiqueta; uno de verdad procesado («Choclo en lata», «Arvejas precocidas», «Choclo enlatado», «Pollo asado») sí",
+    await caso("J.2 (R12-NEW-07) · un alimento SIMPLE anotado a mano cuyo nombre CONTIENE una palabra de proceso dentro de otra («Plátanos», «Pan amasado», «Durazno pelado»…) no pide etiqueta (13.ª ronda: «Pan amasado» sin ingredientes es de composición desconocida); uno de verdad procesado («Choclo en lata», «Arvejas precocidas», «Choclo enlatado», «Pollo asado») sí",
       ()=>{ __prep12(); const L = [["qa12-pl","Plátanos QA12, crudo","Frutas"],["qa12-pa","Pan amasado QA12","Cereales"],["qa12-pe","Pera QA12 de estación","Frutas"],
           ["qa12-ch","Choclo QA12 en lata","Verduras"],["qa12-ar","Arvejas QA12 precocidas","Legumbres"],["qa12-en","Choclo QA12 enlatado","Verduras"],["qa12-po","Pollo asado QA12","Carnes"]];
         const r = {}; for(const [id, nombre, cat] of L){ __alim({id, nombre, cat, kcal:100, prot:3}); __receta("qa12-r-"+id, "Plato "+nombre, [{alim:id, g:80}], "Almuerzo"); }
         if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
         for(const [id] of L) r[id] = compatibilidad(receta("qa12-r-"+id)).estricta ? "no" : "compatible"; return r; },
-      r=>r["qa12-pl"]==="compatible" && r["qa12-pa"]==="compatible" && r["qa12-pe"]==="compatible" && ["qa12-ch","qa12-ar","qa12-en","qa12-po"].every(k=>r[k]==="no"));
+      /* 13.ª ronda (R12-02): «Pan amasado» anotado a mano es una PREPARACIÓN sin ingredientes declarados (puede llevar manteca o
+         leche): ahora es de composición desconocida y, con la alergia a la leche, no se da por compatible. Lo que esta prueba
+         protege (R12-NEW-07: «plátano» no contiene «lata»; «pera» no pide etiqueta) no cambia. */
+      r=>r["qa12-pl"]==="compatible" && r["qa12-pa"]==="no" && r["qa12-pe"]==="compatible" && ["qa12-ch","qa12-ar","qa12-en","qa12-po"].every(k=>r[k]==="no"));
     await caso("13 · alimento MANUAL con composición desconocida (categoría Otros, sin ingredientes): no compatible con la alergia",
       ()=>{ __prep12(); __alim({id:"qa12-cas", nombre:"Producto QA12 casero", cat:"Otros", kcal:200, prot:5}); __receta("qa12-rc", "Plato QA12 casero", [{alim:"qa12-cas", g:50}], "Almuerzo"); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
         return {receta: compatibilidad(receta("qa12-rc")).estricta ? "no" : "compatible"}; }, r=>r.receta==="no");

@@ -43,3 +43,66 @@ Estados: PASS solo si la prueba se ejecutó y cumplió. NOT_RUN, BLOCKED, NO_APL
   pudo calcular» también cuando la causa es un gasto desconocido (la pastilla sí da la causa correcta). En el menú por
   tienda, las tiendas con precios faltantes ya eran «incompleta» por eso; el caso 2.5 exige el aviso específico del gasto.
 - **Estado real:** CORREGIDO (pruebas en Chromium headless con datos sintéticos).
+
+---
+
+## R12-02 (P0) — Seguridad de la composición desconocida
+
+- **Causa raíz:** la clasificación era **implícita** y por exclusión: un alimento manual era «simple» salvo que su nombre
+  mostrara una palabra de proceso conocida (`procesadoManual`, l. 8956 en b6b7aa2; `esEnvasado` l. 8958). Por eso
+  «Pollo rebozado», «Pollo inyectado», «Pechuga reconstituida» o «Bocaditos crocantes» eran simples. Una preparación
+  propia (`origen:"personal"`) siempre era simple, con o sin ingredientes (l. 8956). Y la exigencia de evidencia
+  («producto envasado sin revisar», l. 9084) solo existía **con alergias**: un hogar vegano o con un alimento excluido
+  aceptaba cualquier envasado sin revisar. La revisión de etiqueta (`revisionEtiqueta0`, l. 9041) solo guardaba alergias.
+- **Reproducción en b6b7aa2 (CMP-R13):** hogar con alergia a maní (titular) y un integrante que no come cebolla: las
+  cuatro comidas anteriores y «Guiso de la casa» (preparación propia sin ingredientes) → «compatible». Hogar vegano:
+  «Galletas de agua» con código de barras y sin composición → «compatible» (en Alimentos y en la ruta de la tienda).
+  Restricción solo del integrante → «compatible». El planificador usaba la receta de «Pollo rebozado».
+- **Corrección (una clasificación, no más palabras):** `clasificaComposicion(a)` devuelve `simple`, `preparacion`,
+  `procesado`, `desconocida` o `contradictoria`. La regla se invierte: «simple» exige **evidencia positiva**: tabla de
+  composición (fdc:/inta:), producto fresco simple de la tienda, o un nombre manual hecho SOLO de alimentos simples
+  conocidos (`SIMPLES_NOMBRE`) y palabras neutras (cantidad, color, tamaño, crudo, grado, integral…; las palabras con
+  dígitos —tamaños, códigos— no describen composición). Lo que no tiene evidencia es «desconocida». En `compatibilidad`,
+  con CUALQUIER restricción del hogar (alergias, dieta o excluidos de cualquier integrante): procesado y desconocida
+  necesitan una revisión válida que cubra **todas** esas restricciones (nuevo motivo «composición desconocida (…)»), y
+  contradictoria necesita confirmar la composición. La revisión guarda ahora `restricciones` (dieta y excluidos) además
+  de `alergias`; la ventana real pregunta por todas y no pide tamaño de envase a lo que no es envasado. La ficha del
+  alimento muestra el aviso y el botón también para lo desconocido y con dieta/excluidos.
+- **Decisión D13-01 (pendiente de confirmación del propietario):** la evidencia exigida depende del TIPO de restricción.
+  Alergias y dietas dependen de ingredientes ocultos: un procesado sin revisión que las cubra no es compatible. Un
+  alimento excluido («no come cebolla», «no come colun») es un alimento con nombre: un procesado IDENTIFICADO se sigue
+  revisando por su nombre, marca e ingredientes publicados; lo de composición DESCONOCIDA necesita revisión para todas
+  las restricciones, también los excluidos. Motivo: en la primera versión (todo envasado exigía revisión con cualquier
+  excluido) el menú barato con UNA exclusión quedaba vacío (MENU-R5 lo detectó). Si el propietario quiere que los
+  excluidos exijan revisar cada envasado, el cambio es una línea (`env` usa `otrasR` en vez de `dietas`).
+- **Prueba negativa:** `qa/fase3/r13/02_composicion.mjs` (CMP-R13), casos 1.* y 3.plan.
+- **Controles positivos:** plátanos, pera, tomate, lechuga escarola, pechuga de pollo y huevos anotados a mano →
+  simples y compatibles; preparación propia con ingredientes declarados → compatible en los dos hogares; tabla de
+  composición → compatible; hogar sin restricciones → «Pollo rebozado» se puede usar (sigue clasificado como
+  desconocido); revisión por la ventana real en H1 y H2 → compatible después, no antes.
+- **Antes / después:** (primera medición, 24 casos) b6b7aa2 4 PASS / 20 FAIL; rama 24/24. Con D13-01 el grupo tiene 27
+  casos (1.rev con dieta, 1.rev-desc, 2.excl, 2.excl-no); la cifra final antes/después está en `resultado_ronda13*.json`.
+  - Detectan el error real: 1.pr, 1.pi, 1.pe, 1.bc, 1.prep, 1.veg, 1.veg-tienda, 1.miembro, 1.rev, 2.rev-H2, 2.rev-H1-pr, 3.plan (12).
+  - Fallan «antes» **solo porque falta un campo nuevo** (`clase`, de `clasificaComposicion`): 2.pl, 2.pe2, 2.to, 2.le,
+    2.pp, 2.hu, 2.prep, 2.h0 (8). En b6b7aa2 su veredicto ya era «compatible».
+- **Pruebas históricas ajustadas (diff en la entrega):**
+  - r8/15_simulaciones, r8/16_propiedades, r8/17_recorridos, r10/02_etiquetas: los alimentos básicos sintéticos («Arroz QA
+    sim», «Arroz QA prop», «Arroz QA j2», «Hojuelas QA10 de arroz») llevan su referencia de tabla `fdc:`; su nombre con
+    «QA …» no es identificable. No se cambió ningún esperado. No se agregó «qa» como palabra neutra (sería ajustar la app
+    a la prueba).
+  - `qa-k` «Producto QA con precio», el alimento base compartido por TODOS los arneses (matriz y rondas 3–13), lleva
+    `ref:"fdc:qa-k"` (misma sustitución en cada archivo). ronda4 «Pollo QA, pechuga», ronda7 «Semillas de zapallo QA»
+    y la referencia inventada `qa:avena-r7` (→ `fdc:qa-avena-r7`, en el alimento y en su producto de tienda): mismo motivo.
+  - r12/02_etiquetas J.2: «Pan amasado» manual pasa de «compatible» a «no» (preparación sin ingredientes, puede llevar
+    manteca o leche). Plátanos y pera siguen compatibles (lo que protegía R12-NEW-07).
+  - tests/test_db.py: `_globales_seguridad` copia también `PALABRAS_CANTIDAD`; los nombres de tabla del test de alergias
+    llevan `ref:"fdc:…"`; el test del planificador exige además que el nuevo motivo de «Mantequilla de maní» cuente
+    exactamente 2 (los descartes anteriores, exactos e iguales).
+- **Regresión relacionada:** ronda12 completa 158/159 + NA → con J.2 ajustado 29/29 en ETQ-R12; ETQ-R11 18/18; MEZ/ETQ-R10
+  42/42; TAB/ETQ/RUT-R9 44/44; PER/ALI/SIM/PROP/REC/INT-R8 131+3 NA → 75/75 + 3 NA en los grupos ajustados; pytest 93 + 1 skipped.
+- **Riesgo residual:** `SIMPLES_NOMBRE` es una lista cerrada: un alimento simple real con una palabra que no está
+  (p. ej. «Manzana» con variedad en el nombre: «Manzana fuji») queda «desconocido» y pide revisión cuando hay
+  restricciones (lado seguro; la variedad en su campo propio no molesta en frutas y verduras). Un hogar con un solo
+  alimento excluido ahora pide revisar cada envasado: más trabajo para la persona, coherente con «exclusiones = obligatorias».
+  Sin interfaz para anotar ingredientes de un alimento manual: se resuelve con la revisión («Revisé qué contiene»).
+- **Estado real:** CORREGIDO (Chromium headless, datos sintéticos).

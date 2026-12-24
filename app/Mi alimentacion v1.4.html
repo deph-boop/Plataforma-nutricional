@@ -4734,9 +4734,14 @@ function eligeComposicion(id, i){
    presentación, se confirma esa; si no la tiene, la persona la indica (es su declaración, no un dato inventado). Una
    presentación distinta de la registrada es OTRO producto: no se mezcla. */
 function modalRevisaEtiqueta(a){
-  const als = [...new Set(restriccionesHogar().flatMap(q=>q.alergias||[]))], p = presentacionDe(a);
-  abreModal(`<h2>Revisar el envase</h2>
-    <p style="margin:.2rem 0 .6rem">¿Leíste el envase de «${esc(a.nombre)}» y no dice ${esc(als.join(", "))} en ingredientes ni en «puede contener»? Si cambias de marca o de tamaño, vuelve a revisarlo.</p>
+  /* 13.ª ronda (R12-02): la revisión cubre TODAS las restricciones del hogar (alergias, dieta y excluidos de cada integrante);
+     un alimento de composición desconocida que no es envasado no pide el tamaño del envase */
+  const als = [...new Set(restriccionesHogar().flatMap(q=>q.alergias||[]))], otras = otrasRestriccionesHogar(), env = esEnvasado(a), p = presentacionDe(a);
+  const pide = [als.length ? `no dice ${als.join(", ")} en ingredientes ni en «puede contener»` : "",
+    otras.filter(k=>/^estilo:/.test(k)).map(k=>`sirve para la ${textoRestriccion(k)}`).join(" y "),
+    otras.filter(k=>/^excluye:/.test(k)).length ? `no tiene ${otras.filter(k=>/^excluye:/.test(k)).map(textoRestriccion).join(", ")}` : ""].filter(Boolean).join("; ");
+  abreModal(`<h2>${env ? "Revisar el envase" : "Confirmar qué contiene"}</h2>
+    <p style="margin:.2rem 0 .6rem">${env ? `¿Leíste el envase de «${esc(a.nombre)}»` : `¿Sabes qué ingredientes tiene «${esc(a.nombre)}» (por su envase o porque lo preparaste)`} y ${esc(pide)}? Si cambias de marca, de receta o de tamaño, vuelve a revisarlo.</p>
     <div class="grid2"><div><label for="re-cant">Contenido del envase que revisaste</label><input id="re-cant" type="number" inputmode="decimal" min="0" value="${p ? esc(p.cant) : ""}"${p ? " readonly" : ""}></div>
       <div><label for="re-u">Unidad</label><select id="re-u"${p ? " disabled" : ""}>${[["","elige…"],["g","gramos (g)"],["ml","mililitros (ml)"],["un","unidades"]].map(([v,tx])=>`<option value="${v}"${p && p.u===v ? " selected" : ""}>${tx}</option>`).join("")}</select></div></div>
     ${p ? `<div class="chico">Es la presentación anotada en este alimento. Si revisaste otro tamaño, es otro producto: agrégalo aparte.</div>` : ""}
@@ -4744,21 +4749,24 @@ function modalRevisaEtiqueta(a){
     <div class="grid2" style="margin-top:.6rem"><button class="btn gris" id="re-no">Cancelar</button><button class="btn" id="re-si">Sí, lo revisé</button></div>`);
   $("#re-no").addEventListener("click", cierraModal);
   $("#re-si").addEventListener("click", ()=>{ const c = n($("#re-cant").value), u = $("#re-u").value;
-    if(!p && (!(c > 0) || !UNIDADES_ENV.includes(u))){ $("#re-msg").textContent = "Indica el contenido y la unidad del envase que revisaste (g, ml o unidades): sin eso la revisión no sirve."; return; }
-    if(!p) a.envase = {cant: c, u};
-    a.etiquetaOk = revisionEtiqueta(a, als); guardar("alimentos"); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear(); cierraModal(); render(); });
+    if(env && !p && (!(c > 0) || !UNIDADES_ENV.includes(u))){ $("#re-msg").textContent = "Indica el contenido y la unidad del envase que revisaste (g, ml o unidades): sin eso la revisión no sirve."; return; }
+    if(!p && c > 0 && UNIDADES_ENV.includes(u)) a.envase = {cant: c, u};
+    a.etiquetaOk = revisionEtiqueta(a, als, otras); guardar("alimentos"); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear(); cierraModal(); render(); });
 }
 function bloqueEtiquetaAlergias(a){
   const als = [...new Set(restriccionesHogar().flatMap(q=>q.alergias||[]))];   // 6.ª ronda (R5-05): las alergias de TODO el hogar
   if(compConflictoVivo(a)) return tarjetaComposicion(a);
-  if(!esEnvasado(a) || !als.length) return "";
-  const ok = als.filter(al=>etiquetaCubre(a, al)), falta = als.filter(al=>!etiquetaCubre(a, al));
-  return `<div class="${falta.length ? "aviso" : "chico"}" style="margin-top:.6rem">
-    ${falta.length ? `⚠ Producto envasado: no conozco sus ingredientes ni sus trazas. Mientras no revises el envase, las recetas con este producto no se usan con tu alergia a <strong>${esc(falta.join(", "))}</strong>.`
+  /* 13.ª ronda (R12-02): también lo de composición DESCONOCIDA, y con dieta o excluidos (no solo con alergias) */
+  const otras = otrasRestriccionesHogar(), clase = clasificaComposicion(a).clase;
+  if(!["procesado","desconocida"].includes(clase) || !(als.length || otras.length)) return "";
+  const ok = als.filter(al=>etiquetaCubre(a, al)).concat(otras.filter(k=>etiquetaCubreR(a, k)).map(textoRestriccion)),
+        falta = als.filter(al=>!etiquetaCubre(a, al)).concat(otras.filter(k=>!etiquetaCubreR(a, k)).map(textoRestriccion));
+  return `<div class="${falta.length ? "aviso" : "chico"}" style="margin-top:.6rem" data-clase-comp="${clase}">
+    ${falta.length ? `⚠ ${clase==="desconocida" ? "Composición desconocida: no sé qué ingredientes tiene" : "Producto envasado: no conozco sus ingredientes ni sus trazas"}. Mientras no lo revises, las recetas con este alimento no se usan con las restricciones del hogar: <strong>${esc(falta.join(", "))}</strong>.`
       : `✓ Revisaste la etiqueta (${esc(fechaCorta(a.etiquetaOk.fecha||hoyISO()))}): sin ${esc(ok.join(", "))} ni trazas según el envase.`}
     ${a.etiquetaOk && !etiquetaVigente(a) ? `<div class="chico" data-etiqueta-vieja>${a.etiquetaOk.pendiente || !procedenciaRevision(a.etiquetaOk, a) ? "La revisión anterior viene de una versión antigua de la app (o de un respaldo) y no se puede demostrar qué composición revisaste (quedó guardada, pendiente)" : /presentaci/.test(evidenciaRevision(a).motivo||"") ? "La revisión anterior no dice qué presentación del envase revisaste (o era de otro tamaño o unidad)" : a.etiquetaOk.version ? "La revisión anterior era de otra composición (cambiaron ingredientes, alérgenos, trazas o el nombre)" : "La revisión anterior es de una versión antigua de la app y no indica qué composición revisaste"}: vuelve a revisar el envase.</div>` : ""}
     <div style="margin-top:.4rem">${falta.length
-      ? `<button class="btn sec chica" data-etiqueta-ok="${a.id}">Revisé el envase: no tiene ${esc(falta.join(", "))} ni «puede contener»</button>`
+      ? `<button class="btn sec chica" data-etiqueta-ok="${a.id}">${clase==="procesado" && !otras.length ? `Revisé el envase: no tiene ${esc(falta.join(", "))} ni «puede contener»` : `Revisé ${clase==="desconocida" ? "qué contiene" : "el envase"}: cumple con ${esc(falta.join(", "))}`}</button>`
       : `<button class="btn gris chica" data-etiqueta-no="${a.id}">Deshacer</button>`}</div></div>`;
 }
 function vistaAlimentoDetalle(){
@@ -8963,6 +8971,55 @@ const procRe = () => PROC_RE || (PROC_RE = [PROCESADO, PROCESO_EXTRA].map(r=>new
 const procesadoManual = a => { if(a.origen==="personal") return false; const t = sinTildes([a.nombre, a.nombreOriginal, a.variedad].map(txtCampo).join(" "));
   return procRe().some(r=>r.test(t)) || !!txtCampo(a.marca) || CAT_PROCESADA.has(a.cat); };
 const esEnvasado = a => !!a && (/^(ean:|sw:|off:)/.test(String(a.ref||"")) || a.envasado===true || (a.id!=="__producto" && !refTabla(a) && procesadoManual(a)));
+/* 13.ª ronda (R12-02): CLASIFICACIÓN EXPLÍCITA DE LA COMPOSICIÓN de cada alimento. Antes era implícita («simple salvo que el
+   nombre muestre proceso»): «Pollo rebozado», «Pollo inyectado», «Pechuga reconstituida», «Bocaditos crocantes» o una
+   preparación propia sin ingredientes se daban por simples y compatibles con cualquier alergia. Ahora se exige EVIDENCIA
+   POSITIVA para «simple»; lo que no la tiene es «desconocida» (no se agregan palabras de proceso: se invierte la regla).
+     simple       · alimento identificado: de una tabla de composición (fdc:/inta:), producto fresco simple de la tienda, o
+                    anotado a mano con un nombre hecho SOLO de alimentos simples conocidos (fruta, verdura, legumbre, grano,
+                    corte de carne, pescado, huevo, leche, fruto seco) y palabras neutras (cantidad, color, tamaño, crudo…)
+     preparacion  · preparación propia (o alimento manual) con su lista de ingredientes declarada
+     procesado    · producto envasado o procesado (código, URL, proceso, marca o categoría de elaborados)
+     desconocida  · sin evidencia de qué contiene (nombre no identificado, preparación sin ingredientes, ingrediente faltante)
+     contradictoria · dos versiones de la composición sin confirmar
+   Con restricciones en el hogar (alergias, dieta o exclusiones de CUALQUIER integrante), procesado y desconocida necesitan
+   una revisión válida que cubra TODAS esas restricciones; contradictoria, confirmar la composición. */
+const SIMPLES_NOMBRE = new Set(("manzana pera platano banana naranja mandarina clementina limon lima pomelo uva frutilla fresa frambuesa mora arandano cereza guinda "
+  + "durazno damasco ciruela nectarin nectarina kiwi pina mango papaya melon sandia chirimoya lucuma tuna granada higo membrillo palta maracuya caqui coco murtilla maqui "
+  + "tomate lechuga escarola costina espinaca acelga repollo coliflor brocoli zanahoria zapallo zapallito cebolla cebollin cebolleta ajo pimenton aji papa camote betarraga "
+  + "rabano rabanito apio puerro pepino berenjena choclo poroto arveja haba alcachofa esparrago champinon hongo rucula berro cilantro perejil albahaca menta oregano romero "
+  + "ciboulette jengibre nabo alcayota kale endibia achicoria yuca lenteja garbanzo soya arroz avena quinoa trigo mote cebada maiz centeno "
+  + "pollo gallina pechuga trutro ala muslo contramuslo vacuno carne res posta lomo filete asiento plateada huachalomo osobuco costilla chuleta cerdo pavo cordero cabrito "
+  + "conejo malaya sobrecostilla abastero tapapecho paleta pescado merluza reineta salmon jurel atun corvina congrio pejerrey sierra trucha lenguado camaron chorito almeja "
+  + "ostion choro jaiba pulpo calamar loco macha huevo codorniz leche nuez almendra mani avellana pistacho castana pinon linaza chia sesamo semilla maravilla").split(" "));
+const DESCRIPTOR_NEUTRO = new Set(("crudo cruda crudos crudas maduro madura maduros maduras verde verdes rojo roja rojos rojas amarillo amarilla amarillos amarillas "
+  + "morado morada blanco blanca blancos blancas negro negra negros negras rosado rosada grande grandes mediano mediana medianos medianas chico chica chicos chicas "
+  + "pequeno pequena organico organica organicos organicas importado importada estacion temporada sin con hueso piel cascara hoja hojas y o al tipo natural "
+  + "grado integral grano largo corto").split(" "));   // «Arroz grado 2», «Arroz integral grano largo»: descriptores de un solo ingrediente
+const CAT_ENTERA = new Set(["Verduras","Frutas","Legumbres","Cereales","Carnes","Pescados","Huevos","Lácteos","Frutos secos"]);
+const palabrasClase = v => sinTildes(txtCampo(v)).split(/[^a-z0-9ñ]+/).filter(Boolean);
+const palabraNeutra = w => PALABRAS_CANTIDAD.has(w) || DESCRIPTOR_NEUTRO.has(w) || /\d/.test(w);   // con dígitos: tamaño, código o lote
+const palabraSimple = w => SIMPLES_NOMBRE.has(w) || SIMPLES_NOMBRE.has(w.replace(/es$/, "")) || SIMPLES_NOMBRE.has(w.replace(/s$/, "")) || (/ces$/.test(w) && SIMPLES_NOMBRE.has(w.slice(0, -3) + "z"));
+function simpleIdentificado(a){
+  const nom = palabrasClase(a.nombre).filter(w=>!palabraNeutra(w)); if(!nom.length || !nom.every(palabraSimple)) return false;
+  /* la variedad de una fruta, verdura o legumbre («Fuji», «Hass») no cambia su composición (las palabras de proceso ya se miraron);
+     en carnes, pescados, cereales y lácteos la variedad también debe ser identificable («Pollo» · «rebozado» no lo es) */
+  return ["Frutas","Verduras","Legumbres"].includes(a.cat) || palabrasClase(a.variedad).filter(w=>!palabraNeutra(w)).every(palabraSimple);
+}
+function clasificaComposicion(a){
+  if(!a) return {clase:"desconocida", motivo:"ingrediente desconocido"};
+  if(compConflictoVivo(a)) return {clase:"contradictoria", motivo:"composición distinta entre versiones"};
+  if(a.origen==="personal") return txtCampo(a.ingredientes) ? {clase:"preparacion", motivo:null} : {clase:"desconocida", motivo:"preparación propia sin lista de ingredientes"};
+  if(esEnvasado(a)) return {clase:"procesado", motivo:null};
+  if(a.id==="__producto" || refTabla(a)) return {clase:"simple", motivo:null};   // fresco simple de la tienda (frescoSinEtiqueta) o tabla de composición
+  if(txtCampo(a.ingredientes)) return {clase:"preparacion", motivo:null};
+  if(CAT_ENTERA.has(a.cat) && simpleIdentificado(a)) return {clase:"simple", motivo:null};
+  return {clase:"desconocida", motivo:"no se sabe qué contiene"};
+}
+/* restricciones del hogar que no son alergias (dieta e ítems excluidos de cada integrante), como claves de revisión */
+const otrasRestriccionesHogar = () => [...new Set(restriccionesHogar().flatMap(q=>[q.estilo ? "estilo:" + q.estilo : null].concat((q.excluye||[]).filter(Boolean).map(d=>"excluye:" + sinTildes(d)))).filter(Boolean))];
+const textoRestriccion = k => /^estilo:/.test(k) ? "dieta " + k.slice(7) : k.replace(/^excluye:/, "");
+const etiquetaCubreR = (a, k) => etiquetaVigente(a) && (a.etiquetaOk.restricciones||[]).includes(k);
 const etiquetaCubre = (a, al) => etiquetaVigente(a) && (a.etiquetaOk.alergias||[]).map(sinTildes).includes(sinTildes(al));   // R7-02: solo la revisión de ESTA composición
 const CARNE_PAL = ["pollo","carne","vacuno","cerdo","jamon","tocino","pavo","cordero","chorizo","longaniza","salchicha","vienesa","lomo","posta","pechuga","trutro","charqui","chicken","beef","pork","ham","hamburg","bacon","turkey","lamb","sausage"];
 const ESTILO_EXCLUYE = {
@@ -9044,8 +9101,9 @@ const etiquetaVigente = a => !!(a && evidenciaRevision(a).valida);
 /* 9.ª ronda (R8-02): una revisión guarda su evidencia: producto (id y ref), versión EXACTA de la composición revisada,
    alérgenos verificados, fecha, procedencia (equipo) y estado del conflicto de composición en ese momento */
 const selloRevision = r => "s1:" + hashTxt([r.alimento||"", r.ref||"", r.version||"", r.versionN||"", r.envase==null ? "" : String(r.envase), r.envaseU||""].join("|"));
-const revisionEtiqueta = (a, alergias) => { const r = revisionEtiqueta0(a, alergias); r.sello = selloRevision(r); return r; };
-const revisionEtiqueta0 = (a, alergias) => ({alimento: a.id || null, ref: a.ref || "", version: versionComposicion(a), versionN: versionComposicionN(a), alergias, fecha: hoyISO(),
+const revisionEtiqueta = (a, alergias, otras) => { const r = revisionEtiqueta0(a, alergias, otras); r.sello = selloRevision(r); return r; };
+/* 13.ª ronda (R12-02): la revisión también dice qué OTRAS restricciones cubre (dieta, excluidos): «restricciones» */
+const revisionEtiqueta0 = (a, alergias, otras) => ({alimento: a.id || null, ref: a.ref || "", version: versionComposicion(a), versionN: versionComposicionN(a), alergias, restricciones: otras || [], fecha: hoyISO(),
   envase: (presentacionDe(a)||{}).cant || null, envaseU: (presentacionDe(a)||{}).u || null, nombre: txtCampo(a.nombre), marca: txtCampo(a.marca) || null,
   equipo: typeof equipoSync==="function" ? equipoSync() : null, conflicto: compConflictoVivo(a) ? "pendiente" : a.composicionConflicto ? "resuelto" : "ninguno"});
 const valoresComp = a => compConflictoVivo(a) ? (a.composicionConflicto.valores||[]).map(x=>x && x.v || {}) : [];
@@ -9085,14 +9143,26 @@ function compatibilidad(rec, busca = alimento){   // busca: para revisar recetas
         return contienePalabra(textoIngredientes({ing:[i]}, busca, false), pp); });
       if(porIng || (conNombre && contienePalabra(sinTildes(rec.nombre||""), pp))) motivos.push("puede contener "+al+" ("+nota+"; revisa la etiqueta)"+de(q)); });
   }));
-  if(todasAl.length && faltaIng) motivos.push("ingrediente desconocido (no se puede asegurar que no tenga alérgenos)");
-  if(todasAl.length){ const cf = (rec.ing||[]).map(i=>busca(i.alim)).filter(compConflictoVivo);   // R7-02: dos composiciones distintas sin confirmar
-    if(cf.length) motivos.push(`composición distinta entre versiones (${[...new Set(cf.map(a=>String(a.nombre).split(",")[0]))].slice(0,2).join(", ")}): confírmala en Alimentos`); }
-  if(todasAl.length){
-    const env = (rec.ing||[]).map(i=>busca(i.alim)).filter(a=>esEnvasado(a) && todasAl.some(al=>!etiquetaCubre(a, al)));
-    if(env.length) motivos.push(`producto envasado sin revisar (${[...new Set(env.map(a=>String(a.nombre).split(",")[0]))].slice(0,2).join(", ")}): revisa su etiqueta y las trazas y márcalo en Alimentos`);
+  /* 13.ª ronda (R12-02): la evidencia de composición se exige con CUALQUIER restricción del hogar (alergias, dieta o
+     excluidos de cualquier integrante), no solo con alergias; y lo «desconocido» ya no pasa como simple */
+  const otrasR = typeof otrasRestriccionesHogar==="function" ? otrasRestriccionesHogar() : [], hayRestr = todasAl.length > 0 || otrasR.length > 0;
+  const nomb = l => [...new Set(l.map(a=>String(a.nombre).split(",")[0]))].slice(0,2).join(", ");
+  if(hayRestr && faltaIng) motivos.push("ingrediente desconocido (no se puede asegurar que no tenga alérgenos)");
+  if(hayRestr){ const cf = (rec.ing||[]).map(i=>busca(i.alim)).filter(compConflictoVivo);   // R7-02: dos composiciones distintas sin confirmar
+    if(cf.length) motivos.push(`composición distinta entre versiones (${nomb(cf)}): confírmala en Alimentos`); }
+  /* evidencia según el TIPO de restricción (decisión D13-01, docs/RONDA13_REGISTRO.md): alergias y dietas dependen de
+     ingredientes ocultos → un procesado necesita revisión que las cubra; un alimento excluido es un alimento con nombre → un
+     procesado IDENTIFICADO se revisa por su nombre, marca e ingredientes publicados (como antes). Lo de composición
+     DESCONOCIDA (no se sabe ni qué es) necesita revisión para TODAS, también los excluidos. */
+  const dietas = otrasR.filter(k=>/^estilo:/.test(k));
+  if(hayRestr){
+    const cubre = (a, ks) => todasAl.every(al=>etiquetaCubre(a, al)) && ks.every(k=>etiquetaCubreR(a, k));
+    const ings = (rec.ing||[]).map(i=>busca(i.alim)).filter(Boolean), clase = a => clasificaComposicion(a).clase;
+    const env = (todasAl.length || dietas.length) ? ings.filter(a=>clase(a)==="procesado" && !cubre(a, dietas)) : [], desc = ings.filter(a=>clase(a)==="desconocida" && !cubre(a, otrasR));
+    if(env.length) motivos.push(`producto envasado sin revisar (${nomb(env)}): revisa su etiqueta y las trazas y márcalo en Alimentos`);
+    if(desc.length) motivos.push(`composición desconocida (${nomb(desc)}): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos`);
   }
-  const alergia = motivos.length > 0;   // QA fase 2: lo de arriba es solo por alergias (restricción obligatoria)
+  const alergia = todasAl.length > 0 && motivos.length > 0;   // QA fase 2: lo de arriba es solo por alergias (restricción obligatoria)
   quienes.forEach(q=>{ const est = ESTILO_EXCLUYE[q.estilo];
     if(est){
       const cats = (rec.ing||[]).map(i=>(busca(i.alim)||{}).cat);

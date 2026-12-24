@@ -43,8 +43,9 @@ export default h => {
     await recorrido(cs, "recorrido 2 · hogar con ALERGIAS: restricciones individuales → selecciona recetas → revisa etiquetas (trazas) → compara supermercados → intenta sustituir → sincroniza a otro equipo → corrige una composición en conflicto", async ()=>{
       const ps = [];
       const prep = () => { S.prefs.alergias = ["leche"]; S.prefs.miembros = [{id:"m-yo", titular:true}, {id:"m-ana", nombre:"Ana QA", edad:34, etapa:"", alergias:["maní"], estilo:"", excluye:[]}]; if(typeof sincronizaHogar==="function") sincronizaHogar();
-        __alim({id:"qa-j2-arroz", nombre:"Arroz QA j2", cat:"Cereales", kcal:360, prot:7}); __alim({id:"qa-j2-avena", nombre:"Avena QA j2", cat:"Cereales", kcal:380, prot:13});
-        __alim({id:"qa-j2-mani", nombre:"Maní QA j2", cat:"Cereales", kcal:590, prot:26}); __alim({id:"qa-j2-leche", nombre:"Leche QA j2", cat:"Lácteos", kcal:60, prot:3});
+        /* 13.ª ronda (R12-02): alimentos básicos con referencia de tabla (fdc:): sin ella, «Arroz QA j2» es de composición desconocida */
+        __alim({id:"qa-j2-arroz", ref:"fdc:qa-j2-arroz", nombre:"Arroz QA j2", cat:"Cereales", kcal:360, prot:7}); __alim({id:"qa-j2-avena", ref:"fdc:qa-j2-avena", nombre:"Avena QA j2", cat:"Cereales", kcal:380, prot:13});
+        __alim({id:"qa-j2-mani", ref:"fdc:qa-j2-mani", nombre:"Maní QA j2", cat:"Cereales", kcal:590, prot:26}); __alim({id:"qa-j2-leche", ref:"fdc:qa-j2-leche", nombre:"Leche QA j2", cat:"Lácteos", kcal:60, prot:3});
         __alim({id:"qa-j2-gal", nombre:"Galletas QA j2", cat:"Cereales", kcal:450, prot:6, ingredientes:["harina de avena","azúcar"], alerg:"", trazas:"maní"});
         __precio("qa-j2-arroz", 1500, 1); S.precios.push({id:"qa-j2-p2", alim:"qa-j2-arroz", tienda:"Jumbo", tipo:"pag", precio:1990, cant:1, unidad:"kg", fecha: hoyISO()});
         __receta("qa-j2-r1", "Arroz QA j2", [{alim:"qa-j2-arroz", g:80}]); __receta("qa-j2-r2", "Arroz con leche QA j2", [{alim:"qa-j2-arroz", g:60}, {alim:"qa-j2-leche", g:200}]);

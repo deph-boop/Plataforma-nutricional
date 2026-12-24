@@ -68,7 +68,7 @@ window.__adulto = () => { Object.assign(S.perfil, {edad:30, sexo:"H", estatura:1
 // Semana sintética: 7 almuerzos de 140 g de un producto a $20.000 el kg (1 envase de 1 kg = $20.000 de compra pendiente)
 window.__semana20 = () => {
   __adulto();
-  __alim({id:"qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
+  __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
   __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:140}]);
   S.despensa = []; S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"]; S.prefs.sinLimite = false; S.prefs.presOrigen = null;
   S.plan = {}; for(let d=0; d<7; d++) S.plan[d+"|Almuerzo"] = {rec:"qa-rk", porciones:1};
@@ -283,7 +283,7 @@ const PRUEBAS = {
   async "PLA-R7"(nav, base){
     const cs = [], act = {};
     const prep = ()=>{ __alim({id:"qa-mani", nombre:"Maní QA tostado", cat:"Frutos secos", kcal:580, prot:25, carb:16, gras:49, fib:8});
-      __alim({id:"qa-sem", nombre:"Semillas de zapallo QA", cat:"Frutos secos", kcal:560, prot:30, carb:10, gras:45, fib:6});
+      __alim({id:"qa-sem", ref:"fdc:qa-sem", nombre:"Semillas de zapallo QA", cat:"Frutos secos", kcal:560, prot:30, carb:10, gras:45, fib:6});
       __receta("qa-r-ens", "Ensalada QA crocante", [{alim:"qa-mani", g:30}]); __receta("qa-r-ens2", "Ensalada QA con maní", [{alim:"qa-mani", g:30}]);
       S.prefs.franjas = ["Almuerzo"]; S.plan = {"2|Almuerzo": {rec:"qa-r-ens", porciones:1}, "3|Almuerzo": {rec:"qa-r-ens2", porciones:1}}; };
     const E = await dosEquipos(nav, base, prep); const {A, B} = E;
@@ -358,14 +358,14 @@ const PRUEBAS = {
       const r = await compat(["maní"], {etiquetaOk:{alergias:["maní"], fecha:"2027-01-02"}}); act.limpia = r; return {ok: r.ok===true && r.entra===true && r.producto===null, det: r}; });
     // R6-05: la tienda tiene un producto barato que NO cumple y uno más caro que sí; el más barato no puede elegirse
     const compra = (alergias, soloMalo) => pag.evaluate(([al, soloMalo])=>{ S.prefs.alergias = al; guardar("prefs");
-      __alim({id:"qa-av5", nombre:"Avena QA", cat:"Cereales", kcal:380, prot:13, ref:"qa:avena-r7"});
+      __alim({id:"qa-av5", nombre:"Avena QA", cat:"Cereales", kcal:380, prot:13, ref:"fdc:qa-avena-r7"});
       __alim({id:"qa-av5-et", nombre:"Avena QA 500 g (etiqueta)", cat:"Cereales", kcal:380, prot:13, ref:"ean:7800000000128", etiquetaOk:{alergias:["maní"], fecha:"2027-01-02"}});
       { const g = alimento("qa-av5-et"); if(typeof versionComposicion==="function") g.etiquetaOk.version = versionComposicion(g);   // 8.ª ronda (R7-02)
         if(typeof equipoSync==="function") Object.assign(g.etiquetaOk, {alimento: g.id, ref: g.ref || "", equipo: equipoSync(), envase: 500});
         /* 12.ª ronda (R11-02): la revisión se crea como el botón «Revisé el envase» (revisionEtiqueta, con la presentación revisada); una revisión hecha a mano sin presentación ya no vale para un envasado */
         if(typeof revisionEtiqueta==="function" && typeof presentacionDe==="function"){ if(!presentacionDe(g)) g.envase = {cant: 500, u: "g"}; const f = g.etiquetaOk.fecha; g.etiquetaOk = Object.assign(revisionEtiqueta(g, g.etiquetaOk.alergias), {fecha: f}); } }   // 11.ª ronda (R10-02/R10-03): con su procedencia (equipo y producto) y el envase revisado, como la deja el botón «Revisé el envase»
       S.precios = S.precios.filter(p=>p.alim!=="qa-av5").concat({id:"qa-p-av5", alim:"qa-av5", tienda:"Jumbo", tipo:"ref", precio:2500, cant:1, unidad:"kg", fecha:hoyISO(), origen:"superweb"});
-      const it = (nombre, precio, ean) => ({tienda:"Jumbo", url:"https://www.jumbo.cl/"+ean+"/p", nombre, marca:"QA", precio, tam:500, u:"g", disp:1, al:"qa:avena-r7", ean, pk: precio*2});
+      const it = (nombre, precio, ean) => ({tienda:"Jumbo", url:"https://www.jumbo.cl/"+ean+"/p", nombre, marca:"QA", precio, tam:500, u:"g", disp:1, al:"fdc:qa-avena-r7", ean, pk: precio*2});
       const items = [it("Avena QA con trozos de maní 500 g", 1000, "7800000000111")].concat(soloMalo ? [] : [it("Avena QA 500 g", 1500, "7800000000128")]);
       SW = {items, tiendas:{Jumbo:{fecha:hoyISO()}}, generado:"qa"}; SW_ESTADO = "listo"; COMPRA_MEMO = null; if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
       const o = opcionesCompra("qa-av5", 400).filter(x=>x.tienda==="Jumbo"); aplicaSuperWeb(alimento("qa-av5"));
