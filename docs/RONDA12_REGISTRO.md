@@ -18,11 +18,11 @@ Bitácora REANUDABLE: si la sesión se corta, se sigue desde «Siguiente paso ex
 | D | R11-04 cambios pendientes con fallos de almacenamiento + R12-NEW-01 | corregido y probado (PEN-R12 21/21; en 4bcb714 9/21) | 12e054c |
 | E | R11-05 reconciliación compras/pagos/inventario + R12-NEW-02 | corregido y probado (COM-R12 12/12; en 4bcb714 3/12) | a4a2173 |
 | F | R11-07 pisoEstricto: ramas de rechazo | corregido y probado (PLA-R12 18/18; en 4bcb714 7/18) | 2b4e7b1 |
-| H | R11-08 versiones antiguas / SW | probado con el cliente REAL 4bcb714 (VER-R12 6/6 + 1 NO_APLICA); decisión H.2: no subir el protocolo (pendiente del propietario) | (este commit) |
-| I | R11-09 / R11-10 + R12-NEW-03 (P0, regresión de E) | corregido y probado (ELI-R12 7/7, en 4bcb714 3/7; ESQ-R8 ×3) | (este commit) |
-| G | simulaciones (22 perfiles) + R12-NEW-05 (P2) | SIM-R12 22/22 (en 4bcb714 0/22: r5 ausente en todos, r4 en G18 y G22) | (este commit) |
-| J | auditoría interna: R12-NEW-04 (P1, regresión de E) y R12-NEW-05 | corregidos y probados (COM-R12 13/13) | (este commit) |
-| M | regresión completa | pendiente | |
+| H | R11-08 versiones antiguas / SW | probado con el cliente REAL 4bcb714 (VER-R12 6/6 + 1 NO_APLICA); decisión H.2: no subir el protocolo (pendiente del propietario) | 3773889 |
+| I | R11-09 / R11-10 + R12-NEW-03 (P0, regresión de E) + R12-NEW-06 (P2) | corregido y probado (ELI-R12 7/7, en 4bcb714 3/7; ESQ-R8 ×3) | 3773889 |
+| G | simulaciones (22 perfiles) + R12-NEW-05 (P2) | SIM-R12 22/22 (en 4bcb714 0/22: r5 ausente en todos, r4 en G18 y G22) | f4b1100 |
+| J | auditoría interna: R12-NEW-04 (P1, regresión de E) y R12-NEW-05 | corregidos y probados (COM-R12 13/13) | f4b1100 |
+| M | regresión completa: 1.ª pasada en f4b1100 encontró 7 FAIL en ronda8 y 5 en pytest; R12-NEW-07 (P2, regresión de B) | corregido; 2.ª pasada completa en curso | (este commit) |
 | K/L/O/P/Q | tamaño, mutaciones, docs, cierre | pendiente | |
 
 ## Bloque A · R11-01 (P0)
@@ -290,7 +290,7 @@ Bitácora REANUDABLE: si la sesión se corta, se sigue desde «Siguiente paso ex
   - lista con `role="list"` / `listitem`; el foco pasa al primero de los nuevos;
   - cada «Restaurar» tiene un nombre accesible con lo que restaura;
   - no se recorta nada de lo guardado.
-- Hallazgo al probar con teclado (`parche_i2`): la trampa de foco de las ventanas (`keydown` Tab) mandaba el foco al PRIMER
+- R12-NEW-06 (P2), hallazgo al probar con teclado (`parche_i2`): la trampa de foco de las ventanas (`keydown` Tab) mandaba el foco al PRIMER
   control cuando el foco estaba dentro de la ventana en un elemento no recorrible (la fila enfocada). Ahora, si el foco está
   dentro, el navegador pasa al siguiente control. Afecta a todas las ventanas (mejora; ver regresión).
 - Pruebas: `qa/fase3/r12/07_eliminados.mjs` (ELI-R12, 7):
@@ -407,9 +407,43 @@ de los datos y desconocidos tratados como 0. Salieron tres hallazgos; los tres e
 - `pagados` se borra solo de productos no marcados, la misma regla que el botón «comprado».
 - `conciliaCompra` siempre marca el producto.
 
+## Bloque M · regresión completa, primera pasada (sobre f4b1100)
+
+Resultado de `m_run.sh` (todas las suites, ~58 min): ronda12 158 PASS + 1 NO_APLICA (repetición igual); ronda12 sobre
+4bcb714 55 PASS / 103 FAIL / 1 NO_APLICA; ronda11 65/65; ronda10 71/71; ronda9 55/55; **ronda8 281 PASS, 7 FAIL, 5
+NO_APLICA**; ronda7 11 + 1 BLOCKED; ronda6 12 + 1 BLOCKED; ronda5 7 + 1 NOT_RUN + 1 BLOCKED; ronda4 2 + 4 NOT_RUN + 1
+BLOCKED; ronda3 7 + 1 NOT_RUN + 1 BLOCKED; matriz 26 PASS / 2 FAIL (C01, C02: calendario 2027, prohibido en esta ronda) /
+5 NOT_RUN / 1 BLOCKED; **pytest 88 PASS, 5 FAIL, 1 omitida**; integridad ok; tamaño OK (46,4 %); ESQ-R8 repetida 11 + 1 NA.
+
+Los 12 fallos se revisaron uno por uno (ninguno se ocultó ni se borró):
+
+| Prueba | Causa | Tipo | Arreglo |
+|---|---|---|---|
+| ALI-R8 R7-02 (2) | la revisión del fixture `__revisa` se armaba a mano SIN presentación; el clic esperaba `#cf-si` (ahora el formulario `#re-si`) | prueba desactualizada por B (R11-02) | el fixture usa `revisionEtiqueta` (la vía del botón) con la galleta de 200 g; el clic completa `#re-cant`/`#re-u` |
+| ALI-R8 R7-03 (3) | la bebida de 1 L se revisaba sin unidad (`envaseU`) | igual | 1 L en ml + `revisionEtiqueta` |
+| SIM-R8 R7-20 | todos los alimentos sintéticos tenían categoría «Otros» (desde B es categoría de ELABORADOS): con alergia el plan quedaba vacío | igual (R11-06) | categoría real (Cereales, Legumbres, Carnes). En 4bcb714 la categoría no cambia nada: SIM-R8 54/54 allí también |
+| PROP-R8 S2 | igual («Otros») | igual | Cereales / Legumbres / Verduras; PROP-R8 15/16 + NA en rama y en 4bcb714 |
+| pytest `test_app_planner_respects_constraints`, `…almuerzo_con_ensalada…` | extraen el bloque del planificador, que ahora usa `PROCESADO`, `CAT_PROCESADA`, `miembrosHogar` | prueba desactualizada | `_globales_seguridad(html)` toma esas líneas tal cual del HTML (si no existen, en 4bcb714, se omiten) |
+| pytest `test_alergias_sin_falsos_negativos_conocidos` | (1) igual; (2) la revisión «envasadoRevisado» no traía presentación; (3) **«Plátanos, crudo» se tomaba como envasado** | (3) es **R12-NEW-07**, regresión de B | (1)(2) en la prueba; (3) en la app (abajo) |
+| pytest `test_precio_desconocido_no_se_muestra_como_cero` | buscaba el texto del arreglo antiguo de `anotaCaja` (vaciar marcados un momento) | prueba de TEXTO desactualizada por A (R11-01) | ahora comprueba que `anotaCaja` usa `cotizaPlan` y que el desembolso es lo pendiente; el comportamiento lo prueban FIN-R12 A10 y SIM-R12 r5 |
+| pytest `test_perfiles_de_punta_a_punta_en_navegador` (perfil J, menor) | la semana con presión de precio costaba $34.063 **+ 1 ingrediente sin precio**; la sin presión $53.650 con todo cotizado. La regla de F (lo desconocido no se da por barato) se queda la sin presión; la prueba solo aceptaba «consumo ≤ máximo» o `suficienciaProtegida` | prueba desactualizada por F (R11-07); el estado sigue diciendo «excede … no encontré un plan adecuado dentro de tu presupuesto» | se acepta también `semanaSinPresion` (= `referenciaLibre.usada`), con «excede» y el mismo texto obligatorios. Nunca «dentro» |
+
+### R12-NEW-07 (P2) · un alimento simple anotado a mano pedía etiqueta por una palabra escondida
+
+- Causa raíz: `procesadoManual` (agregado en B) buscaba las palabras de proceso en cualquier parte: «Plá**tano**s» contiene
+  «lata», «Pan am**asad**o» contiene «asad». Con alergias en el hogar, la receta quedaba fuera (conservador, no inseguro,
+  pero quita recetas válidas).
+- Arreglo (`parche_j2.py`): la palabra se busca al COMIENZO de una palabra, con prefijos («pre», «ultra», «semi», «sobre»,
+  «re», «en», «multi», «super», «mini»). Siguen detectándose «Choclo en lata», «enlatado», «precocidas», «ultracongelado»,
+  «Pollo asado», «Salsa de tomate».
+- Prueba nueva ETQ-R12 «J.2»: rama 29/29; f4b1100 (sin el arreglo) 28/29, falla J.2 (plátanos y pan amasado «no»);
+  4bcb714 falla J.2 por el otro lado (no detectaba ningún procesado: R11-06).
+- Riesgo: un nombre procesado escrito pegado sin prefijo conocido (p. ej. «hiperprocesado») ya no se detecta por la palabra;
+  sigue la regla por categoría (Abarrotes, Condimentos, Bebidas, Otros) y por marca.
+
 ## Siguiente paso exacto
 
-Bloque M: regresión completa (`ronda12` después y antes, ronda11…ronda3, matriz, pytest, integridad, `auditoria_app`, repeticiones). Luego K, L, O, P, Q.
+Bloque M, segunda pasada completa sobre el commit con R12-NEW-07 (`m_run.sh`, resultados en el scratchpad `m/`). Luego copiar evidencia a `qa/fase3/`, K, L, O (§18), P, Q.
 
 ## Riesgos conocidos
 

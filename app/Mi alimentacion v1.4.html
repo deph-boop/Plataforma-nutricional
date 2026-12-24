@@ -8947,8 +8947,14 @@ const PUEDE_CONTENER = [
    a mano (verduras, frutas, carnes…, sin palabras de proceso) y una preparación PROPIA de la persona (origen «personal»,
    con sus ingredientes declarados por ella) se siguen evaluando por su nombre, ingredientes, alérgenos y trazas. */
 const refTabla = a => /^(fdc|inta):/.test(String(a && a.ref || ""));
+/* R12-NEW-07 (P2): las palabras de proceso se buscan al COMIENZO de una palabra (con prefijos como «pre», «ultra», «semi», «en»):
+   antes, dentro de cualquier palabra, «plátano» contenía «lata» y «pasado» contenía «asad», y un alimento simple anotado a
+   mano pedía etiqueta (con alergias, quedaba fuera de las recetas). Lo procesado de verdad («en lata», «precocido»,
+   «ultracongelado», «salsa») se sigue detectando. */
+let PROC_RE = null;
+const procRe = () => PROC_RE || (PROC_RE = [PROCESADO, PROCESO_EXTRA].map(r=>new RegExp("(?:^|[^a-z0-9ñ])(?:pre|ultra|semi|sobre|re|en|multi|super|mini)?(?:" + r.source + ")")));
 const procesadoManual = a => { if(a.origen==="personal") return false; const t = sinTildes([a.nombre, a.nombreOriginal, a.variedad].map(txtCampo).join(" "));
-  return PROCESADO.test(t) || PROCESO_EXTRA.test(t) || !!txtCampo(a.marca) || CAT_PROCESADA.has(a.cat); };
+  return procRe().some(r=>r.test(t)) || !!txtCampo(a.marca) || CAT_PROCESADA.has(a.cat); };
 const esEnvasado = a => !!a && (/^(ean:|sw:|off:)/.test(String(a.ref||"")) || a.envasado===true || (a.id!=="__producto" && !refTabla(a) && procesadoManual(a)));
 const etiquetaCubre = (a, al) => etiquetaVigente(a) && (a.etiquetaOk.alergias||[]).map(sinTildes).includes(sinTildes(al));   // R7-02: solo la revisión de ESTA composición
 const CARNE_PAL = ["pollo","carne","vacuno","cerdo","jamon","tocino","pavo","cordero","chorizo","longaniza","salchicha","vienesa","lomo","posta","pechuga","trutro","charqui","chicken","beef","pork","ham","hamburg","bacon","turkey","lamb","sausage"];

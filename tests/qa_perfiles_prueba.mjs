@@ -129,7 +129,10 @@ async function evaluaPerfil(navegador, base, p){
     cajaGuardadaEnResumen: r.cajaApp, estadoApp: r.estadoApp,
     // QA fase 3 (decisión del propietario): si cuadrar el precio exigía bajar la suficiencia, se conserva la semana sin
     // presión de precio y el estado dice que no se encontró un plan adecuado dentro del presupuesto
-    suficienciaProtegida: !!resumen.suficienciaProtegida, estadoPlan: r.estadoPlan};
+    suficienciaProtegida: !!resumen.suficienciaProtegida, estadoPlan: r.estadoPlan,
+    // 12.ª ronda (R11-07): se quedó la semana SIN presión de precio porque la semana con presión no era más barata con
+    // certeza (su desembolso real no bajaba o tenía MÁS ingredientes sin precio: lo desconocido no se da por barato)
+    semanaSinPresion: !!(resumen.referenciaLibre && resumen.referenciaLibre.usada)};
   if(m.seguro) return {
     id: p.id, entrada: {id:p.id, menor:true, presupuesto:p.presupuesto}, errores,
     recetas: {cargadas: r.nRecetas, compatibles: r.nCompat, elegidas: r.nElegidas, espacios: r.nEspacios},

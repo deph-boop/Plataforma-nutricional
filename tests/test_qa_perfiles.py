@@ -134,7 +134,10 @@ def test_perfiles_de_punta_a_punta_en_navegador():
         assert p["presupuesto"]["objetivo"] == pytest.approx(p["presupuesto"]["maximo"] * 0.9)
         b = p["presupuesto"]
         # QA fase 3: o el consumo cabe en el máximo, o la app conservó la suficiencia y lo dice (nunca «apto» sin protocolo)
-        assert b["consumoDentroMaximo"] or (b["suficienciaProtegida"] and b["estadoPlan"]["compra"] == "excede"
+        # 12.ª ronda (R11-01/R11-07): el costo que decide es el desembolso real; si la semana con presión de precio no es más
+        # barata con certeza (p. ej. el perfil J: $34.063 + 1 ingrediente SIN precio frente a $53.650 con todo cotizado), se
+        # queda la semana sin presión (no se reducen porciones) y el estado dice igual que no cabe. Nunca «dentro».
+        assert b["consumoDentroMaximo"] or ((b["suficienciaProtegida"] or b.get("semanaSinPresion")) and b["estadoPlan"]["compra"] == "excede"
                                            and "no encontré un plan adecuado dentro de tu presupuesto" in b["estadoPlan"]["texto"]), p["id"]
         assert b["estadoPlan"] and b["estadoPlan"]["aprobado"] is False, p["id"]
         # con precios faltantes o caja sobre el máximo, el presupuesto NO se da por confirmado

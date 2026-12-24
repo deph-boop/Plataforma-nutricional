@@ -128,4 +128,10 @@ def test_precio_desconocido_no_se_muestra_como_cero():
 console.log(JSON.stringify([clpMin(0, 1), clpMin(1500, 2), clpMin(1500, 0), clpMin(0, 0)]));"""
     assert _node(js) == ["sin precio", "≥ $1.500", "$1.500", "$0"]
     a = _bloque(html, "function anotaCaja(u){", "function textoResumenPlan(u){")
-    assert "S.compras.marcados = []" in a and "finally{ if(marc.length) S.compras.marcados = marc; }" in a
+    # 12.ª ronda (R11-01): «lo ya comprado no se vuelve a pagar» ya no se logra vaciando los marcados un momento y tomando el
+    # total de la lista (otra cifra para lo mismo): anotaCaja usa el contrato único cotizaPlan, cuyo desembolso es lo
+    # PENDIENTE de la lista (lo marcado como comprado no se cobra otra vez). Lo comprueban por comportamiento FIN-R12 (A10)
+    # y SIM-R12 (r5: desembolso = pendiente de la lista en 22 perfiles).
+    assert "cotizaPlan(S.plan)" in a and "u.compra = c.desembolso" in a
+    c = _bloque(html, "function cotizaPlan(plan){", "function anotaCaja(u){")
+    assert "out.desembolso = Math.round(l.pendiente)" in c

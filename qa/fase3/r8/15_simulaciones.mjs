@@ -13,7 +13,11 @@ export default h => {
       ["qa-sr-6","Pan con maní QA","Once",[["qa-s-pan",60],["qa-s-mani",25]]], ["qa-sr-7","Pan solo QA","Once",[["qa-s-pan",80]]], ["qa-sr-8","Quinoa QA","Almuerzo",[["qa-s-raro",90]]],
       ["qa-sr-9","Avena con semillas QA","Desayuno",[["qa-s-avena",50],["qa-s-nn",10]]]] };
   const PREP = ([U, o]) => { __adulto(); Object.assign(S.perfil, o.perfil || {}); S.alimentos = S.alimentos.filter(a=>!/^qa-s-/.test(a.id)); S.precios = S.precios.filter(p=>!/^qa-s-/.test(p.alim));
-    for(const [id, nombre, kcal, prot, precio] of U.alim){ __alim({id, nombre, cat:"Otros", kcal, prot, carb:null, gras:null, fib:null, alergenos: id==="qa-s-mani" ? ["maní"] : []}); if(precio!=null && !(o.sinPrecio||[]).includes(id)) __precio(id, precio, 1); }
+    /* 12.ª ronda (R11-06): «Otros» es ahora una categoría de productos ELABORADOS (pide su etiqueta con alergias). Estos
+       alimentos sintéticos son básicos (arroz, lentejas, pollo…): se anotan en su categoría real. En 4bcb714 la categoría no
+       cambiaba nada (se comprobó: SIM-R8 igual), así que la prueba no se debilita. */
+    const CAT_SIM = {"qa-s-lent":"Legumbres","qa-s-mani":"Legumbres","qa-s-pollo":"Carnes"};
+    for(const [id, nombre, kcal, prot, precio] of U.alim){ __alim({id, nombre, cat: CAT_SIM[id] || "Cereales", kcal, prot, carb:null, gras:null, fib:null, alergenos: id==="qa-s-mani" ? ["maní"] : []}); if(precio!=null && !(o.sinPrecio||[]).includes(id)) __precio(id, precio, 1); }
     S.recetas = U.rec.map(([id, nombre, fr, ing])=>({id, nombre, porciones:1, ing: ing.map(([alim, g])=>({alim, g})), pasos:["x"], franja:[fr], momento: {Desayuno:"desayuno", Almuerzo:"almuerzo", Once:"colacion"}[fr]}));
     S.prefs.franjas = ["Desayuno","Almuerzo","Once"]; S.plan = {}; S.despensa = o.despensa || []; S.compras = {marcados:[], quitados:[], compromisos:[]}; S.prefs.gastos = [];
     S.prefs.alergias = o.alergias || []; S.prefs.miembros = o.miembros || []; if(typeof sincronizaHogar==="function") sincronizaHogar();

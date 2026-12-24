@@ -4,11 +4,15 @@ export default h => {
   const {abre, recarga, chk, paso, pasoReq, ronda, cierra, dosEquipos, ayuda7, clic} = h;
   const AL = String.raw`
   window.__aliBase = (campos) => { S.alimentos = S.alimentos.filter(x=>x.id!=="qa-gal8").concat(Object.assign({id:"qa-gal8", nombre:"Galletas QA", cat:"Cereales", kcal:450, prot:7, carb:70, gras:15, fib:4,
-      ref:"ean:7800000000888", ingredientes:["harina de avena","azúcar"], alerg:"", trazas:""}, campos||{}));
+      ref:"ean:7800000000888", ingredientes:["harina de avena","azúcar"], alerg:"", trazas:"",
+      gramosPorUnidad:200, unidadMedida:"g"}, campos||{}));   // 12.ª ronda (R11-02): el envase revisado (200 g) queda anotado: una revisión sin presentación no vale
     S.recetas = S.recetas.filter(r=>r.id!=="qa-r-gal8").concat({id:"qa-r-gal8", nombre:"Colación QA galletas", porciones:1, ing:[{alim:"qa-gal8", g:40}], pasos:["Servir."], franja:["Colación"]});
     guardar("alimentos","recetas"); };
   window.__revisa = (al) => { const a = alimento("qa-gal8"); a.etiquetaOk = {alergias: al, fecha: hoyISO(), version: typeof versionComposicion==="function" ? versionComposicion(a) : undefined}; if(a.etiquetaOk.version===undefined) delete a.etiquetaOk.version;
-    if(typeof equipoSync==="function") Object.assign(a.etiquetaOk, {alimento: a.id, ref: a.ref || "", equipo: equipoSync()}); guardar("alimentos"); };   // 11.ª ronda (R10-02): con su procedencia, como el botón
+    if(typeof equipoSync==="function") Object.assign(a.etiquetaOk, {alimento: a.id, ref: a.ref || "", equipo: equipoSync()});
+    /* 12.ª ronda (R11-02): la revisión se crea como el botón «Revisé el envase» (revisionEtiqueta, con la presentación revisada); una revisión hecha a mano sin presentación ya no vale para un envasado */
+    if(typeof revisionEtiqueta==="function" && typeof presentacionDe==="function" && presentacionDe(a)){ const f = a.etiquetaOk.fecha; a.etiquetaOk = Object.assign(revisionEtiqueta(a, al), {fecha: f}); }
+    guardar("alimentos"); };   // 11.ª ronda (R10-02): con su procedencia, como el botón
   window.__estAli = (alergias) => { S.prefs.alergias = alergias; S.prefs.miembros = []; if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear(); const a = alimento("qa-gal8") || {}; const c = compatibilidad(receta("qa-r-gal8"));
     return {ok: c.ok, estricta: c.estricta, motivos: c.motivosEstrictos, entra: puedeEntrarAlPlan("qa-r-gal8").ok, ingredientes: a.ingredientes, alerg: a.alerg, trazas: a.trazas, nombre: a.nombre, marca: a.marca,
       etiqueta: a.etiquetaOk || null, vigente: typeof etiquetaVigente==="function" ? etiquetaVigente(a) : null, conflicto: a.composicionConflicto || null}; };`;
@@ -85,7 +89,11 @@ export default h => {
       if(!hay) return {ok:false, det:"la tarjeta del conflicto no aparece en la ficha del alimento"};
       await clic(B.pag, `[data-comp-elige="qa-gal8|${sinSuero}"]`); await B.pag.waitForTimeout(150);
       const tras = await B.pag.evaluate(()=>__estAli(["leche"]));
-      await clic(B.pag, '[data-etiqueta-ok="qa-gal8"]'); await B.pag.waitForSelector("#cf-si", {timeout:4000}); await clic(B.pag, "#cf-si"); await B.pag.waitForTimeout(150);
+      await clic(B.pag, '[data-etiqueta-ok="qa-gal8"]');
+      /* 12.ª ronda (R11-02): revisar el envase abre un formulario que ANOTA la presentación revisada (#re-si); antes era una confirmación (#cf-si) */
+      await B.pag.waitForSelector("#cf-si, #re-si", {timeout:4000});
+      if(await B.pag.$("#re-si")){ if(await B.pag.$eval("#re-cant", e=>!e.readOnly)){ await B.pag.fill("#re-cant", "200"); await B.pag.selectOption("#re-u", "g"); } await clic(B.pag, "#re-si"); }
+      else await clic(B.pag, "#cf-si"); await B.pag.waitForTimeout(150);
       const rev = await B.pag.evaluate(()=>__estAli(["leche"]));
       await ronda([B.pag, A.pag, B.pag, A.pag]); const enA = await A.pag.evaluate(()=>__estAli(["leche"]));
       act.resuelve = {tras, rev, enA};
@@ -101,7 +109,9 @@ export default h => {
       S.alimentos = S.alimentos.filter(x=>!/^qa-beb/.test(x.id)).concat(Object.assign({id:"qa-beb", nombre:"Bebida QA Clásica", cat:"Bebidas", kcal:60, prot:3, carb:5, gras:3, ref, ingredientes:"", alerg:"", trazas:"", nombreOriginal:""}, campos),
         {id:"qa-beb2", nombre:"Bebida QA Alternativa", cat:"Bebidas", kcal:50, prot:1, carb:9, gras:1, ref:"qa:beb2"});
       const a = alimento("qa-beb"); a.etiquetaOk = {alergias: alergias, fecha: hoyISO()}; if(typeof versionComposicion==="function") a.etiquetaOk.version = versionComposicion(a);
-      if(typeof equipoSync==="function") Object.assign(a.etiquetaOk, {alimento: a.id, ref: a.ref || "", equipo: equipoSync(), envase: 1000});   // 11.ª ronda (R10-02/R10-03): con su procedencia y el envase revisado (1 L, el que publica la tienda)
+      if(typeof equipoSync==="function") Object.assign(a.etiquetaOk, {alimento: a.id, ref: a.ref || "", equipo: equipoSync(), envase: 1000});
+      /* 12.ª ronda (R11-02): la bebida es de 1 L en ml (como la publica la tienda) y la revisión se crea como el botón, con esa presentación; antes g y ml se igualaban y la presentación no se exigía */
+      if(typeof revisionEtiqueta==="function" && typeof presentacionDe==="function"){ a.gramosPorUnidad = 1000; a.unidadMedida = "ml"; const f = a.etiquetaOk.fecha; a.etiquetaOk = Object.assign(revisionEtiqueta(a, alergias), {fecha: f}); }   // 11.ª ronda (R10-02/R10-03): con su procedencia y el envase revisado (1 L, el que publica la tienda)
       ["Desayuno","Almuerzo","Once"].forEach((f,i)=>{ S.alimentos = S.alimentos.filter(x=>x.id!=="qa-arroz8").concat({id:"qa-arroz8", nombre:"Arroz QA", cat:"Cereales", kcal:360, prot:7, carb:78, gras:1, fib:1}); });
       S.recetas = S.recetas.filter(r=>!/^qa-r-(beb|ok8)/.test(r.id)).concat(["Desayuno","Almuerzo","Once"].flatMap(f=>[1,2,3].map(j=>({id:"qa-r-ok8-"+f+j, nombre:"Arroz QA "+f+" "+j, porciones:1, ing:[{alim:"qa-arroz8", g:60+10*j}], pasos:["Cocer."], franja:[f]}))));
       S.recetas = S.recetas.concat({id:"qa-r-beb", nombre:"Desayuno QA bebida", porciones:1, ing:[{alim:"qa-beb", g:200}], pasos:["Servir en vaso."], franja:["Desayuno"], origen:"importada"});
