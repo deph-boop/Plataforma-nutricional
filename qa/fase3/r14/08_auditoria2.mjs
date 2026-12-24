@@ -76,8 +76,11 @@ export default h => {
     await caso("AUD2.4f control: exclusión «Cebollas» + «Zanahoria» y exclusión «lácteos» + «Manzana» → compatibles",
       `()=>{ __h2({ex:["Cebollas"]}); __a2("qa2-4f", {nombre:"Zanahoria", cat:"Verduras"}); const a = __c2("qa2-4f"); __h2({ex:["lácteos"]}); __a2("qa2-4g", {nombre:"Manzana", cat:"Frutas"}); const b = __c2("qa2-4g"); return {a, b}; }`,
       r=>r.a.v==="compatible" && r.b.v==="compatible");
-    await caso("AUD2.4g D14-02 sin cambio: exclusión «leche» + «Queso» se sigue rigiendo por la decisión pendiente (solo se informa)",
-      uno("qa2-4h", {nombre:"Queso", cat:"Lácteos"}, {ex:["leche"]}), r=>r.v==="compatible" || r.v==="no");
+    /* auditoría 3: este caso aceptaba los dos resultados y figuraba como PASS sin afirmar nada. Mientras el propietario no
+       decida D14-02 no hay valor esperado: queda NO_APLICA (no cuenta como PASS) y solo se informa lo que hace hoy */
+    { const r = await corre(pag, uno("qa2-4h", {nombre:"Queso", cat:"Lácteos"}, {ex:["leche"]})); (act.casos ||= {})["AUD2.4g"] = r;
+      cs.push(h.chk("AUD2.4g D14-02 sin cambio: exclusión «leche» + «Queso» se sigue rigiendo por la decisión pendiente (solo se informa)", null,
+        "NO_APLICA: decisión D14-02 pendiente del propietario; hoy el resultado es «" + r.v + "»")); }
     // ── R14-AUD-06 · listas de ingredientes con un compuesto escondido tras «con», «+» o un calificativo vago ──
     await caso("AUD2.6a lista «pollo con salsa, arroz», alergia maní → NO compatible", P("qa2-6a", "pollo con salsa, arroz", ["maní"]), no);
     await caso("AUD2.6b lista «pollo + salsa», alergia maní → NO compatible", P("qa2-6b", "pollo + salsa", ["maní"]), no);

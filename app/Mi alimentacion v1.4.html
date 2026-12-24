@@ -2392,12 +2392,13 @@ function vistaCalLarga(nSem){
       /* auditoría 2 (R14-AUD-08): una semana GUARDADA no se presenta como si sirviera: lo que hoy no cumple las restricciones del
          hogar (p. ej. una alergia anotada después de guardarla) se marca; al usarla se revisa y se quita (filtraPlanSeguro) */
       const recs = S.prefs.franjas.map(f=>{ const s = (plan||{})[i+"|"+f]; const r = s ? receta(s.rec) : null; if(!r) return null;
-        const ok = w===0 || puedeEntrarAlPlan(r.id).ok; return ok ? esc(r.nombre) : `<span class="pastilla mal" data-cal-bloq="${esc(r.id)}">⚠ ${esc(r.nombre)}: no cumple tus restricciones</span>`; }).filter(Boolean);
+        const ok = puedeEntrarAlPlan(r.id).ok; return ok ? esc(r.nombre) : `<span class="pastilla mal" data-cal-bloq="${esc(r.id)}">⚠ ${esc(r.nombre)}: no cumple tus restricciones</span>`; }).filter(Boolean);
       return `<div class="chico" style="margin:.15rem 0"><strong>${DIAS_C[i]}</strong> ${recs.length ? recs.join(" · ") : "—"}</div>`;
     }).join("");
-    const nBloq = w===0 ? 0 : new Set(Object.values(plan||{}).filter(s=>s && s.rec && !puedeEntrarAlPlan(s.rec).ok).map(s=>s.rec)).size;
+    /* auditoría 3 (R15-AUD-05): la semana ACTUAL también se marca (antes se mostraba limpia aquí y con aviso en la vista Semana) */
+    const nBloq = new Set(Object.values(plan||{}).filter(s=>s && s.rec && !puedeEntrarAlPlan(s.rec).ok).map(s=>s.rec)).size;
     return `<div class="tarjeta ajustada" data-cal-semana="${w}" data-cal-bloqueadas="${nBloq}"><div class="fila sep"><strong>Semana del ${fechaCorta(fecha)}</strong><span class="chico">${clp(t.costo)}</span></div>
-      ${w===0 ? `<div class="chico">Tu semana actual (se edita en la vista Semana).</div>`
+      ${w===0 ? `<div class="chico">Tu semana actual (se edita en la vista Semana).${nBloq ? ` <strong>${nBloq} receta(s) no cumplen tus restricciones.</strong>` : ""}</div>`
         : `<div class="chico">${id==="repite" ? "" : "Semana guardada sin revisar con tu perfil de hoy: al usarla se revisa y se quita lo que no puedes comer."}${nBloq ? ` <strong>${nBloq} receta(s) no cumplen tus restricciones.</strong>` : ""}</div>`}
       ${w===0 ? ""
         : `<select data-cal-sem="${w}" style="margin:.3rem 0"><option value="repite" ${id==="repite"?"selected":""}>Repetir esta semana</option>
@@ -9134,27 +9135,32 @@ const SOPA_RE = /\b(sopa|crema de|caldo|consom|cazuela|pantrucas)/i;
    Preferimos equivocarnos descartando de más. */
 const ALERGENO_PAL = {
   "leche":["leche","queso","quesillo","yogur","yoghurt","mantequilla","crema","manjar","cottage","ricotta","kefir","suero de leche","lactosa","lactose","caseina","casein","ghee","milk","cheese","butter","cream","yogurt","whey",
-    /* auditoría 2 (R14-AUD-01): quesos y lácteos por su nombre propio */ "mozzarella","mozarella","parmesan","cheddar","gouda","edam=","mantecoso","gruyere","brie=","camembert","feta=","mascarpone","provolone","requeson","chantilly","nata=","lacteo","dairy"],
-  "huevo":["huevo","clara","yema","mayonesa","mayonnaise","mayo=","egg","albumina","ovoalbumina","albumin"],
-  "trigo":["trigo","harina","pan","fideo","pasta","tallarin","cuscus","semola","bulgur","freekeh","espelta","spelt","kamut","farro","galleta","masa","seitan","wheat","flour","bread","noodle","spaghetti","macaroni","couscous","panko","salvado","mote="],
-  "gluten":["trigo","harina","pan","fideo","pasta","tallarin","cuscus","semola","bulgur","freekeh","espelta","spelt","kamut","farro","galleta","masa","cebada","centeno","avena","seitan","wheat","flour","bread","noodle","spaghetti","macaroni","couscous","barley","rye","oat","panko","salvado","mote="],
+    /* auditoría 2 (R14-AUD-01): quesos y lácteos por su nombre propio */ "mozzarella","mozarella","parmesan","cheddar","gouda","edam=","mantecoso","gruyere","brie=","camembert","feta=","mascarpone","provolone","requeson","chantilly","nata=","lacteo","dairy",
+    /* auditoría 3 (R15-AUD-01): nombres chilenos que pasaban como seguros */ "ricota","chanco=","gauda=","gorgonzola","roquefort","emmental","provoleta","quesito"],
+  "huevo":["huevo","clara","yema","mayonesa","mayonnaise","mayo=","egg","albumina","ovoalbumina","albumin", /* auditoría 3 (R15-AUD-01) */ "huevito","omelet"],
+  "trigo":["trigo","harina","pan","fideo","pasta","tallarin","cuscus","semola","bulgur","freekeh","espelta","spelt","kamut","farro","galleta","masa","seitan","wheat","flour","bread","noodle","spaghetti","macaroni","couscous","panko","salvado","mote=",
+    /* auditoría 3 (R15-AUD-01): panes y pastas por su nombre chileno */ "marraqueta","hallulla","dobladita","coliza","pancito","panecillo","espagueti","macarron","canelon","tostadas=","apanad","rebozad"],
+  "gluten":["trigo","harina","pan","fideo","pasta","tallarin","cuscus","semola","bulgur","freekeh","espelta","spelt","kamut","farro","galleta","masa","cebada","centeno","avena","seitan","wheat","flour","bread","noodle","spaghetti","macaroni","couscous","barley","rye","oat","panko","salvado","mote=",
+    /* auditoría 3 (R15-AUD-01) */ "marraqueta","hallulla","dobladita","coliza","pancito","panecillo","espagueti","macarron","canelon","tostadas=","apanad","rebozad"],
   "maní":["mani","cacahuate","cacahuete","peanut"],
   "frutos secos":["frutos secos","pinon","pine nut","nuez","nueces","almendra","avellana","castana de caju","caju","pistacho","pecana","macadamia","walnut","almond","hazelnut","cashew","pistachio","pecan","nuts","castana","chestnut","anacardo","maranon"],
   "soya":["soya","soja","tofu","tempeh","miso","edamame","soy","soybean","lecitina","lecithin","proteina vegetal texturizada","textured vegetable protein","natto","shoyu","tamari=","soymilk"],
-  "pescado":["pescado","abadejo","halibut","pargo","lenguado","pejerrey","albacora","caballa","mackerel","arenque","herring","pollock","bagre","catfish","carpa","carp","perch","snapper","mero","grouper","whiting","surimi","kanikama","salsa inglesa","worcestershire","caviar","huevas","roe","palometa","cojinova","blanquillo","jurel","atun","salmon","merluza","congrio","reineta","corvina","sardina","anchoa","bacalao","tilapia","trucha","fish","tuna","salmon","hake","sardine","anchov","cod","trout","sierra","pez=","swordfish","mahi","mahimahi","anguila","robalo","rodaballo","turbot"],
+  "pescado":["pescado","abadejo","halibut","pargo","lenguado","pejerrey","albacora","caballa","mackerel","arenque","herring","pollock","bagre","catfish","carpa","carp","perch","snapper","mero","grouper","whiting","surimi","kanikama","salsa inglesa","worcestershire","caviar","huevas","roe","palometa","cojinova","blanquillo","jurel","atun","salmon","merluza","congrio","reineta","corvina","sardina","anchoa","bacalao","tilapia","trucha","fish","tuna","salmon","hake","sardine","anchov","cod","trout","sierra","pez=","swordfish","mahi","mahimahi","anguila","robalo","rodaballo","turbot", /* auditoría 3 (R15-AUD-01) */ "panga","basa=","pescada","rollizo","tollo"],
   "crustáceos":["crustaceo","marisco","seafood","surimi","kanikama","krill","cigala","crawfish","crayfish","camaron","langostino","jaiba","centolla","langosta","cangrejo","shrimp","prawn","crab","lobster","picoroco","gamba","carabinero"],
-  "moluscos":["molusco","marisco","seafood","caracol","snail","escargot","jibia","cuttlefish","abalon","abalone","whelk","navaja","choro","cholga","lapa","chorito","almeja","macha","calamar","pulpo","ostion","ostra","loco","clam","mussel","squid","octopus","oyster","scallop"],
+  "moluscos":["molusco","marisco","seafood","caracol","snail","escargot","jibia","cuttlefish","abalon","abalone","whelk","navaja","choro","cholga","lapa","chorito","almeja","macha","calamar","pulpo","ostion","ostra","loco","clam","mussel","squid","octopus","oyster","scallop", /* auditoría 3 (R15-AUD-01) */ "navajuela"],
   "sésamo":["sesamo","tahini","tahina","sesame","hummus","humus","gomasio","halva","halvah","ajonjoli"]
 };
 /* Preparaciones y productos que llevan el alérgeno aunque su nombre no lo diga. Se buscan solo en los INGREDIENTES
    (un producto «Lasaña congelada»), no en el nombre de la receta: una receta casera «Panqueques de avena» dice lo que lleva. */
 const ALERGENO_PLATOS = {
   "leche":["helado","ice cream","flan","bechamel","salsa blanca","alfredo","carbonara"],
-  "huevo":["souffle","quiche","tostada francesa","french toast","merengue","meringue","flan","alioli","aioli","custard","natilla","tortita","croqueta","carbonara"],
-  "trigo":["barquillo","lasana","lasagna","noqui","gnocchi","raviol","ravioli","tortellini","empanada","pizza","sopaipilla","crutones","crouton","pretzel","cracker","croissant","bagel","biscuit","cookie","brownie","donut","doughnut","waffle","pancake","panqueque","queque","bizcocho","muffin","cerveza","beer","malta","malt","dumpling","wonton","wantan","gyoza","potsticker","tortita","croqueta","cake="],
-  "gluten":["barquillo","lasana","lasagna","noqui","gnocchi","raviol","ravioli","tortellini","empanada","pizza","sopaipilla","crutones","crouton","pretzel","cracker","croissant","bagel","biscuit","cookie","brownie","donut","doughnut","waffle","pancake","panqueque","queque","bizcocho","muffin","cerveza","beer","malta","malt","dumpling","wonton","wantan","gyoza","potsticker","tortita","croqueta","cake="],
+  "huevo":["souffle","quiche","tostada francesa","french toast","merengue","meringue","flan","alioli","aioli","custard","natilla","tortita","croqueta","carbonara", /* auditoría 3 (R15-AUD-01) */ "leche asada"],
+  "trigo":["barquillo","lasana","lasagna","noqui","gnocchi","raviol","ravioli","tortellini","empanada","pizza","sopaipilla","crutones","crouton","pretzel","cracker","croissant","bagel","biscuit","cookie","brownie","donut","doughnut","waffle","pancake","panqueque","queque","bizcocho","muffin","cerveza","beer","malta","malt","dumpling","wonton","wantan","gyoza","potsticker","tortita","croqueta","cake=", /* auditoría 3 (R15-AUD-01) */ "kuchen","alfajor","churro","picaron","chilenito","berlin=","torta="],
+  "gluten":["barquillo","lasana","lasagna","noqui","gnocchi","raviol","ravioli","tortellini","empanada","pizza","sopaipilla","crutones","crouton","pretzel","cracker","croissant","bagel","biscuit","cookie","brownie","donut","doughnut","waffle","pancake","panqueque","queque","bizcocho","muffin","cerveza","beer","malta","malt","dumpling","wonton","wantan","gyoza","potsticker","tortita","croqueta","cake=", /* auditoría 3 (R15-AUD-01) */ "kuchen","alfajor","churro","picaron","chilenito","berlin=","torta="],
   "frutos secos":["pesto","mazapan","marzipan","praline","nutella","turron","nougat","baklava"],
-  "soya":["teriyaki"]
+  "soya":["teriyaki"],
+  /* auditoría 3 (R15-AUD-01): platos chilenos de pescado o mariscos */
+  "pescado":["ceviche"], "crustáceos":["paila marina","mariscal"], "moluscos":["paila marina","mariscal"]
 };
 /* "Puede contener": alimentos procesados cuya receta comercial suele llevar el alérgeno aunque el nombre no lo diga.
    Sin la etiqueta del producto no se pueden dar por seguros; con alergia, la receta se descarta y se dice por qué. */
@@ -9184,11 +9190,15 @@ const refTabla = a => /^(fdc|inta):/.test(String(a && a.ref || ""));
    del catálogo; sin catálogo, la fuente anotada al copiarlo (desdeCatalogo) nombra ESA misma entrada. Además, la tabla
    también tiene productos compuestos (vienesas, galletas, pan, salsas, apanados, polvo de hornear): esos son «procesado».
    La CATEGORÍA (Abarrotes, Condimentos) no lo es: la sal, el orégano o el jugo de limón de la tabla son un solo alimento. */
-const COMPUESTO_TABLA = /apanad|empanizad|rebozad|rellen|salchich|vienesa|longaniza|chorizo|jamon|hamburgues|nugget|fiambre|\bpate\b|surimi|kanikama|galleta|\bpan\b|cereal|mezcla|\bmix\b|salsa|sopa|caldo|consome|aderez|marinad|adobad|sazonad|condimentad|saborizad|endulzad|azucarad|almibar|mermelada|untable|preparad[oa]|instantane|snack|chips|barra|leudante|polvo de hornear|curry|proteina en polvo|\bbread|\bbatter|\bsausage|\bfrankfurter|\bcookie|\bcracker|\bpatt(?:y|ies)\b|\bsauce|\bsoup|\bbroth|\bbouillon|\bseasoned|\bmarinated|\bsweetened|\bsyrup|\bprepared\b(?! with)|\bcandied|\bstuffed|\bdessert|\bcandy|\bpastry|\bpie\b|\bpizza|\bsandwich|\bburrito|\btaco|\blasagna|\bcasserole|\bentree|\bdish\b|\bformula\b|\bbaking powder|\bprotein powder|batido|malteada|\bshakes?\b|milkshake|guiso|estofado|\bstew|dumpling|wonton|wantan|gyoza|potsticker|tortita|croqueta|\bcakes?\b|\bpockets?\b|a la parmesana|chicken parmesan|parmigiana|comida rapida|fast food|restaurant|receta casera|home recipe|\brecipe|babyfood|baby food|\btoddler|\bentrees?\b|\bdinners?\b|\bcombo|quesadilla|enchilada|\bnachos?\b|\bburgers?\b|\bwrap\b|\bin tortilla|\btarts?\b(?! cherr)|\bmashed\b|\bscalloped|\bau gratin/;
+/* auditoría 3 (R15-AUD-04): «guisado/stewed», «estofado/braised» y «batido/whipped» son el MÉTODO de cocción de un alimento simple
+   (pechuga cocida, ciruela guisada, mantequilla batida): solo el PLATO cuenta («guiso de…», «stew», «batido de…»), no «para guiso» */
+const COMPUESTO_TABLA = /apanad|empanizad|rebozad|rellen|salchich|vienesa|longaniza|chorizo|jamon|hamburgues|nugget|fiambre|\bpate\b|surimi|kanikama|galleta|\bpan\b|cereal|mezcla|\bmix\b|salsa|sopa|caldo|consome|aderez|marinad|adobad|sazonad|condimentad|saborizad|endulzad|azucarad|almibar|mermelada|untable|preparad[oa]|instantane|snack|chips|barra|leudante|polvo de hornear|curry|proteina en polvo|\bbread|\bbatter|\bsausage|\bfrankfurter|\bcookie|\bcracker|\bpatt(?:y|ies)\b|\bsauce|\bsoup|\bbroth|\bbouillon|\bseasoned|\bmarinated|\bsweetened|\bsyrup|\bprepared\b(?! with)|\bcandied|\bstuffed|\bdessert|\bcandy|\bpastry|\bpie\b|\bpizza|\bsandwich|\bburrito|\btaco|\blasagna|\bcasserole|\bentree|\bdish\b|\bformula\b|\bbaking powder|\bprotein powder|batidos? de\b|malteada|\bshakes?\b|milkshake|(?<!para )\bguisos?\b|(?<!for )\bstews?\b|\btoppings?\b|pressurized|dumpling|wonton|wantan|gyoza|potsticker|tortita|croqueta|\bcakes?\b|\bpockets?\b|a la parmesana|chicken parmesan|parmigiana|comida rapida|fast food|restaurant|receta casera|home recipe|\brecipe|babyfood|baby food|\btoddler|\bentrees?\b|\bdinners?\b|\bcombo|quesadilla|enchilada|\bnachos?\b|\bburgers?\b|\bwrap\b|\bin tortilla|\btarts?\b(?! cherr)|\bmashed\b|\bscalloped|\bau gratin/;
 /* auditoría 2 (R14-AUD-05): en la tabla de USDA el nombre original de un producto de MARCA o de un restaurante va en mayúsculas
    («BURGER KING, batido…», «KFC, …», «QUAKER, …»): es un producto elaborado (receta comercial), no un alimento simple. Las
    siglas que no son marcas (USDA, USA, DHA, ARA, NFS, UPC) no cuentan. */
-const MARCA_ORIGINAL = o => (String(o||"").match(/\b[A-Z][A-Z'&.\-]{2,}/g) || []).some(w=>!/^(?:USDA|USA|DHA|ARA|NFS|UPC|SR|NS)(?:'S?|')?$/.test(w));
+/* auditoría 3 (R15-AUD-04): KAMUT (un trigo), ZESPRI (kiwi fresco) y EMI-TSUNOMATA (un alga) son variedades de un alimento simple, no
+   marcas de un producto elaborado */
+const MARCA_ORIGINAL = o => (String(o||"").match(/\b[A-Z][A-Z'&.\-]{2,}/g) || []).some(w=>!/^(?:USDA|USA|DHA|ARA|NFS|UPC|SR|NS|KAMUT|ZESPRI|EMI-TSUNOMATA)(?:'S?|')?$/.test(w));
 const fuenteTabla = a => { const r = String(a && a.ref || ""), fu = String(a && a.fuente || "");
   return /^fdc:/.test(r) ? new RegExp("FDC " + r.slice(4).replace(/[^0-9a-z-]/gi, "") + "(?![0-9])").test(fu) : /^inta:/.test(r) ? /INTA/.test(fu) : false; };
 function tablaVerificada(a){
@@ -9318,13 +9328,26 @@ const singularR = k => k.includes(" ") ? k : k.length > 4 && /ces$/.test(k) ? k.
   : k.length > 3 && /s$/.test(k) && !/ss$/.test(k) ? k.slice(0, -1) : k;
 const LLAVE_ALERGENO = Object.fromEntries(Object.keys(ALERGENO_PAL).map(x=>[sinTildes(x), x]));
 const GRUPO_RESTRICCION = {"lacteo":["leche"], "lacteos":["leche"], "marisco":["crustáceos","moluscos"], "mariscos":["crustáceos","moluscos"], "fruto seco":["frutos secos"],
-  "frutos secos":["frutos secos"], "pescado":["pescado"], "pescados":["pescado"], "gluten":["gluten"], "crustaceo":["crustáceos"], "crustaceos":["crustáceos"], "molusco":["moluscos"], "moluscos":["moluscos"]};
-const palAlergia = al => { const k = sinTildes(String(al||"")).trim(), s1 = singularR(k), ll = LLAVE_ALERGENO[k] || LLAVE_ALERGENO[s1];
-  const g = GRUPO_RESTRICCION[k] || GRUPO_RESTRICCION[s1] || (ll ? [ll] : []);
-  return [...new Set(g.flatMap(x=>ALERGENO_PAL[x]||[]).concat(k, s1, pluralZ(s1)).filter(Boolean).map(sinTildes))]; };
-const llaveAlergia = al => { const k = sinTildes(String(al||"")).trim(); return LLAVE_ALERGENO[k] || LLAVE_ALERGENO[singularR(k)] || ((GRUPO_RESTRICCION[k]||[])[0]) || null; };
-const palExcluye = d => { const k = sinTildes(String(d||"")).trim(), s1 = singularR(k), g = GRUPO_RESTRICCION[k] || GRUPO_RESTRICCION[s1] || [];
-  return [...new Set(g.flatMap(x=>ALERGENO_PAL[x]||[]).concat(k, s1, pluralZ(s1)).filter(Boolean).map(sinTildes))]; };
+  "frutos secos":["frutos secos"], "pescado":["pescado"], "pescados":["pescado"], "gluten":["gluten"], "crustaceo":["crustáceos"], "crustaceos":["crustáceos"], "molusco":["moluscos"], "moluscos":["moluscos"],
+  /* auditoría 3 (R15-AUD-02): la alergia como se escribe en Chile. «lactosa» se trata como la leche (lo que no se puede asegurar
+     no se ofrece: el producto «sin lactosa» se ofrece cuando su etiqueta revisada lo dice); la enfermedad celíaca, como el gluten */
+  "lactosa":["leche"], "intolerancia a la lactosa":["leche"], "intolerante a la lactosa":["leche"], "aplv":["leche"], "leche de vaca":["leche"],
+  "proteina de leche de vaca":["leche"], "alergia a la proteina de leche de vaca":["leche"], "celiaco":["gluten"], "celiaca":["gluten"], "celiaquia":["gluten"],
+  "enfermedad celiaca":["gluten"], "sin gluten":["gluten"]};
+/* auditoría 3 (R15-AUD-03): sinónimos chilenos de una exclusión que no es un alérgeno («chancho» = «cerdo») */
+const SINONIMO_EXCLUYE = {"cerdo":["chancho","puerco","pork"], "chancho":["cerdo","puerco","pork"], "puerco":["cerdo","chancho","pork"], "vacuno":["res=","beef"], "res":["vacuno","beef"]};
+/* «carne de cerdo» → también «cerdo»; plural en -íes/-úes («ajíes», «maníes») → también sin «es» («ají», «maní») */
+const variantesR = k => { const s1 = singularR(k), m = /^carnes? (?:de )?([a-zñ]+)$/.exec(k), x = [s1, pluralZ(s1)];
+  if(k.length > 4 && /[iu]es$/.test(k)) x.push(k.slice(0, -2));
+  if(m && !["blanca","blancas","roja","rojas","molida","picada"].includes(m[1])) x.push(m[1], singularR(m[1]));
+  return x.filter(Boolean); };
+const llaveDe = k => { const vs = [k].concat(variantesR(k)); for(const v of vs){ if(LLAVE_ALERGENO[v]) return LLAVE_ALERGENO[v]; if(GRUPO_RESTRICCION[v]) return GRUPO_RESTRICCION[v][0]; } return null; };
+const grupoDe = k => { for(const v of [k].concat(variantesR(k))){ if(GRUPO_RESTRICCION[v]) return GRUPO_RESTRICCION[v]; if(LLAVE_ALERGENO[v]) return [LLAVE_ALERGENO[v]]; } return []; };
+const palAlergia = al => { const k = sinTildes(String(al||"")).toLowerCase().trim();
+  return [...new Set(grupoDe(k).flatMap(x=>ALERGENO_PAL[x]||[]).concat(k, variantesR(k)).filter(Boolean).map(sinTildes))]; };
+const llaveAlergia = al => llaveDe(sinTildes(String(al||"")).toLowerCase().trim());
+const palExcluye = d => { const k = sinTildes(String(d||"")).toLowerCase().trim(), vs = [k].concat(variantesR(k)), g = GRUPO_RESTRICCION[k] || GRUPO_RESTRICCION[vs[1]] || [];
+  return [...new Set(g.flatMap(x=>ALERGENO_PAL[x]||[]).concat(vs, vs.flatMap(v=>SINONIMO_EXCLUYE[v]||[])).filter(Boolean).map(sinTildes))]; };
 /* auditoría 2 (R14-AUD-03): para las dietas sin productos animales, la «leche», «crema» o «mantequilla» VEGETAL (de almendra, de
    coco, de soya…) no es un lácteo; todo lo demás de la lista de la leche sí cuenta */
 const VEGETAL_RE = /\b(?:leche|bebida|crema|mantequilla|queso|yogur|yoghurt|manjar|milk|butter|cream|cheese|yogurt)\s+(?:vegetal|de\s+(?:almendras?|coco|soya|soja|avena|arroz|mani|nuez|nueces|castanas? de caju|caju|anacardos?|avellanas?|cacahuate|cacahuete|quinoa|chia|linaza|sesamo|maravilla|pistachos?))\b|\b(?:almond|coconut|soy|oat|rice|peanut|cashew|hazelnut)\s+(?:milk|butter|cream|yogurt|cheese)\b/g;
