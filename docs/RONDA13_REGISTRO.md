@@ -203,3 +203,26 @@ Estados: PASS solo si la prueba se ejecutó y cumplió. NOT_RUN, BLOCKED, NO_APL
 - **Riesgo residual:** con faltantes la semana con presión no se usa aunque probablemente sea más barata; se dice en
   pantalla y el pendiente es anotar los precios.
 
+
+## R12-07 (P1) — Un contrato final para todos los candidatos del planificador
+
+- **Causa raíz:** solo el SEGUNDO intento (pisoEstricto) pasaba por `verificaCandidato` (todo recalculado desde el plan). El
+  PRIMER candidato con presión de precio se juzgaba con su propio resumen (`porDia`): un resumen desfasado o manipulado
+  (misma cobertura que la semana sin presión) dejaba pasar una semana con menos cobertura, una receta con alérgeno de un
+  integrante, porciones ilegibles, una comida obligatoria faltante o una receta inexistente.
+- **Repro b6b7aa2:** `qa/fase3/r13/07_contrato.mjs` (CON-R13) 7.1–7.6: b6b7aa2 usa el primer candidato en todos.
+- **Archivo/línea (b6b7aa2):** `planificaSemana`: `peorDia` / `peorSemana` solo desde `cob(ajustado)` (resumen).
+- **Corrección (rama):** el primer candidato pasa por `verificaCandidato(ajustado, libre)`; si no cumple, se intenta el
+  segundo (que ya pasaba por el contrato) o queda la semana sin presión. Puerta final única: una semana distinta de la sin
+  presión se usa solo si `verificaCandidato` la aprueba. `resumen.contratoFinal` = {usada, verificación desde el plan,
+  primer candidato, costo comparado (R12-06), finanzas del motor central (estado, desembolso, faltantes, desconocidos)}.
+  También la semana sin presión de precio (sin máximo) informa su contrato (`usada: "unica"`). Tolerancias sin cambios
+  (2 pp kcal, 1 pp proteína; 7.8).
+- **Prueba negativa:** 7.1 (cobertura), 7.2 (alergia de un integrante), 7.3 (porciones), 7.4 (comida obligatoria),
+  7.5 (receta inexistente), 7.6 (segundo candidato también recalculado). **Controles:** 7.0 (copia idéntica más barata: se
+  usa), 7.7 (informe del contrato), 7.8 (tolerancias).
+- **Auditoría de la prueba:** en b6b7aa2, 7.7 falla solo porque `contratoFinal` no existía; 7.1–7.6 detectan el error real.
+- **Antes / después:** b6b7aa2 2 PASS (7.0, 7.8) / 7 FAIL; rama 9 PASS / 0 FAIL. PLA-R12, SIM-R12 y FIN-R12 61/61.
+- **Riesgo residual:** la semana sin presión (la base) se verifica contra sí misma: comidas y cobertura no tienen otra
+  referencia; si la propia base fallara en seguridad o porciones, queda anotado en `contratoFinal.verificacion` pero no se
+  reemplaza por otra semana.

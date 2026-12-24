@@ -9427,7 +9427,8 @@ function verificaCandidato(cand, base){
 }
 function planificaSemana(modo, evita){
   const maxP = maxSemana(), conPresion = maxP!=null && maxP!==0;
-  if(!conPresion) return finalizaPlan(planificaSemanaBase(modo, evita, {}));
+  if(!conPresion){ const u = planificaSemanaBase(modo, evita, {});   // R12-07: también la semana única pasa por el contrato
+    u.resumen.contratoFinal = {usada: "unica", verificacion: verificaCandidato(u, u), primero: null, costo: null}; return conFinanzasContrato(finalizaPlan(u)); }
   const libre = planificaSemanaBase(modo, evita, {sinPresion:true});
   const m = metas(), seg = !!m.seguro;
   const cob = r => r.resumen.porDia.map(x=>({k:x.k, ck: seg ? null : Math.min(1, x.k/m.kcal), cp: seg ? null : Math.min(1, x.p/m.prot)}));
@@ -9446,6 +9447,11 @@ function planificaSemana(modo, evita){
   const cobSemana = l => seg ? null : {k: prom(l, c=>c.ck), p: prom(l, c=>c.cp)};
   const sL = cobSemana(ref), sA = cobSemana(c2);
   let peorSemana = !seg && (sA.k < sL.k - EPS || sA.p < sL.p - EPS);
+  /* 13.ª ronda (R12-07): el PRIMER candidato pasa por el mismo contrato que el segundo (verificaCandidato, recalculado desde el
+     plan; antes se juzgaba solo por su propio resumen). Si no lo cumple, no se usa: se intenta el segundo (o queda la semana
+     sin presión). Las tolerancias no cambian. */
+  const v1 = verificaCandidato(ajustado, libre);
+  if(!v1.ok && !peorDia) peorSemana = true;
   let peor = peorDia || peorSemana;
   /* si solo la semana quedaba corta, un segundo intento SIN holgura por día busca otra semana barata que no pierda cobertura */
   /* 11.ª ronda (R10-09): el segundo intento se acepta solo si pasa TRES comprobaciones independientes: seguridad (cada
@@ -9478,9 +9484,14 @@ function planificaSemana(modo, evita){
       caja: cA2, cajaSinPresion: cL, desembolso: cA2, desembolsoSinPresion: cL, sinPrecio: cot2.desembolsoSinPrecio, sinPrecioSinPresion: cotiza(libre).desembolsoSinPrecio, nut: v.nut};
     if(okCob && okSeg && v.comidas && v.porciones && v.protegidos && okCaja){ ajustado = a2; c2 = c3; peorSemana = false; peor = false; } }
   const noAbarata = !masBarato(ajustado, libre);   // 12.ª ronda: la semana con presión de precio se usa solo si su DESEMBOLSO real es menor
-  const r = peor || noAbarata ? libre : ajustado;
+  let r = peor || noAbarata ? libre : ajustado;
+  /* R12-07: CONTRATO FINAL único: una semana distinta de la sin presión se usa solo si verificaCandidato la aprueba */
+  const vFinal = verificaCandidato(r, libre);
+  if(r!==libre && !vFinal.ok){ r = libre; peor = true; }
   /* R12-06: queda anotado qué se comparó (mínimos conocidos, cuántos sin precio y si la comparación fue concluyente) */
   try{ r.resumen.comparacionCosto = ajustado===libre ? null : Object.assign(comparaDesembolso(cotiza(ajustado), cotiza(libre)), {usada: r===libre ? "sin_presion" : "con_presion"}); }catch(e){ r.resumen.comparacionCosto = null; }
+  r.resumen.contratoFinal = {usada: r===libre ? "sin_presion" : "con_presion", verificacion: r===libre ? verificaCandidato(libre, libre) : vFinal,
+    primero: {ok: v1.ok, motivos: v1.motivos}, costo: r.resumen.comparacionCosto || null};
   r.resumen.suficienciaProtegida = peor;
   r.resumen.coberturaSemana = seg ? null : {sinPresion: sL, conPresion: cobSemana(c2), motivo: peorDia ? "un día bajaba más que la tolerancia" : peorSemana ? "la semana bajaba su cobertura" : null};
   r.resumen.segundoIntento = r2Verif;
@@ -9488,8 +9499,12 @@ function planificaSemana(modo, evita){
     porDia: libre.resumen.porDia.map(x=>({k:x.k, p:x.p})), metaKcal: seg ? null : m.kcal, metaProt: seg ? null : m.prot, usada: r===libre,
     // QA fase 3 · 3.ª ronda (C3): el plan sin presión queda guardado para que una prueba lo recalcule de forma independiente
     plan: Object.fromEntries(Object.entries(libre.plan).filter(([,s])=>s && s.rec).map(([k,s])=>[k, {rec:s.rec, porciones:s.porciones}])), version: typeof versionPlan==="function" ? versionPlan(libre.plan) : null};
-  return finalizaPlan(r);
+  return conFinanzasContrato(finalizaPlan(r));
 }
+/* R12-07: el contrato final anota también el estado financiero del motor central (pagos, compromisos y montos desconocidos) */
+function conFinanzasContrato(r){ try{ if(r && r.resumen && r.resumen.contratoFinal){ const f = r.resumen.factibilidad;
+  r.resumen.contratoFinal.finanzas = f ? {estado: f.estado, desembolso: f.desembolso ?? null, desembolsoSinPrecio: f.desembolsoSinPrecio ?? null, desconocidos: f.desconocidos ?? null} : null; } }catch(e){}
+  return r; }
 /* 13.ª ronda (R12-06): ¿la semana A cuesta CON CERTEZA menos que la B? Con cotizaciones {desembolso: mínimo conocido,
    desembolsoSinPrecio: ingredientes sin precio}. «cierta»: A no tiene nada sin precio y su total es menor que el mínimo
    conocido de B (lo desconocido de B solo puede subirlo). «no»: A no es menor ni siquiera en lo conocido. «inconclusa»: A
