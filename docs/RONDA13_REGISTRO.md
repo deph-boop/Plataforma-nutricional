@@ -288,3 +288,23 @@ Estados: PASS solo si la prueba se ejecutó y cumplió. NOT_RUN, BLOCKED, NO_APL
 - **Riesgo residual:** el catálogo tiene «Nectarines, crudo» en la categoría Bebidas: en la tienda no puede ser «fresco
   simple» (dato del módulo de datos, que no se modifica en esta ronda). Las listas de alimentos simples y de raíces de
   proceso siguen siendo listas: un alimento simple que no está en ellas queda «desconocido» (pide revisión, no se aprueba).
+
+## R12-09 (P2) — Presupuesto sin configurar ≠ $0 ≠ sin límite, en todas las pantallas
+
+- **Causa raíz:** `maxSemana()` devuelve 0 cuando no hay máximo anotado (correcto para el planificador: sin holgura). Las
+  pantallas usaban ese 0 como MONTO: «de $0» en Inicio, Mi semana y Compras; «Máximo semanal $0», «Al día $0 máximo»,
+  reserva/operativo $0 y «Te pasas del máximo» en Presupuesto; «objetivo $0 · máximo $0» en el resumen del plan. Con «sin
+  límite», el panel también decía «Te pasas del máximo» y las equivalencias «$0 máximo» (pres = 0).
+- **Repro b6b7aa2:** `qa/fase3/r13/10_presupuesto.mjs` (PRE-R13) 10.1–10.4 (sin configurar) y 10.6 (sin límite: «Te pasas
+  del máximo»).
+- **Archivo/línea (b6b7aa2):** `vistaSemana` (l.~2254/2309), lista de Compras (l.~2998), `vistaPresupuesto` (l.~6355–6408),
+  `tarjetaPanelSemana`/`tarjetaAhorro`, `vistaInicio` (l.~8264/8290), `textoResumenPlan` y los resúmenes guardados.
+- **Corrección (rama):** `maxSemanaUI()` → estado «cero» / «monto» / «sin_dato» / «sin_limite» con su texto; todas esas
+  pantallas usan ese estado (`data-maximo-estado`). Sin configurar: «Presupuesto sin configurar», barra vacía (no llena ni
+  «cerca»), sin reserva/objetivo, panel «Restante del máximo: Presupuesto sin configurar», equivalencias «sin configurar».
+  El resumen del plan guarda `maxEstado` y dice «Presupuesto sin configurar: no puedo decir si la semana cabe». `maxSemana()`
+  no cambia (el planificador sigue sin suponer holgura).
+- **Prueba negativa:** 10.1–10.4, 10.6. **Control:** 10.5 (un máximo ANOTADO en $0 sigue mostrándose $0).
+- **Antes / después:** b6b7aa2 1/6; rama 6/6.
+- **Riesgo residual:** con «sin límite» la fila «Reserva (0 %)» sigue mostrando $0 (0 % de nada); no confunde el estado.
+  Resúmenes de planes guardados ANTES del cambio no tienen `maxEstado`: se muestran como antes hasta volver a armar o revisar.

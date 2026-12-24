@@ -922,6 +922,13 @@ function maxSemanaInfo(lunes){
 /* para el planificador: un máximo desconocido se trata como 0 (no hay holgura que suponer); el estado financiero lo
    muestra como «no verificable» (finanzasSemana) */
 const maxSemana = () => { const i = maxSemanaInfo(); return i.origen==="sin_limite" ? null : i.monto==null ? 0 : i.monto; };
+/* 13.ª ronda (R12-09): el máximo que se MUESTRA. maxSemana() es solo para el planificador (desconocido = 0: no hay holgura que
+   suponer); en pantalla un máximo desconocido NO es $0. Tres estados distintos en todas las pantallas: «cero» (anotado $0),
+   «sin_dato» («Presupuesto sin configurar») y «sin_limite». */
+const maxSemanaUI = lunes => { const i = maxSemanaInfo(lunes); if(i.origen==="sin_limite") return {estado:"sin_limite", monto:null, texto:"sin límite"};
+  if(i.monto==null || !isFinite(i.monto)) return {estado:"sin_dato", monto:null, texto:"Presupuesto sin configurar"};
+  return {estado: i.monto===0 ? "cero" : "monto", monto: i.monto, texto: clp(i.monto)}; };
+const textoDeMaximo = mu => mu.estado==="sin_limite" ? "· sin límite" : mu.estado==="sin_dato" ? "· Presupuesto sin configurar" : "de " + mu.texto;
 /* QA fase 3 (auditoría): la reserva se aparta UNA vez. Si el máximo de esta semana se tomó del presupuesto del mes… (detalle: docs/QA_FASE_3.md) */
 /* QA fase 3 · 4.ª ronda (B6): el máximo de una semana tomado de los presupuestos MENSUALES suma la parte de cada mes… (detalle: docs/QA_FASE_3.md) */
 function maxSemanaDesdeMeses(lunes){
@@ -2251,12 +2258,12 @@ function vistaSemana(){
   const m = metas();
   const tot = totalesSemana();
   /* QA fase 3 (P0): el presupuesto se compara con lo que SE PAGA (compra estimada: envases completos, ya descontada tu… (detalle: docs/QA_FASE_3.md) */
-  const maxS = maxSemana(), pres = maxS==null ? 0 : maxS;
+  const maxS = maxSemana(), pres = maxS==null ? 0 : maxS, muS = maxSemanaUI(), sinDatoS = muS.estado==="sin_dato";   // R12-09
   const cajaSem = cajaSemana(), cmpS = compraEstimadaSemana(), finS = finanzasSemana(cmpS);
   const faltanP = finS.desconocidos, gastoSem = finS.comprometido!=null ? finS.comprometido : cajaSem;
   // QA fase 3 · 3.ª ronda: motor único (pagado + pendiente); compra que no se pudo calcular = no verificable
   const ec = finS.compra;
-  const pct = pres>0 ? Math.min(100,(gastoSem/pres)*100) : (maxS===0 && gastoSem>0 ? 100 : 0);
+  const pct = sinDatoS ? 0 : pres>0 ? Math.min(100,(gastoSem/pres)*100) : (maxS===0 && gastoSem>0 ? 100 : 0);
   const res = reservaSemanal(), obj = isFinite(res) ? pres*(1-res/100) : null;
   const estadoTxt = textoFinanzas(finS);
 
@@ -2306,13 +2313,13 @@ function vistaSemana(){
   <div class="tarjeta">
     <div class="fila sep"><strong>Presupuesto semanal</strong>
       <button class="btn sec chica" id="edit-pres">Cambiar</button></div>
-    <div style="font-size:var(--t7);font-weight:700;margin:.2rem 0">${faltanP ? "≥ " : ""}${clp(gastoSem)} <span class="chico" style="font-weight:400">${maxS==null ? "· sin límite" : "de "+clp(pres)}</span></div>
+    <div style="font-size:var(--t7);font-weight:700;margin:.2rem 0">${faltanP ? "≥ " : ""}${clp(gastoSem)} <span class="chico" style="font-weight:400" data-maximo-estado="${muS.estado}">${textoDeMaximo(muS)}</span></div>
     <div class="chico">Lo pagado esta semana más lo que falta comprar (envases completos, sin lo que ya tienes en la Despensa).</div>
     ${desgloseFinanzas(finS)}
-    <div class="barra" role="img" aria-label="${esc(estadoTxt)}"><i class="${ec.estado==="excede"?"exceso":maxS!=null && gastoSem>pres*0.9?"cerca":""}" style="width:${pct}%"></i></div>
+    <div class="barra" role="img" aria-label="${esc(estadoTxt)}"><i class="${ec.estado==="excede"?"exceso":maxS!=null && !sinDatoS && gastoSem>pres*0.9?"cerca":""}" style="width:${pct}%"></i></div>
     <div class="chico"><strong>${esc(estadoTxt)}</strong> · ${S.prefs.personas} persona(s) · ${S.prefs.franjas.filter(f=>!ACOMPANA.includes(f)).length} comidas al día${(()=>{ const a = ACOMPANA.filter(f=>S.prefs.franjas.includes(f)).map(f=>f.toLowerCase()); return a.length ? " + "+a.join(", ") : ""; })()}</div>
     <div class="chico">🍽 Lo que se come esta semana vale ${faltanP ? "≥ " : "≈ "}${clp(tot.costo)} (costo consumido)${cajaSem < tot.costo - 500 ? `; sin lo que ya tienes en casa, ${clp(cajaSem)}` : ""}. Lo que sobra de los envases queda en tu Despensa.</div>
-    ${maxS==null ? "" : obj==null ? `<div class="chico" style="margin-top:.3rem"><span class="pastilla aviso" data-reserva-invalida>reserva inválida: revísala en Mi perfil (no verificable)</span></div>` : `<div class="chico" style="margin-top:.3rem">Objetivo con ${res}% de reserva: <strong>${clp(obj)}</strong> ·
+    ${maxS==null || sinDatoS ? "" : obj==null ? `<div class="chico" style="margin-top:.3rem"><span class="pastilla aviso" data-reserva-invalida>reserva inválida: revísala en Mi perfil (no verificable)</span></div>` : `<div class="chico" style="margin-top:.3rem">Objetivo con ${res}% de reserva: <strong>${clp(obj)}</strong> ·
       ${ec.estado==="excede" ? '<span class="pastilla mal">sobre el presupuesto</span>'
         : ec.estado==="incompleta" ? '<span class="pastilla aviso">no confirmado: faltan precios</span>'
         : ec.estado!=="dentro" ? '<span class="pastilla aviso">no verificable</span>'
@@ -2995,9 +3002,9 @@ function vistaCompras(){
     <div class="chico">${Object.keys(necesita).length} productos por comprar${enCasa.length?` · ${enCasa.length} ya en casa`:""} · ${tiendasElegidasInactivas().length ? `<span class="pastilla aviso" data-tienda-inactiva="${esc(tiendasElegidasInactivas().join("|"))}">${esc(tiendasElegidasInactivas().join(", "))} está${tiendasElegidasInactivas().length>1?"n":""} desactivada${tiendasElegidasInactivas().length>1?"s":""} en Tiendas: uso tus otras tiendas activas</span> · ` : ""}${soloTiendaActiva() ? `<span data-solo-tienda="${esc(S.compras.soloTienda)}">solo con precios de <strong>${esc(S.compras.soloTienda)}</strong> (el menú que elegiste; lo que no tiene precio ahí queda sin precio)</span> <a href="#" id="tienda-todo-quita">quitar</a>` : S.compras.tiendaTodo ? `todo en <strong>${esc(S.compras.tiendaTodo)}</strong> (lo que no tiene precio ahí, donde sale más barato) <a href="#" id="tienda-todo-quita">quitar</a>` : "comprando cada cosa donde sale más barato"}:</div>
     ${(()=>{ /* QA fase 3: estado de la compra frente al máximo; con precios faltantes es un mínimo («≥»), nunca «dentro» */
       /* QA fase 3 · 3.ª ronda (C1): el mismo motor que Mi semana, Inicio y Presupuesto (pagado + pendiente) */
-      const mx = maxSemana(), finC = finanzasSemana(isFinite(totalLista) ? {total: totalLista, pendiente, pendienteSinPrecio, sinPrecio, costoMarcado, marcadoSinPrecio} : null), ec = finC.compra;
+      const muC = maxSemanaUI(), mx = muC.estado==="sin_dato" ? NaN : maxSemana(), finC = finanzasSemana(isFinite(totalLista) ? {total: totalLista, pendiente, pendienteSinPrecio, sinPrecio, costoMarcado, marcadoSinPrecio} : null), ec = finC.compra;
       const txt = textoFinanzas(finC);
-      return `<div style="font-size:var(--t7);font-weight:700;margin:.2rem 0">${sinPrecio?"≥ ":""}${clp(totalLista)} <span class="chico" style="font-weight:400">${mx==null ? "· sin límite" : "de "+clp(mx)}</span></div>
+      return `<div style="font-size:var(--t7);font-weight:700;margin:.2rem 0">${sinPrecio?"≥ ":""}${clp(totalLista)} <span class="chico" style="font-weight:400" data-maximo-estado="${muC.estado}">${textoDeMaximo(muC)}</span></div>
     <div class="barra" role="img" aria-label="${esc(txt)}"><i class="${ec.estado==="excede"?"exceso":mx && (finC.comprometido||0)>mx*0.9?"cerca":""}" style="width:${mx>0 ? Math.min(100, (finC.comprometido||0)/mx*100) : (mx===0 && (finC.comprometido||0)>0 ? 100 : 0)}%"></i></div>
     <div class="chico"><strong>${esc(txt)}</strong></div>
     ${desgloseFinanzas(finC)}
@@ -6260,12 +6267,12 @@ function valorDespensa(){
     if(g!=null && c!=null) v += g*c; else sin++; });
   return {valor: v, sin, n: (S.despensa||[]).length};
 }
-function tarjetaPanelSemana(pres, gastado){
+function tarjetaPanelSemana(pres, gastado, mu){   // R12-09: pres null = sin máximo (sin límite o sin configurar)
   const rc = resumenCompra(), ea = energiaAguaSemana(), dv = valorDespensa();
   const tras = S.prefs.traslado, desp = S.prefs.despacho;
   const transporte = tras!=null && rc.lugares.length > 1 ? n(tras)*(rc.lugares.length-1) : (tras!=null ? 0 : null);
   const extras = (ea.gas||0) + (ea.agua||0) + (transporte||0) + (desp!=null ? n(desp) : 0);
-  const comprometido = rc.total + extras, restante = pres - comprometido;
+  const comprometido = rc.total + extras, restante = pres==null ? null : pres - comprometido;
   const ge0 = rc.sinPrecio ? "≥ " : "";
   const fila = (t, v, ayuda) => `<div class="fila sep"><span>${t}${ayuda ? `<br><span class="chico">${ayuda}</span>` : ""}</span><strong>${v}</strong></div>`;
   const cfg = `<a href="#" data-ir="equipamiento">configurar</a>`;
@@ -6282,7 +6289,7 @@ function tarjetaPanelSemana(pres, gastado){
     <div class="fila sep"><span>Transporte${rc.lugares.length>1 ? ` (${rc.lugares.length} lugares)` : ""}</span><button class="btn gris chica" id="anota-traslado">${transporte!=null ? clp(transporte)+" ✎" : "Anotar"}</button></div>
     <div class="fila sep"><span>Despacho</span><button class="btn gris chica" id="anota-despacho">${desp!=null ? clp(desp)+" ✎" : "Anotar"}</button></div>
     <hr>
-    ${fila(restante>=0 ? "Restante del máximo" : "Te pasas del máximo", `${ge0 && restante>=0 ? "≤ " : ""}${clp(Math.abs(restante))} (${pres>0 ? (Math.abs(restante)/pres*100).toFixed(1).replace(".",",") : "0"}%)`, "máximo − compra − energía − transporte − despacho")}
+    ${restante==null ? fila("Restante del máximo", mu && mu.estado==="sin_limite" ? "sin límite" : "Presupuesto sin configurar", "no hay máximo con qué comparar") : fila(restante>=0 ? "Restante del máximo" : "Te pasas del máximo", `${ge0 && restante>=0 ? "≤ " : ""}${clp(Math.abs(restante))} (${pres>0 ? (Math.abs(restante)/pres*100).toFixed(1).replace(".",",") : "0"}%)`, "máximo − compra − energía − transporte − despacho")}
     <div class="chico" style="margin-top:.3rem">El consumo no se suma a la compra: es la parte de ella que se come esta semana.</div>
   </div>
   ${tarjetaAhorro(pres, rc, restante)}`;
@@ -6295,7 +6302,7 @@ function tarjetaAhorro(pres, rc, restante){
   const promPrev = prev.length ? prev.reduce((a,b)=>a+b,0)/prev.length : null;
   const plan = rc.total;
   return `<div class="tarjeta" id="tarjeta-ahorro"><h2>🐷 Ahorro (separado por tipo)</h2>
-    <div class="fila sep"><span>Presupuesto no utilizado<br><span class="chico">no es ahorro real: depende del máximo que elegiste</span></span><strong>${clp(Math.max(0,restante))}</strong></div>
+    <div class="fila sep"><span>Presupuesto no utilizado<br><span class="chico">no es ahorro real: depende del máximo que elegiste</span></span><strong>${restante==null ? "—" : clp(Math.max(0,restante))}</strong></div>
     <div class="fila sep"><span>Entre supermercados<br><span class="chico">${rc.unaTienda ? `frente a comprar todo en ${esc(rc.unaTienda.tienda)} (la más barata con todo)` : "ninguna tienda tiene todos los productos: no se puede comparar"}</span></span><strong>${rc.unaTienda && !rc.sinPrecio ? (rc.unaTienda.total - rc.total >= 0 ? clp(rc.unaTienda.total - rc.total) : "repartir cuesta "+clp(rc.total - rc.unaTienda.total)+" más") : "—"}</strong></div>
     <div class="fila sep"><span>Respecto de tus compras anteriores<br><span class="chico">${promPrev!=null ? `promedio de ${prev.length} semana(s) con gasto: ${clp(promPrev)}` : "sin gastos de semanas anteriores"}</span></span><strong>${promPrev!=null ? (promPrev-plan>=0 ? clp(promPrev-plan) : "gastas "+clp(plan-promPrev)+" más") : "—"}</strong></div>
     <div class="fila sep"><span>Proyectado al mes<br><span class="chico">si cada semana compras como esta</span></span><strong>${pres>0 ? clp(Math.max(0,restante)*30/7) : "—"}</strong></div>
@@ -6364,7 +6371,9 @@ function tarjetaPresMes(){
   </div>`;
 }
 function vistaPresupuesto(){
-  const maxS = maxSemana(), pres = maxS==null ? 0 : maxS, res = reservaSemanal(), obj = isFinite(res) ? pres*(1-res/100) : null;
+  const muP = maxSemanaUI(), sinDatoP = muP.estado==="sin_dato";   // R12-09
+  const maxS = maxSemana(), pres = maxS==null ? 0 : maxS, res = reservaSemanal(), obj = isFinite(res) && !sinDatoP ? pres*(1-res/100) : null;
+  const eqMax = k => sinDatoP ? "sin configurar" : maxS==null ? "sin límite" : clp(pres*k);
   const plan = totalesSemana().costo, lun = lunesISO(FECHA);
   const gs = gastos().slice().sort((a,b)=> a.fecha<b.fecha ? 1 : -1);
   const deSemana = l => pagosConfirmados(l, F3.sumaDias(l, 6)).pagado;   // pagos conciliados (una boleta = una vez)
@@ -6379,8 +6388,8 @@ function vistaPresupuesto(){
   const maxG = Math.max(pres, ...semanas.map(x=>x.g)) || 1;
   return `<button class="btn gris chica" data-ir="semana" style="margin-bottom:.6rem">‹ Mi semana</button>
   <div class="tarjeta"><h2>💰 Esta semana</h2>
-    <div class="fila sep"><span>Máximo semanal</span><strong>${maxS==null ? "sin límite" : clp(pres)}</strong></div>
-    <div class="fila sep"><span>Reserva (${res}%)${res===0 && S.prefs.presOrigen ? " · ya apartada en el mes" : ""}</span><span data-reserva-monto="${obj==null ? "" : sp.reserva ?? Math.round(pres-obj)}" data-fin-reserva="${obj==null ? "" : sp.reserva ?? ""}">${obj==null ? "inválida (no verificable)" : clp(sp.reserva ?? pres-obj)}</span></div>
+    <div class="fila sep"><span>Máximo semanal</span><strong data-maximo-estado="${muP.estado}">${muP.texto}</strong></div>
+    <div class="fila sep"><span>Reserva (${res}%)${res===0 && S.prefs.presOrigen ? " · ya apartada en el mes" : ""}</span><span data-reserva-monto="${obj==null ? "" : sp.reserva ?? Math.round(pres-obj)}" data-fin-reserva="${obj==null ? "" : sp.reserva ?? ""}">${sinDatoP ? "sin configurar" : obj==null ? "inválida (no verificable)" : clp(sp.reserva ?? pres-obj)}</span></div>
     ${maxSemanaInfo(lun).origen==="sin_dato" ? `<div class="aviso" data-max-sin-dato>No tienes anotado un máximo semanal: no puedo decir si la compra cabe (no lo tomo como $0 ni como «sin límite»). Anótalo en «Presupuesto semanal».</div>` : ""}
     ${(()=>{ const o = S.prefs.presOrigen; if(!o || o.monto!==S.prefs.presupuesto || S.prefs.sinLimite) return "";
       const det = (o.partes||[]).map(p=>`${MESES[Number(p.ym.slice(5))-1]} ${clp(p.monto)}`).join(" + ");
@@ -6388,7 +6397,7 @@ function vistaPresupuesto(){
       if(mi.monto==null) return `<div class="aviso" data-max-falta="${esc((mi.falta||[]).join(","))}">No hay máximo para esta semana: falta el presupuesto de ${esc((mi.falta||[]).join(", "))}. No uso el máximo antiguo.</div>`;
       return o.lunes && o.lunes!==lun ? `<div class="aviso" data-origen-otra="${esc(o.lunes)}" data-max-recalculado="${mi.monto}">El máximo se tomó en la semana del ${fechaCorta(o.lunes)}; para esta semana lo recalculé desde los presupuestos mensuales: ${clp(mi.monto)}.</div>`
         : `<div class="chico" data-origen-max="${esc(det)}">Máximo tomado de los presupuestos mensuales${det ? ": "+esc(det) : ""}.</div>`; })()}
-    <div class="fila sep"><span>Presupuesto operativo (sin la reserva)</span><strong data-operativo="${obj==null ? "" : sp.operativo ?? Math.round(obj)}" data-fin-operativo="${obj==null ? "" : sp.operativo ?? ""}">${obj==null ? "no verificable" : clp(sp.operativo ?? obj)}</strong></div>
+    <div class="fila sep"><span>Presupuesto operativo (sin la reserva)</span><strong data-operativo="${obj==null ? "" : sp.operativo ?? Math.round(obj)}" data-fin-operativo="${obj==null ? "" : sp.operativo ?? ""}">${sinDatoP ? "sin configurar (no verificable)" : obj==null ? "no verificable" : clp(sp.operativo ?? obj)}</strong></div>
     <hr>
     <div class="fila sep"><span>Costo del plan</span><strong>${clp(plan)}</strong></div>${barra(plan, pres)}
     <div class="fila sep" style="margin-top:.5rem"><span>Gastado (desde el lunes ${fechaCorta(lun)})</span><strong>${clp(gastado)}</strong></div>${barra(gastado, pres)}
@@ -6413,11 +6422,11 @@ function vistaPresupuesto(){
     ${S.prefs.boletasRevision.map(b=>`<div class="item"><div class="crece"><div class="tit">${clp(b.monto)}</div><div class="chico">${fechaCorta(b.fecha)} · ${esc(b.tienda||"sin tienda")}${b.idB && b.idB.folio ? " · folio "+esc(b.idB.folio) : " · sin folio"}</div></div>
       <button class="btn sec chica" data-boleta-pend="${esc(b.id)}">Revisar</button></div>`).join("")}</div>` : ""}
   ${tarjetaPresMes()}
-  ${tarjetaPanelSemana(pres, gastado)}
+  ${tarjetaPanelSemana(sinDatoP || maxS==null ? null : pres, gastado, muP)}
   <div class="tarjeta"><h2>📆 Equivalencias</h2>
-    <div class="fila sep"><span>Al día</span><span>${clp(pres/7)} máximo · plan ${clp(plan/7)}</span></div>
-    <div class="fila sep"><span>A la quincena</span><span>${clp(pres*2)} máximo · plan ${clp(plan*2)}</span></div>
-    <div class="fila sep"><span>Al mes (30 días)</span><span>${clp(pres*30/7)} máximo · plan ${clp(plan*30/7)}</span></div>
+    <div class="fila sep"><span>Al día</span><span>${eqMax(1/7)} máximo · plan ${clp(plan/7)}</span></div>
+    <div class="fila sep"><span>A la quincena</span><span>${eqMax(2)} máximo · plan ${clp(plan*2)}</span></div>
+    <div class="fila sep"><span>Al mes (30 días)</span><span>${eqMax(30/7)} máximo · plan ${clp(plan*30/7)}</span></div>
     ${comidas ? `<div class="fila sep"><span>Por persona por comida</span><strong>${clp(plan/comidas/ph)}</strong></div>
     <div class="fila sep"><span>Por persona al día</span><strong>${clp(plan/Math.max(1,conComida)/ph)}</strong></div>` : ""}
     <div class="chico" style="margin-top:.3rem">Las equivalencias multiplican la semana; no consideran ofertas ni compras grandes.</div></div>
@@ -8273,7 +8282,7 @@ function vistaInicio(){
   const pres = n(S.prefs.presupuesto);
   /* QA fase 3: lo que se paga = compra estimada (envases completos, sin lo de tu despensa); sin topes con Math.min */
   const cmpH = compraEstimadaSemana(); tot.costo = cmpH ? cmpH.total : cajaSemana();
-  const maxH = maxSemana(), pct = maxH>0 ? Math.min(100,(tot.costo/maxH)*100) : (maxH===0 && tot.costo>0 ? 100 : 0);
+  const muH = maxSemanaUI(), maxH = muH.estado==="sin_dato" ? NaN : maxSemana(), pct = maxH>0 ? Math.min(100,(tot.costo/maxH)*100) : (maxH===0 && tot.costo>0 ? 100 : 0);
   const vence = despensaPorVencer(3);
   let html = `<div class="saludo">${saludo} 👋</div>` + tarjetaAnillos() + `<div class="msg-dia">${esc(mensajeDelDia())}</div>` + tarjetaGastoHoy();
   if(!bv.hecho) html += `<div class="tarjeta destacada">
@@ -8299,7 +8308,7 @@ function vistaInicio(){
       <div class="chico">Compra de la semana</div>
       <div style="font-size:var(--t5);font-weight:700">${cmpH && cmpH.sinPrecio ? "≥ " : ""}${clp(tot.costo)}</div>
       <div class="barra"><i class="${maxH!=null && tot.costo>maxH?"exceso":maxH!=null && tot.costo>maxH*0.9?"cerca":""}" style="width:${pct}%"></i></div>
-      <div class="chico">${maxH==null ? "sin límite" : "de "+clp(maxH)}${!cmpH ? " · no verificable" : cmpH.sinPrecio ? " · estimación incompleta" : ""}</div>
+      <div class="chico" data-maximo-estado="${muH.estado}">${muH.estado==="sin_limite" ? "sin límite" : muH.estado==="sin_dato" ? "Presupuesto sin configurar" : "de "+muH.texto}${!cmpH ? " · no verificable" : cmpH.sinPrecio ? " · estimación incompleta" : ""}</div>
     </div>
     <div class="tarjeta ajustada" data-ir="despensa" style="cursor:pointer">
       <div class="chico">Despensa</div>
@@ -9828,7 +9837,7 @@ function planificaSemanaBase(modo, evita, opc = {}){   // evita: {k: id de recet
     const limD = limite(d); if(pr.tiempoEstricto && limD>0 && md > limD) diasSobreTiempo.push(DIAS[d]);
     porDia.push({k:kd, p:pd, min:md});
   }
-  return {plan, resumen:{modo, fecha:hoyISO(), fijosQuitados, costo, caja, objetivo, maximo:maxP, sinLimite: maxP==null, sinFondos, porc,
+  return {plan, resumen:{modo, fecha:hoyISO(), fijosQuitados, costo, caja, objetivo, maximo:maxP, sinLimite: maxP==null, maxEstado: maxSemanaUI().estado, sinFondos, porc,
     colProt: colProt.length, faltaProtDias, conColacion: pr.franjas.includes("Colación"),
     /* QA fase 3 (auditoría): el promedio es sobre los 7 días; los días sin plan cuentan y se informan (diasSinPlan) */
     kcalDia: dias ? kcal/7 : null, protDia: dias ? prot/7 : null, diasSinPlan: 7 - dias, porDia, presion, motivosQuitados, diasSobreTiempo,
@@ -10184,7 +10193,7 @@ function resumenVivo(u){
 function revalidaPlan(origen){
   const ant = S.prefs.ultimoPlan || {}, v = resumenVivo(null), m = metas();
   const u = anotaCaja({modo: ant.modo || "equilibrado", fecha: hoyISO(), revalidado: origen || "revisado", costo: Math.round(totalesSemana().costo), caja: Math.round(cajaSemana()),
-    objetivo: ant.objetivo, maximo: maxSemana(), sinLimite: maxSemana()==null, porc: porcionesHogar(), kcalDia: v.kcalDia, protDia: v.protDia, porDia: v.porDia.map(x=>({k:x.k, p:x.p})),
+    objetivo: ant.objetivo, maximo: maxSemana(), sinLimite: maxSemana()==null, maxEstado: maxSemanaUI().estado, porc: porcionesHogar(), kcalDia: v.kcalDia, protDia: v.protDia, porDia: v.porDia.map(x=>({k:x.k, p:x.p})),
     diasSinPlan: v.diasSinPlan, espaciosSinPlan: [], metaKcal: m.kcal, metaProt: m.prot, seguro: !!m.seguro,
     distintas: new Set(Object.values(S.plan||{}).map(s=>s && s.rec).filter(Boolean)).size, compatibles: S.recetas.filter(r=>compatibilidad(r).ok).length, total: S.recetas.length,
     huella: F3.huellaPerfil(S.perfil, S.prefs), versionPlan: versionPlan(S.plan), protocolo: PROTOCOLO_NUTRICIONAL ? PROTOCOLO_NUTRICIONAL.id : null});
@@ -10259,11 +10268,11 @@ function textoResumenPlan(u){
   const faltan = (u.nSinPrecio||0) + (u.compraSinPrecio||0);
   // QA fase 2 → fase 3: el máximo 0 es real (sin dinero nuevo); solo «Sin límite» (maximo null) deja el plan sin tope de precio
   // QA fase 3: «sin límite» solo si la persona lo eligió (maximo null); 0 es un máximo real (sin dinero nuevo para compras)
-  const sinMax = u.maximo==null || u.sinLimite===true;
-  const ok = sinMax || gasto <= u.objetivo, enMax = sinMax || gasto <= u.maximo, seg = !!u.seguro, compraSobre = !sinMax && compra!=null && compra > u.maximo;
+  const sinMax = u.maximo==null || u.sinLimite===true, sinDatoU = !sinMax && u.maxEstado==="sin_dato";   // R12-09
+  const ok = sinMax || gasto <= u.objetivo, enMax = sinMax || gasto <= u.maximo, seg = !!u.seguro, compraSobre = !sinMax && !sinDatoU && compra!=null && compra > u.maximo;
   // Si lo que pagas hoy no cabe en el máximo, la semana no es viable con esa plata aunque el consumo sí quepa
   const ec = ef.compra;
-  const pastilla = sinMax ? '<span class="pastilla aviso">sin límite</span>' : ec.estado==="excede" ? '<span class="pastilla mal">sobre el máximo</span>'
+  const pastilla = sinMax ? '<span class="pastilla aviso">sin límite</span>' : sinDatoU ? '<span class="pastilla aviso" data-presupuesto-sin-configurar>Presupuesto sin configurar</span>' : ec.estado==="excede" ? '<span class="pastilla mal">sobre el máximo</span>'
     : ec.estado==="no_verificable" ? '<span class="pastilla aviso">compra no verificable</span>' : ec.estado==="incompleta" || faltan ? '<span class="pastilla aviso">no confirmado</span>'
     : ec.estado==="dentro" && ok ? '<span class="pastilla ok">compra dentro del presupuesto</span>' : ec.estado==="dentro" ? (S.prefs.reserva==null ? '<span class="pastilla aviso">sobre la meta del plan (90 % del máximo)</span>' : '<span class="pastilla aviso">usa la reserva</span>') : '<span class="pastilla aviso">no confirmado</span>';
   const cubre = !seg && u.kcalDia!=null && u.metaKcal>0 ? u.kcalDia/u.metaKcal : null;
@@ -10272,7 +10281,7 @@ function textoResumenPlan(u){
   return `<div class="tarjeta destacada" id="resumen-plan">
     <div class="fila sep"><strong>✨ Semana armada · ${esc(modo)}</strong><span class="chico">${fechaCorta(u.fecha)}</span></div>
     <div class="chico" style="margin-top:.3rem">
-      Esta semana: ${u.nSinPrecio ? "≥ " : ""}<strong>${clp(gasto)}</strong>${u.caja!=null && u.caja < u.costo - 500 ? ` en caja (≈ ${clp(u.caja/7)} al día; con lo que ya tienes, la comida vale ${clp(u.costo)})` : ""} · ${sinMax ? "elegiste «Sin límite»: el plan no se limita por precio (puedes poner un máximo en Mi perfil)" : `objetivo ${clp(u.objetivo)} · máximo ${clp(u.maximo)}`}
+      Esta semana: ${u.nSinPrecio ? "≥ " : ""}<strong>${clp(gasto)}</strong>${u.caja!=null && u.caja < u.costo - 500 ? ` en caja (≈ ${clp(u.caja/7)} al día; con lo que ya tienes, la comida vale ${clp(u.costo)})` : ""} · ${sinMax ? "elegiste «Sin límite»: el plan no se limita por precio (puedes poner un máximo en Mi perfil)" : sinDatoU ? "Presupuesto sin configurar: no puedo decir si la semana cabe (anota un máximo en Mi perfil)" : `objetivo ${clp(u.objetivo)} · máximo ${clp(u.maximo)}`}
       ${pastilla}
       ${compra!=null ? `<br>${u.yaComprados ? `Te falta comprar (ya marcaste ${u.yaComprados} producto${u.yaComprados>1?"s":""}; están en tu despensa)` : "Pagas hoy (envases completos)"}: ${u.compraSinPrecio ? "≥ " : ""}<strong>${clp(compra)}</strong>${compra > gasto + 500 ? " · lo que sobra queda en tu despensa" : ""}` : ""}
       · ${u.distintas} recetas distintas · ${seg ? "porciones generales" : "porciones ajustadas cada día a tu meta"}${u.porc!==1?` (hogar = ${String(u.porc).replace(".",",")} porciones)`:""}
