@@ -136,3 +136,32 @@ Estados: PASS solo si la prueba se ejecutó y cumplió. NOT_RUN, BLOCKED, NO_APL
   compra → lote de ese equipo no se revisan; quedan como llegaron hasta que la despensa llegue o la persona la guarde.
   Probado solo en Chromium (Playwright) y con el servidor de prueba en memoria, no con D1 real.
 
+## R12-04 (P0) — Compra marcada vs cantidad pendiente
+
+- **Causa raíz:** la marca «comprado» es una por alimento (`S.compras.marcados`) y la lista la trataba como «toda la línea
+  comprada»: `vistaCompras` (y `resumenCompra`) daban a una línea marcada `comprarG = necesidad ACTUAL` y la sacaban de lo
+  pendiente. Si el plan crecía después, la parte adicional quedaba escondida: no aparecía para comprar, no entraba al
+  desembolso (`pendiente`) ni a `cotizaPlan` (que usa la misma lista), y el total de la lista mostraba el costo de la
+  necesidad nueva como si ya estuviera comprado.
+- **Repro b6b7aa2:** `qa/fase3/r13/04_lineas.mjs` (LIN-R13) 4.1: se compran 100 g (1 envase de 100 g a $500, botón real);
+  el plan pasa a 500 g → b6b7aa2: pendiente $0, cotización $0, total $2.500; esperado: pendiente $2.000 (400 g = 4 envases).
+- **Archivo/línea (b6b7aa2):** `app/Mi alimentacion v1.4.html` `vistaCompras` (la línea marcada usa `comprarG: mapa[id]`),
+  `resumenCompra` (ídem, `confirmada`), botón `[data-marca]` (solo marca/desmarca: no hay cómo comprar «lo que falta»).
+- **Corrección (rama):**
+  - `comprasMarcadasDe(id)`: las compras (compromisos abiertos) de la semana del plan para ese alimento; `lineaMarcada(id,
+    demandas)`: reparte las comidas de la semana entre los lotes COMPRADOS (por la cantidad comprada, con su vencimiento:
+    lo ya cocinado de esa compra no se vuelve a pedir; un lote que vence antes de la comida no la cubre) y el resto de la
+    despensa apta; devuelve `compradoG` y `faltaG`.
+  - la lista muestra la línea marcada por lo comprado y, si falta, una línea aparte «falta comprar: además de lo ya comprado»
+    con su precio (envases enteros, granel, tienda elegida) y su botón `[data-marca-extra]`, que crea OTRA compra (su
+    compromiso, su monto, su lote). Lo que falta entra a `pendiente`, `cotizaPlan` y `resumenCompra`.
+  - «Deshacer» con varias compras anula solo la última (si no se usó) y la marca sigue por las otras.
+  - «Anotar lo que pagaste» incluye las líneas «falta comprar»: el pago se asigna solo a esa compra nueva.
+- **Prueba negativa:** 4.1, 4.2, 4.3 (compras repetidas), 4.4 (deshacer), 4.6 (lote consumido en parte), 4.7 (vencimiento),
+  4.8 (envases de 250 g), 4.9 (granel $3.000/kg), 4.10 (cambio de supermercado), 4.12 (conciliación real).
+- **Controles positivos:** 4.5 (menos porciones: nada adicional), 4.11 (marcar sin cambios: una sola compra, $0).
+- **Antes / después:** b6b7aa2 2 PASS / 10 FAIL; rama 12 PASS / 0 FAIL.
+- **Riesgo residual:** una marca de una versión anterior SIN compromiso, o con cantidad comprada desconocida, sigue la regla
+  anterior (cubre la línea): no hay dato de cuánto se compró y no se inventa. Las compras cuentan por la fecha de su
+  compromiso (semana lunes–domingo, igual que las finanzas): lo comprado el domingo anterior para esta semana no se descuenta.
+  Un consumo del lote comprado FUERA del plan no se resta de lo comprado (se cuenta la cantidad comprada).

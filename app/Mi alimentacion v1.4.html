@@ -2909,7 +2909,9 @@ function vistaCompras(){
   ids.forEach(id=>{
     const a = alimento(id); if(!a) return;
     // lo marcado como comprado ya está en la despensa: no se descuenta de su propia línea
-    const t = marcados0.includes(id) ? {hay:false, g:null, comprarG: mapa[id]} : tengoEnCasaPara(id, demandasDe(id, mapa[id]));
+    /* 13.ª ronda (R12-04): la línea marcada muestra lo COMPRADO; lo que falta va en una línea aparte («falta comprar») */
+    const lm = marcados0.includes(id) ? lineaMarcada(id, demandasDe(id, mapa[id])) : null;
+    const t = lm ? {hay:false, g:null, comprarG: lm.compradoG} : marcados0.includes(id) ? {hay:false, g:null, comprarG: mapa[id]} : tengoEnCasaPara(id, demandasDe(id, mapa[id]));
     const g = Math.max(0, t.comprarG);
     // QA fase 3 (auditoría): sin cantidad anotada NO se da por tenido (antes §67 no se pedía): se compra y se avisa
     if(t.sinCantidad) sinCantidad.push(a.nombre.split(",")[0]);
@@ -2932,6 +2934,14 @@ function vistaCompras(){
       if(ops.length > 1){ caro = ops[ops.length-1]; ahorro = Math.max(0, caro.costo - costo); ahorroTotal += ahorro; }
     } else { sinPrecio++; if(!marcados0.includes(id)) pendienteSinPrecio++; else marcadoSinPrecio.push(id); }
     (porCat[pasilloDe(a.cat)] = porCat[pasilloDe(a.cat)] || []).push({a,g,envases,costo,sobrante,tienda,ahorro,caro, tengo:t, fechaP, op:mejor});
+    if(lm && lm.faltaG > 0.5){   // R12-04: lo que falta además de lo ya comprado: pendiente, con su propio precio y su propio botón
+      const gx = lm.faltaG, opx = opcionesCompra(id, gx), mx = (elegida && opx.find(o=>o.tienda===elegida)) || opx[0];
+      const e = {a, g: gx, envases:null, costo:null, sobrante:null, tienda:null, ahorro:0, caro:null, tengo:{hay:false, g:0}, fechaP:null, op:mx || null, extra:true};
+      if(mx){ e.envases = mx.envases; e.costo = mx.costo; e.sobrante = mx.sobrante; e.tienda = mx.tienda; e.fechaP = mx.precio && mx.precio.fecha;
+        totalLista += mx.costo; pendiente += mx.costo; usoSemana += (gx + mx.sobrante) > 0 ? mx.costo * gx/(gx + mx.sobrante) : mx.costo; }
+      else { sinPrecio++; pendienteSinPrecio++; }
+      necesita[id] = (necesita[id] || 0) + gx;
+      porCat[pasilloDe(a.cat)].push(e); }
   });
   const ordenPas = PASILLOS.map(p=>p[0]+" "+p[1]).concat("🛒 Otros");
 
@@ -3019,18 +3029,19 @@ function vistaCompras(){
     <div class="tarjeta">
       <div class="franja-tit" style="margin-top:0">${esc(cat)}</div>
       ${porCat[cat].map(x=>{
-        const ok = marcados.includes(x.a.id);
-        return `<div class="item ${ok?"lista-ok":""}">
+        const ok = !x.extra && marcados.includes(x.a.id);
+        return `<div class="item ${ok?"lista-ok":""}"${x.extra ? ` data-linea-extra="${esc(x.a.id)}"` : ""}>
           <div class="crece">
-            <div class="tit">${esc(x.a.nombre)}</div>
+            <div class="tit">${esc(x.a.nombre)}${x.extra ? ` <span class="pastilla aviso">falta comprar: además de lo ya comprado</span>` : ""}</div>
             <div class="chico" ${x.envases!=null || x.a.ref ? `data-tienda-item="${esc(x.a.id)}" data-tienda-g="${r0(x.g)}" style="cursor:pointer" role="button"` : ""}>${x.tengo && x.tengo.g ? `tienes ${r0(x.tengo.g)} g · ` : x.tengo && x.tengo.hay ? "tienes algo en casa (sin cantidad) · " : ""}${r0(x.g)} g por comprar${x.envases!=null
               ? ` · ${esc(textoEnvase(x.op))} en <u>${esc(x.tienda)}</u>${tiendaElegida(x.a.id)===x.tienda && (S.compras.tiendaItem||{})[x.a.id] ? " (elegida)" : ""}${x.sobrante>0 ? ` · sobran ${r0(x.sobrante)} g` : ""}${x.fechaP && esAntiguo({fecha:x.fechaP}) ? ` · <span class="pastilla aviso" title="precio del ${esc(fechaCorta(x.fechaP))}">precio de hace ${diasDesde(x.fechaP)} días</span>` : ""}${x.ahorro > 0 ? ` · ahorras ${clp(x.ahorro)} frente a ${esc(x.caro.tienda)}` : ""}`
               : " · sin precio registrado"}</div>
           </div>
           <div style="text-align:right">
             <div><strong>${x.costo!=null?clp(x.costo):"—"}</strong></div>
-            <button class="btn ${ok?"gris":"sec"} chica" data-marca="${x.a.id}" data-marca-g="${r0(x.envases!=null ? x.g + (x.sobrante||0) : x.g)}">${ok?"Deshacer":"Comprado"}</button>
-            ${ok ? "" : `<button class="btn gris chica no-imprimir" data-quita-lista="${x.a.id}" aria-label="Quitar ${esc(x.a.nombre)} de la lista" style="margin-left:.2rem">✕</button>`}
+            ${x.extra ? `<button class="btn sec chica" data-marca-extra="${x.a.id}" data-marca-g="${r0(x.envases!=null ? x.g + (x.sobrante||0) : x.g)}">Comprado</button>`
+              : `<button class="btn ${ok?"gris":"sec"} chica" data-marca="${x.a.id}" data-marca-g="${r0(x.envases!=null ? x.g + (x.sobrante||0) : x.g)}">${ok?"Deshacer":"Comprado"}</button>`}
+            ${ok || x.extra ? "" : `<button class="btn gris chica no-imprimir" data-quita-lista="${x.a.id}" aria-label="Quitar ${esc(x.a.nombre)} de la lista" style="margin-left:.2rem">✕</button>`}
           </div>
         </div>`;
       }).join("")}
@@ -5322,15 +5333,17 @@ function conciliaCompra({monto, fecha, fechaCompra = null, tienda, pendientes, c
   if(!ok) return {ok:false, ref};
   S.compras.marcados = S.compras.marcados || [];
   S.compras.pagados = S.compras.pagados || {};
-  pendientes.forEach(x=>{ let d = null; if(!S.compras.marcados.includes(x.id)){ S.compras.marcados.push(x.id); d = compraADespensa(x.id, x.g); }
-    const c = creaCompromiso(x.id, x.g, costoLineaLista(x.id), "conciliado", ref); if(d) c.lote = d.id; S.compras.pagados[x.id] = ref;
+  pendientes.forEach(x=>{ let d = null; if(x.extra){ if(!S.compras.marcados.includes(x.id)) S.compras.marcados.push(x.id); d = compraADespensa(x.id, x.g); }   // R12-04
+    else if(!S.compras.marcados.includes(x.id)){ S.compras.marcados.push(x.id); d = compraADespensa(x.id, x.g); }
+    const c = creaCompromiso(x.id, x.g, costoLineaLista(x.id, x.extra), "conciliado", ref); if(d) c.lote = d.id; S.compras.pagados[x.id] = ref;
     c.pagos = [{ref, monto: c.monto}]; c.diferencia = {confirmada:true, origen:"conciliación", t};   // la persona anotó lo pagado por TODO lo pendiente
   });
   guardar("prefs","compras","despensa"); COMPRA_MEMO = null;
   return {ok:true, ref};
 }
 function modalConcilia(){
-  const pend = [...document.querySelectorAll("#vista [data-marca]")].filter(b=>!(S.compras.marcados||[]).includes(b.dataset.marca)).map(b=>({id:b.dataset.marca, g:n(b.dataset.marcaG)}));
+  const pend = [...document.querySelectorAll("#vista [data-marca]")].filter(b=>!(S.compras.marcados||[]).includes(b.dataset.marca)).map(b=>({id:b.dataset.marca, g:n(b.dataset.marcaG)}))
+    .concat([...document.querySelectorAll("#vista [data-marca-extra]")].map(b=>({id:b.dataset.marcaExtra, g:n(b.dataset.marcaG), extra:true})));   // R12-04
   const c = LISTA_ULT || {}, cot = Math.round(c.pendiente||0), exacta = !(c.pendienteSinPrecio>0), token = "cc-" + uid();
   abreModal(`<h2>💳 Anotar lo que pagaste</h2>
     <p class="chico">Lo pendiente de la lista (${pend.length} producto${pend.length===1?"":"s"}) se estimó en <strong>${exacta ? "" : "≥ "}${clp(cot)}</strong>. Escribe lo que pagaste de verdad: se guarda la estimación, el pago y la diferencia, y lo pendiente pasa a tu despensa.</p>
@@ -5967,8 +5980,8 @@ function registraGasto(g){
 /* fecha contable de una acción de hoy: la fecha que se mira si es hoy o un día pasado (anotar algo de ayer), nunca futura */
 const hoyContable = () => { const h = hoyISO(); return typeof FECHA==="string" && FECHA < h ? FECHA : h; };
 function listaCompromisos(){ S.compras = S.compras || {}; if(!Array.isArray(S.compras.compromisos)) S.compras.compromisos = []; return S.compras.compromisos; }
-function costoLineaLista(id){
-  for(const [, xs] of ((LISTA_ULT && LISTA_ULT.cats) || [])){ const x = xs.find(y=>y.a && y.a.id===id); if(x) return x.costo!=null && isFinite(x.costo) ? Math.round(x.costo) : null; }
+function costoLineaLista(id, extra){
+  for(const [, xs] of ((LISTA_ULT && LISTA_ULT.cats) || [])){ const x = xs.find(y=>y.a && y.a.id===id && !!y.extra===!!extra); if(x) return x.costo!=null && isFinite(x.costo) ? Math.round(x.costo) : null; }
   return null;
 }
 function creaCompromiso(alim, g, monto, origen, pago){
@@ -5976,6 +5989,26 @@ function creaCompromiso(alim, g, monto, origen, pago){
   listaCompromisos().push(c); return c;
 }
 const compromisoAbierto = alim => listaCompromisos().filter(c=>c.alim===alim && !c.anulado).sort((a,b)=>b.creado-a.creado)[0] || null;
+/* 13.ª ronda (R12-04, P0): una marca «comprado» es por alimento, pero cada COMPRA es un compromiso propio (cantidad, monto, lote,
+   pagos). Antes la marca cubría la línea entera aunque el plan creciera después (se compró 100 g, el plan pide 500 g: la lista
+   y el desembolso daban $0 pendiente). Ahora la línea marcada se parte en «ya comprado» (las compras de la semana del plan, por
+   la cantidad comprada: lo ya cocinado de esa compra no se vuelve a pedir) y «falta comprar» (lo que esas compras y el resto de
+   la despensa apta no cubren, en la fecha de cada comida: un lote comprado que vence antes de la comida no la cubre). */
+function comprasMarcadasDe(id){
+  const l = lunesISO(FECHA), fin = F3.sumaDias(l, 6);
+  return listaCompromisos().filter(c=>compromisoDeMarca(c) && c.alim===id && !c.anulado && c.fecha && c.fecha >= l && c.fecha <= fin); }
+function lineaMarcada(id, demandas){
+  const cs = comprasMarcadasDe(id);
+  /* sin compra de esta semana (marca de una versión anterior) o con una cantidad comprada desconocida: regla anterior (riesgo
+     residual registrado en docs/RONDA13_REGISTRO.md) */
+  if(!cs.length || cs.some(c=>!(n(c.g) > 0))) return null;
+  const propios = new Set(cs.map(c=>c.lote).filter(Boolean));
+  const otros = lotesDe(id).filter(x=>!propios.has(x.id));
+  const comprados = cs.map(c=>{ const x = c.lote ? (S.despensa||[]).find(z=>z.id===c.lote) : null;
+    return {id: c.lote || c.id, g: Math.round(n(c.g)), vence: (x && x.vence) || null, verificado: x ? x.verificado : true, desde: (x && x.desde) || null, lugar: (x && x.lugar) || "despensa", reservadoG: 0}; });
+  const r = F3.asignaLotes(otros.concat(comprados), demandas);
+  return {compradoG: comprados.reduce((a, x)=>a + x.g, 0), faltaG: Math.max(0, n(r.comprarG)), compras: cs.map(c=>c.id)};
+}
 /* 6.ª ronda (R5-06): CONCILIACIÓN INDIVIDUAL. Cada compromiso guarda sus asignaciones (c.pagos = [{ref, monto}]); un pago
    reparte SU monto entre los compromisos (por fecha y hora de creación) y nunca cubre más de lo que pagó: un pago de $1.000
    no cierra dos compromisos de $8.000. Lo que falta queda «parcial» y sigue contando, salvo que la persona CONFIRME la
@@ -6150,17 +6183,20 @@ function resumenCompra(){
   const mapa = conHuevosEnCasa(ingredientesSemana()).mapa, quit = S.compras.quitados || [], marc = S.compras.marcados || [];
   let total = 0, uso = 0, sinPrecio = 0, confirmada = 0, antiguos = 0; const lugares = new Set(), necesita = {};
   Object.keys(mapa).filter(id=>!quit.includes(id)).forEach(id=>{
-    const t = marc.includes(id) ? {comprarG: mapa[id]} : tengoEnCasaPara(id, demandasDe(id, mapa[id]));
-    const g = Math.max(0, t.comprarG);
-    if(g <= 0.5) return;   // QA fase 3: solo stock cuantificado, verificado y apto en la fecha del consumo
-    necesita[id] = g;
-    const ops = opcionesCompra(id, g);
-    const elegida = tiendaElegida(id);
-    const m = (elegida && ops.find(o=>o.tienda===elegida)) || ops[0];
-    if(!m){ sinPrecio++; return; }
-    total += m.costo; lugares.add(m.tienda); if(m.precio && m.precio.fecha && esAntiguo(m.precio)) antiguos++;
-    uso += (g + m.sobrante) > 0 ? m.costo * g/(g + m.sobrante) : m.costo;
-    if(marc.includes(id)) confirmada += m.costo;
+    /* 13.ª ronda (R12-04): la misma partición que la lista: lo ya comprado (confirmado) y lo que falta (pendiente) */
+    const lm = marc.includes(id) ? lineaMarcada(id, demandasDe(id, mapa[id])) : null;
+    const partes = lm ? [[lm.compradoG, true], [lm.faltaG, false]]
+      : [[Math.max(0, (marc.includes(id) ? {comprarG: mapa[id]} : tengoEnCasaPara(id, demandasDe(id, mapa[id]))).comprarG), marc.includes(id)]];
+    partes.forEach(([g, conf])=>{
+      if(g <= 0.5) return;   // QA fase 3: solo stock cuantificado, verificado y apto en la fecha del consumo
+      necesita[id] = (necesita[id] || 0) + g;
+      const ops = opcionesCompra(id, g);
+      const elegida = tiendaElegida(id);
+      const m = (elegida && ops.find(o=>o.tienda===elegida)) || ops[0];
+      if(!m){ sinPrecio++; return; }
+      total += m.costo; lugares.add(m.tienda); if(m.precio && m.precio.fecha && esAntiguo(m.precio)) antiguos++;
+      uso += (g + m.sobrante) > 0 ? m.costo * g/(g + m.sobrante) : m.costo;
+      if(conf) confirmada += m.costo; });
   });
   // §27 ahorro entre supermercados: frente a comprar TODO en la tienda más barata que tiene todos los productos
   const ids = Object.keys(necesita);
@@ -10482,12 +10518,20 @@ function conecta(){
     let msg = null;
     if(S.compras.marcados.includes(id)){ S.compras.marcados = S.compras.marcados.filter(x=>x!==id);
       const c = compromisoAbierto(id), pagado = c && pagosDe(c).length > 0, r = pagado ? {quitado:false} : deshaceCompra(id, c);   // 6.ª ronda: con un pago vinculado (aunque sea parcial) no se deshace
-      if(c && !pagado && r.quitado) c.anulado = {t: Date.now(), motivo:"desmarcado"};
+      if(c && !pagado && r.quitado){ c.anulado = {t: Date.now(), motivo:"desmarcado"};
+        if(comprasMarcadasDe(id).length) S.compras.marcados = S.compras.marcados.concat(id); }   // R12-04: se deshizo SOLO la última compra; las otras siguen
       else if(c) msg = `Esa compra ya ${pagado ? "tiene su pago" : "se usó"}: queda en tu despensa y en tus gastos. Si compras más, márcalo de nuevo y será otra compra.`; }
     else { S.compras.marcados = S.compras.marcados.concat(id); const d = compraADespensa(id, n(e.currentTarget.dataset.marcaG));
       const c = creaCompromiso(id, n(e.currentTarget.dataset.marcaG), costoLineaLista(id), "marcado"); if(d) c.lote = d.id; }
     if(!S.compras.marcados.includes(id) && S.compras.pagados) delete S.compras.pagados[id];
     guardar("compras","despensa"); render(); if(msg) avisa(msg);
+  });
+  /* 13.ª ronda (R12-04): comprar lo que falta además de lo ya comprado = OTRA compra (su compromiso, su monto y su lote) */
+  on("[data-marca-extra]","click", e=>{
+    const id = e.currentTarget.dataset.marcaExtra, g = n(e.currentTarget.dataset.marcaG);
+    S.compras.marcados = S.compras.marcados || []; if(!S.compras.marcados.includes(id)) S.compras.marcados = S.compras.marcados.concat(id);
+    const d = compraADespensa(id, g), c = creaCompromiso(id, g, costoLineaLista(id, true), "marcado"); if(d) c.lote = d.id;
+    guardar("compras","despensa"); render();
   });
 
   // Recetas
