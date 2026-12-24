@@ -142,7 +142,10 @@ function d1Nueva(){
 async function conServidorSync(ctx, DB, red = {estado:"ok"}){
   await ctx.route(/\/api\/(sync|estado)/, async route=>{ const rq = route.request();
     if(red.estado==="caida" || (red.estado==="sinEscritura" && rq.method()!=="GET")) return route.abort("internetdisconnected");
-    try{ const r = await apiWorker(new Request(rq.url(), {method: rq.method(), headers: rq.headers(), body: ["GET","HEAD"].includes(rq.method()) ? undefined : rq.postData()}), {DB});
+    /* 12.ª ronda (bloque H): una versión anterior servida en /__v/<commit>/ llama a /__v/<commit>/api/…; el servidor publicado
+       la sirve en la raíz, así que aquí se quita ese prefijo antes de entregarla al worker (misma cuenta, mismo servidor) */
+    const uq = new URL(rq.url()); uq.pathname = uq.pathname.replace(/^\/__v\/[0-9a-f]{7,40}(?=\/)/, "");
+    try{ const r = await apiWorker(new Request(uq.toString(), {method: rq.method(), headers: rq.headers(), body: ["GET","HEAD"].includes(rq.method()) ? undefined : rq.postData()}), {DB});
       await route.fulfill({status: r.status, headers: {"content-type":"application/json"}, body: await r.text()}); }
     catch(e){ try{ await route.fulfill({status: 500, headers: {"content-type":"application/json"}, body: JSON.stringify({error: "servidor de prueba: "+String(e.message||e)})}); }catch(_){} } });
   return red;

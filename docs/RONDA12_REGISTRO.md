@@ -15,8 +15,8 @@ Bitácora REANUDABLE: si la sesión se corta, se sigue desde «Siguiente paso ex
 | A | R11-01 factibilidad con desembolso real | corregido y probado (FIN-R12 21/21; en 4bcb714 8/21) | f39e2b0 |
 | B | R11-02/R11-06 evidencia de revisión de etiquetas | corregido y probado (ETQ-R12 28/28; en 4bcb714 11/28) | 041b293 |
 | C | R11-03 privacidad global de la interfaz | corregido y probado (PRI-R12 22/22; en 4bcb714 10/22) | 8e40810 |
-| D | R11-04 cambios pendientes con fallos de almacenamiento + R12-NEW-01 | corregido y probado (PEN-R12 21/21; en 4bcb714 9/21) | (este commit) |
-| E | R11-05 reconciliación compras/pagos/inventario | pendiente | |
+| D | R11-04 cambios pendientes con fallos de almacenamiento + R12-NEW-01 | corregido y probado (PEN-R12 21/21; en 4bcb714 9/21) | 12e054c |
+| E | R11-05 reconciliación compras/pagos/inventario + R12-NEW-02 | corregido y probado (COM-R12 12/12; en 4bcb714 3/12) | (este commit) |
 | F | R11-07 pisoEstricto: ramas de rechazo | pendiente | |
 | H | R11-08 versiones antiguas / SW | pendiente | |
 | I | R11-09 / R11-10 | pendiente | |
@@ -103,9 +103,57 @@ Bitácora REANUDABLE: si la sesión se corta, se sigue desde «Siguiente paso ex
 - Regresión: FIN-R12 21/21, ETQ-R12 28/28, PRI-R12 22/22, ronda11 completa (CTA 19/19, ETQ 18/18, COL 9/9, DIN 19/19), ronda10 completa (MEZ 30/30, ETQ 12/12, SES 4/4, COL 16/16, DIN 6/6, IMP 3/3).
 - Límite: si el navegador se cierra con el almacenamiento lleno, sessionStorage también se pierde; el aviso lo dice.
 
+## Bloque E · R11-05 (P1) + R12-NEW-02 (P1, encontrado en esta ronda)
+
+- Causa raíz R11-05: importar un respaldo reemplazaba `compras` y `despensa` con lo del respaldo, sin mirar lo que ya había
+  pasado aquí: la marca «comprado» de una compra que después se desmarcó (compromiso anulado) volvía, el lote de esa compra
+  volvía al inventario, un lote consumido volvía lleno, y `finanzasSemana` contaba la marca revivida como compra «antigua»
+  sin pago (cobraba el producto otra vez). Lo mismo al recuperar el respaldo interno de sincronización.
+- R12-NEW-02 (P1): con un compromiso ELIMINADO aquí (lápida) la importación lo revivía junto con su marca, su lote y su monto.
+- Solución: una sola regla, `reconciliaCompras(antes, eliminados)`:
+  - compromisos eliminados aquí cuentan como anulados;
+  - el lote de una compra anulada no vuelve (salvo que lo use otra compra abierta);
+  - un lote que este equipo conocía y ya no está, no revive;
+  - un lote en los dos lados queda con lo MÁS consumido (`masConsumido`);
+  - una marca con compra abierta: decide el equipo que la conocía; con la última compra anulada, la marca no vuelve.
+  - Se usa al importar (con lo de antes y la cola de eliminados) y al recuperar el respaldo interno.
+  - `reconciliaComprasLocal()` aplica la MISMA regla, sin «antes», a lo que llega por sincronización, a lo que dejó guardado
+    una versión anterior de la app en este navegador (al abrir), al cambiar de cuenta y a lo que escribe otra pestaña (que
+    puede tener la versión anterior abierta). Solo guarda si algo cambió.
+  - `finanzasSemana` (y el vínculo de pagos): una marca cuyas compras están TODAS anuladas ya no es «compra antigua sin pago».
+- Pruebas: `qa/fase3/r12/05_compras.mjs` (COM-R12, 12 comprobaciones) con la receta REAL del recetario (Carbonada, con arroz),
+  la lista real de Compras, el botón real «comprado», el export/import reales (#exportar, #archivo-import, #cf-si) y el
+  servidor del repositorio sobre SQLite en memoria para los casos con dos o tres equipos.
+- Nota de prueba: los precios de referencia del supermercado llegan en segundo plano (`precioOnlineLuego` tras `traeRecetas`);
+  la prueba espera a que terminen ANTES de medir (si no, el total pendiente cambia entre dos lecturas por precios, no por la
+  regla). No es una tolerancia: la igualdad sigue siendo exacta.
+- Pruebas históricas modificadas (con justificación, sin cambiar lo que comprueban):
+  - `qa/fase3/ronda7.mjs` (ALE-R7 R6-04 control, R6-05; HOG-R7 R6-30 A) y `qa/fase3/ronda6.mjs` (ALE-R6 R5-05 ×2):
+    armaban a mano una revisión de etiqueta SIN la presentación revisada; desde el bloque B (R11-02) una revisión sin
+    presentación no vale para un envasado (es lo que pide el propietario). Ahora la revisión se crea como el botón real
+    (`revisionEtiqueta`, con el envase anotado) y, en la interfaz, se completa el formulario `#re-si`. Pasan también en 4bcb714
+    (ALE-R7 14/14, HOG-R7 5/5, ALE-R6 5/5): el ajuste no debilita la prueba.
+- Resultados (COM-R12, 12 comprobaciones):
+  - 4bcb714: 3/12 (FAIL). Después: 12/12 (PASS).
+  - Mutaciones (copias aisladas):
+    - E1 (sin reconciliar al importar): 3/9 (versión de 9 comprobaciones), detectada.
+    - E3 (sin la cola de eliminados): 8/9, detectada.
+    - E4 (sin reconciliar al sincronizar): COM 11/12, detectada.
+    - E5 (`reconciliaComprasLocal` no hace nada): ver tabla del bloque H.
+    - E6 (sin reconciliar lo de otra pestaña): ver tabla del bloque H.
+    - E2 (regla «compra antigua» de `finanzasSemana` como en 4bcb714): COM 12/12, **sobrevive**. Con las capas de
+      reconciliación (importar, sincronizar, abrir, cambiar de cuenta, otra pestaña) ningún estado alcanzable deja una marca
+      con todas sus compras anuladas, así que esa regla queda como defensa de respaldo. Se informa como mutante equivalente;
+      no se cuenta como detectada.
+- Regresión tras el bloque E:
+  - ronda12: FIN 21/21, PEN 21/21, ETQ 28/28, PRI 22/22.
+  - ronda11 65/65; ronda10 71/71; ronda5: 53 PASS, 1 NOT_RUN (D1 real), 1 BLOCKED (lector de pantalla).
+  - ronda7 y ronda6: los 6 fallos eran pruebas con revisiones sin presentación (ver arriba). Ajustadas: ALE-R7 14/14,
+    HOG-R7 5/5, ALE-R6 5/5, iguales en 4bcb714.
+
 ## Siguiente paso exacto
 
-Bloque E (R11-05): aplicar `parche_e.py` (`reconciliaCompras` en importar y en recuperar respaldo interno), correr `r12/05_compras.mjs` (COM-R12) antes/después.
+Bloque F (R11-07): aplicar `parche_f.py` (`verificaCandidato` + segundo intento), correr `r12/06_planificador.mjs` (PLA-R12) antes/después y mutaciones. Luego H (VER-R12 ya escrito), I.2 (`parche_i.py`, ELI-R12), I.1 (ESQ-R8) y G (SIM-R12).
 
 ## Riesgos conocidos
 

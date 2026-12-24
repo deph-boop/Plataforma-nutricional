@@ -344,12 +344,19 @@ const PRUEBAS = {
     await paso(cs, "R5-05 · revisar la etiqueta en la interfaz cubre las alergias de TODO el hogar (también las de Ana), no solo las tuyas", async ()=>{
       await pag.evaluate(()=>{ S.alimentos.find(a=>a.id==="qa-gal").nombreOriginal = ""; delete S.alimentos.find(a=>a.id==="qa-gal").etiquetaOk; guardar("alimentos"); SUBVISTA = null; ir("alimentos"); ALIM_ABIERTO = "qa-gal"; render(); });
       const hay = await pag.locator('#vista [data-etiqueta-ok="qa-gal"]').count();
-      await clic(pag, '[data-etiqueta-ok="qa-gal"]'); await pag.waitForTimeout(60); if(await pag.locator("#cf-si").count()) await clic(pag, "#cf-si"); await pag.waitForTimeout(60);
+      await clic(pag, '[data-etiqueta-ok="qa-gal"]'); await pag.waitForTimeout(60); if(await pag.locator("#cf-si").count()) await clic(pag, "#cf-si");
+      /* 12.ª ronda (R11-02): desde 4bcb714+1 revisar el envase abre un formulario que ANOTA la presentación revisada (#re-si); el
+         alimento no la tiene registrada, así que se indica la del producto (300 g). Antes era una confirmación (#cf-si). */
+      if(await pag.locator("#re-si").count()){ if(await pag.$eval("#re-cant", e=>!e.readOnly)){ await pag.fill("#re-cant", "300"); await pag.selectOption("#re-u", "g"); } await clic(pag, "#re-si"); }
+      await pag.waitForTimeout(60);
       act.etq = await pag.evaluate(()=>(S.alimentos.find(a=>a.id==="qa-gal").etiquetaOk||{}).alergias || null); return {ok: Array.isArray(act.etq) && act.etq.includes("maní"), det: act.etq}; });
     await paso(cs, "R5-05 (control, sin sobre-bloqueo) · etiqueta revisada que cubre «maní» y sin trazas: el producto vale en las cuatro rutas", async ()=>{
       await pag.evaluate(()=>{ const g = S.alimentos.find(a=>a.id==="qa-gal"); g.etiquetaOk = {alergias:["maní"], fecha: hoyISO()};
         if(typeof versionComposicion==="function") g.etiquetaOk.version = versionComposicion(g);
-        if(typeof equipoSync==="function") Object.assign(g.etiquetaOk, {alimento: g.id, ref: g.ref || "", equipo: equipoSync()}); guardar("alimentos"); });   // 8.ª ronda (R7-02): atada a la composición · 11.ª (R10-02): con su procedencia
+        if(typeof equipoSync==="function") Object.assign(g.etiquetaOk, {alimento: g.id, ref: g.ref || "", equipo: equipoSync()});
+        /* 12.ª ronda (R11-02): la revisión se crea como el botón «Revisé el envase» (revisionEtiqueta, con la presentación revisada); una revisión hecha a mano sin presentación ya no vale para un envasado */
+        if(typeof revisionEtiqueta==="function" && typeof presentacionDe==="function"){ if(!presentacionDe(g)) g.envase = {cant: 300, u: "g"}; g.etiquetaOk = revisionEtiqueta(g, ["maní"]); }
+        guardar("alimentos"); });   // 8.ª ronda (R7-02): atada a la composición · 11.ª (R10-02): con su procedencia
       act.ok = await evalua(""); return {ok: !act.ok.menu && !act.ok.producto && act.ok.receta===false && act.ok.planificador===true, det: act.ok}; });
     await paso(cs, "R5-05 (control) · verdura fresca de un solo ingrediente del supermercado no necesita etiqueta (su alérgeno estaría en el nombre)", async ()=>{
       act.fresco = await pag.evaluate(async ()=>{ if(!CATALOGO) await new Promise(ok=>cargaCatalogo(ok)); const c = (CATALOGO||[]).find(z=>z.c==="Verduras" && /^Tomate/i.test(z.n)) || (CATALOGO||[]).find(z=>z.c==="Verduras");

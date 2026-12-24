@@ -1239,6 +1239,7 @@ function cambiaDueno(nuevo){
   programaRetenidos(); pintaEstadoGuardado();
   migraRevisionesSinProcedencia();   // 10.ª ronda (R9-03): también los datos guardados de esta cuenta, la primera vez que se abren
   recuperaBorrados();                 // 10.ª ronda (R9-10): la cola de revisión guardada de esta cuenta
+  reconciliaComprasLocal();           // 12.ª ronda (R11-05/R11-08): la regla de compras también sobre los datos de esta cuenta
   if(typeof anotaCuentaDueno==="function") anotaCuentaDueno();   // 10.ª ronda (R9-07): la cuenta de acceso sigue a su espacio
   return true;
 }
@@ -6049,7 +6050,10 @@ function finanzasSemana(cmp){
   /* QA fase 3 · 3.ª ronda (C6): lo marcado como comprado es un compromiso hasta que se vincula a su pago… (detalle: docs/QA_FASE_3.md) */
   /* QA fase 3 · 4.ª ronda (B2): lo marcado cuenta por sus COMPROMISOS (fecha, monto y pago propios), igual desde… (detalle: docs/QA_FASE_3.md) */
   const pagados = (S.compras||{}).pagados || {}, cm = (cmp && cmp.costoMarcado) || {}, csp = (cmp && cmp.marcadoSinPrecio) || [];
-  const cs = compromisosDe(l, F3.sumaDias(l, 6)), conComp = new Set(listaCompromisos().filter(c=>!c.anulado).map(c=>c.alim));
+  /* 12.ª ronda (R11-05): una marca «comprado» cuyo compromiso fue ANULADO no es una compra antigua (legado): es una marca revivida
+     (respaldo antiguo, equipo con versión anterior). Antes contaba su costo otra vez como «marcado sin pago». Legado = marca sin
+     NINGÚN compromiso. */
+  const cs = compromisosDe(l, F3.sumaDias(l, 6)), conComp = new Set(listaCompromisos().filter(c=>c && c.alim).map(c=>c.alim));
   const pagoOk = ref => pagoIdentificable(ref);   // 5.ª ronda (R4-06): «declarado» ya no basta
   const legado = ((S.compras||{}).marcados||[]).filter(id=>!conComp.has(id) && !pagoOk(pagados[id]));
   const legMonto = legado.reduce((a,id)=>a + (cm[id]!=null ? Math.round(cm[id]) : 0), 0), legDesc = legado.filter(id=>cm[id]==null && csp.includes(id)).length;
@@ -6337,7 +6341,7 @@ function modalVinculaPago(){
   document.querySelectorAll("[data-vincula-gasto]").forEach(b=>b.addEventListener("click", ()=>{
     const g = gastos().find(x=>x.id===b.dataset.vinculaGasto); if(!g) return; const ref = g.ref || g.id;
     /* R6-08: se vincula cada compromiso ELEGIDO (por su id); los marcados antiguos sin compromiso, por producto */
-    const elegidos = [...document.querySelectorAll("[data-vp-comp]")].filter(x=>x.checked).map(x=>x.dataset.vpComp), conComp = new Set(listaCompromisos().filter(c=>!c.anulado).map(c=>c.alim));
+    const elegidos = [...document.querySelectorAll("[data-vp-comp]")].filter(x=>x.checked).map(x=>x.dataset.vpComp), conComp = new Set(listaCompromisos().filter(c=>c && c.alim).map(c=>c.alim));   // 12.ª ronda: misma regla de «legado» que finanzasSemana
     const n0 = elegidos.filter(cid=>vinculaPagoComp(cid, ref)).length + ids.filter(id=>!conComp.has(id) && vinculaPago(id, ref)).length; guardar("compras"); COMPRA_MEMO = null; cierraModal(); render();
     /* 6.ª ronda (R5-06): el pago cubre solo SU monto; lo que falta se muestra y la diferencia se confirma una por una */
     const asig = asignacionPagos(), par = listaCompromisos().filter(c=>!c.anulado && ids.includes(c.alim) && estadoPagoCompromiso(c, asig)==="parcial");
@@ -7014,6 +7018,69 @@ function importaDinero(d, prefsAntes, comprasAntes){
   return (extra ? `El respaldo no traía ${extra} movimiento${extra===1 ? "" : "s"} de dinero que este equipo sí tenía (boletas, pagos o compromisos): los conservé para no perderlos. Revísalos en Presupuesto.` : "")
     + (noRev ? `${extra ? " " : ""}El respaldo traía ${noRev} movimiento${noRev===1 ? "" : "s"} que ya habías eliminado: no los volví a sumar (quedaron en «Eliminados por revisar», por si quieres restaurarlos).` : "");
 }
+/* 12.ª ronda (R11-05): RECONCILIACIÓN de compras tras traer datos de otra época (importar un respaldo, recuperar el respaldo
+   interno). Los compromisos ya vienen unidos (uneCompromiso: anular es definitivo). Desde ellos se decide, con UNA regla:
+   - si el último compromiso «marcado» de ese ingrediente está anulado (y no hay otro abierto), el respaldo no
+     lo vuelve a marcar (antes revivía el marcado: el arroz salía «comprado», desaparecía de la compra pendiente y su costo
+     contaba como compromiso «antiguo» aunque la compra estaba anulada);
+   - el lote de una compra anulada no vuelve al inventario, ni el de una compra que aquí ya se consumió entera; un lote que
+     está en los dos lados queda con lo MÁS consumido
+     (uneLote si tiene bases; si no, la menor cantidad / agotado): un respaldo no devuelve lo que ya se comió;
+   - lo comprado aquí después del respaldo se conserva; la relación ingrediente → lote (aDespensa) y el pago por producto
+     (pagados) se rehacen desde lo anterior. Repetir la misma operación da el mismo resultado (idempotente). */
+const compromisoDeMarca = c => !!c && !!c.alim && (!c.origen || c.origen==="marcado");
+function masConsumido(a, b){
+  if(a && b && a.base && b.base){ try{ return uneLote(a, b); }catch(e){} }
+  const ag = x => !!x && (agotadoLote(x) || (x.agotado && !(n(x.cantidad) > 0)));
+  if(ag(a) !== ag(b)) return ag(a) ? a : b;
+  const ca = a && a.cantidad!=null && isFinite(Number(a.cantidad)) ? Number(a.cantidad) : null, cb = b && b.cantidad!=null && isFinite(Number(b.cantidad)) ? Number(b.cantidad) : null;
+  if(ca!=null && cb!=null) return cb < ca ? b : a;
+  return a || b; }
+/* 12.ª ronda (R11-05 / R11-08): la MISMA regla de compras sobre los datos que ya están en este equipo (recibidos al sincronizar,
+   guardados por una versión anterior de la app en este navegador, o de la cuenta a la que se cambia): una marca «comprado» cuya
+   compra se anuló no revive y el lote de una compra anulada no vuelve. Solo guarda (y sube) si algo cambió. */
+function reconciliaComprasLocal(){
+  if(typeof reconciliaCompras!=="function") return false;
+  const foto = () => JSON.stringify([S.despensa, S.compras && S.compras.marcados, S.compras && S.compras.aDespensa]), d0 = foto();
+  try{ reconciliaCompras(null); }catch(e){ return false; }
+  if(foto()===d0) return false;
+  if(typeof COMPRA_MEMO!=="undefined") COMPRA_MEMO = null; guardar("compras","despensa"); return true;
+}
+function reconciliaCompras(antes, eliminados){
+  S.compras = S.compras && typeof S.compras==="object" ? S.compras : {}; S.despensa = Array.isArray(S.despensa) ? S.despensa : [];
+  /* eliminados = compromisos que venían de otra época y aquí estaban ELIMINADOS (lápida): cuentan como anulados */
+  const elim = (Array.isArray(eliminados) ? eliminados : []).filter(compromisoDeMarca).map(c=>Object.assign({}, c, {anulado: c.anulado || {t: null, motivo: "eliminado"}}));
+  const comps = listaCompromisos().filter(compromisoDeMarca).concat(elim), abierto = {}, ultimo = {};
+  comps.forEach(c=>{ if(!ultimo[c.alim] || n(c.creado) > n(ultimo[c.alim].creado)) ultimo[c.alim] = c; if(!c.anulado && (!abierto[c.alim] || n(c.creado) > n(abierto[c.alim].creado))) abierto[c.alim] = c; });
+  const vivos = new Set(listaCompromisos().filter(c=>c && !c.anulado && c.lote).map(c=>c.lote));
+  const deAnulada = new Set(listaCompromisos().concat(elim).filter(c=>c && c.anulado && c.lote && !vivos.has(c.lote)).map(c=>c.lote));
+  let lotesNo = 0, marcasNo = 0;
+  const lotesConocidos = new Set(((antes && antes.compras && antes.compras.compromisos) || []).filter(c=>c && c.lote).map(c=>c.lote));
+  ((antes && Array.isArray(antes.despensa)) ? antes.despensa : []).forEach(x=>{ if(x && x.id!=null) lotesConocidos.delete(x.id); });
+  const loc = new Map(((antes && Array.isArray(antes.despensa)) ? antes.despensa : []).filter(x=>x && x.id!=null).map(x=>[String(x.id), x]));
+  const out = [], vistos = new Set();
+  S.despensa.forEach(x=>{ if(!x) return; const id = x.id!=null ? String(x.id) : null; if(id!=null){ if(vistos.has(id)) return; vistos.add(id); }
+    const l = id!=null ? loc.get(id) : null;
+    if(l){ out.push(masConsumido(l, x)); return; }
+    if(x.id!=null && deAnulada.has(x.id)){ lotesNo++; return; }   // compra anulada: no vuelve
+    if(x.id!=null && antes && lotesConocidos.has(x.id)){ lotesNo++; return; }   // lote de una compra que este equipo ya conocía y que aquí ya no está (se consumió entero): no vuelve
+    out.push(x); });
+  /* lo comprado aquí después del respaldo (lote de un compromiso ABIERTO) se conserva; el resto de la despensa sigue la regla
+     de importar (se reemplaza por la del respaldo) */
+  if(antes && Array.isArray(antes.despensa)) loc.forEach((l, id)=>{ if(!vistos.has(id) && vivos.has(l.id)) out.push(l); });
+  S.despensa = out;
+  const imp = new Set(S.compras.marcados || []), prev = new Set((antes && antes.compras && antes.compras.marcados) || []);
+  /* con un compromiso abierto: si este equipo ya lo conocía, vale lo que este equipo dice (desmarcar una compra ya usada la deja
+     abierta y sin marca: «si compras más, será otra compra»); si llegó solo en el respaldo, vale lo que dice el respaldo */
+  const idsAntes = new Set(((antes && antes.compras && antes.compras.compromisos) || []).map(c=>c && c.id));
+  const marc = [...new Set([...imp, ...prev])].filter(id=>{ const c = abierto[id]; if(c) return idsAntes.has(c.id) ? prev.has(id) : imp.has(id);
+    if(ultimo[id] && ultimo[id].anulado){ if(imp.has(id) && !prev.has(id)) marcasNo++; return false; } return imp.has(id) || prev.has(id); });
+  S.compras.marcados = marc;
+  const enDesp = new Set(S.despensa.map(x=>x && x.id)), ad = Object.assign({}, (antes && antes.compras && antes.compras.aDespensa) || {}, S.compras.aDespensa || {});
+  const ad2 = {}; marc.forEach(id=>{ const c = abierto[id]; const l = c && c.lote && enDesp.has(c.lote) ? c.lote : enDesp.has(ad[id]) ? ad[id] : null; if(l) ad2[id] = l; });
+  S.compras.aDespensa = ad2;
+  if(S.compras.pagados) Object.keys(S.compras.pagados).forEach(id=>{ if(!marc.includes(id)) delete S.compras.pagados[id]; });
+  return {lotesNo, marcasNo}; }
 /* combinación de la sección de dinero de dos equipos (paso desde la versión 1): unión de gastos y borrados, sin que el
    resultado dependa de cuál equipo es «local» y cuál «remoto» */
 function combinaDinero(loc, rem){
@@ -7221,6 +7288,10 @@ function sincroniza(){
        (validaPlanSync); si una petición posterior falla, lo ya recibido igual quedó revisado. Aquí solo se avisa. */
     const defin = cierraCuarentena(true);   // R6-19: solo lo que sigue sin cumplir con TODO combinado queda bloqueado
     vuelcaBorrados();   // 8.ª ronda (R7-06): lo «por revisar» queda en la cuenta (sube en la próxima vuelta)
+    /* 12.ª ronda (R11-05 / R11-08): lo recibido de otro equipo (quizá con una versión anterior, que no reconcilia) pasa por la
+       MISMA regla de compras que importar: una marca «comprado» cuya compra se anuló no revive (ni saca el producto de la
+       compra pendiente) y el lote de una compra anulada no vuelve. Si algo cambió, se guarda y sube en la próxima vuelta. */
+    if(bajadas) reconciliaComprasLocal();
     if(defin.length && !$("#modal")) avisa("🔄 Sincronicé."+textoBloqueadas(defin));
     if(!pendiente) delete SYNC.inicial;
     SYNC.ult = new Date().toISOString(); SYNC.error = null; guardaSync();
@@ -7293,6 +7364,7 @@ async function apiSync2(ruta, codigo, opts){
 function respaldoSync(){ return ALM.get("respaldo_antes_sync"); }
 function recuperaRespaldoSync(){
   const r = respaldoSync(); if(!r || !r.datos) return null;
+  const antesRC = {compras: JSON.parse(JSON.stringify(S.compras||{})), despensa: JSON.parse(JSON.stringify(S.despensa||[]))};   // 12.ª ronda (R11-05)
   const borrado = (k, c) => !!(SYNC.tum && SYNC.tum[k] && SYNC.tum[k][c]), cuenta = {}, tocadas = new Set();
   SYNC_ARR.forEach(k=>{ const viejo = r.datos[k]; if(!Array.isArray(viejo) || !Array.isArray(S[k])) return;
     const hay = new Set(S[k].map(idReg));
@@ -7307,6 +7379,9 @@ function recuperaRespaldoSync(){
   if(Array.isArray(cv.compromisos) && cv.compromisos.length){ const antes = JSON.stringify(listaCompromisos()), u = uneCompromisosDeOtraEpoca(cv.compromisos, listaCompromisos());
     if(JSON.stringify(u.lista)!==antes){ cuenta.compromisos = Math.max(0, u.lista.length - JSON.parse(antes).length); S.compras.compromisos = u.lista; tocadas.add("compras"); }
     apartaEliminados("compras", u.apartados, "compromisos", "venía en el respaldo previo a la sincronización y aquí estaba eliminado"); }
+  { const d0 = JSON.stringify([S.despensa, S.compras && S.compras.marcados, S.compras && S.compras.aDespensa]);
+    reconciliaCompras(antesRC, (Array.isArray(cv.compromisos) ? cv.compromisos : []).filter(c=>c && compromisoEliminado(c) && !listaCompromisos().some(x=>x && x.id===c.id)));   // 12.ª ronda (R11-05)
+    if(JSON.stringify([S.despensa, S.compras && S.compras.marcados, S.compras && S.compras.aDespensa])!==d0){ tocadas.add("despensa"); tocadas.add("compras"); } }
   if(typeof planFechas==="function" && pv.planFechas && typeof pv.planFechas==="object"){ const pf = planFechas();
     Object.entries(pv.planFechas).forEach(([k,v])=>{ if(pf[k] || !vivoPF(v) || borrado("prefs", "m:planFechas:"+k)) return; pf[k] = v; cuenta.comidasPorFecha = (cuenta.comidasPorFecha||0) + 1; tocadas.add("prefs"); }); }
   r.recuperado = new Date().toISOString(); ALM.set("respaldo_antes_sync", r);
@@ -10509,7 +10584,8 @@ function conecta(){
           /* 8.ª ronda (R7-01/R7-02): las protecciones de ESTE equipo no se pierden al importar: edad y situación con la política
              única (un conflicto queda por confirmar), alergias y restricciones sumadas */
           const segAntes = {perfil: JSON.parse(JSON.stringify(S.perfil||{})), prefs: JSON.parse(JSON.stringify(S.prefs||{})), alimentos: JSON.parse(JSON.stringify(S.alimentos||[]))};
-          const comprasAntes = JSON.parse(JSON.stringify(S.compras||{}));
+          const comprasAntes = JSON.parse(JSON.stringify(S.compras||{})), despensaAntes = JSON.parse(JSON.stringify(S.despensa||[]));
+          const compElimImp = (d.compras && Array.isArray(d.compras.compromisos) ? d.compras.compromisos : []).filter(c=>c && compromisoEliminado(c) && !(comprasAntes.compromisos||[]).some(x=>x && x.id===c.id));
           CLAVES.forEach(k=>{
             if(d[k]===undefined) return;
             /* QA fase 3 · 3.ª ronda: el plan y la lista se REEMPLAZAN (mezclarlos dejaba comidas del plan anterior junto a las… (detalle: docs/QA_FASE_3.md) */
@@ -10521,7 +10597,10 @@ function conecta(){
              gastos se unen con la MISMA regla de la sincronización (combinaDinero: eventos unidos, lo eliminado no revive) y
              los compromisos con uneCompromiso; lo de este equipo que el respaldo no traía se conserva y se avisa. */
           const dineroAviso = importaDinero(d, segAntes.prefs, comprasAntes);
-          if(dineroAviso) setTimeout(()=>avisa(dineroAviso), 0);
+          /* 12.ª ronda (R11-05): compras, inventario y marcados coherentes con los compromisos (lo anulado no revive, lo consumido no vuelve) */
+          const rc = (d.compras!==undefined || d.despensa!==undefined) ? reconciliaCompras({compras: comprasAntes, despensa: despensaAntes}, compElimImp) : {lotesNo: 0, marcasNo: 0};
+          const comprasAviso = rc.marcasNo || rc.lotesNo ? `El respaldo traía ${rc.marcasNo ? rc.marcasNo + " producto(s) marcado(s) como comprado(s)" : ""}${rc.marcasNo && rc.lotesNo ? " y " : ""}${rc.lotesNo ? rc.lotesNo + " lote(s) de despensa" : ""} de compras que después anulaste: no los volví a sumar.` : "";
+          if(dineroAviso || comprasAviso) setTimeout(()=>avisa([dineroAviso, comprasAviso].filter(Boolean).join(" ")), 0);
           /* QA fase 3 · 4.ª ronda (B1): el plan del respaldo pasa por las restricciones del hogar ACTUAL (lo bloqueado queda anotado) */
           { const fp = filtraPlanSeguro(S.plan, "respaldo"); S.plan = fp.plan; if(fp.bloqueadas.length) setTimeout(()=>avisa("Respaldo cargado."+textoBloqueadas(fp.bloqueadas)), 0); }
           { const malos = saneaDinero(); if(malos.length) setTimeout(()=>avisa("El respaldo traía datos de dinero que no entendí; los aparté sin sumarlos: "+malos.join(", ")+"."), 0); }
@@ -10819,6 +10898,7 @@ async function iniciar(){
   recuperaRetenidos(); programaRetenidos(); pintaEstadoGuardado();   // 12.ª ronda (R11-04): una recarga no pierde lo que no se alcanzó a guardar
   recuperaBorrados();       // 10.ª ronda (R9-10): lo que quedó en la cola (navegador cerrado, error, corte) vuelve a «por revisar»
   saneaPresupuesto(S.prefs);   // QA fase 3 · F01: un monto guardado inválido no se lee como 0
+  reconciliaComprasLocal();    // 12.ª ronda (R11-05/R11-08): lo que dejó guardado una versión anterior sigue la regla de compras
   { const malos = saneaDinero(); if(malos.length) setTimeout(()=>avisa("Aparté datos de dinero que no entendí (no se suman como $0): "+malos.join(", ")+". Están en Presupuesto."), 800); }
   // primero traer lo más nuevo de la cuenta (antes de que este equipo actualice precios de referencia)
   if(SYNC.codigo){ try{ await Promise.race([sincroniza(), new Promise(r=>setTimeout(r, 8000))]); }catch(e){} }
@@ -10861,6 +10941,7 @@ addEventListener("storage", e=>{   // 8.ª ronda (R7-05): otra pestaña de la MI
   if(cruzada) suyo = uneTresVias(nm, JSON.parse(padreRaw), S[nm], suyo);
   else if(sucio[nm]) suyo = uneTresVias(nm, BASE_PESTANA[nm]!=null ? JSON.parse(BASE_PESTANA[nm]) : null, S[nm], suyo);
   aplicaDePestana(nm, suyo); vioPestana(nm, llegada);
+  if(nm==="compras" || nm==="despensa") reconciliaComprasLocal();   // 12.ª ronda (R11-08): una pestaña con la versión anterior no revive una compra anulada
   if(cruzada && !meta.union && !sucio[nm] && JSON.stringify(S[nm])!==llegada) escribeLocal(nm, true);
   clearTimeout(window.__repinta); window.__repinta = setTimeout(()=>{ if(!$("#modal") && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) try{ render(); }catch(_){} }, 300); });
 /* 8.ª ronda (R7-04) · 10.ª ronda (R9-08): en otra pestaña se cambió de cuenta o se cerró la sesión. Esta pestaña ya NO

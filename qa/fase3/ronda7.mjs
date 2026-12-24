@@ -338,7 +338,9 @@ const PRUEBAS = {
       __alim(Object.assign({id:"qa-gal7", nombre:"Galletas QA de avena", nombreOriginal:"", cat:"Cereales", kcal:450, prot:7, carb:70, gras:15, fib:4, ref:"ean:7800000000555"}, campos));
       /* 8.ª ronda (R7-02): la revisión se ata a la composición, como lo hace el botón «Revisé el envase» */
       { const g = alimento("qa-gal7"); if(g.etiquetaOk && typeof versionComposicion==="function") g.etiquetaOk.version = versionComposicion(g);
-        if(g.etiquetaOk && typeof equipoSync==="function") Object.assign(g.etiquetaOk, {alimento: g.id, ref: g.ref || "", equipo: equipoSync()}); }   // 11.ª ronda (R10-02/R10-03): con su procedencia (equipo y producto) y el envase revisado, como la deja el botón «Revisé el envase»
+        if(g.etiquetaOk && typeof equipoSync==="function") Object.assign(g.etiquetaOk, {alimento: g.id, ref: g.ref || "", equipo: equipoSync()});
+        /* 12.ª ronda (R11-02): la revisión se crea como el botón «Revisé el envase» (revisionEtiqueta, con la presentación revisada); una revisión hecha a mano sin presentación ya no vale para un envasado */
+        if(g.etiquetaOk && typeof revisionEtiqueta==="function" && typeof presentacionDe==="function"){ if(!presentacionDe(g)) g.envase = {cant: 300, u: "g"}; const f = g.etiquetaOk.fecha; g.etiquetaOk = Object.assign(revisionEtiqueta(g, g.etiquetaOk.alergias), {fecha: f}); } }   // 11.ª ronda (R10-02/R10-03): con su procedencia (equipo y producto) y el envase revisado, como la deja el botón «Revisé el envase»
       __receta("qa-r-gal7", "Colación QA de galletas", [{alim:"qa-gal7", g:40}], "Colación");
       const c = compatibilidad(receta("qa-r-gal7")), e = puedeEntrarAlPlan("qa-r-gal7");
       const p = restriccionProductoMenu({k:"qa", nombre:"Galletas"}, {nombre:"Galletas QA de avena 300 g", url:"https://www.jumbo.cl/qa-gal7/p", ean:"7800000000555"});
@@ -359,7 +361,9 @@ const PRUEBAS = {
       __alim({id:"qa-av5", nombre:"Avena QA", cat:"Cereales", kcal:380, prot:13, ref:"qa:avena-r7"});
       __alim({id:"qa-av5-et", nombre:"Avena QA 500 g (etiqueta)", cat:"Cereales", kcal:380, prot:13, ref:"ean:7800000000128", etiquetaOk:{alergias:["maní"], fecha:"2027-01-02"}});
       { const g = alimento("qa-av5-et"); if(typeof versionComposicion==="function") g.etiquetaOk.version = versionComposicion(g);   // 8.ª ronda (R7-02)
-        if(typeof equipoSync==="function") Object.assign(g.etiquetaOk, {alimento: g.id, ref: g.ref || "", equipo: equipoSync(), envase: 500}); }   // 11.ª ronda (R10-02/R10-03): con su procedencia (equipo y producto) y el envase revisado, como la deja el botón «Revisé el envase»
+        if(typeof equipoSync==="function") Object.assign(g.etiquetaOk, {alimento: g.id, ref: g.ref || "", equipo: equipoSync(), envase: 500});
+        /* 12.ª ronda (R11-02): la revisión se crea como el botón «Revisé el envase» (revisionEtiqueta, con la presentación revisada); una revisión hecha a mano sin presentación ya no vale para un envasado */
+        if(typeof revisionEtiqueta==="function" && typeof presentacionDe==="function"){ if(!presentacionDe(g)) g.envase = {cant: 500, u: "g"}; const f = g.etiquetaOk.fecha; g.etiquetaOk = Object.assign(revisionEtiqueta(g, g.etiquetaOk.alergias), {fecha: f}); } }   // 11.ª ronda (R10-02/R10-03): con su procedencia (equipo y producto) y el envase revisado, como la deja el botón «Revisé el envase»
       S.precios = S.precios.filter(p=>p.alim!=="qa-av5").concat({id:"qa-p-av5", alim:"qa-av5", tienda:"Jumbo", tipo:"ref", precio:2500, cant:1, unidad:"kg", fecha:hoyISO(), origen:"superweb"});
       const it = (nombre, precio, ean) => ({tienda:"Jumbo", url:"https://www.jumbo.cl/"+ean+"/p", nombre, marca:"QA", precio, tam:500, u:"g", disp:1, al:"qa:avena-r7", ean, pk: precio*2});
       const items = [it("Avena QA con trozos de maní 500 g", 1000, "7800000000111")].concat(soloMalo ? [] : [it("Avena QA 500 g", 1500, "7800000000128")]);
@@ -724,7 +728,9 @@ const PRUEBAS = {
             if(/man[ií]|cacahuate/i.test(c.x.nombre)) return;
             S.alimentos.push({id:"qa-et-"+(n++), nombre:c.x.nombre, cat:it.cat || "", ref, ingredientes:"ingredientes revisados en el envase, sin los alérgenos del hogar", etiquetaOk:{alergias:["maní"], fecha:hoyISO()}});
             { const g = S.alimentos[S.alimentos.length-1]; if(typeof versionComposicion==="function") g.etiquetaOk.version = versionComposicion(g);
-              if(typeof equipoSync==="function") Object.assign(g.etiquetaOk, {alimento: g.id, ref: g.ref || "", equipo: equipoSync(), envase: (c.x.u==="g" || c.x.u==="ml") && c.x.tam > 0 ? Number(c.x.tam) : null}); } }); });   // 8.ª ronda (R7-02) · 11.ª (R10-02/R10-03): procedencia y envase revisado
+              if(typeof equipoSync==="function") Object.assign(g.etiquetaOk, {alimento: g.id, ref: g.ref || "", equipo: equipoSync(), envase: (c.x.u==="g" || c.x.u==="ml") && c.x.tam > 0 ? Number(c.x.tam) : null});
+              /* 12.ª ronda (R11-02): la revisión se crea como el botón «Revisé el envase» (revisionEtiqueta, con la presentación revisada); una revisión hecha a mano sin presentación ya no vale para un envasado */
+              if(typeof revisionEtiqueta==="function" && typeof presentacionDe==="function" && ["g","ml","un"].includes(c.x.u) && c.x.tam > 0){ g.envase = {cant: Number(c.x.tam), u: c.x.u}; g.etiquetaOk = revisionEtiqueta(g, ["maní"]); } } }); });   // 8.ª ronda (R7-02) · 11.ª (R10-02/R10-03): procedencia y envase revisado
           guardar("alimentos"); }
         ok({n, SW_ESTADO, CAT_ESTADO, prot: protegidosHogar().map(nombreMiembro), porcProt: porcionesProtegidas()}); }, 100); }), verifica);
     const abreMenu = async () => { const plan0 = await pag.evaluate(()=>{ cierraModal(); return JSON.stringify(S.plan); }); await pag.evaluate(()=>modalMenuBarato());
