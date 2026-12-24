@@ -2735,3 +2735,30 @@ todos están corregidos (detalle en docs/RONDA14_REGISTRO.md §9).
   - una alternativa inválida tenía la misma pastilla que una válida.
 - Regresión después de la auditoría interna: ronda14 117/117 (en `1ca00aa`: 63 PASS / 54 FAIL); ronda3 … ronda13 sin FAIL;
   matriz 26/2 (C01, C02); pytest 93 + 1 omitida. HTML final `bc1c5e93…`, 1.028.750 bytes.
+
+### 20.6 Auditoría 2: revisión independiente punto por punto
+Pedido del propietario: revisar con más detalle los seis puntos de la auditoría externa. Grupo nuevo `AUD2-R14`, 52
+verificaciones (detalle en docs/RONDA14_REGISTRO.md §10). Hallazgos R14-AUD-01 … 08, todos corregidos con prueba negativa y
+control:
+- **P0, ya en `1ca00aa`:**
+  - R14-AUD-01: faltaban palabras en las listas de alérgenos (cacahuete, ajonjolí, requesón, mozzarella, panko, pez espada,
+    gambas, soymilk…);
+  - R14-AUD-02: la categoría no contaba («Filete» en Pescados, «Codorniz» en Huevos);
+  - R14-AUD-04: alergias o exclusiones escritas en plural o como grupo («Huevos», «Cebollas», «lácteos», «frutos secos»);
+  - R14-AUD-05: platos y productos de marca de la tabla USDA pasaban como alimento simple.
+- **P1:**
+  - R14-AUD-03: leche en la dieta vegana; cortes de carne en la vegetariana;
+  - R14-AUD-06: listas con «con salsa», «+ salsa», «salsa casera», «especias varias»;
+  - **R14-AUD-07, regresión de esta ronda:** un cambio hecho en otra pestaña no llegaba a la cuenta si las dos sincronizaban
+    a la vez. En `0a9ad58` falló 3 de 3; en `1ca00aa` pasaba.
+- **P2:** R14-AUD-08: la vista Mes y las semanas guardadas no avisaban de una receta que ya no cumple las restricciones.
+- Barrido del catálogo real: las entradas con un alérgeno escondido que salían compatibles bajaron de 75 a 25, y las 25 son
+  falsas alarmas del buscador.
+- Recetario: maní 1.205 → 1.204, cebolla 681 → 680, vegana 124 → 125. Cada receta que cambió está revisada.
+- Regresión con el HTML final `822e7253…` (1.037.863 bytes):
+  - ronda14: 169/169 (en `1ca00aa`: 74 PASS / 95 FAIL);
+  - ronda3 … ronda13 sin FAIL;
+  - matriz 26/2 (C01, C02);
+  - pytest 93 + 1 omitida.
+- Sin cambio en D14-01 ni D14-02 (decisiones del propietario; opinión en §10.4 del registro).
+

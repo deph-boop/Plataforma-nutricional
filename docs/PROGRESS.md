@@ -21,8 +21,15 @@
 - **Auditoría interna posterior** (sin la auditoría externa): 16 casos adversos `AUD-R14`, 7 hallazgos más (R14-NEW-08 … 14),
   todos corregidos. 3 eran P0 y regresiones de esta misma ronda (un alérgeno escondido con trozos de 1–2 letras, un
   carácter invisible o otro alfabeto).
+- **Auditoría 2** (revisión punto por punto pedida por el propietario): grupo `AUD2-R14`, 52 verificaciones, hallazgos
+  R14-AUD-01 … 08, todos corregidos.
+  - P0: alérgenos que no estaban en las listas, la categoría que no contaba, plurales y grupos, platos y productos de marca
+    de la tabla USDA.
+  - P1: dietas; listas con «con salsa»; un cambio en otra pestaña que no subía (regresión de esta ronda).
+  - P2: semanas guardadas sin aviso.
+  - Regresión: ronda14 169/169; ronda3 … 13 sin FAIL; matriz 26/2; pytest 93 + 1. HTML `822e7253…`, 1.037.863 bytes.
 - **Próxima acción:**
-  - auditoría independiente;
+  - auditoría independiente (externa) de la auditoría 2;
   - decisiones: D14-01, D14-02, D1 de prueba, versión de teléfono;
   - validación manual en teléfonos y lectores de pantalla;
   - no fusionar, no publicar y no integrar el PR #5 sin autorización.
