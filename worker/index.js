@@ -53,6 +53,8 @@ async function sha256hex(texto){
   return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
+/* 13.ª ronda: «1».. «9999» activa el mínimo global; vacío, ausente o cualquier otro valor = inactivo (0) */
+const protoMinimoGlobal = env => /^[1-9]\d{0,3}$/.test(String((env && env.PROTO_MINIMO_GLOBAL) || "")) ? Number(env.PROTO_MINIMO_GLOBAL) : 0;
 export async function api(request, env){
   const url = new URL(request.url);
   const ruta = url.pathname.replace(/\/+$/, "");
@@ -93,6 +95,8 @@ export async function api(request, env){
   }
 
   if(request.method === "PUT"){
+    /* 13.ª ronda: con el mínimo GLOBAL activo, la sincronización v1 (apps muy antiguas, sin x-ma-proto) tampoco escribe */
+    if(protoMinimoGlobal(env)) return json({error: "Esta versión de la app es antigua: recarga la página para actualizarla. No se guardó nada.", minimo: protoMinimoGlobal(env)}, 426);
     const v2 = await env.DB.prepare("SELECT COUNT(*) AS n FROM sync2_seccion WHERE cuenta = ?").bind(cuenta).first();
     if(v2 && v2.n > 0) return json({error: "Actualiza la app (recarga la página) para seguir sincronizando."}, 410);
     let cuerpo;
@@ -143,6 +147,11 @@ async function sync2(request, env, cuenta, clave){
        cuenta) no puede escribir: se responde 426 y no se guarda nada. Así una pestaña o un teléfono sin actualizar no
        pisa lo que guardó la versión nueva aunque no coopere. Leer sigue permitido. */
     const proto = /^\d{1,4}$/.test(request.headers.get("x-ma-proto") || "") ? Number(request.headers.get("x-ma-proto")) : 0;
+    /* 13.ª ronda (preparado, NO activo): mínimo GLOBAL de protocolo para TODAS las cuentas, desde la variable
+       PROTO_MINIMO_GLOBAL del Worker. Sin la variable (como hoy en producción) no hace nada. Se rechaza ANTES de leer el
+       cuerpo: nada se guarda; leer sigue permitido; la app conserva lo pendiente (SYNC.sucio) y lo sube al actualizarse. */
+    const glob = protoMinimoGlobal(env);
+    if(glob && proto < glob) return json({error: "Esta versión de la app es antigua: recarga la página para actualizarla. No se guardó nada.", minimo: glob}, 426);
     const pr = await env.DB.prepare("SELECT minimo FROM sync2_proto WHERE cuenta = ?").bind(cuenta).first();
     if(pr && proto < pr.minimo) return json({error: "Esta versión de la app es antigua: recarga la página para actualizarla. No se guardó nada.", minimo: pr.minimo}, 426);
     let cuerpo;

@@ -349,3 +349,24 @@ Estados: PASS solo si la prueba se ejecutó y cumplió. NOT_RUN, BLOCKED, NO_APL
   prefs, no coinciden nunca; la sección se vuelve a marcar pendiente (l.~7409).
 - **Efecto:** no se pierde ni se duplica nada (el otro equipo recibe lo subido; no hay subidas extra), pero la marca no se
   limpia. No se corrigió: no está en el mandato y tocar la sincronización exige su propia ronda de pruebas.
+
+## Plan externo — rechazo de escritura por protocolo mínimo (preparado, NO activado)
+
+- **Qué existe desde la 8.ª ronda:** mínimo POR CUENTA (`sync2_proto`): una app más antigua que la que ya escribió en esa
+  cuenta recibe 426.
+- **Qué se preparó:** mínimo GLOBAL en `worker/index.js` leído de la variable del Worker `PROTO_MINIMO_GLOBAL`. Sin la
+  variable (hoy) no hace nada. Con «8», toda escritura con protocolo < 8 (y toda escritura v1) recibe 426 sin guardar nada;
+  leer sigue permitido. Valores no válidos (vacío, 0, texto, negativo) = inactivo.
+- **Pruebas (PRO-R13, servidor del repositorio sobre SQLite en memoria, NO D1 real):** W1 inactivo igual que antes; W2
+  activo rechaza 7 y acepta 8; W3 v1 rechazada y lectura permitida; W4 reintento del mismo envío = 409 sin doble escritura;
+  W5 dos escrituras simultáneas = una 200 y una 409; W6 valores no válidos = inactivo; A1 app real: cambio sin conexión →
+  rechazo 426 → sigue pendiente tras recargar → al «actualizar» se sube y otro equipo lo recibe. Rama 7 PASS + 1 NOT_RUN
+  (D1 real). b6b7aa2: W2, W3, A1 fallan (no tenía el mínimo global).
+- **Activarlo exige autorización expresa del propietario** (es configuración de producción en Cloudflare):
+  1. publicar primero una versión de la app con `PROTO_SYNC` ≥ N y esperar que los equipos se actualicen;
+  2. en Cloudflare › Workers › Settings › Variables, agregar `PROTO_MINIMO_GLOBAL = N` (texto);
+  3. vigilar los 426 en los registros del Worker; para revertir, borrar la variable (efecto inmediato, sin migración).
+- **D1 real (plan, NOT_RUN):** crear una base D1 de PRUEBA separada (`wrangler d1 create ma-prueba`), un Worker de prueba con
+  otro nombre que la use (`wrangler deploy --name ma-prueba --env prueba`), y correr PRO-R13 y SYNC/VER de las rondas 10–12
+  apuntando a esa URL con códigos sintéticos. Necesita autorización (crea recursos en la cuenta de Cloudflare; puede tener
+  costo dentro o fuera del plan gratuito) y no debe compartir la base de producción.
