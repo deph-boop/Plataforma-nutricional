@@ -4378,8 +4378,7 @@ const CAT_PROCESADA = new Set(["Abarrotes","Condimentos","Bebidas","Otros"]);
    envasado) y lo manual tomaba «nectarina» por «néctar». Un prefijo desconocido («extracongelado») no se reconoce como
    proceso, pero tampoco es un alimento conocido: nunca deja el producto como «simple». */
 let PROC_PAL = null;
-const palabraProceso = w => { PROC_PAL = PROC_PAL || [PROCESADO, PROCESO_EXTRA].map(r=>new RegExp("^(?:pre|ultra|semi|sobre|re|en|multi|super|mini)?(?:" + r.source + ")"));
-  return !palabraSimple(w) && PROC_PAL.some(r=>r.test(w)); };
+const palabraProceso = w => { PROC_PAL = PROC_PAL || [PROCESADO, PROCESO_EXTRA].map(r=>new RegExp("^(?:pre|ultra|semi|sobre|re|en|multi|super|mini)?(?:" + r.source + ")")); return !palabraSimple(w) && PROC_PAL.some(r=>r.test(w)); };
 const muestraProceso = (texto, excepto) => palabrasClase(texto).some(w=>!(excepto && excepto.has(w)) && palabraProceso(w));
 const PALABRAS_CANTIDAD = new Set("kg g gr grs gramos kilo kilos un und unid unidad unidades granel malla aprox aproximado x de del la el los las en por a fresco fresca frescos frescas nacional chileno chilena entero entera".split(" "));
 const frescoSinEtiqueta = x => { const c = x && catPorId(x.al), nm = sinTildes([x && x.nombre, x && x.nombreOriginal].map(txtCampo).join(" "));
@@ -9458,7 +9457,7 @@ function verificaCandidato(cand, base){
     if(compatibilidad(r).estricta) seguridad = false;   // restricciones de TODOS los integrantes (compatibilidad usa el hogar)
     const v = porcionValida(s.porciones);
     if(v==null || !(v > 0) || (s.ajuste!=null && porcionValida(s.ajuste)==null)){ porciones = false; return; }
-    if(!(f==="Colación" || s.individual)){ const rp = repartoComida(s, f); if(rp.alcanza===false || rp.some(x=>x && x.protegido && x.falta)) protegidos = false; } });
+    if(!(f==="Colación" || s.individual) && typeof miembrosHogar==="function"){ const rp = repartoComida(s, f); if(rp.alcanza===false || rp.some(x=>x && x.protegido && x.falta)) protegidos = false; } });
   const faltan = llenas(ref).filter(k=>!(plan[k] && plan[k].rec)), comidas = faltan.length===0;
   /* cobertura estimada: nutrientes por porción de cada receta × la parte que come la persona con metas (partePersona) */
   const m = metas(), seg = !!m.seguro;
@@ -9500,8 +9499,11 @@ function planificaSemana(modo, evita){
      plan; antes se juzgaba solo por su propio resumen). Si no lo cumple, no se usa: se intenta el segundo (o queda la semana
      sin presión). Las tolerancias no cambian. */
   const v1 = verificaCandidato(ajustado, libre);
-  if(!v1.ok && !peorDia) peorSemana = true;
-  let peor = peorDia || peorSemana;
+  /* R13-NEW-03: en un perfil PROTEGIDO (seg: menor, embarazo, lactancia) no hay cobertura semanal numérica ni segundo
+     intento (como en b6b7aa2): un primer candidato que no cumple el contrato simplemente no se usa (queda la semana sin
+     presión). Antes se abría el segundo intento, que leía esa cobertura (null) y el planificador se caía. */
+  if(!v1.ok && !peorDia && !seg) peorSemana = true;
+  let peor = peorDia || peorSemana || (!v1.ok && seg);
   /* si solo la semana quedaba corta, un segundo intento SIN holgura por día busca otra semana barata que no pierda cobertura */
   /* 11.ª ronda (R10-09): el segundo intento se acepta solo si pasa TRES comprobaciones independientes: seguridad (cada
      comida del plan cumple las restricciones del hogar, revisado de nuevo aquí), cobertura estimada (por día y por semana) y
@@ -9837,7 +9839,7 @@ function planificaSemanaBase(modo, evita, opc = {}){   // evita: {k: id de recet
     const limD = limite(d); if(pr.tiempoEstricto && limD>0 && md > limD) diasSobreTiempo.push(DIAS[d]);
     porDia.push({k:kd, p:pd, min:md});
   }
-  return {plan, resumen:{modo, fecha:hoyISO(), fijosQuitados, costo, caja, objetivo, maximo:maxP, sinLimite: maxP==null, maxEstado: maxSemanaUI().estado, sinFondos, porc,
+  return {plan, resumen:{modo, fecha:hoyISO(), fijosQuitados, costo, caja, objetivo, maximo:maxP, sinLimite: maxP==null, maxEstado: typeof maxSemanaUI==="function" ? maxSemanaUI().estado : null, sinFondos, porc,
     colProt: colProt.length, faltaProtDias, conColacion: pr.franjas.includes("Colación"),
     /* QA fase 3 (auditoría): el promedio es sobre los 7 días; los días sin plan cuentan y se informan (diasSinPlan) */
     kcalDia: dias ? kcal/7 : null, protDia: dias ? prot/7 : null, diasSinPlan: 7 - dias, porDia, presion, motivosQuitados, diasSobreTiempo,
@@ -10268,7 +10270,8 @@ function textoResumenPlan(u){
   const faltan = (u.nSinPrecio||0) + (u.compraSinPrecio||0);
   // QA fase 2 → fase 3: el máximo 0 es real (sin dinero nuevo); solo «Sin límite» (maximo null) deja el plan sin tope de precio
   // QA fase 3: «sin límite» solo si la persona lo eligió (maximo null); 0 es un máximo real (sin dinero nuevo para compras)
-  const sinMax = u.maximo==null || u.sinLimite===true, sinDatoU = !sinMax && u.maxEstado==="sin_dato";   // R12-09
+  const sinMax = u.maximo==null || u.sinLimite===true;
+  const sinDatoU = !sinMax && u.maxEstado==="sin_dato";   // R12-09: máximo sin configurar (no es $0 ni «sin límite»)
   const ok = sinMax || gasto <= u.objetivo, enMax = sinMax || gasto <= u.maximo, seg = !!u.seguro, compraSobre = !sinMax && !sinDatoU && compra!=null && compra > u.maximo;
   // Si lo que pagas hoy no cabe en el máximo, la semana no es viable con esa plata aunque el consumo sí quepa
   const ec = ef.compra;

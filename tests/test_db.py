@@ -138,7 +138,9 @@ def _globales_seguridad(html):
     """12.ª ronda (R11-06): la regla de «envasado» del bloque del planificador usa constantes globales de la app (PROCESADO,
     PROCESO_EXTRA, CAT_PROCESADA) y el reparto por integrante usa miembrosHogar(); se toman tal cual del HTML (no son stubs)."""
     # 13.ª ronda (R12-02): la clasificación de composición usa también PALABRAS_CANTIDAD (palabras neutras de cantidad)
-    pref = ("const PROCESADO =", "const PROCESO_EXTRA =", "const CAT_PROCESADA =", "const PALABRAS_CANTIDAD =", "function miembrosHogar(){")
+    # 13.ª ronda (R12-08): la regla de proceso es una sola, por palabra (palabraProceso / muestraProceso), para lo manual y la tienda
+    pref = ("const PROCESADO =", "const PROCESO_EXTRA =", "const CAT_PROCESADA =", "const PALABRAS_CANTIDAD =", "function miembrosHogar(){",
+            "let PROC_PAL =", "const palabraProceso =", "const muestraProceso =")
     lineas = html.splitlines()   # en versiones anteriores (4bcb714) alguna no existe: se omite
     return "\n".join(l for l in (next((l for l in lineas if l.startswith(x)), None) for x in pref) if l) + "\n"
 

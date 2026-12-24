@@ -322,7 +322,7 @@ Estados: PASS solo si la prueba se ejecutó y cumplió. NOT_RUN, BLOCKED, NO_APL
   sin déficit en protegidos (con «bajar» + kcal y proteína manuales el planificador arma la MISMA semana que con
   «mantener»); control adulto con metas numéricas (13.4, para que la prueba no pase en vacío); meta deportiva opcional por
   encima de la necesidad base sin confirmar adecuación (13.5); adecuación nunca confirmada sin protocolo (ningún «apto»);
-  finanzas con esperado independiente (13.6–13.9). Rama 13/13. No encontró defectos: es cobertura que faltaba.
+  finanzas con esperado independiente (13.6–13.9). Rama 12/12 (12 verificaciones; «nunca apto» se exige dentro de 13.1–13.5). No encontró defectos: es cobertura que faltaba.
 - **Negativas que detectan errores reales vs. las que fallan por un campo nuevo (b6b7aa2):**
 
 | Prueba | Error real en b6b7aa2 | Falla solo por campo/función nueva |
@@ -370,3 +370,59 @@ Estados: PASS solo si la prueba se ejecutó y cumplió. NOT_RUN, BLOCKED, NO_APL
   otro nombre que la use (`wrangler deploy --name ma-prueba --env prueba`), y correr PRO-R13 y SYNC/VER de las rondas 10–12
   apuntando a esa URL con códigos sintéticos. Necesita autorización (crea recursos en la cuenta de Cloudflare; puede tener
   costo dentro o fuera del plan gratuito) y no debe compartir la base de producción.
+
+## Validación externa — BLOQUEADA en este entorno (instrucciones manuales reproducibles)
+
+Este entorno solo tiene Chromium sin interfaz (Linux). **No hay** Safari/WebKit, iPhone, Android ni lectores de pantalla
+(VoiceOver, TalkBack, NVDA). Nada de esto se declara probado: en las suites figura como BLOCKED. Para hacerlo a mano:
+
+**Preparación (una vez):** servir la RAMA en un equipo de pruebas, no producción (publicar está prohibido en esta ronda):
+`npx serve app -l 8080` en un computador y abrir `http://<ip-del-computador>:8080/Mi%20alimentacion%20v1.4.html` desde el
+teléfono en la misma red Wi-Fi. Usar SOLO datos inventados (no la cuenta real).
+
+| # | Dónde | Pasos | Resultado esperado |
+|---|---|---|---|
+| M1 | iPhone (Safari) y Android (Chrome) | Mi perfil › presupuesto vacío → Inicio, Mi semana, Compras, Presupuesto | Dice «Presupuesto sin configurar»; nunca «de $0» (R12-09) |
+| M2 | iPhone y Android | Ajustes del teléfono: llenar el almacenamiento o usar modo privado de Safari; cambiar el presupuesto | El estado arriba dice «Cambios sin guardar (copia temporal)» o «SOLO en esta pantalla»; al tocarlo, «Exportar respaldo de emergencia» descarga o muestra el texto (R12-10) |
+| M3 | iPhone (Safari) | Con «SOLO en esta pantalla», recargar | Anotar si Safari pregunta antes de salir. **Safari puede no preguntar nunca**: si no pregunta, registrar como limitación (no como PASS) |
+| M4 | iPhone y Android | Compras: marcar un ingrediente como comprado y luego aumentar porciones | Aparece la línea «falta comprar: además de lo ya comprado» con su costo (R12-04) |
+| M5 | iPhone con VoiceOver / Android con TalkBack / Windows con NVDA | Inicio → Presupuesto → «+ Anotar gasto» → guardar; luego tocar el estado «Cambios sin guardar» | Se anuncian el nombre de cada botón y el estado; el diálogo se lee; el foco vuelve al botón al cerrar |
+| M6 | Teléfono sin conexión (modo avión) | Cambiar algo con cuenta sincronizada; volver a conectar | El cambio se sube al volver (no se pierde) |
+
+Registrar por fila: equipo, sistema y versión, navegador y versión, fecha, PASS/FAIL y una captura. Un resultado que no se
+pudo observar se anota NOT_RUN, nunca PASS.
+
+## R13-NEW-03 (P0, regresión de ESTA ronda, causada por R12-07) — el planificador se caía con perfiles protegidos
+
+- **Cómo se encontró:** primera pasada de la regresión completa: `tests/test_qa_perfiles.py` (perfil J, 16 años, máximo
+  $20.000) y la matriz P09 (embarazo) fallaron con `TypeError: Cannot read properties of null (reading 'k')` en
+  `planificaSemana`. Ninguna prueba de la ronda 13 lo había visto: todas usaban adultos, o protegidos sin presión de precio.
+- **Causa raíz:** R12-07 hizo que un PRIMER candidato que no cumple el contrato abriera el segundo intento
+  (`peorSemana = true`). En un perfil protegido (`seg`: menor, embarazo, lactancia) no hay cobertura semanal numérica
+  (`cobSemana` devuelve null) y el segundo intento la lee. En b6b7aa2 `peorSemana` nunca era verdadero con `seg`, así que
+  esa rama no se usaba.
+- **Repro:** CON-R13 7.9 (perfil de 16 años; el primer candidato pierde el 30 % de una comida): en la rama antes del arreglo
+  da FAIL con ese mismo error; `tests/test_qa_perfiles.py` y la matriz P09 también.
+- **Archivo/línea:** `planificaSemana`, `if(!v1.ok && !peorDia) peorSemana = true;` (l.~9503).
+- **Corrección:** con `seg`, un primer candidato que no cumple el contrato no se usa: queda la semana sin presión y no hay
+  segundo intento, como en b6b7aa2. El resumen avisa «No reduje las porciones para cuadrar el presupuesto», igual que con el
+  contrato final. Tolerancias sin cambio.
+- **Prueba negativa:** CON-R13 7.9. **Control:** CON-R13 7.10 (mismo perfil sin montajes y $20.000: hay semana, metas
+  nulas, nada «apto»; pasa con y sin el defecto porque ahí el candidato real cumple el contrato, así que es CONTROL, no
+  repro). Las otras repros son `test_qa_perfiles` (8/8) y la matriz P09 (PASS).
+- **Antes / después:** CON-R13 antes del arreglo 10 PASS / 1 FAIL (7.9); después 11/11. Matriz 25/3 → 26/2 (C01, C02
+  como en la ronda 12). pytest 87/6 → 93 + 1 omitida.
+- **Lección para la auditoría:** la prueba de la propia corrección (CON-R13) no cubría perfiles protegidos. Solo la
+  regresión completa con suites antiguas lo detectó. Por eso no se declara nada terminado sin la regresión completa.
+
+## Primera pasada de la regresión completa: los otros 5 fallos de pytest (causa y corrección, sin ocultar ninguno)
+
+| Prueba | Causa | Corrección | ¿Error de la app? |
+|---|---|---|---|
+| `test_qa_perfiles.py::test_perfiles_de_punta_a_punta_en_navegador` | R13-NEW-03 | arriba | **sí** |
+| `test_db.py` ×3 (planificador aislado) | el bloque del planificador se prueba sin la app completa; R12-08 agregó `palabraProceso`/`muestraProceso` (globales nuevas), R12-09 llamó a `maxSemanaUI()` y R12-07 hizo que el contrato (que usa `repartoComida` → `miembrosHogar`) corra también para el primer candidato | la lista de globales que la prueba copia TAL CUAL del HTML suma las 3 nuevas (cambio de prueba, en el diff); en la app, `palabraProceso` en una línea (solo formato) y `typeof … === "function"` antes de `maxSemanaUI` y `repartoComida` (el planificador ya usa esa forma con `cotizaPlan` y `miembrosHogar`) | no (en la app completa esas funciones siempre existen) |
+| `test_db.py::test_alergias_sin_falsos_negativos_conocidos` | mismas globales de R12-08 | misma lista | no |
+| `test_qa_fase2.py::test_modo_seguro_…` | busca el TEXTO `const sinMax = u.maximo==null \|\| u.sinLimite===true;`; R12-09 agregó una segunda variable en esa misma línea | la app vuelve a declarar `sinMax` sola en su línea (la prueba no se tocó) | no |
+
+- **Riesgo residual:** con el `typeof miembrosHogar` en `verificaCandidato`, una prueba aislada sin `miembrosHogar` ya no
+  comprueba la porción de los protegidos. En la app completa siempre existe; las rondas 12 y 13 la comprueban en el navegador.

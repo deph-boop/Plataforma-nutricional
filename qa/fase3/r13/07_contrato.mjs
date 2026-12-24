@@ -67,6 +67,21 @@ export default h => {
       x=>x.contrato && x.contrato.ok===true && x.contrato.finanzas && typeof x.contrato.finanzas.estado==="string");
     await paso(cs, "7.8 las tolerancias NO cambiaron: 2 pp en calorías y 1 pp en proteína", async ()=>{
       const E = await abre(nav, base); try{ const t = await E.pag.evaluate(()=>typeof TOL_COB!=="undefined" ? TOL_COB : null); act.tol = t; return {ok: !!t && t.kcal===0.02 && t.prot===0.01, det: t}; } finally{ await cierra(E); } });
+    /* R13-NEW-03 (regresión de esta ronda, encontrada por tests/test_qa_perfiles.py): en un perfil PROTEGIDO (menor,
+       embarazo, lactancia: metas().seguro) no hay cobertura semanal numérica; si el primer candidato no cumplía el contrato,
+       R12-07 abría el segundo intento, que la usaba → «Cannot read properties of null (reading 'k')» y no había semana. */
+    const menorJS = `Object.assign(S.perfil, {edad:16, sexo:"H", estatura:170, peso:60, actividad:1.375, objetivo:"bajar", kcalManual:"", protManual:"", etapa:""}); guardar("perfil"); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear(); COMPRA_MEMO = null;`;
+    await caso("7.9 R13-NEW-03 · PERFIL PROTEGIDO (16 años) y el PRIMER candidato no cumple el contrato (70 % de una comida) → el planificador NO se cae y usa la semana sin presión", {},
+      `(()=>{ ${menorJS} let e = null, x = null;
+        try{ x = __corre7((c, k)=>{ c.plan[k] = Object.assign({}, c.plan[k], {rec: __copia7(c.plan[k].rec, "qa13c-m70", {fk: 0.7})}); }); }catch(err){ e = String(err && err.message || err); }
+        return {error: e, seguro: !!metas().seguro, usado: x && x.usado, contrato: x && x.contrato ? {usada: x.contrato.usada, primero: x.contrato.primero} : null}; })()`,
+      x=>x.seguro && x.error===null && x.usado==="sin_presion");
+    await caso("7.10 R13-NEW-03 · el mismo perfil protegido, SIN montajes, con máximo $20.000: hay semana, metas nulas y nada «apto»", {},
+      `(()=>{ ${menorJS} S.prefs.presupuesto = 20000; guardar("prefs"); let e = null, r = null;
+        try{ r = conSobras(()=>planificaSemana("equilibrado")); }catch(err){ e = String(err && err.message || err); }
+        let est = null; if(r){ S.plan = r.plan; S.prefs.ultimoPlan = anotaCaja(r.resumen); guardar("plan","prefs"); const ef = estadoPlanActual(); est = ef ? {estado: ef.estado, aprobado: ef.aprobado ?? null} : null; }
+        return {error: e, seguro: !!metas().seguro, comidas: r ? Object.values(r.plan||{}).filter(s=>s && s.rec).length : 0, est, metaKcal: metas().kcal}; })()`,
+      x=>x.seguro && x.error===null && x.comidas > 0 && x.est && x.est.estado!=="apto" && x.est.aprobado!==true && x.metaKcal===null);
     return {checks: cs, actual: act};
   }};
 };
