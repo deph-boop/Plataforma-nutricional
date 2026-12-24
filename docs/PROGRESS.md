@@ -28,9 +28,17 @@
   - P1: dietas; listas con «con salsa»; un cambio en otra pestaña que no subía (regresión de esta ronda).
   - P2: semanas guardadas sin aviso.
   - Regresión: ronda14 169/169; ronda3 … 13 sin FAIL; matriz 26/2; pytest 93 + 1. HTML `822e7253…`, 1.037.863 bytes.
+- **Auditoría 3** (autoauditoría de la auditoría 2, pedida por el propietario): grupo `AUD3-R14`, 18 verificaciones,
+  hallazgos R15-AUD-01 … 07, todos corregidos (registro §11).
+  - P0: nombres chilenos de alimentos (marraqueta, ricota, panga…); alergias escritas «lactosa», «APLV», «celíaco»; plural
+    «-íes» y «carne de cerdo».
+  - P1: regresión de la auditoría 2: 313 alimentos simples de la tabla quedaban como «envasados» por el método de cocción.
+  - P2: semana actual en la vista Mes; una prueba que daba PASS sin afirmar nada; un dato del registro.
+  - Regresión: ronda14 186 + 1 NO_APLICA; ronda3 … 13 sin FAIL; matriz 26/2; pytest 93 + 1. HTML `ea6e1734…`,
+    1.041.391 bytes.
 - **Próxima acción:**
-  - auditoría independiente (externa) de la auditoría 2;
-  - decisiones: D14-01, D14-02, D1 de prueba, versión de teléfono;
+  - auditoría independiente (externa) de las auditorías 2 y 3;
+  - decisiones: D14-01, D14-02, D15-01, D15-02, D1 de prueba, versión de teléfono;
   - validación manual en teléfonos y lectores de pantalla;
   - no fusionar, no publicar y no integrar el PR #5 sin autorización.
 

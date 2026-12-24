@@ -2762,3 +2762,32 @@ control:
   - pytest 93 + 1 omitida.
 - Sin cambio en D14-01 ni D14-02 (decisiones del propietario; opinión en §10.4 del registro).
 
+
+### 20.7 Auditoría 3: autoauditoría de la auditoría 2
+Pedido del propietario: revisar yo mismo, como auditor independiente, la auditoría 2. Grupo nuevo `AUD3-R14`, 18
+verificaciones, con palabras de uso diario elegidas **sin mirar** las listas del código (detalle en
+docs/RONDA14_REGISTRO.md §11). Hallazgos R15-AUD-01 … 07, todos corregidos con prueba negativa y control:
+- **P0, ya en `1ca00aa`:**
+  - R15-AUD-01: nombres chilenos de alimentos con alérgeno que pasaban como seguros en una lista de ingredientes
+    (marraqueta, hallulla, espaguetis, pollo apanado, ricota, chanco, gauda, huevitos, panga, pescada, ceviche, paila
+    marina…);
+  - R15-AUD-02: la alergia escrita «lactosa», «APLV», «leche de vaca» o «celíaco» no protegía. En el recetario real se
+    ofrecían 493 recetas con leche a quien anotaba «lactosa» y 355 con gluten a quien anotaba «celíaco»;
+  - R15-AUD-03: plural en «-íes» («maníes», «ajíes»), «carne de cerdo» y «chancho» (22 recetas de cerdo pasaban).
+- **P1, regresión que causé en la auditoría 2 (`67b6352`):** R15-AUD-04, «guiso», «estofado», «stew» y «batido» marcaban
+  como «producto envasado» 313 alimentos simples de la tabla (pechuga cocida, ciruela guisada, mantequilla batida…), que
+  quedaban bloqueados para cualquier alergia.
+- **P2:**
+  - R15-AUD-05: la semana actual en la vista Mes no avisaba;
+  - R15-AUD-06: la prueba AUD2.4g daba PASS sin afirmar nada (ahora NO_APLICA);
+  - R15-AUD-07: el registro decía que la corrección de dos pestañas no sube nada de más; en realidad sube una vez más
+    (medido, sin cadena ni fuga).
+- Resultados de AUD3-R14: rama 18 PASS; 934c501 6/12; 0a9ad58 5/13; 1ca00aa 5/13.
+- Regresión con el HTML final `ea6e1734…` (1.041.391 bytes):
+  - ronda14: 186 PASS + 1 NO_APLICA (en `1ca00aa`: 78 PASS / 108 FAIL);
+  - ronda3 … ronda13 sin FAIL;
+  - matriz 26/2 (C01, C02);
+  - pytest 93 + 1 omitida.
+- Sospechas sin corregir: S15-01 … 06. Decisiones nuevas del propietario: **D15-01** (comida cocinada en dos equipos: avisar
+  y pedir confirmación) y **D15-02** (ingrediente no reconocido = composición desconocida).
+- Es una autoauditoría: no reemplaza una auditoría externa.
