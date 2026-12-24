@@ -71,7 +71,7 @@ export default h => {
           version: versionPlan(S.plan), plan: JSON.stringify(S.plan)}; });
       r.plan = {n: plan.n, estado: plan.estado, desembolso: plan.desembolso, sinPrecio: plan.sinPrecio, caja: plan.caja, cabe: plan.cabe};
       // r1/r2 restricciones y recetas elegibles
-      const prohib = (o.prohibidas || []).flatMap(k=>PAL[k] || []), choca = plan.ingNom.filter(nm=>prohib.some(w=>new RegExp("\\b" + w + "s?\\b").test(nm)));
+      const prohib = (o.prohibidas || []).flatMap(k=>PAL[k] || []), choca = plan.ingNom.filter(nm=>prohib.some(w=>new RegExp("\\b" + w + "(?:es|s)?\\b").test(nm)));   // 13.ª ronda: también plurales en -es («camarones», «jureles»)
       const carne = o.vegetariana ? plan.cats.filter(c=>c==="Carnes" || c==="Pescados") : [];
       r.r1 = plan.n > 0 && plan.compatibles && choca.length===0 && carne.length===0; r.r1det = {choca, carne};
       r.r2 = plan.n > 0 && plan.existen && plan.compatibles;

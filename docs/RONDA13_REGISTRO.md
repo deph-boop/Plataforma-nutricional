@@ -308,3 +308,44 @@ Estados: PASS solo si la prueba se ejecutó y cumplió. NOT_RUN, BLOCKED, NO_APL
 - **Antes / después:** b6b7aa2 1/6; rama 6/6.
 - **Riesgo residual:** con «sin límite» la fila «Reserva (0 %)» sigue mostrando $0 (0 % de nada); no confunde el estado.
   Resúmenes de planes guardados ANTES del cambio no tienen `maxEstado`: se muestran como antes hasta volver a armar o revisar.
+
+## Auditoría de pruebas — perfiles SIM (SIMP-R13) y revisión de r1, r4, r5 de `r12/09_perfiles.mjs`
+
+- **r1 (restricciones):** el barrido INDEPENDIENTE de nombres solo admitía plural en «-s»: «camarones», «jureles» o
+  «salmones» no se detectaban. Se reforzó en su lugar (`(?:es|s)?`): la prueba solo se vuelve más estricta. Sigue sin mirar
+  el texto de ingredientes de alimentos manuales; eso lo cubren CMP-R13 y FRE-R13.
+- **r4 (presupuesto):** el esperado se arma con el pendiente de la LISTA de Compras: es otra pantalla del mismo motor
+  financiero. Mide coherencia entre pantallas, no un valor independiente. Se conserva tal cual y el valor independiente se
+  agrega en SIMP-R13 13.6–13.9 (paquetes enteros × precio + pagado frente al máximo, calculado en la prueba).
+- **r5 (desembolso):** compara el desembolso del planificador con el pendiente de la lista: misma observación que r4.
+- **SIMP-R13 (nuevo, `qa/fase3/r13/11_perfiles.mjs`):** metas nulas explícitas en menor/embarazo/lactancia (13.1–13.3);
+  sin déficit en protegidos (con «bajar» + kcal y proteína manuales el planificador arma la MISMA semana que con
+  «mantener»); control adulto con metas numéricas (13.4, para que la prueba no pase en vacío); meta deportiva opcional por
+  encima de la necesidad base sin confirmar adecuación (13.5); adecuación nunca confirmada sin protocolo (ningún «apto»);
+  finanzas con esperado independiente (13.6–13.9). Rama 13/13. No encontró defectos: es cobertura que faltaba.
+- **Negativas que detectan errores reales vs. las que fallan por un campo nuevo (b6b7aa2):**
+
+| Prueba | Error real en b6b7aa2 | Falla solo por campo/función nueva |
+|---|---|---|
+| FIN-R13 | 2.1–2.3, 2.5, 2.7–… (registro R12-01) | 2.4, 2.6 |
+| CMP-R13 | reproducciones 1.x, 2.excl | 8 controles que leen `clase` |
+| SEC-R13 | 3.1, 3.2, 3.5, 3.6, 3.7, 3.11 | — |
+| LIN-R13 | 10 de 12 | — |
+| ANU-R13 | 5.1, 5.3, 5.4 | — |
+| CMP-COSTO-R13 | 6.1 (decisión) | 6.2–6.5 (informe), 6.6 (función) |
+| CON-R13 | 7.1–7.6 | 7.7 (`contratoFinal`) |
+| EME-R13 | 8.1, 8.3, 8.4, 8.5 | 8.2 (`modalEmergencia`; el error que mide sí existe) |
+| FRE-R13 | 9.1, 9.2 (9.5, 9.7 ya los corrigió R12-02) | — (mide conducta sin `clasificaComposicion`) |
+| PRE-R13 | 10.1–10.4, 10.6 | — |
+| PRO-R13 | — (preparación, no defecto) | W2, W3, A1 (el mínimo global no existía) |
+
+- NOT_RUN, BLOCKED, NO_APLICA y AUSENTE se informan aparte y nunca cuentan como PASS.
+
+## R13-NEW-02 (observado, P2, NO corregido) — «prefs» queda marcada como pendiente de sincronizar
+
+- **Qué se vio:** al preparar PRO-R13, tras una sincronización correcta (y otra sin nada que subir: `subidas: 0`), `SYNC.sucio`
+  sigue con «prefs». Lo mismo en b6b7aa2: no lo causa esta ronda.
+- **Causa probable:** después de subir, `sincroniza` compara `descompone("prefs", S.prefs)` con lo sellado (`recs`) y, para
+  prefs, no coinciden nunca; la sección se vuelve a marcar pendiente (l.~7409).
+- **Efecto:** no se pierde ni se duplica nada (el otro equipo recibe lo subido; no hay subidas extra), pero la marca no se
+  limpia. No se corrigió: no está en el mandato y tocar la sincronización exige su propia ronda de pruebas.
