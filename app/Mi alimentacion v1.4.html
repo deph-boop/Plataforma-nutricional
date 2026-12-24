@@ -325,7 +325,7 @@ if(window.__ARRANQUE_BLOQUEADO) throw new Error("arranque bloqueado: " + window.
    abierta (ma_pestanas: versión + latido cada 5 s). Si hay otra pestaña viva con una versión MÁS NUEVA, esta queda solo
    para mirar: no guarda en el teléfono ni sincroniza, y pide recargar. Abrir una versión anterior cuando no hay otra
    más nueva abierta (volver atrás tras un problema) sí está permitido. */
-const VERSION_APP = "2026-12-29-r11", PESTANA = Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const VERSION_APP = "2026-12-30-r12", PESTANA = Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 let SOLO_LECTURA = null;
 (()=>{ const set0 = Storage.prototype.setItem, K = "ma_pestanas";
   Storage.prototype.setItem = function(k, v){ if(SOLO_LECTURA && this===window.localStorage && String(k).startsWith("ma_") && k!==K) return; return set0.call(this, k, v); };
@@ -9000,13 +9000,21 @@ function planificaSemana(modo, evita){
      comida del plan cumple las restricciones del hogar, revisado de nuevo aquí), cobertura estimada (por día y por semana) y
      costo REAL (la caja con la despensa y los envases, la misma de la lista de compras) menor que la semana sin presión. */
   const seguroPlan = r => Object.values(r.plan||{}).every(s=>!s || !s.rec || (receta(s.rec) && !compatibilidad(receta(s.rec)).estricta));
-  const cajaReal = r => { if(typeof asignacionStock!=="function") return r.resumen.caja; try{ return cajaSemana(r.plan); }catch(e){ return null; } };
+  /* 12.ª ronda (R11-01/R11-07): el costo que decide es el DESEMBOLSO real (cotizaPlan: envases completos de lo que falta),
+     el mismo que ve la persona en Compras; si no se puede calcular (sin la lista, p. ej. en las pruebas unitarias del
+     bloque del planificador) se usa la caja con la despensa como antes. Una semana con MÁS ingredientes sin precio no
+     se da por más barata. */
+  const cotiza = r => { if(typeof cotizaPlan!=="function" || typeof vistaCompras!=="function"){ const c = typeof asignacionStock==="function" ? (()=>{ try{ return cajaSemana(r.plan); }catch(e){ return null; } })() : r.resumen.caja; return {desembolso: c, desembolsoSinPrecio: 0, aproximado: true}; }
+    if(!r.cotizacion || r.cotizacion.version!==versionPlan(r.plan)) r.cotizacion = Object.assign({version: versionPlan(r.plan)}, cotizaPlan(r.plan)); return r.cotizacion; };
+  const cajaReal = r => cotiza(r).desembolso;
+  const masBarato = (a, b) => { const ca = cotiza(a), cb = cotiza(b); return ca.desembolso!=null && cb.desembolso!=null && ca.desembolso < cb.desembolso && (ca.desembolsoSinPrecio||0) <= (cb.desembolsoSinPrecio||0); };
   if(peorSemana && !peorDia){ const a2 = planificaSemanaBase(modo, evita, {piso: ref, pisoEstricto: true}), c3 = cob(a2), s3 = cobSemana(c3);
     const okCob = !c3.some((c,d)=>c.ck < ref[d].ck - TOL_COB.kcal || c.cp < ref[d].cp - TOL_COB.prot) && !(s3.k < sL.k - EPS || s3.p < sL.p - EPS);
-    const cA2 = cajaReal(a2), cL = cajaReal(libre), okCaja = cA2!=null && cL!=null && cA2 < cL;
-    r2Verif = {seguridad: seguroPlan(a2), cobertura: okCob, costoReal: okCaja, caja: cA2, cajaSinPresion: cL};
+    const cA2 = cajaReal(a2), cL = cajaReal(libre), okCaja = masBarato(a2, libre);
+    r2Verif = {seguridad: seguroPlan(a2), cobertura: okCob, costoReal: okCaja, caja: cA2, cajaSinPresion: cL, desembolso: cA2, desembolsoSinPresion: cL,
+      sinPrecio: cotiza(a2).desembolsoSinPrecio, sinPrecioSinPresion: cotiza(libre).desembolsoSinPrecio};
     if(okCob && r2Verif.seguridad && okCaja){ ajustado = a2; c2 = c3; peorSemana = false; peor = false; } }
-  const noAbarata = !(ajustado.resumen.caja < libre.resumen.caja);
+  const noAbarata = !masBarato(ajustado, libre);   // 12.ª ronda: la semana con presión de precio se usa solo si su DESEMBOLSO real es menor
   const r = peor || noAbarata ? libre : ajustado;
   r.resumen.suficienciaProtegida = peor;
   r.resumen.coberturaSemana = seg ? null : {sinPresion: sL, conPresion: cobSemana(c2), motivo: peorDia ? "un día bajaba más que la tolerancia" : peorSemana ? "la semana bajaba su cobertura" : null};
@@ -9027,9 +9035,15 @@ function finalizaPlan(r){
      pagados y $8.000 comprometidos de $40.000 una semana de $5.000 «cabía». Ahora: true solo si el motor dice «dentro»;
      false si excede; null si no se puede verificar (precios faltantes, sin máximo o montos por revisar). */
   if(typeof finanzasSemana==="function"){ try{
-    const sinPrecio = new Set(Object.values(r.plan||{}).filter(s=>s && s.rec && receta(s.rec) && !s.sobraCasa).flatMap(s=>calculaReceta(receta(s.rec), null).sinPrecio||[])).size;   // ingredientes sin precio: desconocidos, nunca $0
-    const f = F3.finanzasAlternativa(finanzasSemana(), Math.round(n(r.resumen.caja)), sinPrecio);
-    r.resumen.factibilidad = {estado: f.estado, exceso: f.exceso, totalComprometido: f.totalComprometido, pagado: f.pagado, compromisos: f.compromisos, desconocidos: f.desconocidos, motor: "F3.finanzasAlternativa"};
+    /* 12.ª ronda (R11-01): al motor va el DESEMBOLSO del plan candidato (envases completos de lo que falta, la misma lista
+       de compras), no la caja proporcional; lo que falta comprar sin precio va como desconocido (nunca $0). Si la lista no
+       se puede calcular, el desembolso es null y la factibilidad queda «no verificable» (nunca «dentro»). */
+    const cot = r.cotizacion && r.cotizacion.version===versionPlan(r.plan) ? r.cotizacion : cotizaPlan(r.plan);
+    r.cotizacion = Object.assign({version: versionPlan(r.plan)}, cot);
+    r.resumen.desembolso = cot.desembolso; r.resumen.consumoProporcional = cot.consumo;
+    const f = F3.finanzasAlternativa(finanzasSemana(), cot.desembolso, cot.desembolso==null ? 1 : cot.desembolsoSinPrecio);
+    r.resumen.factibilidad = {estado: f.estado, exceso: f.exceso, totalComprometido: f.totalComprometido, pagado: f.pagado, compromisos: f.compromisos, desconocidos: f.desconocidos, motor: "F3.finanzasAlternativa",
+      desembolso: cot.desembolso, desembolsoSinPrecio: cot.desembolsoSinPrecio, cajaProporcional: Math.round(n(r.resumen.caja)), contrato: "cotizaPlan"};
     r.resumen.cabeEnMaximo = f.estado==="dentro" ? true : f.estado==="excede" ? false : null;
     r.resumen.sinAlternativaEnPresupuesto = f.estado==="excede"; }catch(e){ r.resumen.factibilidad = null; r.resumen.cabeEnMaximo = null; } }
   r.resumen.huella = F3.huellaPerfil(S.perfil, S.prefs);
@@ -9544,15 +9558,45 @@ function modalPlanificar(){
 }
 /* Caja de la primera compra con el plan actual: el total de la lista de compras (envases completos, ya descontada la
    despensa). Se guarda en el resumen al armar la semana (autorizado 2026-12-17, TASKS 4.74/4.80). */
+/* 12.ª ronda (R11-01): CONTRATO FINANCIERO ÚNICO de un plan (el guardado o uno CANDIDATO del planificador). Cada cifra
+   tiene un propósito y ninguna reemplaza a otra (no se suman entre sí):
+   · consumo: costo PROPORCIONAL de lo que se come (precio × gramos usados), incluido lo que sale de la despensa;
+   · caja: lo mismo sin lo que ya hay en casa (cajaSemana): estimación proporcional, NO es lo que se paga;
+   · desembolso: lo que HAY que pagar en la tienda por lo que falta: envases completos, con la MISMA lista de compras que
+     ve la persona (vistaCompras: despensa cuantificada, verificada y apta en la fecha de cada comida, reservas,
+     vencimientos, envases enteros, granel, tiendas habilitadas, precios pagados/manuales/referencia; las ofertas con
+     condiciones sin verificar no se usan como precio normal). Lo ya marcado como comprado no se vuelve a cobrar: cuenta
+     como compromiso del período (finanzasSemana);
+   · desembolsoSinPrecio: ingredientes por comprar sin precio: desconocidos, nunca $0.
+   La factibilidad se decide SOLO con el desembolso más los pagos y compromisos del período (F3.finanzasAlternativa).
+   Antes el planificador entregaba al motor la caja proporcional ($35.974 en la matriz P01) en vez de la compra real
+   ($70.158 en envases): una semana que excedía el máximo podía salir «dentro». No cambia S (plan, despensa, compras,
+   memos) ni guarda nada: el plan candidato se pone en S.plan solo durante el cálculo. */
+function cotizaPlan(plan){
+  const p0 = S.plan, lu = LISTA_ULT, cm = COMPRA_MEMO, ie0 = ING_EXCLUIDAS, id0 = ING_DIAS, sv = SUBVISTA, am = typeof ASIG_MEMO!=="undefined" ? ASIG_MEMO : null;
+  const out = {consumo:null, caja:null, desembolso:null, desembolsoSinPrecio:null, compraTotal:null, cmp:null, motivo:null, contrato:"cotizaPlan"};
+  S.plan = plan || {}; SIMULA_PLAN++; CALCULANDO_LISTA++;
+  try{
+    try{ out.consumo = Math.round(totalesSemana().costo); }catch(e){}
+    try{ out.caja = Math.round(cajaSemana(S.plan)); }catch(e){}
+    if(!Object.keys(ingredientesSemana()).length){ out.desembolso = 0; out.desembolsoSinPrecio = 0; out.compraTotal = 0; out.cmp = {total:0, sinPrecio:0, pendiente:0, pendienteSinPrecio:0, costoMarcado:{}, marcadoSinPrecio:[]}; }
+    else { LISTA_ULT = null; vistaCompras(); const l = LISTA_ULT;
+      if(l && isFinite(l.total) && isFinite(l.pendiente)){ out.desembolso = Math.round(l.pendiente); out.desembolsoSinPrecio = l.pendienteSinPrecio||0; out.compraTotal = Math.round(l.total);
+        out.cmp = {total: Math.round(l.total), sinPrecio: l.sinPrecio||0, uso: l.uso, pendiente: Math.round(l.pendiente), pendienteSinPrecio: l.pendienteSinPrecio||0, costoMarcado: l.costoMarcado||{}, marcadoSinPrecio: l.marcadoSinPrecio||[]}; }
+      else out.motivo = "no se pudo calcular la lista de compras de este plan"; }
+  }catch(e){ out.desembolso = null; out.desembolsoSinPrecio = null; out.motivo = String(e && e.message || e).slice(0, 160); }
+  finally{ SIMULA_PLAN--; CALCULANDO_LISTA--; S.plan = p0; LISTA_ULT = lu; COMPRA_MEMO = cm; ING_EXCLUIDAS = ie0; ING_DIAS = id0; SUBVISTA = sv; if(typeof ASIG_MEMO!=="undefined") ASIG_MEMO = am; }
+  return out;
+}
 function anotaCaja(u){
   if(!u) return u;
   /* QA fase 2: si ya marcaste productos como comprados, están en tu despensa: lo que falta pagar se calcula con ellos
-     en casa (antes se volvían a contar enteros y, justo después de comprar, la semana salía «sobre el máximo»). */
-  const marc = (S.compras||{}).marcados || [];
-  try{ if(marc.length) S.compras.marcados = [];
-    CALCULANDO_LISTA++; try{ vistaCompras(); } finally { CALCULANDO_LISTA--; } u.compra = LISTA_ULT ? LISTA_ULT.total : null; u.compraSinPrecio = LISTA_ULT ? LISTA_ULT.sinPrecio : 0; u.yaComprados = marc.length; }
-  catch(e){ u.compra = null; }
-  finally{ if(marc.length) S.compras.marcados = marc; }
+     en casa (antes se volvían a contar enteros y, justo después de comprar, la semana salía «sobre el máximo»).
+     12.ª ronda (R11-01): la cifra sale del contrato único (cotizaPlan): el desembolso pendiente, igual que Semana, Compras y
+     Presupuesto (antes se borraban los marcados un momento y se tomaba el total de la lista: otra cifra para lo mismo). */
+  const c = cotizaPlan(S.plan);
+  u.compra = c.desembolso; u.compraSinPrecio = c.desembolso==null ? null : c.desembolsoSinPrecio; u.yaComprados = ((S.compras||{}).marcados || []).length;
+  u.cotizacion = {consumo: c.consumo, caja: c.caja, desembolso: c.desembolso, desembolsoSinPrecio: c.desembolsoSinPrecio, compraTotal: c.compraTotal};
   return u;
 }
 /* QA fase 3 (auditoría): estado EFECTIVO del plan actual, calculado igual en Inicio, Mi semana, Compras, Presupuesto… (detalle: docs/QA_FASE_3.md) */

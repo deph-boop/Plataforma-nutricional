@@ -89,27 +89,30 @@ export default h => {
       guardar("prefs","compras","plan","despensa"); COMPRA_MEMO = null; if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
       const r = planificaSemana("economico"), f = r.resumen.factibilidad || null, recs = Object.values(r.plan||{}).filter(s=>s && s.rec).map(s=>s.rec);
       S.plan = r.plan; guardar("plan"); revalidaPlan("qa11"); const d = document.createElement("div"); d.innerHTML = textoResumenPlan(S.prefs.ultimoPlan);
-      const out = {caja: r.resumen.caja, cabe: r.resumen.cabeEnMaximo ?? null, estado: f && f.estado, total: f && f.totalComprometido, exceso: f && f.exceso, desconocidos: f && f.desconocidos, motor: f && f.motor,
+      /* 12.ª ronda (R11-01): la compra REAL del plan entregado = pendiente de la lista de Compras (envases completos), leída aquí
+         de la lista que ve la persona; antes el esperado usaba la caja PROPORCIONAL del planificador (el error R11-01) */
+      COMPRA_MEMO = null; const lc = compraEstimadaSemana(), compra = lc && isFinite(lc.pendiente) ? Math.round(lc.pendiente) : null;
+      const out = {caja: r.resumen.caja, compra, cabe: r.resumen.cabeEnMaximo ?? null, estado: f && f.estado, total: f && f.totalComprometido, exceso: f && f.exceso, desconocidos: f && f.desconocidos, motor: f && f.motor,
         segundo: r.resumen.segundoIntento || null, n: recs.length, seguras: recs.every(id=>receta(id) && !compatibilidad(receta(id)).estricta), avisoSinPlan: /no encontré un plan adecuado dentro de tu presupuesto/.test(d.textContent || "")};
       if(o.sinPrecios) S.precios = window.__preciosQA11; return out; };`;
     await pag.addScriptTag({content: PLAN});
     const plan = o => pag.evaluate(o=>__plan11(o), o);
     const coherente = r => r.cabe===(r.estado==="dentro" ? true : r.estado==="excede" ? false : null);
-    await paso(cs, "R10-09 · caso del propietario en el PLANIFICADOR: máximo 40.000, pagado 30.000, compromisos 8.000: la semana planificada (costo real > 2.000) EXCEDE (nunca «cabe»), total = 38.000 + costo real, con el aviso de que no hay plan adecuado dentro del presupuesto", async ()=>{
+    await paso(cs, "R10-09 · caso del propietario en el PLANIFICADOR: máximo 40.000, pagado 30.000, compromisos 8.000: la semana planificada (compra real > 2.000) EXCEDE (nunca «cabe»), total = 38.000 + compra real en envases (lista de Compras), con el aviso de que no hay plan adecuado dentro del presupuesto", async ()=>{
       const r = await plan({presupuesto:40000, pagado:30000, comp:8000}); act.p1 = r;
-      return {ok: r.caja > 2000 && r.estado==="excede" && r.cabe===false && r.total===38000 + Math.round(r.caja) && r.exceso===38000 + Math.round(r.caja) - 40000 && r.motor==="F3.finanzasAlternativa" && r.avisoSinPlan, det: r}; });
+      return {ok: r.compra > 2000 && r.estado==="excede" && r.cabe===false && r.total===38000 + r.compra && r.exceso===38000 + r.compra - 40000   /* 12.ª ronda: compra real (lista), no la caja proporcional */ && r.motor==="F3.finanzasAlternativa" && r.avisoSinPlan, det: r}; });
     await paso(cs, "R10-09 (control) · presupuesto NORMAL (200.000, sin pagos ni compromisos): la semana cabe (motor central «dentro», cabe = true) y no aparece el aviso", async ()=>{
       const r = await plan({presupuesto:200000}); act.p2 = r; return {ok: r.estado==="dentro" && r.cabe===true && !r.avisoSinPlan && coherente(r), det: r}; });
     await paso(cs, "R10-09 · presupuesto REDUCIDO (1.000): excede, cabe = false, aviso; la suficiencia no se rebaja (mismo número de comidas que con presupuesto normal) y todas las recetas son seguras", async ()=>{
       const r = await plan({presupuesto:1000}); act.p3 = r; return {ok: r.estado==="excede" && r.cabe===false && r.avisoSinPlan && r.n===act.p2.n && r.seguras, det: r}; });
     await paso(cs, "R10-09 · presupuesto CERO (sin dinero nuevo): nunca «cabe» si la semana cuesta algo", async ()=>{
-      const r = await plan({presupuesto:0}); act.p4 = r; return {ok: (r.caja > 0 ? r.cabe===false && r.estado==="excede" : true) && coherente(r), det: r}; });
+      const r = await plan({presupuesto:0}); act.p4 = r; return {ok: (r.compra > 0 ? r.cabe===false && r.estado==="excede" : true) && coherente(r), det: r}; });
     await paso(cs, "R10-09 · presupuesto DESCONOCIDO / sin límite: cabe = null (no se puede afirmar que cabe ni que excede)", async ()=>{
       const r = await plan({presupuesto:null}); act.p5 = r; return {ok: r.cabe===null && /^sin_limite/.test(String(r.estado)) && coherente(r), det: r}; });
     await paso(cs, "R10-09 · ingredientes SIN PRECIO: el costo desconocido no se cuenta como $0: nunca «cabe» (cabe = null o false) aunque el máximo sea amplio", async ()=>{
       const r = await plan({presupuesto:200000, sinPrecios:true}); act.p6 = r; return {ok: r.cabe!==true && r.estado!=="dentro" && coherente(r), det: r}; });
     await paso(cs, "R10-09 · compromisos PENDIENTES solos (máximo 40.000, sin pagos, comprometido 39.000): la semana planificada excede", async ()=>{
-      const r = await plan({presupuesto:40000, comp:39000}); act.p7 = r; return {ok: (r.caja > 1000 ? r.estado==="excede" && r.cabe===false : coherente(r)), det: r}; });
+      const r = await plan({presupuesto:40000, comp:39000}); act.p7 = r; return {ok: (r.compra > 1000 ? r.estado==="excede" && r.cabe===false : coherente(r)), det: r}; });
     await paso(cs, "R10-09 · hogar con alergia a la leche: toda receta del plan es compatible (seguridad revisada en el plan final) y la factibilidad sigue saliendo del motor central", async ()=>{
       const r = await plan({presupuesto:200000, alergias:["leche"]}); act.p8 = r; return {ok: r.seguras && r.n>0 && r.motor==="F3.finanzasAlternativa" && coherente(r), det: r}; });
     /* el segundo intento no se fuerza a mano: se BUSCA un presupuesto con el que el planificador real lo use (adulto de
