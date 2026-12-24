@@ -184,3 +184,22 @@ Estados: PASS solo si la prueba se ejecutó y cumplió. NOT_RUN, BLOCKED, NO_APL
 - **Antes / después:** b6b7aa2 4 PASS / 3 FAIL; rama 7 PASS / 0 FAIL. COM-R12 y PEN-R12 34/34 con el cambio.
 - **Riesgo residual:** un lote «por revisar» se ve en la despensa como no verificado; la persona debe confirmarlo (no hay
   aviso nuevo aparte del estado existente de «no verificado»).
+
+## R12-06 (P1) — Mismo número de precios desconocidos ≠ semanas comparables
+
+- **Causa raíz:** `masBarato` (dentro de `planificaSemana`) daba por más barata la semana con presión de precio si su
+  desembolso conocido era menor y tenía **igual o menos** ingredientes sin precio. Con 5.000 + 1 sin precio frente a
+  10.000 + OTRO sin precio, declaraba la primera más barata con certeza, aunque lo desconocido puede costar cualquier cosa.
+- **Repro b6b7aa2:** `qa/fase3/r13/06_comparacion.mjs` (CMP-COSTO-R13) 6.1 — decisión: b6b7aa2 usa la semana con presión.
+- **Archivo/línea (b6b7aa2):** `app/Mi alimentacion v1.4.html` `planificaSemana`, `const masBarato = …` (l.~9440).
+- **Corrección (rama):** comparación única `comparaDesembolso(a, b)` → `cierta` (A sin faltantes y menor que el mínimo
+  conocido de B), `no`, `inconclusa` (A menor en lo conocido pero con faltantes) o `no_verificable`. Solo «cierta» cambia la
+  semana. `resumen.comparacionCosto` guarda mínimos conocidos, faltantes y estado; la tarjeta del plan muestra la duda
+  («al menos $X + N sin precio … no se puede saber cuál cuesta menos … Pendiente: anota esos precios»).
+- **Prueba negativa:** 6.1 (decisión e informe), 6.2 (informe). **Controles:** 6.3 (5.000 sin faltantes frente a 10.000 + 1:
+  sí, «cierta»), 6.4 (más cara: «no»), 6.5 (sin cotización: «no_verificable»), 6.6 (la regla en los dos sentidos).
+- **Auditoría de la prueba:** en b6b7aa2 las comprobaciones de DECISIÓN de 6.2–6.5 pasan (la decisión ya era correcta);
+  sus comprobaciones de INFORME y 6.6 fallan solo porque el campo `comparacionCosto` / la función no existían.
+- **Riesgo residual:** con faltantes la semana con presión no se usa aunque probablemente sea más barata; se dice en
+  pantalla y el pendiente es anotar los precios.
+

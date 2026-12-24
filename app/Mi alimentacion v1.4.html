@@ -9459,7 +9459,10 @@ function planificaSemana(modo, evita){
   const cotiza = r => { if(typeof cotizaPlan!=="function" || typeof vistaCompras!=="function"){ const c = typeof asignacionStock==="function" ? (()=>{ try{ return cajaSemana(r.plan); }catch(e){ return null; } })() : r.resumen.caja; return {desembolso: c, desembolsoSinPrecio: 0, aproximado: true}; }
     if(!r.cotizacion || r.cotizacion.version!==versionPlan(r.plan)) r.cotizacion = Object.assign({version: versionPlan(r.plan)}, cotizaPlan(r.plan)); return r.cotizacion; };
   const cajaReal = r => cotiza(r).desembolso;
-  const masBarato = (a, b) => { const ca = cotiza(a), cb = cotiza(b); return ca.desembolso!=null && cb.desembolso!=null && ca.desembolso < cb.desembolso && (ca.desembolsoSinPrecio||0) <= (cb.desembolsoSinPrecio||0); };
+  /* 13.ª ronda (R12-06): un mismo NÚMERO de precios desconocidos no hace comparables dos semanas (10.000 conocidos + 1 sin
+     precio frente a 5.000 + otro sin precio distinto: no se sabe cuál es más barata). La comparación es una sola
+     (comparaDesembolso): solo es «cierta» si la semana candidata no tiene nada sin precio y su mínimo conocido es menor. */
+  const masBarato = (a, b) => comparaDesembolso(cotiza(a), cotiza(b)).estado==="cierta";
   if(peorSemana && !peorDia){ const a2 = planificaSemanaBase(modo, evita, {piso: ref, pisoEstricto: true}), c3 = cob(a2), s3 = cobSemana(c3);
     const okCobResumen = !c3.some((c,d)=>c.ck < ref[d].ck - TOL_COB.kcal || c.cp < ref[d].cp - TOL_COB.prot) && !(s3.k < sL.k - EPS || s3.p < sL.p - EPS);
     /* 12.ª ronda (R11-07): además de lo que informa el propio candidato, TODO se vuelve a comprobar desde el plan
@@ -9476,6 +9479,8 @@ function planificaSemana(modo, evita){
     if(okCob && okSeg && v.comidas && v.porciones && v.protegidos && okCaja){ ajustado = a2; c2 = c3; peorSemana = false; peor = false; } }
   const noAbarata = !masBarato(ajustado, libre);   // 12.ª ronda: la semana con presión de precio se usa solo si su DESEMBOLSO real es menor
   const r = peor || noAbarata ? libre : ajustado;
+  /* R12-06: queda anotado qué se comparó (mínimos conocidos, cuántos sin precio y si la comparación fue concluyente) */
+  try{ r.resumen.comparacionCosto = ajustado===libre ? null : Object.assign(comparaDesembolso(cotiza(ajustado), cotiza(libre)), {usada: r===libre ? "sin_presion" : "con_presion"}); }catch(e){ r.resumen.comparacionCosto = null; }
   r.resumen.suficienciaProtegida = peor;
   r.resumen.coberturaSemana = seg ? null : {sinPresion: sL, conPresion: cobSemana(c2), motivo: peorDia ? "un día bajaba más que la tolerancia" : peorSemana ? "la semana bajaba su cobertura" : null};
   r.resumen.segundoIntento = r2Verif;
@@ -9485,6 +9490,19 @@ function planificaSemana(modo, evita){
     plan: Object.fromEntries(Object.entries(libre.plan).filter(([,s])=>s && s.rec).map(([k,s])=>[k, {rec:s.rec, porciones:s.porciones}])), version: typeof versionPlan==="function" ? versionPlan(libre.plan) : null};
   return finalizaPlan(r);
 }
+/* 13.ª ronda (R12-06): ¿la semana A cuesta CON CERTEZA menos que la B? Con cotizaciones {desembolso: mínimo conocido,
+   desembolsoSinPrecio: ingredientes sin precio}. «cierta»: A no tiene nada sin precio y su total es menor que el mínimo
+   conocido de B (lo desconocido de B solo puede subirlo). «no»: A no es menor ni siquiera en lo conocido. «inconclusa»: A
+   es menor en lo conocido pero tiene ingredientes sin precio (podrían costar cualquier cosa). «no_verificable»: falta la
+   cotización de alguna. Nunca se declara una más barata con certeza si no lo es. */
+function comparaDesembolso(ca, cb){
+  const a = ca && ca.desembolso!=null && isFinite(ca.desembolso) ? Math.round(ca.desembolso) : null, b = cb && cb.desembolso!=null && isFinite(cb.desembolso) ? Math.round(cb.desembolso) : null;
+  const sa = ca && ca.desembolsoSinPrecio!=null ? n(ca.desembolsoSinPrecio) : null, sb = cb && cb.desembolsoSinPrecio!=null ? n(cb.desembolsoSinPrecio) : null;
+  const o = {minimoA: a, sinPrecioA: sa, minimoB: b, sinPrecioB: sb, estado: "no_verificable"};
+  if(a==null || b==null || sa==null || sb==null) return o;
+  if(!(a < b)) o.estado = "no";
+  else o.estado = sa===0 ? "cierta" : "inconclusa";
+  return o; }
 function finalizaPlan(r){
   /* QA fase 3 · 3.ª ronda (C5): la caja informada sale de la misma asignación de lotes que la lista de compras */
   /* (typeof: las pruebas unitarias cargan solo el bloque del planificador) */
@@ -10231,6 +10249,8 @@ function textoResumenPlan(u){
       return avisoEstadoPlan(ef) + `<div class="chico" role="note" style="margin:.4rem 0 0">${pp.protegido
         ? `No calculamos metas de calorías ni proteínas para este perfil (${esc(pp.motivos.join(", "))}): las porciones son las generales de cada receta. No te saltes comidas. Para una pauta propia, consulta a un profesional de salud (pediatra, matrona o nutricionista)${pp.motivos.includes("menor de 18 años") ? " junto a un adulto de confianza" : ""}.`
         : "Las calorías y proteínas son estimaciones generales para adultos (fórmula Mifflin-St Jeor), no una evaluación profesional ni un protocolo validado."}</div>`; })()}
+    ${(()=>{ const cc = u.comparacionCosto; if(!cc || cc.estado!=="inconclusa") return "";   // R12-06: la duda de costo queda a la vista
+      return `<div class="chico" role="note" data-comparacion-costo="inconclusa" style="margin:.4rem 0 0">Comparé una semana más económica (al menos ${clp(cc.minimoA)} + ${cc.sinPrecioA} ingrediente(s) sin precio) con esta (al menos ${clp(cc.minimoB)}${cc.sinPrecioB ? ` + ${cc.sinPrecioB} sin precio` : ""}): con precios faltantes no se puede saber cuál cuesta menos, así que dejé esta. Pendiente: anota esos precios para comparar.</div>`; })()}
     ${cubre!=null ? `<div class="chico" style="margin:.4rem 0 0">Cobertura estimada: cerca del ${r0(cubre*100)} % de tus calorías estimadas por persona al día (promedio de los 7 días). Es una estimación, no una certificación.${u.suficienciaProtegida ? " No reduje las porciones para cuadrar el presupuesto." : ""}${u.referenciaLibre && u.presion ? ` Referencia sin presión de precio: ${clp(u.referenciaLibre.caja)} en caja.` : ""}</div>
       ${cubre < 1 ? `<button class="btn sec bloque" data-menu-barato style="margin-top:.5rem">💰 Ver un menú simple de menor costo para tus metas estimadas</button>` : ""}` : ""}
   </div>`;
