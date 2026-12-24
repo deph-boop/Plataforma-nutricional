@@ -17,9 +17,9 @@ Bitácora REANUDABLE: si la sesión se corta, se sigue desde «Siguiente paso ex
 | C | R11-03 privacidad global de la interfaz | corregido y probado (PRI-R12 22/22; en 4bcb714 10/22) | 8e40810 |
 | D | R11-04 cambios pendientes con fallos de almacenamiento + R12-NEW-01 | corregido y probado (PEN-R12 21/21; en 4bcb714 9/21) | 12e054c |
 | E | R11-05 reconciliación compras/pagos/inventario + R12-NEW-02 | corregido y probado (COM-R12 12/12; en 4bcb714 3/12) | a4a2173 |
-| F | R11-07 pisoEstricto: ramas de rechazo | corregido y probado (PLA-R12 18/18; en 4bcb714 7/18) | (este commit) |
-| H | R11-08 versiones antiguas / SW | pendiente | |
-| I | R11-09 / R11-10 | pendiente | |
+| F | R11-07 pisoEstricto: ramas de rechazo | corregido y probado (PLA-R12 18/18; en 4bcb714 7/18) | 2b4e7b1 |
+| H | R11-08 versiones antiguas / SW | probado con el cliente REAL 4bcb714 (VER-R12 6/6 + 1 NO_APLICA); decisión H.2: no subir el protocolo (pendiente del propietario) | (este commit) |
+| I | R11-09 / R11-10 + R12-NEW-03 (P0, regresión de E) | corregido y probado (ELI-R12 7/7, en 4bcb714 3/7; ESQ-R8 ×3) | (este commit) |
 | G | simulaciones (20 perfiles) | pendiente | |
 | M | regresión completa | pendiente | |
 | J/K/L/O/P/Q | auditoría, tamaño, mutaciones, docs, cierre | pendiente | |
@@ -211,9 +211,104 @@ Bitácora REANUDABLE: si la sesión se corta, se sigue desde «Siguiente paso ex
     C01 y C02 (calendario de enero de 2027) fallan igual que antes: el calendario 2027 no está en esta rama y el mandato
     prohíbe agregarlo en esta ronda.
 
+## Bloque H · R11-08 (versiones antiguas, caché y service worker)
+
+- Método: el «equipo antiguo» corre el código REAL del commit auditado 4bcb714 (sacado con `git archive`, servido en
+  `/__v/4bcb714/` en el mismo origen), contra el mismo servidor del repositorio (worker/index.js sobre SQLite en memoria).
+  No es una simulación con banderas: es la versión anterior completa. Grupo `VER-R12` (`qa/fase3/r12/08_versiones.mjs`).
+- Escenarios del mandato y dónde se prueban:
+
+| Escenario | Prueba | Resultado |
+|---|---|---|
+| cliente antiguo con datos válidos | VER-R12 H.1 | PASS |
+| revisión de etiqueta sin procedencia desde un cliente antiguo | ETQ-R12 (bloque B) y ETQ-R11: se rechaza (fail-closed) | PASS (ETQ-R12 28/28, ETQ-R11 18/18) |
+| cliente antiguo con finanzas desactualizadas | VER-R12 H.4 | PASS |
+| cliente nuevo recibe del antiguo | VER-R12 H.1, H.4 | PASS |
+| cliente antiguo sobrescribe un dato corregido | VER-R12 H.3 | PASS |
+| pestaña antigua abierta | VER-R12 H.5 (pestaña 4bcb714 en el mismo navegador) | PASS |
+| antiguo vuelve a conectarse tras estar sin conexión | VER-R12 H.2, H.3 | PASS |
+| antiguo sincroniza tras cambio de propietario | PRI-R12 / CTA-R11 (aislamiento por cuenta, mismo motor; no con el cliente 4bcb714) | PASS (PRI-R12 22/22, CTA-R11 19/19) |
+| actualización parcial · módulo corrupto · módulo ausente · caché antigua + HTML nuevo | ESQ-R8 (`qa/fase3/r8/13_esquemas.mjs`) y SW-R7 | PASS (ESQ-R8 ×3: 11 + 1 NO_APLICA; SW-R7 9/9) |
+| HTML antiguo + módulo nuevo | `app/datos/incrustados.js` es idéntico en 4bcb714 y en la rama (misma huella) | NO_APLICA |
+
+### H.2 · ¿Hace falta una versión mínima del protocolo para escribir?
+
+- Decisión: **NO subir `PROTO_SYNC` (8) ni el mínimo de la cuenta en esta ronda.**
+- Motivos (verificados con las pruebas de arriba):
+  1. Lo que un cliente antiguo puede ENVIAR ya no daña al nuevo: una revisión de etiqueta sin procedencia o sin presentación
+     no aprueba nada (fail-closed, bloque B); una marca de compra revivida o un lote de una compra anulada se corrige al
+     recibirlo (`reconciliaComprasLocal`, bloque E); las finanzas se calculan en cada equipo desde los registros (pagos,
+     compromisos con id permanente), no se copian totales.
+  2. Subir el mínimo hace que el servidor rechace (426) TODA escritura de un equipo antiguo: sus cambios quedan en ese
+     teléfono hasta que se actualice. Es más seguro para los datos ya corregidos, pero corta la sincronización de quien no
+     actualiza; el mandato pide «no aumentar el protocolo automáticamente».
+  3. El mínimo vive en la base de datos de producción de cada cuenta (`sync2_proto.minimo`): cambiarlo es modificar producción,
+     que es un punto de detención del mandato.
+- Lo que NO se puede resolver desde aquí: un teléfono con la versión antigua que no vuelve a conectarse sigue mostrando y
+  calculando con SU código (por ejemplo, mostrará como comprado algo que otro equipo anuló, hasta que se actualice). Nadie
+  puede cambiar a distancia un código que no se descarga. Mitigaciones existentes: el service worker se actualiza al volver
+  la conexión (SW-R7), el aviso de versión antigua (`[data-version-antigua]`, 8.ª ronda) y el rechazo 426 si el propietario
+  decide subir el mínimo.
+- **Decisión pendiente del propietario:** si quiere obligar a actualizar (subir el mínimo de protocolo de su cuenta en
+  producción). No se hizo.
+
+## R12-NEW-03 (P0) · regresión introducida en esta ronda por el bloque E (a4a2173) y corregida
+
+- Cómo apareció: al repetir la regresión histórica, ESQ-R8 («R7-24 B-C: la migración se corta a mitad y se recarga dos
+  veces») pasó de PASS a FAIL. El lote de la despensa de la versión antigua desaparecía (`lote: null`). En 4bcb714 pasa.
+  Con `reconciliaComprasLocal` desactivada en una copia, pasa: la causa era el arreglo del bloque E. No se había corrido
+  ronda8 después de E (sí ronda5, 6, 7, 10 y 11).
+- Causa raíz: al abrir con una migración cortada, la app arranca con las secciones de fábrica (despensa vacía).
+  `reconciliaComprasLocal()` normalizaba `aDespensa` (ausente → `{}`), lo tomaba como un cambio y **guardaba la despensa
+  vacía** en el espacio nuevo; la migración reintentada ya no traía el lote antiguo. Pérdida de inventario.
+- Solución (`parche_e4`):
+  - `reconciliaComprasLocal` no hace nada con una migración cortada (`ESQUEMA_ERROR`), en solo lectura, ni sobre secciones
+    que el equipo aún no tiene (`SIN_DATOS_PROPIOS` con compras y despensa);
+  - compara lo que la regla puede cambiar ya normalizado (completar un campo ausente no es un cambio).
+- Pruebas: ESQ-R8 ×3 (ver tabla). Mutación E7 (sin la guarda): ESQ-R8 debe volver a fallar.
+- Lección: la regresión histórica COMPLETA (bloque M) se corre antes de cerrar, no solo las rondas «cercanas».
+
+## Bloque I · R11-09 / R11-10
+
+### I.1 · la app no arranca a medias sin el módulo de datos
+
+- `qa/fase3/r8/13_esquemas.mjs` tiene ahora una comprobación EXPLÍCITA aparte («R11-09 · sin el módulo indispensable…»). Exige:
+  - el módulo no está en caché (`enCache: false`) ni en la red (`porRed: false`);
+  - la app no arrancó (`appArranco: false`), queda bloqueada con aviso recuperable (`bloqueado`, `aviso: true`);
+  - los datos guardados quedan intactos y con las mismas identidades;
+  - al volver la conexión, la app arranca sin error.
+- Justificación del cambio en una prueba histórica: no cambia ninguna comprobación existente; agrega una que antes estaba
+  implícita (en la 11.ª ronda una primera pasada mostró `aviso: false` / `appArranco: true` porque el módulo llegaba por red).
+
+### I.2 · «Eliminados por revisar» mostraba solo los 20 más recientes
+
+- Causa raíz: `slice(-20)` en `modalSync`: del 21.º hacia atrás no se podían ver ni restaurar (lo guardado sí estaba).
+- Solución (`parche_i`):
+  - la lista se muestra de 20 en 20 (`BORR_VER`), los más recientes primero, con «Mostrando X de N» (aria-live), «Ver N más»
+    y «Ver todos (N)»;
+  - lista con `role="list"` / `listitem`; el foco pasa al primero de los nuevos;
+  - cada «Restaurar» tiene un nombre accesible con lo que restaura;
+  - no se recorta nada de lo guardado.
+- Hallazgo al probar con teclado (`parche_i2`): la trampa de foco de las ventanas (`keydown` Tab) mandaba el foco al PRIMER
+  control cuando el foco estaba dentro de la ventana en un elemento no recorrible (la fila enfocada). Ahora, si el foco está
+  dentro, el navegador pasa al siguiente control. Afecta a todas las ventanas (mejora; ver regresión).
+- Pruebas: `qa/fase3/r12/07_eliminados.mjs` (ELI-R12, 7):
+  - 0, 1, 20, 21 y 301 registros;
+  - restaurar uno antiguo y recargar;
+  - teclado con 45 registros.
+- Resultados:
+  - ELI-R12: 4bcb714 3/7; después 7/7. Mutaciones: I1 («Ver más» sin efecto) 4/7 e I2m (trampa de foco como antes) 6/7, ambas detectadas.
+  - ESQ-R8 (con la comprobación I.1): 4bcb714 11/12 + 1 NO_APLICA; después, tres corridas seguidas: 11/12 + 1 NO_APLICA cada una.
+  - R12-NEW-03:
+    - E7 (sin la guarda, con la comparación normalizada): ESQ-R8 pasa.
+    - E8 (con la guarda, sin la comparación normalizada): ESQ-R8 pasa.
+    - E9 (sin las dos, = a4a2173): ESQ-R8 10/12, falla.
+    - Conclusión: son dos defensas independientes y cada una basta.
+  - Después de los cambios de I: COM-R12 12/12, VER-R12 6/6 + 1 NO_APLICA.
+
 ## Siguiente paso exacto
 
-Bloque H: VER-R12 ya pasa (6/6 + 1 NO_APLICA); escribir la sección H y la decisión H.2. Luego I.2 (`parche_i.py`, ELI-R12), I.1 (ESQ-R8 ×3) y G (SIM-R12).
+Bloque G: SIM-R12 (`qa/fase3/r12/09_perfiles.mjs`, 21 perfiles) en curso; revisar cada fallo (¿prueba o app?), nombrar R12-NEW-xx. Luego M (regresión completa), J, K, L, O, P, Q.
 
 ## Riesgos conocidos
 

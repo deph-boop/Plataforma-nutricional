@@ -145,6 +145,14 @@ export default h => {
     act.F = {borrado, sinModulo, ...F, datosIntactos: JSON.stringify(lsE)===JSON.stringify(lsF), alVolver: F2};
     cs.push(chk("R7-24 F · el teléfono pierde parte de la caché (el módulo de datos) y sin internet: aviso recuperable, no arranca a medias, los datos no cambian ni un byte; con internet vuelve con todo",
       borrado > 0 && sinModulo && sinModulo.enCache===false && sinModulo.porRed===false && F.aviso && act.F.datosIntactos && mismasIds(E0, F2), act.F));
+    /* 12.ª ronda (R11-09): afirmación EXPLÍCITA y separada de que la app NO arrancó a medias (antes solo se exigía el aviso; en
+       la primera pasada de la 11.ª ronda el detalle mostró «aviso:false, appArranco:true» porque el módulo llegó por la red del
+       service worker; eso lo corrigió el entorno de la 11.ª ronda, E.falta, que se conserva). Se exige: el módulo no estaba en
+       caché ni llegó por red, el arranque quedó BLOQUEADO con su motivo, el estado de la app (S) NO existe, hay aviso recuperable,
+       los datos no cambiaron y, con conexión, la app vuelve a funcionar con los mismos datos. */
+    cs.push(chk("R11-09 · sin el módulo indispensable (ni en caché ni por red) la app NO arranca parcialmente: arranque bloqueado con motivo, sin estado de la app, aviso recuperable, datos intactos y vuelve a funcionar al recuperar la conexión",
+      !!sinModulo && sinModulo.enCache===false && sinModulo.porRed===false && F.appArranco===false && !!F.bloqueado && F.aviso===true && act.F.datosIntactos===true && mismasIds(E0, F2) && !(F2 && F2.error),
+      {enCache: sinModulo && sinModulo.enCache, porRed: sinModulo && sinModulo.porRed, appArranco: F.appArranco, bloqueado: F.bloqueado, aviso: F.aviso, datosIntactos: act.F.datosIntactos, vuelveConConexion: mismasIds(E0, F2)}));
     await cE.close();
 
     // ── I) reconexión con operaciones pendientes ──

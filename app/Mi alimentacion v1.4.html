@@ -1791,6 +1791,9 @@ document.addEventListener("keydown", e => { if(e.key!=="Tab" || !$("#modal")) re
   const hoja = $("#modal .hoja"); if(!hoja) return;
   const fs = [...hoja.querySelectorAll('button, [href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled && x.offsetParent!==null);
   if(!fs.length) return; const i = fs.indexOf(document.activeElement);
+  /* 12.ª ronda (R11-10): si el foco está DENTRO de la ventana en algo que no se recorre con Tab (p. ej. la fila a la que se
+     llevó el foco al mostrar más eliminados), el navegador pasa al siguiente control; antes se volvía al primero de la ventana */
+  if(i===-1 && hoja.contains(document.activeElement) && document.activeElement!==hoja) return;
   if(e.shiftKey && (i<=0)){ e.preventDefault(); fs[fs.length-1].focus(); }
   else if(!e.shiftKey && (i===-1 || i===fs.length-1)){ e.preventDefault(); fs[0].focus(); } });
 /* Une cada <label> con el campo que le sigue (sin "for"), para que el lector de pantalla diga su nombre */
@@ -7041,7 +7044,12 @@ function masConsumido(a, b){
    compra se anuló no revive y el lote de una compra anulada no vuelve. Solo guarda (y sube) si algo cambió. */
 function reconciliaComprasLocal(){
   if(typeof reconciliaCompras!=="function") return false;
-  const foto = () => JSON.stringify([S.despensa, S.compras && S.compras.marcados, S.compras && S.compras.aDespensa]), d0 = foto();
+  /* R12-NEW-03 (P0): nunca durante una migración cortada, en solo lectura, ni sobre secciones que este equipo aún no tiene
+     (valores de fábrica): guardar ahí «despensa vacía» haría que la migración reintentada ya no trajera los lotes antiguos */
+  if((typeof ESQUEMA_ERROR!=="undefined" && ESQUEMA_ERROR) || (typeof SOLO_LECTURA!=="undefined" && SOLO_LECTURA)) return false;
+  if(typeof SIN_DATOS_PROPIOS!=="undefined" && SIN_DATOS_PROPIOS && SIN_DATOS_PROPIOS.has("compras") && SIN_DATOS_PROPIOS.has("despensa")) return false;
+  /* se compara lo que la regla puede cambiar, normalizado: completar un campo ausente ({} o []) no es un cambio */
+  const foto = () => JSON.stringify([S.despensa || [], (S.compras && S.compras.marcados) || [], (S.compras && S.compras.aDespensa) || {}]), d0 = foto();
   try{ reconciliaCompras(null); }catch(e){ return false; }
   if(foto()===d0) return false;
   if(typeof COMPRA_MEMO!=="undefined") COMPRA_MEMO = null; guardar("compras","despensa"); return true;
@@ -7394,6 +7402,10 @@ function textoEstadoSync(){
   return SYNC.error ? "⚠ "+SYNC.error : SYNC.ult ? "Última sincronización: "+new Date(SYNC.ult).toLocaleString("es-CL", {dateStyle:"short", timeStyle:"short"}) : "Aún no se sincroniza.";
 }
 // SYNC-FIN
+/* 12.ª ronda (R11-10): «Eliminados por revisar» mostraba solo los 20 más recientes (slice(-20)) y el resto no se podía ver ni
+   restaurar. Ahora se ven de a 20 (los más recientes primero) con «Ver 20 más» y «Ver todos» (botones reales: teclado y lector
+   de pantalla; el foco pasa al primero de los nuevos). No se recorta NADA de lo guardado: solo cambia cuántos se muestran. */
+let BORR_VER = 20;
 function modalSync(msg){
   if(accesoCerrado()) return; const marcaSync = marcaCuenta();   // 12.ª ronda (R11-03): crear, conectar o copiar solo con la cuenta que abrió la ventana
   const activo = !!SYNC.codigo;
@@ -7405,7 +7417,9 @@ function modalSync(msg){
       ${respaldoSync() ? `<button class="btn sec bloque" id="sy-recupera" style="margin-top:.6rem">Recuperar lo que había en este equipo antes de conectarlo (${esc(new Date(respaldoSync().fecha).toLocaleDateString("es-CL"))})</button>` : ""}
       ${(S.prefs.borradosRevisar||[]).length ? `<div class="tarjeta" id="sy-borrados" style="margin-top:.6rem"><strong>Eliminados por revisar (${S.prefs.borradosRevisar.length})</strong>
         <p class="chico">Se eliminaron en un equipo mientras en otro se editaban, o volvieron a aparecer desde una copia anterior. Siguen eliminados; restaura solo lo que corresponda.</p>
-        ${S.prefs.borradosRevisar.slice(-20).reverse().map(x=>`<div class="fila-borrado" style="display:flex;gap:.5rem;align-items:center;justify-content:space-between;margin:.25rem 0"><span class="chico">${esc(({prefs:"Preferencias",registro:"Comida registrada",despensa:"Despensa",compras:"Compras",recetas:"Receta",alimentos:"Alimento",precios:"Precio"})[x.k] || x.k)}: ${esc(String((x.valor && (x.valor.nombre || x.valor.tienda || x.valor.alim || x.valor.id)) || x.c).slice(0,60))} · ${esc(x.motivo)}</span><button class="btn chica sec" data-restaura="${esc(x.id)}">Restaurar</button></div>`).join("")}</div>` : ""}
+        <div id="sy-borr-lista" role="list" aria-label="Eliminados por revisar, del más reciente al más antiguo">${S.prefs.borradosRevisar.slice(-Math.min(BORR_VER, S.prefs.borradosRevisar.length)).reverse().map((x, i)=>`<div class="fila-borrado" role="listitem" data-borr-i="${i}" tabindex="-1" style="display:flex;gap:.5rem;align-items:center;justify-content:space-between;margin:.25rem 0"><span class="chico">${esc(({prefs:"Preferencias",registro:"Comida registrada",despensa:"Despensa",compras:"Compras",recetas:"Receta",alimentos:"Alimento",precios:"Precio"})[x.k] || x.k)}: ${esc(String((x.valor && (x.valor.nombre || x.valor.tienda || x.valor.alim || x.valor.id)) || x.c).slice(0,60))} · ${esc(x.motivo)}</span><button class="btn chica sec" data-restaura="${esc(x.id)}" aria-label="Restaurar ${esc(({prefs:"Preferencias",registro:"Comida registrada",despensa:"Despensa",compras:"Compras",recetas:"Receta",alimentos:"Alimento",precios:"Precio"})[x.k] || x.k)}: ${esc(String((x.valor && (x.valor.nombre || x.valor.tienda || x.valor.alim || x.valor.id)) || x.c).slice(0,60))}">Restaurar</button></div>`).join("")}</div>
+        ${S.prefs.borradosRevisar.length > BORR_VER ? `<p class="chico" id="sy-borr-cuenta" aria-live="polite">Mostrando ${Math.min(BORR_VER, S.prefs.borradosRevisar.length)} de ${S.prefs.borradosRevisar.length}.</p>
+          <div class="grid2"><button class="btn chica sec" id="sy-borr-mas" aria-controls="sy-borr-lista">Ver ${Math.min(20, S.prefs.borradosRevisar.length - BORR_VER)} más</button><button class="btn chica gris" id="sy-borr-todos" aria-controls="sy-borr-lista">Ver todos (${S.prefs.borradosRevisar.length})</button></div>` : ""}</div>` : ""}
       <div class="aviso" style="margin-top:.6rem">Guarda el código en un lugar seguro (por ejemplo, en Notas con clave). Quien lo tenga puede ver tus datos, y si lo pierdes no se puede recuperar.</div>
       <button class="btn gris bloque" id="sy-sale" style="margin-top:.6rem">Desconectar este equipo</button>`
     : `<p class="chico">Hoy tus datos están solo en este equipo. Con un código de sincronización los ves también en tu otro teléfono o computador, sin correo ni contraseña.
@@ -7426,6 +7440,10 @@ function modalSync(msg){
       try{ const r = await sincroniza(); dice(`Listo: ${r.bajadas} sección(es) recibida(s), ${r.subidas} enviada(s).`); }catch(e){ dice("⚠ "+e.message); }
       const st = $("#sy-estado"); if(st) st.textContent = textoEstadoSync(); });
     document.querySelectorAll("[data-restaura]").forEach(b=>b.addEventListener("click", ()=>{ if(restauraBorrado(b.dataset.restaura)) modalSync("Restaurado. Se sincroniza enseguida."); }));
+    { const ver = nuevo => { const antes = Math.min(BORR_VER, (S.prefs.borradosRevisar||[]).length); BORR_VER = nuevo; modalSync();
+        const f = document.querySelector('[data-borr-i="' + antes + '"]'); if(f){ f.focus(); } };
+      if($("#sy-borr-mas")) $("#sy-borr-mas").addEventListener("click", ()=>ver(BORR_VER + 20));
+      if($("#sy-borr-todos")) $("#sy-borr-todos").addEventListener("click", ()=>ver((S.prefs.borradosRevisar||[]).length)); }
     if($("#sy-recupera")) $("#sy-recupera").addEventListener("click", ()=>{ const c = recuperaRespaldoSync(); if(!c){ dice("⚠ No encontré el respaldo."); return; }
       const t = Object.entries(c).map(([k,v])=>v+" "+({registro:"comida(s) registrada(s)", gastos:"gasto(s)", recetas:"receta(s)", alimentos:"alimento(s)", precios:"precio(s)", despensa:"lote(s)", tiendas:"tienda(s)", comidasPorFecha:"comida(s) planificada(s)"}[k]||k));
       dice(t.length ? "Recuperé: "+t.join(", ")+". Se sincroniza enseguida." : "Todo lo del respaldo ya estaba en la cuenta."); });
