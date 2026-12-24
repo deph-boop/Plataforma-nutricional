@@ -1045,7 +1045,7 @@ function vioPestana(nm, raw){ BASE_PESTANA[nm] = raw; if(raw==null) return; cons
 let ALM_FALLO = null;
 function falloAlmacen(nombre, e){ const t = Date.now(), nuevo = !ALM_FALLO || t - ALM_FALLO.aviso > 60000;
   ALM_FALLO = {nombre, error: String(e && (e.name || e.message) || e), t, aviso: nuevo ? t : ALM_FALLO.aviso};
-  if(nuevo && typeof avisa==="function") setTimeout(()=>{ try{ avisa("No pude guardar en este teléfono (" + (e && e.name==="QuotaExceededError" ? "el espacio está lleno" : "el navegador no lo permitió") + "). Tus últimos cambios siguen en esta pantalla y se vuelven a intentar; para no perderlos, libera espacio o exporta un respaldo en Mi perfil."); }catch(_){} }, 0); }
+  if(nuevo && typeof avisa==="function") setTimeout(()=>{ try{ avisa("No pude guardar en este teléfono (" + (e && e.name==="QuotaExceededError" ? "el espacio está lleno" : "el navegador no lo permitió") + "). Tus últimos cambios siguen en esta pantalla y se vuelven a intentar; para no perderlos, libera espacio o exporta un respaldo en Mi perfil. Si cierras el navegador antes, no puedo garantizar que se conserven."); }catch(_){} }, 0); }
 const duenoMigrado = () => { try{ return (JSON.parse(localStorage.getItem(ALM_PRE + "esquema")||"null")||{}).dueno || null; }catch(e){ return null; } };
 const claveLocal = (nombre, d) => ALM_PRE + (d || DUENO) + "/" + nombre;
 const ALM = {
@@ -1112,6 +1112,46 @@ async function leer(clave){
   }catch(e){}
   return null;
 }
+/* 12.ª ronda (R11-04): cambios que NO se pudieron escribir. Estados de un cambio: EN MEMORIA (sucio, propietario activo) →
+   GUARDADO EN EL EQUIPO (ALM.set aceptó) → PENDIENTE DE SINCRONIZAR (SYNC.sucio) → CONFIRMADO por el servidor (revisión en
+   SYNC.est). Lo que el almacenamiento rechazó queda RETENIDO con su propietario ORIGINAL (RETENIDOS[dueño][sección] = {v, base}):
+   un cambio de cuenta, un bloqueo o un cierre de sesión ya no lo vacía sin haberlo escrito (antes «sucio = {}» lo perdía). Se
+   copia en sessionStorage de ESTA pestaña (sobrevive a una recarga, NO a cerrar el navegador: la persona lo ve en el aviso) y
+   se reintenta cada 5 s; se escribe SOLO en el espacio de su propietario (uniendo con lo que otra pestaña haya guardado
+   después, con la política única uneTresVias) y solo se vuelve a mostrar cuando ese propietario está activo. Recuperación
+   manual: si el navegador se cierra antes de liberar espacio, el aviso lo dijo; un respaldo exportado conserva lo de pantalla. */
+const RET_SS = "ma_8_retenidos";
+let RETENIDOS = (()=>{ try{ return JSON.parse(sessionStorage.getItem(RET_SS) || "{}") || {}; }catch(e){ return {}; } })(), RET_ESPEJO_OK = true, RET_PROG = null;
+function espejoRetenidos(){ try{ const v = JSON.stringify(RETENIDOS); if(v==="{}") sessionStorage.removeItem(RET_SS); else sessionStorage.setItem(RET_SS, v); RET_ESPEJO_OK = true; }catch(e){ RET_ESPEJO_OK = false; } return RET_ESPEJO_OK; }
+function retiene(d, k){ if(SOLO_LECTURA || !d) return; const r = RETENIDOS[d] = RETENIDOS[d] || {}, prev = r[k];
+  r[k] = {v: JSON.stringify(S[k]), base: prev ? prev.base : (BASE_PESTANA[k]!==undefined ? BASE_PESTANA[k] : null), t: Date.now()};
+  espejoRetenidos(); programaRetenidos(); pintaEstadoGuardado(); }
+function sueltaRetenido(d, k){ if(!RETENIDOS[d] || !RETENIDOS[d][k]) return; delete RETENIDOS[d][k]; if(!Object.keys(RETENIDOS[d]).length) delete RETENIDOS[d]; espejoRetenidos(); pintaEstadoGuardado(); }
+const retenidosDe = d => Object.keys(RETENIDOS[d] || {});
+/* el valor retenido unido con lo que hoy está guardado en el espacio de su propietario (otra pestaña pudo escribir después) */
+function valorRetenido(d, k){ const x = RETENIDOS[d][k]; let v = JSON.parse(x.v); const ahora = ALM.raw(k, d);
+  if(ahora!=null && ahora!==x.base){ try{ v = uneTresVias(k, x.base!=null ? JSON.parse(x.base) : null, v, JSON.parse(ahora)); }catch(e){} }
+  return v; }
+function programaRetenidos(){ clearTimeout(RET_PROG); if(Object.keys(RETENIDOS).length) RET_PROG = setTimeout(reintentaRetenidos, 5000); }
+function reintentaRetenidos(){
+  for(const d of Object.keys(RETENIDOS)){
+    if(d===DUENO){ const ks = retenidosDe(d).filter(k=>CLAVES.includes(k)); if(ks.length && !accesoCerrado()) guardar(...ks); continue; }   // en memoria: lo escribe guardar()
+    for(const k of retenidosDe(d)){ let v; try{ v = valorRetenido(d, k); }catch(e){ continue; }
+      if(!ALM.set(k, v, d)) continue;
+      /* lo escrito queda pendiente de sincronizar EN SU cuenta; si esa marca no se puede guardar, se reintenta todo */
+      const sy = ALM.get("sync", d); if(sy && sy.codigo){ sy.sucio = Object.assign({}, sy.sucio || {}, {[k]: 1}); if(!ALM.set("sync", sy, d)) continue; }
+      sueltaRetenido(d, k); } }
+  programaRetenidos(); }
+/* al volver a ser el propietario activo (cambio de cuenta o recarga): lo retenido vuelve a la memoria y queda por guardar */
+function recuperaRetenidos(){
+  const ks = retenidosDe(DUENO).filter(k=>CLAVES.includes(k)); if(!ks.length || accesoCerrado()) return 0;
+  ks.forEach(k=>{ let v; try{ v = valorRetenido(DUENO, k); }catch(e){ return; } const f = JSON.parse(JSON.stringify(S_FABRICA[k]));
+    S[k] = Array.isArray(f) || typeof f!=="object" ? v : Object.assign(f, v); SIN_DATOS_PROPIOS.delete(k); });
+  guardar(...ks); return ks.length; }
+function pintaEstadoGuardado(){ const e = document.getElementById("estado"); if(!e) return;
+  const falta = retenidosDe(DUENO).length > 0;
+  if(falta){ e.textContent = "⚠ Cambios sin guardar"; e.className = "estado local"; e.dataset.sinGuardar = "1"; }
+  else if(e.dataset.sinGuardar){ delete e.dataset.sinGuardar; e.textContent = DB ? "Guardado en servidor" : "Solo en este equipo"; e.className = DB ? "estado" : "estado local"; } }
 /* 9.ª ronda (R8-01): si OTRA pestaña del mismo propietario guardó esta sección después de lo último que esta leyó (el aviso
    «storage» todavía no llegó), se une con la MISMA política (uneTresVias) antes de escribir: nunca se pisa lo suyo */
 function escribeLocal(clave, union){
@@ -1121,7 +1161,9 @@ function escribeLocal(clave, union){
       const base = BASE_PESTANA[clave]!=null ? JSON.parse(BASE_PESTANA[clave]) : null;
       aplicaDePestana(clave, uneTresVias(clave, base, S[clave], JSON.parse(ahora))); vioPestana(clave, ahora); padre = ahora; } }catch(e){}
   if(!SOLO_LECTURA) try{ localStorage.setItem(claveLocal("pestana_meta/" + clave), JSON.stringify({padre: padre==null ? null : hashTxt(padre), hijo: hashTxt(JSON.stringify(S[clave])), union: !!union})); }catch(e){}
-  return ALM.set(clave, S[clave]);
+  const ok = ALM.set(clave, S[clave]);
+  if(!SOLO_LECTURA){ if(ok) sueltaRetenido(DUENO, clave); else retiene(DUENO, clave); }   // 12.ª ronda (R11-04)
+  return ok;
 }
 async function escribir(clave){
   const ok = escribeLocal(clave); const v = S[clave];
@@ -1161,14 +1203,20 @@ function guardar(...claves){
   guardando = true;
   setTimeout(async ()=>{
     const pend = Object.keys(sucio), d0 = DUENO; sucio = {};
+    /* 12.ª ronda (R11-04): lo que se está escribiendo sigue a la vista de guardaPendienteYa (un cambio de cuenta en medio lo
+       guarda en SU propietario; antes, lo que aún no se escribía se perdía) */
+    EN_CURSO = {d: d0, k: new Set(pend)};
     /* 11.ª ronda (R10-04): lo que no se pudo escribir vuelve a quedar pendiente (antes la marca se borraba igual) */
-    const fallidos = []; for(const c of pend){ if(DUENO!==d0) break; if(!(await escribir(c))) fallidos.push(c); }
-    guardando = false;
+    const fallidos = []; for(const c of pend){ if(DUENO!==d0) break; if(!EN_CURSO.k.has(c)) continue; const ok = await escribir(c); EN_CURSO.k.delete(c); if(!ok) fallidos.push(c); }
+    EN_CURSO = null; guardando = false;
     if(fallidos.length && DUENO===d0){ fallidos.forEach(c=>{ sucio[c] = true; }); setTimeout(()=>{ if(Object.keys(sucio).length) guardar(); }, 5000); }
   }, 250);
 }
 /* QA fase 3 (F05): si la página se cierra, recarga o pasa a segundo plano dentro de esos 250 ms, lo pendiente se… (detalle: docs/QA_FASE_3.md) */
-function guardaPendienteYa(){ let ok = true; Object.keys(sucio).forEach(c=>{ if(escribeLocal(c)) delete sucio[c]; else ok = false; }); return ok; }   // 11.ª (R10-04): lo no escrito sigue pendiente
+let EN_CURSO = null;
+function guardaPendienteYa(){ let ok = true; const ks = new Set(Object.keys(sucio));
+  if(EN_CURSO && EN_CURSO.d===DUENO){ EN_CURSO.k.forEach(k=>ks.add(k)); EN_CURSO.k.clear(); }   // 12.ª ronda (R11-04)
+  ks.forEach(c=>{ if(escribeLocal(c)) delete sucio[c]; else { sucio[c] = true; ok = false; } }); return ok; }   // 11.ª (R10-04): lo no escrito sigue pendiente
 /* 8.ª ronda (R7-04): cambio de propietario. Lo pendiente se guarda en el propietario ANTERIOR, se cancela toda
    sincronización en curso (SYNC_GEN; vigente() compara además el propietario) y se cargan los datos del nuevo (o los de
    fábrica): nada de uno queda en memoria ni se sube en el otro. Avisos, respaldo y cuarentena son de cada propietario. */
@@ -1187,6 +1235,8 @@ function cambiaDueno(nuevo){
   if(!S.tiendas || !S.tiendas.length) S.tiendas = TIENDAS_BASE;
   SYNC = ALM.get("sync") || {};
   if(typeof COMPRA_MEMO!=="undefined") COMPRA_MEMO = null; if(typeof CAL_MEMO!=="undefined") CAL_MEMO = new Map(); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
+  if(retenidosDe(nuevo).length) recuperaRetenidos();   // 12.ª ronda (R11-04): lo que esta cuenta no alcanzó a guardar vuelve con ella (y solo con ella)
+  programaRetenidos(); pintaEstadoGuardado();
   migraRevisionesSinProcedencia();   // 10.ª ronda (R9-03): también los datos guardados de esta cuenta, la primera vez que se abren
   recuperaBorrados();                 // 10.ª ronda (R9-10): la cola de revisión guardada de esta cuenta
   if(typeof anotaCuentaDueno==="function") anotaCuentaDueno();   // 10.ª ronda (R9-07): la cuenta de acceso sigue a su espacio
@@ -1795,6 +1845,9 @@ function ponDictado(raiz){
 /* Diálogos propios: el visor de la app bloquea alert, confirm y prompt del navegador */
 function avisa(msg){
   if(accesoCerrado()) return;   // 12.ª ronda (R11-03): un aviso diferido no aparece sobre una pestaña bloqueada
+  /* 12.ª ronda (R11-04): «Listo / Guardé / Anoté…» solo si lo pendiente quedó escrito; si no, se dice que NO quedó guardado */
+  if(/^(✓\s*)?(Listo|Guard[eé]|Guardado|Anot[eé]|Anotado|Restaurado)/.test(String(msg)) && Object.keys(sucio).length && !guardaPendienteYa())
+    msg = "⚠ No quedó guardado en este equipo (el almacenamiento lo rechazó). El cambio sigue en esta pantalla y se vuelve a intentar; si cierras el navegador antes, no puedo garantizar que se conserve.";
   const hoja = document.querySelector("#modal .hoja");
   if(hoja){
     let a = hoja.querySelector(".aviso-modal");
@@ -7009,6 +7062,16 @@ function normalizaDinero(p){
   if(Array.isArray(p.boletasRevision)){ const resueltas = new Set(p.gastos.filter(g=>g.boleta).map(g=>g.boleta.clave+"|"+g.monto));
     p.boletasRevision = p.boletasRevision.filter(b=>!(b && b.idB && resueltas.has(b.idB.clave+"|"+b.monto))); }
 }
+/* 12.ª ronda (R12-NEW-01, P0): combinaSync deja en SYNC.est/tum la versión COMBINADA antes de aplicarla. Si aplicarla falla
+   (almacenamiento lleno), la sección vuelve a lo que había, pero ese estado ya decía «conozco estos registros del servidor»:
+   en la vuelta siguiente, que no estuvieran en el teléfono se leía como un BORRADO hecho aquí y se subía (se perdía, p. ej., un
+   gasto de otro equipo en toda la cuenta). Ahora el estado de sincronización de esa sección vuelve también al de antes de combinar. */
+let SYNC_FOTO = null;
+const SYNC_PARTES_K = ["est","tum","base","baseV","rev","ok"];
+const fotoSyncK = k => ({k, v: JSON.stringify(SYNC_PARTES_K.map(c=>SYNC[c] && SYNC[c][k]!==undefined ? SYNC[c][k] : null))});
+function restauraFotoSync(k){ if(!SYNC_FOTO || SYNC_FOTO.k!==k) return false; const v = JSON.parse(SYNC_FOTO.v);
+  SYNC_PARTES_K.forEach((c, i)=>{ if(v[i]==null){ if(SYNC[c]) delete SYNC[c][k]; } else (SYNC[c] = SYNC[c] || {})[k] = v[i]; });
+  try{ guardaSync(); }catch(e){} return true; }
 function aplicaSeccion(k, v){ const antes = S[k]; exigeColaGuardada(k); aplicaSeccion0(k, v); if(S[k]!==antes) marcaBorradosAplicados(k); if(k==="prefs") reinyectaAvisos(); }   // R6-02: los avisos no se pierden al aplicar prefs
 function aplicaSeccion0(k, v){
   if(v===null || v===undefined) return;
@@ -7025,6 +7088,7 @@ function aplicaSeccion0(k, v){
   /* 11.ª ronda (R10-04): si la sección no quedó escrita, se vuelve a lo que había (memoria = teléfono) y la vuelta se detiene:
      nada se da por aplicado sin estar guardado */
   if(!ALM.set(k, S[k])){ S[k] = prev; if(k==="prefs"){ S.plan = prevPlan; if(prevPlanRaw!=null) try{ localStorage.setItem(claveLocal("plan"), prevPlanRaw); }catch(_){} }
+    restauraFotoSync(k);   // 12.ª ronda (R12-NEW-01)
     const e = new Error("No pude guardar en este teléfono lo recibido de «" + k + "» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."); e.almacenamiento = true; throw e; }
 }
 function marcaCambioSync(claves){
@@ -7062,6 +7126,7 @@ function sincroniza(){
     if(typeof archivaPlan==="function" && S.prefs && S.plan) archivaPlan();   // la semana que se mira queda en el plan por fecha
     for(const k of SYNC_CLAVES2){
       if(k==="plan") cierraCuarentena(false);   // R6-19: con perfil, prefs, alimentos y recetas ya combinados
+      SYNC_FOTO = fotoSyncK(k);   // 12.ª ronda (R12-NEW-01)
       for(let intento = 0; intento < 5; intento++){
         const revR = n(revs[k]), revL = n(SYNC.rev[k]);
         if(revR && revR===revL && !SYNC.sucio[k] && SYNC.ok[k]) break;           // nada cambió aquí ni allá
@@ -10738,7 +10803,7 @@ async function iniciar(){
   render();
   DB = await abrirDB();
   $("#estado").textContent = DB ? "Guardado en servidor" : "Solo en este equipo";
-  $("#estado").className = DB ? "estado" : "estado local";
+  $("#estado").className = DB ? "estado" : "estado local"; pintaEstadoGuardado();
   for(const k of CLAVES){
     const v = await leer(k); vioPestana(k, ALM.raw(k));
     if(v===null || v===undefined) SIN_DATOS_PROPIOS.add(k);   // 8.ª ronda (R7-01): este equipo nunca guardó esta sección
@@ -10751,6 +10816,7 @@ async function iniciar(){
   if(!Array.isArray(S.despensa)) S.despensa = [];
   await verificaSesion();   // 10.ª ronda (R9-07): antes de mostrar o sincronizar datos de una cuenta, se confirma la sesión
   sellaEtiquetasAntiguas();
+  recuperaRetenidos(); programaRetenidos(); pintaEstadoGuardado();   // 12.ª ronda (R11-04): una recarga no pierde lo que no se alcanzó a guardar
   recuperaBorrados();       // 10.ª ronda (R9-10): lo que quedó en la cola (navegador cerrado, error, corte) vuelve a «por revisar»
   saneaPresupuesto(S.prefs);   // QA fase 3 · F01: un monto guardado inválido no se lee como 0
   { const malos = saneaDinero(); if(malos.length) setTimeout(()=>avisa("Aparté datos de dinero que no entendí (no se suman como $0): "+malos.join(", ")+". Están en Presupuesto."), 800); }

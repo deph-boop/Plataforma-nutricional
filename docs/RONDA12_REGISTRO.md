@@ -14,8 +14,8 @@ Bitácora REANUDABLE: si la sesión se corta, se sigue desde «Siguiente paso ex
 |---|---|---|---|
 | A | R11-01 factibilidad con desembolso real | corregido y probado (FIN-R12 21/21; en 4bcb714 8/21) | f39e2b0 |
 | B | R11-02/R11-06 evidencia de revisión de etiquetas | corregido y probado (ETQ-R12 28/28; en 4bcb714 11/28) | 041b293 |
-| C | R11-03 privacidad global de la interfaz | corregido y probado (PRI-R12 22/22; en 4bcb714 10/22) | (este commit) |
-| D | R11-04 cambios pendientes con fallos de almacenamiento | pendiente | |
+| C | R11-03 privacidad global de la interfaz | corregido y probado (PRI-R12 22/22; en 4bcb714 10/22) | 8e40810 |
+| D | R11-04 cambios pendientes con fallos de almacenamiento + R12-NEW-01 | corregido y probado (PEN-R12 21/21; en 4bcb714 9/21) | (este commit) |
 | E | R11-05 reconciliación compras/pagos/inventario | pendiente | |
 | F | R11-07 pisoEstricto: ramas de rechazo | pendiente | |
 | H | R11-08 versiones antiguas / SW | pendiente | |
@@ -79,10 +79,33 @@ Bitácora REANUDABLE: si la sesión se corta, se sigue desde «Siguiente paso ex
   positivos (bienvenida con sesión confirmada; exportación sin cambio). Nota: con la pestaña BLOQUEADA el propietario activo
   sigue siendo A (diseño de la 11.ª ronda, R10-07): sus datos quedan en memoria y en su espacio sin mostrarse.
 - Regresión del bloque: CTA-R11 19/19, COL-R11 9/9, SES-R10 4/4, COL-R10 16/16, IMP-R10 3/3, TAB-R9 20/20, CTA-R9 11/11.
+- Mutaciones (copias aisladas): C1 (bienvenida sin la regla) → PRI-R12 17/22; C2 (sin `ocultaPrivado` en `cambiaDueno`/`ponBloqueo`)
+  → 19/22. Ambas detectadas.
+
+## Bloque D · R11-04 (P0) + R12-NEW-01 (P0, encontrado en esta ronda)
+
+- Causa raíz R11-04: si escribir en el almacenamiento del teléfono fallaba, el cambio quedaba solo en memoria del propietario
+  activo; al cambiar de cuenta (o cerrar sesión) la memoria se reemplazaba y el cambio se perdía en silencio; los avisos de
+  «Listo/Guardado» aparecían igual; las claves que se estaban escribiendo en ese momento no entraban en `guardaPendienteYa`.
+- Solución: `RETENIDOS[dueño][sección] = {v, base, t}` (copia en sessionStorage «ma_8_retenidos», que sobrevive a una recarga de
+  la misma pestaña), `retiene`/`sueltaRetenido` desde `escribeLocal`, `reintentaRetenidos` cada 5 s (para otro propietario escribe
+  en SU espacio con `ALM.set(k, v, d)` y marca su sincronización pendiente), `recuperaRetenidos` al volver a esa cuenta (unión de
+  tres vías con lo guardado), `EN_CURSO` para que `guardaPendienteYa` también escriba lo que estaba en curso, `#estado` «⚠ Cambios
+  sin guardar», y `avisa` cambia un mensaje de éxito por «⚠ No quedó guardado…» si la escritura falló.
+- R12-NEW-01 (P0, pérdida de dinero entre equipos): `combinaSync` deja `SYNC.est[k]` con lo combinado ANTES de aplicarlo; si la
+  aplicación fallaba por almacenamiento, la siguiente sincronización tomaba los registros remotos que no llegaron como «borrados
+  aquí» y subía el borrado: un gasto creado en otro equipo desaparecía de la cuenta. Solución: foto de `SYNC` por sección
+  (`fotoSyncK`) al inicio de cada sección y `restauraFotoSync(k)` si la aplicación falla. Prueba: «fallo ANTES de aplicar» en PEN-R12.
+- Pruebas: `qa/fase3/r12/04_pendientes.mjs` (PEN-R12, 21): cuota agotada, recuperación, una y varias secciones, preferencias,
+  compromisos, inventario, boleta + recarga brusca, cambio de cuenta (control), cierre de sesión con fallo, dos pestañas, fallos
+  parciales, metadatos del propietario, estado de sesión, cola de borrados, sincronización (fallo antes/después de aplicar, 409, 500).
+- Antes (4bcb714): 9/21. Después: 21/21. Mutaciones: D1 (sin `retiene`) 10/21; D2 (sin `restauraFotoSync`) 20/21. Ambas detectadas.
+- Regresión: FIN-R12 21/21, ETQ-R12 28/28, PRI-R12 22/22, ronda11 completa (CTA 19/19, ETQ 18/18, COL 9/9, DIN 19/19), ronda10 completa (MEZ 30/30, ETQ 12/12, SES 4/4, COL 16/16, DIN 6/6, IMP 3/3).
+- Límite: si el navegador se cierra con el almacenamiento lleno, sessionStorage también se pierde; el aviso lo dice.
 
 ## Siguiente paso exacto
 
-Mutaciones del bloque C (C1: sin la regla en la bienvenida; C2: sin ocultaPrivado) y bloque D (R11-04): parche `RETENIDOS` por propietario y `r12/04_pendientes.mjs`.
+Bloque E (R11-05): aplicar `parche_e.py` (`reconciliaCompras` en importar y en recuperar respaldo interno), correr `r12/05_compras.mjs` (COM-R12) antes/después.
 
 ## Riesgos conocidos
 
