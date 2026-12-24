@@ -4,6 +4,7 @@
 - Prueba de punta a punta: tests/qa_perfiles_prueba.mjs en Chromium (se omite si Playwright no está instalado).
 """
 import json
+import math
 import shutil
 import subprocess
 from pathlib import Path
@@ -179,7 +180,9 @@ def test_perfiles_de_punta_a_punta_en_navegador():
     assert "Jumbo" not in dc["soloLider"]["tiendas"] and "Líder" in dc["soloLider"]["tiendas"]
     for p in d["perfiles"]:     # la app confirma el presupuesto por caja y avisa si no cabe
         b = p["presupuesto"]
-        assert b["cajaGuardadaEnResumen"] == pytest.approx(b["pagasHoy"])
+        # 12.ª ronda (R11-01): lo guardado es el desembolso de cotizaPlan, en pesos ENTEROS (el CLP no tiene centavos); se exige
+        # igualdad EXACTA con el total de la lista redondeado al peso (o el total sin redondear, como en versiones anteriores)
+        assert b["cajaGuardadaEnResumen"] in (b["pagasHoy"], math.floor(b["pagasHoy"] + 0.5)), p["id"]
         if not b["cajaDentroMaximo"]:
             assert b["estadoApp"]["pastilla"] == "sobre el máximo" and b["estadoApp"]["avisoMaximo"], p["id"]
         elif b["nSinPrecio"] or b["sinPrecioLista"]:

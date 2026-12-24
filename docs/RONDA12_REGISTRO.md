@@ -22,8 +22,9 @@ Bitácora REANUDABLE: si la sesión se corta, se sigue desde «Siguiente paso ex
 | I | R11-09 / R11-10 + R12-NEW-03 (P0, regresión de E) + R12-NEW-06 (P2) | corregido y probado (ELI-R12 7/7, en 4bcb714 3/7; ESQ-R8 ×3) | 3773889 |
 | G | simulaciones (22 perfiles) + R12-NEW-05 (P2) | SIM-R12 22/22 (en 4bcb714 0/22: r5 ausente en todos, r4 en G18 y G22) | f4b1100 |
 | J | auditoría interna: R12-NEW-04 (P1, regresión de E) y R12-NEW-05 | corregidos y probados (COM-R12 13/13) | f4b1100 |
-| M | regresión completa: 1.ª pasada en f4b1100 encontró 7 FAIL en ronda8 y 5 en pytest; R12-NEW-07 (P2, regresión de B) | corregido; 2.ª pasada completa en curso | (este commit) |
-| K/L/O/P/Q | tamaño, mutaciones, docs, cierre | pendiente | |
+| M | regresión completa: 1.ª pasada en f4b1100 encontró 7 FAIL en ronda8 y 5 en pytest; R12-NEW-07 (P2, regresión de B) | corregido; 2.ª pasada sobre b6b7aa2 sin FAIL salvo C01/C02 (calendario 2027); pytest 93 + 1 | b6b7aa2 + (este commit) |
+| K/L/O | tamaño, mutaciones, evidencia y docs §18 | hechos (§18.4, §18.7; evidencia en `qa/fase3/regresion_r12/`) | (este commit) |
+| P/Q | cierre, comentario en el PR, resumen y prompt de auditoría | en curso | |
 
 ## Bloque A · R11-01 (P0)
 
@@ -441,9 +442,22 @@ Los 12 fallos se revisaron uno por uno (ninguno se ocultó ni se borró):
 - Riesgo: un nombre procesado escrito pegado sin prefijo conocido (p. ej. «hiperprocesado») ya no se detecta por la palabra;
   sigue la regla por categoría (Abarrotes, Condimentos, Bebidas, Otros) y por marca.
 
+## Bloque M · segunda pasada (sobre b6b7aa2)
+
+- ronda12 159 PASS + 1 NO_APLICA (repetida igual); 4bcb714 55 PASS / 104 FAIL / 1 NO_APLICA. ronda11 65/65, ronda10 71/71,
+  ronda9 55/55, ronda8 288 PASS + 3 NO_APLICA + 1 AUSENTE + 1 BLOCKED, ronda7…ronda3 sin FAIL, matriz 26/2/5/1 (C01, C02),
+  ESQ-R8 repetida 11 + 1 NA, integridad ok, tamaño 46,4 %, auditoría 0 errores.
+- pytest: 92 PASS, 1 FAIL. `test_perfiles_de_punta_a_punta_en_navegador` llegó a una afirmación posterior: la caja guardada
+  es el desembolso de `cotizaPlan` en pesos ENTEROS (97.905) y la prueba la comparaba con el total sin redondear
+  (97.904,85, `pytest.approx` relativo 1e-6). Corrección: igualdad EXACTA con el total redondeado al peso (o sin redondear,
+  como en 4bcb714); no se amplió ninguna tolerancia. Después: pytest completo 93 PASS + 1 omitida (en 4bcb714, con las
+  pruebas nuevas: 92 + 1 omitida y 1 FAIL esperado, `test_precio_desconocido…`, que comprueba el contrato nuevo).
+- Evidencia copiada a `qa/fase3/resultado_ronda12*.json` y `qa/fase3/regresion_r12/` (la ruta de la copia temporal de
+  4bcb714 en los JSON se reemplazó por `<copia-temporal>`).
+
 ## Siguiente paso exacto
 
-Bloque M, segunda pasada completa sobre el commit con R12-NEW-07 (`m_run.sh`, resultados en el scratchpad `m/`). Luego copiar evidencia a `qa/fase3/`, K, L, O (§18), P, Q.
+P/Q: comentario en el PR #4 (sigue en borrador), resumen ejecutivo y prompt de auditoría para ChatGPT.
 
 ## Riesgos conocidos
 

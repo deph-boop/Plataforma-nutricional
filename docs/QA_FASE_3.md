@@ -2092,3 +2092,467 @@ D1 real de Cloudflare. Todo se probó en Chromium sin interfaz, con servidores l
   `tests/test_db.py`. Cada cambio lleva un comentario «11.ª ronda». Las pruebas NEGATIVAS (sin revisión, revisión de otra
   alergia, composición cambiada) no se tocaron y siguen pasando.
 - **Entorno de prueba:** `qa/fase3/r8/13_esquemas.mjs` (17.4) y `qa/fase3/ronda3.mjs` (17.4).
+
+## 18. Duodécima ronda — estabilización profunda y auditoría interna (mandato del propietario sobre `4bcb714` + evidencia `a57138e`)
+
+Mandato «Ronda 12», recibido completo (bloques A a Q). Orden seguido: A → B → C → D → E → F → H → I → G → J → M → K/L/O/P/Q.
+No se fusionó el PR #4 (sigue en borrador), no se publicó nada, no se tocó el PR #5 y no se agregó el calendario 2027.
+No se agregaron recetas, imágenes, funciones comerciales ni integraciones. No se activó ningún protocolo nutricional
+(adecuación sigue APAGADA). No se aumentó ninguna tolerancia y no se borró ninguna prueba. Todo usa datos y cuentas
+sintéticos y servidores locales (nunca producción ni datos reales). Bitácora detallada y reanudable:
+`docs/RONDA12_REGISTRO.md`.
+
+- Base auditada: HTML SHA-256 `f21ca98116df32a62588a5b63f056f96ef6d2427fc92b45f6925ee7d86d48a5e` (931.705 bytes).
+- Las pruebas «antes» corren sobre una copia inmutable de `4bcb714` (SHA verificado), con su propio servidor (`worker/`).
+- Módulo de datos `app/datos/incrustados.js`: sin cambio (1.336.030 bytes, misma huella; verificado con
+  `node scripts/integridad.mjs --verificar`).
+
+### 18.1 Qué se probó y cómo
+- `qa/fase3/ronda12.mjs`: arnés de la 11.ª ronda con la carpeta `qa/fase3/r12/` (opciones `--solo`, `--app`, `--worker`,
+  `--r12`, `--salida`). Servidores: sincronización (`worker/index.js`) y cuentas (`worker/acceso.js`) sobre SQLite en
+  memoria (no es el D1 de Cloudflare). `versionApp(commit)` sirve el código REAL de un commit anterior en el mismo origen.
+- Nueve grupos, 160 comprobaciones:
+  - **FIN-R12 (R11-01), 21:** factibilidad con el desembolso real (catálogo real, reserva, lotes vencidos, meses, recarga).
+  - **ETQ-R12 (R11-02, R11-06, R12-NEW-07), 29:** evidencia de la revisión de etiqueta y productos anotados a mano.
+  - **PRI-R12 (R11-03), 22:** privacidad global de la pantalla al bloquear, cambiar de cuenta o cerrar sesión.
+  - **PEN-R12 (R11-04, R12-NEW-01), 21:** cambios que el almacenamiento rechazó (`QuotaExceededError` inyectado).
+  - **COM-R12 (R11-05, R12-NEW-02, R12-NEW-04), 13:** compras, pagos e inventario al importar, recuperar y sincronizar.
+  - **PLA-R12 (R11-07), 18:** cada rama de rechazo del segundo intento del planificador.
+  - **ELI-R12 (R11-10, R12-NEW-06), 7:** «Eliminados por revisar» con 0/1/20/21/301 registros y teclado.
+  - **VER-R12 (R11-08), 7:** cliente REAL de 4bcb714 frente al servidor del repositorio.
+  - **SIM-R12 (bloque G, R12-NEW-05), 22 perfiles sintéticos** (9 reglas cada uno, esperados calculados fuera de la app).
+- Además: comprobación explícita de R11-09 en ESQ-R8 (`qa/fase3/r8/13_esquemas.mjs`), regresión completa de todas las
+  rondas anteriores, matriz de 34 casos, pytest y `scripts/auditoria_app.mjs`.
+
+### 18.2 Resultados antes / después (generado por `python3 qa/fase3/tabla_r12.py`)
+| Grupo | Hallazgo | Antes (4bcb714) | Después |
+|---|---|---|---|
+| FIN-R12 | R11-01 | 13 FAIL / 8 PASS | 21 PASS |
+| ETQ-R12 | R11-02 · R11-06 | 18 FAIL / 11 PASS | 29 PASS |
+| PRI-R12 | R11-03 | 12 FAIL / 10 PASS | 22 PASS |
+| PEN-R12 | R11-04 · R12-NEW-01 | 12 FAIL / 9 PASS | 21 PASS |
+| COM-R12 | R11-05 · R12-NEW-02 · R12-NEW-04 | 9 FAIL / 4 PASS | 13 PASS |
+| PLA-R12 | R11-07 | 11 FAIL / 7 PASS | 18 PASS |
+| ELI-R12 | R11-10 | 4 FAIL / 3 PASS | 7 PASS |
+| VER-R12 | R11-08 | 3 FAIL / 1 NO_APLICA / 3 PASS | 1 NO_APLICA / 6 PASS |
+| SIM-R12 | bloque G (R12-NEW-05) | 22 FAIL | 22 PASS |
+| **Total** | | 104 FAIL / 1 NO_APLICA / 55 PASS | 1 NO_APLICA / 159 PASS |
+
+Cambios de estado (antes → después):
+- FIN-R12: FAIL → PASS · A3 envase completo: 1 kg a $5000, la receta usa 100 g (proporcional 500, desembolso 5000); máximo 1000 → excede por 4000, nunca «dentro»
+- FIN-R12: FAIL → PASS · A5 stock parcial: necesita 700 g, hay 300 g, envase 500 g a $3000 → desembolso 3000; máximo 4000 → «dentro»
+- FIN-R12: FAIL → PASS · A5 sin el stock: 700 g → 2 envases = 6000; máximo 4000 → excede por 2000 (la caja proporcional 4200 excedía solo por 200)
+- FIN-R12: FAIL → PASS · A5 lote VENCIDO antes de la comida (300 g que vencen el 2027-01-03): no cuenta → 6000, excede por 2000
+- FIN-R12: FAIL → PASS · A7 máximo $0 con una compra de $5.000 → excede por 5.000 (0 no es «sin límite»)
+- FIN-R12: FAIL → PASS · A2 propietario: máximo 40000, pagado 30000, comprometido 8000, compra 5000 (envase de 1 kg; la receta usa 100 g = 500 proporcional) → total 43000, exc
+- FIN-R12: FAIL → PASS · A2 con reserva 10 %: operativo 36000, total 43000 → exceso 7000 (la reserva se aparta UNA vez)
+- FIN-R12: FAIL → PASS · A8 semana de enero con presupuesto mensual 31000 (reserva 0): máximo de la semana 7000; compra 5.000 → «dentro»; 8.000 → excede por 1000
+- FIN-R12: FAIL → PASS · A9 solo hay envase de 5 kg a $15.000 (mayorista): la receta usa 100 g → desembolso 15.000; máximo 10.000 → excede por 5.000
+- FIN-R12: FAIL → PASS · A10 misma cotización: con el plan guardado, el total de la factibilidad del planificador = pagado + comprometido + pendiente de la lista de Compras; y
+- FIN-R12: FAIL → PASS · control: cotizar un plan CANDIDATO distinto del guardado no cambia el plan, la lista de compras, los marcados ni la despensa
+- FIN-R12: FAIL → PASS · planificador real: planificaSemana con una sola receta (100 g de un envase de 1 kg a $5.000): la factibilidad = la compra en envases del plan que entr
+- FIN-R12: FAIL → PASS · A1 catálogo real (perfil de la matriz P01, máximo semanal 40.649): la factibilidad del planificador usa el pendiente de la lista de Compras del plan e
+- ETQ-R12: FAIL → PASS · control positivo · revisión COMPLETA (procedencia, 300 g anotados) del producto EXACTO: receta compatible y el producto publicado de 300 g también
+- ETQ-R12: FAIL → PASS · control positivo · cambio SOLO de formato del nombre (mayúsculas y espacios dobles) tras una revisión completa: sigue compatible
+- ETQ-R12: FAIL → PASS · 1 · revisión CON procedencia pero SIN envase (el alimento no tenía tamaño): no da compatibilidad
+- ETQ-R12: FAIL → PASS · 2 · revisión sin envase y DESPUÉS el alimento recibe un tamaño (300 g): la revisión no se completa con el dato actual (sigue sin valer)
+- ETQ-R12: FAIL → PASS · 3 · revisión de 300 g frente al producto de 500 g (publicado) y frente al alimento cambiado a 500 g: no vale
+- ETQ-R12: FAIL → PASS · 4 · revisión de 300 g frente a un envase de 300 ml (otra unidad) y alimento cambiado a ml: g ≠ ml
+- ETQ-R12: FAIL → PASS · 5 · revisión de UNA unidad frente a un paquete de 6 unidades
+- ETQ-R12: FAIL → PASS · 12 · producto concreto SIN código ni URL pero claramente procesado («Salsa QA12 de tomate» de una boleta): es envasado, no compatible sin revisar
+- ETQ-R12: FAIL → PASS · J.2 (R12-NEW-07) · un alimento SIMPLE anotado a mano cuyo nombre CONTIENE una palabra de proceso dentro de otra («Plátanos», «Pan amasado», «Durazno p
+- ETQ-R12: FAIL → PASS · 13 · alimento MANUAL con composición desconocida (categoría Otros, sin ingredientes): no compatible con la alergia
+- ETQ-R12: FAIL → PASS · 15 · revisión ANTIGUA (11.ª ronda: envase numérico sin unidad) presente después de la migración: no vale
+- ETQ-R12: FAIL → PASS · 16 · la revisión antigua vuelve desde un RESPALDO importado (botón real de importar): no vale, queda guardada
+- ETQ-R12: FAIL → PASS · 17 · la revisión antigua llega por SINCRONIZACIÓN (sección «alimentos» aplicada): no vale
+- ETQ-R12: FAIL → PASS · 18 · la revisión antigua vuelve al RESTAURAR desde «Eliminados por revisar»: no vale
+- ETQ-R12: FAIL → PASS · B.3 · frescos: «Tomate granel kg» (verdura simple del catálogo) compatible; mezcla, marinado, condimentado, elaborado a granel y fresco con ingredient
+- ETQ-R12: FAIL → PASS · B.5 · revisión SIN presentación (1): el producto no se usa en NINGUNA de las seis rutas ni en recetario, semana guardada o plan manual
+- ETQ-R12: FAIL → PASS · B.5 · revisión antigua de la 11.ª ronda (15): tampoco se usa en ninguna ruta
+- ETQ-R12: FAIL → PASS · UI · el botón «Revisé el envase» de un alimento SIN tamaño pide la presentación; sin ella no guarda; con 300 g sí, y queda compatible tras recargar
+- PRI-R12: FAIL → PASS · C.3 · A con bienvenida INCOMPLETA y verificación de sesión con error 500: no se abre la bienvenida ni ninguna ventana; ni el DOM, ni los campos, ni lo
+- PRI-R12: FAIL → PASS · C.3 · A con bienvenida INCOMPLETA y verificación de sesión con error 503: no se abre la bienvenida ni ninguna ventana; ni el DOM, ni los campos, ni lo
+- PRI-R12: FAIL → PASS · C.3 · A con bienvenida INCOMPLETA y verificación de sesión con respuesta HTML inválida: no se abre la bienvenida ni ninguna ventana; ni el DOM, ni los
+- PRI-R12: FAIL → PASS · C.3 · A con bienvenida INCOMPLETA y verificación de sesión con servidor inaccesible: no se abre la bienvenida ni ninguna ventana; ni el DOM, ni los ca
+- PRI-R12: FAIL → PASS · C.3 · cambio de cuenta con la BIENVENIDA de A ABIERTA (mostrando su resumen): se cierra; nada de A queda en el DOM ni en los campos; el nombre de cuen
+- PRI-R12: FAIL → PASS · C.3 · cambio de cuenta con una VENTANA abierta que muestra datos de A (texto para copiar del perfil): se cierra; su botón «copiar» ya no existe y nada
+- PRI-R12: FAIL → PASS · C.3 · cambio de cuenta DURANTE una exportación de A (descarga en curso): no se entrega ningún archivo con datos de A después del cambio
+- PRI-R12: FAIL → PASS · C.3 · cambio de cuenta DURANTE la creación de un código de sincronización iniciada por A: no se crea código en B, B no sube nada y A no queda con un c
+- PRI-R12: FAIL → PASS · C.3 · cambio de cuenta DURANTE la conexión con un código (A escribió un código con datos): la pestaña, ahora de B, no se conecta a ese código ni recib
+- PRI-R12: FAIL → PASS · C.3 · DOS pestañas: la 1 (A) tiene la bienvenida y una ventana con datos abiertas; la 2 entra como B: la 1 cierra todo y queda bloqueada; la 2 no tien
+- PRI-R12: FAIL → PASS · C.3 · respuesta ANTIGUA de autenticación (A, lenta) que llega DESPUÉS de una más nueva (B): manda la más nueva; nada de A
+- PRI-R12: FAIL → PASS · C.2 · un aviso o una ventana pedidos MIENTRAS la pestaña está bloqueada (p. ej. un aviso diferido) no se muestran
+- PEN-R12: FAIL → PASS · D.3 · CUOTA AGOTADA (todo el almacenamiento rechaza): el cambio no se presenta como guardado (estado «sin guardar», un «Listo…» se reemplaza por el av
+- PEN-R12: FAIL → PASS · D.3 · fallo de UNA sola sección (prefs): las otras se guardan; la que falló queda pendiente y se escribe al recuperarse
+- PEN-R12: FAIL → PASS · D.3 · fallo de VARIAS secciones (prefs y despensa): ninguna se da por guardada; ambas se escriben al recuperarse, sin duplicar
+- PEN-R12: FAIL → PASS · D.3 · error al guardar PREFERENCIAS (una alergia nueva) y cambio de cuenta: la alergia queda en A (no en B), una vez
+- PEN-R12: FAIL → PASS · D.3 · error al guardar COMPROMISOS y cambio de cuenta con el fallo activo: el compromiso no se pierde, queda solo en A y una vez
+- PEN-R12: FAIL → PASS · D.3 · error al guardar INVENTARIO (lote de despensa), cambio de cuenta y vuelta: el lote vuelve solo a A, una vez
+- PEN-R12: FAIL → PASS · D.3 · error al guardar una BOLETA y RECARGA ABRUPTA con el fallo activo: tras recargar, la boleta sigue (una vez) y se guarda al haber espacio
+- PEN-R12: FAIL → PASS · D.3 · CIERRE DE SESIÓN durante un guardado pendiente con el almacenamiento fallando: la pantalla deja de mostrar el cambio, no queda en el espacio neu
+- PEN-R12: FAIL → PASS · D.3 · CAMBIO DE CUENTA con el almacenamiento LLENO: B no recibe el cambio de A; A lo conserva y lo recupera al volver
+- PEN-R12: FAIL → PASS · D.3 · RECARGA ABRUPTA con todo el almacenamiento fallando (el cambio no alcanzó a escribirse): tras recargar sigue en pantalla y se guarda al haber es
+- PEN-R12: FAIL → PASS · D.3 · CIERRE tras persistir solo PARTE de una operación (compra: lote guardado, gasto no) y recarga: al recuperarse están las dos partes, una vez
+- PEN-R12: FAIL → PASS · D.3 · fallo ANTES de aplicar una sección sincronizada (B no puede escribir prefs): no se informa éxito; al recuperarse B tiene lo de A, una vez
+- COM-R12: FAIL → PASS · E.1 · caso principal: receta real con arroz → marcar comprado → compromiso → exportar → desmarcar → anular → importar el respaldo antiguo: el arroz NO
+- COM-R12: FAIL → PASS · E.2 · compra parcialmente CONSUMIDA después del respaldo: importar el respaldo antiguo no devuelve lo consumido al inventario
+- COM-R12: FAIL → PASS · E.2 · lote AGOTADO después del respaldo: importar el respaldo antiguo no lo vuelve a llenar
+- COM-R12: FAIL → PASS · E.2 · compra REPETIDA del mismo ingrediente (dos lotes, dos compromisos): un respaldo de antes de la segunda no la borra ni duplica la primera
+- COM-R12: FAIL → PASS · E.2 · compromiso ELIMINADO aquí (lápida de la sincronización) de una compra de la lista: el respaldo antiguo no lo revive ni vuelve a marcar el arroz
+- COM-R12: FAIL → PASS · E.2 · respaldo interno («Recuperar lo que había en este equipo antes de conectarlo»): no revive una compra anulada después
+- COM-R12: FAIL → PASS · E.2 · importación SIN CONEXIÓN y sincronización posterior; dos equipos importan versiones distintas; un TERCER equipo nuevo recibe un resultado consol
+- COM-R12: FAIL → PASS · E.2 · marca «comprado» REVIVIDA por un equipo con versión anterior y recibida por sincronización: no se cobra otra vez (marcado sin pago = 0), el arro
+- COM-R12: FAIL → PASS · E.2 · una versión ANTERIOR de la app, en este mismo navegador, dejó GUARDADA la marca «comprado» de una compra ya anulada: al abrir con esta versión n
+- PLA-R12: FAIL → PASS · F.0a (informe) · el segundo intento informa sus comprobaciones INDEPENDIENTES (comidas, porciones, protegidos, cobertura recalculada) y todas dan sí e
+- PLA-R12: FAIL → PASS · F.2 · mejora el precio pero EMPEORA la cobertura (70 % de los nutrientes de la comida reemplazada; el resumen del candidato dice que no cambió) → rech
+- PLA-R12: FAIL → PASS · F.4 · conserva la cobertura y es más barato pero EXCEDE el presupuesto ($1.000): se usa la opción más barata, pero NUNCA se declara factible (estado «
+- PLA-R12: FAIL → PASS · F.5 · tiene un ingrediente SIN PRECIO (no se toma como $0) → rechazado por costo real (más precios desconocidos)
+- PLA-R12: FAIL → PASS · F.6 · tiene una PORCIÓN INVÁLIDA (−1) → rechazado por porciones
+- PLA-R12: FAIL → PASS · F.7 · OMITE una comida obligatoria → rechazado (faltan comidas)
+- PLA-R12: FAIL → PASS · F.7b · OMITE una comida obligatoria pero COMPENSA en otra comida del mismo día (misma cobertura, más barato): solo la comprobación de comidas lo detec
+- PLA-R12: FAIL → PASS · F.8 · OMITE un día completo (domingo) → rechazado (faltan comidas)
+- PLA-R12: FAIL → PASS · F.0b (informe) · con el integrante protegido, la comprobación independiente de su porción da sí en el control
+- PLA-R12: FAIL → PASS · F.11 · PORCIONES INCORRECTAS de un integrante protegido (la comida trae 0,3 porciones y el menor necesita 0,6) → rechazado (porción del protegido)
+- PLA-R12: FAIL → PASS · F.12 · noAbarata usa el DESEMBOLSO real: un primer intento con la misma cobertura que dice costar $1 pero que en la compra real cuesta más → se usa la
+- ELI-R12: FAIL → PASS · I.2 · 21 registros: se ven 20 (el más reciente primero) con «Mostrando 20 de 21»; «Ver 1 más» muestra el más antiguo y el botón desaparece
+- ELI-R12: FAIL → PASS · I.2 · 301 registros: se ven de a 20; «Ver todos» muestra los 301; lo guardado (memoria y teléfono) sigue siendo 301, sin recortes
+- ELI-R12: FAIL → PASS · I.2 · RESTAURAR un registro antiguo (el n.º 0 de 301, fuera de los 20 más recientes) y RECARGAR: vuelve a la despensa, sale de la lista (quedan 300) y
+- ELI-R12: FAIL → PASS · I.2 · TECLADO: con Tab se llega a «Ver 20 más», Enter muestra 20 más y el foco pasa al primero de los nuevos; Tab lleva a su «Restaurar» y Enter lo re
+- VER-R12: FAIL → PASS · H · el equipo «antiguo» corre de verdad otra versión (4bcb714) y el nuevo la de esta rama; ambos conectan al mismo código
+- VER-R12: FAIL → PASS · H.4 · cliente antiguo con datos financieros DESACTUALIZADOS: vuelve a marcar «comprado» una compra ya anulada (lo que hace la versión 4bcb714 al impor
+- VER-R12: FAIL → PASS · H.5 · PESTAÑA ANTIGUA abierta (4bcb714) en el mismo navegador: vuelve a marcar «comprado» una compra que la pestaña nueva ya anuló → la pestaña antigu
+- SIM-R12: FAIL → PASS · G01 adulto con presupuesto amplio
+- SIM-R12: FAIL → PASS · G02 adulto con presupuesto ajustado
+- SIM-R12: FAIL → PASS · G03 adulto con presupuesto CERO (no es «sin límite»)
+- SIM-R12: FAIL → PASS · G04 persona que eligió «sin límite» de presupuesto
+- SIM-R12: FAIL → PASS · G22 presupuesto SIN INFORMAR (vacío: no es $0 ni «sin límite»)
+- SIM-R12: FAIL → PASS · G05 adulto con meta opcional de proteína (entrenamiento de fuerza)
+- SIM-R12: FAIL → PASS · G06 alergia a la leche
+- SIM-R12: FAIL → PASS · G07 alergias múltiples (leche, huevo, maní, mariscos)
+- SIM-R12: FAIL → PASS · G08 vegetariana
+- SIM-R12: FAIL → PASS · G09 exclusiones (cebolla, cilantro)
+- SIM-R12: FAIL → PASS · G10 hogar con dos adultos
+- SIM-R12: FAIL → PASS · G11 hogar con adulto y menor
+- SIM-R12: FAIL → PASS · G12 hogar con embarazo (titular)
+- SIM-R12: FAIL → PASS · G13 hogar con restricciones DISTINTAS por integrante (adulto sin leche, menor sin huevo)
+- SIM-R12: FAIL → PASS · G14 inventario abundante
+- SIM-R12: FAIL → PASS · G15 sin inventario
+- SIM-R12: FAIL → PASS · G16 compra a granel (stock en kilos)
+- SIM-R12: FAIL → PASS · G17 congelador con varios lotes del mismo ingrediente
+- SIM-R12: FAIL → PASS · G18 compra mayorista ya pagada ($60.000)
+- SIM-R12: FAIL → PASS · G19 precio manual (más bajo que la referencia) de un ingrediente del plan
+- SIM-R12: FAIL → PASS · G20 solo teléfono (pantalla 390 × 844)
+- SIM-R12: FAIL → PASS · G21 COMBINADO: hogar con alergias, presupuesto ajustado, inventario parcial y una compra ya pagada
+
+| Hallazgo | Antes (4bcb714) | Después |
+|---|---|---|
+| control / regresión (COM-R12) | 9 FAIL / 4 PASS | 13 PASS |
+| control / regresión (ELI-R12) | 4 FAIL / 3 PASS | 7 PASS |
+| control / regresión (ETQ-R12) | 18 FAIL / 11 PASS | 29 PASS |
+| control / regresión (FIN-R12) | 13 FAIL / 8 PASS | 21 PASS |
+| control / regresión (PEN-R12) | 12 FAIL / 9 PASS | 21 PASS |
+| control / regresión (PLA-R12) | 11 FAIL / 7 PASS | 18 PASS |
+| control / regresión (PRI-R12) | 12 FAIL / 10 PASS | 22 PASS |
+| control / regresión (SIM-R12) | 22 FAIL | 22 PASS |
+| control / regresión (VER-R12) | 3 FAIL / 1 NO_APLICA / 3 PASS | 1 NO_APLICA / 6 PASS |
+
+### 18.3 Fichas por hallazgo
+
+Líneas de `app/Mi alimentacion v1.4.html` en el commit final. El detalle completo de cada bloque está en
+`docs/RONDA12_REGISTRO.md`. Las cifras «Antes» son de la copia de 4bcb714 y las de «Después», del código final.
+
+#### R11-01 · Prioridad P0 · factibilidad con el desembolso real
+- **Causa raíz:** `finalizaPlan` entregaba al motor la caja PROPORCIONAL (precio × gramos), no lo que se paga en la tienda
+  (envases completos de lo que falta).
+- **Reproducción:** catálogo real, perfil P01. La semana sale «dentro» con $32.444 aunque la compra real es $59.122 y el
+  máximo $40.649.
+- **Archivo y línea:**
+  - `cotizaPlan` (l. 9887): contrato único;
+  - `finalizaPlan` (l. 9340);
+  - `anotaCaja`;
+  - segundo intento y `noAbarata` en `planificaSemana`.
+- **Solución:** una sola cifra para decidir, el desembolso de la MISMA lista de Compras. Consumo, caja y desembolso van
+  separados y no se suman entre sí.
+- **Antes:** FIN-R12 8/21. **Después:** 21/21.
+- **Control positivo:** semana que cabe → «dentro»; «sin límite» → «sin_limite».
+- **Pruebas adicionales:**
+  - SIM-R12 r4/r5 en 22 perfiles (en 4bcb714, G18 «dentro» con $60.000 ya pagados);
+  - mutación (volver a la caja proporcional) 6/21.
+- **Riesgos:** el desembolso depende de la lista de Compras; sin lista, «no verificable» (nunca «dentro»).
+- **Estado:** corregido y probado.
+
+#### R11-02 / R11-06 · P0 · evidencia de la revisión de etiqueta y productos procesados anotados a mano
+- **Causa raíz:**
+  - una revisión sin presentación valía para cualquier envase (g = ml);
+  - «envasado» solo con código de barras o URL.
+- **Reproducción:** ETQ-R12, 20 casos negativos.
+- **Archivo y línea:**
+  - `evidenciaRevision` (l. 9022);
+  - `esEnvasado` / `procesadoManual` (l. 8958 / 8956; `procRe` l. 8955);
+  - `modalRevisaEtiqueta` (l. 4729).
+- **Solución:** contrato único de evidencia (procedencia, huella, sello, presentación {cant, u}).
+- **Antes:** 11/28 (ETQ-R12 del bloque B; con J.2, 11/29). **Después:** 29/29.
+- **Control positivo:** tres revisiones válidas siguen valiendo.
+- **Pruebas adicionales:** mutaciones 18/28 y 26/28.
+- **Riesgos:** una revisión antigua sin envase pide revisar otra vez (más trabajo, más seguro).
+- **Estado:** corregido.
+
+#### R11-03 · P0 · privacidad global de la interfaz
+- **Causa raíz:** la autorización solo se revisaba al pintar la vista principal.
+- **Reproducción:** PRI-R12, 20 escenarios (bienvenida, ventanas, exportar, portapapeles, respuestas tardías).
+- **Archivo y línea:**
+  - `accesoCerrado` / `ocultaPrivado` / `bienvenidaSiFalta` (l. 1293–1299);
+  - `abreModal`, `avisa`, `confirma`, `modalSync`, exportar.
+- **Antes:** 10/22. **Después:** 22/22.
+- **Control positivo:** la bienvenida aparece con sesión confirmada; exportar sin cambio de cuenta funciona.
+- **Pruebas adicionales:** mutaciones 17/22 y 19/22.
+- **Riesgos:** no se probó con lector de pantalla real.
+- **Estado:** corregido.
+
+#### R11-04 · P0 · cambios que el almacenamiento rechazó
+- **Causa raíz:** con la escritura fallida, el cambio quedaba solo en memoria y un cambio de cuenta lo borraba.
+- **Archivo y línea:** `retiene` (l. 1129), `reintentaRetenidos` (l. 1139), `EN_CURSO`, `avisa`.
+- **Antes:** PEN-R12 9/21. **Después:** 21/21.
+- **Control positivo:** el cambio de cuenta sin fallo sigue igual.
+- **Pruebas adicionales:** mutación D1 10/21.
+- **Riesgos:** si se cierra el navegador con el almacenamiento lleno, lo retenido (sessionStorage) se pierde; el aviso lo dice.
+- **Estado:** corregido.
+
+#### R12-NEW-01 · P0 (nuevo) · un fallo al aplicar lo recibido borraba un gasto de otro equipo
+- **Causa raíz:** `SYNC.est` quedaba con lo combinado aunque no se hubiera aplicado; la vuelta siguiente lo tomaba como
+  «borrado aquí».
+- **Archivo y línea:** `restauraFotoSync` (l. 7154); `SYNC_FOTO = fotoSyncK(k)` (l. 7211).
+- **Antes:** PEN-R12 «fallo ANTES de aplicar» FAIL. **Después:** PASS.
+- **Pruebas adicionales:** mutación D2 20/21.
+- **Estado:** corregido.
+
+#### R11-05 · P1 · importar o recuperar un respaldo revivía compras anuladas y lotes consumidos
+- **Archivo y línea:** `reconciliaCompras` (l. 7064); `finanzasSemana` (l. 6062).
+- **Antes:** COM-R12 3/12 (versión de 12). **Después:** 13/13.
+- **Control positivo:** compra de hoy (E.2 control); compra con boleta (E.2 control 2).
+- **Pruebas adicionales:**
+  - mutaciones E1, E3, E4 y E5 detectadas;
+  - E2 y E6 equivalentes (explicado en el registro).
+- **Estado:** corregido.
+
+#### R12-NEW-02 · P1 (nuevo) · un compromiso eliminado aquí revivía al importar
+- **Solución:** la cola de eliminados cuenta como anulada (`reconciliaCompras(…, eliminados)`).
+- **Pruebas:** COM-R12 «compromiso ELIMINADO»; mutación E3.
+- **Estado:** corregido.
+
+#### R12-NEW-03 · P0 (nuevo; regresión del bloque E) · migración cortada + recarga perdía un lote
+- **Causa raíz:** `reconciliaComprasLocal` guardaba la despensa de fábrica (vacía) durante una migración cortada.
+- **Archivo y línea:** `reconciliaComprasLocal` (l. 7052).
+- **Solución:**
+  - no actúa con `ESQUEMA_ERROR`, en solo lectura ni sobre secciones de fábrica;
+  - compara normalizado.
+- **Antes (4bcb714):** ESQ-R8 PASS. **Con el error (a4a2173):** FAIL ×3. **Después:** PASS ×3.
+- **Pruebas adicionales:** mutaciones E7/E8 (cada defensa sola basta) y E9 (sin las dos) FAIL.
+- **Estado:** corregido.
+
+#### R12-NEW-04 · P1 (nuevo; regresión del bloque E) · compra con boleta tras un marcado anulado perdía su marca
+- **Causa raíz:** `compromisoDeMarca` miraba solo el origen «marcado».
+- **Archivo y línea:** l. 7041.
+- **Antes (4bcb714):** PASS. **Con el error:** COM-R12 12/13. **Después:** 13/13.
+- **Estado:** corregido.
+
+#### R11-07 · P1 · segundo intento del planificador aceptado por su propio resumen
+- **Archivo y línea:** `verificaCandidato` (l. 9255); aceptación en `planificaSemana`.
+- **Antes:** PLA-R12 7/18 (acepta una semana sin el desayuno del lunes). **Después:** 18/18.
+- **Pruebas adicionales:** mutaciones F1, F3 y F4 detectadas; F2 detectada tras agregar F.7b.
+- **Estado:** corregido.
+
+#### R11-08 · P1 · versiones antiguas y service worker
+- **Método:** cliente REAL 4bcb714 en el mismo origen contra el servidor del repositorio.
+- **Antes:** VER-R12 3/7. **Después:** 6 PASS + 1 NO_APLICA.
+- **Decisión pendiente del propietario:** subir el protocolo mínimo en producción (no se hizo).
+- **Riesgos:** un teléfono antiguo que no se actualiza sigue con su código.
+- **Estado:** probado; decisión documentada.
+
+#### R11-09 · P2 · sin el módulo de datos la app no debe arrancar a medias
+- **Pruebas:** comprobación explícita en ESQ-R8 (sin caché, sin red, aviso, datos intactos, recuperación).
+- **Estado:** probado (ya funcionaba; ahora queda una afirmación explícita).
+
+#### R11-10 · P2 · «Eliminados por revisar» mostraba solo 20
+- **Archivo y línea:** `BORR_VER` (l. 7415) y lista en `modalSync`.
+- **Antes:** ELI-R12 3/7. **Después:** 7/7 (0/1/20/21/301 registros, restaurar uno antiguo, teclado).
+- **Pruebas adicionales:** mutación I1 4/7.
+- **Estado:** corregido.
+
+#### R12-NEW-06 · P2 (nuevo) · trampa de foco de las ventanas
+- **Causa raíz:** Tab desde un elemento no recorrible dentro de la ventana volvía al primer control.
+- **Archivo y línea:** l. 1799.
+- **Antes:** ELI-R12 teclado FAIL. **Después:** PASS.
+- **Pruebas adicionales:** mutación I2m 6/7.
+- **Estado:** corregido.
+
+#### R12-NEW-05 · P2 (anterior a la ronda) · máximo semanal sin anotar leído como $0
+- **Archivo y línea:**
+  - `maxSemanaInfo` (l. 905);
+  - `finanzasSemana`;
+  - aviso `data-max-sin-dato` (l. 6282).
+- **Antes:** SIM-R12 G22 «excede». **Después:** «no_verificable» y aviso en pantalla.
+- **Pruebas adicionales:** mutaciones G1a y G1b detectadas.
+- **Estado:** corregido.
+
+#### R12-NEW-07 · P2 (nuevo; regresión del bloque B) · alimento simple anotado a mano tomado como envasado
+- **Causa raíz:** `procesadoManual` buscaba las palabras de proceso dentro de cualquier palabra («Plátanos» contiene
+  «lata»; «Pan amasado» contiene «asad»). Con una alergia en el hogar, la receta quedaba fuera (conservador, no inseguro).
+- **Reproducción:** pytest `test_alergias_sin_falsos_negativos_conocidos` (receta casera con «Plátanos, crudo»); ETQ-R12 J.2.
+- **Archivo y línea:** `procRe` (l. 8955) y `procesadoManual` (l. 8956).
+- **Solución:** la palabra se busca al comienzo de una palabra, con prefijos («pre», «ultra», «semi», «sobre», «re», «en»,
+  «multi», «super», «mini»).
+- **Antes (f4b1100, con el error):** ETQ-R12 28/29 (J.2 falla: plátanos y pan amasado «no»). 4bcb714: J.2 falla por el
+  otro lado (no detectaba ningún procesado). **Después:** 29/29.
+- **Control positivo:** «Choclo en lata», «enlatado», «Arvejas precocidas», «Pollo asado» siguen pidiendo etiqueta.
+- **Riesgos:** un procesado escrito pegado con un prefijo no previsto ya no se detecta por la palabra; siguen las reglas por
+  categoría (Abarrotes, Condimentos, Bebidas, Otros) y por marca.
+- **Estado:** corregido.
+
+### 18.4 Mutaciones (bloque L): cada arreglo se deshizo en una COPIA aislada y se volvió a correr su prueba
+| Mutación | Qué se deshizo | Resultado de la prueba | ¿Detectada? |
+|---|---|---|---|
+| A1 | `finalizaPlan` vuelve a usar la caja proporcional | FIN-R12 6/21 | sí |
+| B1 | sin exigir la presentación revisada | ETQ-R12 18/28 | sí |
+| B2 | «sin código ni URL = no envasado» | ETQ-R12 26/28 | sí |
+| C1 | bienvenida sin la regla de acceso cerrado | PRI-R12 17/22 | sí |
+| C2 | sin `ocultaPrivado` en `cambiaDueno`/`ponBloqueo` | PRI-R12 19/22 | sí |
+| D1 | sin `retiene` | PEN-R12 10/21 | sí |
+| D2 | sin `restauraFotoSync` | PEN-R12 20/21 | sí |
+| E1 | sin reconciliar al importar | COM-R12 3/9 (versión de 9) | sí |
+| E2 | regla «compra antigua» de `finanzasSemana` como en 4bcb714 | COM-R12 12/12 | **no** (mutante equivalente: ningún estado alcanzable la activa; queda como defensa de respaldo) |
+| E3 | sin la cola de eliminados | COM-R12 8/9 (versión de 9) | sí |
+| E4 | sin reconciliar al sincronizar | COM-R12 11/12 | sí |
+| E5 | `reconciliaComprasLocal` no hace nada | COM-R12 10/12 y VER-R12 H.4 falla | sí |
+| E6 | sin reconciliar lo que llega de otra pestaña | COM-R12 12/12, VER-R12 6/6 | **no** (equivalente: una pestaña antigua queda en SOLO LECTURA, comprobado en H.5) |
+| E7 | R12-NEW-03 sin la guarda (con la comparación normalizada) | ESQ-R8 pasa | no por separado: las dos defensas son independientes |
+| E8 | R12-NEW-03 sin la comparación normalizada (con la guarda) | ESQ-R8 pasa | no por separado (igual) |
+| E9 | R12-NEW-03 sin las dos defensas (= a4a2173) | ESQ-R8 10/12 | sí |
+| E10 | R12-NEW-04: `compromisoDeMarca` solo con origen «marcado» | COM-R12 12/13 | sí |
+| F1 | aceptar el segundo intento solo por su resumen (4bcb714) | PLA-R12 12/17 (versión de 17) | sí |
+| F2 | sin la comprobación de comidas | PLA-R12 17/18 (tras agregar F.7b; antes sobrevivía) | sí |
+| F3 | sin la porción de protegidos | PLA-R12 16/17 | sí |
+| F4 | sin la cobertura recalculada | PLA-R12 16/17 | sí |
+| I1 | «Ver más» sin efecto | ELI-R12 4/7 | sí |
+| I2m | trampa de foco como antes | ELI-R12 6/7 | sí |
+| G1a | R12-NEW-05 sin el `sin_dato` | SIM-R12 G22 FAIL («excede» sin aviso) | sí |
+| G1b | R12-NEW-05: el motor no recibe NaN | SIM-R12 G22 FAIL («excede» con aviso) | sí |
+| J2 | R12-NEW-07 deshecho (código de f4b1100) | ETQ-R12 28/29 (J.2) | sí |
+
+Resumen: 26 mutaciones; 22 detectadas por su prueba; E2 y E6 son mutantes equivalentes (no se cuentan como detectadas);
+E7 y E8 muestran que R12-NEW-03 tiene dos defensas que bastan cada una por sí sola (E9 quita las dos y se detecta).
+
+### 18.5 Regresión completa (segunda pasada, commit `b6b7aa2`; `qa/fase3/regresion_r12/`, tabla de `python3 qa/fase3/tabla_regresion_r12.py`)
+| Archivo | total | PASS | FAIL | NOT_RUN | BLOCKED | NO_APLICA | AUSENTE |
+|---|---|---|---|---|---|---|---|
+| repeticion_ESQ-R8 | 12 | 11 | 0 | 0 | 0 | 1 | 0 |
+| repeticion_ronda12 | 160 | 159 | 0 | 0 | 0 | 1 | 0 |
+| resultado_matriz | 34 | 26 | 2 | 5 | 1 | 0 | 0 |
+| resultado_ronda10 | 71 | 71 | 0 | 0 | 0 | 0 | 0 |
+| resultado_ronda11 | 65 | 65 | 0 | 0 | 0 | 0 | 0 |
+| resultado_ronda3 | 102 | 100 | 0 | 1 | 1 | 0 | 0 |
+| resultado_ronda4 | 87 | 82 | 0 | 4 | 1 | 0 | 0 |
+| resultado_ronda5 | 55 | 53 | 0 | 1 | 1 | 0 | 0 |
+| resultado_ronda6 | 81 | 78 | 0 | 1 | 2 | 0 | 0 |
+| resultado_ronda7 | 112 | 111 | 0 | 0 | 1 | 0 | 0 |
+| resultado_ronda8 | 293 | 288 | 0 | 0 | 1 | 3 | 1 |
+| resultado_ronda9 | 55 | 55 | 0 | 0 | 0 | 0 | 0 |
+
+- **ronda12** (después, `qa/fase3/resultado_ronda12.json`): 160 · 159 PASS · 0 FAIL · 1 NO_APLICA. Repetida: igual.
+  Antes (4bcb714, `resultado_ronda12_antes.json`): 55 PASS · 104 FAIL · 1 NO_APLICA.
+- **Matriz de 34 casos:** 26 PASS · 2 FAIL · 5 NOT_RUN · 1 BLOCKED (igual que en la 11.ª ronda). Los 2 FAIL (C01 «Enero
+  completo 2027», C02 «Navegación meses/años») y los NOT_RUN C03/C04 son del calendario 2027, que el mandato prohíbe
+  agregar en esta ronda. T01–T03 NOT_RUN (sin datos reales de ofertas). C06 BLOCKED (móvil y lectores reales).
+- **pytest:** 93 passed · 1 skipped · 0 failed (`regresion_r12/pytest.log`; la prueba de perfiles se corrigió después
+  de la segunda pasada, ver 18.6, y se volvió a correr toda la batería).
+- **Integridad:** `node scripts/integridad.mjs --verificar` → ok. **Tamaño:** 974.039 de 2.097.152 bytes (46,4 %), OK.
+- **Auditoría** (`node scripts/auditoria_app.mjs`, `docs/AUDITORIA_APP.md`): 0 errores de página, contraste 0, botones
+  bajo 44 px 0, letra bajo 11 px 0, CLS 0, LCP 664 ms (Chromium local).
+- **NOT_RUN / BLOCKED / NO_APLICA / AUSENTE (ninguno cuenta como aprobado):** D1 real (ronda3/4/5, NOT_RUN); Safari/WebKit,
+  VoiceOver, TalkBack, NVDA y teléfonos reales (BLOCKED en ronda3–8); zoom de ventana (ronda6, NOT_RUN); calendario y
+  reparto por fechas (ronda4, NOT_RUN); «ingresos» (ronda8, AUSENTE: la función no existe); NO_APLICA de ronda8 (3),
+  ronda12 VER-R12 (1) y ESQ-R8 (1), cubiertos por otros grupos.
+
+Primera pasada (commit `f4b1100`, antes de corregir R12-NEW-07 y las pruebas de 18.8; `regresion_r12/primera_pasada/`):
+
+| Archivo | total | PASS | FAIL | NOT_RUN | BLOCKED | NO_APLICA | AUSENTE |
+|---|---|---|---|---|---|---|---|
+| esq_rep | 12 | 11 | 0 | 0 | 0 | 1 | 0 |
+| matriz | 34 | 26 | 2 | 5 | 1 | 0 | 0 |
+| ronda10 | 71 | 71 | 0 | 0 | 0 | 0 | 0 |
+| ronda11 | 65 | 65 | 0 | 0 | 0 | 0 | 0 |
+| ronda12 | 159 | 158 | 0 | 0 | 0 | 1 | 0 |
+| ronda12_antes | 159 | 55 | 103 | 0 | 0 | 1 | 0 |
+| ronda12_rep | 159 | 158 | 0 | 0 | 0 | 1 | 0 |
+| ronda3 | 102 | 100 | 0 | 1 | 1 | 0 | 0 |
+| ronda4 | 87 | 82 | 0 | 4 | 1 | 0 | 0 |
+| ronda5 | 55 | 53 | 0 | 1 | 1 | 0 | 0 |
+| ronda6 | 81 | 78 | 0 | 1 | 2 | 0 | 0 |
+| ronda7 | 112 | 111 | 0 | 0 | 1 | 0 | 0 |
+| ronda8 | 293 | 281 | 7 | 0 | 1 | 3 | 1 |
+| ronda9 | 55 | 55 | 0 | 0 | 0 | 0 | 0 |
+
+y pytest 88 PASS · 5 FAIL · 1 omitida. Los 12 fallos (7 de ronda8 y 5 de pytest) se explican uno por uno en 18.6.
+
+### 18.6 Fallos de la primera pasada: causa y corrección (ninguno se ocultó)
+| Prueba | Causa | Tipo | Corrección |
+|---|---|---|---|
+| ALI-R8 R7-02 (2) y R7-03 (3) | la revisión del fixture se armaba a mano SIN presentación; el clic esperaba `#cf-si`; la bebida de 1 L no decía ml | prueba desactualizada por R11-02 | revisión por la vía real (`revisionEtiqueta`), clic en `#re-si`, 1 L en ml |
+| SIM-R8 R7-20 y PROP-R8 S2 | alimentos básicos sintéticos con categoría «Otros» (desde R11-06, categoría de ELABORADOS): con alergia el plan quedaba vacío | prueba desactualizada por R11-06 | categoría real; pasan igual en 4bcb714 |
+| pytest planificador (2) | el bloque extraído usa constantes globales nuevas | prueba desactualizada | se toman del HTML |
+| pytest alergias | además de lo anterior, «Plátanos, crudo» se tomaba como envasado | **R12-NEW-07, regresión de la app (bloque B)** | corregido en la app (18.3) |
+| pytest `test_precio_desconocido…` | buscaba el texto del arreglo antiguo | prueba de texto desactualizada por R11-01 | comprueba el contrato nuevo |
+| pytest perfiles (J) | semana con presión: $34.063 + 1 ingrediente sin precio; sin presión: $53.650 con todo cotizado → se queda la sin presión | prueba desactualizada por R11-07 | se acepta «semana sin presión», con «excede» obligatorio |
+| pytest perfiles (todos, tras lo anterior) | la caja guardada es el desembolso en pesos ENTEROS (97.905) y la prueba comparaba con el total sin redondear (97.904,85) | prueba desactualizada por R11-01 | igualdad EXACTA con el total redondeado al peso (o sin redondear, como en 4bcb714); no se amplió ninguna tolerancia |
+
+### 18.7 Tamaño y rendimiento (bloque K): `wc -c`, `gzip -9` y `scripts/tamano_html.mjs`
+| Recurso | 4bcb714 | Ahora | Cambio |
+|---|---|---|---|
+| HTML (`app/Mi alimentacion v1.4.html`) | 931.705 bytes | 974.039 bytes (46,4 % de 2.097.152) | +42.334 (+4,5 %) |
+| HTML con `gzip -9` | 298.345 | 311.957 | +13.612 |
+| Módulo `app/datos/incrustados.js` | 1.336.030 | 1.336.030 (misma huella) | 0 |
+| HTML + módulo | 2.267.735 | 2.310.069 | +42.334 |
+| HTML + módulo con `gzip -9` | 416.407 | 430.726 | +14.319 |
+| Carpeta `app/` completa (3.231 archivos, con imágenes) | 183.088.673 | 183.131.007 | +42.334 (solo cambia el HTML; `sw.js` cambia la etiqueta de caché) |
+| `planificaSemana` (perfil adulto, máximo $40.000, 1.560 recetas, mediana de 5) | 3.834 ms | 3.875 ms | +1 % (medido mientras corría otra suite: cifra orientativa) |
+
+- Riesgo de `cotizaPlan`: arma la lista completa; el planificador lo llama hasta 3 veces por semana armada. La medición de
+  arriba no muestra un costo visible. No se midió en teléfonos.
+- Sin motores paralelos: el dinero sigue en `F3.finanzas`/`finanzasAlternativa` y el desembolso en UN contrato
+  (`cotizaPlan`); la seguridad en `compatibilidad` + `evidenciaRevision`; las copias en `anotaBorrado`/`vuelcaBorrados`.
+
+### 18.8 Pruebas históricas modificadas (diff completo: `qa/fase3/regresion_r12/pruebas_historicas.diff`)
+Ninguna afirmación se borró ni se relajó para conseguir PASS. Cada cambio lleva un comentario «12.ª ronda» en el código.
+| Archivo | Qué cambió | Por qué | ¿Pasa en 4bcb714? |
+|---|---|---|---|
+| `qa/fase3/r11/04_dinero.mjs` | el esperado del planificador usa la compra PENDIENTE de la lista, no `r.caja` | `r.caja` proporcional ERA el error R11-01 | no (18/19): la prueba ahora detecta el error |
+| `qa/fase3/r11/02_etiquetas.mjs` | una revisión sin envase frente a un producto sin tamaño ahora espera NO compatible; se agrega un control con 500 g | era el error R11-02 | no (detecta el error) |
+| `qa/fase3/r9/02_etiquetas.mjs`, `qa/fase3/r8/02_alimentos.mjs` | la galleta anota su envase (200 g); la revisión se crea con `revisionEtiqueta`; el clic espera `#re-si` | desde B, revisar el envase ANOTA la presentación | sí |
+| `qa/fase3/r9/03_rutas.mjs`, `qa/fase3/r8/02_alimentos.mjs` | bebida de 1 L con `unidadMedida:"ml"` | antes g y ml se igualaban (R11-02) | sí |
+| `qa/fase3/r10/01_union.mjs` | «Zapallo QA10 en cubos» → «Zapallo QA10» | la prueba es de unión de campos; «en cubos» es ahora procesado (R11-06) | sí |
+| `qa/fase3/ronda7.mjs`, `qa/fase3/ronda6.mjs` | revisión por la vía real, con envase; en la interfaz se completa `#re-si` | igual que arriba | sí (ALE-R7 14/14, HOG-R7 5/5, ALE-R6 5/5) |
+| `qa/fase3/r8/13_esquemas.mjs` | comprobación EXPLÍCITA nueva de R11-09 (se agregó, nada se quitó) | el mandato la pide aparte | sí |
+| `qa/fase3/r8/15_simulaciones.mjs`, `qa/fase3/r8/16_propiedades.mjs` | los alimentos sintéticos básicos (arroz, lentejas, pollo…) usan su categoría real en vez de «Otros» | desde B «Otros» es categoría de ELABORADOS (R11-06): con alergia el plan quedaba vacío | sí (SIM-R8 54/54, PROP-R8 15 + NA) |
+| `tests/test_db.py` | toma del HTML las constantes globales de seguridad (`PROCESADO`, `PROCESO_EXTRA`, `CAT_PROCESADA`, `miembrosHogar`, `n`); la revisión «envasadoRevisado» lleva su presentación | el bloque extraído ahora las usa | sí |
+| `tests/test_qa_fase2.py` | en vez de buscar el TEXTO del arreglo antiguo de `anotaCaja`, comprueba que use `cotizaPlan` y que el desembolso sea lo pendiente | prueba de texto desactualizada por R11-01; el comportamiento lo prueban FIN-R12 A10 y SIM-R12 r5 | no: comprueba el contrato NUEVO (`cotizaPlan` no existe en 4bcb714) |
+| `tests/qa_perfiles_prueba.mjs`, `tests/test_qa_perfiles.py` | se acepta también «semana sin presión» (`referenciaLibre.usada`), siempre con «excede» y el texto «no encontré un plan adecuado…» | perfil J (menor): la semana con presión costaba $34.063 + 1 ingrediente SIN precio; la sin presión $53.650 con todo cotizado. Lo desconocido no se da por barato (R11-07) | sí |
+
+### 18.9 Lo que NO se probó (no cuenta como aprobado)
+Safari / WebKit, iPhone, Android y cualquier teléfono físico, lectores de pantalla reales (VoiceOver, TalkBack, NVDA) y el
+D1 real de Cloudflare. Todo se probó en Chromium sin interfaz, con servidores locales sobre SQLite en memoria. El calendario
+2027 (C01–C04 de la matriz) está fuera de esta rama por instrucción.
+
+### 18.10 Decisiones pendientes del propietario
+1. **H.2 · versión mínima del protocolo en producción.** No se subió: subirla deja a los teléfonos antiguos sin sincronizar
+   hasta que se actualicen. Hoy una versión antigua que ve datos nuevos queda en SOLO LECTURA (comprobado con el cliente
+   real 4bcb714). Decidir si se quiere además bloquear del lado del servidor.
+2. **Semana con presión de precio que tiene ingredientes SIN precio** (perfil J): hoy se queda la semana con todo cotizado
+   aunque la otra parezca más barata. Es lo que pide la regla «desconocido ≠ barato»; si el propietario prefiere otra cosa
+   (p. ej. mostrar las dos), es un cambio de requisito.
+
+### 18.11 Riesgos conocidos
+- Un teléfono con una versión antigua guardada sin internet sigue con su código hasta actualizarse (no se puede corregir
+  desde la versión nueva).
+- R12-NEW-07: un procesado escrito pegado con un prefijo no previsto no se detecta por la palabra (siguen categoría y marca).
+- El menú barato calcula su compra con sus propios productos (`compraHogarMenu`): no es un plan de recetas.
+- Las mutaciones E2 y E6 son equivalentes: esas líneas quedan como defensa de respaldo sin prueba que las distinga.

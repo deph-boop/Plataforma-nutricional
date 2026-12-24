@@ -1,6 +1,27 @@
 # Progreso
 
-## Estado actual (2026-12-24) — QA FASE 3 · 11.ª RONDA: ESTABILIZACIÓN INTEGRAL (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+## Estado actual (2026-12-24) — QA FASE 3 · 12.ª RONDA: ESTABILIZACIÓN PROFUNDA Y AUDITORÍA INTERNA (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+- Mandato del propietario sobre `4bcb714` + `a57138e`, recibido completo (bloques A a Q).
+- `qa/fase3/ronda12.mjs`, 9 grupos, 160 verificaciones:
+  - en `4bcb714`: 55 PASS / 104 FAIL / 1 NO_APLICA;
+  - en el código final (`b6b7aa2`): 159 PASS / 0 FAIL / 1 NO_APLICA (repetida: igual).
+- Arreglos R11-01 … R11-10 y 7 hallazgos nuevos (R12-NEW-01 … 07; tres eran regresiones de esta misma ronda, encontradas
+  por la auditoría interna y la regresión completa, y corregidas):
+  - dinero: la factibilidad usa el desembolso real de la lista de Compras (`cotizaPlan`); un máximo sin anotar ya no es $0;
+  - etiquetas: una revisión vale solo con la presentación revisada; productos procesados escritos a mano piden etiqueta;
+  - privacidad, cambios que el almacenamiento rechaza, compras/pagos/inventario al importar o sincronizar, segundo intento
+    del planificador, «Eliminados por revisar» completo y con teclado.
+- Regresión (segunda pasada): ronda3 … ronda11 sin ningún FAIL; matriz 26 PASS / 2 FAIL (C01, C02: calendario 2027,
+  prohibido en esta ronda); pytest 93 + 1 omitida; auditoría 0 errores; 26 mutaciones (22 detectadas, 2 equivalentes).
+- HTML 974.039 bytes (46,4 % del límite); módulo de datos sin cambio. Detalle en docs/QA_FASE_3.md §18 y
+  docs/RONDA12_REGISTRO.md.
+- **Próxima acción:**
+  - auditoría independiente del propietario (ChatGPT u otra);
+  - decisiones pendientes: protocolo mínimo en producción (H.2) y semana con ingredientes sin precio (§18.10);
+  - validación externa (Safari/WebKit, lectores de pantalla, teléfonos reales, D1 real);
+  - No fusionar, no publicar y no integrar el PR #5 sin autorización.
+
+## Estado anterior (2026-12-24) — QA FASE 3 · 11.ª RONDA: ESTABILIZACIÓN INTEGRAL (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
 - Mandato del propietario sobre `ec45a95` + `86cc3d4`, recibido completo (bloques A a G).
 - `qa/fase3/ronda11.mjs`, 4 grupos, 65 verificaciones:
   - en `ec45a95`: 18 PASS / 46 FAIL / 1 NO_APLICA;
