@@ -16,8 +16,8 @@ Bitácora REANUDABLE: si la sesión se corta, se sigue desde «Siguiente paso ex
 | B | R11-02/R11-06 evidencia de revisión de etiquetas | corregido y probado (ETQ-R12 28/28; en 4bcb714 11/28) | 041b293 |
 | C | R11-03 privacidad global de la interfaz | corregido y probado (PRI-R12 22/22; en 4bcb714 10/22) | 8e40810 |
 | D | R11-04 cambios pendientes con fallos de almacenamiento + R12-NEW-01 | corregido y probado (PEN-R12 21/21; en 4bcb714 9/21) | 12e054c |
-| E | R11-05 reconciliación compras/pagos/inventario + R12-NEW-02 | corregido y probado (COM-R12 12/12; en 4bcb714 3/12) | (este commit) |
-| F | R11-07 pisoEstricto: ramas de rechazo | pendiente | |
+| E | R11-05 reconciliación compras/pagos/inventario + R12-NEW-02 | corregido y probado (COM-R12 12/12; en 4bcb714 3/12) | a4a2173 |
+| F | R11-07 pisoEstricto: ramas de rechazo | corregido y probado (PLA-R12 18/18; en 4bcb714 7/18) | (este commit) |
 | H | R11-08 versiones antiguas / SW | pendiente | |
 | I | R11-09 / R11-10 | pendiente | |
 | G | simulaciones (20 perfiles) | pendiente | |
@@ -139,8 +139,10 @@ Bitácora REANUDABLE: si la sesión se corta, se sigue desde «Siguiente paso ex
     - E1 (sin reconciliar al importar): 3/9 (versión de 9 comprobaciones), detectada.
     - E3 (sin la cola de eliminados): 8/9, detectada.
     - E4 (sin reconciliar al sincronizar): COM 11/12, detectada.
-    - E5 (`reconciliaComprasLocal` no hace nada): ver tabla del bloque H.
-    - E6 (sin reconciliar lo de otra pestaña): ver tabla del bloque H.
+    - E5 (`reconciliaComprasLocal` no hace nada): COM 10/12 y VER H.4 falla, detectada.
+    - E6 (sin reconciliar lo de otra pestaña): COM 12/12, VER 6/6, **sobrevive**: toda versión que comparte el almacenamiento
+      (prefijo `ma_8/`, desde la 8.ª ronda) pasa a SOLO LECTURA al ver datos de una versión más nueva (comprobado en H.5),
+      así que ninguna pestaña antigua puede escribir la marca. Se deja como defensa de respaldo; mutante equivalente, no detectada.
     - E2 (regla «compra antigua» de `finanzasSemana` como en 4bcb714): COM 12/12, **sobrevive**. Con las capas de
       reconciliación (importar, sincronizar, abrir, cambiar de cuenta, otra pestaña) ningún estado alcanzable deja una marca
       con todas sus compras anuladas, así que esa regla queda como defensa de respaldo. Se informa como mutante equivalente;
@@ -151,9 +153,67 @@ Bitácora REANUDABLE: si la sesión se corta, se sigue desde «Siguiente paso ex
   - ronda7 y ronda6: los 6 fallos eran pruebas con revisiones sin presentación (ver arriba). Ajustadas: ALE-R7 14/14,
     HOG-R7 5/5, ALE-R6 5/5, iguales en 4bcb714.
 
+## Bloque F · R11-07 (P1): segundo intento del planificador (`pisoEstricto`)
+
+- Causa raíz: el segundo intento («semana con presión de precio, pero sin bajar cobertura») se aceptaba con lo que el propio
+  candidato decía de sí mismo: `resumen.porDia` (cobertura), `seguroPlan` y el costo. No se volvía a mirar el plan:
+  - un candidato con una comida o un día menos, con porciones inválidas o con la porción de un menor recortada podía pasar
+    si su resumen decía lo correcto;
+  - el presupuesto (después de pagos y compromisos) no se anotaba;
+  - `noAbarata` y la comparación usaban el costo informado por el candidato.
+- Solución: `verificaCandidato(cand, base)`, en `app/Mi alimentacion v1.4.html` (función junto a `planificaSemana`). Recalcula
+  desde el plan, sin usar el resumen del candidato:
+  - recetas que existen;
+  - seguridad con `compatibilidad` (restricciones de TODOS los integrantes);
+  - cada comida que tenía la semana sin presión sigue llena (días y comidas);
+  - `porcionValida` > 0 en porciones y ajustes;
+  - `repartoComida` sin faltante para ningún protegido;
+  - cobertura con `calculaReceta` × `partePersona`, con las MISMAS tolerancias (2 pp kcal, 1 pp proteína por día; promedio
+    semanal sin bajar, EPS 1e-4). Las tolerancias no cambiaron.
+- Aceptación: solo si TODO eso da sí **y** el desembolso real (`cotizaPlan`: lo que falta comprar, con lo reservado apartado)
+  es menor y no tiene más precios desconocidos. El estado del presupuesto después de pagos y compromisos se anota con el
+  mismo motor (`F3.finanzasAlternativa`); no hay un motor paralelo: `finalizaPlan` sigue decidiendo «dentro/excede».
+- `resumen.segundoIntento` informa cada comprobación por separado (seguridad, cobertura, coberturaResumen,
+  coberturaRecalculada, comidas, porciones, protegidos, costoReal, presupuesto, motivos, desembolso de los dos).
+- Pruebas: `qa/fase3/r12/06_planificador.mjs` (PLA-R12). Se envuelve `planificaSemanaBase` para entregar en el segundo
+  intento un candidato construido con un solo defecto. El candidato siempre MIENTE en su resumen (dice costar $1 y conserva
+  la cobertura de la semana sin presión), así que solo una verificación independiente lo puede rechazar. Escenarios:
+  - F.0a y F.0b: controles positivos (sin y con un integrante de 9 años) que deben aceptarse.
+  - F.1 alergia de un integrante.
+  - F.2 cobertura al 70 %.
+  - F.3 cuesta más.
+  - F.4 excede el presupuesto.
+  - F.5 ingrediente sin precio.
+  - F.6 porción −1.
+  - F.7 omite una comida; F.7b la omite y compensa en otra comida del mismo día (solo «comidas» lo detecta).
+  - F.8 omite el domingo.
+  - F.9 stock reservado reutilizado; F.9b es su control sin reserva.
+  - F.10 receta eliminada.
+  - F.11 porciones de un menor recortadas.
+  - F.12 `noAbarata` con el desembolso real.
+- Prueba ajustada dentro de la ronda (no es histórica): los controles F.0a y F.0b se separaron en comportamiento (se acepta
+  un candidato correcto: debe pasar en 4bcb714 y en la rama) e informe (las comprobaciones nuevas, que solo existen tras el
+  arreglo). F.3 lee el desembolso como `desembolso` o `caja` (en 4bcb714 el mismo número se llamaba `caja`); la comparación
+  no cambió.
+- Resultados PLA-R12 (18 comprobaciones):
+  - 4bcb714: 7/18. Pasan F.0a, F.0b, F.1, F.3, F.9, F.9b y F.10. Fallan F.2, F.4–F.8, F.7b, F.11, F.12 y los 2 informes.
+    En 4bcb714 F.7b ACEPTA la semana sin desayuno del lunes.
+  - Después: 18/18.
+- Mutaciones (copias aisladas):
+  - F1, aceptar como en 4bcb714 (solo el resumen del candidato): 12/17 (versión de 17 comprobaciones, antes de F.7b), detectada.
+  - F2, sin la comprobación de comidas: primero 17/17, **sobrevivió** (F.7 y F.8 los rechazaba la cobertura recalculada).
+    Se agregó F.7b (omite y compensa); con ella F2 da 17/18, detectada.
+  - F3, sin la porción de protegidos: 16/17 (versión de 17), detectada.
+  - F4, sin cobertura recalculada: 16/17 (versión de 17), detectada.
+- Regresión tras el bloque F:
+  - DIN-R11 19/19, DIN-R10 6/6, FIN-R12 21/21, PLA-R7 4/4.
+  - Matriz de 34 casos: 26 PASS, 2 FAIL, 5 NOT_RUN, 1 BLOCKED. La evidencia guardada tenía 25 PASS y 3 FAIL: P02 pasó a PASS.
+    C01 y C02 (calendario de enero de 2027) fallan igual que antes: el calendario 2027 no está en esta rama y el mandato
+    prohíbe agregarlo en esta ronda.
+
 ## Siguiente paso exacto
 
-Bloque F (R11-07): aplicar `parche_f.py` (`verificaCandidato` + segundo intento), correr `r12/06_planificador.mjs` (PLA-R12) antes/después y mutaciones. Luego H (VER-R12 ya escrito), I.2 (`parche_i.py`, ELI-R12), I.1 (ESQ-R8) y G (SIM-R12).
+Bloque H: VER-R12 ya pasa (6/6 + 1 NO_APLICA); escribir la sección H y la decisión H.2. Luego I.2 (`parche_i.py`, ELI-R12), I.1 (ESQ-R8 ×3) y G (SIM-R12).
 
 ## Riesgos conocidos
 

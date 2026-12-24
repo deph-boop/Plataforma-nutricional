@@ -9216,6 +9216,36 @@ function calzaFranja(d, f){
 /* Tolerancias de cobertura (fracción de la meta estimada, con tope 100 %): 2 pp en calorías y 1 pp en proteína.
    Documentadas en docs/QA_FASE_3.md; son de cálculo, no clínicas. */
 const TOL_COB = {kcal:0.02, prot:0.01};
+/* 12.ª ronda (R11-07): comprobación INDEPENDIENTE de un plan candidato del planificador (segundo intento, pisoEstricto).
+   Todo se recalcula desde la EVIDENCIA del plan (recetas guardadas, porciones, reparto entre integrantes, nutrientes por
+   porción de cada receta), con las mismas reglas que ve la persona; no se usa el resumen (porDia, caja, seguridad) que
+   entrega el propio planificador, que podría estar desfasado. Cada condición va por separado, con sus motivos.
+   base = la semana sin presión de precio: lo que ella llena (días y comidas) es obligatorio también en el candidato. */
+function verificaCandidato(cand, base){
+  const pr = S.prefs, plan = (cand && cand.plan) || {}, ref = (base && base.plan) || {}, motivos = [];
+  const llenas = p => Object.keys(p).filter(k=>p[k] && p[k].rec);
+  let existen = true, seguridad = true, porciones = true, protegidos = true;
+  llenas(plan).forEach(k=>{ const s = plan[k], f = String(k).split("|")[1], r = receta(s.rec);
+    if(!r){ existen = false; return; }   // receta eliminada (o que no está en este equipo)
+    if(compatibilidad(r).estricta) seguridad = false;   // restricciones de TODOS los integrantes (compatibilidad usa el hogar)
+    const v = porcionValida(s.porciones);
+    if(v==null || !(v > 0) || (s.ajuste!=null && porcionValida(s.ajuste)==null)){ porciones = false; return; }
+    if(!(f==="Colación" || s.individual)){ const rp = repartoComida(s, f); if(rp.alcanza===false || rp.some(x=>x && x.protegido && x.falta)) protegidos = false; } });
+  const faltan = llenas(ref).filter(k=>!(plan[k] && plan[k].rec)), comidas = faltan.length===0;
+  /* cobertura estimada: nutrientes por porción de cada receta × la parte que come la persona con metas (partePersona) */
+  const m = metas(), seg = !!m.seguro;
+  const nut = p => DIAS.map((_, d)=>{ let k = 0, q = 0; (pr.franjas||[]).forEach(f=>{ const s = p[d+"|"+f]; if(!s || !s.rec) return; const r = receta(s.rec); if(!r) return;
+    const c = (calculaReceta(r, null) || {}).porPorcion || {}, pp = partePersona(s, f); k += n(c.kcal)*pp; q += n(c.prot)*pp; }); return {k, p: q}; });
+  const nc = nut(plan), nb = nut(ref);
+  let cobertura;
+  if(seg) cobertura = nc.every((c,d)=>!(nb[d].k > 0) || c.k >= nb[d].k*(1 - TOL_COB.kcal));
+  else { const ck = x => Math.min(1, x.k/m.kcal), cp = x => Math.min(1, x.p/m.prot), prom = (l, f)=>l.reduce((a,x)=>a + f(x), 0)/l.length, EPS = 1e-4;
+    cobertura = nc.every((c,d)=>ck(c) >= ck(nb[d]) - TOL_COB.kcal && cp(c) >= cp(nb[d]) - TOL_COB.prot) && prom(nc, ck) >= prom(nb, ck) - EPS && prom(nc, cp) >= prom(nb, cp) - EPS; }
+  if(!existen) motivos.push("receta eliminada"); if(!seguridad) motivos.push("seguridad"); if(!comidas) motivos.push("faltan comidas: " + faltan.join(", "));
+  if(!porciones) motivos.push("porciones inválidas"); if(!protegidos) motivos.push("porción de un integrante protegido"); if(!cobertura) motivos.push("cobertura");
+  return {existen, seguridad, comidas, porciones, protegidos, cobertura, ok: existen && seguridad && comidas && porciones && protegidos && cobertura, motivos,
+    nut: nc.map(x=>({k: Math.round(x.k), p: Math.round(x.p*10)/10}))};
+}
 function planificaSemana(modo, evita){
   const maxP = maxSemana(), conPresion = maxP!=null && maxP!==0;
   if(!conPresion) return finalizaPlan(planificaSemanaBase(modo, evita, {}));
@@ -9252,11 +9282,19 @@ function planificaSemana(modo, evita){
   const cajaReal = r => cotiza(r).desembolso;
   const masBarato = (a, b) => { const ca = cotiza(a), cb = cotiza(b); return ca.desembolso!=null && cb.desembolso!=null && ca.desembolso < cb.desembolso && (ca.desembolsoSinPrecio||0) <= (cb.desembolsoSinPrecio||0); };
   if(peorSemana && !peorDia){ const a2 = planificaSemanaBase(modo, evita, {piso: ref, pisoEstricto: true}), c3 = cob(a2), s3 = cobSemana(c3);
-    const okCob = !c3.some((c,d)=>c.ck < ref[d].ck - TOL_COB.kcal || c.cp < ref[d].cp - TOL_COB.prot) && !(s3.k < sL.k - EPS || s3.p < sL.p - EPS);
-    const cA2 = cajaReal(a2), cL = cajaReal(libre), okCaja = masBarato(a2, libre);
-    r2Verif = {seguridad: seguroPlan(a2), cobertura: okCob, costoReal: okCaja, caja: cA2, cajaSinPresion: cL, desembolso: cA2, desembolsoSinPresion: cL,
-      sinPrecio: cotiza(a2).desembolsoSinPrecio, sinPrecioSinPresion: cotiza(libre).desembolsoSinPrecio};
-    if(okCob && r2Verif.seguridad && okCaja){ ajustado = a2; c2 = c3; peorSemana = false; peor = false; } }
+    const okCobResumen = !c3.some((c,d)=>c.ck < ref[d].ck - TOL_COB.kcal || c.cp < ref[d].cp - TOL_COB.prot) && !(s3.k < sL.k - EPS || s3.p < sL.p - EPS);
+    /* 12.ª ronda (R11-07): además de lo que informa el propio candidato, TODO se vuelve a comprobar desde el plan
+       (verificaCandidato): recetas que existen y son seguras para cada integrante, días y comidas obligatorios, porciones
+       válidas, porción exacta de cada protegido y cobertura recalculada. El costo es el DESEMBOLSO real (cotizaPlan: lo que
+       falta comprar, con lo reservado de la despensa ya apartado); con más precios desconocidos no se da por más barato. */
+    const v = verificaCandidato(a2, libre), cA2 = cajaReal(a2), cL = cajaReal(libre), okCaja = masBarato(a2, libre), cot2 = cotiza(a2);
+    /* presupuesto después de pagos y compromisos, con el MISMO motor que finalizaPlan (no se decide aquí: se anota) */
+    let pres2 = null; try{ if(typeof finanzasSemana==="function") pres2 = F3.finanzasAlternativa(finanzasSemana(), cot2.desembolso, cot2.desembolso==null ? 1 : cot2.desembolsoSinPrecio).estado; }catch(e){ pres2 = null; }
+    const okCob = okCobResumen && v.cobertura, okSeg = seguroPlan(a2) && v.seguridad && v.existen;
+    r2Verif = {seguridad: okSeg, cobertura: okCob, costoReal: okCaja, comidas: v.comidas, porciones: v.porciones, protegidos: v.protegidos,
+      coberturaResumen: okCobResumen, coberturaRecalculada: v.cobertura, presupuesto: pres2, motivos: v.motivos.concat(okCaja ? [] : ["no baja el desembolso real"]),
+      caja: cA2, cajaSinPresion: cL, desembolso: cA2, desembolsoSinPresion: cL, sinPrecio: cot2.desembolsoSinPrecio, sinPrecioSinPresion: cotiza(libre).desembolsoSinPrecio, nut: v.nut};
+    if(okCob && okSeg && v.comidas && v.porciones && v.protegidos && okCaja){ ajustado = a2; c2 = c3; peorSemana = false; peor = false; } }
   const noAbarata = !masBarato(ajustado, libre);   // 12.ª ronda: la semana con presión de precio se usa solo si su DESEMBOLSO real es menor
   const r = peor || noAbarata ? libre : ajustado;
   r.resumen.suficienciaProtegida = peor;

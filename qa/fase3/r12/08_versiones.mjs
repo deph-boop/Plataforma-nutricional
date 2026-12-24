@@ -71,7 +71,7 @@ export default h => {
         /* el equipo antiguo sigue con SU código: lo que muestra no se puede cambiar desde aquí (se informa, no se exige; ver H.2) */
         return {ok: cB0.marcado && cA.n===1 && cA.anulados===1 && !cA.marcado && cA.msp===0 && cC && cC.n===1 && !cC.marcado && cC.msp===0,
           det: {antiguoAntes: cB0, nuevo: cA, tercerEquipoNuevo: cC, antiguoDespues: cB, limitacion: "el equipo con la versión anterior muestra lo que calcula su propio código hasta que se actualiza"}}; } finally{ await cierra(E.A, E.B); } });
-    await paso(cs, "H.5 · PESTAÑA ANTIGUA abierta (4bcb714) en el mismo navegador: vuelve a marcar «comprado» una compra que la pestaña nueva ya anuló → la pestaña nueva no la cobra y la deja sin marcar; la corrección llega también a la pestaña antigua", async ()=>{
+    await paso(cs, "H.5 · PESTAÑA ANTIGUA abierta (4bcb714) en el mismo navegador: vuelve a marcar «comprado» una compra que la pestaña nueva ya anuló → la pestaña antigua queda en SOLO LECTURA (vio datos de una versión más nueva) y no puede guardarlo; la pestaña nueva no la cobra, lo guardado queda sin marca y la pestaña antigua al recargar ve la corrección", async ()=>{
       const E = await abre(nav, base); let V = null; try{
         await prep(E.pag);
         await E.pag.evaluate(()=>{ __adulto(); S.compras = {marcados:[], quitados:[], compromisos:[]}; S.despensa = []; __alim({id:"qa12v-t", nombre:"Avena QA12V", cat:"Cereales", kcal:380, prot:13});
@@ -82,6 +82,9 @@ export default h => {
         const enAntigua = await V.evaluate(()=>listaCompromisos().filter(c=>c.alim==="qa12v-t").length);
         await V.evaluate(()=>{ S.compras.marcados = (S.compras.marcados||[]).concat("qa12v-t"); guardar("compras"); });
         await espera(1500);
+        const diag = {antigua: await V.evaluate(()=>({dueno: typeof DUENO!=="undefined" ? DUENO : null, pre: typeof ALM_PRE!=="undefined" ? ALM_PRE : null, solo: typeof SOLO_LECTURA!=="undefined" ? SOLO_LECTURA : null,
+            claves: Object.keys(localStorage).filter(k=>/compras/.test(k)).map(k=>[k, ((JSON.parse(localStorage.getItem(k))||{}).marcados||[]).length]), err: (window.__errV||[]).slice(0,3)})),
+          nueva: await E.pag.evaluate(()=>({dueno: DUENO, pre: ALM_PRE}))};
         /* ¿se estabiliza? se cuentan las escrituras de «compras» que ve la pestaña nueva en los 3 s siguientes (un ida y vuelta
            sin fin entre la pestaña antigua y la nueva sería un error) */
         await E.pag.evaluate(()=>{ window.__escr = 0; addEventListener("storage", e=>{ if(e.key && /\/compras$/.test(e.key)) window.__escr++; }); });
@@ -89,9 +92,9 @@ export default h => {
         const cN = await E.pag.evaluate(()=>__comp("qa12v-t")), cVmem = await V.evaluate(()=>__comp("qa12v-t"));
         const guardado = await E.pag.evaluate(()=>{ const v = ALM.get("compras") || {}; return (v.marcados||[]).includes("qa12v-t"); });
         await recarga(V); await prep(V); const cVrec = await V.evaluate(()=>__comp("qa12v-t"));
-        return {ok: enAntigua===1 && !cN.marcado && cN.msp===0 && !guardado && !cVrec.marcado && escrituras <= 2,
+        return {ok: enAntigua===1 && !!diag.antigua.solo && !cN.marcado && cN.msp===0 && !guardado && !cVrec.marcado && escrituras <= 2,
           det: {versionAntigua: vV, compromisoVistoPorLaAntigua: enAntigua, nueva: cN, guardadoConMarca: guardado, antiguaTrasRecargar: cVrec, escriturasEn3s: escrituras,
-            antiguaEnMemoria: cVmem, limitacion: "mientras no se recarga, la pestaña antigua muestra lo que tiene en memoria su propio código"}};
+            antiguaEnMemoria: cVmem, diag, errV: V.__err ? V.__err.slice(0, 3) : null, limitacion: "mientras no se recarga, la pestaña antigua muestra lo que tiene en memoria su propio código"}};
       } finally{ if(V) await V.close().catch(()=>{}); await cierra(E); } });
     // HTML antiguo + módulo nuevo: en esta ronda el módulo de datos NO cambió (misma huella): el caso no existe entre 4bcb714 y esta rama
     { const sha = b => crypto.createHash("sha256").update(b).digest("hex");
