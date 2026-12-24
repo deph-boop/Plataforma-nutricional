@@ -765,8 +765,15 @@ const F3 = (()=>{
        comparaba con el bruto). fin.reservaPct null = reserva inválida → la alternativa tampoco es verificable. */
     const f = finanzas({maximo: fin.maximo, pagado: fin.pagado, pendiente: compraAlt, pendienteDesconocidos: cuenta(desconocidos) + cuenta(fin.compromisosDesconocidos), marcadoSinPago: fin.marcadoSinPago,
       reservaPct: fin.reservaInvalida ? NaN : (fin.reservaPct==null ? 0 : fin.reservaPct)});
-    const dudas = cuenta(fin.compromisosRevision) + cuenta(fin.nPorRevisar) + cuenta(fin.porRevisarDesconocidos) + (fin.pagado==null ? 1 : 0);
-    f.dudas = dudas; f.porRevisar = fin.porRevisar ?? null; f.importePorRevisar = f.porRevisar;
+    /* 13.ª ronda (R12-01): TODAS las incertidumbres del período, en un solo lugar y por tipo. Antes faltaban los gastos de
+       monto desconocido y los sin fecha (finanzasSemana los cuenta en fin.gastosDesconocidos): con máximo 40.000, pagado
+       30.000, otro gasto sin monto y una compra de 5.000, la alternativa decía «dentro» y exacta. */
+    const dudasTipo = {compromisosPorRevisar: cuenta(fin.compromisosRevision), boletasPorRevisar: cuenta(fin.nPorRevisar),
+      boletasSinMonto: cuenta(fin.porRevisarDesconocidos), gastosDesconocidos: cuenta(fin.gastosDesconocidos), pagosDesconocidos: fin.pagado==null ? 1 : 0};
+    const dudas = Object.values(dudasTipo).reduce((a, v)=>a + v, 0);
+    f.dudas = dudas; f.dudasTipo = dudasTipo; f.gastosSinFecha = fin.gastosSinFecha ?? 0; f.porRevisar = fin.porRevisar ?? null; f.importePorRevisar = f.porRevisar;
+    /* con dudas, un exceso calculado con lo conocido es «al menos»: nunca exacto */
+    if(dudas && f.estado==="excede"){ f.exacto = false; f.compra = {...f.compra, exacto:false}; }
     /* también SIN LÍMITE: con dudas en el período la alternativa queda «sin límite · incompleta», no aprobada */
     if(dudas && f.estado==="dentro"){ f.estado = "incompleta"; f.exacto = false; f.compra = {...f.compra, estado:"incompleta", exacto:false}; }
     if(dudas && f.estado==="sin_limite"){ f.estado = "sin_limite_incompleta"; f.exacto = false; f.compra = {...f.compra, estado:"sin_limite_incompleta", exacto:false}; }
@@ -10002,7 +10009,12 @@ function estadoAlternativa(resumenAlt, compraAlt, desconocidos, plan){
 function pastillaAlternativa(e){
   const cls = e.estado==="apto" ? "pastilla ok" : e.estado==="insuficiente" || e.estado==="fuera_presupuesto" ? "pastilla mal" : "pastilla aviso";
   const fin = e.finanzas;
-  return `<span class="${cls}" data-estado-alt="${esc(e.estado)}" data-alt-exceso="${fin.estado==="excede" ? fin.excesoMin : 0}">${esc(TXT_ESTADO_PLAN[e.estado] || e.estado)}</span>${fin.estado==="excede" ? ` <span class="chico">con lo ya pagado (${clp(fin.pagado||0)}) supera tu máximo en ${fin.exacto ? "" : "al menos "}${clp(fin.excesoMin)}</span>` : ""}`;
+  /* 13.ª ronda (R12-01): el estado FINANCIERO de la alternativa queda visible aunque el nutricional mande en la pastilla
+     (antes «Plan no confirmado» tapaba que el presupuesto tampoco se podía confirmar por un gasto de monto desconocido) */
+  const nd = fin.dudas || 0, dudaTxt = nd ? ` (${nd} monto${nd>1?"s":""} desconocido${nd>1?"s":""} o por revisar)` : "";
+  const finTxt = fin.estado==="excede" ? ` <span class="chico">con lo ya pagado (${clp(fin.pagado||0)}) supera tu máximo en ${fin.exacto ? "" : "al menos "}${clp(fin.excesoMin)}</span>`
+    : ["incompleta","sin_limite_incompleta","no_verificable"].includes(fin.estado) ? ` <span class="chico">presupuesto sin confirmar${dudaTxt}</span>` : "";
+  return `<span class="${cls}" data-estado-alt="${esc(e.estado)}" data-alt-fin="${esc(fin.estado||"")}" data-alt-exceso="${fin.estado==="excede" ? fin.excesoMin : 0}">${esc(TXT_ESTADO_PLAN[e.estado] || e.estado)}</span>${finTxt}`;
 }
 const TXT_ESTADO_PLAN = {incompatible:"No cumple tus restricciones", incompleto:"Plan incompleto", apto:"Plan apto", no_confirmado:"Plan no confirmado", insuficiente:"Plan insuficiente", fuera_presupuesto:"Fuera de tu presupuesto",
   presupuesto_no_confirmado:"Presupuesto no confirmado", no_vigente:"Plan no vigente"};
