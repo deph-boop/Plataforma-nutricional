@@ -13,8 +13,8 @@ Bitácora REANUDABLE: si la sesión se corta, se sigue desde «Siguiente paso ex
 | Bloque | Hallazgo | Estado | Commit |
 |---|---|---|---|
 | A | R11-01 factibilidad con desembolso real | corregido y probado (FIN-R12 21/21; en 4bcb714 8/21) | f39e2b0 |
-| B | R11-02/R11-06 evidencia de revisión de etiquetas | corregido y probado (ETQ-R12 28/28; en 4bcb714 11/28) | (este commit) |
-| C | R11-03 privacidad global de la interfaz | pendiente | |
+| B | R11-02/R11-06 evidencia de revisión de etiquetas | corregido y probado (ETQ-R12 28/28; en 4bcb714 11/28) | 041b293 |
+| C | R11-03 privacidad global de la interfaz | corregido y probado (PRI-R12 22/22; en 4bcb714 10/22) | (este commit) |
 | D | R11-04 cambios pendientes con fallos de almacenamiento | pendiente | |
 | E | R11-05 reconciliación compras/pagos/inventario | pendiente | |
 | F | R11-07 pisoEstricto: ramas de rechazo | pendiente | |
@@ -61,9 +61,28 @@ Bitácora REANUDABLE: si la sesión se corta, se sigue desde «Siguiente paso ex
   - `r10/01_union.mjs`: «Zapallo QA10 en cubos» → «Zapallo QA10» (la prueba es de unión de campos; «en cubos» ahora es procesado).
 - Regresión del bloque: ETQ-R11 18/18, ETQ-R10 12/12, MEZ-R10 30/30, ETQ-R9 17/17, RUT-R9 7/7.
 
+## Bloque C · R11-03 (P0)
+
+- Causa raíz: la autorización se revisaba solo al pintar `#vista` (`render`). `iniciar` abría la bienvenida aunque la sesión
+  hubiera quedado bloqueada; `bloqueaPestana` cerraba solo `#modal`; la verificación de sesión fijaba el bloqueo sin cerrar
+  nada; `cambiaDueno` no cerraba ventanas de la cuenta anterior; exportar, crear código y conectar con código seguían después
+  de un `await` aunque la cuenta hubiera cambiado; `CUENTA` (nombre de usuario) quedaba con la cuenta anterior; un aviso diferido
+  se abría sobre la pantalla bloqueada.
+- Solución (una sola regla, sin motor paralelo): `accesoCerrado()`, `ocultaPrivado()` (cierra bienvenida, ventanas y textos
+  exportados), `ponBloqueo()` (bloqueo + `CUENTA_GEN++` + ocultar), `bienvenidaSiFalta()` (solo con sesión confirmada; se vuelve a
+  ofrecer al recuperar la sesión). `abreModal`, `avisa`, `confirma` (además no ejecuta una confirmación de otra cuenta),
+  `pideNumero`, `compartirTexto` (no copia si cambió la cuenta), `modalSync`, `abreBienvenida`, exportar respaldo/CSV, crear y
+  conectar código revisan `accesoCerrado`/`mismaCuenta`. `verificaSesion` fija `CUENTA` de la sesión confirmada; `cargaCuenta`
+  ignora respuestas antiguas.
+- Pruebas: `qa/fase3/r12/03_privacidad.mjs` (PRI-R12, 22): DOM completo (outerHTML con atributos), valores de controles, título,
+  lo mostrado un instante, almacenamiento fuera de A, descargas simuladas y portapapeles. Los 20 escenarios de C.3 + 2 controles
+  positivos (bienvenida con sesión confirmada; exportación sin cambio). Nota: con la pestaña BLOQUEADA el propietario activo
+  sigue siendo A (diseño de la 11.ª ronda, R10-07): sus datos quedan en memoria y en su espacio sin mostrarse.
+- Regresión del bloque: CTA-R11 19/19, COL-R11 9/9, SES-R10 4/4, COL-R10 16/16, IMP-R10 3/3, TAB-R9 20/20, CTA-R9 11/11.
+
 ## Siguiente paso exacto
 
-Bloque C (R11-03): autorización global (bienvenida, ventanas, avisos, exportar, código de sincronización) y `r12/03_privacidad.mjs`.
+Mutaciones del bloque C (C1: sin la regla en la bienvenida; C2: sin ocultaPrivado) y bloque D (R11-04): parche `RETENIDOS` por propietario y `r12/04_pendientes.mjs`.
 
 ## Riesgos conocidos
 

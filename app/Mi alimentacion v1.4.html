@@ -1175,6 +1175,7 @@ function guardaPendienteYa(){ let ok = true; Object.keys(sucio).forEach(c=>{ if(
 function cambiaDueno(nuevo){
   if(!nuevo || nuevo===DUENO) return false;
   CUENTA_GEN++;   // 11.ª ronda (R10-07): toda operación iniciada con el propietario anterior (importar, guardar diferido…) queda cancelada
+  ocultaPrivado();   // 12.ª ronda (R11-03): ninguna ventana, bienvenida ni texto exportado del propietario anterior queda a la vista
   vuelcaBorrados(); if(guardaColaBorrados()) BORR_PEND = BORR_PEND.filter(x=>x.dueno!==DUENO);   // 9.ª ronda (R8-05) · 10.ª (R9-10): lo de esta cuenta queda guardado en ESTA cuenta · 11.ª (R10-04): si no se pudo guardar, sigue en memoria (atada a SU cuenta)
   guardaPendienteYa(); sucio = {};
   if(typeof SYNC_GEN!=="undefined") SYNC_GEN++;
@@ -1231,11 +1232,23 @@ const leeSesionLocal = () => { try{ return JSON.parse(localStorage.getItem(ALM_P
 function anotaCuentaDueno(){ if(!CUENTA_H) return; const m = leeMapaAcceso(); m[CUENTA_H] = DUENO;
   try{ localStorage.setItem(ALM_PRE + "cuentas_acceso", JSON.stringify(m)); }catch(e){}
   if(DUENO!=="sin_sesion" && !ALM.raw("cuenta_acceso")) ALM.set("cuenta_acceso", CUENTA_H); }
+/* 12.ª ronda (R11-03): la autorización es una condición GLOBAL de la interfaz, no solo de la pantalla principal. Con la pestaña
+   bloqueada (sesión sin confirmar, salida pendiente, otra cuenta en otra pestaña) o al cambiar de propietario: se cierran la
+   bienvenida, toda ventana y lo exportado en pantalla; no se abre ninguna ventana nueva (abreModal, avisa, confirma,
+   compartirTexto, modalSync, abreBienvenida lo revisan) y toda operación empezada antes (CUENTA_GEN) queda cancelada. */
+const accesoCerrado = () => !!BLOQUEO_PESTANA;
+function ocultaPrivado(){
+  const b = document.getElementById("bienv"); if(b){ b.remove(); try{ document.body.style.overflow = ""; BV = -1; }catch(e){} }
+  const c = document.getElementById("capa"); if(c && c.innerHTML){ try{ if(DICTADO) DICTADO.abort(); DICTADO = null; }catch(e){} c.innerHTML = ""; try{ fondoInerte(false); }catch(e){} }
+  document.querySelectorAll("textarea[data-exportado]").forEach(e=>e.remove()); }
+function ponBloqueo(b){ BLOQUEO_PESTANA = b; CUENTA_GEN++; ocultaPrivado(); }
+function bienvenidaSiFalta(){ const bv = (S.prefs && S.prefs.bienvenida) || {};
+  if(!accesoCerrado() && !bv.hecho && !bv.cerrada && !document.getElementById("bienv")) abreBienvenida(bv.paso||0, modoBV(bv)); }
 function bloqueaPestana(motivo){
   if(BLOQUEO_PESTANA && !BLOQUEO_PESTANA.temporal) return;
-  guardaPendienteYa(); sucio = {}; CUENTA_GEN++;                     // lo pendiente de ESTA pestaña queda en SU dueño
+  guardaPendienteYa(); sucio = {};                                   // lo pendiente de ESTA pestaña queda en SU dueño
   if(typeof SYNC_GEN!=="undefined") SYNC_GEN++; if(typeof SYNC_PROG!=="undefined") clearTimeout(SYNC_PROG);   // nada más sube ni baja
-  BLOQUEO_PESTANA = {motivo}; const m = document.getElementById("modal"); if(m) m.remove(); try{ render(); }catch(e){} }
+  ponBloqueo({motivo}); try{ render(); }catch(e){} }
 /* 11.ª ronda (R10-07): la respuesta del servidor de cuentas se lee con cuidado. Solo dos respuestas dicen que NO hay sistema
    de cuentas: {abierto:true} (aún no se creó ninguna cuenta) y 404 (este servidor no tiene esa ruta: archivo local o
    servidor de prueba). Un 500, un 503, una respuesta que no se entiende o un tiempo agotado con internet son ERRORES: no
@@ -1244,7 +1257,7 @@ async function preguntaSesion(){
   try{ const r = await Promise.race([fetch("api/auth/yo", {cache:"no-store", credentials:"same-origin"}), new Promise((_, no)=>setTimeout(()=>no(new Error("tiempo")), 8000))]);
     let j = null; try{ j = await r.json(); }catch(e){}
     if(r.status===401) return {estado:"sin_sesion"};
-    if(r.ok && j && typeof j.usuario==="string" && j.usuario) return {estado:"usuario", usuario: j.usuario, rol: j.rol || null};
+    if(r.ok && j && typeof j.usuario==="string" && j.usuario) return {estado:"usuario", usuario: j.usuario, rol: j.rol || null, datos: j};
     if(r.ok && j && j.abierto===true) return {estado:"sin_cuentas"};
     if(r.status===404) return {estado:"sin_cuentas"};
     return {estado:"error", status: r.status};
@@ -1257,7 +1270,7 @@ async function cierraEnServidor(){
 let REINTENTO_SESION = null;
 async function verificaSesion(){
   const g0 = ++SESION_GEN, ligada = ALM.raw("cuenta_acceso") ? ALM.get("cuenta_acceso") : null;
-  if(ligada){ BLOQUEO_PESTANA = {motivo:"verificando", temporal:true}; try{ render(); }catch(e){} }
+  if(ligada){ ponBloqueo({motivo:"verificando", temporal:true}); try{ render(); }catch(e){} }
   let s = await preguntaSesion(); const ses = leeSesionLocal();
   if(g0!==SESION_GEN) return s;   // otra verificación más nueva decide
   /* la persona CERRÓ la sesión en este navegador y el aviso al servidor no llegó (sin red): la cookie que quedó no vuelve
@@ -1271,21 +1284,23 @@ async function verificaSesion(){
     if(destino && espacioDeOtraCuenta(destino, h)) destino = null;   // el mapa apuntaba a un espacio que pertenece a otra cuenta
     if(!destino) destino = DUENO!=="sin_sesion" && !espacioDeOtraCuenta(DUENO, h) ? DUENO : "a-" + h.slice(2);
     if(destino!==DUENO){ CUENTA_H = null; cambiaDueno(destino); }
+    CUENTA = s.datos || {usuario: s.usuario, rol: s.rol};   // 12.ª ronda (R11-03): el nombre de cuenta es el de ESTA sesión (antes quedaba el de la anterior)
     CUENTA_H = h; SESION_OK = true; anotaCuentaDueno(); try{ localStorage.setItem(ALM_PRE + "sesion", JSON.stringify({cerrada:false, h, t: Date.now()})); }catch(e){} }
-  else if(s.estado==="sin_sesion" || s.estado==="salida_pendiente"){ CUENTA_H = null; SESION_OK = false;
+  else if(s.estado==="sin_sesion" || s.estado==="salida_pendiente"){ CUENTA_H = null; SESION_OK = false; CUENTA = null;
     if(ligada || (ses && ses.cerrada) || DUENO.startsWith("a-")) cambiaDueno("sin_sesion");
-    if(s.estado==="salida_pendiente"){ BLOQUEO_PESTANA = {motivo:"No pude cerrar la sesión en el servidor (sin respuesta). Por tu privacidad no muestro datos de ninguna cuenta hasta lograrlo."};
-      REINTENTO_SESION = setTimeout(()=>verificaSesion().then(()=>{ try{ render(); }catch(e){} }), 30000); } }
-  else if(s.estado==="sin_cuentas"){ SESION_OK = true;
+    if(s.estado==="salida_pendiente"){ ponBloqueo({motivo:"No pude cerrar la sesión en el servidor (sin respuesta). Por tu privacidad no muestro datos de ninguna cuenta hasta lograrlo."});
+      REINTENTO_SESION = setTimeout(()=>verificaSesion().then(()=>{ try{ render(); bienvenidaSiFalta(); }catch(e){} }), 30000); } }
+  else if(s.estado==="sin_cuentas"){ SESION_OK = true; CUENTA = null;
     /* el servidor dice que no hay cuentas, pero este espacio pertenece a una: no se muestra (no hay a quién confirmar) */
     if(ligada) cambiaDueno("sin_sesion"); }
   else {   // error del servidor o sin red: no se confirma a nadie
-    SESION_OK = false;
+    SESION_OK = false; CUENTA = null;
     const continua = s.estado==="sin_red" && ligada && ses && !ses.cerrada && ses.h===ligada;
-    if(ligada && !continua){ BLOQUEO_PESTANA = {motivo: s.estado==="sin_red" ? "Sin conexión no puedo confirmar tu sesión." : "No pude confirmar tu sesión con el servidor" + (s.status ? " (error " + s.status + ")" : "") + "."};
-      REINTENTO_SESION = setTimeout(()=>verificaSesion().then(()=>{ try{ render(); }catch(e){} }), 30000); }
+    if(ligada && !continua){ ponBloqueo({motivo: s.estado==="sin_red" ? "Sin conexión no puedo confirmar tu sesión." : "No pude confirmar tu sesión con el servidor" + (s.status ? " (error " + s.status + ")" : "") + "."});
+      REINTENTO_SESION = setTimeout(()=>verificaSesion().then(()=>{ try{ render(); bienvenidaSiFalta(); }catch(e){} }), 30000); }
     else if(continua) REINTENTO_SESION = setTimeout(()=>verificaSesion(), 30000); }
   if(BLOQUEO_PESTANA && BLOQUEO_PESTANA.temporal) BLOQUEO_PESTANA = null;
+  try{ pintaSugTab(); }catch(e){}
   return s; }
 function cierraSesionAcceso(){
   try{ localStorage.setItem(ALM_PRE + "sesion", JSON.stringify({cerrada:true, t: Date.now()})); }catch(e){}
@@ -1701,6 +1716,7 @@ function selectorDe(e){ if(!e || e===document.body) return null; if(e.id) return
 function midaBarras(){ const r = document.documentElement.style, n = document.querySelector("nav.tabs"), h = document.querySelector("header.top");
   if(n) r.setProperty("--alto-barra", n.offsetHeight + "px"); if(h) r.setProperty("--alto-cab", h.offsetHeight + "px"); }
 function abreModal(html){
+  if(accesoCerrado()){ ocultaPrivado(); return false; }   // 12.ª ronda (R11-03)
   const yaAbierto = !!$("#modal"); // al refrescar un modal abierto no se repite la animación
   if(!yaAbierto){ MODAL_ORIGEN = document.activeElement; MODAL_ORIGEN_SEL = selectorDe(MODAL_ORIGEN); }
   $("#capa").innerHTML = `<div class="modal${yaAbierto?" quieto":""}" id="modal"><div class="hoja" role="dialog" aria-modal="true"><div class="agarre"></div>${html}</div></div>`;
@@ -1778,6 +1794,7 @@ function ponDictado(raiz){
 }
 /* Diálogos propios: el visor de la app bloquea alert, confirm y prompt del navegador */
 function avisa(msg){
+  if(accesoCerrado()) return;   // 12.ª ronda (R11-03): un aviso diferido no aparece sobre una pestaña bloqueada
   const hoja = document.querySelector("#modal .hoja");
   if(hoja){
     let a = hoja.querySelector(".aviso-modal");
@@ -1789,12 +1806,14 @@ function avisa(msg){
   $("#av-ok").addEventListener("click", cierraModal);
 }
 function confirma(msg, si, textoSi){
+  if(accesoCerrado()) return; const marca = marcaCuenta();   // 12.ª ronda (R11-03): una confirmación de OTRA cuenta o sesión no se ejecuta
   abreModal(`<p style="margin:.2rem 0 1rem">${esc(msg)}</p>
     <div class="grid2"><button class="btn gris" id="cf-no">Cancelar</button><button class="btn peligro" id="cf-si">${esc(textoSi || "Seguir")}</button></div>`);
   $("#cf-no").addEventListener("click", cierraModal);
-  $("#cf-si").addEventListener("click", ()=>{ cierraModal(); si(); });
+  $("#cf-si").addEventListener("click", ()=>{ cierraModal(); if(mismaCuenta(marca)) si(); });
 }
 function pideNumero(titulo, valor, ok){
+  if(accesoCerrado()) return;
   abreModal(`<h2>${esc(titulo)}</h2><input id="pn-v" type="number" inputmode="numeric" value="${esc(valor)}">
     <div class="grid2" style="margin-top:.9rem"><button class="btn gris" id="pn-no">Cancelar</button><button class="btn" id="pn-ok">Guardar</button></div>`);
   const inp = $("#pn-v"); inp.focus(); inp.select();
@@ -5595,12 +5614,14 @@ function tablaCSV(tipo){
   return [];
 }
 async function exportaCSV(tipo){
+  if(accesoCerrado()) return; const marca = marcaCuenta();   // 12.ª ronda (R11-03)
   const filas = tablaCSV(tipo);
   if(filas.length<=1){ avisa("No hay datos para exportar todavía."); return; }
   const texto = "﻿" + filas.map(f=>f.map(celdaCSV).join(";")).join("\r\n");
   const nombre = `${tipo}-${hoyISO()}.csv`;
   let dl = null;
   try{ dl = (window.claude && claude.use) ? await claude.use("downloads") : null; }catch(e){ dl = null; }
+  if(!mismaCuenta(marca)){ avisa("Cambió la cuenta o la sesión mientras preparaba el archivo: no exporté nada."); return; }
   if(dl && dl.save){ try{ await dl.save({filename:nombre, data:texto}); return; }catch(e){} }
   try {
     const url = URL.createObjectURL(new Blob([texto], {type:"text/csv;charset=utf-8"}));
@@ -5636,11 +5657,12 @@ function tarjetaLogros(){
 /* ---------- compartir texto (§25 lista, §31 receta) ----------
    1) menú de compartir del teléfono; 2) copiar al portapapeles; 3) si nada funciona, el texto en pantalla para copiarlo a mano. */
 function compartirTexto(titulo, texto){
+  if(accesoCerrado()) return; const marca = marcaCuenta();
   const muestra = () => { abreModal(`<h2>${esc(titulo)}</h2><p class="chico">Mantén presionado para copiar:</p>
     <textarea readonly style="width:100%;min-height:16rem;font-size:var(--t2)">${esc(texto)}</textarea>
     <button class="btn gris bloque" id="ct-cierra" style="margin-top:.5rem">Cerrar</button>`);
     $("#ct-cierra").addEventListener("click", cierraModal); };
-  const copia = () => (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(texto) : Promise.reject())
+  const copia = () => (!mismaCuenta(marca) ? Promise.reject(new Error("otra cuenta")) : navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(texto) : Promise.reject())
     .then(()=>avisa("Copiado. Pégalo donde quieras (WhatsApp, notas…)."), muestra);
   try {
     if(navigator.share) return navigator.share({title: titulo, text: texto}).catch(e=>{ if(!e || e.name!=="AbortError") copia(); });
@@ -7233,6 +7255,7 @@ function textoEstadoSync(){
 }
 // SYNC-FIN
 function modalSync(msg){
+  if(accesoCerrado()) return; const marcaSync = marcaCuenta();   // 12.ª ronda (R11-03): crear, conectar o copiar solo con la cuenta que abrió la ventana
   const activo = !!SYNC.codigo;
   abreModal(`<h2>🔄 Sincronizar entre equipos</h2>
     ${activo ? `<p class="chico">Este equipo está conectado. Para ver los mismos datos en tu otro teléfono o computador, abre la app allí → Mi perfil → Sincronizar, y escribe este código:</p>
@@ -7257,7 +7280,7 @@ function modalSync(msg){
   $("#sy-cierra").addEventListener("click", ()=>{ cierraModal(); render(); });
   if(activo){
     $("#sy-copia").addEventListener("click", async ()=>{
-      try{ await navigator.clipboard.writeText(SYNC.codigo); dice("Código copiado."); }catch(e){ compartirTexto("Código de sincronización", SYNC.codigo); } });
+      if(!mismaCuenta(marcaSync)) return; try{ await navigator.clipboard.writeText(SYNC.codigo); dice("Código copiado."); }catch(e){ compartirTexto("Código de sincronización", SYNC.codigo); } });
     $("#sy-ahora").addEventListener("click", async ()=>{
       dice("Sincronizando…");
       try{ const r = await sincroniza(); dice(`Listo: ${r.bajadas} sección(es) recibida(s), ${r.subidas} enviada(s).`); }catch(e){ dice("⚠ "+e.message); }
@@ -7279,7 +7302,9 @@ function modalSync(msg){
   }
   $("#sy-crea").addEventListener("click", async ()=>{
     dice("Revisando el servidor…");
+    if(!mismaCuenta(marcaSync)) return;
     if(!(await syncActiva())){ dice("⚠ La sincronización todavía no está activada en el servidor (o no hay internet)."); return; }
+    if(!mismaCuenta(marcaSync)){ avisa("Cambió la cuenta o la sesión mientras revisaba el servidor: no creé ningún código."); return; }
     const codigo = nuevoCodigo();
     const dNuevo = duenoDeCodigo(codigo); if(DUENO==="local") adoptaLocal(dNuevo); else {   // 8.ª ronda (R7-04): crear la cuenta CON los datos que se ven
       guardaPendienteYa(); ALM_NOMBRES.forEach(nm=>{ if(nm==="sync") return; const r = ALM.raw(nm); if(r!=null) try{ localStorage.setItem(claveLocal(nm, dNuevo), r); }catch(e){} });
@@ -7292,14 +7317,19 @@ function modalSync(msg){
     const codigo = limpiaCodigo($("#sy-cod").value);
     if(!codigo){ dice("⚠ El código tiene 20 letras y números (puedes escribirlo con o sin guiones)."); return; }
     dice("Buscando tus datos…");
+    const cambio = () => { if(mismaCuenta(marcaSync)) return false; avisa("Cambió la cuenta o la sesión mientras buscaba los datos: no conecté este equipo."); return true; };
+    if(cambio()) return;
     if(!(await syncActiva())){ dice("⚠ La sincronización todavía no está activada en el servidor (o no hay internet)."); return; }
+    if(cambio()) return;
     let meta, meta1; try{ meta = await apiSync2("", codigo); meta1 = await apiSync("", codigo); }catch(e){ dice("⚠ No hay conexión con el servidor."); return; }
+    if(cambio()) return;
     if(!meta.ok){ dice("⚠ "+(meta.j.error||"Error del servidor.")); return; }
     if(!Object.keys(meta.j.revs||{}).length && !(meta1.ok && Object.keys(meta1.j.claves||{}).length)){ dice("⚠ No encontré datos con ese código. Revisa que esté bien escrito."); return; }
     /* 8.ª ronda (R7-04): los datos de este equipo NO se mezclan con la cuenta sin una decisión. Si son de OTRA cuenta,
        quedan en su espacio (vuelven al reconectar esa cuenta). Si no tienen cuenta («local»), se pregunta. */
     const dNuevo = duenoDeCodigo(codigo), deLocal = DUENO==="local", respaldo = {fecha:new Date().toISOString(), de: DUENO, datos:Object.fromEntries(CLAVES.map(k=>[k,S[k]]))};
     const conecta = async (modo) => {
+      if(cambio()) return;
       const mismo = dNuevo===DUENO;
       if(modo==="sumar") adoptaLocal(dNuevo); else cambiaDueno(dNuevo);
       /* el respaldo de lo que había SIN cuenta queda en la cuenta nueva («Recuperar» lo trae solo si la persona lo pide);
@@ -8571,6 +8601,7 @@ function anotaBasicos(){
 }
 function guardaBV(){ S.prefs.bienvenida = Object.assign({}, S.prefs.bienvenida, {paso: BV, modo: BV_MODO}); guardar("prefs"); }
 function abreBienvenida(paso, modo){
+  if(accesoCerrado()){ ocultaPrivado(); return; }   // 12.ª ronda (R11-03): con la sesión sin confirmar no se abre (tiene alergias, edad, peso, comuna, presupuesto, hogar)
   if(modo) BV_MODO = modo;
   const PS = pasosBV();
   BV = Math.max(0, Math.min(PS.length-1, paso||0));
@@ -10379,15 +10410,18 @@ function conecta(){
     const ta = document.createElement("textarea"); ta.value = JSON.stringify(versionAntigua(), null, 2); ta.rows = 8; ta.style.width = "100%"; ta.readOnly = true;
     $("#ver-version-antigua").closest("[data-version-antigua]").insertAdjacentElement("afterend", ta); ta.select(); });
   if($("#exportar")) $("#exportar").addEventListener("click", async ()=>{
+    if(accesoCerrado()) return; const marca = marcaCuenta();   // 12.ª ronda (R11-03): el respaldo se entrega solo si sigue la MISMA cuenta
     const datos = {}; CLAVES.forEach(k=>datos[k]=S[k]);
     const texto = JSON.stringify({version:"0.1", fecha:hoyISO(), datos}, null, 2);
     const nombre = "respaldo-alimentacion-"+hoyISO()+".json";
     let dl = null;
     try{ dl = (window.claude && claude.use) ? await claude.use("downloads") : null; }catch(e){ dl = null; }
+    if(!mismaCuenta(marca)){ avisa("Cambió la cuenta o la sesión mientras preparaba el respaldo: no exporté nada."); return; }
     if(dl && dl.save){
       try{ await dl.save({filename:nombre, data:texto}); return; }catch(e){}
     }
-    const ta = document.createElement("textarea");
+    if(!mismaCuenta(marca) || !$("#archivo-import")) return;
+    const ta = document.createElement("textarea"); ta.setAttribute("data-exportado", "");
     ta.value = texto; ta.rows = 8; ta.style.width = "100%"; ta.style.marginTop = ".6rem";
     $("#archivo-import").insertAdjacentElement("beforebegin", ta);
     ta.select();
@@ -10578,7 +10612,10 @@ async function apiCuenta(ruta, metodo, cuerpo){
   return j;
 }
 async function cargaCuenta(){
-  try{ const j = await apiCuenta("api/auth/yo"); CUENTA = j.usuario ? j : null; }catch(e){ CUENTA = null; }
+  const g = SESION_GEN, h = CUENTA_H;   // 12.ª ronda (R11-03): una respuesta que llega después de otra verificación (u otra cuenta) no se aplica
+  let c = null; try{ const j = await apiCuenta("api/auth/yo"); c = j.usuario ? j : null; }catch(e){ c = null; }
+  if(g!==SESION_GEN || h!==CUENTA_H || (c && CUENTA_H && huellaUsuario(c.usuario)!==CUENTA_H)) return;
+  CUENTA = c;
   pintaSugTab();
 }
 function pintaSugTab(){
@@ -10730,8 +10767,7 @@ async function iniciar(){
   render();
   cargaCuenta().then(()=>{ if(TAB==="perfil") render(); });
   cargaFotosOk();
-  const bv = S.prefs.bienvenida || {};
-  if(!bv.hecho && !bv.cerrada) abreBienvenida(bv.paso||0, modoBV(bv));
+  bienvenidaSiFalta();   // 12.ª ronda (R11-03): solo con la sesión confirmada (antes se abría sobre la pantalla bloqueada)
   await Promise.all([cargaOdepa(), cargaSuper()]);
   if(ODEPA && S.prefs.odepaVersion !== ODEPA.version) aplicaOdepaATodos();
   if(SUPER && S.prefs.superVersion !== SUPER.version) aplicaSuperATodos();
