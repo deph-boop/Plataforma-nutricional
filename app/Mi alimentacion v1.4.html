@@ -1158,10 +1158,38 @@ function recuperaRetenidos(){
   ks.forEach(k=>{ let v; try{ v = valorRetenido(DUENO, k); }catch(e){ return; } const f = JSON.parse(JSON.stringify(S_FABRICA[k]));
     S[k] = Array.isArray(f) || typeof f!=="object" ? v : Object.assign(f, v); SIN_DATOS_PROPIOS.delete(k); });
   guardar(...ks); return ks.length; }
+/* 13.ª ronda (R12-10): dónde está HOY lo que no se pudo guardar. «pestana» = copia temporal en sessionStorage de esta pestaña
+   (sobrevive a recargar, NO a cerrar el navegador); «memoria» = no hay ninguna copia (falló también sessionStorage): si se
+   recarga o se cierra, se pierde. Nunca se promete recuperar algo sin una copia que exista. */
+function estadoPersistencia(d){ const ks = retenidosDe(d || DUENO); return {pendientes: ks, copia: !ks.length ? null : RET_ESPEJO_OK ? "pestana" : "memoria"}; }
+function textoPersistencia(ep){ return ep.copia==="memoria"
+  ? "Hay cambios que no se pudieron guardar y NO hay ninguna copia en este equipo (el almacenamiento del navegador falló). Si recargas o cierras esta pestaña, se pierden. Exporta ahora un respaldo de emergencia y libera espacio."
+  : "Hay cambios que no se pudieron guardar en el equipo. Hay solo una copia temporal en esta pestaña: sobrevive a recargar, pero NO a cerrar el navegador. Libera espacio o exporta un respaldo de emergencia."; }
 function pintaEstadoGuardado(){ const e = document.getElementById("estado"); if(!e) return;
-  const falta = retenidosDe(DUENO).length > 0;
-  if(falta){ e.textContent = "⚠ Cambios sin guardar"; e.className = "estado local"; e.dataset.sinGuardar = "1"; }
-  else if(e.dataset.sinGuardar){ delete e.dataset.sinGuardar; e.textContent = DB ? "Guardado en servidor" : "Solo en este equipo"; e.className = DB ? "estado" : "estado local"; } }
+  const ep = estadoPersistencia(), falta = ep.pendientes.length > 0;
+  if(falta){ e.textContent = ep.copia==="memoria" ? "⚠ Cambios SOLO en esta pantalla" : "⚠ Cambios sin guardar (copia temporal)"; e.className = "estado local"; e.dataset.sinGuardar = "1"; e.dataset.persistencia = ep.copia;
+    e.hidden = false; e.setAttribute("role", "button"); e.tabIndex = 0; e.title = textoPersistencia(ep); e.onclick = ()=>modalEmergencia(); }
+  else if(e.dataset.sinGuardar){ delete e.dataset.sinGuardar; delete e.dataset.persistencia; e.onclick = null; e.removeAttribute("role"); e.removeAttribute("title");
+    e.textContent = DB ? "Guardado en servidor" : "Solo en este equipo"; e.className = DB ? "estado" : "estado local"; } }
+/* respaldo de EMERGENCIA: solo los datos de la cuenta activa (lo que está en pantalla, que incluye lo no guardado); nunca lo
+   retenido de otra cuenta. No necesita escribir en el almacenamiento del navegador. */
+async function exportaEmergencia(){
+  if(accesoCerrado()) return null; const marca = marcaCuenta(), datos = {}; CLAVES.forEach(k=>datos[k]=S[k]);
+  const texto = JSON.stringify({version:"0.1", fecha:hoyISO(), emergencia:true, datos}, null, 2), nombre = "respaldo-emergencia-"+hoyISO()+".json";
+  let dl = null; try{ dl = (window.claude && claude.use) ? await claude.use("downloads") : null; }catch(e){ dl = null; }
+  if(!mismaCuenta(marca)){ avisa("Cambió la cuenta o la sesión mientras preparaba el respaldo: no exporté nada."); return null; }
+  if(dl && dl.save){ try{ await dl.save({filename:nombre, data:texto}); return "descargado"; }catch(e){} }
+  try{ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([texto], {type:"application/json"})); a.download = nombre; a.setAttribute("data-emergencia-descarga", ""); document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000); }catch(e){}
+  const ta = $("#emergencia-texto"); if(ta){ ta.hidden = false; ta.value = texto; ta.select(); }
+  return "texto"; }
+function modalEmergencia(){ const ep = estadoPersistencia(); if(!ep.pendientes.length) return;
+  abreModal(`<h2>⚠ Cambios sin guardar</h2><p data-persistencia-texto="${ep.copia}">${esc(textoPersistencia(ep))}</p>
+    <button class="btn bloque" id="exporta-emergencia">Exportar respaldo de emergencia</button>
+    <textarea id="emergencia-texto" rows="6" style="width:100%;margin-top:.6rem" hidden aria-label="Respaldo de emergencia (cópialo y guárdalo)"></textarea>
+    <button class="btn gris bloque" id="emergencia-cerrar" style="margin-top:.5rem">Cerrar</button>`);
+  $("#exporta-emergencia").addEventListener("click", ()=>exportaEmergencia()); $("#emergencia-cerrar").addEventListener("click", cierraModal); }
+/* sin ninguna copia, recargar o cerrar pierde lo último: el navegador pregunta antes (aviso estándar del navegador) */
+addEventListener("beforeunload", e=>{ try{ if(!SOLO_LECTURA && estadoPersistencia().copia==="memoria"){ e.preventDefault(); e.returnValue = ""; } }catch(_){} });
 /* 9.ª ronda (R8-01): si OTRA pestaña del mismo propietario guardó esta sección después de lo último que esta leyó (el aviso
    «storage» todavía no llegó), se une con la MISMA política (uneTresVias) antes de escribir: nunca se pisa lo suyo */
 function escribeLocal(clave, union){
@@ -10456,7 +10484,8 @@ function render(){
   const v = $("#vista");
   if(BLOQUEO_PESTANA){ $("#titulo").textContent = "Mi alimentación"; $("#subtitulo").textContent = "";
     v.innerHTML = BLOQUEO_PESTANA.motivo==="verificando" ? `<div class="tarjeta" data-verificando-sesion role="status">Confirmando tu sesión…</div>`
-      : `<div class="aviso" role="alert" data-otro-dueno="${esc(String(DUENO))}" data-pestana-bloqueada><strong>${esc(BLOQUEO_PESTANA.motivo)}</strong> Por tu privacidad, esta pestaña ya no muestra datos. Lo que tenías pendiente quedó guardado. <button class="btn chica" onclick="location.reload()">Recargar</button></div>`;
+      : `<div class="aviso" role="alert" data-otro-dueno="${esc(String(DUENO))}" data-pestana-bloqueada><strong>${esc(BLOQUEO_PESTANA.motivo)}</strong> Por tu privacidad, esta pestaña ya no muestra datos. ${(()=>{ const hay = Object.keys(RETENIDOS).some(d=>retenidosDe(d).length);   // R12-10: nada se promete sin copia
+        return !hay ? "Lo que tenías pendiente quedó guardado." : RET_ESPEJO_OK ? "Algunos cambios no se pudieron guardar: quedan en una copia temporal de esta pestaña (sobrevive a recargar, no a cerrar el navegador) y se guardan en su cuenta cuando haya espacio." : "Algunos cambios no se pudieron guardar y no hay copia en este equipo: si recargas o cierras, se pierden."; })()} <button class="btn chica" onclick="location.reload()">Recargar</button></div>`;
     return; }
   const titulos = {deporte:"Deporte", admin:"Administración", equipamiento:"Equipamiento", hoy:"Inicio", semana:"Mi semana", recetas:"Recetas", compras:"Compras", despensa:"Despensa", alimentos:"Mis alimentos", perfil:"Mi perfil", estadisticas:"Estadísticas", datos:"Estado de los datos", presupuesto:"Presupuesto"};
   $("#titulo").textContent = SUBVISTA==="super" ? "Supermercado" : titulos[TAB];

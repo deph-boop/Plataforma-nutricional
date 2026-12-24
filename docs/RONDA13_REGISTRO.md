@@ -235,3 +235,28 @@ Estados: PASS solo si la prueba se ejecutó y cumplió. NOT_RUN, BLOCKED, NO_APL
   confirmación (`#cf-si`) existía y, si aún no aparecía, no confirmaba: la importación nunca se aplicaba.
 - **Corrección (solo la prueba, `qa/fase3/ronda7.mjs`):** espera hasta 8 s la confirmación o la importación ya aplicada;
   el esperado (45.678, maní, registro) no cambia. No se debilita: antes podía pasar o fallar por tiempo, ahora mide la app.
+
+## R12-10 (P1) — Persistencia de emergencia (fallan localStorage, sessionStorage y la conexión)
+
+- **Causa raíz:** `espejoRetenidos` calculaba `RET_ESPEJO_OK` (¿quedó la copia temporal de la pestaña?) pero NADIE lo leía:
+  con sessionStorage también fallando, el estado decía lo mismo («⚠ Cambios sin guardar») que con copia; recargar perdía
+  el cambio sin preguntar; no había respaldo desde el aviso; y la pantalla de privacidad decía «Lo que tenías pendiente
+  quedó guardado» aunque no existiera ninguna copia.
+- **Repro b6b7aa2:** `qa/fase3/r13/08_emergencia.mjs` (EME-R13) 8.1, 8.3, 8.4, 8.5 (y 8.2, ver auditoría).
+- **Archivo/línea (b6b7aa2):** `app/Mi alimentacion v1.4.html` `espejoRetenidos` / `pintaEstadoGuardado` (l.~1135–1164) y
+  `render` (aviso de pestaña bloqueada, l.~10459).
+- **Corrección (rama):** `estadoPersistencia()` → copia «pestana» (sessionStorage; sobrevive a recargar, no a cerrar) o
+  «memoria» (sin ninguna copia). El estado lo dice («⚠ Cambios SOLO en esta pantalla» / «⚠ Cambios sin guardar (copia
+  temporal)») y al tocarlo abre un aviso con el texto exacto y **Exportar respaldo de emergencia** (`exportaEmergencia`:
+  solo `S` de la cuenta activa, nunca lo retenido de otras cuentas; comprueba que la cuenta no cambió; no necesita el
+  almacenamiento). Sin copia, recargar o cerrar pide confirmación (`beforeunload`, aviso estándar del navegador). La pantalla
+  de privacidad ya no promete «quedó guardado» si hay retenidos: dice si hay copia temporal o si se pierden.
+- **Prueba negativa:** 8.1, 8.3, 8.4 (respaldo con 33.337 y sin «SECRETO-OTRA-CUENTA»), 8.5. **Controles:** 8.2 (solo falla
+  localStorage: «copia temporal»), 8.3b (con copia, recargar no pregunta y el cambio vuelve), 8.6 (al volver el espacio el
+  reintento escribe y el aviso desaparece).
+- **Auditoría de la prueba:** en b6b7aa2, 8.2 falla porque `modalEmergencia` no existe (el error real que mide —no distinguir
+  la copia temporal— sí existe: el texto era igual en los dos casos). 8.3b y 8.6 pasan en b6b7aa2 (controles de conducta).
+- **Antes / después:** b6b7aa2 2 PASS / 5 FAIL; rama 7/7 (dos veces). PEN-R12 y PRV-R12 21/21 con el cambio.
+- **Riesgo residual:** `beforeunload` no se muestra si la persona no interactuó con la página, y en iPhone/Safari puede no
+  mostrarse nunca (NO probado: sin WebKit en este entorno). El respaldo de emergencia en un navegador sin descargas queda
+  en un cuadro de texto para copiar. Nada de esto recupera un cambio si la persona cierra sin exportar: se dice así.
