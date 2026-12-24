@@ -106,3 +106,33 @@ Estados: PASS solo si la prueba se ejecutó y cumplió. NOT_RUN, BLOCKED, NO_APL
   alimento excluido ahora pide revisar cada envasado: más trabajo para la persona, coherente con «exclusiones = obligatorias».
   Sin interfaz para anotar ingredientes de un alimento manual: se resuelve con la revisión («Revisé qué contiene»).
 - **Estado real:** CORREGIDO (Chromium headless, datos sintéticos).
+
+## R12-03 (P0) — Secciones incompletas: compras recibidas con la despensa pendiente
+
+- **Causa raíz:** la regla de compras de este equipo (`reconciliaComprasLocal`) solo se saltaba si faltaban LAS DOS secciones
+  (`SIN_DATOS_PROPIOS.has("compras") && SIN_DATOS_PROPIOS.has("despensa")`). Con las compras recibidas (compromiso + vínculo
+  compra → lote) y la despensa todavía pendiente (valor de fábrica `[]`), `reconciliaCompras` recalcula `aDespensa` contra esa
+  despensa vacía: el vínculo se borraba y se guardaba (y subía) «compras sin vínculo» y una despensa vacía. Además, si al
+  aplicar una sección recibida fallaba el guardado (espacio lleno), `aplicaSeccion0` volvía al valor anterior pero ya había
+  quitado la sección de `SIN_DATOS_PROPIOS`: un valor de fábrica quedaba contado como «dato propio».
+- **Repro b6b7aa2:** `qa/fase3/r13/03_secciones.mjs` (SEC-R13) 3.1, 3.2, 3.6, 3.7, 3.11 (y 3.5, que no existía: sin estados).
+  En 3.7 (dos equipos reales con el servidor de prueba, la despensa responde 500 al bajar): tras recargar C, el vínculo
+  desaparece; al reconectar, el lote llega pero ya sin vínculo (la compra queda «comprada» sin lote).
+- **Archivo/línea (b6b7aa2):** `app/Mi alimentacion v1.4.html` l.7057 (guardia de `reconciliaComprasLocal`), l.7162
+  (`aplicaSeccion0`: `SIN_DATOS_PROPIOS.delete(k)` antes de saber si se guardó).
+- **Corrección (rama):**
+  - `FALLO_SECCION` + `estadoSeccion(k)` → `pendiente` / `fallo` / `vacia` / `datos`; `seccionFiable(k)` = vacía o con datos.
+  - `aplicaSeccion0`: si el guardado falla, la sección queda `fallo` y, si nunca tuvo datos propios, vuelve a `pendiente`.
+    `guardar(k)` y una aplicación exitosa la sacan de `fallo`; el cambio de cuenta limpia `FALLO_SECCION`.
+  - `reconciliaComprasLocal`: con las compras no fiables no hace nada; con la despensa no fiable hace solo la parte de las
+    MARCAS (una compra anulada no revive) y no toca ni guarda la despensa ni los vínculos de las compras que siguen marcadas.
+- **Prueba negativa:** 3.1 (orden compras → despensa), 3.6 (recarga), 3.7 (500 en la despensa + recarga + reconexión),
+  3.11 (compra anulada con la despensa pendiente: la marca se quita y la despensa NO se guarda), 3.5 (estados).
+- **Controles positivos:** 3.3 (orden inverso), 3.4 (las dos recibidas y la despensa recibida vacía: el vínculo a un lote
+  inexistente SÍ se limpia), 3.8 (500 en compras), 3.9 (falla de cuota al aplicar la despensa: estado «fallo», vínculo
+  intacto, al liberar espacio llega todo), 3.10 (409 al subir: tras combinar, el mismo vínculo y el lote una sola vez).
+- **Antes / después:** b6b7aa2 5 PASS / 6 FAIL; rama 11 PASS / 0 FAIL.
+- **Riesgo residual:** mientras la despensa siga pendiente en un equipo (p. ej. el servidor nunca la tuvo), los vínculos
+  compra → lote de ese equipo no se revisan; quedan como llegaron hasta que la despensa llegue o la persona la guarde.
+  Probado solo en Chromium (Playwright) y con el servidor de prueba en memoria, no con D1 real.
+
