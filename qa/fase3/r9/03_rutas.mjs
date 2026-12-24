@@ -15,7 +15,8 @@ export default h => {
     S.alimentos = S.alimentos.filter(x=>!/^qa9-/.test(x.id)).concat(sec, {id:"qa9-alt", nombre:"Jugo QA9 Alternativo", cat:"Bebidas", kcal:50, prot:1, carb:9, gras:1, ref:"qa:alt9"},
       {id:"qa9-arroz", nombre:"Arroz QA9", cat:"Cereales", kcal:360, prot:7, carb:78, gras:1, fib:1});
     // 11.ª ronda: revisión por la vía real (con procedencia y con el envase revisado, 1 L) si la versión probada la tiene
-    const a = alimento("qa9-x"); if(a.ref){ a.gramosPorUnidad = 1000; a.etiquetaOk = typeof revisionEtiqueta==="function" ? revisionEtiqueta(a, alergias) : {alergias, fecha: hoyISO(), version: versionComposicion(a), ref: a.ref}; }
+    const a = alimento("qa9-x"); if(a.ref){ a.gramosPorUnidad = 1000; a.unidadMedida = "ml";   /* 12.ª ronda (R11-02): la bebida es de 1 L (ml), como la publica la tienda; antes g y ml se igualaban */
+      a.etiquetaOk = typeof revisionEtiqueta==="function" ? revisionEtiqueta(a, alergias) : {alergias, fecha: hoyISO(), version: versionComposicion(a), ref: a.ref}; }
     S.recetas = S.recetas.filter(r=>!/^qa9-/.test(r.id)).concat(["Desayuno","Almuerzo","Once"].flatMap(f=>[1,2,3].map(j=>({id:"qa9-ok-"+f+j, nombre:"Arroz QA9 "+f+" "+j, porciones:1, ing:[{alim:"qa9-arroz", g:60+10*j}], pasos:["Cocer."], franja:[f]}))),
       {id:"qa9-r", nombre:"Desayuno QA9", porciones:1, ing:[{alim:"qa9-x", g:200}], pasos:["Servir en vaso."], franja:["Desayuno"], origen:"importada"});
     S.despensa = (S.despensa||[]).filter(x=>x.alim!=="qa9-x").concat({id:"qa9-lote", alim:"qa9-x", nombre:a.nombre, g:1000, fecha: hoyISO(), ubic:"despensa"});
@@ -52,7 +53,7 @@ export default h => {
   window.__concreto9 = (alergias, declara) => {
     __prep9("bebidaOk", alergias);
     S.alimentos = S.alimentos.filter(x=>x.id!=="qa9-x2").concat({id:"qa9-x2", nombre:"Bebida QA9 Clásica", cat:"Bebidas", kcal:60, prot:1, carb:9, gras:1, ref:"ean:7800000009992", ingredientes:["agua","arroz"], alerg:"", trazas:""});
-    const b = alimento("qa9-x2"); b.gramosPorUnidad = 1000; b.etiquetaOk = typeof revisionEtiqueta==="function" ? revisionEtiqueta(b, alergias) : {alergias, fecha: hoyISO(), version: versionComposicion(b), ref: b.ref};   // 11.ª ronda: vía real
+    const b = alimento("qa9-x2"); b.gramosPorUnidad = 1000; b.unidadMedida = "ml"; /* 12.ª ronda (R11-02): 1 L en ml */ b.etiquetaOk = typeof revisionEtiqueta==="function" ? revisionEtiqueta(b, alergias) : {alergias, fecha: hoyISO(), version: versionComposicion(b), ref: b.ref};   // 11.ª ronda: vía real
     if(!SW) SW = {items:[], tiendas:{}}; SW.items = (SW.items||[]).filter(y=>!/qa\.invalid/.test(y.url||"")).concat(
       {tienda:"Alvi", url:"https://qa.invalid/9992-5l", ean:"7800000009993", nombre:"Bebida QA9 Clásica 5 L", alerg: declara, trazas:"", precio:5000, tam:5000, u:"ml", disp:1, pk:1000},
       {tienda:"Jumbo", url:"https://qa.invalid/9992", ean:"7800000009992", nombre:"Bebida QA9 Clásica 1 L", alerg:"", trazas:"", precio:1500, tam:1000, u:"ml", disp:1, pk:1500});

@@ -92,9 +92,14 @@ export default h => {
     await paso(cs, "R10-03 · revisión que NO dice qué envase se revisó (producto sin tamaño anotado) frente a un envase publicado de 500 g: la revisión no se puede demostrar para ese producto (queda por revisar, no compatible)", async ()=>{
       const r = await pg.evaluate(()=>{ __prep11(); const a = alimento("qa11-env"); delete a.gramosPorUnidad; a.etiquetaOk = revisionEtiqueta(a, ["leche"]); guardar("alimentos"); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
         const x = __sw11({tam:500, nombre:"Galleta QA11 de arroz 500 g"}), s = seguridadDe(productoComoAlimento({nombre:"Galleta de arroz", cat:"Cereales"}, x));
+        /* 12.ª ronda (R11-02): antes el control esperaba «compatible» para la MISMA revisión sin envase frente a un producto que
+           tampoco informa tamaño: eso es justamente el error R11-02 (una revisión que no dice qué presentación se revisó
+           valía). Ahora ese caso queda por revisar, y el control positivo es una revisión COMPLETA (envase de 500 g anotado). */
         const ctl = seguridadDe(productoComoAlimento({nombre:"Galleta de arroz", cat:"Cereales"}, __sw11({tam:null, u:null, nombre:"Galleta QA11 de arroz"})));
-        return {estado: s.estado, envaseRevisado: a.etiquetaOk.envase, control: ctl.estado}; });
-      act.envaseDesconocido = r; return {ok: r.estado!=="compatible" && r.envaseRevisado==null && r.control==="compatible", det: r}; });
+        const env0 = a.etiquetaOk.envase; a.gramosPorUnidad = 500; a.unidadMedida = "g"; a.etiquetaOk = revisionEtiqueta(a, ["leche"]); guardar("alimentos"); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
+        const pos = seguridadDe(productoComoAlimento({nombre:"Galleta de arroz", cat:"Cereales"}, __sw11({tam:500, nombre:"Galleta QA11 de arroz 500 g"})));
+        return {estado: s.estado, envaseRevisado: env0, control: ctl.estado, positivo: pos.estado}; });
+      act.envaseDesconocido = r; return {ok: r.estado!=="compatible" && r.envaseRevisado==null && r.control!=="compatible" && r.positivo==="compatible", det: r}; });
 
     // ── R10-06: precio manual de un producto CONCRETO sin URL ni código ──
     await paso(cs, "R10-06 · precio MANUAL de un producto concreto sin URL ni código («Manjar QA11», marca declarada, alérgenos «leche»): no se ofrece con alergia a la leche; el precio genérico (sin identidad) del mismo alimento sí; sin la alergia, el concreto vuelve (causalidad)", async ()=>{

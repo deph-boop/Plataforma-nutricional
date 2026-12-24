@@ -1459,13 +1459,15 @@ function productoSeguro(a, x, rk){ if(rk===undefined) rk = JSON.stringify(restri
    perdían ingredientes, marca, nombre original y envase, y el producto se evaluaba con menos información de la que publicó) */
 const fichaPrecio = x => { if(!x) return {}; const f = fichaPublicada(x), o = {};
   ["ean","marca","nombreOriginal","ingredientes","alerg","alergenos","trazas"].forEach(c=>{ if(f[c]!=null) o[c] = typeof f[c]==="string" ? txtCampo(f[c]) : JSON.parse(JSON.stringify(f[c])); });
-  if(f.nombre) o.nombreProducto = txtCampo(f.nombre); if(f.envase){ o.envase = f.envase; o.envaseU = x.u; } return o; };
+  if(f.nombre) o.nombreProducto = txtCampo(f.nombre); if(f.envase){ o.envase = f.envase; o.envaseU = f.envaseU; }
+  if(x.al) o.al = x.al;   // 12.ª ronda: el enlace al catálogo (fresco simple o no) se evalúa igual sin conexión
+  return o; };
 /* lo guardado y lo que la tienda publica hoy se SUMAN para la composición (lo que falta en uno no es ausencia de alérgenos):
    identidad y código, los de hoy si los hay */
 function uneFichas(hoy, guardada){ const o = Object.assign({}, guardada, hoy);
   ["ingredientes","alerg","alergenos","trazas"].forEach(c=>{ const a = txtCampo(hoy && (c==="ingredientes" ? (hoy.ingredientes!=null ? hoy.ingredientes : hoy.ing) : hoy[c])), b = txtCampo(guardada && guardada[c]);
     o[c] = a && b && !contieneTxt(a, b) ? a + " " + b : a || b || (c==="ingredientes" ? null : ""); });
-  ["ean","marca","nombreOriginal","tam","u"].forEach(c=>{ if((o[c]==null || o[c]==="") && guardada && guardada[c]!=null) o[c] = guardada[c]; }); return o; }
+  ["ean","marca","nombreOriginal","tam","u","al"].forEach(c=>{ if((o[c]==null || o[c]==="") && guardada && guardada[c]!=null) o[c] = guardada[c]; }); return o; }
 function swPorUrl(url){ if(!SW || !Array.isArray(SW.items)) return null; if(!SW._porUrl){ SW._porUrl = new Map(); SW.items.forEach(x=>{ if(x && x.url) SW._porUrl.set(x.url, x); }); } return SW._porUrl.get(url) || null; }
 /* 10.ª ronda (R9-06): también es un producto CONCRETO el precio sin URL que trae su código de barras o la descripción de
    la línea de la boleta: antes se aprobaba solo (sin URL = «true»). Un precio genérico del alimento (feria, ODEPA,
@@ -1478,7 +1480,7 @@ const precioConcreto = p => !!(p && (p.url || p.ean || txtCampo(p.desc) || txtCa
 function precioProductoSeguro(p, a, rk){
   if(!precioConcreto(p) || !hayRestricciones()) return true;
   const guardada = {tienda: p.tienda, url: p.url || "", ean: p.ean || null, nombre: p.nombreProducto || (p.nota && p.url ? p.nota : (p.desc || p.nota || "")), marca: p.marca || "", nombreOriginal: p.nombreOriginal || "",
-    alerg: p.alerg || "", alergenos: p.alergenos || "", trazas: p.trazas || "", ingredientes: p.ingredientes || null, tam: p.envase || null, u: p.envaseU || (p.envase ? "g" : null)};
+    alerg: p.alerg || "", alergenos: p.alergenos || "", trazas: p.trazas || "", ingredientes: p.ingredientes || null, tam: p.envase || null, u: p.envaseU || null, al: p.al || null};   // 12.ª ronda (R11-02): unidad desconocida ≠ gramos
   const hoy = p.url && swPorUrl(p.url), x = hoy ? uneFichas(hoy, guardada) : guardada;
   return productoSeguro(a, x, rk);
 }
@@ -4223,8 +4225,15 @@ const PROCESADO = /conserva|lata|congelad|deshidrat|polvo|mermelada|salsa|snack|
    (inyectados, con solución, sazonados, marinados, «huevo de chocolate»…): sin etiqueta revisada no se dan por seguros. */
 /* 8.ª ronda (R7-03): «bolsa» y «bandeja» ya no cuentan como palabras de cantidad: un producto embolsado o en bandeja
    (ensaladas, mezclas, cortes, preparados) tiene envase y etiqueta, y se trata como envasado. La malla y el granel siguen. */
+/* 12.ª ronda (R11-06): más palabras que demuestran PROCESO (condimentado, sazonado, adobado, elaborado, horneado, asado,
+   tostado, saborizado, endulzado, instantáneo, concentrado…): un producto con ellas nunca es «fresco simple» */
+const PROCESO_EXTRA = /condimentad|sazonad|adobad|especiad|elaborad|horneado|asad[oa]|tostad|saborizad|endulzad|azucarad|instantane|concentrad|deshuesad|fileteado|molid|en polvo|untable|relleno/;
+const CAT_PROCESADA = new Set(["Abarrotes","Condimentos","Bebidas","Otros"]);
 const PALABRAS_CANTIDAD = new Set("kg g gr grs gramos kilo kilos un und unid unidad unidades granel malla aprox aproximado x de del la el los las en por a fresco fresca frescos frescas nacional chileno chilena entero entera".split(" "));
-const frescoSinEtiqueta = x => { const c = x && catPorId(x.al); if(!c || !["Verduras","Frutas"].includes(c.c) || PROCESADO.test(sinTildes(x.nombre||""))) return false;
+const frescoSinEtiqueta = x => { const c = x && catPorId(x.al), nm = sinTildes([x && x.nombre, x && x.nombreOriginal].map(txtCampo).join(" "));
+  if(!c || !["Verduras","Frutas"].includes(c.c) || PROCESADO.test(nm) || PROCESO_EXTRA.test(nm)) return false;
+  /* 12.ª ronda (R11-06): un producto fresco que DECLARA ingredientes, marca o alérgenos ya no es «solo el alimento»: tiene etiqueta */
+  if(txtCampo(x.ingredientes!=null ? x.ingredientes : x.ing) || txtCampo(x.alerg) || txtCampo(x.alergenos) || txtCampo(x.trazas)) return false;
   const pal = t => sinTildes(t||"").split(/[^a-z0-9ñ]+/).filter(Boolean), cat = new Set(pal(c.n).flatMap(w=>[w, w+"s", w+"es", w.replace(/s$/, ""), w.replace(/es$/, "")]));
   const resto = pal(x.nombre).filter(w=>!PALABRAS_CANTIDAD.has(w) && !/^\d+([.,]\d+)?(kg|g|gr|un)?$/.test(w));
   return resto.length > 0 && resto.every(w=>cat.has(w)); };
@@ -4237,9 +4246,11 @@ function productoComoAlimento(it, x){
   /* 10.ª ronda (R9-04/R9-06): un producto concreto se identifica por su código de barras aunque no tenga URL (boleta,
      registro manual, precio guardado sin conexión) */
   const refReal = x && x.ean ? "ean:"+x.ean : x && x.url ? "sw:"+x.url : "", a = refReal ? S.alimentos.find(z=>z.ref===refReal) || null : null;
-  const envasado = !!refReal && !frescoSinEtiqueta(x);
+  /* 12.ª ronda (R11-06): un producto concreto que no es fresco simple es ENVASADO aunque no traiga código ni URL (boleta,
+     registro manual, respaldo): antes «sin código» = sin etiqueta que revisar, y se aprobaba por su nombre */
+  const envasado = !!x && !frescoSinEtiqueta(x);
   const p = fichaSeguridad(x ? fichaPublicada(x) : {}, a, it && it.nombre);
-  p.cat = it && it.cat || p.cat; p.ref = envasado ? (p.ref || refReal) : "";
+  p.cat = it && it.cat || p.cat; p.ref = envasado ? (p.ref || refReal) : ""; p.envasado = envasado;
   return p;
 }
 /* 9.ª ronda (R8-02 / R8-03): CONTRATO ÚNICO de la información de seguridad de un producto que se evalúa al vuelo (tienda,
@@ -4265,7 +4276,8 @@ const contieneTxt = (todo, parte) => { const t0 = new Set(palabrasComp(todo)); r
    alérgenos» nunca reemplaza la revisión del envase. */
 function fichaPublicada(x){ const f = {};
   ["nombre","nombreOriginal","marca","ingredientes","alerg","alergenos","trazas"].forEach(c=>{ const v = c==="ingredientes" ? (x.ingredientes!=null ? x.ingredientes : x.ing) : x[c]; if(v!=null && txtCampo(v)!=="") f[c] = v; });
-  if(x.ean) f.ean = String(x.ean); if((x.u==="g" || x.u==="ml") && n(x.tam) > 0){ f.envase = n(x.tam); f.envaseU = x.u; } return f; }
+  /* 12.ª ronda (R11-02): el envase publicado lleva SU unidad (g, ml o unidades); una unidad desconocida queda null (no se supone g) */
+  if(x.ean) f.ean = String(x.ean); if(n(x.tam) > 0){ f.envase = n(x.tam); f.envaseU = UNIDADES_ENV.includes(x.u) ? x.u : null; } return f; }
 function fichaSeguridad(pub, a, nombreBase){
   pub = pub || {}; const f = {id:"__producto", cat: pub.cat || (a && a.cat) || "", nombreBase: txtCampo(nombreBase)};
   const src = a || pub;
@@ -4281,12 +4293,14 @@ function fichaSeguridad(pub, a, nombreBase){
      composición (no se marca incompatible por eso), pero TAMPOCO demuestra que sea la misma: si el envase publicado no es
      el que se revisó, la revisión no se aplica (queda por revisar). Lo mismo si el código de barras publicado no es el del
      producto revisado. */
-  const envRev = n((a.etiquetaOk && a.etiquetaOk.envase) || a.gramosPorUnidad) || null;
+  /* 12.ª ronda (R11-02): el envase revisado es SOLO el que anotó la revisión (antes, sin anotarlo, se tomaba el tamaño que el
+     alimento tiene HOY: se completaba la revisión con datos actuales); gramos, mililitros y unidades no se igualan */
+  const prRev = presentacionRevisada(a.etiquetaOk), envRev = prRev ? prRev.cant : null;
   /* 11.ª ronda (R10-03): un envase DESCONOCIDO en la revisión no se da por igual al publicado: si la tienda informa el envase
      y la revisión no dice cuál se revisó, no se puede demostrar que sea ese producto (queda por revisar) */
-  const otroEnvase = !!(pub.envase && (!envRev || Math.abs(pub.envase - envRev) > 0.5));
+  const otroEnvase = !!(pub.envase && !mismaPresentacion(prRev, {cant: pub.envase, u: pub.envaseU}));
   const otroCodigo = !!(pub.ean && /^ean:/.test(String(a.ref||"")) && String(a.ref).slice(4)!==String(pub.ean));
-  if(!otra){ if(a.etiquetaOk && !otroEnvase && !otroCodigo) f.etiquetaOk = a.etiquetaOk; else if(a.etiquetaOk) f.revisionNoAplica = otroCodigo ? "otro código de barras" : envRev ? "otro tamaño de envase" : "la revisión no dice qué envase se revisó"; return f; }
+  if(!otra){ if(a.etiquetaOk && !otroEnvase && !otroCodigo) f.etiquetaOk = a.etiquetaOk; else if(a.etiquetaOk) f.revisionNoAplica = otroCodigo ? "otro código de barras" : envRev ? "otra presentación (tamaño o unidad del envase)" : "la revisión no dice qué envase se revisó"; return f; }
   f.nombre = [a.nombre, pub.nombre, pub.nombreOriginal, pub.marca].map(txtCampo).filter(Boolean).join(" ");
   f.alerg = [a.alerg, pub.alerg, pub.alergenos].map(txtCampo).filter(Boolean).join(" "); f.trazas = [a.trazas, pub.trazas].map(txtCampo).filter(Boolean).join(" ");
   if(pub.ingredientes) f.ingredientes = [].concat(a.ingredientes || [], txtCampo(pub.ingredientes) ? [txtCampo(pub.ingredientes)] : []);
@@ -4630,6 +4644,24 @@ function eligeComposicion(id, i){
   delete a.etiquetaOk;   // elegir la composición no es revisar el envase
   guardar("alimentos"); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear(); return true;
 }
+/* 12.ª ronda (R11-02): revisar el envase ANOTA qué presentación se revisó (cantidad y unidad). Si el alimento ya tiene su
+   presentación, se confirma esa; si no la tiene, la persona la indica (es su declaración, no un dato inventado). Una
+   presentación distinta de la registrada es OTRO producto: no se mezcla. */
+function modalRevisaEtiqueta(a){
+  const als = [...new Set(restriccionesHogar().flatMap(q=>q.alergias||[]))], p = presentacionDe(a);
+  abreModal(`<h2>Revisar el envase</h2>
+    <p style="margin:.2rem 0 .6rem">¿Leíste el envase de «${esc(a.nombre)}» y no dice ${esc(als.join(", "))} en ingredientes ni en «puede contener»? Si cambias de marca o de tamaño, vuelve a revisarlo.</p>
+    <div class="grid2"><div><label for="re-cant">Contenido del envase que revisaste</label><input id="re-cant" type="number" inputmode="decimal" min="0" value="${p ? esc(p.cant) : ""}"${p ? " readonly" : ""}></div>
+      <div><label for="re-u">Unidad</label><select id="re-u"${p ? " disabled" : ""}>${[["","elige…"],["g","gramos (g)"],["ml","mililitros (ml)"],["un","unidades"]].map(([v,tx])=>`<option value="${v}"${p && p.u===v ? " selected" : ""}>${tx}</option>`).join("")}</select></div></div>
+    ${p ? `<div class="chico">Es la presentación anotada en este alimento. Si revisaste otro tamaño, es otro producto: agrégalo aparte.</div>` : ""}
+    <div id="re-msg" class="chico" role="alert"></div>
+    <div class="grid2" style="margin-top:.6rem"><button class="btn gris" id="re-no">Cancelar</button><button class="btn" id="re-si">Sí, lo revisé</button></div>`);
+  $("#re-no").addEventListener("click", cierraModal);
+  $("#re-si").addEventListener("click", ()=>{ const c = n($("#re-cant").value), u = $("#re-u").value;
+    if(!p && (!(c > 0) || !UNIDADES_ENV.includes(u))){ $("#re-msg").textContent = "Indica el contenido y la unidad del envase que revisaste (g, ml o unidades): sin eso la revisión no sirve."; return; }
+    if(!p) a.envase = {cant: c, u};
+    a.etiquetaOk = revisionEtiqueta(a, als); guardar("alimentos"); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear(); cierraModal(); render(); });
+}
 function bloqueEtiquetaAlergias(a){
   const als = [...new Set(restriccionesHogar().flatMap(q=>q.alergias||[]))];   // 6.ª ronda (R5-05): las alergias de TODO el hogar
   if(compConflictoVivo(a)) return tarjetaComposicion(a);
@@ -4638,7 +4670,7 @@ function bloqueEtiquetaAlergias(a){
   return `<div class="${falta.length ? "aviso" : "chico"}" style="margin-top:.6rem">
     ${falta.length ? `⚠ Producto envasado: no conozco sus ingredientes ni sus trazas. Mientras no revises el envase, las recetas con este producto no se usan con tu alergia a <strong>${esc(falta.join(", "))}</strong>.`
       : `✓ Revisaste la etiqueta (${esc(fechaCorta(a.etiquetaOk.fecha||hoyISO()))}): sin ${esc(ok.join(", "))} ni trazas según el envase.`}
-    ${a.etiquetaOk && !etiquetaVigente(a) ? `<div class="chico" data-etiqueta-vieja>${a.etiquetaOk.pendiente || !procedenciaRevision(a.etiquetaOk, a) ? "La revisión anterior viene de una versión antigua de la app (o de un respaldo) y no se puede demostrar qué composición revisaste (quedó guardada, pendiente)" : a.etiquetaOk.version ? "La revisión anterior era de otra composición (cambiaron ingredientes, alérgenos, trazas o el nombre)" : "La revisión anterior es de una versión antigua de la app y no indica qué composición revisaste"}: vuelve a revisar el envase.</div>` : ""}
+    ${a.etiquetaOk && !etiquetaVigente(a) ? `<div class="chico" data-etiqueta-vieja>${a.etiquetaOk.pendiente || !procedenciaRevision(a.etiquetaOk, a) ? "La revisión anterior viene de una versión antigua de la app (o de un respaldo) y no se puede demostrar qué composición revisaste (quedó guardada, pendiente)" : /presentaci/.test(evidenciaRevision(a).motivo||"") ? "La revisión anterior no dice qué presentación del envase revisaste (o era de otro tamaño o unidad)" : a.etiquetaOk.version ? "La revisión anterior era de otra composición (cambiaron ingredientes, alérgenos, trazas o el nombre)" : "La revisión anterior es de una versión antigua de la app y no indica qué composición revisaste"}: vuelve a revisar el envase.</div>` : ""}
     <div style="margin-top:.4rem">${falta.length
       ? `<button class="btn sec chica" data-etiqueta-ok="${a.id}">Revisé el envase: no tiene ${esc(falta.join(", "))} ni «puede contener»</button>`
       : `<button class="btn gris chica" data-etiqueta-no="${a.id}">Deshacer</button>`}</div></div>`;
@@ -6759,7 +6791,7 @@ function uneAlimentoSeg(a, b, rev){
     cf = cf ? F3.uneConflicto(cf, nuevo) : nuevo; if(rev) rev("composición distinta entre versiones de «"+String(a.nombre||"").split(",")[0]+"»"); }
   if(cf) v.composicionConflicto = cf; else delete v.composicionConflicto;
   const vale = x => x.etiquetaOk && x.etiquetaOk.version===ver && !x.etiquetaOk.pendiente && procedenciaRevision(x.etiquetaOk, x);   // 11.ª (R10-02)
-  const ok = igual && vale(a) && vale(b) ? Object.assign({}, a.etiquetaOk, {alergias: interseca(a.etiquetaOk.alergias, b.etiquetaOk.alergias), fecha: [a.etiquetaOk.fecha, b.etiquetaOk.fecha].sort()[0] || null, version: ver}) : null;
+  const ok = igual && vale(a) && vale(b) && (mismaPresentacion(presentacionRevisada(a.etiquetaOk), presentacionRevisada(b.etiquetaOk)) || (!presentacionRevisada(a.etiquetaOk) && !presentacionRevisada(b.etiquetaOk))) ? Object.assign({}, a.etiquetaOk, {alergias: interseca(a.etiquetaOk.alergias, b.etiquetaOk.alergias), fecha: [a.etiquetaOk.fecha, b.etiquetaOk.fecha].sort()[0] || null, version: ver}) : null;
   if(ok && ok.alergias.length && !compConflictoVivo(v)) v.etiquetaOk = ok; else delete v.etiquetaOk;
   return v; }
 /* 7.ª ronda (R6-01/R6-21): suma, registro por registro, las restricciones de «otra» versión de una sección (descompuesta) a
@@ -8712,7 +8744,16 @@ const PUEDE_CONTENER = [
 ];
 /* Producto envasado (etiqueta de supermercado u Open Food Facts): la app no tiene su lista de ingredientes ni de
    trazas. Con alergias no se da por seguro hasta que la persona revise el envase y lo marque en el alimento. */
-const esEnvasado = a => !!a && /^(ean:|sw:|off:)/.test(String(a.ref||""));
+/* 12.ª ronda (R11-06): también es ENVASADO (necesita su etiqueta revisada con alergias) un alimento MANUAL (sin referencia de
+   una tabla de composición, fdc:/inta:) que muestra proceso: palabras de proceso en el nombre o la variedad, marca
+   declarada o una categoría de productos elaborados (abarrotes, condimentos, bebidas, otros). Antes solo lo era lo que
+   tenía código de barras o URL: un producto procesado anotado a mano se aprobaba por su nombre. Lo fresco simple anotado
+   a mano (verduras, frutas, carnes…, sin palabras de proceso) y una preparación PROPIA de la persona (origen «personal»,
+   con sus ingredientes declarados por ella) se siguen evaluando por su nombre, ingredientes, alérgenos y trazas. */
+const refTabla = a => /^(fdc|inta):/.test(String(a && a.ref || ""));
+const procesadoManual = a => { if(a.origen==="personal") return false; const t = sinTildes([a.nombre, a.nombreOriginal, a.variedad].map(txtCampo).join(" "));
+  return PROCESADO.test(t) || PROCESO_EXTRA.test(t) || !!txtCampo(a.marca) || CAT_PROCESADA.has(a.cat); };
+const esEnvasado = a => !!a && (/^(ean:|sw:|off:)/.test(String(a.ref||"")) || a.envasado===true || (a.id!=="__producto" && !refTabla(a) && procesadoManual(a)));
 const etiquetaCubre = (a, al) => etiquetaVigente(a) && (a.etiquetaOk.alergias||[]).map(sinTildes).includes(sinTildes(al));   // R7-02: solo la revisión de ESTA composición
 const CARNE_PAL = ["pollo","carne","vacuno","cerdo","jamon","tocino","pavo","cordero","chorizo","longaniza","salchicha","vienesa","lomo","posta","pechuga","trutro","charqui","chicken","beef","pork","ham","hamburg","bacon","turkey","lamb","sausage"];
 const ESTILO_EXCLUYE = {
@@ -8761,11 +8802,42 @@ const compConflictoVivo = a => !!(a && a.composicionConflicto && a.composicionCo
    (id del alimento, y si lo anotó, su ref), y sin marca de pendiente. Lo mismo en todas las rutas (todas usan esta). */
 const procedenciaRevision = (r, a) => !!(r && typeof r==="object" && typeof r.equipo==="string" && r.equipo && (r.alimento || r.ref)
   && (!r.alimento || !a || a.id==="__producto" || r.alimento===a.id));
-const etiquetaVigente = a => !!(a && a.etiquetaOk && a.etiquetaOk.version && !a.etiquetaOk.pendiente && procedenciaRevision(a.etiquetaOk, a) && a.etiquetaOk.version===versionComposicion(a) && !compConflictoVivo(a)
-  && (a.etiquetaOk.ref==null || a.etiquetaOk.ref===(a.ref||"")));
+/* 12.ª ronda (R11-02): CONTRATO DE EVIDENCIA de una revisión de etiqueta. Vale solo si demuestra QUÉ se revisó:
+   procedencia (equipo y alimento), producto (ref), versión exacta de la composición (nombre, nombre original, marca,
+   ingredientes, alérgenos y trazas), alérgenos revisados, estado del conflicto de composición y, para un envasado, la
+   PRESENTACIÓN revisada (cantidad y unidad del envase: g, ml o unidades, que no se igualan entre sí). Nada se completa con
+   los datos de HOY: si la revisión no anotó el envase, no vale (antes valía, y se usaba el tamaño actual del alimento); si
+   el alimento tiene hoy otra presentación, tampoco. La huella se compara con la que se guardó (no se recalcula para
+   calzar); un cambio solo de formato (mayúsculas, tildes, espacios) no invalida una revisión nueva (versión normalizada). */
+const UNIDADES_ENV = ["g","ml","un"];
+const presentacionRevisada = r => r && typeof r==="object" && n(r.envase) > 0 && UNIDADES_ENV.includes(r.envaseU) ? {cant: n(r.envase), u: r.envaseU} : null;
+const presentacionDe = a => { if(!a) return null; const e = a.envase;
+  if(e && typeof e==="object") return n(e.cant) > 0 && UNIDADES_ENV.includes(e.u) ? {cant: n(e.cant), u: e.u} : null;
+  return n(a.gramosPorUnidad) > 0 ? {cant: n(a.gramosPorUnidad), u: a.unidadMedida==="ml" ? "ml" : "g"} : null; };
+const mismaPresentacion = (p, q) => !!(p && q && p.u===q.u && Math.abs(p.cant - q.cant) <= 0.5);
+const normCompN = v => Array.isArray(v) ? v.map(x=>sinTildes(x).replace(/\s+/g," ").trim()).filter(Boolean) : sinTildes(v==null ? "" : v).replace(/\s+/g," ").trim();
+const versionComposicionN = a => "n1:" + hashTxt(JSON.stringify(Object.fromEntries(COMP_CAMPOS.map(c=>[c, normCompN(a && a[c])]))));
+function evidenciaRevision(a){
+  const r = a && a.etiquetaOk;
+  if(!r) return {valida:false, motivo:"sin revisión"};
+  if(r.pendiente || !procedenciaRevision(r, a)) return {valida:false, motivo:"sin procedencia (versión antigua, respaldo o de otro alimento)"};
+  if(!r.version && !r.versionN) return {valida:false, motivo:"no dice qué composición se revisó"};
+  /* exacta (huella de la composición tal cual) o, si solo cambió el FORMATO del texto (mayúsculas, tildes, espacios), la
+     normalizada; esta última solo si el sello de la revisión está intacto (una huella exacta alterada no se «rescata» con la normalizada) */
+  if(!((r.version && r.version===versionComposicion(a)) || (r.versionN && r.versionN===versionComposicionN(a) && r.sello===selloRevision(r)))) return {valida:false, motivo:"otra composición"};
+  if(compConflictoVivo(a)) return {valida:false, motivo:"composición distinta entre versiones"};
+  if(r.ref!=null && r.ref!==(a.ref||"")) return {valida:false, motivo:"otro producto (código o referencia)"};
+  if(esEnvasado(a)){ const pr = presentacionRevisada(r); if(!pr) return {valida:false, motivo:"la revisión no dice qué presentación (tamaño y unidad del envase) se revisó"};
+    const hoy = presentacionDe(a); if(hoy && !mismaPresentacion(pr, hoy)) return {valida:false, motivo:"otra presentación (tamaño o unidad del envase)"}; }
+  return {valida:true, motivo:null};
+}
+const etiquetaVigente = a => !!(a && evidenciaRevision(a).valida);
 /* 9.ª ronda (R8-02): una revisión guarda su evidencia: producto (id y ref), versión EXACTA de la composición revisada,
    alérgenos verificados, fecha, procedencia (equipo) y estado del conflicto de composición en ese momento */
-const revisionEtiqueta = (a, alergias) => ({alimento: a.id || null, ref: a.ref || "", version: versionComposicion(a), alergias, fecha: hoyISO(), envase: n(a.gramosPorUnidad) > 0 ? n(a.gramosPorUnidad) : null,
+const selloRevision = r => "s1:" + hashTxt([r.alimento||"", r.ref||"", r.version||"", r.versionN||"", r.envase==null ? "" : String(r.envase), r.envaseU||""].join("|"));
+const revisionEtiqueta = (a, alergias) => { const r = revisionEtiqueta0(a, alergias); r.sello = selloRevision(r); return r; };
+const revisionEtiqueta0 = (a, alergias) => ({alimento: a.id || null, ref: a.ref || "", version: versionComposicion(a), versionN: versionComposicionN(a), alergias, fecha: hoyISO(),
+  envase: (presentacionDe(a)||{}).cant || null, envaseU: (presentacionDe(a)||{}).u || null, nombre: txtCampo(a.nombre), marca: txtCampo(a.marca) || null,
   equipo: typeof equipoSync==="function" ? equipoSync() : null, conflicto: compConflictoVivo(a) ? "pendiente" : a.composicionConflicto ? "resuelto" : "ninguno"});
 const valoresComp = a => compConflictoVivo(a) ? (a.composicionConflicto.valores||[]).map(x=>x && x.v || {}) : [];
 const textoSeguridad = a => a ? [a, ...valoresComp(a)].flatMap(z=>[z.nombre, z.nombreOriginal, z.ingredientes, z.alerg, z.alergenos]).map(txtCampo).filter(Boolean).join(" ") : "";
@@ -10127,9 +10199,7 @@ function conecta(){
   const nc = $("#nut-completo");
   if(nc) nc.addEventListener("toggle", ()=>{ if(nc.open && !nc.dataset.ok){ nc.dataset.ok = "1"; cargaNutCompleto(nc); } });
   if($("#editar-alimento")) $("#editar-alimento").addEventListener("click", ()=>modalAlimento(ALIM_ABIERTO));
-  on("[data-etiqueta-ok]","click", e=>{ const a = alimento(e.currentTarget.dataset.etiquetaOk); if(!a) return;
-    confirma(`¿Leíste el envase de «${a.nombre}» y no dice ${[...new Set(restriccionesHogar().flatMap(q=>q.alergias||[]))].join(", ")} en ingredientes ni en «puede contener»? Si cambias de marca, vuelve a revisarlo.`,
-      ()=>{ a.etiquetaOk = revisionEtiqueta(a, [...new Set(restriccionesHogar().flatMap(q=>q.alergias||[]))]); guardar("alimentos"); render(); }, "Sí, lo revisé"); });
+  on("[data-etiqueta-ok]","click", e=>{ const a = alimento(e.currentTarget.dataset.etiquetaOk); if(a) modalRevisaEtiqueta(a); });
   on("[data-comp-elige]","click", e=>{ const [id, i] = e.currentTarget.dataset.compElige.split("|"); if(eligeComposicion(id, Number(i))) render(); });
   on("[data-etiqueta-no]","click", e=>{ const a = alimento(e.currentTarget.dataset.etiquetaNo); if(!a) return; delete a.etiquetaOk; guardar("alimentos"); render(); });
   if($("#nuevo-precio")) $("#nuevo-precio").addEventListener("click", ()=>modalPrecio(ALIM_ABIERTO));

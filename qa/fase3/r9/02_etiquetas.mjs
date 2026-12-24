@@ -7,7 +7,8 @@ export default h => {
   const EAN = "7800000000889", REF = "ean:" + EAN;
   const AL = String.raw`
   window.__aliBase = (campos) => { S.alimentos = S.alimentos.filter(x=>x.id!=="qa-gal9").concat(Object.assign({id:"qa-gal9", nombre:"Galletas QA9", cat:"Cereales", kcal:450, prot:7, carb:70, gras:15, fib:4,
-      ref:"${REF}", ingredientes:["harina de avena","azúcar"], alerg:"", trazas:""}, campos||{}));
+      ref:"${REF}", ingredientes:["harina de avena","azúcar"], alerg:"", trazas:"",
+      gramosPorUnidad:200, unidadMedida:"g"}, campos||{}));   // 12.ª ronda (R11-02): el envase revisado (200 g) queda anotado: una revisión sin presentación no vale
     S.recetas = S.recetas.filter(r=>r.id!=="qa-r-gal9").concat({id:"qa-r-gal9", nombre:"Colación QA9", porciones:1, ing:[{alim:"qa-gal9", g:40}], pasos:["Servir."], franja:["Colación"]});
     guardar("alimentos","recetas"); };
   // 11.ª ronda (R10-02): la revisión de la persona se crea por la vía REAL (revisionEtiqueta: con su procedencia) cuando la
@@ -97,7 +98,12 @@ export default h => {
       if(sel) await clic(A.pag, '[data-comp-elige="qa-gal9|0"]'); await espera(300);
       const tras = await A.pag.evaluate(()=>__est(["maní"], null));
       await A.pag.evaluate(()=>{ ALIM_ABIERTO = "qa-gal9"; ir("alimentos"); render(); });
-      const btn = await A.pag.$("[data-etiqueta-ok]"); if(btn){ await clic(A.pag, "[data-etiqueta-ok]"); await A.pag.waitForSelector("#cf-si", {timeout:5000}); await clic(A.pag, "#cf-si"); await espera(300); }
+      const btn = await A.pag.$("[data-etiqueta-ok]"); if(btn){ await clic(A.pag, "[data-etiqueta-ok]");
+        /* 12.ª ronda (R11-02): desde 4bcb714+1 revisar el envase abre un formulario que ANOTA la presentación revisada (#re-si); si el
+           alimento no la tiene registrada, se indica aquí (envase de 500 g del ejemplo). Antes era una confirmación (#cf-si). */
+        await A.pag.waitForSelector("#cf-si, #re-si", {timeout:5000});
+        if(await A.pag.$("#re-si")){ if(await A.pag.$eval("#re-cant", e=>!e.readOnly)){ await A.pag.fill("#re-cant", "500"); await A.pag.selectOption("#re-u", "g"); } await clic(A.pag, "#re-si"); }
+        else await clic(A.pag, "#cf-si"); await espera(300); }
       await ronda([A.pag, B.pag, A.pag, B.pag]); const fin = await lee(["maní"]);
       const et = fin.A.etiqueta || {};
       act.c10 = {boton: sel, botonRevisar: !!btn, trasResolver: tras, fin};

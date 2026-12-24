@@ -18,7 +18,9 @@ export default h => {
     r.miembro = m ? {alergias: [...(m.alergias||[])].sort(), peso: m.peso ?? null, protegido: F3.perfilProtegido(personaSeg(m)).protegido} : null;
     r.etapa = S.perfil.etapa || ""; r.peso = S.perfil.peso ?? null; r.etapaConf = !!(S.perfil.etapaConflicto && S.perfil.etapaConflicto.estado==="pendiente");
     r.protegido = F3.perfilProtegido(personaSeg({titular:true})).protegido; r.avisos = avisosSeguridad().length; return r; };
-  const PREP = `S.alimentos = S.alimentos.filter(x=>x.id!=="qa10-gal").concat({id:"qa10-gal", nombre:"Zapallo QA10 en cubos", cat:"Verduras", kcal:450, prot:7, carb:70, gras:15, fib:4, ingredientes:["zapallo"], alerg:"soya", trazas:"maní"});
+  // 12.ª ronda (R11-06): «en cubos» es una palabra de PROCESO (corte envasado): un alimento manual así ahora exige su etiqueta
+  // revisada con alergias. Esta prueba es de UNIÓN de campos (no de envasados): el alimento pasa a ser el zapallo simple.
+  const PREP = `S.alimentos = S.alimentos.filter(x=>x.id!=="qa10-gal").concat({id:"qa10-gal", nombre:"Zapallo QA10", cat:"Verduras", kcal:450, prot:7, carb:70, gras:15, fib:4, ingredientes:["zapallo"], alerg:"soya", trazas:"maní"});
     S.recetas = S.recetas.filter(r=>r.id!=="qa10-r").concat({id:"qa10-r", nombre:"Colación QA10", porciones:1, ing:[{alim:"qa10-gal", g:40}], pasos:["Servir."], franja:["Colación"]});
     S.prefs.miembros = [{id:"qa10-m", nombre:"Tomi", edad:9, sexo:"H", peso:30, alergias:["huevo"], excluye:[]}]; sincronizaHogar(); S.perfil.etapa = "embarazo";`;
   const CONFLICTO = `{ const a = alimento("qa10-gal"); const v1 = composicionDe(a), v2 = composicionDe(Object.assign({}, a, {alerg:"soya, leche"}));
