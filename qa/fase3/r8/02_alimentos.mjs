@@ -7,7 +7,8 @@ export default h => {
       ref:"ean:7800000000888", ingredientes:["harina de avena","azúcar"], alerg:"", trazas:""}, campos||{}));
     S.recetas = S.recetas.filter(r=>r.id!=="qa-r-gal8").concat({id:"qa-r-gal8", nombre:"Colación QA galletas", porciones:1, ing:[{alim:"qa-gal8", g:40}], pasos:["Servir."], franja:["Colación"]});
     guardar("alimentos","recetas"); };
-  window.__revisa = (al) => { const a = alimento("qa-gal8"); a.etiquetaOk = {alergias: al, fecha: hoyISO(), version: typeof versionComposicion==="function" ? versionComposicion(a) : undefined}; if(a.etiquetaOk.version===undefined) delete a.etiquetaOk.version; guardar("alimentos"); };
+  window.__revisa = (al) => { const a = alimento("qa-gal8"); a.etiquetaOk = {alergias: al, fecha: hoyISO(), version: typeof versionComposicion==="function" ? versionComposicion(a) : undefined}; if(a.etiquetaOk.version===undefined) delete a.etiquetaOk.version;
+    if(typeof equipoSync==="function") Object.assign(a.etiquetaOk, {alimento: a.id, ref: a.ref || "", equipo: equipoSync()}); guardar("alimentos"); };   // 11.ª ronda (R10-02): con su procedencia, como el botón
   window.__estAli = (alergias) => { S.prefs.alergias = alergias; S.prefs.miembros = []; if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear(); const a = alimento("qa-gal8") || {}; const c = compatibilidad(receta("qa-r-gal8"));
     return {ok: c.ok, estricta: c.estricta, motivos: c.motivosEstrictos, entra: puedeEntrarAlPlan("qa-r-gal8").ok, ingredientes: a.ingredientes, alerg: a.alerg, trazas: a.trazas, nombre: a.nombre, marca: a.marca,
       etiqueta: a.etiquetaOk || null, vigente: typeof etiquetaVigente==="function" ? etiquetaVigente(a) : null, conflicto: a.composicionConflicto || null}; };`;
@@ -100,6 +101,7 @@ export default h => {
       S.alimentos = S.alimentos.filter(x=>!/^qa-beb/.test(x.id)).concat(Object.assign({id:"qa-beb", nombre:"Bebida QA Clásica", cat:"Bebidas", kcal:60, prot:3, carb:5, gras:3, ref, ingredientes:"", alerg:"", trazas:"", nombreOriginal:""}, campos),
         {id:"qa-beb2", nombre:"Bebida QA Alternativa", cat:"Bebidas", kcal:50, prot:1, carb:9, gras:1, ref:"qa:beb2"});
       const a = alimento("qa-beb"); a.etiquetaOk = {alergias: alergias, fecha: hoyISO()}; if(typeof versionComposicion==="function") a.etiquetaOk.version = versionComposicion(a);
+      if(typeof equipoSync==="function") Object.assign(a.etiquetaOk, {alimento: a.id, ref: a.ref || "", equipo: equipoSync(), envase: 1000});   // 11.ª ronda (R10-02/R10-03): con su procedencia y el envase revisado (1 L, el que publica la tienda)
       ["Desayuno","Almuerzo","Once"].forEach((f,i)=>{ S.alimentos = S.alimentos.filter(x=>x.id!=="qa-arroz8").concat({id:"qa-arroz8", nombre:"Arroz QA", cat:"Cereales", kcal:360, prot:7, carb:78, gras:1, fib:1}); });
       S.recetas = S.recetas.filter(r=>!/^qa-r-(beb|ok8)/.test(r.id)).concat(["Desayuno","Almuerzo","Once"].flatMap(f=>[1,2,3].map(j=>({id:"qa-r-ok8-"+f+j, nombre:"Arroz QA "+f+" "+j, porciones:1, ing:[{alim:"qa-arroz8", g:60+10*j}], pasos:["Cocer."], franja:[f]}))));
       S.recetas = S.recetas.concat({id:"qa-r-beb", nombre:"Desayuno QA bebida", porciones:1, ing:[{alim:"qa-beb", g:200}], pasos:["Servir en vaso."], franja:["Desayuno"], origen:"importada"});

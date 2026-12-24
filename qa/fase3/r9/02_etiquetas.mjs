@@ -10,7 +10,9 @@ export default h => {
       ref:"${REF}", ingredientes:["harina de avena","azúcar"], alerg:"", trazas:""}, campos||{}));
     S.recetas = S.recetas.filter(r=>r.id!=="qa-r-gal9").concat({id:"qa-r-gal9", nombre:"Colación QA9", porciones:1, ing:[{alim:"qa-gal9", g:40}], pasos:["Servir."], franja:["Colación"]});
     guardar("alimentos","recetas"); };
-  window.__revisa = (al) => { const a = alimento("qa-gal9"); a.etiquetaOk = {alergias: al, fecha: hoyISO(), version: versionComposicion(a)}; guardar("alimentos"); };
+  // 11.ª ronda (R10-02): la revisión de la persona se crea por la vía REAL (revisionEtiqueta: con su procedencia) cuando la
+  // versión probada la tiene; un objeto armado a mano sin procedencia es justo lo que la 11.ª ronda ya no acepta
+  window.__revisa = (al) => { const a = alimento("qa-gal9"); a.etiquetaOk = typeof revisionEtiqueta==="function" ? revisionEtiqueta(a, al) : {alergias: al, fecha: hoyISO(), version: versionComposicion(a)}; guardar("alimentos"); };
   // producto de tienda con el MISMO código de barras (lo que la tienda publica)
   window.__x9 = (c) => Object.assign({tienda:"Jumbo", url:"https://qa.invalid/galletas-qa9", ean:"${EAN}", nombre:"Galletas QA9", alerg:"", trazas:"", precio:1290, pk:1}, c||{});
   window.__est = (alergias, x) => { S.prefs.alergias = alergias; S.prefs.miembros = []; if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();

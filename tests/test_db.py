@@ -1529,7 +1529,8 @@ const casos = {
   panqueCasero: prueba("trigo", rec("Panqueques de avena y plátano", "Avena", "Plátanos, crudo", "Huevo, entero, crudo")).ok,
   envasado: prueba("maní", rec("Colación", {nombre:"Barra Quinoa Cacao", ref:"ean:7801234567890"})).motivos.join(" "),
   // 8.ª ronda (R7-02): la revisión de la etiqueta queda atada a la composición revisada (como el botón «Revisé el envase»)
-  envasadoRevisado: prueba("maní", rec("Colación", ((x)=>{ if(typeof versionComposicion==="function") x.etiquetaOk.version = versionComposicion(x); return x; })({nombre:"Barra Quinoa Cacao", ref:"ean:7801234567891", etiquetaOk:{alergias:["maní"], fecha:"2026-12-21"}}))).ok,
+  // 11.ª ronda (R10-02): y lleva su procedencia (equipo y producto), como la deja ese botón (revisionEtiqueta)
+  envasadoRevisado: prueba("maní", rec("Colación", ((x)=>{ if(typeof versionComposicion==="function") x.etiquetaOk.version = versionComposicion(x); if(typeof procedenciaRevision==="function") Object.assign(x.etiquetaOk, {alimento: x.id || null, ref: x.ref || "", equipo: typeof equipoSync==="function" ? equipoSync() : "e-qa-equipo-de-prueba"}); return x; })({nombre:"Barra Quinoa Cacao", ref:"ean:7801234567891", etiquetaOk:{alergias:["maní"], fecha:"2026-12-21"}}))).ok,
   revisadoOtraAlergia: prueba("leche", rec("Colación", {nombre:"Barra Quinoa Cacao", ref:"ean:7801234567892", etiquetaOk:{alergias:["maní"]}})).ok,
   tamarindo: prueba("soya", rec("Jugo", "Tamarindos, crudo")).ok,
   sinAlergia: (S.prefs.alergias = [], compatibilidad(rec("Colación", {nombre:"Barra", ref:"ean:1"}), id=>A[id]).ok)

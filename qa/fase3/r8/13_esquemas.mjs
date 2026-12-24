@@ -120,6 +120,18 @@ export default h => {
     cs.push(chk("R7-24 E · sin conexión la versión nueva abre desde la caché con los MISMOS datos migrados", swOk && mismasIds(E0, E1) && E1.pres===40000, act.E));
     const lsE = await lsTodo(pE);
     const borrado = await pE.evaluate(async ()=>{ let n = 0; for(const k of await caches.keys()){ const c = await caches.open(k); for(const r of await c.keys()) if(/incrustados\.js/.test(r.url)){ await c.delete(r); n++; } } return n; }).catch(()=>null);
+    /* 11.ª ronda (bloque F): escenario DETERMINISTA. La caché HTTP / en memoria del navegador se desactiva de forma explícita
+       (antes podía entregar el módulo igual y la app arrancaba: era el fallo intermitente de la 10.ª ronda), y se confirma que
+       el módulo realmente NO está disponible (ni en Cache Storage ni por la red, a través del service worker) antes de recargar. */
+    /* Causa encontrada en la 11.ª ronda (la verificación de abajo la mostró: «porRed: true» estando sin conexión): en Chromium,
+       setOffline() no corta las peticiones que hace el SERVICE WORKER, así que a veces el módulo llegaba igual por la red y la
+       app arrancaba. Ahora el servidor de prueba, además, no entrega el módulo mientras dura este caso (E.falta): «sin
+       internet» para ese archivo es un hecho, no una carrera. */
+    E.falta.add("datos/incrustados.js");
+    const cdpF = await cE.newCDPSession(pE); await cdpF.send("Network.enable"); await cdpF.send("Network.setCacheDisabled", {cacheDisabled: true});
+    const sinModulo = await pE.evaluate(async ()=>{ const s = [...document.scripts].map(x=>x.src).find(x=>/incrustados\.js/.test(x)) || "datos/incrustados.js";
+      const enCache = !!(await caches.match(s, {ignoreSearch: true})); let porRed = null; try{ const r = await fetch(s, {cache: "no-store"}); porRed = r.ok; }catch(e){ porRed = false; }
+      return {url: s.replace(/^.*\//, ""), enCache, porRed, controlado: !!navigator.serviceWorker.controller}; }).catch(e=>({error: String(e)}));
     await pE.reload().catch(()=>{});
     // se espera a que la página TERMINE de decidir (arranque bloqueado o app lista), no un tiempo fijo: con la máquina cargada
     // (corrida completa) 1,2 s no alcanzaba y se leía la página a medio cargar
@@ -128,10 +140,11 @@ export default h => {
     await pE.waitForFunction(l=>{ const ok = (0, eval)("(" + l + ")"); return !!(window.__ARRANQUE_BLOQUEADO || document.querySelector("[data-arranque-bloqueado]") || ok()); }, String(listo), {timeout:20000}).catch(()=>{});
     await espera(300);
     const F = await pE.evaluate(()=>({bloqueado: window.__ARRANQUE_BLOQUEADO || null, aviso: !!document.querySelector("[data-arranque-bloqueado]"), appArranco: (()=>{ try{ return typeof S!=="undefined"; }catch(e){ return false; } })()})).catch(e=>({error:String(e)}));
-    const lsF = await lsTodo(pE); await cE.setOffline(false); await pE.reload().catch(()=>{}); await espera(1200); const F2 = await idsDe(pE);
-    act.F = {borrado, ...F, datosIntactos: JSON.stringify(lsE)===JSON.stringify(lsF), alVolver: F2};
+    const lsF = await lsTodo(pE); E.falta.delete("datos/incrustados.js"); await cE.setOffline(false); await pE.reload().catch(()=>{}); await espera(1200); const F2 = await idsDe(pE);
+    await cdpF.send("Network.setCacheDisabled", {cacheDisabled: false}).catch(()=>{}); await cdpF.detach().catch(()=>{}); E.falta.delete("datos/incrustados.js");
+    act.F = {borrado, sinModulo, ...F, datosIntactos: JSON.stringify(lsE)===JSON.stringify(lsF), alVolver: F2};
     cs.push(chk("R7-24 F · el teléfono pierde parte de la caché (el módulo de datos) y sin internet: aviso recuperable, no arranca a medias, los datos no cambian ni un byte; con internet vuelve con todo",
-      borrado > 0 && F.aviso && act.F.datosIntactos && mismasIds(E0, F2), act.F));
+      borrado > 0 && sinModulo && sinModulo.enCache===false && sinModulo.porRed===false && F.aviso && act.F.datosIntactos && mismasIds(E0, F2), act.F));
     await cE.close();
 
     // ── I) reconexión con operaciones pendientes ──

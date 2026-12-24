@@ -229,11 +229,20 @@ const PRUEBAS = {
     cs.push(chk("semana guardada recuperada por la interfaz: 7 comidas, evaluación nueva atada a su versión", act.guardada.boton && act.guardada.espacios===7 && act.guardada.revalidado==="semana guardada" && act.guardada.evaluada===act.guardada.actual, act.guardada));
     // importar un respaldo con otro plan y la evaluación vieja: no se presenta como vigente para el plan importado
     const respaldo = await pag.evaluate(()=>{ const d = {}; CLAVES.forEach(k=>d[k] = JSON.parse(JSON.stringify(S[k]))); d.plan = {"0|Almuerzo": {rec:"qa-rk", porciones:3}}; return JSON.stringify({datos:d}); });
-    const tmp = path.join(RAIZ, "qa/fase3/.respaldo_qa.json"); fs.writeFileSync(tmp, respaldo);
     await pag.evaluate(()=>{ SUBVISTA = null; ir("perfil"); render(); });
-    await pag.setInputFiles("#archivo-import", tmp); fs.unlinkSync(tmp);
+    /* 11.ª ronda (bloque F): el respaldo va EN MEMORIA (antes se escribía un archivo temporal y se borraba enseguida: el
+       navegador lee el archivo recién al abrirlo, y si ya no existía la lectura fallaba y nunca aparecía la pregunta: era el
+       fallo intermitente de la 10.ª ronda). Se anotan los errores del lector de archivos y el estado de la pantalla, y si la
+       pregunta no aparece se guarda una captura como evidencia. */
+    await pag.evaluate(()=>{ window.__lectorErr = []; const L = FileReader.prototype; if(!L.__qa){ L.__qa = true; const o = L.readAsText;
+      L.readAsText = function(...a){ this.addEventListener("error", ()=>window.__lectorErr.push(String(this.error && this.error.name || this.error))); return o.apply(this, a); }; } });
+    await pag.setInputFiles("#archivo-import", {name: "respaldo_qa.json", mimeType: "application/json", buffer: Buffer.from(respaldo)});
     // 4.ª ronda: se espera la pregunta y el cambio del plan (antes 300 ms fijos: fallaba con la máquina cargada)
-    await pag.waitForSelector("#cf-si", {timeout:10000}); await pag.click("#cf-si");
+    try{ await pag.waitForSelector("#cf-si", {timeout:10000}); }
+    catch(e){ const est = await pag.evaluate(()=>({lector: window.__lectorErr, modal: (document.querySelector("#modal")||{}).textContent || null, tab: TAB})).catch(()=>null);
+      const cap = path.join(RAIZ, "qa/fase3/r3_c2_invalidacion_fallo.png"); await pag.screenshot({path: cap}).catch(()=>{});
+      throw new Error("no apareció la pregunta de importar: " + JSON.stringify(est) + " · captura: " + path.relative(RAIZ, cap)); }
+    await pag.click("#cf-si");
     await pag.waitForFunction(()=>(S.plan["0|Almuerzo"]||{}).porciones===3, null, {timeout:10000}).catch(()=>{});
     act.importa = await pag.evaluate(()=>{ __fixture("PASS"); const e = estadoPlanActual(); return {porciones: (S.plan["0|Almuerzo"]||{}).porciones, cambio: e.planCambiado, estado: e.estado}; });
     cs.push(chk("importar un respaldo con otro plan: la evaluación se rehace sobre el plan importado (aviso de cambio) y no queda «apto» (6 días vacíos)", act.importa.porciones===3 && act.importa.cambio && act.importa.estado!=="apto", act.importa));
