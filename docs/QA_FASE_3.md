@@ -2607,7 +2607,7 @@ de producción: el mínimo global de protocolo quedó preparado e INACTIVO. Bit�
 | R12-09 | P2 | máximo sin anotar se veía como «$0» y «sin límite» como «Te pasas» | `maxSemanaUI`: cero / monto / sin configurar / sin límite | PRE-R13 | corregido |
 | R12-10 | P1 | con el almacenamiento caído no se avisaba ni había cómo exportar | estado persistente/temporal, aviso antes de cerrar, exportación de emergencia | EME-R13 | corregido |
 | R13-NEW-01 | prueba | SIM-R7 L fallaba a veces por esperar una sola vez | espera hasta 8 s; mismo esperado | — | corregido |
-| R13-NEW-02 | P2 | «prefs» queda marcada como pendiente tras sincronizar (ya en b6b7aa2) | **no corregido** (fuera del mandato; sin pérdida de datos) | — | abierto |
+| R13-NEW-02 | P2 | «prefs» queda marcada como pendiente tras sincronizar (ya en b6b7aa2) | **no corregido** en la 13.ª ronda (fuera del mandato; sin pérdida de datos) | — | abierto en R13 → **corregido en la 14.ª ronda** (§20, R14-NEW-02) |
 | R13-NEW-03 | P0 | **regresión de esta ronda** (R12-07): el planificador se caía con perfiles protegidos bajo presión de precio | sin segundo intento con `seg` | CON-R13 7.9 | corregido |
 
 ### 19.3 Auditoría de pruebas
@@ -2656,10 +2656,69 @@ de producción: el mínimo global de protocolo quedó preparado e INACTIVO. Bit�
 3. **D1 de prueba** (crea recursos en la cuenta de Cloudflare).
 
 ### 19.7 Riesgos conocidos
-- R13-NEW-02 abierto (marca de pendiente de «prefs»).
+- R13-NEW-02 abierto (marca de pendiente de «prefs») — corregido en la 14.ª ronda (§20).
 - `beforeunload` puede no mostrarse en iPhone/Safari ni sin interacción previa: la exportación de emergencia es la
   salida real, y no se promete recuperación sin copia.
 - Listas cerradas de alimentos simples y de raíces de proceso: lo que no esté queda «desconocido» (pide revisión).
 - «Nectarines, crudo» está en la categoría Bebidas del catálogo (módulo de datos sin cambio en esta ronda).
 - En las pruebas aisladas del planificador (pytest) sin `miembrosHogar`, el contrato no revisa la porción de los
   protegidos; en la app completa siempre lo hace.
+
+## 20. Decimocuarta ronda — estabilización de raíz (mandato del propietario sobre `1ca00aa` + evidencia `5f4ea17`)
+
+El detalle completo está en **docs/RONDA14_REGISTRO.md**: supuesto de numeración R13-AUD-01..10, líneas, antes/después,
+decisiones y riesgos.
+
+### 20.1 Qué se corrigió
+- **A (seguridad alimentaria):**
+  - `uneAlimentoSeg` interseca alergias **y** restricciones, sin importar el orden;
+  - D13-01 estricta: ni un código, ni una marca, ni un nombre prueban que falte un ingrediente;
+  - para una exclusión vale una lista completa de ingredientes; para alergias y dietas, solo una revisión;
+  - lista de ingredientes real, palabras neutras acotadas, nombre original revisado;
+  - procedencia de la tabla nutricional verificada (`tablaVerificada`).
+- **B (inventario/finanzas):**
+  - se distingue comprado / consumido en el plan / fuera del plan / reservado / disponible;
+  - caso del mandato: 100 g comprados a $500 → pendiente $500;
+  - una marca sin lote o sin cantidad no cubre.
+- **C (planificador):**
+  - una semana que no pasa su propia revisión no se presenta como válida;
+  - cuatro estados separados: generado / revisión / presupuesto / adecuación «sin confirmar»;
+  - «No hay un menú seguro» cuando no lo hay;
+  - matriz de 3 perfiles × 4 presupuestos.
+- **D (persistencia):**
+  - `FALLO_SECCION` por cuenta y persistente; se suelta solo al aplicar lo recibido;
+  - al reconectar se vuelve a bajar la sección fallida;
+  - aviso de cambios en memoria de otra cuenta, sin datos;
+  - historial de consumos en una sola copia conservado;
+  - **R13-NEW-02 corregido** (marca de pendiente con su momento + `SYNC.limpio`).
+- **E (textos y pruebas):**
+  - textos para la comparación `no_verificable` y para resúmenes antiguos sin `maxEstado`;
+  - SEC-R13 3.5/3.9/3.10 y CON-R13 7.6 más estrictas.
+- **F:**
+  - `PROTO_MINIMO_GLOBAL` sigue inactivo;
+  - planes para D1 de prueba y para la versión de teléfono, sin desplegar;
+  - instrucciones manuales.
+
+### 20.2 Hallazgos nuevos
+R14-NEW-01 … R14-NEW-07 (tabla en el registro §2).
+- **R14-NEW-01 (P1):** un hábito sin exclusiones («baja en carbohidratos») se trataba como dieta estricta. Lo encontró
+  pytest y está corregido.
+
+### 20.3 Pruebas
+HTML SHA-256 `00ac087a6a9e3e0015c679608810d789881d85088ef5606992d0763bf3a9a66e`, 1.025.578 bytes. Datos sintéticos; solo Chromium.
+- `qa/fase3/ronda14.mjs`, 6 grupos, 101 verificaciones:
+  - en `1ca00aa`: 54 PASS / 47 FAIL;
+  - en esta entrega: 101 PASS / 0 FAIL.
+- Regresión completa (`qa/fase3/regresion_r14/`):
+  - ronda3 … ronda13 sin FAIL (ronda12 tras ajustar PEN-R12 D.3 409, que dependía del defecto R13-NEW-02);
+  - matriz 26 PASS / 2 FAIL (C01, C02: calendario 2027, PR #5);
+  - pytest 93 + 1 omitida.
+- Pruebas históricas modificadas: diff en `qa/fase3/regresion_r14/diff_pruebas_historicas.patch`, razones en el registro §6.
+  No cambió ninguna tolerancia y no se quitó ninguna aserción.
+
+### 20.4 Pendiente del propietario
+- D14-01: ¿exclusiones flexibles? Sería un campo nuevo.
+- D1 de prueba separado.
+- Versión de prueba para teléfono en HTTPS aislado.
+- Validación manual en teléfonos y lectores de pantalla.
+- PR #4 sigue en **borrador**. No fusionar ni publicar.

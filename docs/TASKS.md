@@ -184,8 +184,11 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.128 | 11.ª ronda: versión antigua (anterior a r11) en la caché de un teléfono y abierta sin internet sigue con sus reglas viejas hasta actualizarse | Riesgo documentado (no corregible desde la versión nueva) |
 | 4.129 | QA fase 3 · 12.ª ronda: R11-01 … R11-10 + R12-NEW-01 … 07 (detalle en QA_FASE_3.md §18) | Implementado y probado en qa/fase-3-p0 (b6b7aa2; ronda12 159/160 + 1 NO_APLICA); sin publicar | 4.126 |
 | 4.130 | QA fase 3 · 13.ª ronda: R12-01 … R12-10 + R13-NEW-01, R13-NEW-03 (detalle en QA_FASE_3.md §19 y docs/RONDA13_REGISTRO.md) | Implementado y probado en qa/fase-3-p0 (ronda13 b6b7aa2 55 PASS / 83 FAIL → rama 138 PASS / 0 FAIL / 1 NOT_RUN); sin publicar; espera auditoría independiente | 4.129 |
-| 4.131 | 13.ª ronda: R13-NEW-02 («prefs» queda marcada como pendiente tras sincronizar; ya en b6b7aa2, sin pérdida de datos) | Pendiente (fuera del mandato de la ronda 13) | 4.130 |
+| 4.131 | 13.ª ronda: R13-NEW-02 («prefs» queda marcada como pendiente tras sincronizar; ya en b6b7aa2, sin pérdida de datos) | Corregido en la 14.ª ronda (R14-NEW-02; PER-R14 D.24) | 4.130 |
 | 4.132 | 13.ª ronda: activar el mínimo global de protocolo (`PROTO_MINIMO_GLOBAL`) en producción | Requiere autorización (preparado e inactivo; pasos en RONDA13_REGISTRO.md) | 4.130 |
 | 4.133 | 13.ª ronda: D1 de PRUEBA separado para correr PRO-R13 y la sincronización contra D1 real | Requiere autorización (crea recursos en Cloudflare) | 4.130 |
 | 4.134 | 13.ª ronda: validación manual M1–M6 (iPhone/Safari, Android, VoiceOver, TalkBack, NVDA, sin conexión) | Bloqueado en este entorno (instrucciones en RONDA13_REGISTRO.md) | 4.130 |
-| 4.135 | 13.ª ronda: D13-01 (procesado identificado con un alimento EXCLUIDO se revisa por nombre/marca/ingredientes, sin exigir etiqueta) | Requiere confirmación del propietario | 4.130 |
+| 4.135 | 13.ª ronda: D13-01 (procesado identificado con un alimento EXCLUIDO se revisa por nombre/marca/ingredientes, sin exigir etiqueta) | Resuelto en la 14.ª ronda con la regla ESTRICTA (mandato); queda la decisión D14-01 (4.137) | 4.130 |
+| 4.136 | QA fase 3 · 14.ª ronda: R13-AUD-01 … 10 + R14-NEW-01 … 07 (detalle en QA_FASE_3.md §20 y docs/RONDA14_REGISTRO.md) | Implementado y probado en qa/fase-3-p0 (ronda14 1ca00aa 54 PASS / 47 FAIL → 101 PASS / 0 FAIL); sin publicar | 4.130 |
+| 4.137 | 14.ª ronda: D14-01, ¿campo de preferencia flexible («prefiero evitar») separado de las exclusiones estrictas? | Requiere decisión del propietario (sería una función nueva) | 4.136 |
+| 4.138 | 14.ª ronda: versión de prueba para teléfono en HTTPS aislado con datos sintéticos (plan en RONDA14_REGISTRO.md §7) | Requiere autorización (despliegue) | 4.136 |

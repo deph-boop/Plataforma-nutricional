@@ -1,6 +1,30 @@
 # Progreso
 
-## Estado actual (2026-12-24) — QA FASE 3 · 13.ª RONDA: ESTABILIZACIÓN DE RAÍZ (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+## Estado actual (2026-12-24) — QA FASE 3 · 14.ª RONDA: ESTABILIZACIÓN DE RAÍZ (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+- Mandato del propietario sobre `1ca00aa` + `5f4ea17`. El texto de la auditoría R13-AUD-01..10 no venía; se mapeó por
+  bloques (es un supuesto, ver docs/RONDA14_REGISTRO.md §0).
+- `qa/fase3/ronda14.mjs`, 6 grupos, 101 verificaciones:
+  - en `1ca00aa`: 54 PASS / 47 FAIL;
+  - en esta entrega: 101 PASS / 0 FAIL.
+- Arreglos:
+  - unión de revisiones independiente del orden; D13-01 estricta;
+  - inventario: comprado ≠ disponible (100 g a $500 → pendiente $500);
+  - semana que no pasa su revisión no se presenta como válida; estados separados;
+  - `FALLO_SECCION` persistente por cuenta; R13-NEW-02 corregido;
+  - textos para casos no verificables.
+- Hallazgos nuevos R14-NEW-01 … 07. El más importante, R14-NEW-01: un hábito sin exclusiones se trataba como dieta
+  estricta. Lo encontró pytest y está corregido.
+- Regresión: ronda3 … ronda13 sin FAIL; matriz 26 PASS / 2 FAIL (C01, C02: calendario 2027); pytest 93 + 1 omitida.
+  HTML 1.025.578 bytes; módulo de datos sin cambio.
+- Efecto de la regla estricta: con alergia al maní, las recetas compatibles bajan de 1.556 a 1.205 (productos envasados sin
+  revisar).
+- **Próxima acción:**
+  - auditoría independiente;
+  - decisiones: D14-01, D1 de prueba, versión de teléfono;
+  - validación manual en teléfonos y lectores de pantalla;
+  - no fusionar, no publicar y no integrar el PR #5 sin autorización.
+
+## Estado anterior (2026-12-24) — QA FASE 3 · 13.ª RONDA: ESTABILIZACIÓN DE RAÍZ (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
 - Mandato del propietario sobre `b6b7aa2` + `8725500`, recibido completo.
 - `qa/fase3/ronda13.mjs`, 12 grupos, 139 verificaciones:
   - en `b6b7aa2`: 55 PASS / 83 FAIL / 1 NOT_RUN;
