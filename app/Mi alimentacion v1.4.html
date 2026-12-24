@@ -4365,9 +4365,21 @@ const PROCESADO = /conserva|lata|congelad|deshidrat|polvo|mermelada|salsa|snack|
    tostado, saborizado, endulzado, instantáneo, concentrado…): un producto con ellas nunca es «fresco simple» */
 const PROCESO_EXTRA = /condimentad|sazonad|adobad|especiad|elaborad|horneado|asad[oa]|tostad|saborizad|endulzad|azucarad|instantane|concentrad|deshuesad|fileteado|molid|en polvo|untable|relleno/;
 const CAT_PROCESADA = new Set(["Abarrotes","Condimentos","Bebidas","Otros"]);
+/* 13.ª ronda (R12-08): UNA regla de proceso, por PALABRA, para lo anotado a mano y lo fresco de la tienda. Una palabra muestra
+   proceso si EMPIEZA por una raíz de proceso (con o sin un prefijo conocido: pre-, ultra-, semi-, en-…) y no es ella misma un
+   alimento simple conocido. Antes la tienda buscaba las raíces DENTRO de cualquier palabra («plátano» contiene «lata» →
+   envasado) y lo manual tomaba «nectarina» por «néctar». Un prefijo desconocido («extracongelado») no se reconoce como
+   proceso, pero tampoco es un alimento conocido: nunca deja el producto como «simple». */
+let PROC_PAL = null;
+const palabraProceso = w => { PROC_PAL = PROC_PAL || [PROCESADO, PROCESO_EXTRA].map(r=>new RegExp("^(?:pre|ultra|semi|sobre|re|en|multi|super|mini)?(?:" + r.source + ")"));
+  return !palabraSimple(w) && PROC_PAL.some(r=>r.test(w)); };
+const muestraProceso = (texto, excepto) => palabrasClase(texto).some(w=>!(excepto && excepto.has(w)) && palabraProceso(w));
 const PALABRAS_CANTIDAD = new Set("kg g gr grs gramos kilo kilos un und unid unidad unidades granel malla aprox aproximado x de del la el los las en por a fresco fresca frescos frescas nacional chileno chilena entero entera".split(" "));
 const frescoSinEtiqueta = x => { const c = x && catPorId(x.al), nm = sinTildes([x && x.nombre, x && x.nombreOriginal].map(txtCampo).join(" "));
-  if(!c || !["Verduras","Frutas"].includes(c.c) || PROCESADO.test(nm) || PROCESO_EXTRA.test(nm)) return false;
+  if(!c || !["Verduras","Frutas"].includes(c.c)) return false;
+  /* R12-08: la misma regla por palabra que lo manual; la marca declarada es etiqueta (como en lo manual) */
+  const delCat = new Set(palabrasClase(c.n).flatMap(w=>[w, w+"s", w+"es", w.replace(/s$/, ""), w.replace(/es$/, "")]));
+  if(muestraProceso(nm, delCat) || txtCampo(x.marca)) return false;
   /* 12.ª ronda (R11-06): un producto fresco que DECLARA ingredientes, marca o alérgenos ya no es «solo el alimento»: tiene etiqueta */
   if(txtCampo(x.ingredientes!=null ? x.ingredientes : x.ing) || txtCampo(x.alerg) || txtCampo(x.alergenos) || txtCampo(x.trazas)) return false;
   const pal = t => sinTildes(t||"").split(/[^a-z0-9ñ]+/).filter(Boolean), cat = new Set(pal(c.n).flatMap(w=>[w, w+"s", w+"es", w.replace(/s$/, ""), w.replace(/es$/, "")]));
@@ -9068,7 +9080,7 @@ const refTabla = a => /^(fdc|inta):/.test(String(a && a.ref || ""));
 let PROC_RE = null;
 const procRe = () => PROC_RE || (PROC_RE = [PROCESADO, PROCESO_EXTRA].map(r=>new RegExp("(?:^|[^a-z0-9ñ])(?:pre|ultra|semi|sobre|re|en|multi|super|mini)?(?:" + r.source + ")")));
 const procesadoManual = a => { if(a.origen==="personal") return false; const t = sinTildes([a.nombre, a.nombreOriginal, a.variedad].map(txtCampo).join(" "));
-  return procRe().some(r=>r.test(t)) || !!txtCampo(a.marca) || CAT_PROCESADA.has(a.cat); };
+  return muestraProceso(t) || !!txtCampo(a.marca) || CAT_PROCESADA.has(a.cat); };   // R12-08: la misma regla que la tienda
 const esEnvasado = a => !!a && (/^(ean:|sw:|off:)/.test(String(a.ref||"")) || a.envasado===true || (a.id!=="__producto" && !refTabla(a) && procesadoManual(a)));
 /* 13.ª ronda (R12-02): CLASIFICACIÓN EXPLÍCITA DE LA COMPOSICIÓN de cada alimento. Antes era implícita («simple salvo que el
    nombre muestre proceso»): «Pollo rebozado», «Pollo inyectado», «Pechuga reconstituida», «Bocaditos crocantes» o una

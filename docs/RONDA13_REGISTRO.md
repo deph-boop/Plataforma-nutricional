@@ -260,3 +260,31 @@ Estados: PASS solo si la prueba se ejecutó y cumplió. NOT_RUN, BLOCKED, NO_APL
 - **Riesgo residual:** `beforeunload` no se muestra si la persona no interactuó con la página, y en iPhone/Safari puede no
   mostrarse nunca (NO probado: sin WebKit en este entorno). El respaldo de emergencia en un navegador sin descargas queda
   en un cuadro de texto para copiar. Nada de esto recupera un cambio si la persona cierra sin exportar: se dice así.
+
+## R12-08 (P2) — Clasificación uniforme: alimento anotado a mano y fresco de la tienda
+
+- **Causa raíz:** dos reglas distintas para «¿este nombre muestra proceso?». Lo manual (`procesadoManual`) buscaba las raíces
+  de proceso al COMIENZO de cada palabra; lo fresco de la tienda (`frescoSinEtiqueta`) las buscaba DENTRO de cualquier
+  palabra: «plátano» contiene «lata» → el plátano a granel de la tienda era «envasado» (necesitaba etiqueta) mientras el
+  plátano anotado a mano era simple. Además ninguna regla sabía que una palabra que ES una fruta no es un proceso:
+  «nectarina» empieza por «néctar» → el nectarín anotado a mano era «procesado».
+- **Repro b6b7aa2:** `qa/fase3/r13/09_frescos.mjs` (FRE-R13) 9.1 (plátano: a mano compatible, tienda no) y 9.2 (nectarín a
+  mano no compatible con alergia a maní). En b6b7aa2 también fallan 9.5 (pan amasado) y 9.7 (prefijo desconocido), que ya
+  corrigió R12-02 (clasificación explícita).
+- **Archivo/línea (b6b7aa2):** `frescoSinEtiqueta` (`PROCESADO.test(nm) || PROCESO_EXTRA.test(nm)`, l.~4370) y
+  `procesadoManual` (`procRe()`).
+- **Corrección (rama):** una sola regla por PALABRA, `palabraProceso` / `muestraProceso`, usada por las dos rutas: la palabra
+  empieza por una raíz de proceso (con o sin prefijo conocido) y NO es ella misma un alimento simple conocido (ni una palabra
+  del nombre del alimento del catálogo). La marca declarada es etiqueta también en la tienda. Un prefijo desconocido
+  («extracongelado») no se reconoce como proceso, pero tampoco es un alimento conocido: nunca deja el producto «simple».
+  Las carnes frescas de la tienda siguen necesitando etiqueta (R6-03, sin cambio).
+- **Prueba negativa:** 9.1, 9.2. **Controles:** 9.3 (marca), 9.4 (pera), 9.5 (pan amasado), 9.6 (proceso como palabra),
+  9.7 (prefijo desconocido), 9.8 (prefijo conocido pegado), 9.9 (carne fresca de la tienda).
+- **Auditoría de la prueba:** b6b7aa2 no tiene `clasificaComposicion`; allí la prueba mide la CONDUCTA (veredicto con alergia
+  a maní). La primera versión de la prueba daba PASS sin datos cuando no encontraba el catálogo: se corrigió (`noSimple`
+  exige un resultado real) antes de usarla.
+- **Antes / después:** b6b7aa2 5/9; rama 9/9. CMP-R13 27/27; r8 288 PASS (+3 NO_APLICA, 1 BLOCKED, 1 AUSENTE, igual que
+  antes), r9 55/55, r10 71/71, r12 159 + 1 NO_APLICA con el cambio.
+- **Riesgo residual:** el catálogo tiene «Nectarines, crudo» en la categoría Bebidas: en la tienda no puede ser «fresco
+  simple» (dato del módulo de datos, que no se modifica en esta ronda). Las listas de alimentos simples y de raíces de
+  proceso siguen siendo listas: un alimento simple que no está en ellas queda «desconocido» (pide revisión, no se aprueba).
