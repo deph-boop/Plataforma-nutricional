@@ -165,3 +165,22 @@ Estados: PASS solo si la prueba se ejecutó y cumplió. NOT_RUN, BLOCKED, NO_APL
   anterior (cubre la línea): no hay dato de cuánto se compró y no se inventa. Las compras cuentan por la fecha de su
   compromiso (semana lunes–domingo, igual que las finanzas): lo comprado el domingo anterior para esta semana no se descuenta.
   Un consumo del lote comprado FUERA del plan no se resta de lo comprado (se cuenta la cantidad comprada).
+
+## R12-05 (P1) — Lote de una compra anulada presente en las dos copias
+
+- **Causa raíz:** en `reconciliaCompras(antes, …)` (importar y recuperación del respaldo previo a la sincronización), el lote
+  que estaba en las DOS copias se unía con `masConsumido` y se conservaba ANTES de mirar si su compra estaba anulada
+  (`deAnulada`): un lote de 1.000 g de una compra anulada volvía a estar disponible.
+- **Repro b6b7aa2:** `qa/fase3/r13/05_anuladas.mjs` (ANU-R13) 5.1 (importar con el selector real: tras importar, 1.000 g
+  disponibles), 5.3 (recuperación interna), 5.4 (evidencia contradictoria: quedaban 600 g disponibles sin aviso).
+- **Archivo/línea (b6b7aa2):** `app/Mi alimentacion v1.4.html` `reconciliaCompras`, `if(l){ out.push(masConsumido(l, x)); return; }`
+  antes de `if(x.id!=null && deAnulada.has(x.id))`.
+- **Corrección (rama):** la anulación se mira primero. Lote de compra anulada sin uso → no vuelve. Con evidencia de uso en
+  alguna copia (cantidad menor a la inicial, agotado, reservado o con consumos) → se conserva con su historial (la versión
+  más consumida) como **no verificado** y con `revisarCompra` {motivo, desde}: no cuenta como disponible hasta que la
+  persona confirme cuánto queda.
+- **Prueba negativa:** 5.1, 5.3, 5.4. **Controles:** 5.2 (recarga), 5.5 y 5.6 (compra abierta: el lote sigue disponible,
+  el más consumido), 5.7 (sincronizar con dos equipos: A anula y su PUT de la despensa falla; B no queda con el lote).
+- **Antes / después:** b6b7aa2 4 PASS / 3 FAIL; rama 7 PASS / 0 FAIL. COM-R12 y PEN-R12 34/34 con el cambio.
+- **Riesgo residual:** un lote «por revisar» se ve en la despensa como no verificado; la persona debe confirmarlo (no hay
+  aviso nuevo aparte del estado existente de «no verificado»).

@@ -7150,8 +7150,16 @@ function reconciliaCompras(antes, eliminados){
   const out = [], vistos = new Set();
   S.despensa.forEach(x=>{ if(!x) return; const id = x.id!=null ? String(x.id) : null; if(id!=null){ if(vistos.has(id)) return; vistos.add(id); }
     const l = id!=null ? loc.get(id) : null;
+    /* 13.ª ronda (R12-05): la anulación se mira ANTES de unir las dos copias. Antes, un lote de una compra anulada que estaba en
+       el respaldo Y en este equipo se unía (masConsumido) y quedaba disponible. Si alguna copia muestra consumo (evidencia
+       contradictoria: la compra se anuló, pero el lote se usó), se conserva con su historial y queda POR REVISAR (no
+       disponible) hasta que la persona confirme cuánto queda. */
+    if(x.id!=null && deAnulada.has(x.id)){
+      const usado = z => !!z && (agotadoLote(z) || (z.cantidadInicial!=null && z.cantidad!=null && n(z.cantidad) < n(z.cantidadInicial)) || n(z.reservadoG) > 0 || (z.consumos && Object.keys(z.consumos).length > 0));
+      if(usado(l) || usado(x)){ const m = l ? masConsumido(l, x) : x;
+        out.push(Object.assign({}, m, {verificado: false, revisarCompra: m.revisarCompra || {motivo: "la compra de este lote se anuló, pero el lote tiene consumo: revisa cuánto queda", desde: hoyISO()}})); return; }
+      lotesNo++; return; }   // compra anulada: no vuelve
     if(l){ out.push(masConsumido(l, x)); return; }
-    if(x.id!=null && deAnulada.has(x.id)){ lotesNo++; return; }   // compra anulada: no vuelve
     if(x.id!=null && antes && lotesConocidos.has(x.id)){ lotesNo++; return; }   // lote de una compra que este equipo ya conocía y que aquí ya no está (se consumió entero): no vuelve
     out.push(x); });
   /* lo comprado aquí después del respaldo (lote de un compromiso ABIERTO) se conserva; el resto de la despensa sigue la regla
