@@ -226,3 +226,12 @@ Estados: PASS solo si la prueba se ejecutó y cumplió. NOT_RUN, BLOCKED, NO_APL
 - **Riesgo residual:** la semana sin presión (la base) se verifica contra sí misma: comidas y cobertura no tienen otra
   referencia; si la propia base fallara en seguridad o porciones, queda anotado en `contratoFinal.verificacion` pero no se
   reemplaza por otra semana.
+
+## R13-NEW-01 (prueba intermitente) — SIM-R7 «L · respaldo exportado e importado»
+
+- **Qué pasó:** en la regresión con 3 suites en paralelo, L falló una vez (presupuesto 40.000, sin alergia ni registro) y
+  pasó al repetirla con la MISMA copia de la app. No depende del cambio: también pasa en R12-03 y R12-04 al repetir.
+- **Causa raíz (en la prueba):** el archivo importado se lee de forma asíncrona; la prueba miraba UNA sola vez si la
+  confirmación (`#cf-si`) existía y, si aún no aparecía, no confirmaba: la importación nunca se aplicaba.
+- **Corrección (solo la prueba, `qa/fase3/ronda7.mjs`):** espera hasta 8 s la confirmación o la importación ya aplicada;
+  el esperado (45.678, maní, registro) no cambia. No se debilita: antes podía pasar o fallar por tiempo, ahora mide la app.

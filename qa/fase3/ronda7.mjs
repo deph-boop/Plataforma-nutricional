@@ -972,7 +972,13 @@ const PRUEBAS = {
       const json = await L.pag.evaluate(()=>{ __adulto(); S.prefs.presupuesto = 45678; S.prefs.alergias = ["maní"]; S.registro = [{id:"qa-l1", fecha:hoyISO(), franja:"Almuerzo", nombre:"Registro QA L", nut:{kcal:321}}]; guardar("perfil","prefs","registro");
         const d = {}; CLAVES.forEach(k=>{ d[k] = S[k]; }); return JSON.stringify({datos: d}); });
       await L.ctx.close(); const M = await abre(nav, base); await M.pag.evaluate(()=>{ SUBVISTA = null; ir("perfil"); render(); });
-      await M.pag.setInputFiles("#archivo-import", {name:"respaldo-qa.json", mimeType:"application/json", buffer: Buffer.from(json)}); if(await M.pag.locator("#cf-si").count()) await clic(M.pag, "#cf-si"); await M.pag.waitForTimeout(300);
+      await M.pag.setInputFiles("#archivo-import", {name:"respaldo-qa.json", mimeType:"application/json", buffer: Buffer.from(json)});
+      /* 13.ª ronda: el archivo se lee de forma asíncrona; antes, si la confirmación aparecía después de mirar UNA vez, no se
+         confirmaba y la prueba fallaba de forma intermitente con mucha carga. Se espera la confirmación (o la importación ya
+         aplicada) hasta 8 s; el esperado no cambia. */
+      for(let i = 0; i < 80; i++){ if(await M.pag.locator("#cf-si").count()){ await clic(M.pag, "#cf-si"); break; }
+        if(await M.pag.evaluate(()=>S.prefs.presupuesto===45678)) break; await M.pag.waitForTimeout(100); }
+      await M.pag.waitForTimeout(300);
       await recarga(M.pag); act.L = await M.pag.evaluate(()=>({pres: S.prefs.presupuesto, alergias: S.prefs.alergias, reg: (S.registro||[]).filter(r=>r.id==="qa-l1").length}));
       cs.push(chk("L · respaldo exportado e importado en un equipo nuevo (clic real) y tras recargar: presupuesto 45.678, alergia al maní y el registro siguen (la actualización del service worker se prueba en SW-R7)", act.L.pres===45678 && act.L.alergias.includes("maní") && act.L.reg===1, act.L));
       await M.ctx.close(); }
