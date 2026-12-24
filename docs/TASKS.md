@@ -191,4 +191,6 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.135 | 13.ª ronda: D13-01 (procesado identificado con un alimento EXCLUIDO se revisa por nombre/marca/ingredientes, sin exigir etiqueta) | Resuelto en la 14.ª ronda con la regla ESTRICTA (mandato); queda la decisión D14-01 (4.137) | 4.130 |
 | 4.136 | QA fase 3 · 14.ª ronda: R13-AUD-01 … 10 + R14-NEW-01 … 07 (detalle en QA_FASE_3.md §20 y docs/RONDA14_REGISTRO.md) | Implementado y probado en qa/fase-3-p0 (ronda14 1ca00aa 54 PASS / 47 FAIL → 101 PASS / 0 FAIL); sin publicar | 4.130 |
 | 4.137 | 14.ª ronda: D14-01, ¿campo de preferencia flexible («prefiero evitar») separado de las exclusiones estrictas? | Requiere decisión del propietario (sería una función nueva) | 4.136 |
+| 4.139 | 14.ª ronda · auditoría interna: R14-NEW-08 … 14 (casos adversos AUD-R14; QA_FASE_3.md §20.5) | Implementado y probado en qa/fase-3-p0; sin publicar | 4.136 |
+| 4.140 | 14.ª ronda: D14-02, ¿«no come leche» incluye los lácteos (queso, yogur, mantequilla)? | Requiere decisión del propietario | 4.136 |
 | 4.138 | 14.ª ronda: versión de prueba para teléfono en HTTPS aislado con datos sintéticos (plan en RONDA14_REGISTRO.md §7) | Requiere autorización (despliegue) | 4.136 |

@@ -27,7 +27,8 @@ orden del mandato. Si la numeración real es otra, hay que remapear la tabla sin
 
 ## 1. Cambios por hallazgo (línea actual · antes → después · riesgo residual)
 
-Las líneas son del archivo `app/Mi alimentacion v1.4.html` de esta entrega.
+Las líneas de §1 y §2 son las del archivo `app/Mi alimentacion v1.4.html` en el commit `a24bbc7`. La auditoría interna
+(§9) agregó unas pocas líneas, así que en la versión final se corren un poco. Las de §9 son las de la versión final.
 
 ### R13-AUD-01 — `uneAlimentoSeg` (l. 7048)
 - **Antes:** el resultado dependía del orden de los registros. Las restricciones (excluye / estilo) no se intersecaban, y se
@@ -294,6 +295,7 @@ cambió y no se quitó ninguna aserción. Razones:
 ## 8. Riesgos abiertos
 
 - D14-01 (exclusiones flexibles) es decisión del propietario.
+- D14-02: ¿«no come leche» incluye queso, yogur y mantequilla? Hoy no (§9). Lo decide el propietario.
 - Listas de ingredientes publicadas pero incorrectas valen como evidencia para exclusiones (no para alergias).
 - Códigos cortos con significado se toman como neutros.
 - Consumos antiguos sin vínculo cuentan como hechos fuera del plan (pueden pedir comprar de nuevo).
@@ -301,3 +303,54 @@ cambió y no se quitó ninguna aserción. Razones:
 - Carrera entre pestañas al limpiar «falta subir» (la otra pestaña lo sube en su sincronización).
 - Sin pruebas en Safari/WebKit, teléfonos reales, lectores de pantalla ni D1 real.
 - La aplicación **no** se declara terminada: pasar las pruebas ejecutadas no lo demuestra.
+
+## 9. Auditoría interna posterior a la entrega (sin la auditoría externa)
+
+El propietario avisó que la auditoría externa no estaba disponible por ahora. Hice yo mismo la revisión que se le iba a
+pedir, con casos **adversos** contra las reglas nuevas de esta ronda: grupo `AUD-R14`, archivo
+`qa/fase3/r14/07_auditoria.mjs`, 16 casos. Cada caso adverso tiene su control positivo. Los esperados salen de la regla del
+propietario: lo que no se puede asegurar no se ofrece.
+
+| ID | Gravedad | Hallazgo | Origen | Corrección (línea) |
+|---|---|---|---|---|
+| R14-NEW-08 | P0 | «Pollo ma ni» (el alérgeno partido en trozos de 1–2 letras) se daba por simple y compatible con maní. La regla nueva «toda palabra de 1–2 letras es neutra» lo permitía. | **regresión de esta ronda** (en `1ca00aa` pasaba) | una palabra suelta de 1–2 letras sigue siendo neutra (ningún alérgeno ni excluido tiene menos de 3 letras), pero **varios trozos cortos seguidos** hacen que el nombre no sea simple (`trozosCortos`, l. 9240) |
+| R14-NEW-09 | P0 | Un carácter invisible dentro del alérgeno («ma\u200bní») lo escondía. | regresión de esta ronda (misma causa) | `sinTildes` quita los caracteres invisibles (l. 3435) |
+| R14-NEW-10 | P0 | Una letra de otro alfabeto que se ve igual («mаní» con «а» cirílica) lo escondía. | regresión de esta ronda (misma causa) | `textoLegible` (l. 9239): un nombre así no es «simple» y una lista así no es lista |
+| R14-NEW-11 | P1 | La **variedad** no se buscaba: «Palta» · «con camarón» pasaba con alergia a crustáceos, y «Tomate» · «con cebolla» con la exclusión de cebolla. | ya en `1ca00aa` | `textoSeguridad` incluye la variedad (l. 9380) |
+| R14-NEW-12 | P1 | Una preparación propia «pollo, salsa» o «masa, relleno» contaba como lista de ingredientes completa. Un ingrediente compuesto sin decir cuál puede esconder cualquier alérgeno. | ya en `1ca00aa` | `COMPUESTO_ING` (l. 9244); «salsa de tomate» sigue valiendo |
+| R14-NEW-13 | P1 | Una lista publicada en inglés («water, salt, onion powder») valía como evidencia para la exclusión de cebolla, que se busca en español. | ya en `1ca00aa` | `listaEnEspanol` (l. 9247) en la evidencia de exclusiones (l. 9435) |
+| R14-NEW-14 | P2 | Una alternativa de menú por tienda que no pasaba la revisión de la semana mostraba la misma pastilla que una válida. | ya en `1ca00aa` | `estadoAlternativa` aplica `verificaCandidato` → «No pasó su revisión» (l. 10402) |
+
+**Resultados de `AUD-R14`** (JSON en `qa/fase3/regresion_r14/`):
+- en esta versión: 16 PASS;
+- en `1ca00aa`: 9 PASS / 7 FAIL (AUD.4, 6, 7, 9, 10, 12, 14).
+  - AUD.4 es un control: en la base, «Huevo XL» quedaba como desconocido. Por eso se agregó la regla de 1–2 letras, que causó
+    R14-NEW-08.
+  - AUD.1–3 pasaban en la base y fallaban con la primera versión de esta ronda.
+- **Primer intento de arreglo, descartado:** aceptar solo una lista cerrada de tallas («XL», «AA»). La regresión mostró que
+  así cualquier sigla suelta («Arroz QA») quedaba «desconocida»: 11 fallos en las rondas 4, 5, 7, 8 y 11. La regla final
+  (trozos cortos **seguidos**) cierra el hueco sin ese efecto.
+
+**Regresión completa después de la auditoría interna** (`qa/fase3/regresion_r14/auditoria_interna/`):
+- HTML final: SHA-256 `bc1c5e93cc326fce0e03343b3c4555e0f93ed13e4dc3873ca808abfa7a458d0e`, 1.028.750 bytes.
+- ronda14 completa (7 grupos, 117 verificaciones):
+  - sobre el HTML final: 117 PASS;
+  - sobre `1ca00aa`: 63 PASS / 54 FAIL.
+- ronda3 … ronda13 sin FAIL. Mismos NOT_RUN, BLOCKED, NO_APLICA y AUSENTE que en §5.
+- matriz: 26 PASS / 2 FAIL (C01, C02, sin cambio).
+- pytest sobre el HTML final: 93 + 1 omitida.
+- Las rondas 3 … 13 y la matriz se corrieron sobre una foto que difiere de la final en **una sola cosa**: la definición de
+  `textoLegible` se movió dentro del bloque del planificador (2 líneas, mismo contenido). Ese cambio salió porque pytest, que
+  extrae ese bloque aparte, no la encontraba. Después del cambio, ronda14 y pytest se repitieron sobre el HTML final.
+
+**Alcance:** ALC-R14 no cambió (maní 1.205, leche 714, cebolla 681, vegana 124, todas 64). Estas correcciones no quitaron
+recetas del recetario.
+
+**Riesgos que siguen abiertos:**
+- `LISTA_OTRO_IDIOMA` y `COMPUESTO_ING` son listas cerradas de palabras: una lista en otro idioma con palabras que no están
+  en la lista, o un compuesto con otro nombre, no se detecta.
+- La exclusión «leche» se busca como palabra. Comprobado con un alimento sintético copiado de la tabla (fdc:2346384, «Queso
+  cottage, entero…»):
+  - con «no come leche» la receta sale **compatible**;
+  - con **alergia** a la leche sale **no** («contiene leche»).
+  - Si «no come leche» debe incluir los lácteos, lo tiene que decidir el propietario (decisión D14-02). No lo cambié.

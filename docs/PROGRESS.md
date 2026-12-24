@@ -18,9 +18,12 @@
   HTML 1.025.578 bytes; módulo de datos sin cambio.
 - Efecto de la regla estricta: con alergia al maní, las recetas compatibles bajan de 1.556 a 1.205 (productos envasados sin
   revisar).
+- **Auditoría interna posterior** (sin la auditoría externa): 16 casos adversos `AUD-R14`, 7 hallazgos más (R14-NEW-08 … 14),
+  todos corregidos. 3 eran P0 y regresiones de esta misma ronda (un alérgeno escondido con trozos de 1–2 letras, un
+  carácter invisible o otro alfabeto).
 - **Próxima acción:**
   - auditoría independiente;
-  - decisiones: D14-01, D1 de prueba, versión de teléfono;
+  - decisiones: D14-01, D14-02, D1 de prueba, versión de teléfono;
   - validación manual en teléfonos y lectores de pantalla;
   - no fusionar, no publicar y no integrar el PR #5 sin autorización.
 

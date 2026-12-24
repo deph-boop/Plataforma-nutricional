@@ -2722,3 +2722,16 @@ HTML SHA-256 `00ac087a6a9e3e0015c679608810d789881d85088ef5606992d0763bf3a9a66e`,
 - Versión de prueba para teléfono en HTTPS aislado.
 - Validación manual en teléfonos y lectores de pantalla.
 - PR #4 sigue en **borrador**. No fusionar ni publicar.
+
+### 20.5 Auditoría interna posterior (sin la auditoría externa)
+Hice 16 casos adversos (grupo `AUD-R14`) contra las reglas nuevas de esta ronda. Salieron 7 hallazgos, R14-NEW-08 … 14, y
+todos están corregidos (detalle en docs/RONDA14_REGISTRO.md §9).
+- **R14-NEW-08 … 10 (P0): regresiones de esta misma ronda.** Un alérgeno partido en trozos de 1–2 letras, con un carácter
+  invisible o con una letra de otro alfabeto se escondía.
+- **R14-NEW-11 … 14: ya estaban en `1ca00aa`.**
+  - la variedad no se buscaba;
+  - «salsa» o «masa» contaban como ingrediente identificado;
+  - una lista en inglés valía como evidencia para una exclusión;
+  - una alternativa inválida tenía la misma pastilla que una válida.
+- Regresión después de la auditoría interna: ronda14 117/117 (en `1ca00aa`: 63 PASS / 54 FAIL); ronda3 … ronda13 sin FAIL;
+  matriz 26/2 (C01, C02); pytest 93 + 1 omitida. HTML final `bc1c5e93…`, 1.028.750 bytes.

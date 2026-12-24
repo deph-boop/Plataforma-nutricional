@@ -1,10 +1,10 @@
 {
  "ronda": 14,
  "auditoria": "auditoría independiente de la ronda 13 del PR #4 (1ca00aa + 5f4ea17), R13-AUD-01 … R13-AUD-10",
- "app": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/snapF/app",
- "app_es_repo": false,
- "html_sha256": "00ac087a6a9e3e0015c679608810d789881d85088ef5606992d0763bf3a9a66e",
- "html_bytes": 1025578,
+ "app": "app",
+ "app_es_repo": true,
+ "html_sha256": "bc1c5e93cc326fce0e03343b3c4555e0f93ed13e4dc3873ca808abfa7a458d0e",
+ "html_bytes": 1028750,
  "sw_sha256": "d1b701eb89070ceeac89e47e522af5704a5e48c59e2851bc543c73c6b212c407",
  "modulos": [
   {
@@ -16,7 +16,7 @@
  "servidos": [
   {
    "archivo": "Mi alimentacion v1.4.html",
-   "sha256": "00ac087a6a9e3e0015c679608810d789881d85088ef5606992d0763bf3a9a66e"
+   "sha256": "bc1c5e93cc326fce0e03343b3c4555e0f93ed13e4dc3873ca808abfa7a458d0e"
   },
   {
    "archivo": "datos/catalogo.json",
@@ -35,12 +35,12 @@
    "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
   }
  ],
- "commit_repo": "5f4ea175e7d6c7e0c23c80031af7ec79b13c8185",
+ "commit_repo": "9280814228f7a7560ee0aa7e8609ef7b3ad0648d",
  "html_igual_a_commit": false,
  "worker": {
-  "archivo": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/snapF/worker/index.js",
+  "archivo": "worker/index.js",
   "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
-  "commit": "copia externa (ver archivo)"
+  "commit": "3f97bcfa27cf5ea37f4ca6b25fe8a12424d301fa"
  },
  "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
  "fixtures": [
@@ -89,6 +89,10 @@
   {
    "archivo": "qa/fase3/r14/06_textos.mjs",
    "sha256": "38c75e76e04e5cdf33a90091fb14423301379f75db24859642bf262a35737bef"
+  },
+  {
+   "archivo": "qa/fase3/r14/07_auditoria.mjs",
+   "sha256": "b392b852b94154f594f9206ddff9cbdaf00717973f61144f000f55a94925e4ea"
   }
  ],
  "entorno": {
@@ -97,15 +101,15 @@
   "navegador": "Chromium 158.0.8127.36",
   "zona_prueba": "America/Santiago",
   "reloj_prueba": "2027-01-04T10:00:00-03:00",
-  "inicio": "2026-12-24T15:13:35.541Z",
-  "fin": "2026-12-24T15:15:43.758Z"
+  "inicio": "2026-12-24T18:00:32.700Z",
+  "fin": "2026-12-24T18:02:17.971Z"
  },
  "resumen": {
-  "PASS": 6
+  "PASS": 7
  },
  "comprobaciones": {
-  "total": 101,
-  "PASS": 101
+  "total": 117,
+  "PASS": 117
  },
  "grupos": [
   {
@@ -896,7 +900,7 @@
      }
     }
    },
-   "ms": 7071
+   "ms": 6299
   },
   {
    "id": "ALC-R14",
@@ -1208,7 +1212,7 @@
      }
     }
    },
-   "ms": 5489
+   "ms": 4478
   },
   {
    "id": "INV-R14",
@@ -2917,7 +2921,7 @@
      }
     }
    },
-   "ms": 7009
+   "ms": 6436
   },
   {
    "id": "PLA-R14",
@@ -4808,7 +4812,7 @@
      "texto": " ✨ Semana armada · Equilibrado04/01 Plan generado: sí · Revisión del plan: la pasa · Presupuesto: sin límite · Adecuación nutricional: sin confirmar (no hay un protocolo nutricional validado) Esta semana: $30.035 · elegiste «Sin límite»: el plan no se limita por precio (puedes poner un máximo en Mi perfil) sin límite Pagas hoy (envases completos): $43.842 · lo que sobra queda en tu despensa · 28 recetas distintas · porciones generales 1434 de 1560 recetas compatibles contigo · descartadas: necesita licuadora (122) · necesita olla a presión (2) · necesita microondas (2). ♻ Aprovecha ingredientes entre recetas: huevo en 17, espinaca en 11, ajo en 10, tomates en 9, pan en 7 · 19 ingredientes distintos por comprar. Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo No calculamos metas de calorías ni proteínas para este perfil (embarazo): las porciones son las generales de cada receta. No te saltes comidas. Para una pauta propia, consulta a un profesional de salud (pediatra, matrona o nutricionista). "
     }
    },
-   "ms": 71894
+   "ms": 57513
   },
   {
    "id": "PER-R14",
@@ -5102,7 +5106,7 @@
      "legado": false
     }
    },
-   "ms": 23273
+   "ms": 20868
   },
   {
    "id": "TXT-R14",
@@ -5223,7 +5227,304 @@
      "noAlcanza": 0
     }
    },
-   "ms": 13324
+   "ms": 9256
+  },
+  {
+   "id": "AUD-R14",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "AUD.1 «Pollo ma ni» a mano (Carnes), alergia maní: los trozos «ma» y «ni» no son palabras neutras → NO compatible",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Pollo ma ni): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD.2 carácter INVISIBLE dentro del alérgeno («Pollo ma\\u200bní», espacio de ancho cero): NO compatible con maní",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "contiene maní"
+      ],
+      "clase": "simple"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD.3 letra de OTRO alfabeto que se ve igual («Pollo mаní» con «а» cirílica): NO compatible con maní",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Pollo mаní): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD.1b variante: alérgeno partido en TRES trozos («Pollo so y a» = soya), alergia soya → NO compatible",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Pollo so y a): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD.4 control: tallas y grados de verdad («Huevo blanco XL», «Huevo AA») siguen siendo simples y compatibles con maní",
+     "ok": true,
+     "detalle": {
+      "a": "compatible",
+      "b": "compatible",
+      "ca": "simple",
+      "cb": "simple"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD.5 «Palta», variedad «rellena con atún» (Verduras), alergia pescado → NO compatible",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "contiene pescado",
+       "producto envasado sin revisar (Palta): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ],
+      "clase": "procesado"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD.6 «Palta», variedad «con camarón» (Verduras), alergia crustáceos → NO compatible",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "contiene crustáceos"
+      ],
+      "clase": "simple"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD.7 «Tomate», variedad «con cebolla» (Verduras), el integrante NO come cebolla → NO compatible",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "tiene cebolla (Integrante QA14 no lo come)"
+      ],
+      "clase": "simple"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD.8 control: variedad de verdad («Palta Hass», «Manzana Fuji») sigue siendo simple y compatible con pescado y maní",
+     "ok": true,
+     "detalle": {
+      "a": "compatible",
+      "b": "compatible"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD.9 preparación propia «pollo, salsa» (sin decir qué salsa), alergia maní → NO compatible (la salsa puede tener maní)",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Pollo QA14 casero): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD.10 preparación propia «masa, relleno», alergia leche → NO compatible",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Empanada QA14 casera): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD.11 control: preparación propia que nombra la salsa («pollo, salsa de tomate, cebolla») → compatible con maní",
+     "ok": true,
+     "detalle": {
+      "v": "compatible",
+      "motivos": [],
+      "clase": "preparacion"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD.12 envasado con lista publicada en inglés («water, salt, onion powder»), el integrante NO come cebolla → NO compatible",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "producto envasado sin revisar (Caldo QA14 en polvo): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ],
+      "clase": "procesado"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD.13 control: lista publicada en español sin el excluido («agua, sal, ajo») sigue siendo evidencia para la exclusión de cebolla",
+     "ok": true,
+     "detalle": {
+      "v": "compatible",
+      "motivos": [],
+      "clase": "procesado"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD.14 alternativa con porciones ILEGIBLES («abc») en un hogar con una niña: su pastilla dice que no pasó la revisión (no «Plan no confirmado» como una válida)",
+     "ok": true,
+     "detalle": {
+      "estado": "no_valido",
+      "aprobado": false,
+      "texto": "No pasó su revisión",
+      "mal": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD.15 control: la misma alternativa con porciones válidas no se marca como «no pasó su revisión»",
+     "ok": true,
+     "detalle": {
+      "estado": "no_confirmado",
+      "aprobado": false,
+      "texto": "Plan no confirmado",
+      "mal": false
+     },
+     "clase": "PASS"
+    }
+   ],
+   "actual": {
+    "casos": {
+     "AUD.1 «Pollo ma ni» a mano (Carnes), ale": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Pollo ma ni): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "AUD.2 carácter INVISIBLE dentro del alér": {
+      "v": "no",
+      "motivos": [
+       "contiene maní"
+      ],
+      "clase": "simple"
+     },
+     "AUD.3 letra de OTRO alfabeto que se ve i": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Pollo mаní): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "AUD.1b variante: alérgeno partido en TRE": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Pollo so y a): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "AUD.4 control: tallas y grados de verdad": {
+      "a": "compatible",
+      "b": "compatible",
+      "ca": "simple",
+      "cb": "simple"
+     },
+     "AUD.5 «Palta», variedad «rellena con atú": {
+      "v": "no",
+      "motivos": [
+       "contiene pescado",
+       "producto envasado sin revisar (Palta): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ],
+      "clase": "procesado"
+     },
+     "AUD.6 «Palta», variedad «con camarón» (V": {
+      "v": "no",
+      "motivos": [
+       "contiene crustáceos"
+      ],
+      "clase": "simple"
+     },
+     "AUD.7 «Tomate», variedad «con cebolla» (": {
+      "v": "no",
+      "motivos": [
+       "tiene cebolla (Integrante QA14 no lo come)"
+      ],
+      "clase": "simple"
+     },
+     "AUD.8 control: variedad de verdad («Palt": {
+      "a": "compatible",
+      "b": "compatible"
+     },
+     "AUD.9 preparación propia «pollo, salsa» ": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Pollo QA14 casero): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "AUD.10 preparación propia «masa, relleno": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Empanada QA14 casera): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "AUD.11 control: preparación propia que n": {
+      "v": "compatible",
+      "motivos": [],
+      "clase": "preparacion"
+     },
+     "AUD.12 envasado con lista publicada en i": {
+      "v": "no",
+      "motivos": [
+       "producto envasado sin revisar (Caldo QA14 en polvo): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ],
+      "clase": "procesado"
+     },
+     "AUD.13 control: lista publicada en españ": {
+      "v": "compatible",
+      "motivos": [],
+      "clase": "procesado"
+     },
+     "AUD.14 alternativa con porciones ILEGIBL": {
+      "estado": "no_valido",
+      "aprobado": false,
+      "texto": "No pasó su revisión",
+      "mal": true
+     },
+     "AUD.15 control: la misma alternativa con": {
+      "estado": "no_confirmado",
+      "aprobado": false,
+      "texto": "Plan no confirmado",
+      "mal": false
+     }
+    }
+   },
+   "ms": 325
   }
  ]
 }
