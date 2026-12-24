@@ -164,6 +164,22 @@ export default h => {
       await p.evaluate(id=>__boton(id), pl.arroz); const e1 = await est(p, pl.arroz);
       await recarga(p); await prep(p); await p.evaluate(async ()=>{ await __preciosListos(); }); const e2 = await est(p, pl.arroz);
       return {ok: e1.marcado && e2.marcado && e2.abiertos===1 && e2.lotes.length===e1.lotes.length && e2.pendiente===e1.pendiente && e2.fin.marcadoSinPago===e1.fin.marcadoSinPago, det: {e1, e2}}; });
+    /* J (auditoría interna): la regla también debe respetar una compra REAL posterior a una anulada que no vino de la marca
+       «comprado» sino de la BOLETA (conciliación: compromiso «conciliado»). Antes del arreglo la regla miraba solo los
+       compromisos de marca: el último era el anulado y se quitaba la marca y el vínculo con el pago. */
+    await local("E.2 (control 2) · marcado, desmarcado (anulado) y después comprado con la BOLETA (conciliación): al recargar dos veces sigue comprado, con su lote y su pago, y no vuelve a la compra pendiente", async (p, pl)=>{
+      const e0 = await est(p, pl.arroz);
+      await p.evaluate(id=>__boton(id), pl.arroz); await p.evaluate(id=>__boton(id), pl.arroz); const e1 = await est(p, pl.arroz);   // marcado y desmarcado: compromiso anulado
+      const c = await p.evaluate(id=>{ const g = Math.max(1, Math.round((((LISTA_ULT && LISTA_ULT.cats) || []).flatMap(([, xs])=>xs).find(y=>y.a && y.a.id===id) || {}).g || 1000));
+        const r = conciliaCompra({monto: 4321, fecha: hoyContable(), tienda: "Líder", pendientes: [{id, g}], cotizado: null, cotizadoExacto: false, token: "qa-r12-conc"});
+        return {ok: !!r.ok, pagado: (S.compras.pagados||{})[id] || null}; }, pl.arroz);
+      const e2 = await est(p, pl.arroz);
+      await recarga(p); await prep(p); await p.evaluate(async ()=>{ await __preciosListos(); }); const e3 = await est(p, pl.arroz);
+      await recarga(p); await prep(p); await p.evaluate(async ()=>{ await __preciosListos(); }); const e4 = await est(p, pl.arroz);
+      const pag = await p.evaluate(id=>(S.compras.pagados||{})[id] || null, pl.arroz);
+      const ok = c.ok && !!c.pagado && e1.abiertos===0 && e2.marcado && [e3, e4].every(e=>e.marcado && e.lotes.length===e2.lotes.length && e.pendiente===e2.pendiente && e.fin.marcadoSinPago===e2.fin.marcadoSinPago) && pag===c.pagado && e2.pendiente!==e0.pendiente;
+      return {ok, det: {conc: c, pagadoTrasRecargar: pag, e0: {pendiente: e0.pendiente}, e2: {marcado: e2.marcado, lotes: e2.lotes.length, pendiente: e2.pendiente, msp: e2.fin.marcadoSinPago},
+        e3: {marcado: e3.marcado, lotes: e3.lotes.length, pendiente: e3.pendiente, msp: e3.fin.marcadoSinPago}, e4: {marcado: e4.marcado, lotes: e4.lotes.length, pendiente: e4.pendiente}}}; });
     return {checks: cs, actual: act};
   }};
 };

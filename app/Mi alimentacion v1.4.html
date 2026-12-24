@@ -907,6 +907,9 @@ function maxSemanaInfo(lunes){
   const o = pr.presOrigen, l = lunes || (typeof FECHA==="string" ? lunesISO(FECHA) : null);
   if(o && o.tipo==="meses" && o.monto===pr.presupuesto && l){ const m = maxSemanaDesdeMeses(l);
     return {monto: m.monto, origen:"meses", falta: m.falta, partes: m.partes, lunes: l, tomado: o.lunes, recalculado: m.monto!==o.monto || o.lunes!==l}; }
+  /* R12-NEW-05 (P2): un máximo SIN ANOTAR (vacío, p. ej. de un respaldo o de otro equipo) es desconocido, no $0 ni «sin
+     límite»: la factibilidad queda «no verificable» (antes se leía como $0 y toda compra salía «sobre el máximo de $0») */
+  if(pr.presupuesto==null || pr.presupuesto==="") return {monto:null, origen:"sin_dato"};
   return {monto: Math.max(0, n(pr.presupuesto)), origen:"manual"};
 }
 /* para el planificador: un máximo desconocido se trata como 0 (no hay holgura que suponer); el estado financiero lo
@@ -6064,7 +6067,7 @@ function finanzasSemana(cmp){
   const mi = maxSemanaInfo(l);
   /* 8.ª ronda (R7-08): la reserva semanal entra al motor (antes solo se mostraba como «objetivo»): se aparta UNA vez; si el
      máximo ya viene de un presupuesto mensual neto (reservaSemanal = 0) no se vuelve a restar */
-  const f = F3.finanzas({maximo: mi.origen==="meses" && mi.monto==null ? NaN : maxSemana(), pagado: pag.pagado, pendiente: cmp ? cmp.pendiente : null,
+  const f = F3.finanzas({maximo: (mi.origen==="meses" || mi.origen==="sin_dato") && mi.monto==null ? NaN : maxSemana(), pagado: pag.pagado, pendiente: cmp ? cmp.pendiente : null,
     pendienteDesconocidos: (cmp ? (cmp.pendienteSinPrecio||0) : 0) + cs.desconocidos + legDesc, marcadoSinPago, reservaPct: reservaSemanal()});
   f.lunes = l; f.nPagos = pag.n; f.maxOrigen = mi; if(Number.isNaN(f.maximo)) f.maxFalta = mi.falta; f.marcado = marcado; f.marcadosSinPago = [...new Set(cs.alims.concat(legado))];
   f.compromisos = cs.ids; f.compromisosDesconocidos = cs.desconocidos + legDesc; f.compromisosRevision = cs.revision;
@@ -6276,6 +6279,7 @@ function vistaPresupuesto(){
   <div class="tarjeta"><h2>💰 Esta semana</h2>
     <div class="fila sep"><span>Máximo semanal</span><strong>${maxS==null ? "sin límite" : clp(pres)}</strong></div>
     <div class="fila sep"><span>Reserva (${res}%)${res===0 && S.prefs.presOrigen ? " · ya apartada en el mes" : ""}</span><span data-reserva-monto="${obj==null ? "" : sp.reserva ?? Math.round(pres-obj)}" data-fin-reserva="${obj==null ? "" : sp.reserva ?? ""}">${obj==null ? "inválida (no verificable)" : clp(sp.reserva ?? pres-obj)}</span></div>
+    ${maxSemanaInfo(lun).origen==="sin_dato" ? `<div class="aviso" data-max-sin-dato>No tienes anotado un máximo semanal: no puedo decir si la compra cabe (no lo tomo como $0 ni como «sin límite»). Anótalo en «Presupuesto semanal».</div>` : ""}
     ${(()=>{ const o = S.prefs.presOrigen; if(!o || o.monto!==S.prefs.presupuesto || S.prefs.sinLimite) return "";
       const det = (o.partes||[]).map(p=>`${MESES[Number(p.ym.slice(5))-1]} ${clp(p.monto)}`).join(" + ");
       const mi = maxSemanaInfo(lun);
@@ -7031,7 +7035,10 @@ function importaDinero(d, prefsAntes, comprasAntes){
      (uneLote si tiene bases; si no, la menor cantidad / agotado): un respaldo no devuelve lo que ya se comió;
    - lo comprado aquí después del respaldo se conserva; la relación ingrediente → lote (aDespensa) y el pago por producto
      (pagados) se rehacen desde lo anterior. Repetir la misma operación da el mismo resultado (idempotente). */
-const compromisoDeMarca = c => !!c && !!c.alim && (!c.origen || c.origen==="marcado");
+/* R12-NEW-04 (P1): cuenta TODO compromiso de compra de un ingrediente: el de la marca «comprado» y el de la BOLETA
+   (conciliación, origen «conciliado»), que también marca el producto. Antes solo los de marca: tras un marcado anulado, una
+   compra real hecha con la boleta perdía su marca y el vínculo con el pago al recargar (y volvía a la compra pendiente). */
+const compromisoDeMarca = c => !!c && !!c.alim;
 function masConsumido(a, b){
   if(a && b && a.base && b.base){ try{ return uneLote(a, b); }catch(e){} }
   const ag = x => !!x && (agotadoLote(x) || (x.agotado && !(n(x.cantidad) > 0)));

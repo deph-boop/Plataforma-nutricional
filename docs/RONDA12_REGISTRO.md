@@ -20,9 +20,10 @@ Bitácora REANUDABLE: si la sesión se corta, se sigue desde «Siguiente paso ex
 | F | R11-07 pisoEstricto: ramas de rechazo | corregido y probado (PLA-R12 18/18; en 4bcb714 7/18) | 2b4e7b1 |
 | H | R11-08 versiones antiguas / SW | probado con el cliente REAL 4bcb714 (VER-R12 6/6 + 1 NO_APLICA); decisión H.2: no subir el protocolo (pendiente del propietario) | (este commit) |
 | I | R11-09 / R11-10 + R12-NEW-03 (P0, regresión de E) | corregido y probado (ELI-R12 7/7, en 4bcb714 3/7; ESQ-R8 ×3) | (este commit) |
-| G | simulaciones (20 perfiles) | pendiente | |
+| G | simulaciones (22 perfiles) + R12-NEW-05 (P2) | SIM-R12 22/22 (en 4bcb714 0/22: r5 ausente en todos, r4 en G18 y G22) | (este commit) |
+| J | auditoría interna: R12-NEW-04 (P1, regresión de E) y R12-NEW-05 | corregidos y probados (COM-R12 13/13) | (este commit) |
 | M | regresión completa | pendiente | |
-| J/K/L/O/P/Q | auditoría, tamaño, mutaciones, docs, cierre | pendiente | |
+| K/L/O/P/Q | tamaño, mutaciones, docs, cierre | pendiente | |
 
 ## Bloque A · R11-01 (P0)
 
@@ -306,9 +307,109 @@ Bitácora REANUDABLE: si la sesión se corta, se sigue desde «Siguiente paso ex
     - Conclusión: son dos defensas independientes y cada una basta.
   - Después de los cambios de I: COM-R12 12/12, VER-R12 6/6 + 1 NO_APLICA.
 
+## Bloque G · simulación de perfiles sintéticos (SIM-R12)
+
+- Archivo: `qa/fase3/r12/09_perfiles.mjs`. Son datos de QA, no una función nueva. Las metas son fixtures de software, no
+  recomendaciones médicas.
+- 22 perfiles: G01–G20, G21 (combinado) y G22 (presupuesto sin anotar, agregado en la auditoría J).
+- Para cada perfil se arma la semana con el planificador REAL (catálogo completo) y se aplica como el botón «Armar semana».
+- Se revisan nueve puntos:
+  - r1 restricciones: la compatibilidad de la app y un barrido INDEPENDIENTE de nombres de ingredientes;
+  - r2 recetas elegibles;
+  - r3 lista ↔ plan (mismos ingredientes);
+  - r4 presupuesto: el estado se recalcula en la prueba con el máximo, los pagos, los compromisos y lo pendiente que
+    muestra la LISTA. Es un valor independiente del campo de la app y existe también en 4bcb714;
+  - r5 costo estimado ≠ desembolso, y desembolso = pendiente de la lista;
+  - r6 despensa / precio manual / pantalla de teléfono, según el perfil;
+  - r7 aviso cuando no cabe;
+  - r8 se conserva al recargar;
+  - r9 cambiar el perfil deja el plan como «no vigente».
+- Resultados (generados desde los JSON de SIM-R12; en 4bcb714 r1–r3 y r6–r9 pasan en los 22 perfiles):
+
+| Perfil | 4bcb714 (antes) | Después |
+|---|---|---|
+| G01 adulto con presupuesto amplio | FAIL (r5) | PASS |
+| G02 adulto con presupuesto ajustado | FAIL (r5) | PASS |
+| G03 adulto con presupuesto CERO (no es «sin límite») | FAIL (r5) | PASS |
+| G04 persona que eligió «sin límite» de presupuesto | FAIL (r5) | PASS |
+| G22 presupuesto SIN INFORMAR (vacío: no es $0 ni «sin límite») | FAIL (r4, r5) | PASS |
+| G05 adulto con meta opcional de proteína (entrenamiento de fuerza) | FAIL (r5) | PASS |
+| G06 alergia a la leche | FAIL (r5) | PASS |
+| G07 alergias múltiples (leche, huevo, maní, mariscos) | FAIL (r5) | PASS |
+| G08 vegetariana | FAIL (r5) | PASS |
+| G09 exclusiones (cebolla, cilantro) | FAIL (r5) | PASS |
+| G10 hogar con dos adultos | FAIL (r5) | PASS |
+| G11 hogar con adulto y menor | FAIL (r5) | PASS |
+| G12 hogar con embarazo (titular) | FAIL (r5) | PASS |
+| G13 hogar con restricciones DISTINTAS por integrante (adulto sin leche, menor sin huevo) | FAIL (r5) | PASS |
+| G14 inventario abundante | FAIL (r5) | PASS |
+| G15 sin inventario | FAIL (r5) | PASS |
+| G16 compra a granel (stock en kilos) | FAIL (r5) | PASS |
+| G17 congelador con varios lotes del mismo ingrediente | FAIL (r5) | PASS |
+| G18 compra mayorista ya pagada ($60.000) | FAIL (r4, r5) | PASS |
+| G19 precio manual (más bajo que la referencia) de un ingrediente del plan | FAIL (r5) | PASS |
+| G20 solo teléfono (pantalla 390 × 844) | FAIL (r5) | PASS |
+| G21 COMBINADO: hogar con alergias, presupuesto ajustado, inventario parcial y una compra ya pagada | FAIL (r5) | PASS |
+
+- Mutaciones de R12-NEW-05: G1a (sin `sin_dato`) → G22 FAIL «excede» sin aviso; G1b (el motor no recibe NaN) → G22 FAIL «excede» con aviso. Ambas detectadas.
+- Cambios a la prueba mientras se depuraba (no son tolerancias):
+  - G19 esperaba que un precio manual ALTO subiera la lista. La lista elige la tienda más barata por línea (diseño de
+    rondas anteriores), así que un precio más alto no se usa. Se cambió a un precio más BAJO ($10/kg) en una de las tiendas
+    de la persona: la línea baja a ≤ $11 (antes $1.878).
+  - r4 usaba el campo `desembolso` de la app y ahora usa lo pendiente de la lista. Con el campo, en 4bcb714 fallaba por
+    AUSENCIA, no por comportamiento; con la lista, en 4bcb714 queda a la vista el error real R11-01 en G18.
+- En 4bcb714:
+  - r5 falla en todos los perfiles porque el resumen no informa desembolso (campo AUSENTE: es R11-01);
+  - r4 falla en G18 (máximo $120.000, ya pagado $60.000, falta comprar $63.776 → «dentro»; debía ser «excede») y en G22.
+
+## Bloque J · auditoría interna (revisión del diff 4bcb714 → rama, 483 líneas del HTML)
+
+Se leyó todo el cambio del HTML de esta ronda. Se buscaron rutas que guardan sin necesidad, reglas que miran solo una parte
+de los datos y desconocidos tratados como 0. Salieron tres hallazgos; los tres están corregidos y probados.
+
+### R12-NEW-04 (P1) · regresión del bloque E: una compra hecha con la BOLETA perdía su marca al recargar
+
+- Reproducción: marcar el arroz como comprado → desmarcarlo (compromiso anulado) → anotar la boleta de lo pendiente
+  (conciliación, compromiso «conciliado») → recargar.
+- Antes del arreglo (a4a2173…3773889): tras recargar, el arroz salía «no comprado» y se perdía el vínculo producto → pago
+  (`pagados`).
+- En 4bcb714 la marca se conservaba; lo rompió la regla nueva.
+- Causa raíz: `reconciliaCompras` contaba solo los compromisos de la MARCA (`origen` «marcado»). El último era el anulado, así
+  que la regla quitaba la marca y borraba `pagados[id]`.
+- Solución (`parche_e5`): `compromisoDeMarca` cuenta todo compromiso de compra del ingrediente (marca y boleta: son los dos
+  orígenes que existen en `creaCompromiso`).
+- Prueba nueva: COM-R12 «E.2 (control 2)»:
+  - 4bcb714 PASS (control: el comportamiento correcto existía);
+  - con el error 12/13;
+  - después 13/13.
+
+### R12-NEW-05 (P2, anterior a esta ronda) · un máximo semanal SIN ANOTAR se leía como $0
+
+- Reproducción: `S.prefs.presupuesto = null` sin «sin límite». Puede llegar en un respaldo o desde otro equipo; la interfaz
+  normal siempre pide un número.
+- Antes: «excede» («supera tu máximo» de $0).
+- Regla del propietario: desconocido = NULL, nunca 0 (ni ilimitado).
+- Causa raíz: `maxSemanaInfo` devolvía `Math.max(0, n(null))` = 0.
+- Solución (`parche_g1`):
+  - `maxSemanaInfo` devuelve `{monto: null, origen: "sin_dato"}`;
+  - `finanzasSemana` lo pasa al motor como NaN → «no verificable» (igual que un mes sin presupuesto, regla ya existente);
+  - la pantalla de presupuesto lo dice (`data-max-sin-dato`).
+  - `maxSemana()` sigue devolviendo 0 para el planificador: sin presión de precio, como antes; no decide la factibilidad.
+- Prueba: SIM-R12 G22 (estado «no_verificable» y aviso en la pantalla):
+  - 4bcb714: «excede», sin aviso;
+  - después PASS.
+  - Mutaciones: G1a (sin el `sin_dato`) y G1b (el motor no lo recibe como NaN), ver tabla.
+
+### Otras revisiones sin hallazgo
+
+- La reconciliación al recibir de otra pestaña no hace ida y vuelta: solo guarda si algo cambió, y una pestaña antigua queda
+  en solo lectura.
+- `pagados` se borra solo de productos no marcados, la misma regla que el botón «comprado».
+- `conciliaCompra` siempre marca el producto.
+
 ## Siguiente paso exacto
 
-Bloque G: SIM-R12 (`qa/fase3/r12/09_perfiles.mjs`, 21 perfiles) en curso; revisar cada fallo (¿prueba o app?), nombrar R12-NEW-xx. Luego M (regresión completa), J, K, L, O, P, Q.
+Bloque M: regresión completa (`ronda12` después y antes, ronda11…ronda3, matriz, pytest, integridad, `auditoria_app`, repeticiones). Luego K, L, O, P, Q.
 
 ## Riesgos conocidos
 
