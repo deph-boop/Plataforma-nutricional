@@ -22,7 +22,7 @@ export default h => {
     if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear(); return compatibilidad(receta("qa4-rc")).estricta ? "no" : "compatible"; };
   `;
   const corre = (pag, fn) => pag.evaluate(async ([P, f])=>{ (0,eval)(P); return await (0,eval)("(" + f + ")")(); }, [PREP, String(fn)]);
-  const todos = v => r => Object.values(r).every(x=>x===v);
+  const todos = v => r => Object.values(r).length > 0 && Object.values(r).every(x=>x===v);   // auditoría 5 (R17-AUD-08): vacío ≠ PASS
   const M = {nombre:"Maní", cat:"Frutos secos"}, L = {nombre:"Leche entera", cat:"Lácteos"}, T = {nombre:"Trigo", cat:"Cereales"}, ARZ = {nombre:"Arroz", cat:"Cereales"};
   const J = JSON.stringify;
   return {

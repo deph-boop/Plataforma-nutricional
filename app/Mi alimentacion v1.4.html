@@ -9153,12 +9153,15 @@ const ALERGENO_PAL = {
 /* Preparaciones y productos que llevan el alérgeno aunque su nombre no lo diga. Se buscan solo en los INGREDIENTES
    (un producto «Lasaña congelada»), no en el nombre de la receta: una receta casera «Panqueques de avena» dice lo que lleva. */
 const ALERGENO_PLATOS = {
-  "leche":["helado","ice cream","flan","bechamel","salsa blanca","alfredo","carbonara"],
-  "huevo":["souffle","quiche","tostada francesa","french toast","merengue","meringue","flan","alioli","aioli","custard","natilla","tortita","croqueta","carbonara", /* auditoría 3 (R15-AUD-01) */ "leche asada", /* auditoría 4 (R16-AUD-02) */ "leche nevada","suspiro limeno"],
+  "leche":["helado","ice cream","flan","bechamel","salsa blanca","alfredo","carbonara", /* auditoría 5 (R17-AUD-05) */ "chupe de"],
+  "huevo":["souffle","quiche","tostada francesa","french toast","merengue","meringue","flan","alioli","aioli","custard","natilla","tortita","croqueta","carbonara", /* auditoría 3 (R15-AUD-01) */ "leche asada", /* auditoría 4 (R16-AUD-02) */ "leche nevada","suspiro limeno",
+    /* auditoría 5 (R17-AUD-05): en Chile la «tortilla de» verduras es una omelette; «tortillas de maíz/harina» no */ "salsa golf","berlin=","chorrillana","tortilla espanola","tortilla de papa","tortilla de acelga","tortilla de espinaca","tortilla de verdura","tortilla de zapallo","tortilla de poroto","tortilla de cebolla","tortilla de huevo"],
   "trigo":["barquillo","lasana","lasagna","noqui","gnocchi","raviol","ravioli","tortellini","empanada","pizza","sopaipilla","crutones","crouton","pretzel","cracker","croissant","bagel","biscuit","cookie","brownie","donut","doughnut","waffle","pancake","panqueque","queque","bizcocho","muffin","cerveza","beer","malta","malt","dumpling","wonton","wantan","gyoza","potsticker","tortita","croqueta","cake=", /* auditoría 3 (R15-AUD-01) */ "kuchen","alfajor","churro","picaron","chilenito","berlin=","torta=",
-    /* auditoría 4 (R16-AUD-02) */ "crepe","crepa","wafle","magdalena","dona=","calzones rotos","brazo de reina","cuchufli","tortilla de rescoldo"],
+    /* auditoría 4 (R16-AUD-02) */ "crepe","crepa","wafle","magdalena","dona=","calzones rotos","brazo de reina","cuchufli","tortilla de rescoldo",
+    /* auditoría 5 (R17-AUD-05) */ "barros luco","barros jarpa","chacarero","completo italiano","completos italianos","pantruca","pancutra","chapalele","hot dog","hotdog","sandwich","chupe de"],
   "gluten":["barquillo","lasana","lasagna","noqui","gnocchi","raviol","ravioli","tortellini","empanada","pizza","sopaipilla","crutones","crouton","pretzel","cracker","croissant","bagel","biscuit","cookie","brownie","donut","doughnut","waffle","pancake","panqueque","queque","bizcocho","muffin","cerveza","beer","malta","malt","dumpling","wonton","wantan","gyoza","potsticker","tortita","croqueta","cake=", /* auditoría 3 (R15-AUD-01) */ "kuchen","alfajor","churro","picaron","chilenito","berlin=","torta=",
-    /* auditoría 4 (R16-AUD-02) */ "crepe","crepa","wafle","magdalena","dona=","calzones rotos","brazo de reina","cuchufli","tortilla de rescoldo"],
+    /* auditoría 4 (R16-AUD-02) */ "crepe","crepa","wafle","magdalena","dona=","calzones rotos","brazo de reina","cuchufli","tortilla de rescoldo",
+    /* auditoría 5 (R17-AUD-05) */ "barros luco","barros jarpa","chacarero","completo italiano","completos italianos","pantruca","pancutra","chapalele","hot dog","hotdog","sandwich","chupe de"],
   "frutos secos":["pesto","mazapan","marzipan","praline","nutella","turron","nougat","baklava", /* auditoría 4 (R16-AUD-02) */ "garrapinada"],
   "maní":["garrapinada"],
   "soya":["teriyaki"],
@@ -9195,14 +9198,17 @@ const refTabla = a => /^(fdc|inta):/.test(String(a && a.ref || ""));
    La CATEGORÍA (Abarrotes, Condimentos) no lo es: la sal, el orégano o el jugo de limón de la tabla son un solo alimento. */
 /* auditoría 3 (R15-AUD-04): «guisado/stewed», «estofado/braised» y «batido/whipped» son el MÉTODO de cocción de un alimento simple
    (pechuga cocida, ciruela guisada, mantequilla batida): solo el PLATO cuenta («guiso de…», «stew», «batido de…»), no «para guiso» */
-/* auditoría 4 (R16-AUD-05): «pan-broiled» (a la plancha) y «pie pumpkin» (una variedad de zapallo) no son pan ni pie */
-const COMPUESTO_TABLA = /apanad|empanizad|rebozad|rellen|salchich|vienesa|longaniza|chorizo|jamon|hamburgues|nugget|fiambre|\bpate\b|surimi|kanikama|galleta|\bpan\b(?!-broil)|cereal|mezcla|\bmix\b|salsa|sopa|caldo|consome|aderez|marinad|adobad|sazonad|condimentad|saborizad|endulzad|azucarad|almibar|mermelada|untable|preparad[oa]|instantane|snack|chips|barra|leudante|polvo de hornear|curry|proteina en polvo|\bbread|\bbatter|\bsausage|\bfrankfurter|\bcookie|\bcracker|\bpatt(?:y|ies)\b|\bsauce|\bsoup|\bbroth|\bbouillon|\bseasoned|\bmarinated|\bsweetened|\bsyrup|\bprepared\b(?! with)|\bcandied|\bstuffed|\bdessert|\bcandy|\bpastry|(?<!para )\bpie\b(?! pumpkin)|\bpizza|\bsandwich|\bburrito|\btaco|\blasagna|\bcasserole|\bentree|\bdish\b|\bformula\b|\bbaking powder|\bprotein powder|batidos? de\b|malteada|\bshakes?\b|milkshake|(?<!para )\bguisos?\b|(?<!for )\bstews?\b|\btoppings?\b|pressurized|dumpling|wonton|wantan|gyoza|potsticker|tortita|croqueta|\bcakes?\b|\bpockets?\b|a la parmesana|chicken parmesan|parmigiana|comida rapida|fast food|restaurant|receta casera|home recipe|\brecipe|babyfood|baby food|\btoddler|\bentrees?\b|\bdinners?\b|\bcombo|quesadilla|enchilada|\bnachos?\b|\bburgers?\b|\bwrap\b|\bin tortilla|\btarts?\b(?! cherr)|\bmashed\b|\bscalloped|\bau gratin/;
+/* auditoría 4 (R16-AUD-05): «pan-broiled» (a la plancha) y «pie pumpkin» (una variedad de zapallo) no son pan ni pie.
+   auditoría 5 (R17-AUD-06): tampoco «pan-fried» ni «pan-browned» (frito o dorado en sartén); el tocino curado («bacon», también
+   el vegetal, hecho de soya) es un procesado, como el jamón; la grasa fresca («backfat», en español «tocino») no */
+const COMPUESTO_TABLA = /apanad|empanizad|rebozad|rellen|salchich|vienesa|longaniza|chorizo|jamon|\bbacon\b|hamburgues|nugget|fiambre|\bpate\b|surimi|kanikama|galleta|\bpan\b(?!-(?:broil|fri|brown))|cereal|mezcla|\bmix\b|salsa|sopa|caldo|consome|aderez|marinad|adobad|sazonad|condimentad|saborizad|endulzad|azucarad|almibar|mermelada|untable|preparad[oa]|instantane|snack|chips|barra|leudante|polvo de hornear|curry|proteina en polvo|\bbread|\bbatter|\bsausage|\bfrankfurter|\bcookie|\bcracker|\bpatt(?:y|ies)\b|\bsauce|\bsoup|\bbroth|\bbouillon|\bseasoned|\bmarinated|\bsweetened|\bsyrup|\bprepared\b(?! with)|\bcandied|\bstuffed|\bdessert|\bcandy|\bpastry|(?<!para )\bpie\b(?! pumpkin)|\bpizza|\bsandwich|\bburrito|\btaco|\blasagna|\bcasserole|\bentree|\bdish\b|\bformula\b|\bbaking powder|\bprotein powder|batidos? de\b|malteada|\bshakes?\b|milkshake|(?<!para )\bguisos?\b|(?<!for )\bstews?\b|\btoppings?\b|pressurized|dumpling|wonton|wantan|gyoza|potsticker|tortita|croqueta|\bcakes?\b|\bpockets?\b|a la parmesana|chicken parmesan|parmigiana|comida rapida|fast food|restaurant|receta casera|home recipe|\brecipe|babyfood|baby food|\btoddler|\bentrees?\b|\bdinners?\b|\bcombo|quesadilla|enchilada|\bnachos?\b|\bburgers?\b|\bwrap\b|\bin tortilla|\btarts?\b(?! cherr)|\bmashed\b|\bscalloped|\bau gratin/;
 /* auditoría 2 (R14-AUD-05): en la tabla de USDA el nombre original de un producto de MARCA o de un restaurante va en mayúsculas
    («BURGER KING, batido…», «KFC, …», «QUAKER, …»): es un producto elaborado (receta comercial), no un alimento simple. Las
    siglas que no son marcas (USDA, USA, DHA, ARA, NFS, UPC) no cuentan. */
 /* auditoría 3 (R15-AUD-04): KAMUT (un trigo), ZESPRI (kiwi fresco) y EMI-TSUNOMATA (un alga) son variedades de un alimento simple, no
    marcas de un producto elaborado */
-const MARCA_ORIGINAL = o => (String(o||"").match(/\b[A-Z][A-Z'&.\-]{2,}/g) || []).some(w=>!/^(?:USDA|USA|DHA|ARA|NFS|UPC|SR|NS|KAMUT|ZESPRI|EMI-TSUNOMATA)(?:'S?|')?$/.test(w));
+/* auditoría 5 (R17-AUD-07): «McDONALD'S», «McMUFFIN», «McGRIDDLES» no calzaban (la «c» minúscula tapaba la marca) */
+const MARCA_ORIGINAL = o => (String(o||"").match(/(?:\b|(?<=\bMa?c))[A-Z][A-Z'&.\-]{2,}/g) || []).some(w=>!/^(?:USDA|USA|DHA|ARA|NFS|UPC|SR|NS|KAMUT|ZESPRI|EMI-TSUNOMATA)(?:'S?|')?$/.test(w));
 const fuenteTabla = a => { const r = String(a && a.ref || ""), fu = String(a && a.fuente || "");
   return /^fdc:/.test(r) ? new RegExp("FDC " + r.slice(4).replace(/[^0-9a-z-]/gi, "") + "(?![0-9])").test(fu) : /^inta:/.test(r) ? /INTA/.test(fu) : false; };
 function tablaVerificada(a){
@@ -9466,24 +9472,37 @@ function textoIngredientes(rec, busca = alimento, conNombre = true){
    cebolla»), como LISTA («maní y nueces», «gluten/trigo») o con puntuación («maní.», «maní (grave)») no protegía nada: se buscaba
    la frase entera. Aquí se separa en sus partes y se quita lo que no es el alimento. Lo escrito se guarda tal cual; esto solo
    decide qué se busca. */
-const FRASE_RESTRICCION = /^(?:yo |el |ella |mi hij[oa] )?(?:tengo |tiene |soy |es )?(?:una |un )?(?:alergi[ac]o?s?|al[eé]rgi(?:a|co|ca)s?|intolerante|no (?:puedo|puede|pueden|debe|debo|come|como|comen|tolera|tolero|consume|consumo)(?: comer| consumir| tomar)?|no me gusta(?:n)?|no le gusta(?:n)?|(?:me|le|les) (?:cae|caen|hace|hacen) mal|odio|evitar|evita|sin|cero|ni|nada (?:de|con)|tod[oa]s? (?:tipo|clase) de|ningun(?:a)? (?:tipo|clase) de|bien)\s+(?:a la |a los |a las |al |a |de la |de los |de las |del |de |el |la |los |las )?/i;
-const partesRestriccion = xs => { const out = [];
+const FRASE_RESTRICCION = /^(?:yo |el |ella |mi hij[oa] )?(?:tengo |tiene |soy |es )?(?:una |un )?(?:(?:alergi[ac]o?s?|al[eé]rgi(?:a|co|ca)s?|intolerancias?|intolerantes?)(?: (?:muy )?(?:severa|severo|grave|leve|fuerte|alimentaria|alimentario|cronica|crónica))*|no (?:puedo|puede|pueden|debe|debo|come|como|comen|tolera|tolero|consume|consumo)(?: comer| consumir| tomar)?|no me gusta(?:n)?|no le gusta(?:n)?|(?:me|le|les) (?:cae|caen|hace|hacen) mal|odio|odia|detesto|detesta|(?:me|le|les) carga(?:n)?|no (?:soporto|soporta|soportan|aguanto|aguanta)|nunca(?: (?:come|como|comen))?|jam[aá]s(?: (?:come|como|comen))?|evitar|evita|sin|cero|ni|y|e|o|u|nada (?:de|con)|tod[oa]s? (?:tipo|clase) de|ningun(?:a)? (?:tipo|clase) de|bien)\s+(?:a la |a los |a las |al |a |de la |de los |de las |del |de |el |la |los |las )?/i;
+/* auditoría 5 (R17-AUD-01/02/03/04): lo escrito ENTRE PARÉNTESIS («frutos secos (maní)») se perdía; «-», «|» y «·» no
+   separaban; un calificativo («alergia severa al kiwi», «intolerancia al kiwi») o un verbo chileno («me carga la palta»,
+   «palta: no») dejaba la frase entera; los emojis no contaban. En una EXCLUSIÓN, el ingrediente de un plato («arroz con
+   leche», «salsa de soya») ya no excluye todo ese ingrediente: no comer un plato no es no comer la leche. En una ALERGIA sí
+   se quita («mantequilla de maní» protege del maní). */
+const EMOJI_ALIMENTO = {"🥜":"maní","🥛":"leche","🧀":"leche","🥚":"huevo","🍳":"huevo","🐟":"pescado","🐠":"pescado","🦐":"crustáceos","🦀":"crustáceos","🦞":"crustáceos","🦑":"moluscos","🐙":"moluscos","🦪":"moluscos","🌾":"gluten","🍞":"trigo","🌰":"frutos secos"};
+const conocidaR = g => g.length > 2 && !!(LLAVE_ALERGENO[g] || GRUPO_RESTRICCION[g] || SINONIMO_EXCLUYE[g] || LLAVE_ALERGENO[singularR(g)] || GRUPO_RESTRICCION[singularR(g)]);
+const conocidasEn = (q, esExcluye) => { const ws = sinTildes(q).toLowerCase().split(" "), out = [];
+  for(let n = Math.min(4, ws.length); n >= 1; n--) for(let i = 0; i + n <= ws.length; i++){ const g = ws.slice(i, i+n).join(" ");
+    if(conocidaR(g) && !(esExcluye && ((i > 0 && /^(?:con|de|del|al|a|en|sin)$/.test(ws[i-1])) || /^(?:de|con)$/.test(ws[i+n]||"")))) out.push(g); }
+  return out; };
+const partesRestriccion = (xs, esExcluye) => { const out = [];
   (xs||[]).forEach(x=>{ const t = String(x==null ? "" : x); out.push(t);
-    t.replace(/\([^)]*\)/g, " ").split(/\s*(?:[,;\/+&]|\s+y\s+|\s+e\s+|\s+o\s+|\s+ni\s+)\s*/).forEach(p=>{
+    const t2 = t.replace(/\p{Extended_Pictographic}/gu, e=>EMOJI_ALIMENTO[e] ? " , "+EMOJI_ALIMENTO[e]+" , " : " ");
+    // lo de adentro de un paréntesis: solo los nombres conocidos («(maní)» sí; «(grave)», «(crudo)» no se vuelven alimentos)
+    (t2.match(/\(([^)]*)\)/g) || []).forEach(m=>conocidasEn(m.slice(1, -1).replace(/[^\p{L}\s]+/gu, " ").replace(/\s+/g, " ").trim(), false).forEach(g=>out.push(g)));
+    t2.replace(/\([^)]*\)/g, " ").split(/\s*(?:[,;\/+&|·\n]|\s-\s|(?<=\p{L})-(?=\p{L})|\s+y\s+|\s+e\s+|\s+o\s+|\s+ni\s+)\s*/u).forEach(p=>{
       let q = p.replace(/[.¡!¿?:"'«»]+/g, " ").replace(/\s+/g, " ").trim(), q0;
-      do { q0 = q; q = q.replace(FRASE_RESTRICCION, "").trim(); } while(q && q!==q0);
+      do { q0 = q; q = q.replace(FRASE_RESTRICCION, "").replace(/\s+(?:no|nunca|jam[aá]s|por favor|porfa)$/i, "").trim(); } while(q && q!==q0);
+      if(/^(?:y|e|o|u|ni|de|del|con|a|al|la|el|los|las|en)$/i.test(q)) q = "";   // una palabra de enlace suelta no es un alimento
       if(q && sinTildes(q).toLowerCase()!==sinTildes(t).toLowerCase().trim()) out.push(q);
       // además, cada nombre de alérgeno o grupo que la app ya conoce y aparece dentro de la parte («soy celíaca», «huevo crudo»,
       // «frutos secos excepto almendras»): sobra antes que falte
-      const ws = sinTildes(q).toLowerCase().split(" ");
-      for(let n = Math.min(4, ws.length); n >= 1; n--) for(let i = 0; i + n <= ws.length; i++){ const g = ws.slice(i, i+n).join(" ");
-        if(g.length > 2 && (LLAVE_ALERGENO[g] || GRUPO_RESTRICCION[g] || SINONIMO_EXCLUYE[g] || LLAVE_ALERGENO[singularR(g)] || GRUPO_RESTRICCION[singularR(g)])) out.push(g); } }); });
+      conocidasEn(q, esExcluye).forEach(g=>out.push(g)); }); });
   // sin repetir la misma restricción con otra tilde o mayúscula («maní» y «mani»): un motivo, una vez
   const vistos = new Set(); return out.filter(z=>{ const k = sinTildes(String(z)).toLowerCase().trim(); if(!k || vistos.has(k)) return false; vistos.add(k); return true; }); };
 function restriccionesHogar(){
   const pr = S.prefs;
-  return [{nombre:null, alergias: partesRestriccion(pr.alergias), estilo: pr.estilo||"", excluye: partesRestriccion(pr.disgustos)}]
-    .concat((typeof miembrosHogar==="function" ? miembrosHogar() : []).filter(m=>!m.titular).map(m=>({nombre: nombreMiembro(m), alergias: partesRestriccion(m.alergias), estilo: m.estilo||"", excluye: partesRestriccion(m.excluye)})));
+  return [{nombre:null, alergias: partesRestriccion(pr.alergias), estilo: pr.estilo||"", excluye: partesRestriccion(pr.disgustos, true)}]
+    .concat((typeof miembrosHogar==="function" ? miembrosHogar() : []).filter(m=>!m.titular).map(m=>({nombre: nombreMiembro(m), alergias: partesRestriccion(m.alergias), estilo: m.estilo||"", excluye: partesRestriccion(m.excluye, true)})));
 }
 function compatibilidad(rec, busca = alimento){   // busca: para revisar recetas del recetario sin agregarlas
   const pr = S.prefs, motivos = [];
