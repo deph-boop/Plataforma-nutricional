@@ -36,9 +36,17 @@
   - P2: semana actual en la vista Mes; una prueba que daba PASS sin afirmar nada; un dato del registro.
   - Regresión: ronda14 186 + 1 NO_APLICA; ronda3 … 13 sin FAIL; matriz 26/2; pytest 93 + 1. HTML `ea6e1734…`,
     1.041.391 bytes.
+- **Auditoría 4** (revisión de la auditoría 3, pedida por el propietario): grupo `AUD4-R14`, 18 verificaciones, hallazgos
+  R16-AUD-01 … 06, todos corregidos (registro §12).
+  - P0: alergias y exclusiones escritas como frase o lista («alergia al maní», «maní y nueces», «no come cerdo»); 13
+    nombres chilenos más.
+  - P1: «carne asada» quitaba todo lo asado (regresión de la auditoría 3); «Diario y semanal» sin aviso.
+  - P2: 17 alimentos «a la plancha» de la tabla bloqueados; dos subcasos de AUD3 que no probaban la regla.
+  - Regresión: ronda14 204 + 1 NO_APLICA; ronda3 … 13 sin FAIL; matriz 26/2; pytest 93 + 1. HTML `7087a4b7…`,
+    1.044.967 bytes.
 - **Próxima acción:**
-  - auditoría independiente (externa) de las auditorías 2 y 3;
-  - decisiones: D14-01, D14-02, D15-01, D15-02, D1 de prueba, versión de teléfono;
+  - auditoría independiente (externa) de las auditorías 2, 3 y 4;
+  - decisiones: D14-01, D14-02, D15-01, D15-02, D16-01, D1 de prueba, versión de teléfono;
   - validación manual en teléfonos y lectores de pantalla;
   - no fusionar, no publicar y no integrar el PR #5 sin autorización.
 

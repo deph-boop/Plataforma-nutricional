@@ -653,3 +653,174 @@ Evidencia en `qa/fase3/regresion_r14/auditoria_3/`.
 - Sigue sin probarse en Safari/WebKit, teléfonos reales, lectores de pantalla y D1 real.
 - Esta auditoría la hice yo sobre mi propio trabajo: **no reemplaza una auditoría externa**. Pasar estas pruebas **no**
   demuestra que la aplicación esté terminada.
+
+## 12. Auditoría 4: revisión independiente de la auditoría 3 (hallazgos R16-AUD-NN)
+
+Alcance pedido por el propietario: los commits `e1d775d` y `8808d62`, §11, el grupo `AUD3-R14` y su evidencia. Nuevo grupo
+`AUD4-R14`, archivo `qa/fase3/r14/10_auditoria4.mjs`, 18 verificaciones. Cambio de método respecto de AUD3:
+- cada bloqueo comprueba además el **motivo**: tiene que nombrar la restricción («contiene…», «tiene…», «no te gusta…»).
+  Un «no compatible» por «composición desconocida» o «producto envasado» ya no cuenta como acierto;
+- las alergias y exclusiones se escriben **como frase**, como las escribe una persona en el formulario («alergia al maní»,
+  «no come cerdo», «maní y nueces»), y no solo como una palabra suelta.
+
+Versiones comparadas:
+- **rama** = esta versión (HTML `7087a4b7…`, 1.044.967 bytes);
+- **8808d62** = entrega de la auditoría 3;
+- **934c501** = entrega de la auditoría 2;
+- **0a9ad58** = entrega anterior;
+- **1ca00aa** = base de la ronda 14.
+
+### 12.1 Defectos confirmados (reproducidos, corregidos, con prueba negativa y control)
+
+| ID | Gravedad | Hallazgo | Cómo se reproduce | Causa | Origen | Corrección (línea) | Prueba negativa |
+|---|---|---|---|---|---|---|---|
+| R16-AUD-01 | P0 | Una alergia o exclusión escrita como **frase**, **lista** o con **puntuación** no protegía **nada**: «alergia al maní», «alérgico al maní», «no puede comer maní», «sin maní», «maní.», «maní (grave)», «maní y nueces», «maní, nueces», «gluten/trigo», «pescado y mariscos», «alergia a la leche», «leche y derivados», «alérgico a los mariscos», «sin TACC», «soy celíaca», «me cae mal la leche», «todo tipo de mariscos», «huevo crudo»; exclusiones «no come cerdo», «sin cebolla», «cerdo y vacuno», «ni cerdo ni vacuno»; disgusto «no me gusta la cebolla». Vale para el titular y para cada integrante. En el recetario real, con «alergia al maní» se ofrecían 3 recetas con maní (avena y manzana con mantequilla de maní, batido verde con avena); con «sin TACC», 355 recetas con gluten; con «no me gusta la cebolla», 527 recetas con cebolla | Alergia «alergia al maní», alimento «Maní» (Frutos secos) → compatible. El formulario acepta texto libre («Alergias, separadas por coma») | `palAlergia` y `palExcluye` buscaban la frase **entera** como si fuera una palabra; una lista con «y» o «/» era una sola palabra; «TACC» no era un grupo | ya en 1ca00aa | `partesRestriccion` (l. 9465–9482): separa por coma, punto y coma, «/», «+», «y», «e», «o», «ni»; quita paréntesis, puntuación y el comienzo de la frase («alergia al», «no puede comer», «sin», «no me gusta la», «me cae mal»…); además agrega cada nombre de alérgeno o grupo conocido que aparece dentro. Lo usa `restriccionesHogar` (l. 9483), la única fuente de restricciones de todas las rutas. Lo escrito se guarda tal cual. «tacc» y «derivados lácteos» como grupo (l. 9340) | AUD4.1a, 1b, 1c, 1d, 1f (control 1e: arroz, papa, pollo y tomate siguen compatibles con esas frases) |
+| R16-AUD-02 | P0 | Nombres chilenos que seguían pasando como seguros en una lista de ingredientes: con **pescado**, «cojinoba» (la lista decía «cojinova»); con **trigo/gluten**, «crepes», «wafles», «magdalenas», «donas», «calzones rotos», «brazo de reina», «cuchuflí», «tortilla de rescoldo»; con **huevo**, «leche nevada», «suspiro limeño»; con **maní**, «garrapiñada»; con **mariscos**, «curanto» | Preparación propia «calzones rotos» con alergia a trigo → compatible | Listas cerradas (S15-02): la auditoría 3 agregó palabras sin buscar más allá de sus propios ejemplos | ya en 1ca00aa | `ALERGENO_PAL` (l. 9148) y `ALERGENO_PLATOS` (l. 9157–9164) | AUD4.2a–2d (control 2e: «tortilla de papas» con trigo, «leche descremada» con huevo y «almendras» con maní siguen compatibles) |
+| R16-AUD-03 | P1 | **Regresión que causé yo en la auditoría 3.** La regla «carne de X» tenía el «de» opcional, así que tomaba un **adjetivo** como alimento: la exclusión «carne asada» quitaba todo lo «asado» (papas asadas, manzana asada, berenjena asada), «carne seca» quitaba las frutas secas y «carne vegetal» el aceite vegetal. En el recetario, «carne asada» rechazaba 6 recetas sin carne | Exclusión «carne asada», preparación «papas asadas, lechuga» → no compatible | Expresión regular `^carnes? (?:de )?([a-zñ]+)$` | **regresión de e1d775d**: AUD4.3a pasa en 934c501, 0a9ad58 y 1ca00aa y falla en 8808d62 | solo «carne **de** X» (l. 9344) | AUD4.3a (control 3b: «carne de cerdo» y «carnes de vacuno» siguen quitando el cerdo y el vacuno) |
+| R16-AUD-04 | P1 | La ventana **«📋 Diario y semanal»** («qué como») mostraba una receta que ya no cumple una alergia como una comida normal, con sus ingredientes («Maní 80 g») y sin aviso. El texto que se comparte desde esa ventana sí decía «⚠ NO CUMPLE» desde la 4.ª ronda; la pantalla no | Plan con «Ensalada con maní», anotar alergia a maní, Semana → «📋 Diario y semanal» → sin aviso | La 4.ª ronda (B1) corrigió `textoDiarioSemanal` pero no `modalDiarioSemanal` | ya en 1ca00aa | `modalDiarioSemanal` muestra «⚠ no cumple tus restricciones: contiene maní (no se compra)» (l. 10679–10680) | AUD4.4a lee el texto visible de la ventana (control 4b: sin la alergia, sin aviso) |
+| R16-AUD-05 | P2 | 17 alimentos **simples** de la tabla USDA quedaban como «preparación» y bloqueados para **cualquier** alergia: 16 carnes «pan-broiled» (a la plancha: pavo, cerdo, bisonte, ciervo, avestruz, emú…) y el «zapallo para pie» (una variedad de zapallo). Del lado seguro, pero esconde alimentos que sí sirven | Copiar fdc:172851 (pavo molido a la plancha) a una receta, alergia a maní → no compatible | `\bpan\b` calzaba con «pan-broiled» y `\bpie\b` con «pie pumpkin» / «para pie» | **regresión de la ronda 14** (AUD4.5a pasa en 1ca00aa y falla desde 0a9ad58) | `\bpan\b(?!-broil)` y `(?<!para )\bpie\b(?! pumpkin)` (l. 9198–9199) | AUD4.5a (control 5b: la masa de pie y la hamburguesa de vacuno a la plancha siguen bloqueadas) |
+| R16-AUD-06 | P2 (prueba) | Dos subcasos de AUD3 pasaban sin probar la regla: AUD3.2a «proteína de leche de vaca» con «Yogur natural» y AUD3.3b «cerdo» con «Costillar de chancho» daban «no» por **composición desconocida**, también en la versión sin corrección. Además, las pruebas de AUD3 comprobaban solo «no», no el motivo | Leer el motivo: «composición desconocida (Costillar de chancho)…» en 934c501 y en 8808d62 | Las pruebas no miraban el motivo | 8808d62 | No quité ni cambié las aserciones de AUD3. AUD4.6a repite esos casos con alimentos que no son de composición desconocida («Leche entera», «Lomo de chancho») y exige el motivo | AUD4.6a (falla en 934c501, 0a9ad58 y 1ca00aa) |
+
+**Resultados de `AUD4-R14`** (18 verificaciones; JSON en `qa/fase3/regresion_r14/auditoria_4/`):
+- rama: 18 PASS;
+- 8808d62: 6 PASS / 12 FAIL;
+- 934c501: 5 PASS / 13 FAIL;
+- 0a9ad58: 5 PASS / 13 FAIL;
+- 1ca00aa: 5 PASS / 13 FAIL.
+- AUD4.3a pasa en 934c501, 0a9ad58 y 1ca00aa y falla en 8808d62: es la regresión R16-AUD-03, causada por mí.
+- AUD4.5a pasa solo en 1ca00aa: es la regresión R16-AUD-05.
+- AUD4.6a pasa en 8808d62 (lo corrigió R15-AUD-02) y falla antes: confirma que AUD3.2a no lo probaba con el yogur.
+- Los controles (1e, 2e, 3b, 4b, 5b) pasan en todas las versiones, salvo 3b, que falla antes de 8808d62 porque «carne de
+  cerdo» recién se reconoce desde R15-AUD-03, y 5b, que falla en 1ca00aa porque ahí la tabla aún no reconocía la masa de pie
+  ni la hamburguesa como preparación (se agregaron en la ronda 14).
+
+**Recetario real (1.560 recetas), rechazadas en 8808d62 → rama** (`recetario_diferencias.json`, cada receta listada):
+- los 13 perfiles de una palabra («maní», «leche», «trigo», «gluten», «huevo», «pescado», «mariscos», «lactosa», «celíaco»,
+  «cebolla», «carne de cerdo», «vegana», «vegetariana») **no cambian**: las 13 palabras nuevas no rechazan de más ninguna
+  receta del recetario;
+- «alergia al maní» 353 → 356 (igual que «maní»): +3;
+- «maní y nueces» 353 → 396: +43 (maní y frutos secos);
+- «sin TACC» 353 → 708 (igual que «gluten»): +355;
+- exclusión «no come cerdo» 353 → 375 (igual que «carne de cerdo»): +22;
+- disgusto «no me gusta la cebolla» 353 → 880 (igual que «cebolla»): +527;
+- exclusión «carne asada» 359 → 353: **−6** recetas sin carne que ya no se rechazan (cuscús con verduras asadas, manzana
+  asada ×2, berenjena asada, leche asada ×2);
+- las 353 de base se rechazan por otros motivos (composición desconocida, horno…), con cualquier perfil.
+
+**Tabla USDA (8.194 entradas):** «preparación o procesado» 3.156 en 8808d62 → **3.139** en la rama. Las 17 que salieron están
+en `tabla_ya_no_preparacion.json`: 16 carnes «pan-broiled» y el zapallo para pie. Las revisé una por una: ninguna es un plato.
+Dos son lomos de cerdo «with added solution» (con agua y sal inyectadas): no llevan alérgenos, pero son procesados; queda
+anotado en S16-05.
+
+### 12.2 Sospechas y riesgos (no confirmados como defecto o fuera del mandato; sin corregir)
+
+- **S16-01 (P2) · palabras de la auditoría 3 que descartan de más.** «espaguetis de zapallo italiano» y «tostadas de maíz»
+  (con trigo), «ceviche de champiñones» (con pescado) y «pollo rollizo» (con pescado, por «rollizo») quedan como no
+  compatibles. Es del lado seguro. Una excepción para cada caso agregaría más reglas frágiles.
+  - Prueba propuesta: con alergia a trigo, «tostadas de maíz» debe ser compatible.
+- **S16-02 (P1) · platos chilenos que a veces llevan el alérgeno y a veces no.** No los agregué porque dependen de la
+  receta:
+  - «humitas» (leche o mantequilla según la casa);
+  - «chorrillana» (casi siempre con huevo frito);
+  - «completo» (lleva pan, pero también es un adjetivo: «almuerzo completo»);
+  - «milcao» (a veces con harina);
+  - «erizos» y «piure» para quien escribe «mariscos» (siguen de S15-05).
+  - Opinión: «chorrillana» con huevo y «completo» con trigo deberían agregarse; las demás debe decidirlas el propietario.
+  - Prueba propuesta: «chorrillana» con alergia a huevo no debe ser compatible.
+- **S16-03 (P2) · frases que piden una excepción.** «frutos secos excepto almendras» bloquea **todos** los frutos secos,
+  también las almendras. «ya no tengo alergia al maní» sigue bloqueando el maní. Es del lado seguro. Entender excepciones
+  sería una función nueva.
+- **S16-04 (P1) · errores de tipeo.** «lehce», «gluthen», «mariscoz» y «manni» no protegen. Las tildes y las mayúsculas sí
+  se reconocen. Buscar palabras parecidas daría falsos positivos.
+  - Opinión: lo correcto es **avisar en el formulario** cuando una alergia no se reconoce («no reconozco «lehce»: ¿quisiste
+    decir leche?»). Es una función nueva: queda como **decisión D16-01** del propietario.
+  - Prueba propuesta: una alergia que no calza con nada conocido debe mostrar un aviso visible antes de guardar.
+- **S16-05 (P2) · lomo de cerdo «with added solution»** (fdc:167913, 167912) vuelve a contar como alimento simple. No tiene
+  alérgenos; la solución es agua y sal.
+- **S16-06 (P2) · el motivo repite lo escrito.** Con «lactosa» el motivo dice «contiene lactosa» y con «alergia al maní»
+  dice «contiene maní». Es correcto, pero no siempre nombra el alérgeno de fondo (S15-04).
+
+### 12.3 Punto 4: ¿otra pantalla muestra una receta bloqueada como válida?
+
+Revisé con una receta con maní y la alergia anotada después:
+- **Semana** y **Día:** avisan «ya no cumple tus restricciones (contiene maní): cámbiala · no se compra».
+- **Quincena** y **Mes:** cuentan lo que no cumple en cada semana (R14-AUD-08 y R15-AUD-05).
+- **Recetas:** «⚠ contiene maní».
+- **Lista de compras:** no la compra.
+- **Texto compartido** del «Diario y semanal»: «⚠ NO CUMPLE».
+- **Ventana «Diario y semanal»:** **no avisaba** → R16-AUD-04, corregido.
+- **Menú barato** y **semanas guardadas:** filtran con las restricciones de todo el hogar (4.ª ronda B1 y R14-AUD-08).
+- **Año:** no existe en esta rama; es parte del PR #5, que no se integra.
+- Sigue abierto S15-06: el total del Mes suma el costo de lo bloqueado.
+
+### 12.4 Punto 5: decisiones y sospechas anteriores
+
+- **D15-01 (comida cocinada en dos equipos):** mantengo la recomendación. Conservar los dos registros y pedir confirmación;
+  nunca borrar uno solo.
+- **D15-02 (ingrediente no reconocido = composición desconocida):** esta auditoría la refuerza, porque encontró 13 nombres
+  más (R16-AUD-02). Bloquear todo lo desconocido escondería muchas preparaciones caseras.
+  - Propuesta intermedia: marcar como desconocida solo la línea de ingredientes en la que **ninguna** palabra es un alimento
+    conocido del catálogo, y avisar «no reconozco este ingrediente».
+  - Antes de decidir habría que medir cuántas preparaciones afecta. Sigue siendo decisión del propietario.
+- **S15-01:** sigue igual (D15-01).
+- **S15-02:** confirmada otra vez (R16-AUD-02).
+- **S15-03:** sigue; es del lado seguro.
+- **S15-04:** sigue; ver S16-06.
+- **S15-05:** agregué «curanto», que lleva choritos y almejas. Siguen pendientes «erizos», «piure», «carne roja»,
+  «nueces», «lisa», «bonito», «tortilla» y «dorado».
+- **S15-06:** sigue; el total no coincide con la lista de compras.
+- **Nueva decisión D16-01:** avisar en el formulario cuando una alergia o exclusión no se reconoce (S16-04).
+
+### 12.5 Punto 6: ¿alguna prueba de AUD3-R14 depende del código o pasa sin afirmar?
+
+- **AUD3.2a** (subcaso «proteína de leche de vaca» con yogur) y **AUD3.3b** (subcaso «Costillar de chancho»): pasaban por
+  composición desconocida, también sin la corrección. No los quité: AUD4.6a los repite exigiendo el motivo (R16-AUD-06).
+- **AUD3.1a–1f:** comprueban solo «no». Revisé el motivo de cada palabra en 8808d62: todas dicen «contiene leche/huevo/
+  trigo/pescado/moluscos» (`motivos_aud3.json`). Son válidas.
+- **AUD3.4a:** las 6 entradas salieron de la lista de las 313 que cambió mi propio código, pero lo esperado (un alimento
+  simple es compatible) es la regla del propietario. Válida.
+- **AUD3.5a/5b:** ubican la tarjeta por una marca que creó la misma corrección (`data-cal-semana`), pero leen el aviso en el
+  texto visible. Por eso 5b falla en las versiones anteriores sin que haya defecto.
+- **AUD3.6:** el límite «como mucho 2 subidas» lo medí en mi propio código, y pasa en todas las versiones. Es una **guarda**
+  contra subidas en cadena, no la reproducción de un defecto. Debería leerse así, no como prueba de una corrección.
+- No eliminé aserciones ni cambié tolerancias.
+
+### 12.6 Problemas que causé yo en esta auditoría (detectados antes de entregar)
+
+- La primera versión de la expresión de frases tenía un paréntesis de más y dejaba la página sin cargar. La revisión de
+  sintaxis y AUD4 lo detectaron antes de la regresión.
+- El orden «a / a la» dejaba «la leche» sin reconocer en «alergia a la leche» (AUD4.1c). Corregido.
+- Después de la primera pasada encontré más frases que no protegían: «soy celíaca», «me cae mal la leche», «todo tipo de
+  mariscos», «huevo crudo». Detuve la regresión, que recién comenzaba, agregué la búsqueda de nombres conocidos dentro de la
+  frase y la prueba AUD4.1f, y volví a correr todo con el HTML final.
+- Esa búsqueda agregaba también la forma sin tilde («maní» y «mani»), y el planificador contaba el mismo motivo dos veces
+  («contiene maní: 2» y «contiene mani: 2»). Lo detectó pytest (`test_app_planner_respects_constraints`). Ahora las
+  restricciones repetidas con otra tilde o mayúscula se cuentan una sola vez.
+- En el segundo intento de regresión pasé mal la carpeta de la versión y casi todas las suites fallaron al cargar. No
+  cuento esos resultados; la regresión de §12.7 es la tercera pasada, con el HTML final.
+
+### 12.7 Regresión completa (HTML final)
+
+Evidencia en `qa/fase3/regresion_r14/auditoria_4/`.
+- HTML final: SHA-256 `7087a4b7643a188401dfc91e2cbdb466de7d51d064da79ed92b6a1c556910482`, 1.044.967 bytes. Módulo de datos
+  sin cambio.
+- ronda14 completa (10 grupos, 205 verificaciones):
+  - en esta versión: 204 PASS + 1 NO_APLICA (AUD2.4g);
+  - en `1ca00aa`: 83 PASS / 121 FAIL / 1 NO_APLICA.
+- ronda3 … ronda13 sin FAIL (mismos totales que §11.6):
+  - ronda13: 139 + 1 NOT_RUN;
+  - ronda12: 159 + 1 NO_APLICA;
+  - ronda11: 65;
+  - ronda10: 71;
+  - ronda9: 55;
+  - ronda8: 288 + 3 NO_APLICA + 1 BLOCKED + 1 AUSENTE;
+  - ronda7: 111 + 1 BLOCKED;
+  - ronda6: 78 + 1 NOT_RUN + 2 BLOCKED;
+  - ronda5: 53 + 1 NOT_RUN + 1 BLOCKED;
+  - ronda4: 82 + 4 NOT_RUN + 1 BLOCKED;
+  - ronda3: 100 + 1 BLOCKED + 1 NOT_RUN.
+- matriz: 26 PASS / 2 FAIL (C01, C02, sin cambio: calendario 2027) / 5 NOT_RUN / 1 BLOCKED.
+- pytest: 93 + 1 omitida.
+- Sigue sin probarse en Safari/WebKit, teléfonos reales, lectores de pantalla y D1 real.
+- Esta auditoría la hice yo sobre mi propio trabajo: **no reemplaza una auditoría externa**. Pasar estas pruebas **no**
+  demuestra que la aplicación esté terminada.

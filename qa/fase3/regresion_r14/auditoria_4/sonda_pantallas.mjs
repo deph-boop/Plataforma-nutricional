@@ -1,0 +1,13 @@
+export default h => ({ async "SONDA"(nav, base){ const E = await h.abre(nav, base); const cs = [];
+  await h.paso(cs, "pantallas", async ()=>{ const r = await E.pag.evaluate(()=>{ __adulto(); S.prefs.alergias = []; S.prefs.miembros = []; sincronizaHogar(); S.prefs.franjas = ["Almuerzo"];
+      S.alimentos = S.alimentos.filter(x=>x.id!=="qa-pm").concat({id:"qa-pm", nombre:"Maní", cat:"Frutos secos", kcal:560, prot:25, carb:16, gras:49, fib:8});
+      __receta("qa-pr", "Ensalada QA4 con maní", [{alim:"qa-pm", g:80}], "Almuerzo"); const d = diaSemanaHoy();
+      S.plan = {[d + "|Almuerzo"]: {rec:"qa-pr", porciones:1}}; delete S.prefs.ultimoPlan; guardar("plan","prefs","alimentos","recetas");
+      S.prefs.alergias = ["maní"]; sincronizaHogar(); guardar("prefs"); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
+      const linea = () => { const els = [...document.querySelectorAll("#vista *")].filter(e=>e.children.length===0 && /Ensalada QA4/.test(e.textContent));
+        return els.map(e=>{ let p = e; for(let i=0;i<3 && p.parentElement;i++) p = p.parentElement; return p.innerText.replace(/\s+/g," ").slice(0,160); }); };
+      const ver = (tab, vista) => { S.prefs.vistaCal = vista || "semana"; SUBVISTA = null; RECETA_ABIERTA = null; ir(tab); render(); return linea(); };
+      ir("semana"); render(); modalDiarioSemanal(); const md = (document.querySelector("#modal")||document.body).innerText.replace(/\s+/g," "); const mtxt = (md.match(/.{0,40}Ensalada QA4.{0,120}/)||[""])[0]; cierraModal();
+      return {modal: mtxt, modalAviso: /no cumple/i.test(mtxt), semana: ver("semana"), dia: ver("semana","dia"), quincena: ver("semana","quincena"), inicio: ver("inicio"), recetas: ver("recetas")}; });
+    return {ok:true, det:r}; } );
+  await h.cierra(E); return {checks: cs}; }});

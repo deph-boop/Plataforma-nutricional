@@ -195,4 +195,5 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.140 | 14.ª ronda: D14-02, ¿«no come leche» incluye los lácteos (queso, yogur, mantequilla)? | Requiere decisión del propietario | 4.136 |
 | 4.141 | 14.ª ronda · auditoría 2: R14-AUD-01 … 08 (grupo AUD2-R14; QA_FASE_3.md §20.6) | Implementado y probado en qa/fase-3-p0; sin publicar | 4.139 |
 | 4.142 | 14.ª ronda · auditoría 3 (autoauditoría): R15-AUD-01 … 07 (grupo AUD3-R14; QA_FASE_3.md §20.7) | Implementado y probado en qa/fase-3-p0; sin publicar | 4.141 |
+| 4.143 | 14.ª ronda · auditoría 4 (revisión de la auditoría 3): R16-AUD-01 … 06 (grupo AUD4-R14; QA_FASE_3.md §20.8) | Implementado y probado en qa/fase-3-p0; sin publicar | 4.142 |
 | 4.138 | 14.ª ronda: versión de prueba para teléfono en HTTPS aislado con datos sintéticos (plan en RONDA14_REGISTRO.md §7) | Requiere autorización (despliegue) | 4.136 |

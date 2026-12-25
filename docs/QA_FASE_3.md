@@ -2791,3 +2791,29 @@ docs/RONDA14_REGISTRO.md §11). Hallazgos R15-AUD-01 … 07, todos corregidos co
 - Sospechas sin corregir: S15-01 … 06. Decisiones nuevas del propietario: **D15-01** (comida cocinada en dos equipos: avisar
   y pedir confirmación) y **D15-02** (ingrediente no reconocido = composición desconocida).
 - Es una autoauditoría: no reemplaza una auditoría externa.
+
+### 20.8 Auditoría 4: revisión independiente de la auditoría 3
+Pedido del propietario: revisar la auditoría 3 (`e1d775d`, `8808d62`, §11, `AUD3-R14`). Grupo nuevo `AUD4-R14`, 18
+verificaciones. Cada bloqueo comprueba además el **motivo**, y las alergias se escriben como frase (detalle en
+docs/RONDA14_REGISTRO.md §12). Hallazgos R16-AUD-01 … 06, todos corregidos con prueba negativa y control:
+- **P0, ya en `1ca00aa`:**
+  - R16-AUD-01: una alergia o exclusión escrita como frase o lista no protegía nada («alergia al maní», «sin maní», «maní y
+    nueces», «gluten/trigo», «sin TACC», «soy celíaca», «no come cerdo», «no me gusta la cebolla»…);
+  - R16-AUD-02: 13 nombres chilenos más (cojinoba, calzones rotos, brazo de reina, cuchuflí, crepes, wafles, leche nevada,
+    suspiro limeño, garrapiñada, curanto…).
+- **P1:**
+  - R16-AUD-03, regresión que causé en la auditoría 3 (`e1d775d`): «carne asada» quitaba todo lo «asado»;
+  - R16-AUD-04: la ventana «Diario y semanal» mostraba una receta que no cumple sin aviso.
+- **P2:**
+  - R16-AUD-05, regresión de la ronda 14: 17 carnes «a la plancha» (pan-broiled) y el zapallo para pie bloqueados como
+    preparación;
+  - R16-AUD-06: dos subcasos de AUD3 pasaban por «composición desconocida» y no por la regla.
+- Resultados de AUD4-R14: rama 18 PASS; 8808d62 6/12; 934c501 5/13; 0a9ad58 5/13; 1ca00aa 5/13.
+- Regresión con el HTML final: `7087a4b7…` (1.044.967 bytes):
+  - ronda14: 204 PASS + 1 NO_APLICA (en `1ca00aa`: 83 PASS / 121 FAIL);
+  - ronda3 … ronda13 sin FAIL;
+  - matriz 26/2 (C01, C02);
+  - pytest 93 + 1 omitida.
+- Sospechas sin corregir: S16-01 … 06. Decisión nueva del propietario: **D16-01** (avisar cuando una alergia escrita no se
+  reconoce, p. ej. con errores de tipeo).
+- Es una autoauditoría: no reemplaza una auditoría externa.
