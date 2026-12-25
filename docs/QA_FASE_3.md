@@ -2817,3 +2817,27 @@ docs/RONDA14_REGISTRO.md §12). Hallazgos R16-AUD-01 … 06, todos corregidos co
 - Sospechas sin corregir: S16-01 … 06. Decisión nueva del propietario: **D16-01** (avisar cuando una alergia escrita no se
   reconoce, p. ej. con errores de tipeo).
 - Es una autoauditoría: no reemplaza una auditoría externa.
+
+### 20.9 Auditoría 5: revisión independiente de la auditoría 4
+Pedido del propietario: revisar la auditoría 4 (`493ecb8`, `69f92ca`, §12, `AUD4-R14`). Grupo nuevo `AUD5-R14`, 15
+verificaciones (detalle en docs/RONDA14_REGISTRO.md §13). Hallazgos R17-AUD-01 … 08, todos corregidos con prueba negativa y
+control:
+- **P0:**
+  - R17-AUD-01: lo escrito entre paréntesis se perdía («frutos secos (maní)»); «maní-nueces» no separaba;
+  - R17-AUD-02: «alergia severa al kiwi», «intolerancia al kiwi» y los emojis («🥜») no protegían;
+  - R17-AUD-05: más nombres chilenos (barros luco, chacarero, hot dog, sándwich, chupe de locos, salsa golf, chorrillana,
+    tortilla de papas…);
+  - R17-AUD-07: 17 productos de McDONALD'S y 13 de tocino (también el vegetal, de soya) pasaban como alimento simple.
+- **P1:** R17-AUD-03, exclusiones a la chilena («me carga la palta», «palta: no», «nunca come palta»).
+- **P2:**
+  - R17-AUD-04, regresión que causé en la auditoría 4: la exclusión «arroz con leche» quitaba toda la leche (276 recetas);
+  - R17-AUD-06: mi corrección de «pan-broiled» quedó incompleta (31 carnes fritas o doradas en sartén);
+  - R17-AUD-08: `todos()` aceptaba un resultado vacío.
+- Resultados de AUD5-R14: rama 15 PASS; 69f92ca 6/9; 8808d62 6/9; 934c501 5/10; 0a9ad58 6/9; 1ca00aa 6/9.
+- Regresión con el HTML final: `a2f01ce3…` (1.048.271 bytes):
+  - ronda14: 219 PASS + 1 NO_APLICA (en `1ca00aa`: 89 PASS / 130 FAIL);
+  - ronda3 … ronda13 sin FAIL;
+  - matriz 26/2 (C01, C02);
+  - pytest 93 + 1 omitida.
+- Sospechas sin corregir: S17-01 … 06. Recomiendo con más fuerza **D16-01** (mostrar qué reconoció la app en cada alergia).
+- Es una autoauditoría: no reemplaza una auditoría externa.

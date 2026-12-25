@@ -44,8 +44,16 @@
   - P2: 17 alimentos «a la plancha» de la tabla bloqueados; dos subcasos de AUD3 que no probaban la regla.
   - Regresión: ronda14 204 + 1 NO_APLICA; ronda3 … 13 sin FAIL; matriz 26/2; pytest 93 + 1. HTML `7087a4b7…`,
     1.044.967 bytes.
+- **Auditoría 5** (revisión de la auditoría 4, pedida por el propietario): grupo `AUD5-R14`, 15 verificaciones, hallazgos
+  R17-AUD-01 … 08, todos corregidos (registro §13).
+  - P0: paréntesis, calificativos y emojis en las alergias; más nombres chilenos; McDONALD'S y tocino como alimento simple.
+  - P1: exclusiones a la chilena («me carga la palta»).
+  - P2: «arroz con leche» quitaba toda la leche (regresión de la auditoría 4); carnes fritas en sartén bloqueadas; una
+    prueba que aceptaba un resultado vacío.
+  - Regresión: ronda14 219 + 1 NO_APLICA; ronda3 … 13 sin FAIL; matriz 26/2; pytest 93 + 1. HTML `a2f01ce3…`,
+    1.048.271 bytes.
 - **Próxima acción:**
-  - auditoría independiente (externa) de las auditorías 2, 3 y 4;
+  - auditoría independiente (externa) de las auditorías 2, 3, 4 y 5;
   - decisiones: D14-01, D14-02, D15-01, D15-02, D16-01, D1 de prueba, versión de teléfono;
   - validación manual en teléfonos y lectores de pantalla;
   - no fusionar, no publicar y no integrar el PR #5 sin autorización.

@@ -824,3 +824,154 @@ Evidencia en `qa/fase3/regresion_r14/auditoria_4/`.
 - Sigue sin probarse en Safari/WebKit, teléfonos reales, lectores de pantalla y D1 real.
 - Esta auditoría la hice yo sobre mi propio trabajo: **no reemplaza una auditoría externa**. Pasar estas pruebas **no**
   demuestra que la aplicación esté terminada.
+
+## 13. Auditoría 5: revisión independiente de la auditoría 4 (hallazgos R17-AUD-NN)
+
+Alcance pedido por el propietario: los commits `493ecb8` y `69f92ca`, §12, el grupo `AUD4-R14` y su evidencia. Nuevo grupo
+`AUD5-R14`, archivo `qa/fase3/r14/11_auditoria5.mjs`, 15 verificaciones, con el mismo método que AUD4:
+- lo esperado sale de la regla del propietario;
+- cada bloqueo exige que el motivo nombre la restricción;
+- cada caso adverso tiene su control;
+- y, nuevo, **un resultado vacío ya no puede dar PASS**.
+
+Esta vez revisé también la tabla USDA completa buscando la **clase** de cada defecto, no solo los ejemplos que yo había
+corregido. Así aparecieron R17-AUD-06 y 07.
+
+Versiones comparadas:
+- **rama** = esta versión (HTML `a2f01ce3…`, 1.048.271 bytes);
+- **69f92ca** = entrega de la auditoría 4;
+- **8808d62** = auditoría 3;
+- **934c501** = auditoría 2;
+- **0a9ad58** = entrega anterior;
+- **1ca00aa** = base de la ronda 14.
+
+### 13.1 Defectos confirmados (reproducidos, corregidos, con prueba negativa y control)
+
+| ID | Gravedad | Hallazgo | Cómo se reproduce | Causa | Origen | Corrección (línea) | Prueba negativa |
+|---|---|---|---|---|---|---|---|
+| R17-AUD-01 | P0 | Lo escrito **entre paréntesis** se perdía: «frutos secos (maní)», «alergia (maní)», «nueces (y maní)» dejaban pasar el maní. «maní-nueces», «maní \| nueces» y «maní, y nueces» tampoco separaban | Alergia «frutos secos (maní)», alimento «Maní» → compatible | R16-AUD-01 **borraba** el paréntesis entero y no separaba por «-», «\|», «·» ni quitaba una «y» al comienzo | incompleto de 493ecb8 (antes de la auditoría 4 tampoco protegía) | dentro del paréntesis se buscan los alérgenos y grupos conocidos (no las demás palabras: «(grave)» o «(crudo)» no se vuelven alimentos); separadores «-», «\|», «·», salto de línea; «y/e/o/u» al comienzo; una palabra de enlace suelta se descarta (l. 9476–9500) | AUD5.1a, 1b (control 1d: «huevo (crudo)» no quita el tomate crudo; «maní 🥜 y 🥛» no quita «arroz y porotos») |
+| R17-AUD-02 | P0 | Con un alimento que no es un alérgeno de la lista (kiwi, frutilla), un calificativo rompía la protección: «alergia severa al kiwi», «alergia grave a las frutillas», «alergia alimentaria al kiwi», «intolerancia al kiwi» → compatible. «alergia al kiwi» sí protegía. Los emojis («🥜», «🦐», «🥛») no protegían | Alergia «alergia severa al kiwi», alimento «Kiwi» → compatible | `FRASE_RESTRICCION` no aceptaba calificativos ni «intolerancia», y la búsqueda de nombres conocidos (R16-AUD-01) solo cubre los alérgenos de la lista | ya en 1ca00aa | calificativos (severa, grave, leve, fuerte, alimentaria, crónica) e «intolerancia» (l. 9475); 16 emojis de alimentos con alérgeno (`EMOJI_ALIMENTO`, l. 9481) | AUD5.1c (control 1d: «alergia severa al kiwi» no quita el plátano; «🥜» no quita el arroz) |
+| R17-AUD-03 | P1 | Exclusiones dichas a la chilena no se respetaban: «me carga la palta», «palta: no», «palta no», «detesto la palta», «nunca come palta», «no soporta la palta»; disgusto «me cargan los pepinos» | Exclusión «me carga la palta», alimento «Palta» → compatible | Faltaban esos verbos y el «no» al final | ya en 1ca00aa | «me/le carga(n)», «detesto», «odia», «no soporta/aguanta», «nunca (come)», «jamás»; quita «no», «nunca», «por favor» al final (l. 9475, 9494) | AUD5.2a (control 2b: tomate y papa siguen compatibles) |
+| R17-AUD-04 | P2 | **Regresión que causé yo en la auditoría 4.** En una **exclusión**, el ingrediente de un plato excluía todo ese ingrediente: «arroz con leche» quitaba la leche, «salsa de soya» la soya, «leche de coco» la leche; disgusto «pan con huevo» quitaba el huevo | Exclusión «arroz con leche», alimento «Leche entera» → no compatible | La búsqueda de nombres conocidos dentro de la frase (R16-AUD-01) no miraba el contexto | **regresión de 493ecb8**: AUD5.3a pasa en 8808d62, 934c501, 0a9ad58 y 1ca00aa y falla en 69f92ca | En una exclusión no se toma un nombre conocido precedido de «con», «de», «al», «en», «sin» ni seguido de «de»/«con». En una **alergia** sí se toma («mantequilla de maní» protege del maní) (l. 9483–9486) | AUD5.3a (control 3b: la exclusión «arroz con leche» sigue quitando el arroz con leche; la alergia «mantequilla de maní» sigue quitando el maní) |
+| R17-AUD-05 | P0 | Más nombres chilenos que pasaban como seguros: con **trigo**, «barros luco», «chacarero», «completo italiano», «pantrucas», «pancutras», «chapalele», «hot dog», «sándwich», «chupe de locos»; con **huevo**, «salsa golf», «berlines», «chorrillana» y la **tortilla chilena** («tortilla de papas», «de acelga», «española»: es una omelette); con **leche**, «chupe de locos» | Preparación propia «tortilla de papas» con alergia a huevo → compatible | Listas cerradas (S15-02) | ya en 1ca00aa | `ALERGENO_PLATOS` (l. 9156–9164). «tortillas de maíz/harina» no se tocan | AUD5.4a, 4b (control 4c: «tortillas de maíz» y «tortilla de harina» con huevo; «tortilla de papas» y «almuerzo completo de verduras» con trigo) |
+| R17-AUD-06 | P2 | **Mi corrección R16-AUD-05 quedó incompleta**: otras **31 carnes simples** «pan-fried» (fritas en sartén) y «pan-browned» (doradas) seguían bloqueadas como preparación para cualquier alergia | Copiar fdc:168293 (lomo de cerdo frito) a una receta, alergia maní → no compatible | Solo corregí «pan-broiled», el ejemplo que tenía a la vista | regresión de la ronda 14 (como R16-AUD-05) | `\bpan\b(?!-(?:broil|fri|brown))` (l. 9204) | AUD5.5a (control 5b: el tocino curado frito sigue bloqueado) |
+| R17-AUD-07 | P0 | **17 productos de McDONALD'S** de la tabla (sundaes, papas fritas, Egg McMUFFIN, ensaladas, McGRIDDLES…) y **13 de tocino** («bacon»: curado, de pavo y el **vegetal, hecho de soya**) pasaban como **alimento simple**. Con alergia a maní o soya se ofrecían sin revisar la etiqueta | Copiar fdc:173302 (Hot Fudge Sundae) a una receta, alergia maní → compatible | La regla de marcas no veía «McDONALD'S» (la «c» minúscula tapa la palabra en mayúsculas); el tocino no estaba entre los curados, como sí el jamón | ya en 1ca00aa (AUD5.6a falla en todas las versiones) | `MARCA_ORIGINAL` acepta «Mc»/«Mac» (l. 9211); «bacon» como procesado (l. 9204). La grasa fresca de cerdo («backfat», «tocino» en español) **no** se marca | AUD5.6a (control 5b: «NY strip», KAMUT y ZESPRI siguen compatibles; 6b: sin restricciones la sundae se puede usar) |
+| R17-AUD-08 | P2 (prueba) | En AUD4, `todos()` daba PASS con un resultado **vacío** (`[].every` es verdadero). Ningún caso de AUD4 salió vacío, pero la prueba lo permitía | Leer `10_auditoria4.mjs` l. 25 (versión 69f92ca) | — | 493ecb8 | `todos()` exige al menos un caso en AUD4 y AUD5 (endurece, no quita aserciones) | — |
+
+**Resultados de `AUD5-R14`** (15 verificaciones; JSON en `qa/fase3/regresion_r14/auditoria_5/`):
+- rama: 15 PASS;
+- 69f92ca: 6 PASS / 9 FAIL;
+- 8808d62: 6 / 9;
+- 934c501: 5 / 10;
+- 0a9ad58: 6 / 9;
+- 1ca00aa: 6 / 9.
+- AUD5.3a pasa desde 8808d62 hacia atrás y falla en 69f92ca: es la regresión R17-AUD-04, causada por mí.
+- AUD5.5a pasa solo en 1ca00aa: «pan-fried» se volvió preparación en la ronda 14 (R17-AUD-06).
+- AUD5.6a falla en todas: McDONALD'S y el tocino nunca se reconocieron (R17-AUD-07).
+- Controles:
+  - AUD5.3b falla antes de 69f92ca porque «nunca come cerdo» no se reconocía;
+  - AUD5.5b falla en 934c501 por la regresión R15-AUD-04 (KAMUT y ZESPRI bloqueados);
+  - los demás controles pasan en todas las versiones.
+
+**Recetario real (1.560 recetas), rechazadas en 69f92ca → rama** (`recetario_diferencias.json`, cada receta listada):
+- los 13 perfiles de una palabra y los 6 perfiles de frase de la auditoría 4 **no cambian**: los nombres nuevos y los
+  cambios en la separación no rechazan de más ninguna receta;
+- «frutos secos (maní)» 412 → 415: +3 recetas con maní;
+- «alergia severa al kiwi» 353 → 375: +22 recetas con kiwi;
+- exclusión «me carga la palta» 353 → 403 y «palta: no» 353 → 403: +50 recetas con palta;
+- exclusión «arroz con leche» 630 → 354: **−276** recetas con leche que se quitaban de más (R17-AUD-04);
+- exclusión «salsa de soya» 353 → 353.
+
+**Tabla USDA (8.194 entradas):** «preparación o procesado» 3.139 en 69f92ca → **3.138** en la rama.
+- Salen 31 carnes fritas o doradas en sartén.
+- Entran 30: 17 de McDONALD'S y 13 de tocino.
+- Lista completa en `tabla_cambios.json`. Revisé una por una las que salen: todas son un corte de carne o carne molida, sin
+  otro ingrediente.
+
+### 13.2 Sospechas y riesgos (no confirmados como defecto o fuera del mandato; sin corregir)
+
+- **S17-01 (P2, ya existía) · se esconden alimentos que no tienen el alérgeno.** Con alergia a **leche**: «leche de coco»,
+  «leche de almendras», «mantequilla de maní», «manjar blanco de coco». Con **frutos secos**: «nuez moscada» (una especia).
+  Es del lado seguro. Corregirlo pide un mecanismo de excepciones en todas las rutas, que hoy no existe.
+  - Prueba propuesta: con alergia a leche, «leche de coco» debe ser compatible.
+- **S17-02 (P2) · exclusión de un plato que empieza con el ingrediente.** «huevos revueltos» o «leche asada» como exclusión
+  quitan todo el huevo o toda la leche. Es ambiguo: puede que la persona no coma huevo en absoluto.
+- **S17-03 (P2) · el texto de una receta compartida no lleva el aviso de alergia.** «Compartir receta» (`textoReceta`) no
+  dice «contiene maní». No es el plan, pero quien lo recibe no ve el aviso. La pantalla de la receta sí avisa.
+- **S17-04 (P1) · nombres que dependen de la receta**, sin agregar:
+  - «calugas» (dulce con leche, o pescado apanado);
+  - «completo» solo (también es un adjetivo);
+  - «humitas»;
+  - «milcao»;
+  - «erizos» y «piure» (siguen de S15-05).
+- **S17-05 (P2) · emojis.** Reconozco 16. Otros (🍤, 🥐, 🍕, 🥖) no protegen.
+- **S17-06 (P2) · el motivo muestra la forma escrita.** Puede decir «contiene mani» (sin tilde) o «contiene MANÍ». Es solo
+  texto.
+
+### 13.3 Punto 4: ¿otra ventana o texto muestra una receta bloqueada como válida?
+
+Con una receta con maní y la alergia anotada después:
+- detalle de la receta: avisa («⚠ Según tus preferencias: contiene maní»);
+- lista de compras (pantalla y texto compartido): no la incluye;
+- Inicio: no la muestra;
+- Semana, Día, Mes, Recetas y «Diario y semanal» (pantalla y texto): avisan (§12.3);
+- la ventana «Editar receta» no presenta nada como válido;
+- la exportación CSV de recetas no dice si cumple, pero es una tabla de datos, no el plan;
+- solo el texto de «Compartir receta» no lleva el aviso (S17-03).
+
+### 13.4 Punto 5: S16-01 … S16-06 y D16-01
+
+- **S16-01:** sigue; es del lado seguro.
+- **S16-02:** agregué «chorrillana» y «completo italiano». «humitas», «milcao», «erizos» y «piure» siguen para el
+  propietario (S17-04).
+- **S16-03:** sigue. «lácteos (excepto mantequilla)» bloquea también la mantequilla (del lado seguro).
+- **S16-04 y D16-01:** recomiendo con más fuerza avisar en el formulario, porque es la única defensa contra lo que nadie
+  previó.
+  - La forma más simple: mostrar bajo el campo **qué reconoció la app** («Protegido: maní, frutos secos»), y avisar cuando no
+    reconoce nada.
+  - Con eso la persona ve al instante si «lehce» o «🍤» quedaron sin proteger. Es una función nueva: decide el propietario.
+- **S16-05:** sigue, sin riesgo.
+- **S16-06:** sigue (ver S17-06).
+
+### 13.5 Punto 6: ¿alguna prueba de AUD4-R14 depende del código o pasa sin afirmar?
+
+- **AUD4.5a** usaba tres entradas que elegí de la lista de lo que cambió mi propio código. Por eso no vio las 31 carnes
+  fritas en sartén (R17-AUD-06): la prueba confirmaba mi corrección, no la regla. AUD5.5a usa otras formas de cocción.
+- **`todos()`** aceptaba un resultado vacío (R17-AUD-08). Ningún caso salió vacío; quedó corregido.
+- **«por restricción»** acepta cualquier motivo que empiece con «contiene», «tiene» o «no es». Es válido porque cada caso
+  pone una sola restricción, pero no comprueba qué alérgeno nombra.
+- **AUD4.4a** busca «no cumple», que es mi propio texto. Lee lo visible, pero aceptaría cualquier frase que lo contenga.
+- Las demás pruebas siguen iguales. No eliminé aserciones ni cambié tolerancias.
+
+### 13.6 Problemas que causé yo en esta auditoría (detectados antes de entregar)
+
+- La primera versión con emojis dejaba una «y» suelta como alergia («maní 🥜 y 🥛»). Habría bloqueado cualquier texto con
+  «y». La encontré al probar frases en Node; ahora una palabra de enlace suelta se descarta, con control (AUD5.1d).
+- «tocino» (en español) marcaba la grasa fresca de cerdo como procesada. Dejé solo «bacon».
+- Detuve dos veces las pruebas, antes de la regresión, para agregar estos casos y los de la tabla.
+
+### 13.7 Regresión completa (HTML final)
+
+Evidencia en `qa/fase3/regresion_r14/auditoria_5/`.
+- HTML final: SHA-256 `a2f01ce361c1be61be9f46f929d433dfcc7f9dc3e7a5a52818f2394ad931a47f`, 1.048.271 bytes. Módulo de datos
+  sin cambio.
+- ronda14 completa (11 grupos, 220 verificaciones):
+  - en esta versión: 219 PASS + 1 NO_APLICA (AUD2.4g);
+  - en `1ca00aa`: 89 PASS / 130 FAIL / 1 NO_APLICA.
+- ronda3 … ronda13 sin FAIL (mismos totales que §12.7):
+  - ronda13: 139 + 1 NOT_RUN;
+  - ronda12: 159 + 1 NO_APLICA;
+  - ronda11: 65;
+  - ronda10: 71;
+  - ronda9: 55;
+  - ronda8: 288 + 3 NO_APLICA + 1 BLOCKED + 1 AUSENTE;
+  - ronda7: 111 + 1 BLOCKED;
+  - ronda6: 78 + 1 NOT_RUN + 2 BLOCKED;
+  - ronda5: 53 + 1 NOT_RUN + 1 BLOCKED;
+  - ronda4: 82 + 4 NOT_RUN + 1 BLOCKED;
+  - ronda3: 100 + 1 BLOCKED + 1 NOT_RUN.
+- matriz: 26 PASS / 2 FAIL (C01, C02, sin cambio: calendario 2027) / 5 NOT_RUN / 1 BLOCKED.
+- pytest: 93 + 1 omitida.
+- Sigue sin probarse en Safari/WebKit, teléfonos reales, lectores de pantalla y D1 real.
+- Esta auditoría la hice yo sobre mi propio trabajo: **no reemplaza una auditoría externa**. Pasar estas pruebas **no**
+  demuestra que la aplicación esté terminada.
