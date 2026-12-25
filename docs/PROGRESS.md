@@ -1,5 +1,305 @@
 # Progreso
 
+## Estado actual (2026-12-24) — QA FASE 3 · 14.ª RONDA: ESTABILIZACIÓN DE RAÍZ (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+- Mandato del propietario sobre `1ca00aa` + `5f4ea17`. El texto de la auditoría R13-AUD-01..10 no venía; se mapeó por
+  bloques (es un supuesto, ver docs/RONDA14_REGISTRO.md §0).
+- `qa/fase3/ronda14.mjs`, 6 grupos, 101 verificaciones:
+  - en `1ca00aa`: 54 PASS / 47 FAIL;
+  - en esta entrega: 101 PASS / 0 FAIL.
+- Arreglos:
+  - unión de revisiones independiente del orden; D13-01 estricta;
+  - inventario: comprado ≠ disponible (100 g a $500 → pendiente $500);
+  - semana que no pasa su revisión no se presenta como válida; estados separados;
+  - `FALLO_SECCION` persistente por cuenta; R13-NEW-02 corregido;
+  - textos para casos no verificables.
+- Hallazgos nuevos R14-NEW-01 … 07. El más importante, R14-NEW-01: un hábito sin exclusiones se trataba como dieta
+  estricta. Lo encontró pytest y está corregido.
+- Regresión: ronda3 … ronda13 sin FAIL; matriz 26 PASS / 2 FAIL (C01, C02: calendario 2027); pytest 93 + 1 omitida.
+  HTML 1.025.578 bytes; módulo de datos sin cambio.
+- Efecto de la regla estricta: con alergia al maní, las recetas compatibles bajan de 1.556 a 1.205 (productos envasados sin
+  revisar).
+- **Auditoría interna posterior** (sin la auditoría externa): 16 casos adversos `AUD-R14`, 7 hallazgos más (R14-NEW-08 … 14),
+  todos corregidos. 3 eran P0 y regresiones de esta misma ronda (un alérgeno escondido con trozos de 1–2 letras, un
+  carácter invisible o otro alfabeto).
+- **Auditoría 2** (revisión punto por punto pedida por el propietario): grupo `AUD2-R14`, 52 verificaciones, hallazgos
+  R14-AUD-01 … 08, todos corregidos.
+  - P0: alérgenos que no estaban en las listas, la categoría que no contaba, plurales y grupos, platos y productos de marca
+    de la tabla USDA.
+  - P1: dietas; listas con «con salsa»; un cambio en otra pestaña que no subía (regresión de esta ronda).
+  - P2: semanas guardadas sin aviso.
+  - Regresión: ronda14 169/169; ronda3 … 13 sin FAIL; matriz 26/2; pytest 93 + 1. HTML `822e7253…`, 1.037.863 bytes.
+- **Auditoría 3** (autoauditoría de la auditoría 2, pedida por el propietario): grupo `AUD3-R14`, 18 verificaciones,
+  hallazgos R15-AUD-01 … 07, todos corregidos (registro §11).
+  - P0: nombres chilenos de alimentos (marraqueta, ricota, panga…); alergias escritas «lactosa», «APLV», «celíaco»; plural
+    «-íes» y «carne de cerdo».
+  - P1: regresión de la auditoría 2: 313 alimentos simples de la tabla quedaban como «envasados» por el método de cocción.
+  - P2: semana actual en la vista Mes; una prueba que daba PASS sin afirmar nada; un dato del registro.
+  - Regresión: ronda14 186 + 1 NO_APLICA; ronda3 … 13 sin FAIL; matriz 26/2; pytest 93 + 1. HTML `ea6e1734…`,
+    1.041.391 bytes.
+- **Auditoría 4** (revisión de la auditoría 3, pedida por el propietario): grupo `AUD4-R14`, 18 verificaciones, hallazgos
+  R16-AUD-01 … 06, todos corregidos (registro §12).
+  - P0: alergias y exclusiones escritas como frase o lista («alergia al maní», «maní y nueces», «no come cerdo»); 13
+    nombres chilenos más.
+  - P1: «carne asada» quitaba todo lo asado (regresión de la auditoría 3); «Diario y semanal» sin aviso.
+  - P2: 17 alimentos «a la plancha» de la tabla bloqueados; dos subcasos de AUD3 que no probaban la regla.
+  - Regresión: ronda14 204 + 1 NO_APLICA; ronda3 … 13 sin FAIL; matriz 26/2; pytest 93 + 1. HTML `7087a4b7…`,
+    1.044.967 bytes.
+- **Auditoría 5** (revisión de la auditoría 4, pedida por el propietario): grupo `AUD5-R14`, 15 verificaciones, hallazgos
+  R17-AUD-01 … 08, todos corregidos (registro §13).
+  - P0: paréntesis, calificativos y emojis en las alergias; más nombres chilenos; McDONALD'S y tocino como alimento simple.
+  - P1: exclusiones a la chilena («me carga la palta»).
+  - P2: «arroz con leche» quitaba toda la leche (regresión de la auditoría 4); carnes fritas en sartén bloqueadas; una
+    prueba que aceptaba un resultado vacío.
+  - Regresión: ronda14 219 + 1 NO_APLICA; ronda3 … 13 sin FAIL; matriz 26/2; pytest 93 + 1. HTML `a2f01ce3…`,
+    1.048.271 bytes.
+- **Próxima acción:**
+  - auditoría independiente (externa) de las auditorías 2, 3, 4 y 5;
+  - decisiones: D14-01, D14-02, D15-01, D15-02, D16-01, D1 de prueba, versión de teléfono;
+  - validación manual en teléfonos y lectores de pantalla;
+  - no fusionar, no publicar y no integrar el PR #5 sin autorización.
+
+## Estado anterior (2026-12-24) — QA FASE 3 · 13.ª RONDA: ESTABILIZACIÓN DE RAÍZ (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+- Mandato del propietario sobre `b6b7aa2` + `8725500`, recibido completo.
+- `qa/fase3/ronda13.mjs`, 12 grupos, 139 verificaciones:
+  - en `b6b7aa2`: 55 PASS / 83 FAIL / 1 NOT_RUN;
+  - en el código final: 138 PASS / 0 FAIL / 1 NOT_RUN (D1 real), repetida: igual.
+- Arreglos R12-01 … R12-10:
+  - dinero con incertidumbre explícita; composición desconocida ≠ compatible; secciones incompletas; «falta comprar» aunque
+    esté marcado; lote anulado; semanas con precios desconocidos no comparables; un contrato final para el planificador;
+  - una sola regla de «procesado» (plátano ya no es «lata»); «Presupuesto sin configurar» en vez de $0;
+  - aviso y exportación de emergencia cuando no se puede guardar.
+- Hallazgos nuevos:
+  - R13-NEW-01: prueba intermitente, corregida;
+  - R13-NEW-02: marca de pendiente de prefs, abierta y sin pérdida de datos;
+  - **R13-NEW-03**: regresión de esta ronda, el planificador se caía con perfiles protegidos bajo presión de precio.
+    La encontró la regresión completa y está corregida.
+- Regresión (segunda pasada): ronda3 … ronda12 sin ningún FAIL; matriz 26 PASS / 2 FAIL (C01, C02: calendario 2027);
+  pytest 93 + 1 omitida. HTML 1.004.656 bytes (47,9 % del límite); módulo de datos sin cambio.
+- Preparado y NO activado: mínimo global de protocolo en el Worker (`PROTO_MINIMO_GLOBAL`).
+- Detalle en docs/QA_FASE_3.md §19 y docs/RONDA13_REGISTRO.md.
+- **Próxima acción:**
+  - auditoría independiente del propietario;
+  - decisiones: D13-01, activar el mínimo global, D1 de prueba;
+  - validación manual M1–M6 (teléfonos y lectores de pantalla);
+  - No fusionar, no publicar y no integrar el PR #5 sin autorización.
+
+## Estado anterior (2026-12-24) — QA FASE 3 · 12.ª RONDA: ESTABILIZACIÓN PROFUNDA Y AUDITORÍA INTERNA (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+- Mandato del propietario sobre `4bcb714` + `a57138e`, recibido completo (bloques A a Q).
+- `qa/fase3/ronda12.mjs`, 9 grupos, 160 verificaciones:
+  - en `4bcb714`: 55 PASS / 104 FAIL / 1 NO_APLICA;
+  - en el código final (`b6b7aa2`): 159 PASS / 0 FAIL / 1 NO_APLICA (repetida: igual).
+- Arreglos R11-01 … R11-10 y 7 hallazgos nuevos (R12-NEW-01 … 07; tres eran regresiones de esta misma ronda, encontradas
+  por la auditoría interna y la regresión completa, y corregidas):
+  - dinero: la factibilidad usa el desembolso real de la lista de Compras (`cotizaPlan`); un máximo sin anotar ya no es $0;
+  - etiquetas: una revisión vale solo con la presentación revisada; productos procesados escritos a mano piden etiqueta;
+  - privacidad, cambios que el almacenamiento rechaza, compras/pagos/inventario al importar o sincronizar, segundo intento
+    del planificador, «Eliminados por revisar» completo y con teclado.
+- Regresión (segunda pasada): ronda3 … ronda11 sin ningún FAIL; matriz 26 PASS / 2 FAIL (C01, C02: calendario 2027,
+  prohibido en esta ronda); pytest 93 + 1 omitida; auditoría 0 errores; 26 mutaciones (22 detectadas, 2 equivalentes).
+- HTML 974.039 bytes (46,4 % del límite); módulo de datos sin cambio. Detalle en docs/QA_FASE_3.md §18 y
+  docs/RONDA12_REGISTRO.md.
+- **Próxima acción:**
+  - auditoría independiente del propietario (ChatGPT u otra);
+  - decisiones pendientes: protocolo mínimo en producción (H.2) y semana con ingredientes sin precio (§18.10);
+  - validación externa (Safari/WebKit, lectores de pantalla, teléfonos reales, D1 real);
+  - No fusionar, no publicar y no integrar el PR #5 sin autorización.
+
+## Estado anterior (2026-12-24) — QA FASE 3 · 11.ª RONDA: ESTABILIZACIÓN INTEGRAL (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+- Mandato del propietario sobre `ec45a95` + `86cc3d4`, recibido completo (bloques A a G).
+- `qa/fase3/ronda11.mjs`, 4 grupos, 65 verificaciones:
+  - en `ec45a95`: 18 PASS / 46 FAIL / 1 NO_APLICA;
+  - en el código final: 65 PASS / 0 FAIL.
+- Arreglos R10-01 … R10-10:
+  - privacidad: un espacio de una cuenta no se adopta para otra; errores 500/503/inválido/caído ya no abren datos;
+    operaciones pendientes se cancelan al cambiar de cuenta; cuarentena con procedencia y sesión confirmada;
+  - etiquetas: la revisión necesita procedencia y envase al USARSE; ficha completa del producto sin conexión; precio
+    manual concreto verificado;
+  - persistencia: la cola de «eliminados por revisar» no se pierde si el almacenamiento falla (aviso y reintento);
+  - dinero: importar o recuperar no revive lo anulado o eliminado (queda «por revisar»); el planificador usa el motor
+    central (40.000 / 30.000 / 8.000 / 5.000 → 43.000, exceso 3.000, nunca «cabe»); segundo intento con 3 comprobaciones.
+- Regresión (segunda pasada): ronda3 … ronda10 sin ningún FAIL; ESQ-R8 R7-24 F y ronda3 r3_c2 estables (3 de 3 cada una);
+  matriz 26 PASS / 2 FAIL (C01, C02 del PR #5) igual que antes; pytest 93 + 1; auditoría 0 errores.
+- HTML 931.705 bytes (44,4 % del límite); módulo de datos sin cambio. Detalle en docs/QA_FASE_3.md §17 y
+  docs/RONDA11_REGISTRO.md.
+- **Próxima acción:**
+  - auditoría independiente del propietario (ChatGPT u otra);
+  - validación externa (Safari/WebKit, lectores de pantalla, teléfonos reales, D1 real);
+  - No fusionar, no publicar y no integrar el PR #5 sin autorización.
+
+## Estado anterior (2026-12-23) — QA FASE 3 · 10.ª RONDA: ESTABILIZACIÓN INTEGRAL Y CIERRE DE ERRORES (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+- Mandato del propietario sobre `a3a0eac` + `b08d6b7`, recibido completo (bloques A a F).
+- `qa/fase3/ronda10.mjs`, 6 grupos, 71 verificaciones:
+  - en `a3a0eac`: 35 PASS / 36 FAIL;
+  - en el código final: 71 PASS / 0 FAIL.
+- Arreglos: R9-01 … R9-12 (unión campo por campo sin perder restricciones, una sola política, revisiones antiguas
+  pendientes, contrato comercial, tamaño/código/marca, precios de boleta y código, sesión de acceso confirmada antes de
+  mostrar datos, pestañas bloqueadas, cuarentena por cuenta, cola persistente de «eliminados por revisar») y R8-N1
+  (matriz P02 pasa con la MISMA tolerancia: −0,31 puntos).
+- Regresión: ronda9 55/55, ronda8 286 + 1 FAIL intermitente (pasa 3 de 3 repetido), ronda7 111/112, ronda6 78/81,
+  ronda5 53/55, ronda4 82/87, ronda3 1 FAIL intermitente (pasa repetido: 99/101), matriz 26 PASS / 2 FAIL (C01, C02 del
+  PR #5), pytest 93 + 1, auditoría 0 errores.
+- HTML 910.827 bytes (43,4 % del límite). Detalle en docs/QA_FASE_3.md §16 y docs/RONDA10_REGISTRO.md.
+- **Próxima acción:**
+  - auditoría independiente del propietario (ChatGPT u otra);
+  - validación externa (Safari/WebKit, lectores de pantalla, teléfonos reales, D1 real);
+  - No fusionar, no publicar y no integrar el PR #5 sin autorización.
+
+## Estado anterior (2026-12-23) — QA FASE 3 · 9.ª RONDA: ESTABILIZACIÓN INTEGRAL (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+- Mandato del propietario sobre `aa6fb3a` + `d25dee1`. **El texto recibido llegó cortado a mitad de R8-05**: se
+  trabajaron R8-01 … R8-05 y falta recibir el resto.
+- `qa/fase3/ronda9.mjs`, 4 grupos, 55 verificaciones:
+  - en `aa6fb3a`: 27 PASS / 28 FAIL;
+  - en el código final: 55 PASS / 0 FAIL.
+- Arreglos:
+  - R8-01: una sola política de unión (`uneVersiones`), usada por el servidor y por las pestañas (`uneTresVias`).
+  - R8-02: ninguna revisión de etiqueta recibe una huella automática.
+  - R8-03: `fichaSeguridad` y `precioProductoSeguro`; la recomendación mayorista concreta pasa por el contrato único.
+  - R8-04: desconectar oculta los datos (espacio `sin_sesion`); lo de una versión antigua queda sin propietario.
+  - R8-05: la cola de borrados queda atada a propietario, código, generación, id y estado.
+- Regresión igual a la 8.ª ronda: ronda8 287/292, ronda7 111/112, ronda6 78/81, ronda5 53/55, ronda4 82/87,
+  ronda3 99/101, matriz 25 PASS / 3 FAIL (C01, C02 del PR #5; P02 = R8-N1, abierto), pytest 93 + 1, auditoría 0 errores.
+- HTML 882.526 bytes (42,1 % del límite). Detalle en docs/QA_FASE_3.md §15.
+- **Próxima acción:**
+  - recibir el resto del mandato de la 9.ª ronda;
+  - auditoría de ChatGPT;
+  - decisión sobre R8-N1.
+  - No fusionar, no publicar y no integrar el PR #5.
+
+## Estado anterior (2026-12-23) — QA FASE 3 · 8.ª RONDA: ESTABILIZACIÓN INTEGRAL (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+- Mandato del propietario sobre `b8e3b22`: los 24 hallazgos R7-01 … R7-24 y 22 hallazgos de la sexta ronda reabiertos.
+- `qa/fase3/ronda8.mjs`, 19 grupos:
+  - en `b8e3b22`: 134 PASS / 135 FAIL / 10 AUSENTE / 1 BLOCKED / 2 NO_APLICA;
+  - en el código final `aa6fb3a`: 287 PASS / 0 FAIL / 1 AUSENTE (la app no tiene registro de ingresos) / 1 BLOCKED
+    (lectores de pantalla, Safari) / 3 NO_APLICA.
+- Estados:
+  - 23 hallazgos «Resuelto con evidencia»;
+  - R7-21 «Parcial» (lectores de pantalla reales: BLOCKED);
+  - R6-31 «Pendiente de validación externa»;
+  - P0 abiertos: 0.
+- Pruebas por comportamiento:
+  - 14 propiedades con semilla fija. Encontraron un defecto real en `combinaDinero` (vía de la versión 1), ya
+    corregido.
+  - 10/10 mutaciones detectadas.
+  - 7 recorridos completos con recargas y sincronización.
+- Regresión:
+  - ronda7 111/112, ronda6 78/81, ronda5 53/55, ronda4 82/87, ronda3 99/101 (igual que en la 7.ª ronda);
+  - pytest 93 + 1 omitida;
+  - auditoría 0 errores.
+  - **Matriz 25 PASS / 3 FAIL**: C01/C02 (PR #5) y **P02 nuevo, R8-N1, abierto**. Con la regla «mediana con ≥ 3
+    precios», el planificador baja la cobertura calórica 2,07 puntos con menos presupuesto; el límite es 2.
+- HTML 869.979 bytes (41,5 % del límite); conjunto +4,0 %; arranque +6 %.
+- Detalle en docs/QA_FASE_3.md §14.
+- **Próxima acción:**
+  - auditoría de ChatGPT;
+  - decisión del propietario sobre R8-N1 (cómo debe priorizar el planificador la suficiencia con poco presupuesto).
+  - No fusionar, no publicar y no integrar el PR #5.
+
+## Estado anterior (2026-12-23) — QA FASE 3 · 7.ª RONDA: ESTABILIZACIÓN INTEGRAL (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+- Mandato del propietario sobre `6ea7441`: los 31 hallazgos R6-01 … R6-31.
+  - Cada hallazgo se reprodujo primero en `6ea7441`: ronda7 antes daba 48 PASS / 59 FAIL.
+  - Después se corrigió: ronda7 da 111 PASS / 0 FAIL / 1 BLOCKED, de 112.
+  - Estados finales: 29 Resuelto, R6-27 No reproducido con evidencia, R6-31 Pendiente de validación externa (Safari y
+    teléfonos).
+  - P0 abiertos: 0.
+- Los datos salieron del HTML (`app/datos/incrustados.js`). El HTML pasó de 2.088.808 a 786.827 bytes; el conjunto
+  creció un 1,6 %.
+- El service worker guarda el conjunto completo o nada y conserva la versión anterior.
+- Regresión sin fallas nuevas:
+  - ronda6 78/81, ronda5 53/55, ronda4 82/87, ronda3 99/101;
+  - matriz 26 PASS / 2 FAIL (C01/C02, PR #5) / 5 NOT_RUN / 1 BLOCKED;
+  - pytest 92 + 1 omitida;
+  - auditoría 0 errores.
+- Detalle en docs/QA_FASE_3.md §13.
+- **Próxima acción:** auditoría de ChatGPT y autorización del propietario. No fusionar, no publicar y no integrar el
+  PR #5 hasta entonces.
+
+## Estado anterior (2026-12-23) — QA FASE 3 · P0, 6.ª RONDA
+- 5.ª auditoría independiente (R5-01 … R5-19) resuelta con código (`6ea7441`, html `fc8ddd974a6c`, 2.088.808 bytes):
+  - sincronización con copias independientes y reintentos;
+  - combinar perfiles sin perder protecciones;
+  - el plan se valida justo después de sincronizar;
+  - una compra desconocida nunca aprueba;
+  - una sola regla de alérgenos;
+  - pagos repartidos uno a uno;
+  - boletas por eventos;
+  - lotes agotados conservados y consumos como eventos;
+  - validador único de precios;
+  - stock por fecha en el menú;
+  - la lista es igual a la cotización de la tienda;
+  - el reparto nunca supera lo preparado;
+  - el envase grande exige vida útil (también congelado).
+- Pruebas:
+  - ronda6: 78/81 PASS, 0 FAIL, 1 NOT_RUN, 2 BLOCKED (en ced9c81: 29 PASS, 49 FAIL);
+  - ronda5: 53/55;
+  - ronda4: 82/87 (HOG-R4 NOT_RUN por la regla de etiquetas);
+  - ronda3: 99/101;
+  - matriz: 260/268, igual que antes;
+  - pytest: 92 OK;
+  - auditoría: 0 errores.
+  Detalle: docs/QA_FASE_3.md §12.
+- Tamaño: quedan 8.344 bytes bajo los 2 MiB. Separación modular propuesta en docs/MODULOS.md; vigilancia con
+  `node scripts/tamano_html.mjs`.
+- Próxima acción: 6.ª auditoría independiente. No fusionar ni publicar sin autorización.
+
+## Estado actual (2026-12-23) — QA FASE 3 · P0, 5.ª RONDA (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+- 4.ª auditoría independiente (R4-01 … R4-19) resuelta con código (`ced9c81`) y pruebas negativas: cambios durante la
+  sincronización ya no se pierden; restricciones de seguridad simultáneas se unen; el plan sincronizado se valida;
+  conflicto de boletas persistente; alternativas «incompletas» con dudas; pagos identificables; lotes por compra;
+  menú barato y por tienda con compra real; porciones exactas; precios nulos, compras desconocidas y mayorista sin
+  datos rechazados; máximo semanal recalculado; fecha de Chile; fondo inerte en ventanas.
+- Pruebas: ronda5 53/55 PASS, 1 NOT_RUN, 1 BLOCKED (en 7688def: 12/54 PASS, 40 FAIL); ronda4 83/87; ronda3 99/101;
+  matriz 26 PASS, 2 FAIL (C01/C02, PR #5), 5 NOT_RUN, 1 BLOCKED, 260/268; pytest 92 OK, 1 omitida; auditoría 0 errores.
+  Detalle: docs/QA_FASE_3.md §11.
+- Pendiente real: D1 de Cloudflare, lector de pantalla y Safari reales, asignación entre semanas y calendario (PR #5).
+- Próxima acción: 5.ª auditoría independiente. No fusionar ni publicar sin autorización.
+
+## Estado actual (2026-12-22) — QA FASE 3 · P0, 4.ª RONDA (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+- 3.ª auditoría independiente (bloques B1–B7) resuelta con código y pruebas negativas: restricciones de todo el hogar
+  en cada entrada al plan; finanzas de las alternativas con pagos y compromisos (40.000/30.000/8.000/5.000 → exceso
+  3.000); compromisos con id, fecha y pago; sincronización v2 portada del PR #5 y combinación determinista; reservas y
+  granel sin aprobación anticipada; comidas obligatorias desde el plan actual; fecha contable persistente; foco nunca
+  bajo la barra fija y reflujo con letra 200 %.
+- Pruebas: ronda4 «83/87 PASS, 3 NOT_RUN, 1 BLOCKED» (antes, en 90fedc5: «19/60 PASS, 38 FAIL, 2 NOT_RUN, 1 BLOCKED»); ronda3 99/101 PASS, 1 NOT_RUN, 1 BLOCKED; matriz 26 PASS, 2 FAIL (C01/C02, calendario del PR #5), 5 NOT_RUN, 1 BLOCKED; 260/268 comprobaciones; pytest 92 OK, 1 omitida (USDA);
+  auditoría 0 errores. Detalle: docs/QA_FASE_3.md §10.
+- Pendiente real: D1 de Cloudflare con dos equipos, lector de pantalla y Safari reales, asignación entre semanas (PR #5).
+- Próxima acción: 4.ª auditoría independiente; después rebasar PR #5. No fusionar ni publicar sin autorización.
+
+## Estado actual (2026-12-22) — QA FASE 3 · P0, 3.ª RONDA (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+- 2.ª auditoría independiente (ChatGPT) → 8 correcciones: motor financiero único en todas las pantallas (regresión
+  40.000/30.000/20.000 → exceso 10.000), plan atado a su versión e invalidado por cualquier dato de planificación,
+  suficiencia probada con un cálculo independiente (tolerancias 2 pp / 1 pp, no clínicas), boletas con identidad sin
+  depender del orden + correcciones + revisión + conciliación + anular, lotes verificados y asignación única de stock,
+  congelador y granel sin suponer ahorro, presupuesto civil con fecha de pago / compra / consumo, integrantes del hogar
+  con restricciones propias, accesibilidad con semana llena.
+- Matriz: 26 PASS, 2 FAIL (C01, C02: calendario del PR #5), 5 NOT_RUN, 1 BLOCKED; 260/268 comprobaciones (antes
+  24 PASS, 250/260); sin regresiones. Ronda 3: 99/101 (1 BLOCKED lector de pantalla, 1 NOT_RUN D1 real). pytest 92 OK,
+  1 omitida. Auditoría 0 errores. Detalle: docs/QA_FASE_3.md §9.
+- Próxima acción: 3.ª auditoría independiente; después rebasar PR #5 (calendario 2027) sobre estos commits. No fusionar
+  ni publicar sin autorización.
+
+## Estado actual (2026-12-22) — QA FASE 3 · P0, 2.ª RONDA (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+- La auditoría externa aceptó solo F02–F04 de la 1.ª ronda. Corregido según la decisión del propietario: estado
+  efectivo único en todas las pantallas (sin protocolo = «no confirmado»), plan «no vigente» si cambia el perfil
+  protegido, el presupuesto nunca baja la suficiencia («no encontré un plan adecuado»), restricciones estrictas en
+  fijadas/sustituciones/compras, CLP validado en todas las entradas, boletas sin choques, saldo, presupuesto por mes
+  civil, stock por fecha de consumo, guardado inmediato al cerrar la página.
+- Matriz con 260 comprobaciones desde la UI real (antes 172): 24 PASS, 4 FAIL (P06, P15, C01, C02), 5 NOT_RUN,
+  1 BLOCKED; P0 23 de 25. pytest 92 OK, 1 omitida. Detalle: docs/QA_FASE_3.md §8.
+- Cloudflare: falla en todas las ramas que no son main (config idéntica a main) → falta `database_id` de D1 o
+  desactivar builds de ramas (decisión del propietario, QA3-05).
+- Próxima acción: segunda auditoría independiente (ChatGPT); luego rebasar PR #5 sobre esta rama. No fusionar ni
+  publicar sin autorización.
+
+## Estado actual (2026-12-22) — QA FASE 3 · P0 (rama qa/fase-3-p0, PR borrador, sin publicar)
+- Matriz de 34 casos del propietario (docs/QA_FASE_3.md, MASTER_SPEC §76). main y PR #3: 0 PASS. Esta rama: 24 PASS,
+  4 FAIL (P06 miembros del hogar, P15 congelador, C01–C02 vista mensual), 5 NOT_RUN (C03–C04, T01–T03), 1 BLOCKED
+  (Safari/VoiceOver). Los 25 casos P0: 23 PASS, 2 FAIL.
+- Corregido: tarjeta semanal decía «dentro» con compra sobre el máximo; «$ 40.000»/NaN/∞ guardados como 0; menor de
+  15 con déficit (producción); piso universal de 2.000 kcal; 0 = ilimitado; boleta sumada dos veces; lote no
+  verificado contado; sin presupuesto mensual civil; suficiencia nunca confirmada sin protocolo.
+- Esperando al propietario: revisar el PR borrador y autorizar fusión/publicación; decidir QA3-01 (suficiencia vs
+  presupuesto ajustado). Próxima acción: P1 (vista mensual civil, QA3-04) si el propietario lo aprueba.
+
 ## Estado actual (2026-12-22) — LAS 1.560 RECETAS CON FOTO PROPIA
 - +98 fotos (N° 1460–1549 y 1552–1559, 2 zips de ChatGPT de 1250×1000; MASTER_SPEC §75). Faltan 0, rotas 0.
 - Revisadas: sha256 de cada inventario_maestro.csv por separado (50/50 y 48/48), 0 repetidos, 0 fuera de la lista,
@@ -12,6 +312,14 @@
 - Faltan 98: N° 1460–1549 y 1552–1559 (data/fotos/faltantes.csv). 436 de las 440 llegaron de 550–690 px de ancho
   (bajo los 1250 × 1000 recomendados): se ven bien en el teléfono, algo suaves en pantallas grandes.
 - Sigue pendiente: rehacer los 7 smoothie bowl en vaso. Rama QA fase 2 (PR #3) espera la autorización del propietario.
+## Estado actual (2026-12-21) — QA FASE 2 (rama qa/auditoria-consumidor-fase-2, PR #3 borrador, sin publicar)
+- 17 perfiles sintéticos, semana de 7 días, casos límite y 7 tamaños de pantalla (docs/QA_FASE_2.md, MASTER_SPEC §73).
+- Integra el piloto QA (PR #2): en producción un menor de 16 que pide «bajar» recibe −20 % de calorías (P0).
+- Corregido en la rama: alergias por sobre comidas fijadas, 1.452 → 11 falsos negativos de alérgenos, «Me sobró»
+  rompía Armar semana, vencidos contaban como disponibles, recobro tras comprar, «$0» con precio faltante,
+  «40.000» = $40, presupuesto 0/negativo. Puntaje 58 → 86 (qa/fase2/puntaje.py).
+- Esperando al propietario: autorizar publicar/fusionar; decidir QA2-02 (piso general para menores), QA2-09
+  (primera compra) y QA2-10 (penalización de envases vs calorías). Próxima acción: según esa decisión.
 
 ## Estado actual (2026-12-21) — SELLOS «ALTO EN» Y MENÚ BARATO A LA SEMANA
 - Productos del supermercado (con su tabla) y recetas muestran los sellos de la Ley 20.606 y una nota 🟢🟡🔴 (§71).
@@ -33,6 +341,31 @@
 - Dictar la despensa, colación de proteína automática, vista Diario/Semanal y costo en caja (MASTER_SPEC §67).
 - Pendiente: descontar claras desde los huevos enteros de la despensa (TASKS 4.71). Fotos: el propietario genera más
   (desde N° 189). Próxima acción: PLAN_AUTONOMO §3 n.º 8 — sellos "ALTO EN" (Ley 20.606) y nota simple (TASKS 4.65).
+
+## Estado actual (2026-12-17) — PILOTO IA-QA: PERFILES FICTICIOS (issue #1, rama pilot/qa-perfiles, PR borrador)
+- 12 perfiles ficticios probados en Chromium (tests/qa_perfiles_prueba.mjs). Metabolismo basal, gasto diario, macros,
+  costo por ingrediente y por porción, presupuesto al 90 % y alerta del 15 %: coinciden con el cálculo a mano.
+- Corregido: menores de 18 ya no reciben déficit ni superávit y ven el aviso de consultar a un profesional;
+  "no me gusta: pescado/mariscos" excluye todas las especies (antes quedaban 92 recetas de pescado).
+- Pendiente (informe qa/pilot-qa-perfiles.md, H-3 a H-7): aviso cuando el plan no alcanza las calorías, primera compra
+  con envases completos sobre el presupuesto, EAN de Unimarc/Alvi y origen de los precios Líder del 3-12.
+- Ronda 1 de ChatGPT atendida: modo seguro completo para menores y edad sin dato (H-1/H-5); presupuesto separado en
+  consumo, caja y precios faltantes → 0 de 12 perfiles confirmados dentro del máximo (H-4, bloqueo para el propietario).
+- Ronda 2 (final) recibida: sin más cambios de código. Quedan para autorización del propietario: el motor en modo seguro
+  independiente de la biometría (4.79), el presupuesto por caja en la app (4.80/4.74) y los precios de Líder (4.77);
+  también alergias más allá del texto (4.81) y la bienvenida y accesibilidad (4.82).
+- Autorizado por el propietario (sin gastos) y hecho: modo seguro sin biometría también en el planificador (4.78/4.79) y
+  presupuesto confirmado por caja con avisos (4.73/4.74/4.80). La caja baja en 10 de 12 perfiles, pero ninguno cabe en el
+  máximo sin despensa, y la app ahora lo dice.
+- Precios de Líder revisados (4.77): venían en el archivo original del propietario (consulta manual del 3-12, sin lector
+  en el repo); registrado en SOURCES y la bienvenida ya no dice "sin precios". Nuevo: "Dónde compras" no filtra precios (4.84).
+- El propietario decidió mantener los precios de Líder del 3-12 como referencia antigua.
+- "Dónde compras" ahora filtra los precios de referencia (4.84, autorizado). Sin elección no cambia nada; con una
+  elección, los alimentos sin precio en esas tiendas quedan "sin precio" y el presupuesto dice "no confirmado".
+- Observaciones restantes atendidas: vista Presupuesto arreglada (4.83), alergias con "puede contener" (4.81, avance),
+  bienvenida por teclado y accesibilidad (4.82) y EAN de Unimarc/Alvi recuperados (4.76).
+- Próxima acción: el propietario revisa el PR borrador. No hacer merge. Pendiente: alérgenos de etiqueta y trazas (4.81)
+  y probar con un lector de pantalla real (4.82). No hacer merge.
 
 ## Estado actual (2026-12-14) — APP LIVIANA, INSTALABLE Y SIN INTERNET
 - Catálogo fuera del HTML (5,3 → 1,6 MB) + manifest, ícono y sw.js (MASTER_SPEC §66). Sin internet funciona con lo ya

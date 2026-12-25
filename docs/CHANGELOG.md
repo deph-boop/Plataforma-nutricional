@@ -1,4 +1,168 @@
 # Cambios
+## 2026-12-24 · QA fase 3 · 11.ª ronda, estabilización integral (rama qa/fase-3-p0, borrador, sin publicar)
+- R10-01/R10-07: `espacioDeOtraCuenta` (un espacio de una cuenta no se adopta para otra), `preguntaSesion` (solo 404 o
+  «abierto» = sin cuentas; 500/503/inválido/caído bloquean la pestaña y reintentan), `cierraEnServidor`, `marcaCuenta` /
+  `mismaCuenta` (lo pendiente, la importación y la sincronización se cancelan si cambió la cuenta), cuarentena con
+  procedencia y sesión confirmada.
+- R10-02/R10-03/R10-06: `procedenciaRevision` al usar la revisión; ficha del precio completa (`fichaPrecio`, `uneFichas`);
+  revisión sin envase no vale frente a un envase publicado; `precioConcreto` reconoce precios manuales concretos.
+- R10-04: `falloAlmacen` (aviso y reintento), `exigeColaGuardada`, `vuelcaBorrados` solo vacía lo verificado, ids por
+  propietario.
+- R10-05/R10-08: `uneCompromisosDeOtraEpoca`, `gastoEliminado`, `apartaEliminados`: importar o recuperar no revive lo
+  anulado o eliminado; queda en «Eliminados por revisar».
+- R10-09: factibilidad del planificador por `F3.finanzasAlternativa`; segundo intento con seguridad, cobertura y costo real.
+- Pruebas: `qa/fase3/ronda11.mjs` + `qa/fase3/r11/`, `qa/fase3/tabla_r11.py`; entorno de ESQ-R8 R7-24 F y r3_c2; datos de
+  entrada de controles positivos históricos con procedencia (ver QA_FASE_3 §17.8).
+- Versión `2026-12-29-r11` (caché del service worker `ma-2026-12-29-r11`). HTML 931.705 bytes.
+## 2026-12-23 · QA fase 3 · 10.ª ronda, estabilización integral y cierre de errores (rama qa/fase-3-p0, borrador, sin publicar)
+- R9-01: `uneRegistro` une campo por campo; un campo de seguridad cuyo cambio quita protección no se pliega solo (queda
+  la protección y un aviso). Dos composiciones distintas quedan en conflicto hasta una resolución explícita. Base por
+  registro en la sincronización (`SYNC.baseV`). Escrituras de pestaña con huella del padre (`pestana_meta/`).
+- R9-02: una sola política en pestañas, sincronización, primera conexión e importación; `importaDinero` conserva pagos y
+  compromisos al importar un respaldo, sin revivir lo eliminado.
+- R9-03: migración `etq_v10`: las revisiones sin procedencia (selladas por `aa6fb3a`) quedan pendientes.
+- R9-04 / R9-05: `fichaPublicada` (contrato comercial completo) y `fichaSeguridad` con identidad, composición y envase
+  por separado; marca y nombre original solo contradicen si estaban declarados.
+- R9-06: `precioConcreto`: los precios de boleta o con código de barras pasan por `productoSeguro`.
+- R9-07 / R9-08: la sesión se confirma antes de mostrar datos; cerrar sesión pasa al espacio neutro; una pestaña de una
+  cuenta cerrada se bloquea y no sincroniza.
+- R9-09: cuarentena de lo escrito por versiones antiguas (solo la cuenta candidata o administración ven el contenido).
+- R9-10 … R9-12: cola persistente e idempotente por propietario de «eliminados por revisar» (`borr_pend`); la copia se
+  anota también si la sección local no cambia; sin recorte silencioso.
+- R8-N1: la semana con presión de precio no puede tener menos cobertura semanal que la semana sin presión; segundo
+  intento sin holgura por día; `coberturaSemana` y `cabeEnMaximo` separan suficiencia y factibilidad económica.
+- Versión de la app `2026-12-28-r10`; service worker `ma-2026-12-28-r10`; `app/integridad.json` regenerado.
+- Pruebas: `qa/fase3/ronda10.mjs` + `qa/fase3/r10/` (MEZ/ETQ/SES/COL/DIN/IMP-R10), `qa/fase3/tabla_r10.py`.
+## 2026-12-23 · QA fase 3 · 9.ª ronda, estabilización integral (rama qa/fase-3-p0, borrador, sin publicar)
+- R8-01:
+  - `uneVersiones`: una sola regla para unir dos versiones de un registro (seguridad, lotes, boletas, compromisos).
+  - `uneTresVias` / `escribeLocal`: las pestañas del mismo propietario ya no se pisan.
+  - `combinaSync` usa la misma regla.
+- R8-02:
+  - sin huella automática para revisiones antiguas ni para objetos temporales;
+  - `fichaSeguridad`: contrato único del producto;
+  - `revisionEtiqueta` guarda producto, versión, alérgenos, fecha, equipo y conflicto;
+  - `desdeEtiqueta` copia los alérgenos y trazas de la ficha.
+- R8-03:
+  - `precioProductoSeguro` en `opcionesCompra` y `granelDe`;
+  - sin opciones de compra para alimentos que no cumplen;
+  - `fichaPrecio`: lo que publica la tienda queda en el registro del precio.
+- R8-04:
+  - desconectar pasa al espacio neutro `sin_sesion`; volver a la cuenta no pregunta ni mezcla;
+  - lo de una versión antigua va a `ma_8/sin_dueno/version_antigua`.
+- R8-05: la cola `BORR_PEND` queda por propietario, código, generación, id y estado.
+- Pruebas: `qa/fase3/ronda9.mjs`, `qa/fase3/r9/01–04`, `qa/fase3/tabla_r9.py`.
+
+## 2026-12-23 · QA fase 3 · 8.ª ronda, estabilización integral (rama qa/fase-3-p0, borrador, sin publicar)
+- app: edad y situación (embarazo, lactancia) en conflicto: la persona queda protegida y sin metas hasta que alguien
+  elija a mano; la última escritura ya no quita una protección.
+- app: la revisión de una etiqueta vale solo para la composición revisada; dos composiciones distintas quedan en conflicto
+  y, mientras tanto, cuentan los alérgenos y trazas de ambas.
+- app: un solo motor decide si un producto es seguro, en todas las pantallas; bolsas, bandejas y preparados no son
+  «frescos».
+- app: los datos de cada cuenta se guardan aparte en el teléfono; cambiar de cuenta no mezcla nada.
+- app: el servidor rechaza escrituras de versiones antiguas; lo eliminado no revive solo (queda «por revisar»).
+- app: la reserva que eliges se aparta una sola vez y en todas las pantallas (bruto, reserva, operativo, saldo); si no
+  eliges, no se aparta dinero, y el planificador sigue apuntando al 90 % del máximo («meta del plan»).
+- app: un gasto ilegible queda «por revisar» (monto desconocido, no $0); un precio «gratis» se conserva.
+- app: los precios de supermercado se validan al cargarlos; la mediana necesita al menos 3 datos; el precio con
+  tarjeta va aparte.
+- app: el estado de una boleta sale del orden real de los cambios, no del orden de llegada.
+- app: el inventario del plan se mira en la fecha de cada comida; correcciones y consumos de dos equipos no se pisan.
+- app: porciones ilegibles no inventan nutrientes; los protegidos reciben su parte completa o la app avisa.
+- app: el foco vuelve al botón que abrió un diálogo; Inicio cabe en pantallas de 195 px.
+- app: el módulo de datos lleva integridad (SRI) y el service worker comprueba sus bytes; la copia independiente
+  incluye el catálogo; una versión antigua no pisa los datos nuevos.
+- app: al combinar el dinero de la versión 1 se unen los eventos de ambos lados (defecto hallado por las pruebas de
+  propiedades).
+- pruebas: qa/fase3/ronda8.mjs (19 grupos, antes y después), propiedades con semilla fija, 10 mutaciones, 7 recorridos.
+## 2026-12-23 · QA fase 3 · 7.ª ronda, estabilización integral (rama qa/fase-3-p0, borrador, sin publicar)
+- app: los datos de recetas y precios van en un archivo aparte (`datos/incrustados.js`). Si falta, la app avisa y no
+  toca tus datos.
+- app: sin internet se abre la última versión completa; una pestaña vieja ya no escribe sobre los datos nuevos.
+- app: la primera sincronización y los equipos antiguos ya no borran alergias; los avisos de seguridad no se pierden.
+- app: carnes y productos con ingredientes, alérgenos o trazas declarados se revisan contra las alergias del hogar; el
+  precio de referencia sale solo de productos compatibles.
+- app: un plan no se aprueba con una compra contradictoria o incompleta.
+- app: pagos y compromisos:
+  - una diferencia confirmada deja de valer si cambia el pago;
+  - se pueden vincular varias compras del mismo producto;
+  - un monto desconocido nunca es $0.
+- app: un solo lector de precios; un total con precio desconocido queda desconocido; los lotes no se redondean antes
+  de tiempo.
+- app: mayorista solo con precios recientes y espacio conocido; el inventario se evalúa en la fecha de uso; aviso si la
+  tienda elegida está desactivada.
+- app: sincronización:
+  - correcciones ordenadas aunque el reloj de un equipo esté atrasado;
+  - boletas duplicadas sin perder historia;
+  - lotes y pagos simultáneos se unen;
+  - ids únicos.
+- pruebas: qa/fase3/ronda7.mjs (112 comprobaciones, antes y después), qa/fase3/medicion_r7.mjs y simulaciones A–L.
+## 2026-12-23 · QA fase 3 · P0, 6.ª ronda (rama qa/fase-3-p0, borrador, sin publicar)
+- app: la sincronización copia los datos antes de subir; un cambio hecho mientras baja o sube se reintenta y no se pierde.
+- app: al combinar dos equipos, la edad desconocida y las situaciones protegidas se conservan y quedan por revisar.
+- app: el plan se revisa apenas llega una alergia, aunque falle una petición posterior.
+- app: una compra desconocida nunca aprueba el plan.
+- app: una sola regla de alérgenos; un producto envasado sin etiqueta revisada no es seguro.
+- app: los pagos se reparten uno a uno, con pagos parciales y diferencias confirmadas.
+- app: las correcciones de boletas se guardan como eventos.
+- app: los lotes consumidos se conservan y los consumos de dos equipos se suman.
+- app: un solo validador de precios chilenos; desconocido nunca es 0 en el dinero.
+- app: el menú barato usa el stock por fecha; la lista aplicada es igual a la cotización de la tienda.
+- app: el reparto nunca supera lo preparado.
+- app: el envase grande exige vida útil también congelado; «amasado» ya no se lee como «asado».
+- qa/fase3: ronda6.mjs (81 comprobaciones) y evidencia antes/después.
+- scripts: tamano_html.mjs.
+- docs: MODULOS.md.
+## 2026-12-23 · QA fase 3 · P0, 5.ª ronda (rama qa/fase-3-p0, borrador, sin publicar)
+- app: sincronización sin perder cambios hechos mientras baja o sube; alergias e integrantes cambiados a la vez se
+  unen; el plan que llega se revisa con las alergias sincronizadas.
+- app: conflicto de una boleta guardado hasta que eliges el monto; «ya lo anoté» pide elegir el pago; cada compra
+  marcada tiene su lote y deshacer no borra lo ya usado; alternativas «incompletas» cuando hay dudas.
+- app: menú de menor costo con restricciones por producto y lo que tienes en casa; menú por tienda con su compra real.
+- app: porciones del hogar exactas y reparto por persona; precio nulo nunca es $0; envase grande exige precio con
+  fecha y tienda activa; máximo semanal recalculado por semana; fecha de Chile.
+- app: fondo inerte mientras hay una ventana abierta; tabla de gasto anual con desplazamiento propio.
+- qa/fase3: ronda5.mjs (55 comprobaciones) y evidencia antes/después.
+## 2026-12-22 · QA fase 3 · P0, 4.ª ronda (rama qa/fase-3-p0, borrador, sin publicar)
+- app: restricciones de todos los integrantes en menú barato, menú por tienda, sustituciones, semanas guardadas e
+  importación; porciones de integrantes protegidos fuera del ajuste a tus metas; el informe copiado marca lo que no cumple.
+- app: compromisos de compra con id, fecha, monto y pago; alternativas con pagos y compromisos; pago anulado vuelve a
+  contar; compras repetidas permitidas; máximo semanal de dos meses; fecha contable que no cambia al navegar.
+- app: sincronización por registros con revisiones del servidor (motor del PR #5) y reconexión automática.
+- app: cocinar respeta lo reservado; granel no se aprueba sin presupuesto, espacio y consumo anotado.
+- app: el foco del teclado ya no queda bajo la barra inferior; con letra grande nada se sale de la pantalla.
+- qa/fase3: ronda4.mjs (87 comprobaciones) y evidencia antes/después.
+## 2026-12-22 · QA fase 3 · P0, 3.ª ronda (rama qa/fase-3-p0, borrador, sin publicar)
+- app: motor financiero único (F3.finanzas) en Inicio, Mi semana, Compras, Presupuesto, resumen y menús alternativos;
+  plan atado a su versión e invalidado por peso, estatura, actividad, objetivo, metas, hogar, integrantes y más; importar
+  un respaldo ya no mezcla el plan viejo con el nuevo.
+- app: boletas con identidad sin depender del orden, correcciones con historial, revisión de boletas ambiguas, anular y
+  restaurar, conciliar lo pendiente con el pago real; sincronización que combina gastos de dos equipos.
+- app: lotes verificado / no verificado / desconocido, una sola asignación de stock para lista y caja, reserva, compra
+  futura, capacidad del congelador y comparación de granel sin suponer ahorro; mes civil con fecha de pago, compra y
+  consumo.
+- app: integrantes del hogar con sus alergias, dieta y exclusiones; accesibilidad (etiquetas unidas al renderizar,
+  Tab atrapado en ventanas).
+- qa/fase3: ronda3.mjs (101 comprobaciones) y matriz con 268.
+## 2026-12-22 · QA fase 3 · P0, 2.ª ronda (rama qa/fase-3-p0, borrador, sin publicar)
+- app: estado efectivo del plan en Inicio, Mi semana, Compras y resumen; invalidación por cambio de perfil protegido;
+  semana sin presión de precio como referencia de suficiencia; restricciones estrictas en fijadas, sobras, elección
+  manual, sustituciones y lista de compras; promedios /7 y espacios vacíos informados; tiempo estricto por día.
+- app: CLP validado en gasto, precio, boleta, respaldo y sincronización; boletas con folio y huella de líneas; saldo
+  (pagado + pendiente); presupuesto por mes civil con navegación; reserva una sola vez; stock por fecha de consumo y
+  sin cantidad = se compra; guardado inmediato al cerrar/recargar; foto rota → marcador 🍲.
+- qa/fase3: matriz con 260 comprobaciones desde la UI real; tabla_md.py genera «esperado vs obtenido».
+## 2026-12-22 · QA fase 3 · P0 (rama qa/fase-3-p0, borrador, sin publicar)
+- app: motor puro F3 (dinero CLP, envases/desembolso, estados de compra, pagos idempotentes, fechas civiles, perfiles
+  protegidos, estados del plan). Presupuesto con validador único («$ 40.000» ok; negativo, NaN, ∞, decimales no),
+  «Sin límite» explícito y 0 = sin dinero nuevo. Tarjeta semanal/inicio/lista comparan la compra con envases con el
+  máximo (sin tope Math.min; «≥» si faltan precios). Boletas idempotentes. Lote no verificado no cuenta. Presupuesto
+  del mes civil. Situación de salud opcional (embarazo, lactancia, condición, TCA) → modo seguro. Sin piso de 2.000
+  kcal. Aviso «No podemos confirmar que este plan cubra tus necesidades…». Tiempo estricto y «evitar si se puede».
+- qa/fase3: matriz de 34 casos en Chromium (reloj fijo, snapshot de precios) con líneas base de main y PR #3.
+- tests: test_qa_fase3.py (12). Actualizadas 2 pruebas de fase 2 que fijaban el piso de 2.000 kcal y «0 = sin
+  presupuesto» (docs/QA_FASE_3.md §6).
 ## 2026-12-22 · Últimas 98 fotos: 1.560 de 1.560
 - app: 98 recetas pasan a foto propia (N° 1460–1549, 1552–1559); ya no falta ninguna. Importadas con
   scripts/importa_fotos.py --indice, sin --reemplazar. Índices guardados en data/fotos/indices/. MASTER_SPEC §75.
@@ -6,6 +170,13 @@
 ## 2026-12-21 · 440 fotos más (N° 1020–1459)
 - app: 440 recetas pasan a foto propia (1.462 de 1.560). Importadas con scripts/importa_fotos.py --indice (id_app
   exacto y sha256 del inventario de ChatGPT). Faltan 98 (data/fotos/FALTANTES.md). MASTER_SPEC §74.
+## 2026-12-21 · QA fase 2 (rama qa/auditoria-consumidor-fase-2, sin publicar)
+- Integra el piloto QA (PR #2): modo seguro para menores, pescado por especie, «puede contener», caja de la compra.
+- app: alergias por sobre comidas fijadas y sobras; más palabras y platos compuestos; envasados sin revisar no son
+  seguros («Revisé el envase…»); «Me sobró» ya no rompe Armar mi semana; lo vencido no cuenta; tras comprar se
+  calcula lo que falta; «≥ $X»/«sin precio»; presupuesto «40.000», negativo, 0 personas y «sin presupuesto»;
+  menores: piso general de 2.000 kcal (solo agranda porciones) y aviso. Pruebas: tests/test_qa_fase2.py (7).
+- qa/fase2: simulación de 17 perfiles (perfiles_fase2.mjs), puntaje, auditorías de alérgenos y recetas.
 ## 2026-12-21 · Menú barato a la semana
 - app: botón «Pasar este menú a mi semana» (4 recetas «Menú barato · …», 7 días, lista de compras al día) y mínimo
   al día por alimento. Prueba: test_menu_barato_minimos_y_reparto_en_la_semana (MASTER_SPEC §72).
@@ -34,6 +205,23 @@
   cuenta lo de la despensa como $0 en caja y arma una colación de proteína en los días que faltan; Mi semana →
   "📋 Diario y semanal" con plato, ingredientes, proteína, kcal y costo por comida (MASTER_SPEC §67).
   Pruebas: test_dictar_despensa, test_colacion_de_proteina_y_costo_en_caja, test_despensa_sin_cantidad_no_se_compra.
+
+## 2026-12-17 (b)
+- Bienvenida: Líder dice "Solo precios de referencia del 3 de diciembre" (antes "sin precios").
+- "Dónde compras" filtra los precios de referencia del plan y de la lista de compras (4.84).
+- Vista Presupuesto: ya no falla ("Invalid time value") y suma los gastos de la semana (4.83).
+- Alergias: bulgur, espelta, kamut y farro cuentan como trigo; salsa de soya y embutidos "pueden contener" (4.81).
+- Accesibilidad: diálogos con nombre, foco y Esc; etiquetas unidas a campos; el foco no se pierde en la bienvenida (4.82).
+- Datos: los EAN de Unimarc y Alvi ya no se borran al anexar fichas (`scripts/export_app_supermercados.py`) (4.76).
+
+## 2026-12-17 · Piloto IA-QA: perfiles ficticios (issue #1)
+- Autorizado: metas() sin biometría en modo seguro; el planificador usa porciones generales (mediana del recetario)
+  y no aplica estilos restrictivos a menores; la caja de envases completos cuenta en el planificador y en el resumen
+  (sobre el máximo / no confirmado / usa la reserva / dentro), y hay aviso de calorías insuficientes.
+- Ronda 1 de revisión: modo seguro (menor de 18 o edad sin dato/inválida) en metas(), Mi perfil, bienvenida, Inicio,
+  Mi semana, receta y Deporte; la prueba de navegador recorre la interfaz con un menor y separa consumo/caja/precios.
+- app: metas() sin déficit ni superávit para menores de 18 + aviso en Mi perfil; "no me gusta" pescado/mariscos usa
+  todas las especies. Pruebas: tests/test_qa_perfiles.py, tests/qa_perfiles_prueba.mjs. Informe: qa/pilot-qa-perfiles.md.
 
 ## 2026-12-14 · App liviana, instalable y sin internet
 - app: catálogo fuera del HTML (5,3 → 1,6 MB); manifest.webmanifest, iconos/, sw.js (primero internet, copia para

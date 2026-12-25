@@ -1,0 +1,30 @@
+Auditoría interna 14.ª ronda — HTML final bc1c5e93cc326fce0e03343b3c4555e0f93ed13e4dc3873ca808abfa7a458d0e (1028750 bytes)
+Suites ronda3…ronda13 y matriz: corridas sobre la foto 7996756f… (difiere de la final SOLO en mover la definición de textoLegible dentro del bloque del planificador, 2 líneas).
+== ronda14 salida=0 164 s {"PASS":117}
+== matriz salida=0 242 s {}
+== ronda13 salida=0 255 s {"PASS":139,"NOT_RUN":1}
+== ronda14_antes salida=0 137 s {"FAIL":54,"PASS":63}
+== ronda3 salida=0 103 s {"PASS":100,"BLOCKED":1,"NOT_RUN":1}
+== ronda11 salida=0 193 s {"PASS":65}
+== ronda8 salida=0 451 s {"PASS":288,"NO_APLICA":3,"BLOCKED":1,"AUSENTE":1}
+== ronda10 salida=0 334 s {"PASS":71}
+== ronda5 salida=0 47 s {"PASS":53,"NOT_RUN":1,"BLOCKED":1}
+== ronda12 salida=0 634 s {"PASS":159,"NO_APLICA":1}
+== ronda9 salida=0 232 s {"PASS":55}
+== ronda6 salida=0 56 s {"PASS":78,"NOT_RUN":1,"BLOCKED":2}
+== ronda7 salida=0 94 s {"PASS":111,"BLOCKED":1}
+== ronda4 salida=0 66 s {"PASS":82,"NOT_RUN":4,"BLOCKED":1}
+== pytest
+== fin 1528 s
+matriz: {"PASS":26,"FAIL":2,"NOT_RUN":5,"BLOCKED":1} (FAIL: C01, C02 — calendario 2027, PR #5, sin cambio)
+pytest (foto 7996756f…): 1 failed, 92 passed, 1 skipped in 388.04s (0:06:28)  → causa: textoLegible fuera del bloque que extrae test_db.py; corregido
+ronda14 sobre el HTML FINAL: {"PASS":117}
+pytest sobre el HTML FINAL: 93 passed, 1 skipped in 386.30s (0:06:26)
+AUD-R14 sobre 1ca00aa: {"PASS":8,"FAIL":7}
+  FAIL AUD-R14 · AUD.4 control: tallas y grados de verdad («Huevo blanco XL», «Huevo AA») siguen siendo sim
+  FAIL AUD-R14 · AUD.6 «Palta», variedad «con camarón» (Verduras), alergia crustáceos → NO compatible
+  FAIL AUD-R14 · AUD.7 «Tomate», variedad «con cebolla» (Verduras), el integrante NO come cebolla → NO comp
+  FAIL AUD-R14 · AUD.9 preparación propia «pollo, salsa» (sin decir qué salsa), alergia maní → NO compatibl
+  FAIL AUD-R14 · AUD.10 preparación propia «masa, relleno», alergia leche → NO compatible
+  FAIL AUD-R14 · AUD.12 envasado con lista publicada en inglés («water, salt, onion powder»), el integrante
+  FAIL AUD-R14 · AUD.14 alternativa con porciones ILEGIBLES («abc») en un hogar con una niña: su pastilla d (15 casos; AUD.1b se agregó después)

@@ -1,0 +1,327 @@
+{
+ "ronda": 3,
+ "html_sha": "f21ca98116df",
+ "base_commit": "86cc3d4",
+ "html_igual_a_commit": false,
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "reloj": "2027-01-04T10:00:00-03:00",
+ "zona": "America/Santiago",
+ "navegador": "Chromium 158.0.8127.36",
+ "resumen": {
+  "PASS": 1
+ },
+ "comprobaciones": {
+  "total": 11,
+  "PASS": 11
+ },
+ "pruebas": [
+  {
+   "id": "r3_c2_invalidacion",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "14 datos del perfil y del hogar (peso, estatura, actividad, objetivo, metas manuales, hogar, integrantes, restricciones, equipo, comidas, tiempo, sexo, fuerza): «no vigente» con el nombre del cambio; al volver, «apto»",
+     "ok": true,
+     "detalle": []
+    },
+    {
+     "nombre": "interfaz real: escribir peso 81 en Mi perfil → «no vigente» en Inicio, Mi semana, Compras y Presupuesto",
+     "ok": true,
+     "detalle": {
+      "peso": 81,
+      "estados": [
+       "no_vigente",
+       "no_vigente",
+       "no_vigente",
+       "no_vigente"
+      ]
+     }
+    },
+    {
+     "nombre": "el plan anterior queda como historial, sin cifras de recomendación vigente",
+     "ok": true,
+     "detalle": "Semana armada el 04/01historial Plan no vigente fixture de prueba: no es una recomendación 🩺 Tu perfil cambió (peso) después de armar este plan: queda en tu historial, pero ya no es una recomendación vigente. Vuelve a armar la semana. Qué puedes hacer: ↻ Volver a armar con mi perfil actual Revisar esta semana con mi perfil actual Revisar mi perfil Anotar lo que tengo"
+    },
+    {
+     "nombre": "tras recargar sigue «no vigente»",
+     "ok": true,
+     "detalle": "no_vigente"
+    },
+    {
+     "nombre": "botón «Revisar esta semana con mi perfil actual»: evaluación atada a la versión actual del plan y vuelve a «apto»",
+     "ok": true,
+     "detalle": {
+      "boton": true,
+      "estado": "apto",
+      "version": "v1md2jlx-7",
+      "evaluada": "v1md2jlx-7",
+      "revalidado": "perfil actual"
+     }
+    },
+    {
+     "nombre": "editar los gramos de una receta del plan cambia la versión y la evaluación se rehace sobre la nueva (aviso visible)",
+     "ok": true,
+     "detalle": {
+      "v0": "v1md2jlx-7",
+      "v1": "v1gbfrtq-7",
+      "cambio": true,
+      "aviso": true,
+      "estado": "apto",
+      "versionUI": "v1gbfrtq-7"
+     }
+    },
+    {
+     "nombre": "cambiar porciones cambia la versión",
+     "ok": true,
+     "detalle": {
+      "v0": "v1md2jlx-7",
+      "v1": "voyc3s2-7",
+      "cambio": true
+     }
+    },
+    {
+     "nombre": "receta editada con un alérgeno declarado → «no cumple tus restricciones» (no «apto»)",
+     "ok": true,
+     "detalle": {
+      "estado": "no_vigente",
+      "texto": "Tu perfil cambió (alergias) después de armar este plan: queda en tu historial, pero ya no es una recomendación vigente. Vuelve a armar la semana."
+     }
+    },
+    {
+     "nombre": "semana guardada recuperada por la interfaz: 7 comidas, evaluación nueva atada a su versión",
+     "ok": true,
+     "detalle": {
+      "boton": true,
+      "espacios": 7,
+      "revalidado": "semana guardada",
+      "evaluada": "v1md2jlx-7",
+      "actual": "v1md2jlx-7",
+      "igualALaGuardada": true,
+      "estado": "apto"
+     }
+    },
+    {
+     "nombre": "importar un respaldo con otro plan: la evaluación se rehace sobre el plan importado (aviso de cambio) y no queda «apto» (6 días vacíos)",
+     "ok": true,
+     "detalle": {
+      "porciones": 3,
+      "cambio": true,
+      "estado": "incompleto"
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "campos": [
+     {
+      "nombre": "peso",
+      "estado": "no_vigente",
+      "cambios": [
+       "peso"
+      ],
+      "alVolver": "apto"
+     },
+     {
+      "nombre": "estatura",
+      "estado": "no_vigente",
+      "cambios": [
+       "estatura"
+      ],
+      "alVolver": "apto"
+     },
+     {
+      "nombre": "actividad física",
+      "estado": "no_vigente",
+      "cambios": [
+       "actividad física"
+      ],
+      "alVolver": "apto"
+     },
+     {
+      "nombre": "objetivo",
+      "estado": "no_vigente",
+      "cambios": [
+       "objetivo"
+      ],
+      "alVolver": "apto"
+     },
+     {
+      "nombre": "metas fijadas a mano",
+      "estado": "no_vigente",
+      "cambios": [
+       "metas fijadas a mano"
+      ],
+      "alVolver": "apto"
+     },
+     {
+      "nombre": "composición del hogar",
+      "estado": "no_vigente",
+      "cambios": [
+       "composición del hogar"
+      ],
+      "alVolver": "apto"
+     },
+     {
+      "nombre": "integrantes del hogar",
+      "estado": "no_vigente",
+      "cambios": [
+       "integrantes del hogar"
+      ],
+      "alVolver": "apto"
+     },
+     {
+      "nombre": "alergias",
+      "estado": "no_vigente",
+      "cambios": [
+       "alergias"
+      ],
+      "alVolver": "apto"
+     },
+     {
+      "nombre": "dieta estricta",
+      "estado": "no_vigente",
+      "cambios": [
+       "dieta estricta"
+      ],
+      "alVolver": "apto"
+     },
+     {
+      "nombre": "equipamiento",
+      "estado": "no_vigente",
+      "cambios": [
+       "equipamiento"
+      ],
+      "alVolver": "apto"
+     },
+     {
+      "nombre": "comidas del día",
+      "estado": "no_vigente",
+      "cambios": [
+       "comidas del día"
+      ],
+      "alVolver": "apto"
+     },
+     {
+      "nombre": "tiempo de cocina",
+      "estado": "no_vigente",
+      "cambios": [
+       "tiempo de cocina"
+      ],
+      "alVolver": "apto"
+     },
+     {
+      "nombre": "sexo",
+      "estado": "no_vigente",
+      "cambios": [
+       "sexo"
+      ],
+      "alVolver": "apto"
+     },
+     {
+      "nombre": "entrenamiento de fuerza",
+      "estado": "no_vigente",
+      "cambios": [
+       "entrenamiento de fuerza"
+      ],
+      "alVolver": "apto"
+     }
+    ],
+    "ui": {
+     "peso": 81,
+     "pantallas": {
+      "inicio": {
+       "estado": "no_vigente",
+       "version": "v1md2jlx-7",
+       "texto": "Plan no vigente fixture de prueba: no es una recomendación 🩺 Tu perfil cambió (peso) después de armar este plan: queda en tu historial, pero ya no es una recomendación vigente. Vuelve a armar la semana. Qué puedes hacer: ↻ Volver a armar con mi perfil actual Revisar esta semana con mi perfil actual Revisar mi perfil Anotar lo que tengo",
+       "fin": null
+      },
+      "semana": {
+       "estado": "no_vigente",
+       "version": "v1md2jlx-7",
+       "texto": "Plan no vigente fixture de prueba: no es una recomendación 🩺 Tu perfil cambió (peso) después de armar este plan: queda en tu historial, pero ya no es una recomendación vigente. Vuelve a armar la semana. Qué puedes hacer: ↻ Volver a armar con mi perfil actual Revisar esta semana con mi perfil actual Revisar mi perfil Anotar lo que tengo",
+       "fin": {
+        "estado": "dentro",
+        "exceso": 0,
+        "pagado": 0,
+        "pendiente": 20000
+       }
+      },
+      "compras": {
+       "estado": "no_vigente",
+       "version": "v1md2jlx-7",
+       "texto": "Plan no vigente fixture de prueba: no es una recomendación 🩺 Tu perfil cambió (peso) después de armar este plan: queda en tu historial, pero ya no es una recomendación vigente. Vuelve a armar la semana. Qué puedes hacer: ↻ Volver a armar con mi perfil actual Revisar esta semana con mi perfil actual Revisar mi perfil Anotar lo que tengo",
+       "fin": {
+        "estado": "dentro",
+        "exceso": 0,
+        "pagado": 0,
+        "pendiente": 20000
+       }
+      },
+      "presupuesto": {
+       "estado": "no_vigente",
+       "version": "v1md2jlx-7",
+       "texto": "Plan no vigente fixture de prueba: no es una recomendación 🩺 Tu perfil cambió (peso) después de armar este plan: queda en tu historial, pero ya no es una recomendación vigente. Vuelve a armar la semana. Qué puedes hacer: ↻ Volver a armar con mi perfil actual Revisar esta semana con mi perfil actual Revisar mi perfil Anotar lo que tengo",
+       "fin": {
+        "estado": "dentro",
+        "exceso": 0,
+        "pagado": null,
+        "pendiente": null
+       },
+       "saldo": 80000
+      },
+      "resumen": {
+       "estado": "no_vigente",
+       "exceso": null,
+       "apto": false
+      }
+     }
+    },
+    "historial": "Semana armada el 04/01historial Plan no vigente fixture de prueba: no es una recomendación 🩺 Tu perfil cambió (peso) después de armar este plan: queda en tu historial, pero ya no es una recomendación vigente. Vuelve a armar la semana. Qué puedes hacer: ↻ Volver a armar con mi perfil actual Revisar esta semana con mi perfil actual Revisar mi perfil Anotar lo que tengo",
+    "trasRecargar": "no_vigente",
+    "revalida": {
+     "boton": true,
+     "estado": "apto",
+     "version": "v1md2jlx-7",
+     "evaluada": "v1md2jlx-7",
+     "revalidado": "perfil actual"
+    },
+    "receta": {
+     "v0": "v1md2jlx-7",
+     "v1": "v1gbfrtq-7",
+     "cambio": true,
+     "aviso": true,
+     "estado": "apto",
+     "versionUI": "v1gbfrtq-7"
+    },
+    "porciones": {
+     "v0": "v1md2jlx-7",
+     "v1": "voyc3s2-7",
+     "cambio": true
+    },
+    "choca": {
+     "estado": "no_vigente",
+     "texto": "Tu perfil cambió (alergias) después de armar este plan: queda en tu historial, pero ya no es una recomendación vigente. Vuelve a armar la semana."
+    },
+    "guardada": {
+     "boton": true,
+     "espacios": 7,
+     "revalidado": "semana guardada",
+     "evaluada": "v1md2jlx-7",
+     "actual": "v1md2jlx-7",
+     "igualALaGuardada": true,
+     "estado": "apto"
+    },
+    "importa": {
+     "porciones": 3,
+     "cambio": true,
+     "estado": "incompleto"
+    }
+   },
+   "ms": 2255
+  }
+ ]
+}

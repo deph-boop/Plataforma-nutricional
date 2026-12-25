@@ -1,0 +1,365 @@
+{
+ "ronda": 14,
+ "auditoria": "auditoría independiente de la ronda 13 del PR #4 (1ca00aa + 5f4ea17), R13-AUD-01 … R13-AUD-10",
+ "app": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/antes1ca/app",
+ "app_es_repo": false,
+ "html_sha256": "2f44715795cdabfc43ba891c20427e35cd64726b805205e6f9ac8c463061755d",
+ "html_bytes": 1004656,
+ "sw_sha256": "d1b701eb89070ceeac89e47e522af5704a5e48c59e2851bc543c73c6b212c407",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "2f44715795cdabfc43ba891c20427e35cd64726b805205e6f9ac8c463061755d"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "commit_repo": "9280814228f7a7560ee0aa7e8609ef7b3ad0648d",
+ "html_igual_a_commit": false,
+ "worker": {
+  "archivo": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/antes1ca/worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "copia externa (ver archivo)"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda14.mjs",
+   "sha256": "d65da3f6ba25c686e1ab66d29405ebc46a9baf13eed8cbacf351286a3f8644b9"
+  },
+  {
+   "archivo": "qa/fase3/r14/01_seguridad.mjs",
+   "sha256": "813e420f34fb1db97c2a2b4b57a91f068e76def45819e302dab5b58b9c40555e"
+  },
+  {
+   "archivo": "qa/fase3/r14/02_alcance.mjs",
+   "sha256": "afba8537cda9fb085a93c174a7f61a6ec4cf59fdfd71149d20a243369bd18afc"
+  },
+  {
+   "archivo": "qa/fase3/r14/03_inventario.mjs",
+   "sha256": "5974fee8fedecd5dab9aaa436c534de8a3efbafe029b6cc70da7407c6b45a649"
+  },
+  {
+   "archivo": "qa/fase3/r14/04_planificador.mjs",
+   "sha256": "0c0741b5c0bb41f85c9af29d65e20e2d685e33403208054f85e87db3635cce08"
+  },
+  {
+   "archivo": "qa/fase3/r14/05_persistencia.mjs",
+   "sha256": "83b670c76a043d325de56bdb0634777555178ebf71196c5806fd2b378636246f"
+  },
+  {
+   "archivo": "qa/fase3/r14/06_textos.mjs",
+   "sha256": "38c75e76e04e5cdf33a90091fb14423301379f75db24859642bf262a35737bef"
+  },
+  {
+   "archivo": "qa/fase3/r14/07_auditoria.mjs",
+   "sha256": "6ee1bdf19ca3e0c31629b52e0fbae7274d232ef260a02b3f67240f3e83ed95bc"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5705",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-24T17:09:52.503Z",
+  "fin": "2026-12-24T17:09:52.920Z"
+ },
+ "resumen": {
+  "FAIL": 1
+ },
+ "comprobaciones": {
+  "total": 15,
+  "PASS": 8,
+  "FAIL": 7
+ },
+ "grupos": [
+  {
+   "id": "AUD-R14",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "AUD.1 «Pollo ma ni» a mano (Carnes), alergia maní: los trozos «ma» y «ni» no son palabras neutras → NO compatible",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Pollo ma ni): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD.2 carácter INVISIBLE dentro del alérgeno («Pollo ma\\u200bní», espacio de ancho cero): NO compatible con maní",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Pollo ma​ní): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD.3 letra de OTRO alfabeto que se ve igual («Pollo mаní» con «а» cirílica): NO compatible con maní",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Pollo mаní): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD.4 control: tallas y grados de verdad («Huevo blanco XL», «Huevo AA») siguen siendo simples y compatibles con maní",
+     "ok": false,
+     "detalle": {
+      "a": "no",
+      "b": "no",
+      "ca": "desconocida",
+      "cb": "desconocida"
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD.5 «Palta», variedad «rellena con atún» (Verduras), alergia pescado → NO compatible",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "producto envasado sin revisar (Palta): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ],
+      "clase": "procesado"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD.6 «Palta», variedad «con camarón» (Verduras), alergia crustáceos → NO compatible",
+     "ok": false,
+     "detalle": {
+      "v": "compatible",
+      "motivos": [],
+      "clase": "simple"
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD.7 «Tomate», variedad «con cebolla» (Verduras), el integrante NO come cebolla → NO compatible",
+     "ok": false,
+     "detalle": {
+      "v": "compatible",
+      "motivos": [],
+      "clase": "simple"
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD.8 control: variedad de verdad («Palta Hass», «Manzana Fuji») sigue siendo simple y compatible con pescado y maní",
+     "ok": true,
+     "detalle": {
+      "a": "compatible",
+      "b": "compatible"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD.9 preparación propia «pollo, salsa» (sin decir qué salsa), alergia maní → NO compatible (la salsa puede tener maní)",
+     "ok": false,
+     "detalle": {
+      "v": "compatible",
+      "motivos": [],
+      "clase": "preparacion"
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD.10 preparación propia «masa, relleno», alergia leche → NO compatible",
+     "ok": false,
+     "detalle": {
+      "v": "compatible",
+      "motivos": [],
+      "clase": "preparacion"
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD.11 control: preparación propia que nombra la salsa («pollo, salsa de tomate, cebolla») → compatible con maní",
+     "ok": true,
+     "detalle": {
+      "v": "compatible",
+      "motivos": [],
+      "clase": "preparacion"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD.12 envasado con lista publicada en inglés («water, salt, onion powder»), el integrante NO come cebolla → NO compatible",
+     "ok": false,
+     "detalle": {
+      "v": "compatible",
+      "motivos": [],
+      "clase": "procesado"
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD.13 control: lista publicada en español sin el excluido («agua, sal, ajo») sigue siendo evidencia para la exclusión de cebolla",
+     "ok": true,
+     "detalle": {
+      "v": "compatible",
+      "motivos": [],
+      "clase": "procesado"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD.14 alternativa con porciones ILEGIBLES («abc») en un hogar con una niña: su pastilla dice que no pasó la revisión (no «Plan no confirmado» como una válida)",
+     "ok": false,
+     "detalle": {
+      "estado": "no_confirmado",
+      "aprobado": false,
+      "texto": "Plan no confirmado",
+      "mal": false
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD.15 control: la misma alternativa con porciones válidas no se marca como «no pasó su revisión»",
+     "ok": true,
+     "detalle": {
+      "estado": "no_confirmado",
+      "aprobado": false,
+      "texto": "Plan no confirmado",
+      "mal": false
+     },
+     "clase": "PASS"
+    }
+   ],
+   "actual": {
+    "casos": {
+     "AUD.1 «Pollo ma ni» a mano (Carnes), ale": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Pollo ma ni): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "AUD.2 carácter INVISIBLE dentro del alér": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Pollo ma​ní): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "AUD.3 letra de OTRO alfabeto que se ve i": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Pollo mаní): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "AUD.4 control: tallas y grados de verdad": {
+      "a": "no",
+      "b": "no",
+      "ca": "desconocida",
+      "cb": "desconocida"
+     },
+     "AUD.5 «Palta», variedad «rellena con atú": {
+      "v": "no",
+      "motivos": [
+       "producto envasado sin revisar (Palta): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ],
+      "clase": "procesado"
+     },
+     "AUD.6 «Palta», variedad «con camarón» (V": {
+      "v": "compatible",
+      "motivos": [],
+      "clase": "simple"
+     },
+     "AUD.7 «Tomate», variedad «con cebolla» (": {
+      "v": "compatible",
+      "motivos": [],
+      "clase": "simple"
+     },
+     "AUD.8 control: variedad de verdad («Palt": {
+      "a": "compatible",
+      "b": "compatible"
+     },
+     "AUD.9 preparación propia «pollo, salsa» ": {
+      "v": "compatible",
+      "motivos": [],
+      "clase": "preparacion"
+     },
+     "AUD.10 preparación propia «masa, relleno": {
+      "v": "compatible",
+      "motivos": [],
+      "clase": "preparacion"
+     },
+     "AUD.11 control: preparación propia que n": {
+      "v": "compatible",
+      "motivos": [],
+      "clase": "preparacion"
+     },
+     "AUD.12 envasado con lista publicada en i": {
+      "v": "compatible",
+      "motivos": [],
+      "clase": "procesado"
+     },
+     "AUD.13 control: lista publicada en españ": {
+      "v": "compatible",
+      "motivos": [],
+      "clase": "procesado"
+     },
+     "AUD.14 alternativa con porciones ILEGIBL": {
+      "estado": "no_confirmado",
+      "aprobado": false,
+      "texto": "Plan no confirmado",
+      "mal": false
+     },
+     "AUD.15 control: la misma alternativa con": {
+      "estado": "no_confirmado",
+      "aprobado": false,
+      "texto": "Plan no confirmado",
+      "mal": false
+     }
+    }
+   },
+   "ms": 351
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+Auditoría 2 de la 14.ª ronda (docs/RONDA14_REGISTRO.md §10). Datos sintéticos; recetario y catálogo reales del repositorio.
+HTML probado: app/Mi alimentacion v1.4.html SHA-256 822e7253a51874f610a8abb202cf0a1fe9cfdc083fe80cda1cdbddc387d375be, 1037863 bytes.
+Módulo de datos: sin cambio (scripts/integridad.mjs --verificar).
+
+== ronda14 salida=0 124 s {"PASS":169}
+== matriz salida=0 157 s {}
+== ronda13 salida=0 177 s {"PASS":139,"NOT_RUN":1}
+== ronda3 salida=0 89 s {"PASS":100,"BLOCKED":1,"NOT_RUN":1}
+== ronda14_antes salida=0 129 s {"FAIL":95,"PASS":74}
+== ronda11 salida=0 186 s {"PASS":65}
+== ronda10 salida=0 337 s {"PASS":71}
+== ronda8 salida=0 451 s {"PASS":288,"NO_APLICA":3,"BLOCKED":1,"AUSENTE":1}
+== ronda5 salida=0 46 s {"PASS":53,"NOT_RUN":1,"BLOCKED":1}
+== ronda12 salida=0 627 s {"PASS":159,"NO_APLICA":1}
+== ronda9 salida=0 230 s {"PASS":55}
+== ronda7 salida=0 98 s {"PASS":111,"BLOCKED":1}
+== ronda6 salida=0 61 s {"PASS":78,"NOT_RUN":1,"BLOCKED":2}
+== ronda4 salida=0 69 s {"PASS":82,"NOT_RUN":4,"BLOCKED":1}
+== pytest
+93 passed, 1 skipped in 416.38s (0:06:56)
+== fin 1457 s
+matriz (resumen): {"PASS":26,"FAIL":2,"NOT_RUN":5,"BLOCKED":1}
+
+AUD2-R14 (52): rama 52 PASS · 0a9ad58 10 PASS / 42 FAIL · 1ca00aa 11 PASS / 41 FAIL.
+ronda14 completa (8 grupos, 169): rama 169 PASS · 1ca00aa 74 PASS / 95 FAIL.
+ALC-R14 rama: sin 1560, maní 1204, leche 714, cebolla 680, vegana 125, todas 64 (0a9ad58: 1560/1205/714/681/124/64).
+barrido_catalogo_*.json: medido con la primera versión de las correcciones (la final solo quitó «batido/shake» de los platos de la leche).
+sonda_dos_pestanas_*: reproducción de R14-AUD-07 sobre la rama sin y con la corrección (3 intentos cada una).
