@@ -1614,13 +1614,15 @@ function productoSeguro(a, x, rk){ if(rk===undefined) rk = JSON.stringify(restri
 const fichaPrecio = x => { if(!x) return {}; const f = fichaPublicada(x), o = {};
   ["ean","marca","nombreOriginal","ingredientes","alerg","alergenos","trazas"].forEach(c=>{ if(f[c]!=null) o[c] = typeof f[c]==="string" ? txtCampo(f[c]) : JSON.parse(JSON.stringify(f[c])); });
   if(f.nombre) o.nombreProducto = txtCampo(f.nombre); if(f.envase){ o.envase = f.envase; o.envaseU = f.envaseU; }
+  if(f.variedad) o.variedad = txtCampo(f.variedad); if(f.envaseInvalido) o.envaseInvalido = true;   // auditoría 7 (R19-AUD-09/10)
   if(x.al) o.al = x.al;   // 12.ª ronda: el enlace al catálogo (fresco simple o no) se evalúa igual sin conexión
   return o; };
 /* lo guardado y lo que la tienda publica hoy se SUMAN para la composición (lo que falta en uno no es ausencia de alérgenos):
    identidad y código, los de hoy si los hay */
 function uneFichas(hoy, guardada){ const o = Object.assign({}, guardada, hoy);
-  ["ingredientes","alerg","alergenos","trazas"].forEach(c=>{ const a = txtCampo(hoy && (c==="ingredientes" ? (hoy.ingredientes!=null ? hoy.ingredientes : hoy.ing) : hoy[c])), b = txtCampo(guardada && guardada[c]);
+  ["ingredientes","alerg","alergenos","trazas","variedad"].forEach(c=>{ const a = txtCampo(hoy && (c==="ingredientes" ? (hoy.ingredientes!=null ? hoy.ingredientes : hoy.ing) : c==="variedad" ? variedadPublicada(hoy) : hoy[c])), b = txtCampo(guardada && guardada[c]);
     o[c] = a && b && !contieneTxt(a, b) ? a + " " + b : a || b || (c==="ingredientes" ? null : ""); });
+  if(guardada && guardada.envaseInvalido && !(n(hoy && hoy.tam) > 0)) o.envaseInvalido = true;
   ["ean","marca","nombreOriginal","tam","u","al"].forEach(c=>{ if((o[c]==null || o[c]==="") && guardada && guardada[c]!=null) o[c] = guardada[c]; }); return o; }
 function swPorUrl(url){ if(!SW || !Array.isArray(SW.items)) return null; if(!SW._porUrl){ SW._porUrl = new Map(); SW.items.forEach(x=>{ if(x && x.url) SW._porUrl.set(x.url, x); }); } return SW._porUrl.get(url) || null; }
 /* 10.ª ronda (R9-06): también es un producto CONCRETO el precio sin URL que trae su código de barras o la descripción de
@@ -1634,7 +1636,8 @@ const precioConcreto = p => !!(p && (p.url || p.ean || txtCampo(p.desc) || txtCa
 function precioProductoSeguro(p, a, rk){
   if(!precioConcreto(p) || !hayRestricciones()) return true;
   const guardada = {tienda: p.tienda, url: p.url || "", ean: p.ean || null, nombre: p.nombreProducto || (p.nota && p.url ? p.nota : (p.desc || p.nota || "")), marca: p.marca || "", nombreOriginal: p.nombreOriginal || "",
-    alerg: p.alerg || "", alergenos: p.alergenos || "", trazas: p.trazas || "", ingredientes: p.ingredientes || null, tam: p.envase || null, u: p.envaseU || null, al: p.al || null};   // 12.ª ronda (R11-02): unidad desconocida ≠ gramos
+    alerg: p.alerg || "", alergenos: p.alergenos || "", trazas: p.trazas || "", ingredientes: p.ingredientes || null, tam: p.envase || null, u: p.envaseU || null, al: p.al || null,   // 12.ª ronda (R11-02): unidad desconocida ≠ gramos
+    variedad: p.variedad || "", envaseInvalido: !!p.envaseInvalido};   // auditoría 7 (R19-AUD-09/10)
   const hoy = p.url && swPorUrl(p.url), x = hoy ? uneFichas(hoy, guardada) : guardada;
   return productoSeguro(a, x, rk);
 }
@@ -4535,10 +4538,30 @@ const contieneTxt = (todo, parte) => { const t0 = new Set(palabrasComp(todo)); r
    Un campo AUSENTE (no viene) o DESCONOCIDO (null) no es evidencia de nada; uno DECLARADO se mira siempre (antes solo se
    miraban nombre, alérgenos y trazas: unos ingredientes nuevos con leche no cambiaban nada). Que la tienda declare «sin
    alérgenos» nunca reemplaza la revisión del envase. */
+/* auditoría 7 (R19-AUD-09): la VARIEDAD publicada («con maní», «sabor chocolate»; la tienda la llama variedad, variante o sabor) es
+   parte del contrato: antes la ficha no la leía y una revisión del producto «natural» valía para el «con maní» con el mismo código.
+   (R19-AUD-10): un envase publicado ILEGIBLE (tamaño no numérico, cero o negativo) no es «sin envase»: queda marcado y no demuestra
+   que sea el envase revisado. */
+const variedadPublicada = x => { const v = x && [x.variedad, x.variante, x.sabor].map(txtCampo).filter(Boolean).join(" "); return v || ""; };
 function fichaPublicada(x){ const f = {};
   ["nombre","nombreOriginal","marca","ingredientes","alerg","alergenos","trazas"].forEach(c=>{ const v = c==="ingredientes" ? (x.ingredientes!=null ? x.ingredientes : x.ing) : x[c]; if(v!=null && txtCampo(v)!=="") f[c] = v; });
+  { const v = variedadPublicada(x); if(v) f.variedad = v; }
   /* 12.ª ronda (R11-02): el envase publicado lleva SU unidad (g, ml o unidades); una unidad desconocida queda null (no se supone g) */
-  if(x.ean) f.ean = String(x.ean); if(n(x.tam) > 0){ f.envase = n(x.tam); f.envaseU = UNIDADES_ENV.includes(x.u) ? x.u : null; } return f; }
+  if(x.ean) f.ean = String(x.ean); if(n(x.tam) > 0){ f.envase = n(x.tam); f.envaseU = UNIDADES_ENV.includes(x.u) ? x.u : null; }
+  else if(x.envaseInvalido || (x.tam!=null && String(x.tam).trim()!=="")) f.envaseInvalido = true;
+  return f; }
+/* ¿lo publicado agrega identidad, variedad o composición que el producto revisado no tiene? (marca y nombre original solo cuentan
+   si el producto revisado los tenía DECLARADOS: si no se anotaron, son desconocidos y no se pueden contradecir) */
+function publicaOtra(pub, a){ pub = pub || {};
+  const ident = [a.nombre, a.nombreOriginal, a.marca, a.variedad].map(txtCampo).join(" "), compo = [a.alerg, a.alergenos, a.ingredientes].map(txtCampo).join(" ");
+  return !(contieneTxt(ident, pub.nombre) && (!txtCampo(a.nombreOriginal) || contieneTxt(ident, pub.nombreOriginal)) && (!txtCampo(a.marca) || contieneTxt(ident, pub.marca)) && contieneTxt(ident, pub.variedad)
+    && contieneTxt(compo, pub.alerg) && contieneTxt(compo, pub.alergenos) && contieneTxt(compo, pub.ingredientes) && contieneTxt(a.trazas, pub.trazas)); }
+/* auditoría 7 (R19-AUD-09): lo que la tienda publica HOY con el MISMO código de barras (o la misma página) que el producto revisado */
+function publicadosMismoCodigo(a){ if(!a || !SW || !Array.isArray(SW.items)) return []; const ref = String(a.ref||"");
+  if(/^sw:/.test(ref)){ const x = swPorUrl(ref.slice(3)); return x ? [x] : []; }
+  if(!/^ean:/.test(ref)) return [];
+  if(!SW._porEan){ SW._porEan = new Map(); SW.items.forEach(x=>{ if(x && x.ean){ const k = String(x.ean); if(!SW._porEan.has(k)) SW._porEan.set(k, []); SW._porEan.get(k).push(x); } }); }
+  return SW._porEan.get(ref.slice(4)) || []; }
 function fichaSeguridad(pub, a, nombreBase){
   pub = pub || {}; const f = {id:"__producto", cat: pub.cat || (a && a.cat) || "", nombreBase: txtCampo(nombreBase)};
   const src = a || pub;
@@ -4549,11 +4572,7 @@ function fichaSeguridad(pub, a, nombreBase){
   const prPub = pub.envase > 0 ? {cant: n(pub.envase), u: UNIDADES_ENV.includes(pub.envaseU) ? pub.envaseU : null} : null, prSrc = presentacionDe(src);
   if(prPub || prSrc) f.envase = prPub || prSrc;
   if(!a){ if(pub.etiquetaOk) f.etiquetaOk = pub.etiquetaOk; return f; }
-  const ident = [a.nombre, a.nombreOriginal, a.marca, a.variedad].map(txtCampo).join(" "), compo = [a.alerg, a.alergenos, a.ingredientes].map(txtCampo).join(" ");
-  /* marca y nombre original solo cuentan si el producto revisado los tenía DECLARADOS: si no se anotaron, son
-     desconocidos y no se pueden contradecir (ausente ≠ distinto) */
-  const otra = !(contieneTxt(ident, pub.nombre) && (!txtCampo(a.nombreOriginal) || contieneTxt(ident, pub.nombreOriginal)) && (!txtCampo(a.marca) || contieneTxt(ident, pub.marca))
-    && contieneTxt(compo, pub.alerg) && contieneTxt(compo, pub.alergenos) && contieneTxt(compo, pub.ingredientes) && contieneTxt(a.trazas, pub.trazas));
+  const otra = publicaOtra(pub, a);
   /* 10.ª ronda (R9-05): identidad comercial, composición y cantidad del envase van por separado. Otro tamaño NO es otra
      composición (no se marca incompatible por eso), pero TAMPOCO demuestra que sea la misma: si el envase publicado no es
      el que se revisó, la revisión no se aplica (queda por revisar). Lo mismo si el código de barras publicado no es el del
@@ -4563,7 +4582,7 @@ function fichaSeguridad(pub, a, nombreBase){
   const prRev = presentacionRevisada(a.etiquetaOk), envRev = prRev ? prRev.cant : null;
   /* 11.ª ronda (R10-03): un envase DESCONOCIDO en la revisión no se da por igual al publicado: si la tienda informa el envase
      y la revisión no dice cuál se revisó, no se puede demostrar que sea ese producto (queda por revisar) */
-  const otroEnvase = !!(pub.envase && !mismaPresentacion(prRev, {cant: pub.envase, u: pub.envaseU}));
+  const otroEnvase = !!(pub.envaseInvalido || (pub.envase && !mismaPresentacion(prRev, {cant: pub.envase, u: pub.envaseU})));
   const otroCodigo = !!(pub.ean && /^ean:/.test(String(a.ref||"")) && String(a.ref).slice(4)!==String(pub.ean));
   /* auditoría 6 (R18-AUD-07): una ruta temporal NUNCA tiene más evidencia que el registro de origen: la revisión del alimento se
      aplica solo si es VIGENTE para el propio alimento (su composición, su producto y su presentación de hoy). Antes bastaba que la
@@ -4571,9 +4590,10 @@ function fichaSeguridad(pub, a, nombreBase){
      las opciones de compra, aunque en su propia ficha ya no valía. */
   const vig = a.etiquetaOk ? evidenciaRevision(a) : null;
   if(!otra){ if(a.etiquetaOk && vig.valida && !otroEnvase && !otroCodigo) f.etiquetaOk = a.etiquetaOk;
-    else if(a.etiquetaOk) f.revisionNoAplica = !vig.valida ? vig.motivo : otroCodigo ? "otro código de barras" : envRev ? "otra presentación (tamaño o unidad del envase)" : "la revisión no dice qué envase se revisó"; return f; }
+    else if(a.etiquetaOk) f.revisionNoAplica = !vig.valida ? vig.motivo : otroCodigo ? "otro código de barras" : pub.envaseInvalido ? "la tienda publica un envase ilegible" : envRev ? "otra presentación (tamaño o unidad del envase)" : "la revisión no dice qué envase se revisó"; return f; }
   f.nombre = [a.nombre, pub.nombre, pub.nombreOriginal, pub.marca].map(txtCampo).filter(Boolean).join(" ");
   f.alerg = [a.alerg, pub.alerg, pub.alergenos].map(txtCampo).filter(Boolean).join(" "); f.trazas = [a.trazas, pub.trazas].map(txtCampo).filter(Boolean).join(" ");
+  { const v = [a.variedad, pub.variedad].map(txtCampo).filter(Boolean).join(" · "); if(v) f.variedad = v; }   // R19-AUD-09
   if(pub.ingredientes) f.ingredientes = [].concat(a.ingredientes || [], txtCampo(pub.ingredientes) ? [txtCampo(pub.ingredientes)] : []);
   f.composicionDistinta = "la tienda publica datos que no están en la etiqueta revisada";
   return f;
@@ -4739,7 +4759,7 @@ function cargaSuperWeb(){
           esc: k.escalones != null ? f[k.escalones] : null};
         normalizaProductoSW(x); x._n = normaliza(x.nombre + " " + x.marca); x.pk = porMedida(x); return x;
       });
-      delete d.p; SW = d; SW_ESTADO = "listo"; if(SUBVISTA==="super") render();
+      delete d.p; SW = d; SW_ESTADO = "listo"; if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear(); if(SUBVISTA==="super") render();   // R19-AUD-09: lo publicado hoy cambia la vigencia
     })
     .catch(()=>{ SW_ESTADO = "error"; if(SUBVISTA==="super") render(); });
 }
@@ -9641,8 +9661,15 @@ function evidenciaRevision(a){
   if(!((r.version && r.version===versionComposicion(a)) || (r.versionN && r.versionN===versionComposicionN(a) && r.sello===selloRevision(r)))) return {valida:false, motivo:"otra composición"};
   if(compConflictoVivo(a)) return {valida:false, motivo:"composición distinta entre versiones"};
   if(r.ref!=null && r.ref!==(a.ref||"")) return {valida:false, motivo:"otro producto (código o referencia)"};
+  /* auditoría 7 (R19-AUD-09): si la tienda publica HOY, con el mismo código, otra variedad o composición («con maní»), la revisión
+     del envase anterior no demuestra lo que se compraría: no vale en ninguna ruta (tampoco en las recetas ni en las sustituciones) */
+  if(a.id!=="__producto"){ const otro = (typeof publicadosMismoCodigo==="function" ? publicadosMismoCodigo(a) : []).find(x=>publicaOtra(fichaPublicada(x), a));
+    if(otro) return {valida:false, motivo:"la tienda publica hoy, con el mismo código, otra variedad o composición («" + txtCampo([otro.nombre, variedadPublicada(otro)].filter(Boolean).join(" · ")).slice(0, 80) + "»)"}; }
   if(esEnvasado(a)){ const pr = presentacionRevisada(r); if(!pr) return {valida:false, motivo:"la revisión no dice qué presentación (tamaño y unidad del envase) se revisó"};
-    const hoy = presentacionDe(a); if(hoy && !mismaPresentacion(pr, hoy)) return {valida:false, motivo:"otra presentación (tamaño o unidad del envase)"}; }
+    /* auditoría 7 (R19-AUD-10): una presentación de HOY desconocida, ilegible o borrada no demuestra que sea la revisada (antes
+       «sin presentación hoy» = la revisión seguía valiendo: bastaba con dañar o borrar el envase para conservarla) */
+    const hoy = presentacionDe(a); if(!hoy) return {valida:false, motivo:"la presentación de hoy es desconocida o ilegible: no demuestra que sea el envase revisado"};
+    if(!mismaPresentacion(pr, hoy)) return {valida:false, motivo:"otra presentación (tamaño o unidad del envase)"}; }
   return {valida:true, motivo:null};
 }
 const etiquetaVigente = a => !!(a && evidenciaRevision(a).valida);
