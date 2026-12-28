@@ -9751,7 +9751,15 @@ const AMBIGUO_RE = [
   [/\bpan[\s-]+(fried|broiled|browned|seared|roasted|frying|cooked)\b/g, "sarten $1"],
   [/\bqueso\s+de\s+(?:cabeza|chancho|cerdo)\b/g, "fiambre de cerdo"],
   [/\bleche\s+de\s+tigre\b/g, "jugo de ceviche de pescado"]];
-const desambigua = t => AMBIGUO_RE.reduce((x, [re, r])=>x.replace(re, r), String(t||""));
+/* Rendimiento (auditoría 7): cada regla de AMBIGUO_RE exige una de estas palabras completas. Un texto sin ninguna sale IGUAL
+   (ninguna regla puede calzar, ni sobre el resultado de otra), así que no se recorre 13 veces. El resultado depende solo del
+   texto: se recuerda en una memoria acotada (se vacía al pasar de 20.000 textos). Mismo resultado, menos trabajo. */
+const AMBIGUO_PISTA = /\b(?:leche|bebida|yogur|yoghurt|mantequilla|manteca|crema|queso|manjar|milk|butter|cream|cheese|yogurt|cocoa|nuez|estilo|choclo|pan)\b/;
+const DESAMB_MEMO = new Map();
+const desambigua0 = t => AMBIGUO_RE.reduce((x, [re, r])=>x.replace(re, r), String(t||""));
+const desambigua = t => { const s = String(t||""); if(!AMBIGUO_PISTA.test(s)) return s;
+  let r = DESAMB_MEMO.get(s); if(r === undefined){ r = desambigua0(s); if(DESAMB_MEMO.size >= 20000) DESAMB_MEMO.clear(); DESAMB_MEMO.set(s, r); }
+  return r; };
 function textoIngredientes(rec, busca = alimento, conNombre = true){
   const t = (conNombre ? [rec.nombre] : []).concat((rec.ing||[]).map(i=>{ const a = busca(i.alim); return a ? textoSeguridad(a) : ""; })).join(" | ");
   return desambigua(sinTildes(t).replace(/pasta de (tomate|aji|curry|pimenton)/g, "salsa de $1").replace(/tomato paste/g, "tomato puree"));

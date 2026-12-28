@@ -12,7 +12,7 @@ M = {
  # R19-AUD-05: un producto de origen personal con marca o código vuelve a saltarse la revisión
  "M21_personalSinSenal": ('if(a.origen==="personal") return senalComercial(a);', 'if(a.origen==="personal") return false;', "AUD7A-R19"),
  # R19-AUD-07: sin desambiguar (leche de coco = leche, nuez moscada = nuez, pan-fried = pan)
- "M22_sinDesambiguar": ('const desambigua = t => AMBIGUO_RE.reduce((x, [re, r])=>x.replace(re, r), String(t||""));', 'const desambigua = t => String(t||"");', "AUD7A-R19"),
+ "M22_sinDesambiguar": ('const desambigua0 = t => AMBIGUO_RE.reduce((x, [re, r])=>x.replace(re, r), String(t||""));', 'const desambigua0 = t => String(t||"");', "AUD7A-R19"),
  # R19-AUD-08: los productos formulados de la tabla vuelven a ser «simples»
  "M23_formuladoSimple": ('  { const mf = t.match(FORMULADO_TABLA); if(mf) return "formulado o con otro ingrediente: «" + mf[0] + "»"; }', "", "AUD7BC-R19"),
  # R19-AUD-09: la variedad publicada deja de contar como otra composición
