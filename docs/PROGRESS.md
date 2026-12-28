@@ -52,6 +52,20 @@
     prueba que aceptaba un resultado vacío.
   - Regresión: ronda14 219 + 1 NO_APLICA; ronda3 … 13 sin FAIL; matriz 26/2; pytest 93 + 1. HTML `a2f01ce3…`,
     1.048.271 bytes.
+- **Auditoría 6** (mandato de estabilización, 2026-12-28): grupos `AUD6A` … `AUD6H`, 45 verificaciones, hallazgos
+  R18-AUD-01 … 23 (registro §14). Los textos de los hallazgos no se entregaron; los reconstruí con la descripción de los
+  bloques.
+  - Restricciones: una sola lectura por palabras, con paréntesis, verbos, alias, proteínas de la leche y emojis; lo que no
+    se entiende se avisa.
+  - Catálogo: una regla para las 8.194 entradas de tabla (+732 elaborados, 0 salen); sin catálogo no hay procedencia.
+  - Etiquetas: el tamaño, la variedad y las uniones no reviven revisiones viejas.
+  - Inventario: el mismo lote usado por dos equipos no se acredita dos veces; lo cocinado se ata a la receta.
+  - Plan: la semana vacía no es válida; estados separados; en perfiles protegidos, la proteína también cuenta.
+  - Sincronización: las marcas de fallo de dos pestañas se suman; «ya subido» exige evidencia de contenido.
+  - Receta compartida con aviso genérico.
+  - Pruebas: mutación 17/17, combinatoria 64/64. Rendimiento: 1.560 recetas en 1,6 s.
+  - Regresión (HTML `76b0f361…`, 1.080.067 bytes): ronda14 264 + 1 NO_APLICA; ronda3 … 13 sin FAIL; matriz 26/2 (C01, C02:
+    calendario del PR #5); pytest 93 + 1 (dos pruebas adaptadas, registro §14.9).
 - **Próxima acción:**
   - auditoría independiente (externa) de las auditorías 2, 3, 4 y 5;
   - decisiones: D14-01, D14-02, D15-01, D15-02, D16-01, D1 de prueba, versión de teléfono;

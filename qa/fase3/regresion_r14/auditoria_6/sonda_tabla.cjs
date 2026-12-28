@@ -1,0 +1,11 @@
+const A = require('./sonda_motor.cjs')(process.argv[2]), B = require('./sonda_motor.cjs')(process.argv[3]); const C = require(process.argv[4]);
+const T = C.filter(x=>/^(fdc|inta):/.test(x.i)); let nA = 0, nB = 0; const entran = [], salen = [];
+T.forEach(x=>{ const a = {nombre:x.n, nombreOriginal:x.o, variedad:[x.b, x.q].filter(Boolean).join(" · "), subcategoria:x.sc, cat:x.c, ref:x.i};
+  const ca = A.compuestoTabla(a), cb = B.compuestoTabla(a); if(ca) nA++; if(cb) nB++;
+  if(!ca && cb) entran.push({i:x.i, n:x.n, o:x.o, c:x.c, sc:x.sc, motivo: B.motivoElaboradoTabla ? B.motivoElaboradoTabla(a) : null});
+  if(ca && !cb) salen.push({i:x.i, n:x.n, o:x.o, c:x.c, sc:x.sc}); });
+const porSc = {}; entran.forEach(e=>{ const k = e.c + " / " + e.sc; porSc[k] = (porSc[k]||0) + 1; });
+const porMot = {}; entran.forEach(e=>{ const k = String(e.motivo).replace(/«[^»]*»/, m=>/subcat/.test(e.motivo) ? m : "«…»"); porMot[k] = (porMot[k]||0) + 1; });
+console.log('tabla', T.length, 'elaborado antes', nA, 'después', nB, 'entran', entran.length, 'salen', salen.length);
+console.log(JSON.stringify(porSc, null, 0)); console.log(JSON.stringify(porMot));
+require('fs').writeFileSync(process.argv[5], JSON.stringify({tabla: T.length, antes: nA, despues: nB, entran, salen}, null, 1));

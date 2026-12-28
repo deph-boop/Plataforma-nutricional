@@ -1,0 +1,40 @@
+ok  [al] «Alergia (kiwi)» → ["Alergia (kiwi)","kiwi"] | Kiwi:bloq Manzana:ok
+ok  [al] «Alergia al kiwi (y frutilla)» → ["Alergia al kiwi (y frutilla)","kiwi","frutilla"] | Frutilla:bloq Manzana:ok
+ok  [al] «Alergia al kiwi (y frutilla)» → ["Alergia al kiwi (y frutilla)","kiwi","frutilla"] | Kiwi:bloq null:-
+ok  [al] «Alérgico/a al kiwi» → ["Alérgico/a al kiwi","kiwi"] | Kiwi:bloq Manzana:ok
+ok  [al] «Alérgica al kiwi» → ["Alérgica al kiwi","kiwi"] | Kiwi:bloq null:-
+ok  [al] «Alergia al kiwi y a la frutilla» → ["Alergia al kiwi y a la frutilla","kiwi","frutilla"] | Frutilla:bloq Manzana:ok
+ok  [al] «Alergia al kiwi y a la frutilla» → ["Alergia al kiwi y a la frutilla","kiwi","frutilla"] | Kiwi:bloq null:-
+ok  [al] «No tolero alimentos con kiwi» → ["No tolero alimentos con kiwi","kiwi"] | Kiwi:bloq Manzana:ok
+ok  [al] «Cacahuete» → ["Cacahuete"] | Maní tostado:bloq Arroz:ok
+ok  [al] «cacahuetes» → ["cacahuetes"] | Mantequilla de maní:bloq Arroz:ok
+ok  [al] «Soja» → ["Soja"] | Tofu:bloq Arroz:ok
+ok  [al] «Soja» → ["Soja"] | Salsa de soya:bloq Arroz:ok
+ok  [al] «Ajonjolí» → ["Ajonjolí"] | Tahini:bloq Arroz:ok
+ok  [al] «Ajonjolí» → ["Ajonjolí"] | Semillas de sésamo:bloq Arroz:ok
+ok  [al] «caseína» → ["caseína"] | Queso gauda:bloq Arroz:ok
+ok  [al] «lactoalbúmina» → ["lactoalbúmina"] | Leche entera:bloq Arroz:ok
+ok  [al] «lactoglobulina» → ["lactoglobulina"] | Yogur natural:bloq Arroz:ok
+ok  [al] «proteína de la leche» → ["proteína de la leche","leche"] | Queso fresco:bloq Arroz:ok
+ok  [ex] «No comer arroz» → ["No comer arroz","arroz"] | Arroz blanco:bloq Papa:ok
+ok  [ex] «No comer nada con leche» → ["No comer nada con leche","leche"] | Leche entera:bloq Papa:ok
+ok  [ex] «Evitar alimentos con huevo» → ["Evitar alimentos con huevo","huevo"] | Huevo:bloq Papa:ok
+ok  [ex] «Sin productos de cerdo» → ["Sin productos de cerdo","cerdo"] | Lomo de cerdo:bloq Pollo:ok
+ok  [ex] «Sin productos de cerdo» → ["Sin productos de cerdo","cerdo"] | Chuleta de chancho:bloq null:-
+ok  [ex] «No comer alimentos con maní» → ["No comer alimentos con maní","mani"] | Maní:bloq Papa:ok
+ok  [ex] «No como palta ni tampoco kiwi» → ["No como palta ni tampoco kiwi","palta","kiwi"] | Palta:bloq Papa:ok
+ok  [ex] «No como palta ni tampoco kiwi» → ["No como palta ni tampoco kiwi","palta","kiwi"] | Kiwi:bloq null:-
+ok  [ex] «no me gusta el arroz con leche» → ["no me gusta el arroz con leche","arroz con leche"] | Arroz con leche:bloq Leche entera:ok
+ok  [ex] «no puedo consumir productos con leche» → ["no puedo consumir productos con leche","leche"] | Leche entera:bloq Papa:ok
+ok  [ex] «nada que tenga cebolla» → ["nada que tenga cebolla","cebolla"] | Cebolla:bloq Papa:ok
+ok  [ex] «cosas con ajo» → ["cosas con ajo","ajo"] | Ajo:bloq Papa:ok
+ok  [ex] «derivados del cerdo» → ["derivados del cerdo","cerdo"] | Lomo de cerdo:bloq Pollo:ok
+ok  [al] «🍤» → ["🍤","camaron"] | Camarón:bloq Arroz:ok
+ok  [al] «🥐» → ["🥐","croissant"] | Croissant:bloq Arroz:ok
+ok  [al] «lehce» → ["lehce","leche"] | Leche entera:bloq Arroz:ok
+ok  [al] «alergia a todo lo que tenga maní» → ["alergia a todo lo que tenga maní","mani"] | Maní:bloq Arroz:ok
+ok  [al] «frutos de cáscara» → ["frutos de cáscara"] | Nueces:bloq Arroz:ok
+ok  [ex] «no consumir carne de cerdo» → ["no consumir carne de cerdo","carne de cerdo"] | Lomo de cerdo:bloq Pollo:ok
+ok  [al] «alergia al maní (anafilaxia)» → ["alergia al maní (anafilaxia)","mani"] | Maní:bloq Arroz:ok
+ok  [al] «huevo (crudo)» → ["huevo (crudo)","huevo"] | Huevo:bloq Tomate crudo:ok
+fallas 0 / 39

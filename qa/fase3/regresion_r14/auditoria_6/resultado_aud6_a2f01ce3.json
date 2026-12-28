@@ -1,0 +1,1679 @@
+{
+ "ronda": 14,
+ "auditoria": "auditoría independiente de la ronda 13 del PR #4 (1ca00aa + 5f4ea17), R13-AUD-01 … R13-AUD-10",
+ "app": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/snapO/app",
+ "app_es_repo": false,
+ "html_sha256": "a2f01ce361c1be61be9f46f929d433dfcc7f9dc3e7a5a52818f2394ad931a47f",
+ "html_bytes": 1048271,
+ "sw_sha256": "d1b701eb89070ceeac89e47e522af5704a5e48c59e2851bc543c73c6b212c407",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "a2f01ce361c1be61be9f46f929d433dfcc7f9dc3e7a5a52818f2394ad931a47f"
+  },
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/fotos_propias/min/barros-luco.jpg",
+   "sha256": "03432223905481436e54dd786ed4c7769c2f9086b20c8106d98e39b6bc82c315"
+  },
+  {
+   "archivo": "datos/fotos_propias/min/fideos-brocoli-ajo.jpg",
+   "sha256": "4f03db1bf07189f0ec86c043e5faddc34ef1945663e2bb5e45d428b94be9d4f8"
+  },
+  {
+   "archivo": "datos/fotos_propias/min/omelette-espinaca-gouda.jpg",
+   "sha256": "2c18e0433fca558160ff01f34cf11313873ee38fc5a787516c210e502bff4020"
+  },
+  {
+   "archivo": "datos/fotos_propias/min/omelette-pimenton-gouda.jpg",
+   "sha256": "0d610fae12076815e02a424e38b3f1669ebdcbf9372486fe33c7f26c35d19979"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  }
+ ],
+ "commit_repo": "b193616d021931ec1759399650c1c43afbe18dd9",
+ "html_igual_a_commit": false,
+ "worker": {
+  "archivo": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/snapO/worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "copia externa (ver archivo)"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda14.mjs",
+   "sha256": "d65da3f6ba25c686e1ab66d29405ebc46a9baf13eed8cbacf351286a3f8644b9"
+  },
+  {
+   "archivo": "qa/fase3/r14/01_seguridad.mjs",
+   "sha256": "813e420f34fb1db97c2a2b4b57a91f068e76def45819e302dab5b58b9c40555e"
+  },
+  {
+   "archivo": "qa/fase3/r14/02_alcance.mjs",
+   "sha256": "afba8537cda9fb085a93c174a7f61a6ec4cf59fdfd71149d20a243369bd18afc"
+  },
+  {
+   "archivo": "qa/fase3/r14/03_inventario.mjs",
+   "sha256": "5974fee8fedecd5dab9aaa436c534de8a3efbafe029b6cc70da7407c6b45a649"
+  },
+  {
+   "archivo": "qa/fase3/r14/04_planificador.mjs",
+   "sha256": "0c0741b5c0bb41f85c9af29d65e20e2d685e33403208054f85e87db3635cce08"
+  },
+  {
+   "archivo": "qa/fase3/r14/05_persistencia.mjs",
+   "sha256": "83b670c76a043d325de56bdb0634777555178ebf71196c5806fd2b378636246f"
+  },
+  {
+   "archivo": "qa/fase3/r14/06_textos.mjs",
+   "sha256": "38c75e76e04e5cdf33a90091fb14423301379f75db24859642bf262a35737bef"
+  },
+  {
+   "archivo": "qa/fase3/r14/07_auditoria.mjs",
+   "sha256": "b392b852b94154f594f9206ddff9cbdaf00717973f61144f000f55a94925e4ea"
+  },
+  {
+   "archivo": "qa/fase3/r14/08_auditoria2.mjs",
+   "sha256": "cff5504a486ff5062dc7d35e4ca9a166c34150b735cf422de9cf507ca20acc22"
+  },
+  {
+   "archivo": "qa/fase3/r14/09_auditoria3.mjs",
+   "sha256": "a7dedc7f4e3982c91cc5f61081495dc5485041f3996d318c411a6bc9d03f19c1"
+  },
+  {
+   "archivo": "qa/fase3/r14/10_auditoria4.mjs",
+   "sha256": "562ab53efbed6fd4226d8c02159558f69ea4b6e2efcdc05f8a065ca96ec683ad"
+  },
+  {
+   "archivo": "qa/fase3/r14/11_auditoria5.mjs",
+   "sha256": "bec5074e70489f7fda92428e97c0063fd516daba071a2327e649da4f0dee87bd"
+  },
+  {
+   "archivo": "qa/fase3/r14/12_auditoria6.mjs",
+   "sha256": "78614b01a92c9b12d76aa53896b6269439f590a0dd75b4a2330111137f33c3b4"
+  },
+  {
+   "archivo": "qa/fase3/r14/13_auditoria6d.mjs",
+   "sha256": "92dd0283aa66a016c72b111e48e9ce07c581e99bee897d38ddbe4ca31522dcbb"
+  },
+  {
+   "archivo": "qa/fase3/r14/14_auditoria6f.mjs",
+   "sha256": "a342148bb7cbd2eba46d2f3c9d6c603d75081ea55061aa7799684f6f47774abd"
+  },
+  {
+   "archivo": "qa/fase3/r14/15_auditoria6g.mjs",
+   "sha256": "dadbabd799453fdbbb85db08043585c96de9aa3e318bb361127189bb0a728236"
+  },
+  {
+   "archivo": "qa/fase3/r14/16_auditoria6h.mjs",
+   "sha256": "1ab6e35434cd50c2cfc4a4a2017292121629975634910ab8be8aca5d3b06a9e1"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5796",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-28T14:49:25.021Z",
+  "fin": "2026-12-28T14:52:22.805Z"
+ },
+ "resumen": {
+  "FAIL": 8
+ },
+ "comprobaciones": {
+  "total": 45,
+  "FAIL": 32,
+  "PASS": 13
+ },
+ "grupos": [
+  {
+   "id": "AUD6A-R14",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "AUD6.A1 alergia «Alergia (kiwi)», «Alergia al kiwi (y frutilla)» ×2, «Alérgico/a al kiwi», «Alergia al kiwi y a la frutilla» ×2, «No tolero alimentos con kiwi» → bloquean nombrando kiwi o frutilla (7 escenarios)",
+     "ok": false,
+     "detalle": {
+      "a": [
+       [],
+       "kiwi"
+      ],
+      "b": [
+       [
+        "contiene kiwi"
+       ],
+       "kiwi"
+      ],
+      "c": [
+       [],
+       "frutilla"
+      ],
+      "d": [
+       [],
+       "kiwi"
+      ],
+      "e": [
+       [
+        "contiene kiwi"
+       ],
+       "kiwi"
+      ],
+      "f": [
+       [],
+       "frutilla"
+      ],
+      "g": [
+       [],
+       "kiwi"
+      ]
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6.A2 alias: «Cacahuete» → maní; «Soja» → tofu; «Ajonjolí» → tahini; «caseína» → queso; «lactoalbúmina» → leche; «lactoglobulina» → yogur; alergia leche con ingrediente «lactoalbúmina»; alergia huevo con «lisozima» (8)",
+     "ok": false,
+     "detalle": {
+      "a": [
+       [],
+       "cacahuete"
+      ],
+      "b": [
+       [
+        "composicion desconocida (tofu): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+       ],
+       "soja"
+      ],
+      "c": [
+       [
+        "producto envasado sin revisar (tahini): revisa su etiqueta y las trazas y marcalo en alimentos"
+       ],
+       "ajonjoli"
+      ],
+      "d": [
+       [
+        "composicion desconocida (queso gauda): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+       ],
+       "caseina"
+      ],
+      "e": [
+       [],
+       "lactoalbumina"
+      ],
+      "f": [
+       [
+        "composicion desconocida (yogur natural): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+       ],
+       "lactoglobulina"
+      ],
+      "g": [
+       [],
+       "leche"
+      ],
+      "h": [
+       [],
+       "huevo"
+      ]
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6.A3 exclusión «No comer arroz», «No comer nada con leche», «Evitar alimentos con huevo», «Sin productos de cerdo» (lomo y chuleta de chancho), «No comer alimentos con maní», «No como palta ni tampoco kiwi» (palta y kiwi) → bloquean (8)",
+     "ok": false,
+     "detalle": {
+      "a": [
+       [],
+       "arroz"
+      ],
+      "b": [
+       [],
+       "leche"
+      ],
+      "c": [
+       [],
+       "huevo"
+      ],
+      "d": [
+       [],
+       "cerdo"
+      ],
+      "e": [
+       [
+        "composicion desconocida (chuleta de chancho): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+       ],
+       "cerdo"
+      ],
+      "f": [
+       [],
+       "mani"
+      ],
+      "g": [
+       [
+        "tiene palta (integrante qa6 no lo come)"
+       ],
+       "palta"
+      ],
+      "h": [
+       [],
+       "kiwi"
+      ]
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6.A3b disgusto «no puedo consumir productos con leche» y «nada que tenga cebolla» → bloquean la leche y la cebolla; disgusto «no me gusta el arroz con leche» bloquea la PREPARACIÓN «arroz con leche» (3)",
+     "ok": false,
+     "detalle": {
+      "a": [
+       [],
+       "leche"
+      ],
+      "b": [
+       [],
+       "cebolla"
+      ],
+      "c": [
+       [
+        "tiene arroz con leche (no te gusta)"
+       ],
+       "arroz con leche"
+      ]
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6.A4 CONTROL: «no me gusta el arroz con leche» deja la leche entera; «No comer nada con leche» deja la papa; «no tomo té» deja el tomate; «huevo (crudo)» deja el tomate crudo; «Alergia al kiwi (grave)» deja la manzana; «Cacahuete» deja el arroz; «Soja» deja los porotos negros; «No como palta ni tampoco kiwi» deja la manzana (8)",
+     "ok": true,
+     "detalle": {
+      "a": [
+       [],
+       ""
+      ],
+      "b": [
+       [],
+       ""
+      ],
+      "c": [
+       [],
+       ""
+      ],
+      "d": [
+       [],
+       ""
+      ],
+      "e": [
+       [],
+       ""
+      ],
+      "f": [
+       [],
+       ""
+      ],
+      "g": [
+       [],
+       ""
+      ],
+      "h": [
+       [],
+       ""
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6.A5 alergia «🫕» (emoji desconocido) y exclusión «xqzwv» de un integrante → el estado del plan avisa «No reconocí» y no aprueba; alergia «lehce» → avisa «leído como leche» y protege de la leche",
+     "ok": false,
+     "detalle": "error: page.evaluate: ReferenceError: marcaNoLeidas is not defined",
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6.A5b CONTROL: alergias «maní», «Alergia al kiwi», «🥜» y exclusión «No comer arroz» → nada «no reconocido», el estado no cambia (1)",
+     "ok": false,
+     "detalle": "error: page.evaluate: ReferenceError: marcaNoLeidas is not defined",
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6.A5c el aviso llega a la pantalla: con alergia «🫕», «Semana» muestra «No reconocí «🫕»» en el estado del plan",
+     "ok": false,
+     "detalle": {
+      "t": " Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Además, la compra supera tu máximo en al menos $63.538: no encontré un plan adecuado dentro de tu presupuesto con esta búsqueda (no es prueba de que no exista). No reduje las porciones para cuadrar el presupuesto. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína "
+     },
+     "clase": "FAIL"
+    }
+   ],
+   "ms": 6785
+  },
+  {
+   "id": "AUD6B-R14",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "AUD6.B1 tabla USDA, alergia maní: kielbasa frita en sartén, pepperoni de pavo Hormel, mortadela y salame Oscar Mayer, muffins Thomas, panqueques Van's, croissant, pudín de arroz, bratwurst, carne curada, salame, pepperoni → NO compatibles por «producto envasado sin revisar» (12)",
+     "ok": false,
+     "detalle": {
+      "fdc:173878": [],
+      "fdc:174593": [],
+      "fdc:174589": [],
+      "fdc:172947": [],
+      "fdc:167515": [],
+      "fdc:167601": [],
+      "fdc:174988": [],
+      "fdc:168782": [],
+      "fdc:171620": [],
+      "fdc:170200": [],
+      "fdc:172935": [],
+      "fdc:174575": []
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6.B1b más de la misma clase: carne de cerdo «with added solution» (fdc:169184), pavo ahumado (fdc:167709), waffles (fdc:175038), mayonesa (fdc:168115), mantequilla de maní con alergia a soya (fdc:2262072), leche de soya (fdc:172456) con alergia a leche, dulces (fdc:167991), salchicha «beerwurst» (fdc:172961) → NO compatibles (8)",
+     "ok": false,
+     "detalle": {
+      "a": [],
+      "b": [],
+      "c": [],
+      "d": [],
+      "e": [],
+      "f": [],
+      "g": [
+       "puede contener mani (los chocolates y dulces suelen llevar leche, soya o trazas de mani y frutos secos; revisa la etiqueta)"
+      ],
+      "h": []
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6.B2 CONTROL, alergia maní: chuleta de cerdo frita en sartén (fdc:168293), pollo molido dorado (fdc:171117), vacuno molido dorado (fdc:169473), bife NY strip (fdc:2727572), trigo KAMUT (fdc:169744), kiwi ZESPRI (fdc:168211), manteca de cerdo (fdc:171401), azúcar granulada (fdc:169655), chirimoya «custard-apple» (fdc:171723?), repollo «danish» (fdc:169975) → compatibles",
+     "ok": true,
+     "detalle": {
+      "fdc:168293": [],
+      "fdc:171117": [],
+      "fdc:169473": [],
+      "fdc:2727572": [],
+      "fdc:169744": [],
+      "fdc:168211": [],
+      "fdc:171401": [],
+      "fdc:169655": [],
+      "fdc:171725": [],
+      "fdc:169335": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6.B3 catálogo SIN cargar: alimento «Bocaditos dorados» con ref fdc:999999999 y fuente «… FDC 999999999», alergia maní → NO compatible (no se puede comprobar la procedencia); con el catálogo cargado, el bife NY strip real sigue compatible",
+     "ok": false,
+     "detalle": {
+      "falso": [],
+      "real": []
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6.B4 al terminar de cargar el catálogo se vacía la memoria de seguridad (un resultado calculado sin catálogo no queda guardado)",
+     "ok": false,
+     "detalle": {
+      "queda": true,
+      "estado": "listo"
+     },
+     "clase": "FAIL"
+    }
+   ],
+   "ms": 564
+  },
+  {
+   "id": "AUD6C-R14",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "AUD6C.C1 revisión hecha con el envase de 500 g; el producto cambia a 1.000 g: deja de ofrecerse en las 6 rutas, también cuando la tienda NO publica el tamaño (y con el tamaño publicado). Control: antes del cambio se ofrece en las 6",
+     "ok": false,
+     "detalle": {
+      "antes": {
+       "directo": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true,
+       "sustituto": true
+      },
+      "sinTam": {
+       "directo": false,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true,
+       "sustituto": false
+      },
+      "conTam": {
+       "directo": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": true,
+       "sustituto": false
+      }
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6C.C1c la FICHA del producto (lo que reciben todas las rutas) no lleva la revisión de 500 g cuando hoy es de 1.000 g: no la copia y dice por qué (sin depender de que otra capa la vuelva a revisar). Control: antes del cambio sí la lleva",
+     "ok": false,
+     "detalle": {
+      "antes": true,
+      "despues": true,
+      "motivo": null
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6C.C2 galletas con VARIEDAD «con maní» (y etiqueta revisada para maní, que no puede borrar lo que dice la variedad): bloqueadas en las 6 rutas y el motivo de la tarjeta nombra el maní. Control: la misma con variedad «con avena» se ofrece en las 6",
+     "ok": false,
+     "detalle": {
+      "conMani": {
+       "directo": false,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true,
+       "sustituto": false
+      },
+      "motivo": null,
+      "control": {
+       "directo": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true,
+       "sustituto": true
+      }
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6C.C2b cambiar la VARIEDAD después de revisar («sabor vainilla» → «sabor frutos rojos») deja la revisión sin valor (otra composición); un cambio solo de formato («Sabor Vainilla») no",
+     "ok": false,
+     "detalle": {
+      "v0": true,
+      "vFormato": true,
+      "vOtra": true,
+      "motivo": null
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6C.C2c control de compatibilidad: un alimento SIN variedad revisado con la regla anterior sigue vigente (la huella no cambia para quien no tiene variedad: no se invalidan revisiones en bloque)",
+     "ok": true,
+     "detalle": {
+      "igualAntes": true,
+      "vigente": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6C.C3 unión de A (500 g, revisión vigente de 500 g) con B (ya es de 1.000 g y conserva la revisión ANTIGUA de 500 g): en los DOS órdenes no queda revisión vigente y el producto no se ofrece en ninguna ruta",
+     "ok": false,
+     "detalle": {
+      "ab": {
+       "rev": true,
+       "vigente": true,
+       "rutas": {
+        "directo": true,
+        "tarjeta": true,
+        "filtro": true,
+        "compra": true,
+        "ficha": true,
+        "sustituto": true
+       }
+      },
+      "ba": {
+       "rev": true,
+       "vigente": false,
+       "rutas": {
+        "directo": false,
+        "tarjeta": true,
+        "filtro": true,
+        "compra": true,
+        "ficha": true,
+        "sustituto": false
+       }
+      },
+      "mismaRev": true,
+      "versiones": [
+       "1yvprld1a1wplq",
+       "1yvprld1a1wplq"
+      ],
+      "origen": [
+       "1yvprld1a1wplq",
+       "1yvprld1a1wplq"
+      ]
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6C.C3b control: A y B de 500 g con revisiones vigentes de 500 g (maní) → en los dos órdenes queda la MISMA revisión vigente y se ofrece en las 6 rutas",
+     "ok": true,
+     "detalle": {
+      "ab": {
+       "rev": true,
+       "vigente": true,
+       "rutas": {
+        "directo": true,
+        "tarjeta": true,
+        "filtro": true,
+        "compra": true,
+        "ficha": true,
+        "sustituto": true
+       }
+      },
+      "ba": {
+       "rev": true,
+       "vigente": true,
+       "rutas": {
+        "directo": true,
+        "tarjeta": true,
+        "filtro": true,
+        "compra": true,
+        "ficha": true,
+        "sustituto": true
+       }
+      },
+      "mismaRev": true,
+      "versiones": [
+       "t370m21gi534k",
+       "t370m21gi534k"
+      ],
+      "origen": [
+       "t370m21gi534k",
+       "t370m21gi534k"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6C.C3c la unión NO recalcula la huella: las dos revisiones valen solo por la versión normalizada (el nombre cambió de mayúsculas después de revisar); la revisión unida conserva la huella que se revisó, no la del texto de hoy",
+     "ok": false,
+     "detalle": {
+      "ab": {
+       "rev": false,
+       "vigente": false,
+       "rutas": {
+        "directo": false,
+        "tarjeta": false,
+        "filtro": false,
+        "compra": false,
+        "ficha": false,
+        "sustituto": false
+       }
+      },
+      "ba": {
+       "rev": false,
+       "vigente": false,
+       "rutas": {
+        "directo": false,
+        "tarjeta": false,
+        "filtro": false,
+        "compra": false,
+        "ficha": false,
+        "sustituto": false
+       }
+      },
+      "mismaRev": true,
+      "versiones": [
+       null,
+       null
+      ],
+      "origen": [
+       "zi0uafwh2l6m",
+       "zi0uafwh2l6m"
+      ],
+      "hoy": "i0b5zs14mr0aq"
+     },
+     "clase": "FAIL"
+    }
+   ],
+   "ms": 290
+  },
+  {
+   "id": "AUD6E-R14",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "AUD6E.E0 control: la semana armada por el planificador (adulto) es generada, válida, segura, COMPLETA y con cobertura estimada; la adecuación sigue sin confirmar (protocolo apagado) y no dice «apto»",
+     "ok": false,
+     "detalle": {
+      "estado": "no_confirmado",
+      "aprobado": false,
+      "valido": true,
+      "motivos": [],
+      "ep": {
+       "generado": true,
+       "valido": true,
+       "economico": "dentro",
+       "desembolso": 63776,
+       "adecuacion": "UNKNOWN"
+      },
+      "noValido": false,
+      "completoUI": null,
+      "comidas": 28
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6E.E1 semana VACÍA (se armó y después se vaciaron todas las comidas): NO es un plan válido (motivo «semana vacía»), no generado, no completa, sin cobertura, no aprobada y la tarjeta lo dice",
+     "ok": false,
+     "detalle": {
+      "estado": "incompleto",
+      "aprobado": false,
+      "valido": true,
+      "motivos": [],
+      "ep": {
+       "generado": false,
+       "valido": true,
+       "economico": "dentro",
+       "desembolso": 0,
+       "adecuacion": "UNKNOWN"
+      },
+      "noValido": false,
+      "completoUI": null,
+      "comidas": 0
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6E.E2 semana INCOMPLETA (quedan 2 de las comidas): estado «incompleto», no completa y SIN cobertura suficiente (aunque su estructura sea válida), no aprobada; la tarjeta dice «incompleta»",
+     "ok": false,
+     "detalle": {
+      "estado": "incompleto",
+      "aprobado": false,
+      "valido": true,
+      "motivos": [],
+      "ep": {
+       "generado": true,
+       "valido": true,
+       "economico": "dentro",
+       "desembolso": 7602,
+       "adecuacion": "UNKNOWN"
+      },
+      "noValido": false,
+      "completoUI": null,
+      "comidas": 2
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6E.E3 perfil PROTEGIDO (menor de 12): una semana con la MISMA energía pero sin la proteína de la semana de referencia NO pasa como cobertura mantenida (antes solo se miraban las calorías). Control: la misma semana contra sí misma sí",
+     "ok": false,
+     "detalle": {
+      "seguro": true,
+      "kcal": [
+       200,
+       200
+      ],
+      "prot": [
+       40,
+       0
+      ],
+      "cobBaja": true,
+      "okBaja": true,
+      "motivos": [],
+      "cobIgual": true
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6E.E3b perfil PROTEGIDO (embarazo): misma regla (energía igual, proteína menor → no se mantiene la cobertura)",
+     "ok": false,
+     "detalle": {
+      "seguro": true,
+      "kcal": [
+       200,
+       200
+      ],
+      "prot": [
+       40,
+       0
+      ],
+      "cobBaja": true,
+      "okBaja": true,
+      "motivos": [],
+      "cobIgual": true
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6E.E3c adulto con metas: la semana con la misma energía y sin proteína tampoco mantiene la cobertura (control independiente del camino con metas)",
+     "ok": true,
+     "detalle": {
+      "seguro": false,
+      "kcal": [
+       200,
+       200
+      ],
+      "prot": [
+       40,
+       0
+      ],
+      "cobBaja": false,
+      "okBaja": false,
+      "motivos": [
+       "cobertura"
+      ],
+      "cobIgual": true
+     },
+     "clase": "PASS"
+    }
+   ],
+   "ms": 11828
+  },
+  {
+   "id": "AUD6D-R14",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "AUD6D.D1 (caso del mandato) lote de 100 g a $500; dos equipos sin conexión registran 100 g cada uno para dos comidas del plan; al sincronizar: NO se acreditan 200 g (falta 1 envase: pendiente $500 en lista, cotización y finanzas), se conservan los DOS eventos, el lote queda POR REVISAR, no se usa como stock y la despensa lo muestra",
+     "ok": false,
+     "detalle": {
+      "a": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para almuerzo del lunes de tu plan)."
+      },
+      "b": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para cena del lunes de tu plan)."
+      },
+      "evA": 1,
+      "evB": 1,
+      "r": {
+       "pendiente": 0,
+       "items": [
+        {
+         "g": 100,
+         "costo": 500,
+         "extra": false
+        }
+       ],
+       "cotiza": 0,
+       "finPendiente": 0,
+       "lotes": [
+        {
+         "cant": 0,
+         "exceso": 100,
+         "revisar": true,
+         "consumos": 2,
+         "planUsos": 2
+        }
+       ],
+       "stock": [],
+       "despensaDice": false
+      }
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6D.D1b lo mismo en el orden inverso de sincronización (B+A): mismo resultado ($500, dos eventos, por revisar)",
+     "ok": false,
+     "detalle": {
+      "a": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para almuerzo del lunes de tu plan)."
+      },
+      "b": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para cena del lunes de tu plan)."
+      },
+      "evA": 1,
+      "evB": 1,
+      "r": {
+       "pendiente": 0,
+       "items": [
+        {
+         "g": 100,
+         "costo": 500,
+         "extra": false
+        }
+       ],
+       "cotiza": 0,
+       "finPendiente": 0,
+       "lotes": [
+        {
+         "cant": 0,
+         "exceso": 100,
+         "revisar": true,
+         "consumos": 2,
+         "planUsos": 2
+        }
+       ],
+       "stock": [],
+       "despensaDice": false
+      }
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6D.D2 control SIN conflicto: el mismo lote de 100 g se cocina solo para el almuerzo y el plan también pide la cena (100 g): pendiente $500 (la cena), la despensa no dice «por revisar»",
+     "ok": true,
+     "detalle": {
+      "c": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para almuerzo del lunes de tu plan)."
+      },
+      "r": {
+       "pendiente": 500,
+       "items": [
+        {
+         "g": 100,
+         "costo": 500,
+         "extra": false
+        },
+        {
+         "g": 100,
+         "costo": 500,
+         "extra": true
+        }
+       ],
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lotes": [
+        {
+         "cant": 0,
+         "exceso": 0,
+         "revisar": false,
+         "consumos": 1,
+         "planUsos": 1
+        }
+       ],
+       "stock": [],
+       "despensaDice": false
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6D.D3 control (caso positivo del mandato): se compró 100 g a $500, se consumieron 100 g FUERA del plan y el plan vuelve a pedir 100 g → pendiente $500, no $0",
+     "ok": true,
+     "detalle": {
+      "c": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+      },
+      "r": {
+       "pendiente": 500,
+       "items": [
+        {
+         "g": 100,
+         "costo": 500,
+         "extra": false
+        },
+        {
+         "g": 100,
+         "costo": 500,
+         "extra": true
+        }
+       ],
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lotes": [
+        {
+         "cant": 0,
+         "exceso": 0,
+         "revisar": false,
+         "consumos": 1,
+         "planUsos": 0
+        }
+       ],
+       "stock": [],
+       "despensaDice": false
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6D.D4 control: el lote intacto cubre la comida ($0) y el almuerzo cocinado PARA el plan no se vuelve a pedir ($0)",
+     "ok": true,
+     "detalle": {
+      "r0": {
+       "pendiente": 0,
+       "items": [
+        {
+         "g": 100,
+         "costo": 500,
+         "extra": false
+        }
+       ],
+       "cotiza": 0,
+       "finPendiente": 0,
+       "lotes": [
+        {
+         "cant": 100,
+         "exceso": 0,
+         "revisar": false,
+         "consumos": 0,
+         "planUsos": 0
+        }
+       ],
+       "stock": [
+        100
+       ],
+       "despensaDice": false
+      },
+      "r": {
+       "c": {
+        "ok": true,
+        "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para almuerzo del lunes de tu plan)."
+       },
+       "r": {
+        "pendiente": 0,
+        "items": [
+         {
+          "g": 100,
+          "costo": 500,
+          "extra": false
+         }
+        ],
+        "cotiza": 0,
+        "finPendiente": 0,
+        "lotes": [
+         {
+          "cant": 0,
+          "exceso": 0,
+          "revisar": false,
+          "consumos": 1,
+          "planUsos": 1
+         }
+        ],
+        "stock": [],
+        "despensaDice": false
+       }
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6D.D5 receta REEMPLAZADA después de cocinar: se cocinó el almuerzo del plan (100 g) y después ese almuerzo se cambia por OTRA receta que también usa 100 g de arroz: el arroz ya está en el plato anterior → pendiente $500 (antes $0)",
+     "ok": false,
+     "detalle": {
+      "c": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para almuerzo del lunes de tu plan)."
+      },
+      "r": {
+       "pendiente": 0,
+       "items": [
+        {
+         "g": 100,
+         "costo": 500,
+         "extra": false
+        }
+       ],
+       "cotiza": 0,
+       "finPendiente": 0,
+       "lotes": [
+        {
+         "cant": 0,
+         "exceso": 0,
+         "revisar": false,
+         "consumos": 1,
+         "planUsos": 1
+        }
+       ],
+       "stock": [],
+       "despensaDice": false
+      }
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6D.D5b control: cocinado para el plan y la MISMA receta sigue en ese almuerzo (solo se cambió y se volvió a poner): $0",
+     "ok": true,
+     "detalle": {
+      "c": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para almuerzo del lunes de tu plan)."
+      },
+      "r": {
+       "pendiente": 0,
+       "items": [
+        {
+         "g": 100,
+         "costo": 500,
+         "extra": false
+        }
+       ],
+       "cotiza": 0,
+       "finPendiente": 0,
+       "lotes": [
+        {
+         "cant": 0,
+         "exceso": 0,
+         "revisar": false,
+         "consumos": 1,
+         "planUsos": 1
+        }
+       ],
+       "stock": [],
+       "despensaDice": false
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6D.D6 ejemplo del propietario con el motor del período y el de la alternativa: $40.000, pagado $30.000, comprometido $8.000, alternativa $5.000 → usado 43000, exceso 3000, nunca «dentro»; presupuesto $0 con $1 de compra = excede (no es «sin límite»); sin presupuesto anotado = sin máximo (no «dentro»); precio desconocido = no exacto (nunca $0)",
+     "ok": true,
+     "detalle": {
+      "f": {
+       "total": 43000,
+       "exceso": 3000,
+       "estado": "excede",
+       "exacto": true
+      },
+      "alt": {
+       "total": 43000,
+       "exceso": 3000,
+       "estado": "excede",
+       "exacto": true
+      },
+      "cero": {
+       "total": 1,
+       "exceso": 1,
+       "estado": "excede",
+       "exacto": true
+      },
+      "sinMax": {
+       "total": 1000,
+       "exceso": null,
+       "estado": "sin_limite",
+       "exacto": true
+      },
+      "desc": {
+       "total": 1000,
+       "exceso": 0,
+       "estado": "incompleta",
+       "exacto": false
+      }
+     },
+     "clase": "PASS"
+    }
+   ],
+   "actual": {
+    "d1": {
+     "a": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para almuerzo del lunes de tu plan)."
+     },
+     "b": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para cena del lunes de tu plan)."
+     },
+     "evA": 1,
+     "evB": 1,
+     "r": {
+      "pendiente": 0,
+      "items": [
+       {
+        "g": 100,
+        "costo": 500,
+        "extra": false
+       }
+      ],
+      "cotiza": 0,
+      "finPendiente": 0,
+      "lotes": [
+       {
+        "cant": 0,
+        "exceso": 100,
+        "revisar": true,
+        "consumos": 2,
+        "planUsos": 2
+       }
+      ],
+      "stock": [],
+      "despensaDice": false
+     }
+    },
+    "d1b": {
+     "a": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para almuerzo del lunes de tu plan)."
+     },
+     "b": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para cena del lunes de tu plan)."
+     },
+     "evA": 1,
+     "evB": 1,
+     "r": {
+      "pendiente": 0,
+      "items": [
+       {
+        "g": 100,
+        "costo": 500,
+        "extra": false
+       }
+      ],
+      "cotiza": 0,
+      "finPendiente": 0,
+      "lotes": [
+       {
+        "cant": 0,
+        "exceso": 100,
+        "revisar": true,
+        "consumos": 2,
+        "planUsos": 2
+       }
+      ],
+      "stock": [],
+      "despensaDice": false
+     }
+    },
+    "d2": {
+     "c": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para almuerzo del lunes de tu plan)."
+     },
+     "r": {
+      "pendiente": 500,
+      "items": [
+       {
+        "g": 100,
+        "costo": 500,
+        "extra": false
+       },
+       {
+        "g": 100,
+        "costo": 500,
+        "extra": true
+       }
+      ],
+      "cotiza": 500,
+      "finPendiente": 500,
+      "lotes": [
+       {
+        "cant": 0,
+        "exceso": 0,
+        "revisar": false,
+        "consumos": 1,
+        "planUsos": 1
+       }
+      ],
+      "stock": [],
+      "despensaDice": false
+     }
+    },
+    "d3": {
+     "c": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+     },
+     "r": {
+      "pendiente": 500,
+      "items": [
+       {
+        "g": 100,
+        "costo": 500,
+        "extra": false
+       },
+       {
+        "g": 100,
+        "costo": 500,
+        "extra": true
+       }
+      ],
+      "cotiza": 500,
+      "finPendiente": 500,
+      "lotes": [
+       {
+        "cant": 0,
+        "exceso": 0,
+        "revisar": false,
+        "consumos": 1,
+        "planUsos": 0
+       }
+      ],
+      "stock": [],
+      "despensaDice": false
+     }
+    },
+    "d4": {
+     "r0": {
+      "pendiente": 0,
+      "items": [
+       {
+        "g": 100,
+        "costo": 500,
+        "extra": false
+       }
+      ],
+      "cotiza": 0,
+      "finPendiente": 0,
+      "lotes": [
+       {
+        "cant": 100,
+        "exceso": 0,
+        "revisar": false,
+        "consumos": 0,
+        "planUsos": 0
+       }
+      ],
+      "stock": [
+       100
+      ],
+      "despensaDice": false
+     },
+     "r": {
+      "c": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para almuerzo del lunes de tu plan)."
+      },
+      "r": {
+       "pendiente": 0,
+       "items": [
+        {
+         "g": 100,
+         "costo": 500,
+         "extra": false
+        }
+       ],
+       "cotiza": 0,
+       "finPendiente": 0,
+       "lotes": [
+        {
+         "cant": 0,
+         "exceso": 0,
+         "revisar": false,
+         "consumos": 1,
+         "planUsos": 1
+        }
+       ],
+       "stock": [],
+       "despensaDice": false
+      }
+     }
+    },
+    "d5": {
+     "c": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para almuerzo del lunes de tu plan)."
+     },
+     "r": {
+      "pendiente": 0,
+      "items": [
+       {
+        "g": 100,
+        "costo": 500,
+        "extra": false
+       }
+      ],
+      "cotiza": 0,
+      "finPendiente": 0,
+      "lotes": [
+       {
+        "cant": 0,
+        "exceso": 0,
+        "revisar": false,
+        "consumos": 1,
+        "planUsos": 1
+       }
+      ],
+      "stock": [],
+      "despensaDice": false
+     }
+    },
+    "d5b": {
+     "c": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para almuerzo del lunes de tu plan)."
+     },
+     "r": {
+      "pendiente": 0,
+      "items": [
+       {
+        "g": 100,
+        "costo": 500,
+        "extra": false
+       }
+      ],
+      "cotiza": 0,
+      "finPendiente": 0,
+      "lotes": [
+       {
+        "cant": 0,
+        "exceso": 0,
+        "revisar": false,
+        "consumos": 1,
+        "planUsos": 1
+       }
+      ],
+      "stock": [],
+      "despensaDice": false
+     }
+    },
+    "d6": {
+     "f": {
+      "total": 43000,
+      "exceso": 3000,
+      "estado": "excede",
+      "exacto": true
+     },
+     "alt": {
+      "total": 43000,
+      "exceso": 3000,
+      "estado": "excede",
+      "exacto": true
+     },
+     "cero": {
+      "total": 1,
+      "exceso": 1,
+      "estado": "excede",
+      "exacto": true
+     },
+     "sinMax": {
+      "total": 1000,
+      "exceso": null,
+      "estado": "sin_limite",
+      "exacto": true
+     },
+     "desc": {
+      "total": 1000,
+      "exceso": 0,
+      "estado": "incompleta",
+      "exacto": false
+     }
+    }
+   },
+   "ms": 1414
+  },
+  {
+   "id": "AUD6F-R14",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "AUD6F.F1 dos pestañas del mismo propietario: A falla al guardar lo recibido en «despensa» y B en «compras»; al recargar se conservan LAS DOS marcas; confirmar «despensa» suelta solo esa (tras recargar, «compras» sigue fallida)",
+     "ok": false,
+     "detalle": {
+      "a": "fallo",
+      "b": "fallo",
+      "vivoA": {
+       "despensa": "fallo",
+       "compras": "pendiente"
+      },
+      "vivoB": {
+       "despensa": "pendiente",
+       "compras": "fallo"
+      },
+      "tras": {
+       "despensa": "pendiente",
+       "compras": "fallo"
+      },
+      "conf": {
+       "despensa": "vacia",
+       "compras": "fallo"
+      },
+      "fin": {
+       "despensa": "vacia",
+       "compras": "fallo"
+      }
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6F.F1b la misma unión sin depender del aviso entre pestañas: otra pestaña ya guardó la marca de «despensa» y su aviso aún no llega; aquí falla «compras»: lo guardado queda con LAS DOS",
+     "ok": false,
+     "detalle": {
+      "b": "fallo",
+      "guardado": [
+       "compras"
+      ]
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6F.F2 la marca «falta subir» se pierde al combinar pestañas (A sella y sube DESPUÉS de la marca de A2 pero ANTES de que lleguen sus datos, y se cierra); A2 recarga: igual sube su cambio (evidencia de contenido) y el otro equipo lo recibe",
+     "ok": false,
+     "detalle": {
+      "sA": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 0
+      },
+      "marcaGuardada": false,
+      "s2": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 0
+      },
+      "sB": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 0
+      },
+      "enA2": 61616,
+      "enB": 40000
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6F.F2b control: sin ningún cambio, sincronizar dos veces no sube nada (la evidencia de contenido no fuerza subidas)",
+     "ok": true,
+     "detalle": {
+      "s1": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 0
+      },
+      "s2": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 0
+      }
+     },
+     "clase": "PASS"
+    }
+   ],
+   "ms": 9517
+  },
+  {
+   "id": "AUD6G-R14",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "AUD6G.G1 «Alergia al kiwi (y frutilla)» de una integrante: la receta con frutilla queda marcada en Semana, Inicio, Mes, Recetas y en el informe «Diario y semanal»; ninguna pantalla la llama apta",
+     "ok": false,
+     "detalle": {
+      "semana": false,
+      "inicio": false,
+      "mes": false,
+      "recetas": false,
+      "diario": false,
+      "aptoEnAlguna": false
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6G.G1b control: sin esa restricción, la misma receta no se marca en ninguna de esas pantallas",
+     "ok": true,
+     "detalle": {
+      "semana": false,
+      "inicio": false,
+      "mes": false,
+      "recetas": false,
+      "diario": false,
+      "aptoEnAlguna": false
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6G.G2 «Compartir receta» lleva el aviso genérico y no revela el nombre de la integrante ni su restricción; «Compartir lista» (con productos: no vacía) tampoco",
+     "ok": false,
+     "detalle": {
+      "aviso": false,
+      "receta": "🍽 Postre QA6G de frutillas\n1 porción(es) · 48 kcal y 1 g de proteína por porción\n\nIngredientes:\n• 150 g Frutilla\n\nPreparación:\n1. Lavar y servir.",
+      "fugaReceta": false,
+      "fugaLista": false,
+      "listaConArroz": true,
+      "lista": "🛒 Lista de compras — 04/01\n\n🥬 FRUTAS Y VERDURAS\n☐ Frutilla — 150 g (sin precio)\n\n🍞 PANADERÍA Y CEREALES\n☐ Arroz QA6G — 80 g (sin precio)\n\nTotal estimado: ≥ $0 · 2 sin precio\nPrecios de referencia: pueden cambiar en tienda."
+     },
+     "clase": "FAIL"
+    }
+   ],
+   "ms": 471
+  },
+  {
+   "id": "AUD6H-R14",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "AUD6H.H1 combinatoria 4 perfiles × 4 presupuestos × 4 frases = 64 escenarios: todos corren y todos cumplen las invariantes independientes",
+     "ok": false,
+     "detalle": {
+      "plan": 64,
+      "corridos": 64,
+      "fallas": [
+       {
+        "id": "adulto|sin_dato|No comer arroz",
+        "malos": [
+         "restricción: Jurel salteado a la chilena con arroz integral y brócoli ← Arroz, integral, grano largo, crudo | Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program) ; Jurel salteado a la chilena con arroz integral y coliflor al horno ← Arroz, integral, grano largo, crudo | Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program) ; Salmón al limón con arroz integral y brócoli ← Arroz, integral, grano largo, crudo | Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)"
+        ]
+       },
+       {
+        "id": "adulto|0|No comer arroz",
+        "malos": [
+         "restricción: Jurel salteado a la chilena con arroz integral y brócoli ← Arroz, integral, grano largo, crudo | Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program) ; Jurel salteado a la chilena con arroz integral y coliflor al horno ← Arroz, integral, grano largo, crudo | Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program) ; Salmón al limón con arroz integral y brócoli ← Arroz, integral, grano largo, crudo | Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)"
+        ]
+       },
+       {
+        "id": "adulto|15000|No comer arroz",
+        "malos": [
+         "restricción: Jurel salteado a la chilena con arroz integral y brócoli ← Arroz, integral, grano largo, crudo | Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program) ; Jurel salteado a la chilena con arroz integral y coliflor al horno ← Arroz, integral, grano largo, crudo | Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program) ; Salmón al limón con arroz integral y brócoli ← Arroz, integral, grano largo, crudo | Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)"
+        ]
+       },
+       {
+        "id": "adulto|sin_limite|No comer arroz",
+        "malos": [
+         "restricción: Jurel salteado a la chilena con arroz integral y brócoli ← Arroz, integral, grano largo, crudo | Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program) ; Jurel salteado a la chilena con arroz integral y coliflor al horno ← Arroz, integral, grano largo, crudo | Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program) ; Salmón al limón con arroz integral y brócoli ← Arroz, integral, grano largo, crudo | Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)"
+        ]
+       }
+      ],
+      "nFallas": 4,
+      "muestra": [
+       {
+        "id": "adulto|sin_dato|No comer arroz",
+        "n": 28,
+        "estado": "no_confirmado",
+        "eco": "no_verificable",
+        "des": 96862
+       },
+       {
+        "id": "adulto|15000|Alergia al maní",
+        "n": 28,
+        "estado": "no_confirmado",
+        "eco": "excede",
+        "des": 116267
+       },
+       {
+        "id": "menor|sin_dato|No comer nada con leche",
+        "n": 28,
+        "estado": "no_confirmado",
+        "eco": "no_verificable",
+        "des": 83812
+       },
+       {
+        "id": "menor|15000|Evitar alimentos con huevo",
+        "n": 28,
+        "estado": "no_confirmado",
+        "eco": "excede",
+        "des": 97190
+       },
+       {
+        "id": "embarazo|0|No comer arroz",
+        "n": 28,
+        "estado": "no_confirmado",
+        "eco": "excede",
+        "des": 67843
+       },
+       {
+        "id": "embarazo|sin_limite|Alergia al maní",
+        "n": 28,
+        "estado": "no_confirmado",
+        "eco": "sin_limite",
+        "des": 67843
+       },
+       {
+        "id": "lactancia|0|No comer nada con leche",
+        "n": 28,
+        "estado": "no_confirmado",
+        "eco": "excede",
+        "des": 83812
+       },
+       {
+        "id": "lactancia|sin_limite|Evitar alimentos con huevo",
+        "n": 28,
+        "estado": "no_confirmado",
+        "eco": "sin_limite",
+        "des": 97190
+       }
+      ]
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6H.H2 SEG_MEMO no guarda resultados viejos: el mismo producto cambia de resultado al agregar o quitar una alergia y al cambiar sus ingredientes, sin vaciar la memoria a mano",
+     "ok": true,
+     "detalle": {
+      "r0": true,
+      "r1": false,
+      "r2": false,
+      "r3": true,
+      "tam": 4
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6H.H3 la lectura guardada de una frase no queda vieja: «lehce» se lee como «leche»; si el vocabulario cambia (aparece un alimento «Lehce»), se vuelve a leer (ya no es un error de tipeo); al quitarlo, vuelve a «leche». Nadie puede modificar la lectura guardada",
+     "ok": false,
+     "detalle": "error: page.evaluate: ReferenceError: interpretaRestriccion is not defined",
+     "clase": "FAIL"
+    }
+   ],
+   "ms": 146827
+  }
+ ]
+}

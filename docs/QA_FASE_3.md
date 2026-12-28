@@ -2841,3 +2841,75 @@ control:
   - pytest 93 + 1 omitida.
 - Sospechas sin corregir: S17-01 … 06. Recomiendo con más fuerza **D16-01** (mostrar qué reconoció la app en cada alergia).
 - Es una autoauditoría: no reemplaza una auditoría externa.
+
+### 20.10 Auditoría 6: mandato de estabilización definitiva (R18-AUD-01 … 23)
+
+Base auditada por ChatGPT:
+- código `9fe5b46`, evidencia `b193616`;
+- HTML `a2f01ce3…`.
+
+Los textos de los hallazgos **no se entregaron**. Los reconstruí con la descripción de cada bloque del mandato (registro
+§14.1); si el texto real dice otra cosa, ese hallazgo queda pendiente de validación externa.
+
+Grupos nuevos: `AUD6A` … `AUD6H` (45 verificaciones), en `qa/fase3/r14/12_…16_*.mjs`.
+
+**Bloque A: restricciones escritas como frase (01, 02, 03, 06, 18, 19).**
+- Una sola lectura por palabras para toda la app: paréntesis, «alérgico/a», «y», verbos («no comer», «evitar»), cabezas
+  genéricas («alimentos con»), alias (cacahuete, soja, ajonjolí), proteínas de la leche y emojis.
+- Lo que no se entiende se avisa en el estado del plan, sin decir quién lo escribió.
+- Un plato («arroz con leche») excluye solo el plato.
+- Banco de 39 frases: base 30 fallas, rama 0.
+
+**Bloque B: elaborados de la tabla (04, 05, 10).**
+- Una regla documentada para las 8.194 entradas: 732 pasan a «preparación o procesado» y ninguna sale.
+- Incluye los 12 fdc obligatorios. Los controles siguen simples (cortes, KAMUT, ZESPRI).
+- Sin el catálogo cargado ya no se da por verificada la procedencia.
+
+**Bloque C: etiquetas (07, 08, 09).**
+- 500 → 1.000 g anula la revisión en todas las rutas.
+- La variedad «con maní» entra en la composición.
+- Unir A+B o B+A no recupera una revisión vieja.
+
+**Bloque D: inventario (11, 12, 13).**
+- Dos equipos con 100 g del mismo lote de 100 g no acreditan 200 g. Queda $500 pendiente, y en la despensa «cantidad por
+  revisar».
+- Lo cocinado se ata a la receta.
+- Ejemplo de $40.000: 43.000 usados, 3.000 de exceso. No era defecto; se agregó la prueba.
+
+**Bloque E: plan (14, 15).**
+- La semana vacía no es válida.
+- Estados separados: semana completa, cobertura, seguridad, etc.
+- Perfiles protegidos: misma energía con menos proteína ya no cuenta como suficiencia mantenida.
+
+**Bloque F: persistencia (16, 17).**
+- Las marcas de fallo de dos pestañas se suman.
+- El salto de «nada cambió» exige evidencia de contenido, no solo la hora.
+
+**Bloque G (20).**
+- La receta compartida lleva un aviso genérico que no revela datos.
+- Cinco pantallas consistentes.
+- D16-01 sigue como propuesta.
+
+**Bloque H (21, 22, 23).**
+- Conteo de escenarios.
+- Mutación: 17 de 17 mutantes detectados (dos sobrevivían a mis primeras pruebas y agregué C1c y F1b).
+- Combinatoria: 4 perfiles × 4 presupuestos × 4 frases = 64/64 (base 60/64).
+
+**Bloque I: rendimiento** sobre 1.560 recetas: motor 1.475 → 1.601 ms; semana 5.464 → 5.339 ms. HTML 1.080.067 bytes.
+
+Pendiente de validación externa:
+- MINSAL e ISP (no se pudieron abrir);
+- los textos R18-AUD reales;
+- navegadores y teléfonos reales;
+- revisión de nutricionista.
+
+Regresión con el HTML final (commit `437324c`, HTML `76b0f361…`, 1.080.067 bytes; detalle en el registro §14.11):
+- ronda14: 264 PASS + 1 NO_APLICA (en `1ca00aa`: 101 PASS / 163 FAIL);
+- grupos AUD6 en la base auditada `a2f01ce3`: 13/45;
+- ronda3 … ronda13 sin FAIL;
+- matriz 26/2 (C01, C02: calendario del PR #5);
+- pytest 93 + 1 omitida. La primera corrida tuvo 2 FAIL causados por esta ronda; los corregí en el arnés y en el fixture,
+  sin quitar aserciones (registro §14.9).
+
+El protocolo y `PROTO_MINIMO_GLOBAL` siguen apagados. Es una autoauditoría: no reemplaza una auditoría externa.
+

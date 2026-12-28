@@ -197,4 +197,6 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.142 | 14.ª ronda · auditoría 3 (autoauditoría): R15-AUD-01 … 07 (grupo AUD3-R14; QA_FASE_3.md §20.7) | Implementado y probado en qa/fase-3-p0; sin publicar | 4.141 |
 | 4.143 | 14.ª ronda · auditoría 4 (revisión de la auditoría 3): R16-AUD-01 … 06 (grupo AUD4-R14; QA_FASE_3.md §20.8) | Implementado y probado en qa/fase-3-p0; sin publicar | 4.142 |
 | 4.144 | 14.ª ronda · auditoría 5 (revisión de la auditoría 4): R17-AUD-01 … 08 (grupo AUD5-R14; QA_FASE_3.md §20.9) | Implementado y probado en qa/fase-3-p0; sin publicar | 4.143 |
+| 4.145 | 14.ª ronda · auditoría 6, mandato de estabilización: R18-AUD-01 … 23 (grupos AUD6A … AUD6H; QA_FASE_3.md §20.10; registro §14) | Implementado y probado en qa/fase-3-p0; sin publicar; textos de los hallazgos reconstruidos (pendiente de validación externa) | 4.144 |
+| 4.146 | D16-01: mostrar bajo cada campo de alergia o exclusión lo que la app entendió («Protegido: kiwi, frutilla» / «No reconocí: 🫕») | Requiere decisión del propietario (función nueva; propuesta en el registro §14.6) | 4.145 |
 | 4.138 | 14.ª ronda: versión de prueba para teléfono en HTTPS aislado con datos sintéticos (plan en RONDA14_REGISTRO.md §7) | Requiere autorización (despliegue) | 4.136 |
