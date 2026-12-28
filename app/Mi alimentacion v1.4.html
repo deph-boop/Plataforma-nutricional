@@ -1055,7 +1055,13 @@ const BASE_PESTANA = {};
    Al llegar una versión de otra pestaña que NO partió de lo último de esta, se une con la versión de partida común
    (uneTresVias) en vez de aplicarla encima; la unión se vuelve a guardar (una vez) para que las dos queden iguales. */
 const HIST_PESTANA = {}, META_PESTANA = {};
-function vioPestana(nm, raw){ BASE_PESTANA[nm] = raw; if(raw==null) return; const h = HIST_PESTANA[nm] = HIST_PESTANA[nm] || new Map();
+/* auditoría 7 (R19-AUD-18): registros que ESTA pestaña tuvo en memoria (al cargar, al recibir de otra pestaña o al sellar). Solo
+   un registro que estuvo aquí y ya no está es un BORRADO de aquí. Un sello sin su registro (la otra pestaña guarda la marca de
+   sincronización antes que los datos) no es evidencia de borrado: antes se sellaba una lápida falsa y el registro se perdía en la
+   cuenta. Es por pestaña y por cuenta (se vacía al cambiar de cuenta); no se guarda. */
+let VISTO_LOCAL = {};
+function anotaVistos(k, v){ try{ const st = VISTO_LOCAL[k] = VISTO_LOCAL[k] || new Set(); Object.keys(descompone(k, v)).forEach(c=>st.add(c)); }catch(_){} }
+function vioPestana(nm, raw){ BASE_PESTANA[nm] = raw; if(raw==null) return; try{ anotaVistos(nm, JSON.parse(raw)); }catch(_){} const h = HIST_PESTANA[nm] = HIST_PESTANA[nm] || new Map();
   h.set(hashTxt(raw), raw); while(h.size > 8) h.delete(h.keys().next().value); }
 /* 11.ª ronda (R10-04): una escritura que FALLA (almacenamiento lleno, navegador en modo restringido) ya no pasa en silencio:
    lo que no se guardó sigue marcado como pendiente (se reintenta) y la persona ve un aviso (una vez por minuto). */
@@ -1239,17 +1245,42 @@ var FALLO_SECCION = new Set();
    demás pestañas leen la marca nueva (evento «storage»). Lo que no se pudo escribir sigue en memoria (FALLO_SOLO_MEM). */
 let FALLO_SOLO_MEM = new Set();
 const claveFallo = () => ALM_PRE + DUENO + "/fallo_sec";
-function leeFalloGuardado(){ try{ const v = JSON.parse(localStorage.getItem(claveFallo()) || "[]"); return Array.isArray(v) ? v.filter(k=>CLAVES.includes(k)) : []; }catch(e){ return []; } }
-function persisteFallo(quita){
-  const g = new Set(leeFalloGuardado()); FALLO_SECCION.forEach(x=>g.add(x)); if(quita) g.delete(quita);
-  try{ if(g.size) localStorage.setItem(claveFallo(), JSON.stringify([...g])); else localStorage.removeItem(claveFallo()); FALLO_SOLO_MEM = new Set(); }
-  catch(e){ FALLO_SECCION.forEach(x=>{ if(x!==quita) FALLO_SOLO_MEM.add(x); }); }
-  FALLO_SECCION = new Set([...g, ...FALLO_SOLO_MEM].filter(x=>x!==quita)); }
-function cargaFallo(){ FALLO_SOLO_MEM = new Set(); FALLO_SECCION = new Set(leeFalloGuardado()); }
-/* se suelta solo la sección cuya copia recibida SÍ quedó guardada (aunque la marca la haya puesto otra pestaña) */
-const sueltaFallo = k => { const g = leeFalloGuardado().includes(k); if(FALLO_SECCION.delete(k) || g) persisteFallo(k); };
+/* auditoría 7 (R19-AUD-19): cada marca de fallo lleva el MOMENTO en que falló (reloj del equipo, el mismo para todas sus pestañas).
+   Una confirmación (lo recibido quedó guardado) suelta la marca solo si lo que confirma se RECIBIÓ después de ese fallo: una
+   confirmación antigua (otra pestaña que aplicaba una copia recibida antes) ya no borra un fallo más nuevo.
+   La LISTA de secciones (fallo_sec) sigue igual que antes, para que una pestaña con la versión anterior de la app la siga leyendo;
+   los momentos van aparte (fallo_sec_t). Manda la lista: una sección que no está en la lista no tiene fallo, aunque quede un
+   momento viejo; una sección de la lista sin momento (marcada por una versión anterior) vale momento 0. */
+let FALLO_T = {};
+const claveFalloT = () => claveFallo() + "_t";
+function leeFalloT(){ try{ const v = JSON.parse(localStorage.getItem(claveFallo()) || "[]"); let t = {};
+  try{ const x = JSON.parse(localStorage.getItem(claveFalloT()) || "{}"); if(x && typeof x==="object" && !Array.isArray(x)) t = x; }catch(_){}
+  const ks = Array.isArray(v) ? v : v && typeof v==="object" ? Object.keys(v) : [];   // un objeto (formato de prueba intermedio) también se lee
+  return Object.fromEntries(ks.filter(k=>CLAVES.includes(k)).map(k=>[k, typeof t[k]==="number" && isFinite(t[k]) ? t[k] : !Array.isArray(v) && typeof v[k]==="number" && isFinite(v[k]) ? v[k] : 0])); }catch(e){ return {}; } }
+function leeFalloGuardado(){ return Object.keys(leeFalloT()); }
+let RELOJ_FALLO = 0;
+const momentoFallo = () => { const t = Math.max(Date.now(), RELOJ_FALLO + 1); RELOJ_FALLO = t; return t; };
+function persisteFallo(quita, desde){
+  const g = leeFalloT(); FALLO_SECCION.forEach(x=>{ g[x] = Math.max(n(g[x]), n(FALLO_T[x])); });
+  if(quita && (desde==null || n(g[quita]) <= desde)) delete g[quita];
+  try{ if(Object.keys(g).length) localStorage.setItem(claveFallo(), JSON.stringify(Object.keys(g))); else localStorage.removeItem(claveFallo()); FALLO_SOLO_MEM = new Set(); }
+  catch(e){ FALLO_SECCION.forEach(x=>{ if(x!==quita || g[x]!==undefined) FALLO_SOLO_MEM.add(x); }); }
+  // los momentos, después de la lista: si no caben, la lista ya quedó (el fallo no se pierde) y esta pestaña los sigue teniendo en memoria
+  try{ const t = Object.fromEntries(Object.entries(g).filter(([, x])=>x > 0)); if(Object.keys(t).length) localStorage.setItem(claveFalloT(), JSON.stringify(t)); else localStorage.removeItem(claveFalloT()); }catch(e){}
+  const nuevo = new Set([...Object.keys(g), ...FALLO_SOLO_MEM].filter(x=>g[x]!==undefined || x!==quita));
+  FALLO_T = Object.fromEntries([...nuevo].map(x=>[x, Math.max(n(g[x]), n(FALLO_T[x]))])); FALLO_SECCION = nuevo; }
+function cargaFallo(){ FALLO_SOLO_MEM = new Set(); FALLO_T = leeFalloT(); FALLO_SECCION = new Set(Object.keys(FALLO_T)); }
+/* marca un fallo de la sección k (en este momento) */
+function marcaFallo(k){ FALLO_T[k] = momentoFallo(); FALLO_SECCION.add(k); persisteFallo(); }
+/* se suelta solo la sección cuya copia recibida SÍ quedó guardada (aunque la marca la haya puesto otra pestaña), y solo si se
+   recibió después del último fallo («desde»: momento en que se recibió lo que se confirma; sin dato, ahora) */
+const sueltaFallo = (k, desde) => { const t = leeFalloT(), d = desde==null ? Date.now() : desde, memo = FALLO_SECCION.has(k) && !(n(FALLO_T[k]) > d);
+  if(t[k]!==undefined && n(t[k]) > d) return false;
+  if(memo) FALLO_SECCION.delete(k); if(memo || t[k]!==undefined) persisteFallo(k, d); return true; };
 cargaFallo();
-addEventListener("storage", e=>{ try{ if(e.key===claveFallo()) FALLO_SECCION = new Set([...leeFalloGuardado(), ...FALLO_SOLO_MEM]); }catch(_){} });
+addEventListener("storage", e=>{ try{ if(e.key===claveFallo() || e.key===claveFalloT()){ const g = leeFalloT();
+  // manda la lista guardada (una sección soltada por otra pestaña se va); el momento es el mayor entre lo guardado y lo que esta pestaña sabe
+  FALLO_T = Object.fromEntries([...Object.keys(g), ...FALLO_SOLO_MEM].map(x=>[x, Math.max(n(g[x]), n(FALLO_T[x]))])); FALLO_SECCION = new Set(Object.keys(FALLO_T)); } }catch(_){} });
 function estadoSeccion(k){
   if(FALLO_SECCION.has(k)) return "fallo";
   if(SIN_DATOS_PROPIOS && SIN_DATOS_PROPIOS.has(k)) return "pendiente";
@@ -1317,6 +1348,7 @@ function cambiaDueno(nuevo){
   if(typeof SYNC_GEN!=="undefined") SYNC_GEN++;
   if(typeof SYNC_PROG!=="undefined") clearTimeout(SYNC_PROG);
   DUENO = nuevo; try{ localStorage.setItem(ALM_PRE + "dueno", nuevo); }catch(e){}
+  VISTO_LOCAL = {};   // R19-AUD-18: lo visto en memoria es de la cuenta anterior
   SIN_DATOS_PROPIOS.clear(); cargaFallo();   // 14.ª ronda (D.19): la marca de fallo es la de ESTA cuenta (guardada en su espacio)
   CLAVES.forEach(k=>{ const v = ALM.get(k), f = JSON.parse(JSON.stringify(S_FABRICA[k])); vioPestana(k, ALM.raw(k));
     if(v==null){ S[k] = f; SIN_DATOS_PROPIOS.add(k); } else S[k] = Array.isArray(f) || typeof f!=="object" ? v : Object.assign(f, v); });
@@ -6870,7 +6902,12 @@ function sellaLocal(k){
        (copia vieja, respaldo importado, otra versión) NO se revive: no se sella; la lápida gana y queda «por revisar» */
     if(!est[c] && tum[c] && !RESTAURA.has(k + "|" + c)){ anotaBorrado(k, c, v, "estaba eliminado y volvió a aparecer (copia anterior o respaldo): no se revivió"); revividos.push(c); return; }
     if(!est[c] || est[c][0]!==h){ SYNC.L = n(SYNC.L) + 1; est[c] = [h, SYNC.L, dev]; delete tum[c]; RESTAURA.delete(k + "|" + c); } });
-  Object.keys(est).forEach(c=>{ if(!(c in recs)){ SYNC.L = n(SYNC.L) + 1; tum[c] = [SYNC.L, dev]; delete est[c]; } });
+  const vistos = VISTO_LOCAL[k] = VISTO_LOCAL[k] || new Set();
+  /* auditoría 7 (R19-AUD-18): lápida SOLO si el registro estuvo en la memoria de esta pestaña y ya no está (borrado explícito
+     de aquí, atribuido a este equipo y a esta cuenta). Un sello sin su registro en memoria puede ser de otra pestaña cuyos datos
+     aún no llegan: se deja como está (no se sube ni registro ni lápida; cuando lleguen los datos, se sella normal). */
+  Object.keys(est).forEach(c=>{ if(!(c in recs) && vistos.has(c)){ SYNC.L = n(SYNC.L) + 1; tum[c] = [SYNC.L, dev]; delete est[c]; vistos.delete(c); } });
+  Object.keys(recs).forEach(c=>vistos.add(c));
   /* 8.ª ronda (R7-06): las lápidas ya NO caducan por la hora del teléfono (antes: 400 días por Date.now(); un equipo
      desconectado más tiempo, o con la hora adelantada, revivía lo eliminado). Se guardan compactas: [sello, equipo]. */
   Object.keys(tum).forEach(c=>{ if(tum[c].length > 2) tum[c] = [tum[c][0], tum[c][1]]; });
@@ -7465,6 +7502,8 @@ function restauraFotoSync(k){ if(!SYNC_FOTO || SYNC_FOTO.k!==k) return false; co
   SYNC_PARTES_K.forEach((c, i)=>{ if(v[i]==null){ if(SYNC[c]) delete SYNC[c][k]; } else (SYNC[c] = SYNC[c] || {})[k] = v[i]; });
   try{ guardaSync(); }catch(e){} return true; }
 function aplicaSeccion(k, v){ const antes = S[k]; exigeColaGuardada(k); aplicaSeccion0(k, v); if(S[k]!==antes) marcaBorradosAplicados(k); if(k==="prefs") reinyectaAvisos(); }   // R6-02: los avisos no se pierden al aplicar prefs
+/* auditoría 7 (R19-AUD-19): momento en que se RECIBIÓ lo que se está aplicando (la bajada de la cuenta lo fija; null = ahora) */
+let RECIBIDO_EN = null;
 function aplicaSeccion0(k, v){
   if(v===null || v===undefined) return;
   if(typeof CAMBIANDO_DUENO!=="undefined" && CAMBIANDO_DUENO) return;   // nunca se escribe en la cuenta que está entrando
@@ -7483,9 +7522,9 @@ function aplicaSeccion0(k, v){
     restauraFotoSync(k);   // 12.ª ronda (R12-NEW-01)
     /* 13.ª ronda (R12-03): lo que queda en memoria NO es lo recibido: la sección queda «fallida» (y, si nunca tuvo datos propios,
        sigue «pendiente»), para que ninguna regla la tome como evidencia */
-    if(eraPendiente && SIN_DATOS_PROPIOS) SIN_DATOS_PROPIOS.add(k); if(typeof FALLO_SECCION!=="undefined"){ FALLO_SECCION.add(k); persisteFallo(); }
+    if(eraPendiente && SIN_DATOS_PROPIOS) SIN_DATOS_PROPIOS.add(k); if(typeof marcaFallo==="function") marcaFallo(k);
     const e = new Error("No pude guardar en este teléfono lo recibido de «" + k + "» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."); e.almacenamiento = true; throw e; }
-  if(typeof sueltaFallo==="function") sueltaFallo(k);   // R12-03 · 14.ª ronda (D.19): solo después de guardar lo recibido
+  if(typeof sueltaFallo==="function") sueltaFallo(k, RECIBIDO_EN!=null ? RECIBIDO_EN : undefined);   // R12-03 · 14.ª ronda (D.19): solo después de guardar lo recibido · R19-AUD-19: y si se recibió después del fallo
 }
 function marcaCambioSync(claves){
   if(!SYNC.codigo || (typeof CAMBIANDO_DUENO!=="undefined" && CAMBIANDO_DUENO)) return;
@@ -7538,7 +7577,7 @@ function sincroniza(){
           if(revR){ const foto0 = JSON.stringify(descompone(k, S[k])), mod0 = SYNC_MOD[k]||0;
             const r = await apiSync2("/"+k, codigo); if(!vigente()) throw corta();
             if(r.status===409){ revs[k] = n(r.j.rev); continue; } if(!r.ok) throw new Error(r.j.error || "No se pudo bajar "+k+".");
-            rem = await descifraSync(r.j.partes.join(""), llave); if(!vigente()) throw corta(); base = r.j.rev;
+            const recibido = Date.now(); rem = await descifraSync(r.j.partes.join(""), llave); if(!vigente()) throw corta(); base = r.j.rev;
             SYNC.est[k] = {}; SYNC.tum[k] = Object.assign({}, rem.b||{});
             Object.entries(rem.r||{}).forEach(([c,x])=>{ SYNC.est[k][c] = [hashTxt(JSON.stringify(x[2])), x[0], x[1]]; lamport(x[0]); });
             /* 6.ª ronda (R5-01): lo que la persona cambió MIENTRAS bajaba la cuenta (primera conexión) no se pisa: se aplica
@@ -7561,7 +7600,7 @@ function sincroniza(){
             quitados.forEach(c=>{ if(quitaSeg(c)) SEG_REVISAR.push({c, motivo:"borrado en este equipo mientras la cuenta lo cambiaba: se conserva"}); else delete remR[c]; });
             if(SEG_REVISAR.length) anotaAvisosSeguridad(SEG_REVISAR.map(x=>({k, c:x.c, motivos:[x.motivo], fecha: hoyISO()})));
             loc.push(...segExtra);
-            aplicaSeccion(k, recompone(k, remR, S[k])); bajadas++; bloqSync.push(...validaPlanSync());
+            RECIBIDO_EN = recibido; try{ aplicaSeccion(k, recompone(k, remR, S[k])); } finally { RECIBIDO_EN = null; } bajadas++; bloqSync.push(...validaPlanSync());
             SYNC.rev[k] = base; SYNC.ok[k] = firmaSync(k); baseSync(k, recCuenta);
             if(loc.length || quitados.length){ SYNC.sucio[k] = tickSucio(); SYNC.ok[k] = null; revs[k] = base; guardaSync(); continue; }
             limpiaSucio(k, t0); break;
