@@ -2913,3 +2913,57 @@ Regresión con el HTML final (commit `437324c`, HTML `76b0f361…`, 1.080.067 by
 
 El protocolo y `PROTO_MINIMO_GLOBAL` siguen apagados. Es una autoauditoría: no reemplaza una auditoría externa.
 
+### 20.11 Auditoría 7: mandato de estabilización definitiva (R19-AUD-01 … 23)
+
+Base auditada por ChatGPT:
+- código `437324c`, evidencia `466ed64`;
+- HTML `76b0f361…`.
+
+Registro completo por hallazgo, comparación de los R18 y evidencia: `RONDA14_REGISTRO.md` §15 y
+`qa/fase3/regresion_r14/auditoria_7/`.
+
+Commits, cada uno probado por separado:
+- `a33f1d0` bloques A y B (restricciones con tres estados, catálogo formulado);
+- `fbb3376` bloque C (variedad publicada, presentación ilegible);
+- `dec6de4` bloque F (carrera de `sellaLocal`, fallos con momento);
+- `3868793` bloques D, G y H (una sola asignación de despensa, montos desconocidos, texto compartido, memorias por versión,
+  mutantes);
+- `b0ab830` rendimiento: el bloque A había hecho la revisión de recetas un 49 % más lenta. Se corrigió con el mismo resultado
+  (89.470 comparaciones, 0 diferencias). Queda +20 % en la revisión y +7 % en la semana (registro §15.8);
+- `9bacad6` prueba: `test_app_recetario_vitrina` entrega su código a `node` por archivo, porque pasó el límite de tamaño de un
+  argumento. Exige lo mismo que antes.
+
+Grupos nuevos: `AUD7A-R19`, `AUD7BC-R19`, `AUD7FG-R19`, `AUD7D-R19` (40 verificaciones), en `qa/fase3/r14/17_…20_*.mjs`.
+Antes y después, con los mismos archivos de prueba: `437324c` 3 PASS y 37 FAIL; `a33f1d0` (A+B) 24 PASS y 16 FAIL; rama 40 PASS.
+Las 3 que ya pasaban en la base son controles.
+
+**Estado por hallazgo:**
+- Corregidos (pendientes de auditoría independiente): 01–10, 14, 15, 18, 19, 20, 21.
+- Parcial: 22 (combinatoria).
+- Hecho: 23 (mutantes M18–M30: 13/13 detectados).
+- **Abiertos:** 11, 12, 13 (lotes, consumos, uniones: sin el caso concreto del auditor no reproduje un defecto nuevo), 16 y 17
+  (hogares mixtos, dimensiones separadas).
+- R18 que se pidió volver a registrar: 06, 18 y 19 corregidos; **13 abierto** mientras 11–13 sigan abiertos.
+
+**Pendiente de validación externa:** Res. 427 MINSAL, RSA, manual de rotulación e ISP (no accesibles desde este entorno).
+
+**Regresión (HTML final `68cf26cf…`, 1.124.170 bytes):**
+- ronda3 … 13 y pytest (93 passed + 1 skipped) con los mismos conteos que la auditoría 6;
+- ronda14 304 PASS + 1 NO_APLICA (las 40 nuevas);
+- matriz 26 PASS / 2 FAIL, los dos del calendario del PR #5 (C01 y C02), igual que antes;
+- pytest dio 1 FAIL en la primera corrida final, por el tamaño del argumento; se corrigió en `9bacad6` y se repitió.
+
+Cuatro pruebas históricas cambiaron (registro §15.5):
+- en tres cambió lo que exigen, porque pedían el defecto o lo contrario del mandato;
+- en una solo cambió cómo entrega su código a `node`.
+
+**Decisiones del propietario** (registro §15.11):
+- D16-01 quedó implementado;
+- exceso de protección en 4 entradas de la tabla;
+- «ají en polvo» (fdc:171319, la mezcla «chili powder») como elaborado: 120 recetas piden revisar su etiqueta una vez;
+- una restricción sin confirmar bloquea todo el plan;
+- la versión de prueba para teléfonos.
+
+No se fusionó, no se publicó y no se integró el PR #5. El protocolo y `PROTO_MINIMO_GLOBAL` siguen apagados.
+
+**No está lista para publicar**: quedan hallazgos abiertos y falta la auditoría independiente y la prueba en teléfonos reales.

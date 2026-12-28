@@ -1317,3 +1317,364 @@ En la base:
 - sintaxis de los 2 bloques de código: 0 errores;
 - `node scripts/integridad.mjs --verificar`: `"ok": true`;
 - `app/datos/incrustados.js` y `app/datos/catalogo.json` sin cambios.
+
+## 15. Auditoría 7: mandato de estabilización definitiva (hallazgos R19-AUD-01 … 23)
+
+Base auditada por ChatGPT:
+- código `437324c`, evidencia `466ed64`;
+- HTML `76b0f361…` (1.080.067 bytes).
+
+Reglas del mandato que se respetaron:
+- no se fusionó, no se publicó, no se integró el PR #5 y no se activó el protocolo de adecuación nutricional;
+- `PROTOCOLO_NUTRICIONAL` sigue en `null` y `PROTO_MINIMO_GLOBAL` sigue sin definirse (inactivo);
+- no hay funciones comerciales nuevas: solo seguridad, funcionamiento, recuperación, accesibilidad y estabilidad;
+- no se cambiaron datos nutricionales (`app/datos/incrustados.js` y `app/datos/catalogo.json` sin cambios; integridad «ok»);
+- no se sobrescribió la evidencia anterior: todo lo nuevo está en `qa/fase3/regresion_r14/auditoria_7/`;
+- datos sintéticos en todas las pruebas; el PR #4 sigue en borrador.
+
+Método para cada hallazgo:
+1. reproducirlo en `437324c` con una prueba negativa (lo esperado sale de la regla, escrito a mano);
+2. buscar la causa raíz y las otras rutas con la misma causa;
+3. corregir en un solo lugar;
+4. agregar un control positivo independiente (lo que SÍ debe seguir funcionando);
+5. correr la prueba antes (`437324c`) y después (rama);
+6. correr las pruebas históricas y resolver cualquier regresión antes del bloque siguiente;
+7. agregar un mutante que deshace la corrección y comprobar que la prueba lo detecta.
+
+Commits de código (cada uno probado antes del siguiente):
+- `a33f1d0` bloques A y B: restricciones con tres estados y catálogo formulado;
+- `fbb3376` bloque C: variedad publicada y presentación ilegible;
+- `dec6de4` bloque F: sin lápidas falsas entre pestañas, sin confirmaciones antiguas;
+- `3868793` bloques D, G y H: una sola asignación de despensa, montos desconocidos, texto compartido, memorias por versión;
+- `b0ab830` rendimiento: arregla la regresión de velocidad que causó el bloque A (§15.8), con el mismo resultado;
+- `9bacad6` prueba: `test_app_recetario_vitrina` entrega su código por archivo (§15.5).
+
+Versiones comparadas:
+- **437324c** = versión auditada;
+- **AB** = commit `a33f1d0` (bloques A y B, antes de C);
+- **rama** = esta entrega: el HTML `68cf26cf…` (1.124.170 bytes, < 2 MiB) es el del commit `b0ab830`; `9bacad6` solo cambia una
+  prueba.
+
+SHA-256 de los archivos probados (HTML final):
+
+| Archivo | Bytes | SHA-256 | ¿Cambió desde `437324c`? |
+|---|---|---|---|
+| `app/Mi alimentacion v1.4.html` | 1.124.170 | `68cf26cf4002c0676812fa4dbe55c98a4760c88383809ebaede1a3465f49f33e` | Sí |
+| `app/sw.js` | 9.014 | `d1b701eb89070ceeac89e47e522af5704a5e48c59e2851bc543c73c6b212c407` | No |
+| `app/datos/incrustados.js` | 1.336.030 | `52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2` | No |
+| `app/datos/catalogo.json` | 4.516.202 | `9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20` | No |
+| `worker/index.js` | 14.457 | `327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd` | No |
+| `qa/fase3/r14/17_auditoria7a.mjs` | 26.501 | `aeeedd2ab59f0ed6f992902f5a943ffa5bd21b7ea7af40a04dd701b240f4dca8` | nuevo |
+| `qa/fase3/r14/18_auditoria7bc.mjs` | 14.612 | `a89e573cb7135580f302b252298e3990a031db6f8988b7ee1fc882ce7d52ae4f` | nuevo |
+| `qa/fase3/r14/19_auditoria7fg.mjs` | 13.389 | `2d20546192c56b3fbffbddfab359fa3914dd1ccc1c074252b9e9b6a364af213d` | nuevo |
+| `qa/fase3/r14/20_auditoria7d.mjs` | 5.622 | `38210f54516dcf34f091043c5a2bc967dd9e08662cf8c8552a459819ed03eda6` | nuevo |
+| `qa/fase3/regresion_r14/auditoria_7/mutacion/mutantes.py` | 4.381 | `37e4942984207b82a5b6143f11c1fd3e0d1e1f949f3a97bcbd8e3cc1119462fa` | nuevo |
+
+HTML de las versiones intermedias:
+- `437324c` `76b0f361…`;
+- `a33f1d0` `59d4cd31…`;
+- `fbb3376` `d23ba8e9…`;
+- `dec6de4` `3928b862…`;
+- `3868793` `19f4b73c…`.
+
+Pruebas nuevas, en `qa/fase3/r14/`, 40 verificaciones:
+
+| Grupo | Archivo | Verificaciones | 437324c | AB | rama |
+|---|---|---|---|---|---|
+| AUD7A-R19 | `17_auditoria7a.mjs` | 19 | 1 PASS, 18 FAIL | 19 PASS | 19 PASS |
+| AUD7BC-R19 | `18_auditoria7bc.mjs` | 8 | 1 PASS, 7 FAIL | 4 PASS, 4 FAIL | 8 PASS |
+| AUD7FG-R19 | `19_auditoria7fg.mjs` | 10 | 0 PASS, 10 FAIL | 0 PASS, 10 FAIL | 10 PASS |
+| AUD7D-R19 | `20_auditoria7d.mjs` | 3 | 1 PASS, 2 FAIL | 1 PASS, 2 FAIL | 3 PASS |
+| **Total** | | **40** | **3 PASS, 37 FAIL** | **24 PASS, 16 FAIL** | **40 PASS** |
+
+Las 3 verificaciones que ya pasan en `437324c` (AUD7.A6b, AUD7.C2c, AUD7D.H14a) **no** son evidencia de una corrección:
+- A6b y C2c ya funcionaban en la base; quedan como controles de que no se rompieron;
+- H14a es el control positivo de H14.
+
+Resultados guardados:
+- `resultado_aud7_437324c.json`, `resultado_aud7_AB.json`, `resultado_aud7_rama.json`: los 4 grupos con los archivos de prueba
+  finales, corridos sobre `git archive` de cada commit;
+- `resultado_aud7a_437324c.json` / `resultado_aud7a_rama.json`: corrida anterior del bloque A (se conserva, no se sobrescribe).
+
+### 15.1 Registro de cierre por hallazgo
+
+Las líneas son del HTML final. «Corregido» significa: el defecto se reproduce en `437324c`, la prueba pasa en la rama y el mutante
+que deshace la corrección se detecta. **El cierre definitivo lo decide la auditoría independiente.**
+
+| ID | Hallazgo (resumen del mandato) | Causa raíz | Corrección (un solo lugar) | Prueba negativa → control positivo | 437324c → rama | Riesgo residual | Estado |
+|---|---|---|---|---|---|---|---|
+| R19-AUD-01 | Frases que no protegían o se daban por entendidas: «Alergia kiwi más frutilla», «frutilla por contacto», «muy severa al kiwi sin excepción», «No puedo comer kiwi crudo», «ni frutillas cocidas», «arroz más papa», «maní más frutllla», «kiwi xqzw» | La frase se daba por entendida si UNA palabra era un alimento conocido; «más», «por contacto», «crudo», «sin excepción» no tenían clase | `interpretaRestriccion0` (l. 9923): vocabulario de calificativos (`R_CALIFICA`), dudas (`R_DUDA`, `R_DUDA_FRASE`), «ninguna» (`R_NINGUNA`), adjetivos después de un alimento (`R_ADJ_ALIM`), tramos por alimento; toda palabra que sobra va a «no reconocido» o «duda» | A1a–A1f (manzana, palta y «No tomo té» como controles) | FAIL → PASS | El vocabulario es finito: una frase nueva puede no entenderse, pero queda «sin confirmar», nunca «compatible» | Corregido |
+| R19-AUD-02 | «Lehce QA6H»: un alimento llamado «Lehce» en el catálogo editable quitaba la corrección lehce→leche | La corrección de tipeo solo corría sobre palabras desconocidas | l. 9970: una palabra conocida SOLO por tus alimentos o el catálogo igual se revisa contra los alérgenos (`corrigeR`) | A2 (antes, durante y después de agregar el alimento) | FAIL → PASS | Una palabra del catálogo muy parecida a un alérgeno queda «leída como» el alérgeno (exceso de protección, se avisa) | Corregido. También se corrigió la prueba AUD6H.H3, que exigía el defecto (§15.5) |
+| R19-AUD-03 | Tres estados (compatible / no cumple / sin confirmar) aplicados en todas las rutas, más D16-01 | `compatibilidad` tenía dos estados; lo no entendido solo se avisaba en el estado del plan | `compatibilidad` agrega el motivo «restricción sin confirmar» (l. 10089) → estado `desconocido`; recetario, plan, tarjeta de tienda/menú barato, filtro de productos, precio de compra, sustituciones y planificador usan esa misma función. D16-01: bajo cada campo de alergia o exclusión se muestra lo que la app entendió | A3a (9 escenarios), A3b (6 rutas), A3c (planificador), A3d (D16-01) | FAIL → PASS | D16-01 era una decisión pendiente (TASKS 4.146); el mandato 7 la pidió dentro de R19-AUD-03. Si el propietario no la quiere, se puede ocultar sin tocar la protección | Corregido |
+| R19-AUD-04 | La lista de ingredientes «Arroz, sin información» / «condimentos de la abuela» / «mezcla de especias» / «sabor natural» contaba como completa | `claseIngrediente` no reconocía frases de duda | `claseIngrediente` (l. 9499) con `DUDA_ING`; contrato de `listaIngredientes` (l. 9515): completa solo si cada parte es simple o compuesta conocida | A4 (controles: lista completa real) | FAIL → PASS | Frases de duda nuevas no listadas | Corregido |
+| R19-AUD-05 | Producto comercial guardado con origen «personal» se saltaba la revisión de etiqueta | Se confiaba en el campo `origen` | `senalComercial` (l. 9427): marca, código de barras, enlace de tienda o «envasado» exigen etiqueta aunque el origen diga «personal» | A5 (importación antigua, edición, respaldo; control: alimento casero sin señales) | FAIL → PASS | Un producto sin ninguna señal comercial sigue como casero | Corregido |
+| R19-AUD-06 | Clara, tortilla, humitas, piure, erizos, picaroco, sulfitos; no confundir umbrales de rotulación con umbrales individuales | Faltaban palabras y platos; los platos sin composición se suponían | `ALERGENO_PAL` (clara/yema → huevo; picaroco → crustáceos; piure y erizo → otros mariscos; sulfitos E220–E228, l. 9292); platos sin composición → «sin confirmar», no «contiene». Cualquier mención de sulfitos protege, sin umbral | A6a–A6d (sal = cloruro de sodio NO se bloquea; manzana) | A6b ya PASS en la base; el resto FAIL → PASS | Res. 427 MINSAL, RSA (DS 977), manual de rotulación e ISP **no son accesibles** desde este entorno | Corregido en la app; **pendiente de validación externa** |
+| R19-AUD-07 | Falsos positivos: leche de coco, nuez moscada, pan-fried (y mantequilla de maní, leche de tigre, queso de cabeza) | Se buscaba la palabra sin mirar la frase | `desambigua` (l. 9760; la regla original es `desambigua0`, l. 9759) con `AMBIGUO_RE`, antes de buscar alérgenos; lo que sí tienen se conserva (la mantequilla de maní sigue con maní; la leche de coco envasada sin revisar queda sin confirmar) | A7a, A7b (10 escenarios) | FAIL → PASS | Frases ambiguas nuevas | Corregido |
+| R19-AUD-08 | Las 8.194 entradas de tabla: productos formulados como «simples» (fdc:169411, 170180, 169215, 168478) | La regla de «elaborado» no miraba «formulado», «imitación», «estilo crema», «con queso», etc. | `FORMULADO_TABLA` (l. 9407) dentro de `motivoElaboradoTabla`: entran 14 a «elaborado», salen 0; **sin cambiar datos nutricionales** | B1 (4 entradas del mandato; control: pollo y kiwi), B2 (eggnog, queso americano; maíz estilo crema NO «contiene leche»), B3 (muestra independiente, §15.3) | FAIL → PASS | 4 entradas simples quedan como elaboradas (exceso de protección, §15.3) | Corregido |
+| R19-AUD-09 | Producto revisado de 500 g; la tienda publica hoy la variedad «con maní» con el MISMO código → la revisión vieja no vale | La variedad publicada no era parte del contrato | `variedadPublicada`, `publicaOtra` (l. 4593, ahora con la variedad), `publicadosMismoCodigo` (l. 4598); `fichaPrecio` guarda la variedad; `evidenciaRevision` (l. 9699) deja de valer si el mismo código publica otra variedad | C1 (6 rutas; controles: sin variedad, avena), C1b (sin conexión) | FAIL → PASS | Si la tienda no publica la variedad, no hay cómo saberlo | Corregido |
+| R19-AUD-10 | Una presentación de hoy inválida, desconocida, modificada o ilegible no demuestra nada | Sin presentación de hoy se aceptaba la revisión | `evidenciaRevision`: sin presentación legible → no vale (l. 9716); `fichaPublicada` marca `envaseInvalido` → las 4 rutas de la tienda no ofrecen el producto | C2 (abc, lb, 0, borrada, 1.000 g; control 500 g), C2b (tienda publica abc/0/−500), C2c (8 campos × edición, respaldo y sincronización en los dos órdenes) | C2, C2b FAIL → PASS; C2c ya PASS en la base | Un envase ilegible publicado por la tienda solo afecta a las rutas de la tienda: las del registro siguen con la revisión, porque el registro sigue en 500 g (decisión documentada) | Corregido |
+| R19-AUD-11 | Lotes | — | — | AUD6D (8/8) cubre los casos de lotes que construí | Sin reproducción nueva | No tengo el caso concreto del auditor | **Abierto** |
+| R19-AUD-12 | Eventos de consumo | — | — | AUD6D.D1/D1b (los dos órdenes), D2–D5 | Sin reproducción nueva | Igual | **Abierto** |
+| R19-AUD-13 | Uniones (merges) de lotes y consumos | — | — | AUD6D.D1/D1b, AUD7.C2c | Sin reproducción nueva | Igual | **Abierto** |
+| R19-AUD-14 | Una sola fuente entre `asignaInventario` y `asignacionStock`; caso obligatorio $40.000 / $30.000 / $8.000 / $5.000 | `asignacionStock` (caja de cada comida) llamaba aparte a `tengoEnCasaPara` sin acreditar lo ya cocinado para el plan: cocinar el almuerzo con un envase comprado lo volvía a cobrar ($0 en la lista, $500 en la caja) | `asignaInventario` (l. 2789) devuelve también `cocinadoPorRef`; `asignacionStock` (l. 11181) usa `asignaInventario` | AUD7D.H14b (lista, cotización, caja de la semana y del almuerzo = $0); controles H14a ($0 sin cocinar) y H14c (con cena: $500 en las cuatro rutas). El caso de $40.000 → usado 43.000, exceso 3.000, nunca factible: AUD6D.D6 PASS (base y rama) | H14b, H14c FAIL → PASS | Otras rutas de dinero no revisadas en esta ronda | Corregido |
+| R19-AUD-15 | Formatos: un precio desconocido no es $0; una meta nula protegida no es 0 | `clp(null)` mostraba «$0» | `clp` (l. 363): desconocido → «sin dato»; `metaTxt` (l. 11236): «sin meta» | AUD7.D15 (null, undefined, texto, NaN; controles: 0 → «$0», 1.500 → «$1.500») | FAIL → PASS | Algún texto que no use `clp` | Corregido |
+| R19-AUD-16 | Hogares mixtos | — | — | — | NOT_RUN | — | **Abierto** |
+| R19-AUD-17 | Separar las dimensiones (seguridad, nutrición, dinero) con una referencia independiente | — | — | — | NOT_RUN | — | **Abierto** |
+| R19-AUD-18 | **CRÍTICO** · Carrera de `sellaLocal`: la otra pestaña escribe el sello antes que sus datos → lápida falsa | `sellaLocal` dejaba lápida a todo registro sellado que faltaba en memoria, aunque esta pestaña nunca lo hubiera tenido | `VISTO_LOCAL` / `anotaVistos` (l. 1064); `sellaLocal` (l. 6901) solo deja lápida si el registro estuvo en la memoria de esta pestaña. **No se subió la espera de 250 ms** | F18 × 6 secciones (compras, alimentos, despensa, recetas, preferencias, plan), 5 pasos cada una: sin lápida falsa, sello conservado, nada en el paquete, datos sellados, borrado legítimo con lápida, copia antigua no revive | FAIL → PASS | Probado con intercalado controlado de funciones, no con dos navegadores reales y servidor | Corregido |
+| R19-AUD-19 | Concurrencia de `persisteFallo` / `sueltaFallo` / `cargaFallo` | Una confirmación antigua (lo recibido antes del fallo) soltaba un fallo más nuevo | Cada fallo lleva su momento (`marcaFallo`); `sueltaFallo` (l. 1278) solo suelta si lo confirmado se recibió después. La lista `fallo_sec` sigue igual que antes (una pestaña con la versión anterior la sigue leyendo); los momentos van aparte (`fallo_sec_t`) | F19 (antigua no suelta; nueva sí; otra pestaña más nueva; almacenamiento lleno → memoria; otra cuenta no lo ve; formato de lista conservado; control: formato antiguo) | FAIL → PASS | Si caben la lista pero no los momentos, otra pestaña ve momento 0 (esta pestaña los conserva en memoria) | Corregido |
+| R19-AUD-20 | Textos exportados sin datos privados | El diario semanal copiaba el primer motivo, que puede nombrar al integrante y su alergia | `textoDiarioSemanal` (l. 11225): aviso genérico «NO CUMPLE / SIN CONFIRMAR las restricciones del hogar». Revisados también: lista de compras, receta (AUD6G), CSV (precios, registro, despensa, alimentos, recetas), invitación, código de sincronización | G20 (integrante «Integrante Reservado QA7G» con maní y cilantro; control: receta compatible sin aviso) | FAIL → PASS | Textos nuevos futuros | Corregido |
+| R19-AUD-21 | Memorias con clave por versión del contenido | `asignacionStock` y `compraEstimadaSemana` usaban la CANTIDAD de recetas y precios: cambiar un ingrediente o un precio devolvía el resultado viejo | La firma usa `VER_DATOS` (sube en cada guardado, en cada sección recibida por sincronización y en cada cambio de otra pestaña) y la identidad de las listas (`idObj`) | H21 (ingrediente cambiado con la misma cantidad de recetas, receta recibida por sincronización, precio cambiado; referencia: el cálculo sin memoria) | FAIL → PASS | `SEG_MEMO` ya usaba el contenido; `IR_MEMO`, el vocabulario | Corregido |
+| R19-AUD-22 | Pruebas combinatorias más fuertes | — | Nuevas combinaciones: 8 campos × 3 vías × 2 órdenes (C2c), 6 rutas (A3b, C1, C2b), 6 secciones × 5 pasos (F18), 4 rutas de dinero × 3 casos (H14) | — | — | No es una prueba combinatoria completa (todas las combinaciones de todas las dimensiones) | **Parcial** |
+| R19-AUD-23 | Mutantes M18–M28 que fallan en 437324c y pasan después | — | 13 mutantes M18–M30 (§15.6) | — | — | — | Hecho (§15.6) |
+
+### 15.2 Hallazgos R18 que el mandato pidió volver a registrar
+
+| ID | Qué decía | Qué se hizo en la auditoría 6 | Defecto original demostrado corregido ahora | Estado |
+|---|---|---|---|---|
+| R18-AUD-06 | Una expresión que no se lee quedaba como protegida | Aviso en el estado del plan | Sí: con una restricción no leída, ninguna ruta ofrece la receta como segura (A3a, A3b, A3c FAIL en 437324c → PASS) | Corregido (pendiente de auditoría independiente) |
+| R18-AUD-13 | Caso de dinero 40.000 / 30.000 / 8.000 / 5.000 | Sin cambios (AUD6D.D6 PASS) | El caso sigue en PASS. La fuente única (R19-AUD-14) se corrigió, pero R19-AUD-11..13 siguen abiertos | **Abierto** |
+| R18-AUD-18 | Emojis | Emojis conocidos leídos como su alimento | Sí: un emoji desconocido (🫕) deja todo «sin confirmar» en las 6 rutas (A3a, A3b) | Corregido (pendiente de auditoría independiente) |
+| R18-AUD-19 | Alergia, exclusión, preferencia y preparación se confundían | Plato ≠ ingrediente | Sí: «kiwi crudo», «frutillas cocidas», «Tortilla de papa», «leche de tigre», «queso de cabeza» (A1c, A6a, A7b FAIL en 437324c → PASS) | Corregido (pendiente de auditoría independiente) |
+
+### 15.3 Catálogo (bloque B): muestra independiente
+
+- Regla: `FORMULADO_TABLA` (formulado, imitación, sustitutos, análogos, sabores, estilo crema, «estilo» de cocina, chile en polvo,
+  eggnog, barbacoa, teriyaki, chili con carne, queso americano, sin carne, texturizado, «con …», «en salsa …»).
+- Entran a «elaborado» 14 entradas, salen 0: fdc:169082, 171319, 169411, 170180, 171258, 173761, 169065, 170863, 169215,
+  169346, 169362, 169363, 168478, 168471. Lista completa: `tabla_clasificacion7.json`.
+- Muestra independiente: 120 entradas al azar (semilla 20261228), clasificadas **a mano** sin mirar la regla
+  (`muestra_independiente_120.json`): 56 simples, 62 elaboradas, 2 dudosas.
+
+| Versión | Simple → simple | Simple → elaborado (exceso) | Elaborado → elaborado | Elaborado → simple (**peligro**) | Dudoso → elaborado |
+|---|---|---|---|---|---|
+| 437324c | 52 | 4 | 61 | **1** (fdc:170863, queso americano) | 2 |
+| rama | 52 | 4 | 62 | **0** | 2 |
+
+- Las 4 de exceso de protección: fdc:168225 (pierna de cerdo, «ham»), 174039 y 174032 (hamburguesa de vacuno), 174291 (tofu con
+  nigari). Se dejan así (más vale pedir la etiqueta que suponer).
+- Con 120 de 8.194 entradas, 0 peligrosas en la muestra **no prueba** que no haya ninguna en el resto. Límite superior del 95 % para
+  la proporción de peligrosas (regla de 3): 3/120 = 2,5 %.
+
+### 15.4 Pruebas antes y después
+
+| Verificación | Qué mide (resumen) | 437324c | a33f1d0 (A+B) | rama |
+|---|---|---|---|---|
+| AUD7.A1a | «Alergia kiwi más frutilla»: kiwi y frutilla incompatibles (nombrados); manzana y palta compatibles (4… | FAIL | PASS | PASS |
+| AUD7.A1b | «Alergia a la frutilla por contacto» y «Alergia muy severa al kiwi sin excepción»: protegen frutilla y… | FAIL | PASS | PASS |
+| AUD7.A1c | exclusiones «No puedo comer kiwi crudo» (kiwi y kiwi cocido excluidos), «No puedo consumir kiwi ni… | FAIL | PASS | PASS |
+| AUD7.A1d | «Alergia a maní más frutllla»: maní incompatible; frutilla incompatible (leída con error de tipeo);… | FAIL | PASS | PASS |
+| AUD7.A1e | una frase NO se da por entendida por tener una palabra conocida: «Alergia al kiwi xqzw» protege el kiwi y… | FAIL | PASS | PASS |
+| AUD7.A1f | la LECTURA de cada frase: entidades, palabras desconocidas y dudas separadas (7 frases del mandato + 3… | FAIL | PASS | PASS |
+| AUD7.A2 | «lehce» protege la leche ANTES y DESPUÉS de agregar un alimento «Lehce QA7» (y al quitarlo): la receta con… | FAIL | PASS | PASS |
+| AUD7.A3a | restricción desconocida (🫕, «?», «alergia», «no sé», «lehce», «kiwi xqzw», «No como más de 2 huevos») →… | FAIL | PASS | PASS |
+| AUD7.A3b | la misma regla en todas las rutas: con «🫕» en el hogar, la manzana no se ofrece como segura en recetario,… | FAIL | PASS | PASS |
+| AUD7.A3c | planificador con una restricción sin confirmar: no propone ninguna receta como segura y el estado no es… | FAIL | PASS | PASS |
+| AUD7.A3d | D16-01: bajo el campo de alergias se muestra lo que la app entendió (protegido, no reconocido, leído… | FAIL | PASS | PASS |
+| AUD7.A4 | lista de ingredientes: «Arroz, sin información», «Arroz, condimentos de la abuela», «Arroz, mezcla de… | FAIL | PASS | PASS |
+| AUD7.A5 | producto envasado guardado con origen «personal» (de una importación antigua, editado a mano o restaurado… | FAIL | PASS | PASS |
+| AUD7.A6a | «Alergia a la clara»: el huevo entero es incompatible; «yema» igual; la manzana compatible. «Tortilla de… | FAIL | PASS | PASS |
+| AUD7.A6b | sin suponer la receta: «Tortilla de zanahoria» SIN composición → sin confirmar (no «contiene»); hecha con… | PASS | PASS | PASS |
+| AUD7.A6c | mariscos chilenos: con alergia a los «mariscos», piure, erizo y picaroco son incompatibles; con alergia a… | FAIL | PASS | PASS |
+| AUD7.A6d | sulfitos: «sulfitos» y «metabisulfito de sodio» protegen un alimento con metabisulfito; la sal (cloruro de… | FAIL | PASS | PASS |
+| AUD7.A7a | leche de coco: con alergia a la leche, la leche de coco casera (coco y agua) es compatible; una receta con… | FAIL | PASS | PASS |
+| AUD7.A7b | nuez moscada, pan-fried, mantequilla de maní, leche de tigre y queso de cabeza: sin falsos positivos y sin… | FAIL | PASS | PASS |
+| AUD7.B1 | alergia maní: frutos secos FORMULADOS a base de trigo (fdc:169411, fdc:170180), maíz «estilo crema»… | FAIL | PASS | PASS |
+| AUD7.B2 | alergia leche: el «Eggnog» (fdc:171258, el nombre en castellano no dice leche) y el queso americano… | FAIL | PASS | PASS |
+| AUD7.B3 | MUESTRA independiente de 120 entradas de la tabla clasificadas a mano: ninguna elaborada (E) ni dudosa (D)… | FAIL | PASS | PASS |
+| AUD7.C1 | producto revisado (500 g, código X); la tienda publica HOY la variedad «con maní» (o el sabor «maní… | FAIL | FAIL | PASS |
+| AUD7.C1b | la variedad publicada queda en el registro del precio (fichaPrecio) y se evalúa SIN conexión: un precio… | FAIL | FAIL | PASS |
+| AUD7.C2 | revisión de 500 g: si la presentación de HOY es ilegible («abc»), de unidad desconocida («lb»), cero,… | FAIL | FAIL | PASS |
+| AUD7.C2b | la tienda publica un envase ILEGIBLE («abc», 0 o negativo) del producto revisado de 500 g: no demuestra… | FAIL | FAIL | PASS |
+| AUD7.C2c | cambios por otras vías (edición, respaldo importado o restaurado, y sincronización en LOS DOS órdenes) de… | PASS | PASS | PASS |
+| AUD7.F18 | «alimentos»: el sello de la otra pestaña llega antes que sus datos → sin lápida falsa (ni aquí ni en lo… | FAIL | FAIL | PASS |
+| AUD7.F18 | «recetas»: el sello de la otra pestaña llega antes que sus datos → sin lápida falsa (ni aquí ni en lo que… | FAIL | FAIL | PASS |
+| AUD7.F18 | «despensa»: el sello de la otra pestaña llega antes que sus datos → sin lápida falsa (ni aquí ni en lo que… | FAIL | FAIL | PASS |
+| AUD7.F18 | «compras»: el sello de la otra pestaña llega antes que sus datos → sin lápida falsa (ni aquí ni en lo que… | FAIL | FAIL | PASS |
+| AUD7.F18 | «prefs»: el sello de la otra pestaña llega antes que sus datos → sin lápida falsa (ni aquí ni en lo que… | FAIL | FAIL | PASS |
+| AUD7.F18 | «plan»: el sello de la otra pestaña llega antes que sus datos → sin lápida falsa (ni aquí ni en lo que… | FAIL | FAIL | PASS |
+| AUD7.F19 | una confirmación de lo recibido ANTES del fallo no lo suelta; una de lo recibido DESPUÉS sí; un fallo de… | FAIL | FAIL | PASS |
+| AUD7.G20 | el diario semanal que se comparte avisa «NO CUMPLE / SIN CONFIRMAR las restricciones del hogar» sin el… | FAIL | FAIL | PASS |
+| AUD7.D15 | montos: desconocido (null, undefined, texto, NaN) → «sin dato», nunca «$0»; cero explícito → «$0»; $1.500… | FAIL | FAIL | PASS |
+| AUD7.H21 | la asignación de la despensa guardada en memoria se rehace cuando cambia el INGREDIENTE de una receta… | FAIL | FAIL | PASS |
+| AUD7D.H14a | control: envase de 100 g a $500 comprado, almuerzo de 100 g en el plan, SIN cocinar: lista, cotización,… | PASS | PASS | PASS |
+| AUD7D.H14b | (caso adverso) se COCINA el almuerzo con el envase comprado (botón real): lista, cotización, caja de la… | FAIL | FAIL | PASS |
+| AUD7D.H14c | control: cocinado el almuerzo, el plan también pide la cena (100 g): lista, cotización y caja de la semana… | FAIL | FAIL | PASS |
+
+Además, la verificación histórica cambiada HOG-R4 «informe exportado» (§15.5) corrida en `437324c`: **FAIL**. El texto compartido
+decía «⚠ NO CUMPLE: contiene maní (Ana)» (`resultado_ronda4_HOG_437324c.json`). En la rama: PASS.
+
+### 15.5 Diferencias en las pruebas históricas
+
+Cambiaron **cuatro** pruebas históricas. Las cuatro diferencias completas están en `qa/fase3/regresion_r14/auditoria_7/`.
+- En tres cambió lo que exigen: lo que pedía la prueba vieja es el defecto que el mandato pide corregir, o lo contradice.
+- En una solo cambió cómo entrega su código a `node`; exige lo mismo que antes.
+
+| Prueba | Antes exigía | Ahora exige | Por qué | Diferencia |
+|---|---|---|---|---|
+| AUD6H.H3 (`r14/16_auditoria6h.mjs`) | Que al aparecer un alimento «Lehce QA6H», «lehce» dejara de leerse como leche (`leido1` vacío) | Que la receta con leche entera quede bloqueada «contiene leche» antes, durante y después del cambio, y que la lectura siga siendo «leche» | Lo viejo ES el defecto R19-AUD-02 | `correccion_AUD6H_H3.diff` |
+| HOG-R4, «informe exportado» (`ronda4.mjs`) | «NO CUMPLE» **y** el nombre «Ana» en el texto que se comparte | «NO CUMPLE» **sin** «Ana» ni «contiene maní» | R19-AUD-20 pide textos compartidos sin datos privados: lo contrario del requisito de la 4.ª ronda | `correccion_ronda4_HOG_informe.diff` |
+| `test_despensa_sin_cantidad_se_compra_y_se_avisa` (`tests/test_db.py`) | 2 usos de `asignaInventario` y 1 de `tengoEnCasaPara` («la caja sigue con tengoEnCasaPara») | 3 y 0 | Esa llamada aparte era el defecto R19-AUD-14 | `correccion_test_db_asignacion.diff` |
+| `test_app_recetario_vitrina` (`tests/test_db.py`) | Lo mismo que ahora; el código iba como argumento de `node -e` | Lo mismo; el código va en un archivo y se evalúa con el mismo `node -e` (mismo `process.argv[1]`) | Con el HTML final, el código pasó los 131.072 bytes que Linux acepta en un argumento («Argument list too long»). No es una falla de la app. Un error dentro del código sigue haciendo fallar la prueba | `correccion_test_db_vitrina_argumento.diff` |
+
+No se quitó ninguna otra aserción. Ninguna otra prueba de `qa/fase3/*.mjs`, `qa/fase3/r14/1[0-6]_*.mjs` ni `tests/` cambió
+(`git diff 466ed64 -- qa/fase3 tests` lo muestra).
+
+Regresiones que causé yo en esta ronda y resolví antes de seguir:
+1. **AUD6F.F1b** falló en la regresión intermedia. El primer arreglo de R19-AUD-19 guardaba la marca de fallo como objeto
+   `{sección: momento}`; la prueba, y una pestaña con la versión anterior de la app, esperan una lista. Se volvió a la lista de
+   siempre y los momentos se guardan aparte (`fallo_sec_t`). AUD6F 4/4; AUD7.F19 ahora también verifica el formato.
+2. **5 pruebas de `tests/`** fallaron (las pruebas rápidas cargan solo el bloque del motor de restricciones): yo había movido
+   `idObj` fuera de ese bloque. Se devolvió a su lugar.
+3. **1 prueba de `tests/`** falló porque `evidenciaRevision` llamaba a `publicadosMismoCodigo`, que está fuera de ese bloque. Se
+   protegió con `typeof`, como las demás llamadas de ese bloque.
+4. **Velocidad**: la primera regresión completa (HTML `19f4b73c…`) pasó sin FAIL, pero la sonda de rendimiento mostró la revisión
+   de recetas un 49 % más lenta y la semana un 35 % más lenta. El perfil de CPU apuntó a `desambigua` (bloque A). Se corrigió en
+   `b0ab830` sin cambiar resultados (§15.8) y la regresión completa se repitió sobre el HTML final.
+5. **pytest, 1 FAIL** en esa repetición: `test_app_recetario_vitrina`, por el tamaño del argumento (fila 4 de la tabla). Las 8 líneas
+   de `b0ab830` pasaron el límite: con `19f4b73c` faltaban 815 bytes para llegar. Se corrigió en `9bacad6`. Las demás pruebas que
+   usan `node -e` llegan a 109.692 bytes como máximo (`margen_argumento_node.txt`).
+
+### 15.6 Mutantes M18–M30
+
+Cada mutante deshace UNA corrección (`mutacion/mutantes.py`; se corre con `mutacion/corre.sh`). Un mutante está «detectado» si al
+menos una verificación de su grupo falla. Resultado sobre el HTML final: `mutacion/resultado.txt`.
+
+| Mutante | Hallazgo | Qué deshace | Grupo | Verificaciones que lo detectan | Resultado |
+|---|---|---|---|---|---|
+| M18_sinConfirmarApagado | R19-AUD-01/03 | lo no entendido deja de dar «sin confirmar» | AUD7A-R19 | AUD7.A1d, AUD7.A1e, AUD7.A2, AUD7.A3a, AUD7.A3b, AUD7.A3c | detectado |
+| M19_catalogoQuitaTipeo | R19-AUD-02 | el catálogo editable vuelve a quitar la corrección de tipeo | AUD7A-R19 | AUD7.A2 | detectado |
+| M20_listaSinDuda | R19-AUD-04 | «sin información» vuelve a contar como ingrediente conocido | AUD7A-R19 | AUD7.A4 | detectado |
+| M21_personalSinSenal | R19-AUD-05 | origen «personal» con marca o código vuelve a saltarse la etiqueta | AUD7A-R19 | AUD7.A5 | detectado |
+| M22_sinDesambiguar | R19-AUD-07 | sin desambiguar leche de coco, nuez moscada, pan-fried | AUD7A-R19 | AUD7.A7a, AUD7.A7b | detectado |
+| M23_formuladoSimple | R19-AUD-08 | los formulados de la tabla vuelven a ser simples | AUD7BC-R19 | AUD7.B1, AUD7.B2, AUD7.B3 | detectado |
+| M24_variedadIgnorada | R19-AUD-09 | la variedad publicada deja de contar | AUD7BC-R19 | AUD7.C1, AUD7.C1b | detectado |
+| M25_presentacionDesconocida | R19-AUD-10 | una presentación ilegible vuelve a demostrar la revisada | AUD7BC-R19 | AUD7.C2 | detectado |
+| M26_lapidaFalsa | R19-AUD-18 | un registro que falta por un momento vuelve a dejar lápida | AUD7FG-R19 | AUD7.F18 ×6 | detectado |
+| M27_confirmacionAntigua | R19-AUD-19 | una confirmación antigua vuelve a soltar un fallo nuevo | AUD7FG-R19 | AUD7.F19 | detectado |
+| M28_memoPorCantidad | R19-AUD-21 | la memoria vuelve a depender de la cantidad | AUD7FG-R19 | AUD7.H21 | detectado |
+| M29_textoConMotivo | R19-AUD-20 | el texto compartido vuelve a copiar el motivo con el nombre | AUD7FG-R19 | AUD7.G20 | detectado |
+| M30_cajaSinCocinado | R19-AUD-14 | la caja vuelve a calcular la despensa aparte | AUD7D-R19 | AUD7D.H14b, AUD7D.H14c | detectado |
+
+**13/13 detectados.** Además, cada corrección se reprodujo como FAIL en `437324c` (§15.4). Los mutantes M01–M17 de la auditoría 6
+siguen en `auditoria_6/mutacion/`. Límite: un mutante detectado solo prueba que ESA forma de deshacer la corrección se nota; otras
+formas pueden sobrevivir.
+
+### 15.7 Regresión completa (HTML final)
+
+Corrí la regresión completa dos veces, cada una de corrido y sin otras cargas:
+- sobre `19f4b73c` (commit `3868793`); se guarda como historial en `regresion_19f4b73c/`;
+- sobre el HTML final `68cf26cf` (commit `b0ab830`), después del arreglo de velocidad.
+
+Cada corrida usó una copia hecha con `git archive`, idéntica al commit (`app/` y `worker/` comparados con `diff -rq`).
+`resultado_matriz.json` lo confirma con `html_igual_a_commit: true`.
+
+| Suite | Auditoría 6 (`76b0f361…`) | 1.ª corrida (`19f4b73c…`) | **Final (`68cf26cf…`)** | Diferencia con la auditoría 6 |
+|---|---|---|---|---|
+| matriz (34 casos) | 26 PASS · 2 FAIL · 5 NOT_RUN · 1 BLOCKED | 26 PASS · 2 FAIL · 5 NOT_RUN · 1 BLOCKED | 26 PASS · 2 FAIL · 5 NOT_RUN · 1 BLOCKED | igual |
+| ronda3 | 100 PASS · 1 NOT_RUN · 1 BLOCKED | 100 PASS · 1 NOT_RUN · 1 BLOCKED | 100 PASS · 1 NOT_RUN · 1 BLOCKED | igual |
+| ronda4 | 82 PASS · 4 NOT_RUN · 1 BLOCKED | 82 PASS · 4 NOT_RUN · 1 BLOCKED | 82 PASS · 4 NOT_RUN · 1 BLOCKED | igual |
+| ronda5 | 53 PASS · 1 NOT_RUN · 1 BLOCKED | 53 PASS · 1 NOT_RUN · 1 BLOCKED | 53 PASS · 1 NOT_RUN · 1 BLOCKED | igual |
+| ronda6 | 78 PASS · 1 NOT_RUN · 2 BLOCKED | 78 PASS · 1 NOT_RUN · 2 BLOCKED | 78 PASS · 1 NOT_RUN · 2 BLOCKED | igual |
+| ronda7 | 111 PASS · 1 BLOCKED | 111 PASS · 1 BLOCKED | 111 PASS · 1 BLOCKED | igual |
+| ronda8 | 288 PASS · 1 BLOCKED · 3 NO_APLICA · 1 AUSENTE | 288 PASS · 1 BLOCKED · 3 NO_APLICA · 1 AUSENTE | 288 PASS · 1 BLOCKED · 3 NO_APLICA · 1 AUSENTE | igual |
+| ronda9 | 55 PASS | 55 PASS | 55 PASS | igual |
+| ronda10 | 71 PASS | 71 PASS | 71 PASS | igual |
+| ronda11 | 65 PASS | 65 PASS | 65 PASS | igual |
+| ronda12 | 159 PASS · 1 NO_APLICA | 159 PASS · 1 NO_APLICA | 159 PASS · 1 NO_APLICA | igual |
+| ronda13 | 139 PASS · 1 NOT_RUN | 139 PASS · 1 NOT_RUN | 139 PASS · 1 NOT_RUN | igual |
+| ronda14 | 264 PASS · 1 NO_APLICA | 304 PASS · 1 NO_APLICA | 304 PASS · 1 NO_APLICA | +40 PASS (los 4 grupos nuevos) |
+| ronda14 sobre `1ca00aa` (antes de la ronda 14) | 101 PASS · 163 FAIL · 1 NO_APLICA | 103 PASS · 201 FAIL · 1 NO_APLICA | 103 PASS · 201 FAIL · 1 NO_APLICA | +38 FAIL, +2 PASS: las 40 verificaciones nuevas corridas en `1ca00aa` |
+| pytest (`tests/`) | 93 passed · 1 skipped | 93 passed, 1 skipped | 93 passed, 1 skipped | igual (con `test_db.py` adaptado, §15.5) |
+
+- **pytest en la corrida final:** 1 FAIL (`test_app_recetario_vitrina`, «Argument list too long», §15.5 fila 4;
+  `pytest_antes_9bacad6.log`). Se corrigió en `9bacad6` y pytest completo se repitió: 93 passed · 1 skipped (`pytest.log`).
+- **matriz:** los 2 FAIL son C01 y C02 (selector de mes y navegación del calendario). Pertenecen al PR #5, que el mandato prohíbe
+  integrar. Igual que en las auditorías anteriores.
+- **ronda14 sobre `1ca00aa`:** es la referencia «antes» de toda la ronda 14, así que más FAIL es lo esperado (pruebas nuevas sobre
+  código viejo). Las 2 nuevas que pasan allí son AUD7.A6b y AUD7D.H14a: un control y un caso que ya funcionaba (no prueban
+  correcciones).
+- Los NOT_RUN / BLOCKED / NO_APLICA / AUSENTE son los mismos que en la auditoría 6. Piden un teléfono, un lector de pantalla, el
+  PR #5 o un servicio externo. No se convirtió ninguno en PASS.
+- La integridad del módulo de datos dio «ok» antes de cada commit.
+
+### 15.8 Tamaño y rendimiento
+
+**Tamaño**
+- HTML: `437324c` 1.080.067 bytes → final 1.124.170 bytes (+44.103; el límite de la ronda es 2 MiB = 2.097.152).
+- Módulo de datos `incrustados.js` (1.336.030 bytes) y `catalogo.json` sin cambios (integridad «ok»).
+
+**Rendimiento** (`rendimiento.json`; misma sonda de la auditoría 6, sin cambios)
+- Método: 5 corridas por versión, alternadas con la base, de a una y en el mismo contenedor. Cada corrida hace 3 pasadas de
+  `compatibilidad()` sobre 1.560 recetas (con la memoria de seguridad vaciada antes de cada pasada) y 2 semanas completas, para
+  un hogar de 7 personas con 6 frases de restricciones.
+- La base se midió dos veces y dio lo mismo (1.639 y 1.648 ms): las mediciones son comparables.
+
+| Versión | Revisión de 1.560 recetas, ms: mediana (mín–máx) · vs base | 1.ª pasada (sin memoria), mediana | Semana del hogar, ms: mediana (mín–máx) · vs base | Recetas no ofrecidas |
+|---|---|---|---|---|
+| 437324c (medición 1) | 1.639 (1.340–2.164) | 1.808 | 5.324 (4.707–5.976) | 1.136 |
+| `19f4b73c` (antes del arreglo) | 2.443 (2.082–2.777) · +49 % | 2.639 | 7.173 (6.363–8.730) · +35 % | 1.206 |
+| 437324c (medición 2) | 1.648 (1.347–1.847) | 1.796 | 5.275 (4.712–5.772) | 1.136 |
+| **final `68cf26cf`** | 1.984 (1.534–2.332) · +20 % | 2.235 | 5.663 (5.155–6.033) · +7 % | 1.206 |
+
+**Regresión de velocidad encontrada y corregida** (`b0ab830`):
+- Causa (perfil de CPU con la misma sonda): `desambigua` (R19-AUD-07) hacía 13 reemplazos sobre el texto completo de cada
+  receta, en cada llamada. Sumaba unos 4,1 s de CPU propios en la medición.
+- Arreglo: cada regla exige una palabra completa (leche, queso, crema, pan, milk, butter, nuez, estilo, choclo…). Un texto sin
+  ninguna sale igual, así que se devuelve sin recorrerlo (91 % de los textos de los datos). El resultado depende solo del texto
+  y se recuerda (memoria acotada a 20.000 textos). Después del arreglo, `desambigua` suma unos 0,34 s.
+- Mismo resultado: `equivalencia_desambigua.cjs` compara la regla original con la nueva en 89.470 casos: 43.939 textos del
+  catálogo y del módulo de datos, sus versiones sin tildes, casos armados y pares unidos con « | », como arma la app el texto de
+  una receta. Resultado: **0 diferencias**. Control: si se quita «pan» de la lista, el script encuentra 145 diferencias
+  («pan-broiled»), así que la prueba no es vacía.
+
+**Lo que queda:**
+- La revisión sigue un 20 % más lenta que en `437324c` (24 % en la primera pasada) y la semana un 7 %.
+- El resto del tiempo está repartido en funciones que ya existían (búsqueda de palabras, `sinTildes`, las reglas de elaborados) y
+  en las reglas nuevas de los bloques A y B. No hay otro punto caliente nuevo.
+- En la app, el resultado de cada receta se recuerda hasta el siguiente cambio de datos (`SEG_MEMO`), así que ese costo se paga
+  una vez por cambio, no en cada pantalla.
+- No se midió en un teléfono: en uno de gama baja todo puede ser varias veces más lento (**NOT_RUN**).
+
+**Por qué hay 70 recetas no ofrecidas de más** (1.136 → 1.206): no es una regresión, pero tiene costo de uso.
+- Se comprobó con los motivos completos de cada receta.
+- La causa es la entrada fdc:171319 «Especias, ají en polvo» (en la fuente, «Spices, chili powder»: la mezcla de ají, comino,
+  ajo, orégano y sal). El bloque B la pasó a «elaborado» (§15.3).
+- Las recetas con motivo «producto envasado sin revisar (Especias)» pasaron de 26 a 136. 120 recetas de la biblioteca usan esa
+  entrada.
+- Esas recetas piden revisar una vez la etiqueta del ají en polvo en «Alimentos»; después se ofrecen. Ver §15.11.
+
+### 15.9 Validaciones externas pendientes
+
+- Res. 427 MINSAL, Reglamento Sanitario de los Alimentos (DS 977, art. 107), manual de rotulación e ISP: **no accesibles** desde
+  este entorno (fuera de la lista de sitios permitidos). Lo que la app hace con sulfitos, clara/yema, mariscos chilenos y platos
+  queda **Pendiente de validación externa**. Ningún umbral de rotulación se usa como umbral seguro para una persona.
+- Teléfonos físicos y navegadores reales: **NOT_RUN**. Ver §15.11.
+
+### 15.10 Problemas abiertos
+
+- R19-AUD-11, 12, 13 (lotes, consumos, uniones): sin reproducción nueva; falta el caso concreto del auditor.
+- R19-AUD-16, 17 (hogares mixtos, dimensiones separadas): no trabajados en esta ronda.
+- R19-AUD-22: combinatoria parcial.
+- R18-AUD-13: abierto mientras R19-AUD-11..13 sigan abiertos.
+- Carrera entre pestañas (R19-AUD-18/19): probada con intercalado de funciones, no con dos navegadores, servidor y recarga.
+- Rendimiento: la revisión de recetas sigue un 20 % más lenta que en `437324c` y la semana un 7 % (§15.8); sin medición en un
+  teléfono.
+- Otros riesgos conocidos:
+  - «aceite vegetal» se trata como simple;
+  - «crema de zapallo» da «contiene leche» (exceso de protección);
+  - una palabra que solo existe en el catálogo es desconocida hasta que el catálogo carga (queda «sin confirmar»);
+  - un envase ilegible publicado por la tienda solo afecta a las rutas de la tienda (R19-AUD-10).
+
+### 15.11 Decisiones del propietario
+
+1. D16-01 (mostrar lo que la app entendió bajo cada campo): el mandato 7 lo pidió; quedó implementado. ¿Se mantiene?
+2. Exceso de protección en 4 entradas de la tabla (§15.3): ¿se aceptan como «elaboradas»?
+2b. «Especias, ají en polvo» (fdc:171319) como elaborado: la fuente es la mezcla estadounidense («chili powder»), así que lo
+   correcto es pedir la etiqueta. En Chile, «ají en polvo» suele ser ají puro. Hoy 120 recetas piden revisar esa etiqueta una vez.
+   ¿Se mantiene así, o se agrega un «ají en polvo puro» simple como alternativa? Agregarlo es un dato nuevo: necesita una
+   fuente.
+3. Una restricción sin confirmar deja **toda** receta «sin confirmar» hasta que se corrija la frase: el planificador no propone
+   nada como seguro. Es lo más seguro, pero bloquea el uso. ¿Se acepta?
+4. Versión de prueba con datos solo sintéticos para teléfonos físicos y navegadores reales: el mandato la pide «cuando se cierren
+   los defectos críticos». R19-AUD-18 (crítico) está corregido, pero R19-AUD-11..13 y 16/17 siguen abiertos. Publicar una versión de
+   prueba es un despliegue: **necesita autorización del propietario** y no se hizo.

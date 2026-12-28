@@ -66,9 +66,28 @@
   - Pruebas: mutación 17/17, combinatoria 64/64. Rendimiento: 1.560 recetas en 1,6 s.
   - Regresión (HTML `76b0f361…`, 1.080.067 bytes): ronda14 264 + 1 NO_APLICA; ronda3 … 13 sin FAIL; matriz 26/2 (C01, C02:
     calendario del PR #5); pytest 93 + 1 (dos pruebas adaptadas, registro §14.9).
+- **Auditoría 7** (mandato de estabilización definitiva, 2026-12-28): grupos `AUD7A-R19`, `AUD7BC-R19`, `AUD7FG-R19` y
+  `AUD7D-R19`, 40 verificaciones, hallazgos R19-AUD-01 … 23 (registro §15).
+  - Restricciones con tres estados en todas las rutas: compatible, no cumple o sin confirmar. Una frase no se da por entendida
+    por tener una palabra conocida. D16-01 quedó a la vista bajo cada campo.
+  - Catálogo: 14 formulados de la tabla pasan a «elaborado» y ninguno sale; muestra independiente de 120 entradas clasificadas a
+    mano.
+  - Etiquetas: la variedad publicada con el mismo código, o una presentación ilegible, invalidan la revisión.
+  - Dinero: la caja de cada comida usa la misma asignación de despensa que la lista; un monto desconocido dice «sin dato».
+  - Sincronización (crítico R19-AUD-18): un sello que llega antes que los datos ya no deja lápidas falsas; una confirmación
+    antigua ya no suelta un fallo nuevo.
+  - El diario compartido ya no copia nombres ni alergias. Las memorias se rehacen cuando cambia el contenido, no la cantidad.
+  - Mutantes M18–M30: 13/13 detectados. Antes y después: `437324c` 3/40, rama 40/40.
+  - Rendimiento: el bloque A había hecho la revisión un 49 % más lenta; se corrigió con el mismo resultado. Queda +20 % en la
+    revisión y +7 % en la semana.
+  - Regresión (HTML `68cf26cf…`, 1.124.170 bytes): ronda14 304 + 1 NO_APLICA; ronda3 … 13 y pytest con los mismos conteos que
+    la auditoría 6; matriz 26/2 (C01, C02: calendario del PR #5). Cuatro pruebas históricas cambiaron (registro §15.5).
+  - **Abiertos:** R19-AUD-11, 12, 13 (falta el caso concreto del auditor), 16 y 17 (no trabajados), 22 parcial; R18-AUD-13.
+  - Pendiente de validación externa: MINSAL, RSA, manual de rotulación e ISP.
 - **Próxima acción:**
-  - auditoría independiente (externa) de las auditorías 2, 3, 4 y 5;
-  - decisiones: D14-01, D14-02, D15-01, D15-02, D16-01, D1 de prueba, versión de teléfono;
+  - auditoría independiente (auditoría 8) de la auditoría 7;
+  - decisiones: D14-01, D14-02, D15-01, D15-02, D16-01 (ya implementado), ají en polvo como elaborado, «sin confirmar» bloquea
+    todo, D1 de prueba, versión de teléfono;
   - validación manual en teléfonos y lectores de pantalla;
   - no fusionar, no publicar y no integrar el PR #5 sin autorización.
 

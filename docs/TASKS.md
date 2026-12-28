@@ -198,5 +198,11 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.143 | 14.ª ronda · auditoría 4 (revisión de la auditoría 3): R16-AUD-01 … 06 (grupo AUD4-R14; QA_FASE_3.md §20.8) | Implementado y probado en qa/fase-3-p0; sin publicar | 4.142 |
 | 4.144 | 14.ª ronda · auditoría 5 (revisión de la auditoría 4): R17-AUD-01 … 08 (grupo AUD5-R14; QA_FASE_3.md §20.9) | Implementado y probado en qa/fase-3-p0; sin publicar | 4.143 |
 | 4.145 | 14.ª ronda · auditoría 6, mandato de estabilización: R18-AUD-01 … 23 (grupos AUD6A … AUD6H; QA_FASE_3.md §20.10; registro §14) | Implementado y probado en qa/fase-3-p0; sin publicar; textos de los hallazgos reconstruidos (pendiente de validación externa) | 4.144 |
-| 4.146 | D16-01: mostrar bajo cada campo de alergia o exclusión lo que la app entendió («Protegido: kiwi, frutilla» / «No reconocí: 🫕») | Requiere decisión del propietario (función nueva; propuesta en el registro §14.6) | 4.145 |
+| 4.146 | D16-01: mostrar bajo cada campo de alergia o exclusión lo que la app entendió («Protegido: kiwi, frutilla» / «No reconocí: 🫕») | Implementado y probado en qa/fase-3-p0 (el mandato de la auditoría 7 lo pidió dentro de R19-AUD-03; AUD7.A3d); requiere confirmación del propietario | 4.145 |
+| 4.147 | 14.ª ronda · auditoría 7, mandato de estabilización definitiva: R19-AUD-01 … 10, 14, 15, 18 … 21, 23 (grupos AUD7A/BC/FG/D-R19; QA_FASE_3.md §20.11; registro §15) | Implementado y probado en qa/fase-3-p0; sin publicar; pendiente de auditoría independiente | 4.145 |
+| 4.148 | Auditoría 7: R19-AUD-11, 12, 13 (lotes, consumos, uniones) y R18-AUD-13 | Pendiente: no se reprodujo un defecto nuevo; falta el caso concreto del auditor | 4.147 |
+| 4.149 | Auditoría 7: R19-AUD-16 (hogares mixtos) y R19-AUD-17 (dimensiones separadas con referencia independiente) | Pendiente (no trabajados en esta ronda) | 4.147 |
+| 4.150 | Auditoría 7: R19-AUD-22, pruebas combinatorias completas | Parcialmente implementado | 4.147 |
+| 4.151 | Decisión: «Especias, ají en polvo» (fdc:171319, «chili powder») como elaborado; 120 recetas piden revisar su etiqueta | Requiere decisión del propietario (registro §15.11) | 4.147 |
+| 4.152 | Auditoría 7: validación externa de sulfitos, clara/yema, mariscos chilenos y platos sin composición (Res. 427 MINSAL, RSA, manual de rotulación, ISP) | Bloqueado (fuentes no accesibles desde este entorno) | 4.147 |
 | 4.138 | 14.ª ronda: versión de prueba para teléfono en HTTPS aislado con datos sintéticos (plan en RONDA14_REGISTRO.md §7) | Requiere autorización (despliegue) | 4.136 |

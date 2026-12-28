@@ -1,0 +1,177 @@
+{
+ "ronda": 4,
+ "auditoria": "3.ª auditoría independiente del PR #4 (90fedc5)",
+ "app": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/r19/git_437324c/app",
+ "html_sha": "76b0f361dd37",
+ "base_commit": "3868793",
+ "html_igual_a_commit": true,
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "reloj": "2027-01-04T10:00:00-03:00",
+ "zona": "America/Santiago",
+ "navegador": "Chromium 158.0.8127.36",
+ "resumen": {
+  "FAIL": 1
+ },
+ "comprobaciones": {
+  "total": 11,
+  "PASS": 9,
+  "NOT_RUN": 1,
+  "FAIL": 1
+ },
+ "pruebas": [
+  {
+   "id": "HOG-R4",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "integrantes agregados por la interfaz (clic real) y tras recargar: Ana (8), Carla (embarazo) y Dani (lactancia) protegidas",
+     "ok": true,
+     "detalle": {
+      "protegidos": [
+       "Ana",
+       "Carla",
+       "Dani"
+      ],
+      "maniBloqueada": true,
+      "motivo": "contiene maní (Ana)",
+      "avisos": [
+       "Guardado. Las comidas del plan cumplirán también sus restricciones.Entendido",
+       "Guardado. Las comidas del plan cumplirán también sus restricciones.Entendido",
+       "Guardado. Las comidas del plan cumplirán también sus restricciones.Entendido"
+      ]
+     }
+    },
+    {
+     "nombre": "la alergia de Ana (maní) bloquea la receta para TODO el hogar y dice de quién es",
+     "ok": true,
+     "detalle": {
+      "protegidos": [
+       "Ana",
+       "Carla",
+       "Dani"
+      ],
+      "maniBloqueada": true,
+      "motivo": "contiene maní (Ana)"
+     }
+    },
+    {
+     "nombre": "sustituir por la receta con maní desde la interfaz: se rechaza antes de tocar el plan (queda la anterior) y dice por qué",
+     "ok": true,
+     "detalle": {
+      "rec": "qa-rk",
+      "aviso": "No la puse: contiene maní (Ana). Elige otra receta compatible con todos en tu hogar."
+     }
+    },
+    {
+     "nombre": "usar una semana guardada: la comida con maní no entra; las compatibles sí",
+     "ok": true,
+     "detalle": {
+      "d3": null,
+      "otros": true
+     }
+    },
+    {
+     "nombre": "importar respaldo: la comida con maní se quita del plan; la compatible queda",
+     "ok": true,
+     "detalle": {
+      "d0": null,
+      "d1": "qa-r-pollo"
+     }
+    },
+    {
+     "nombre": "menú de menor costo con integrantes protegidos: no se pasa a la semana",
+     "ok": null,
+     "detalle": "NOT_RUN: el menú no cargó con el snapshot local"
+    },
+    {
+     "nombre": "restricción del menú revisa a TODOS: el maní choca por Ana",
+     "ok": true,
+     "detalle": "contiene maní (Ana)"
+    },
+    {
+     "nombre": "porciones: hogar 3.6 exacto (protegidas 2.6); con tu ajuste ×1,5 → 4.1, ×0,75 → 3.35 (solo tu parte se ajusta y se redondea hacia arriba)",
+     "ok": true,
+     "detalle": {
+      "p": 3.6,
+      "q": 2.6,
+      "f15": 4.1,
+      "f075": 3.35,
+      "f1": 3.6,
+      "esperadoHogar": 3.6
+     }
+    },
+    {
+     "nombre": "planificador con integrantes: ninguna comida incompatible y las porciones ajustadas dejan fija la parte protegida",
+     "ok": true,
+     "detalle": {
+      "n": 7,
+      "conAjuste": 7,
+      "malos": [],
+      "incompat": 0
+     }
+    },
+    {
+     "nombre": "informe exportado: marca «NO CUMPLE» SIN el nombre del integrante ni su alergia (auditoría 7, R19-AUD-20; antes exigía «Ana») y aclara que no es una evaluación profesional",
+     "ok": false,
+     "detalle": {
+      "noCumple": true,
+      "sinNombre": false,
+      "aviso": true,
+      "texto": "Diario — Viernes\n\nAlmuerzo: Arroz QA con maní ⚠ NO CUMPLE: contiene maní (Ana) (no se compra)\n  Arroz blanco QA 100 g, Maní QA tostado 30 g\n  0 g proteína · 0 kcal · $0\n\nTotal del día: 0 g proteína (meta 94) · 0 kcal (meta 2.295) · $0\n\nSemanal:\n\nMartes: 0 g proteína · 0 kcal · $0\nViernes: 0 g proteína · 0 kcal · $0\n\nSemana: $0 (≈ $0 al día) · Mes ≈ $0\nLas porciones de los integrantes protegidos (menores, embarazo, lactancia) son las generales: no se ajustan a tus metas.\nEstimación con datos de la app; no es una evaluación nutricional profesional."
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "hogar": {
+     "protegidos": [
+      "Ana",
+      "Carla",
+      "Dani"
+     ],
+     "maniBloqueada": true,
+     "motivo": "contiene maní (Ana)"
+    },
+    "sustituye": {
+     "rec": "qa-rk",
+     "aviso": "No la puse: contiene maní (Ana). Elige otra receta compatible con todos en tu hogar."
+    },
+    "avisoSemana": "Listo. No puse 1 comida que no cumple las restricciones del hogar (Arroz QA con maní: contiene maní (Ana)).Entendido",
+    "semana": {
+     "d3": null,
+     "otros": true
+    },
+    "avisoImporta": "Respaldo cargado. No puse 1 comida que no cumple las restricciones del hogar (Arroz QA con maní: contiene maní (Ana)).Entendido",
+    "importa": {
+     "d0": null,
+     "d1": "qa-r-pollo"
+    },
+    "menuMani": "contiene maní (Ana)",
+    "porc": {
+     "p": 3.6,
+     "q": 2.6,
+     "f15": 4.1,
+     "f075": 3.35,
+     "f1": 3.6
+    },
+    "arma": {
+     "n": 7,
+     "conAjuste": 7,
+     "malos": [],
+     "incompat": 0
+    },
+    "informe": {
+     "noCumple": true,
+     "sinNombre": false,
+     "aviso": true,
+     "texto": "Diario — Viernes\n\nAlmuerzo: Arroz QA con maní ⚠ NO CUMPLE: contiene maní (Ana) (no se compra)\n  Arroz blanco QA 100 g, Maní QA tostado 30 g\n  0 g proteína · 0 kcal · $0\n\nTotal del día: 0 g proteína (meta 94) · 0 kcal (meta 2.295) · $0\n\nSemanal:\n\nMartes: 0 g proteína · 0 kcal · $0\nViernes: 0 g proteína · 0 kcal · $0\n\nSemana: $0 (≈ $0 al día) · Mes ≈ $0\nLas porciones de los integrantes protegidos (menores, embarazo, lactancia) son las generales: no se ajustan a tus metas.\nEstimación con datos de la app; no es una evaluación nutricional profesional."
+    }
+   },
+   "ms": 28608
+  }
+ ]
+}
