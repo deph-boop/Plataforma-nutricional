@@ -1275,7 +1275,11 @@ function migraRevisionesSinProcedencia(){
     (S.alimentos||[]).forEach(a=>{ const r = a && a.etiquetaOk; if(r && typeof r==="object" && !r.pendiente && !(r.equipo && (r.alimento || r.ref))){
       r.pendiente = {motivo: "revisión de una versión anterior de la app: no se puede demostrar qué composición se revisó", desde: hoyISO(), huella: r.version || null}; n++; } });
     ALM.set("etq_v10", {fecha: new Date().toISOString(), pendientes: n}); if(n) guardar("alimentos"); }catch(e){} }
+/* auditoría 7 (R19-AUD-21): VERSIÓN de los datos. Sube con cada guardado: las memorias (vocabulario de restricciones, lecturas,
+   seguridad de productos, compra, calendario, asignación) se invalidan por esta versión y no por cuántos registros hay. */
+let VER_DATOS = 0;
 function guardar(...claves){
+  VER_DATOS++;
   if(SIN_DATOS_PROPIOS) claves.forEach(c=>SIN_DATOS_PROPIOS.delete(c));
   /* 14.ª ronda (R13-AUD D.19): guardar ya NO suelta la marca de fallo (antes se borraba al llamar a guardar, aunque el
      almacenamiento siguiera lleno, y también con los guardados automáticos al abrir la app). Lo que quedó en este equipo sigue
@@ -2328,7 +2332,7 @@ function vistaSemana(){
             <div class="tit" data-ver-receta="${esc(rec.id)}" style="cursor:pointer">${s.fijo?"📌 ":""}${esc(rec.nombre)}</div>
             ${s.sobraDe!=null ? `<div class="chico">♻ preparado el ${esc(DIAS[s.sobraDe])}</div>` : ""}
             ${s.sobraCasa ? `<div class="chico">♻ sobra que tienes en casa · no se compra</div>` : ""}
-            ${(()=>{ const cc = compatibilidad(rec); return cc.estricta ? `<div class="chico"><span class="pastilla mal" data-choca="${esc(s.rec)}">⚠️ ya no cumple tus restricciones (${esc(cc.motivosEstrictos[0])}): cámbiala · no se compra</span></div>` : ""; })()}
+            ${(()=>{ const cc = compatibilidad(rec); return cc.estricta ? `<div class="chico"><span class="pastilla mal" data-choca="${esc(s.rec)}" data-compat="${esc(cc.estado)}">⚠️ ${noCumpleTxt(cc)} (${esc(cc.motivosEstrictos[0])}): cámbiala · no se compra</span></div>` : ""; })()}
             ${s.protCol ? `<div class="chico">💪 colación de proteína · ${r0(c.porPorcion.prot*por/porcionesHogar())} g</div>` : ""}
             <div class="chico">${String(por).replace(".",",")} porción(es) · ${r0(rec.minPrep||0)+r0(rec.minCoc||0)} min · ${minimo(c.porPorcion,"kcal")}${r0(c.porPorcion.kcal*por)} kcal · ${clpMin(c.costoPorcion*por, c.sinPrecio.length)}</div>
           </div>
@@ -3223,6 +3227,11 @@ function enCategoria(r, c){
   }
 }
 
+/* auditoría 7 (R19-AUD-03): la pastilla dice si la receta NO es apta (lo tiene) o si está SIN CONFIRMAR (falta evidencia o una
+   restricción no se entendió). Las dos quedan fuera del plan y de la compra; solo cambia lo que se le dice a la persona. */
+const pastillaCompat = c => c.estado==="desconocido" ? `<span class="pastilla aviso" data-compat="desconocido">Sin confirmar: ${esc(c.motivosEstrictos[0] || c.motivos[0] || "")}</span> `
+  : `<span class="pastilla mal" data-compat="${c.estado==="incompatible" ? "incompatible" : "equipo"}">⚠ ${c.estado==="incompatible" ? "No apta: " : ""}${esc(c.motivos[0])}</span> `;
+const noCumpleTxt = c => c && c.estado==="desconocido" ? "no se puede confirmar que cumpla tus restricciones" : "ya no cumple tus restricciones";
 function vistaRecetas(){
   if(RECETA_ABIERTA) return vistaRecetaDetalle();
   if(FICHA_REC) return vistaFichaRecetario();
@@ -3251,7 +3260,7 @@ function vistaRecetas(){
       if(REC_LIBRO){ const l = libros().find(x=>x.id===REC_LIBRO); if(l && !l.recetas.includes(r.id)) return ""; }
       return tarjetaReceta(r, `data-abre-receta="${esc(r.id)}" role="button" tabindex="0"`,
         `${minimo(c.porPorcion,"kcal")}${r0(c.porPorcion.kcal)} kcal · ${minimo(c.porPorcion,"prot")}${r1(c.porPorcion.prot)} g prot${min?` · ${min} min`:""}`,
-        (cp.ok ? "" : `<span class="pastilla mal">⚠ ${esc(cp.motivos[0])}</span> `) + (c.faltan.length ? '<span class="pastilla aviso">incompleta</span> ' : "") + (c.sinPrecio.length ? '<span class="pastilla">sin precio</span>' : ""),
+        (cp.ok ? "" : pastillaCompat(cp)) + (c.faltan.length ? '<span class="pastilla aviso">incompleta</span> ' : "") + (c.sinPrecio.length ? '<span class="pastilla">sin precio</span>' : ""),
         c.sinPrecio.length ? (c.costo>0 ? "≥ "+clp(c.costoPorcion)+" /porción" : "") : clp(c.costoPorcion)+" /porción");
     }).join("")}</div>
   <div class="vacio" id="rec-nada" style="display:none">Ninguna receta coincide con la búsqueda.</div>`
@@ -3272,7 +3281,7 @@ function vistaRecetaDetalle(){
   const rec = receta(RECETA_ABIERTA);
   if(!rec){ RECETA_ABIERTA=null; return vistaRecetas(); }
   const cpt = compatibilidad(rec);
-  return vistaRecetaDetalle2(rec, cpt.ok ? "" : `<div class="aviso">⚠ Según tus preferencias: ${esc(cpt.motivos.join(" · "))}. Revisa los ingredientes antes de prepararla.</div>`);
+  return vistaRecetaDetalle2(rec, cpt.ok ? "" : `<div class="aviso" data-compat="${esc(cpt.estado)}">⚠ ${cpt.estado==="desconocido" ? "Sin confirmar para tu hogar" : "Según tus preferencias"}: ${esc(cpt.motivos.join(" · "))}. Revisa los ingredientes antes de prepararla.</div>`);
 }
 function vistaRecetaDetalle2(rec, avisoPrefs){
   /* Ficha con foto grande arriba (se amplía al tocarla), luego macros, ingredientes y preparación (pedido del
@@ -3678,7 +3687,7 @@ function tarjetaExp({r, x}){
   const ya = S.recetas.some(y=>y.ref===r.id);
   return tarjetaReceta(r, `data-exp="${esc(r.id)}" role="button" tabindex="0"`,
     `${x.min ? `${x.min} min · ` : ""}${r0(x.prot)} g prot · ${r0(x.kcal)} kcal`,
-    (x.compat.ok ? "" : `<span class="pastilla mal">⚠ ${esc(x.compat.motivos[0])}</span> `) + (ya ? '<span class="pastilla ok">✓ en mis recetas</span>' : ""),
+    (x.compat.ok ? "" : pastillaCompat(x.compat)) + (ya ? '<span class="pastilla ok">✓ en mis recetas</span>' : ""),
     textoCostoExp(x));
 }
 function gridExplorar(){
@@ -3785,7 +3794,7 @@ function vistaFichaRecetario(){
   ${heroFicha(src, r.nombre, `<button class="ficha-b" id="ficha-volver" aria-label="Volver al recetario">‹</button>`, "")}
   <h1 class="ficha-tit">${esc(r.nombre)}</h1>
   <div class="ficha-meta">${x.min ? `<span>⏱ ${x.min} min</span>` : ""}<span>🍽 ${r1(por)} ${por===1?"porción":"porciones"}</span>${r.momento ? `<span>${esc(NOMBRE_MOMENTO[r.momento]||r.momento)}</span>` : ""}${esPropuesta(r) ? `<span>📝 por revisar</span>` : ""}</div>
-  ${x.compat.ok ? "" : `<div class="aviso">⚠ Según tus preferencias: ${esc(x.compat.motivos.join(" · "))}.</div>`}
+  ${x.compat.ok ? "" : `<div class="aviso" data-compat="${esc(x.compat.estado)}">⚠ ${x.compat.estado==="desconocido" ? "Sin confirmar para tu hogar" : "Según tus preferencias"}: ${esc(x.compat.motivos.join(" · "))}.</div>`}
   <h3 class="ficha-h">Por porción</h3>
   ${macrosFicha({kcal:x.kcal, prot:x.prot, carb:x.carb, gras:x.gras}, metas(), ()=>x.sinDato ? "≥ " : "")}
   ${x.sinDato ? `<div class="chico">A algún ingrediente le faltan datos: las cifras son un mínimo.</div>` : ""}
@@ -4573,7 +4582,9 @@ function fichaSeguridad(pub, a, nombreBase){
 function seguridadDe(p){
   const c = compatibilidad({nombre: [p.nombre, p.nombreBase].map(txtCampo).filter(Boolean).join(" "), ing:[{alim:"__producto", g:100}], pasos:[]}, id=>id==="__producto" ? p : alimento(id));
   const m = c.motivosEstrictos;
-  const estado = !c.estricta ? "compatible" : m.some(x=>/^(contiene|puede contener|no es |tiene )/.test(x)) ? "incompatible"
+  /* auditoría 7 (R19-AUD-03): el MISMO estado que compatibilidad (un «puede contener … revisa la etiqueta» es desconocida, no
+     incompatible: la revisión de la etiqueta lo resuelve); «conflicto» = desconocida por versiones distintas */
+  const estado = c.estado==="compatible" ? "compatible" : c.estado==="incompatible" ? "incompatible"
     : m.some(x=>/distinta entre versiones/.test(x)) ? "conflicto" : "desconocida";
   return {estado, motivos: m};
 }
@@ -7889,11 +7900,13 @@ function modalMiembro(id){
     <label for="mi-nombre">Nombre o apodo (opcional)</label><input id="mi-nombre" value="${esc(m.nombre||"")}" autocomplete="off">
     <div class="grid2"><div><label for="mi-edad">Edad</label><input id="mi-edad" type="number" inputmode="numeric" min="0" max="120" value="${m.edad==null ? "" : esc(m.edad)}"></div>
       <div><label for="mi-etapa">Situación (opcional)</label><select id="mi-etapa">${Object.entries(NOM_ETAPA).map(([k,t])=>`<option value="${k}" ${(m.etapa||"")===k?"selected":""}>${k ? esc(t) : "ninguna"}</option>`).join("")}</select></div></div>
-    <label for="mi-alergias">Alergias, separadas por coma</label><input id="mi-alergias" value="${esc((m.alergias||[]).join(", "))}" placeholder="ej. maní, leche">
+    <div><label for="mi-alergias">Alergias, separadas por coma</label><input id="mi-alergias" value="${esc((m.alergias||[]).join(", "))}" placeholder="ej. maní, leche"><div data-lectura-de="mi-alergias" aria-live="polite">${lecturaRestriccionHTML(m.alergias, "alergia")}</div></div>
     <label for="mi-estilo">Dieta</label><select id="mi-estilo"><option value="">come de todo</option>${Object.keys(ESTILO_EXCLUYE).map(k=>`<option value="${k}" ${m.estilo===k?"selected":""}>${k}</option>`).join("")}</select>
-    <label for="mi-excluye">No come (nunca), separado por coma</label><input id="mi-excluye" value="${esc((m.excluye||[]).join(", "))}">
+    <div><label for="mi-excluye">No come (nunca), separado por coma</label><input id="mi-excluye" value="${esc((m.excluye||[]).join(", "))}"><div data-lectura-de="mi-excluye" aria-live="polite">${lecturaRestriccionHTML(m.excluye, "exclusion")}</div></div>
     <div id="mi-msg" class="chico" role="status"></div>
     <div class="grid2" style="margin-top:.7rem"><button class="btn gris" id="mi-cancela">Cancelar</button><button class="btn" id="mi-guarda">Guardar</button></div>`);
+  $("#mi-alergias").addEventListener("input", e=>pintaLectura(e.currentTarget, "alergia"));
+  $("#mi-excluye").addEventListener("input", e=>pintaLectura(e.currentTarget, "exclusion"));
   $("#mi-cancela").addEventListener("click", cierraModal);
   $("#mi-guarda").addEventListener("click", ()=>{
     const t = $("#mi-edad").value.trim(), e = t==="" ? null : Number(t);
@@ -8031,8 +8044,8 @@ ${m.seguro ? `  <div class="tarjeta" id="perfil-seguro">
     <label>Electrodomésticos que tienes</label>
     <div class="chips" id="chips-equipos">${EQUIPOS.map(e=>`<button data-equipo="${esc(e)}" class="${pr.equipos.includes(e)?"on":""}">${esc(e)}</button>`).join("")}</div>
     <div class="grid2">
-      <div><label>Alergias, separadas por coma</label><input data-prefs-texto="alergias" value="${esc((pr.alergias||[]).join(", "))}"></div>
-      <div><label>No me gusta (nunca), separado por coma</label><input data-prefs-texto="disgustos" value="${esc((pr.disgustos||[]).join(", "))}"></div>
+      <div><label>Alergias, separadas por coma</label><input data-prefs-texto="alergias" value="${esc((pr.alergias||[]).join(", "))}"><div data-lectura-de="alergias" aria-live="polite">${lecturaRestriccionHTML(pr.alergias, "alergia")}</div></div>
+      <div><label>No me gusta (nunca), separado por coma</label><input data-prefs-texto="disgustos" value="${esc((pr.disgustos||[]).join(", "))}"><div data-lectura-de="disgustos" aria-live="polite">${lecturaRestriccionHTML(pr.disgustos, "exclusion")}</div></div>
     </div>
     <div><label for="pref-evitar">Evitar si se puede (flexible), separado por coma</label><input id="pref-evitar" data-prefs-texto="evitar" value="${esc((pr.evitar||[]).join(", "))}">
       <div class="chico">Alergias = nunca y se revisan las etiquetas. «No me gusta» = nunca. «Evitar si se puede» = se usa poco, solo si ayuda al plan.</div></div>
@@ -9206,8 +9219,15 @@ const ALERGENO_PAL = {
   "frutos secos":["frutos secos","pinon","pine nut","nuez","nueces","almendra","avellana","castana de caju","caju","pistacho","pecana","macadamia","walnut","almond","hazelnut","cashew","pistachio","pecan","nuts","castana","chestnut","anacardo","maranon"],
   "soya":["soya","soja","tofu","tempeh","miso","edamame","soy","soybean","lecitina","lecithin","proteina vegetal texturizada","textured vegetable protein","natto","shoyu","tamari=","soymilk"],
   "pescado":["pescado","abadejo","halibut","pargo","lenguado","pejerrey","albacora","caballa","mackerel","arenque","herring","pollock","bagre","catfish","carpa","carp","perch","snapper","mero","grouper","whiting","surimi","kanikama","salsa inglesa","worcestershire","caviar","huevas","roe","palometa","cojinova","blanquillo","jurel","atun","salmon","merluza","congrio","reineta","corvina","sardina","anchoa","bacalao","tilapia","trucha","fish","tuna","salmon","hake","sardine","anchov","cod","trout","sierra","pez=","swordfish","mahi","mahimahi","anguila","robalo","rodaballo","turbot", /* auditoría 3 (R15-AUD-01) */ "panga","basa=","pescada","rollizo","tollo", /* auditoría 4 (R16-AUD-02) */ "cojinoba"],
-  "crustáceos":["crustaceo","marisco","seafood","surimi","kanikama","krill","cigala","crawfish","crayfish","camaron","langostino","jaiba","centolla","langosta","cangrejo","shrimp","prawn","crab","lobster","picoroco","gamba","carabinero"],
+  "crustáceos":["crustaceo","marisco","seafood","surimi","kanikama","krill","cigala","crawfish","crayfish","camaron","langostino","jaiba","centolla","langosta","cangrejo","shrimp","prawn","crab","lobster","picoroco","gamba","carabinero", /* auditoría 7 (R19-AUD-06): otra forma de escribirlo */ "picaroco","barnacle"],
   "moluscos":["molusco","marisco","seafood","caracol","snail","escargot","jibia","cuttlefish","abalon","abalone","whelk","navaja","choro","cholga","lapa","chorito","almeja","macha","calamar","pulpo","ostion","ostra","loco","clam","mussel","squid","octopus","oyster","scallop", /* auditoría 3 (R15-AUD-01) */ "navajuela"],
+  /* auditoría 7 (R19-AUD-06): en Chile «mariscos» incluye también el erizo (equinodermo) y el piure (tunicado), que no son
+     crustáceos ni moluscos: con alergia a los «mariscos» se protegen; con alergia a los «crustáceos» o «moluscos», no se asume */
+  "otros mariscos":["erizo","piure","pyure","equinodermo","tunicado","marisco","seafood","frutos del mar","sea urchin","urchin"],
+  /* auditoría 7 (R19-AUD-06): los SULFITOS deben declararse en la etiqueta (Reglamento Sanitario de los Alimentos, art. 107,
+     desde 10 mg/kg; pendiente de validación externa con el texto vigente): el metabisulfito, el bisulfito y el dióxido de azufre
+     (E220 a E228) son sulfitos. Ese umbral es de ROTULACIÓN, no un umbral seguro para una persona alérgica */
+  "sulfitos":["sulfito","metabisulfito","bisulfito","dioxido de azufre","anhidrido sulfuroso","e220","e221","e222","e223","e224","e225","e226","e227","e228","sulfite","sulphite","metabisulfite","metabisulphite","sulfur dioxide","sulphur dioxide"],
   "sésamo":["sesamo","tahini","tahina","sesame","hummus","humus","gomasio","halva","halvah","ajonjoli"]
 };
 /* Preparaciones y productos que llevan el alérgeno aunque su nombre no lo diga. Se buscan solo en los INGREDIENTES
@@ -9240,7 +9260,14 @@ const PUEDE_CONTENER = [
   [["helado","ice cream"], ["huevo","maní","frutos secos","soya"], "los helados pueden llevar huevo y trazas de maní o frutos secos"],
   [["lasana","lasagna","pizza","gratinado","gratin","alfajor","souffle","turron"], ["leche","huevo","trigo","gluten","frutos secos","maní"], "suele llevar queso, leche, huevo o harina"],
   [["teriyaki"], ["trigo","gluten"], "la salsa teriyaki se hace con salsa de soya, que suele llevar trigo", true],
-  [["satay","pad thai"], ["maní"], "suele llevar maní", true]
+  [["satay","pad thai"], ["maní"], "suele llevar maní", true],
+  /* auditoría 7 (R19-AUD-06): preparaciones chilenas cuya receta VARÍA: no se asume que llevan el alérgeno (no es «contiene»),
+     pero tampoco se dan por seguras sin ver sus ingredientes */
+  /* el 5.º dato («varía») = solo se avisa si NO se conoce la composición de ese alimento: una preparación tuya con su lista de
+     ingredientes completa ya dice si lo lleva (y si lo lleva, sale «contiene») */
+  [["humita","humitas"], ["leche"], "las humitas pueden llevar mantequilla o leche (la receta varía)", false, true],
+  [["tortilla de"], ["huevo","trigo","gluten","leche"], "una «tortilla de» verduras suele llevar huevo y puede llevar harina o leche (la receta varía)", false, true],
+  [["vino","huesillo","descarozado","orejon","pasas","fruta deshidratada","frutas deshidratadas","fruta seca","frutas secas","vinagre de vino","mosto","chicha","sidra","cerveza"], ["sulfitos"], "el vino, la cerveza y las frutas deshidratadas suelen llevar sulfitos", false, true]
 ];
 /* Producto envasado (etiqueta de supermercado u Open Food Facts): la app no tiene su lista de ingredientes ni de
    trazas. Con alergias no se da por seguro hasta que la persona revise el envase y lo marque en el alimento. */
@@ -9305,8 +9332,17 @@ const ELABORADO_TABLA = /\b(?:pancakes?|waffles?|muffins?|croissants?|bagels?|bi
 const CURADO_TABLA = /\b(?:(?<!to be )cured|smoked|(?<!para ser )curado|curada|ahumado|ahumada)\b/, CAT_CURADO = new Set(["Carnes","Pescados","Otros","Lácteos","Huevos","Bebidas"]);
 const MARCA_MIXTA = /\b(?:Hormel|Oscar Mayer|Andrea's|Archway|Continental Mills|Krusteaz|George Weston|Brownberry|Interstate Brands|Kraft|Shake N Bake|Stove Top|Martha White|Mary's Gone|Mckee|Little Debbie|Mission Foods|Pepperidge Farm|Goldfish|Pillsbury|Rudi's|Sage Valley|Udi's|Van's|Vitasoy|Nasoya|Azumaya|Reddi Wip|Lean Pockets|Glutino|Nabisco|Schar|Heinz|Weight Watcher|Thomas English|Wonder Hamburger|Minute Maid|Gatorade|Powerade|Monster|Clif|Boost plus|Enfamil|Spam)\b/;
 const subcatTabla = a => { const c = a && a.ref && typeof catPorId==="function" ? catPorId(a.ref) : null; return c ? String(c.sc || "") : txtCampo(a && a.subcategoria); };
+/* auditoría 7 (R19-AUD-08): productos FORMULADOS, sustitutos, imitaciones, con sabores, «estilo crema» y platos que declaran otro
+   ingrediente («Nuts, formulated, wheat-based», «Corn, sweet, canned, cream style», «Succotash … with cream style corn», «Cowpeas,
+   canned with pork»): su composición la define el fabricante o la receta, no el alimento base. Antes quedaban como simples (sin
+   pedir revisión). También: «estilo» de una cocina (sazonado: «Pork, oriental style», «Squash, italian style, canned»), salsas
+   (barbacoa, teriyaki), el «chili powder» (mezcla de especias), el «eggnog» (leche, huevo y azúcar: el nombre en castellano no
+   dice leche) y el «queso americano» (queso fundido con sales emulsionantes). Una mezcla de alimentos simples que el nombre declara («Succotash (corn and limas), raw») o un alimento molido
+   («coconut, creamed») NO entra: su composición se conoce. */
+const FORMULADO_TABLA = /\b(?:formulated|formulad[oa]s?|imitation|imitacion|substitutes?|sustitut[oa]s?|analogs?|analog[oa]s?|replacers?|replacement|reemplazos?|flavou?rs?|flavou?red|sabores|cream[- ]style|estilo crema|(?:oriental|ranch|italian|mexican|cajun|creole|southern|western|restaurant)[- ]style|estilo (?:oriental|ranchero|italiano|mexicano)|chili powder|chile en polvo|aji en polvo|eggnog|ponche de huevo|barbecue|\bbbq|barbacoa|teriyaki|chili con carne|beans?, chili|cheese, american|american cheese|queso,? americano|meatless|textured|texturizad[oa]s?|with (?:cheese|gravy|butter|cream|milk|eggs?|nuts|peanuts|chocolate|filling|breading|batter|noodles|pasta|meat|pork|beef|chicken|sauce|cream style corn)|con (?:queso|mantequilla|crema|leche|huevos?|chocolate|relleno|frutos secos|mani|fideos|carne|cerdo|salsa|choclo cremoso)|in (?:sauce|gravy|cream|tomato sauce|cheese sauce))\b/;
 const motivoElaboradoTabla = a => { const o = sinTildes(txtCampo(a.nombreOriginal)), t = sinTildes([a.nombre, a.nombreOriginal, a.variedad].map(txtCampo).join(" ")), sc = subcatTabla(a);
   if(SUBCAT_ELABORADA.has(sc) && !SIMPLE_EN_ELABORADA.test(o)) return "subcategoría «" + sc + "»";
+  { const mf = t.match(FORMULADO_TABLA); if(mf) return "formulado o con otro ingrediente: «" + mf[0] + "»"; }
   let m = t.match(ELABORADO_TABLA); if(m) return "nombre: «" + m[0] + "»";
   if(CAT_CURADO.has(a.cat) && (m = t.match(CURADO_TABLA))) return "nombre: «" + m[0] + "»";
   if(MARCA_ORIGINAL(txtCampo(a.nombreOriginal)) || (m = txtCampo(a.nombreOriginal).match(MARCA_MIXTA))) return "marca" + (m ? ": «" + m[0] + "»" : "");
@@ -9319,7 +9355,12 @@ const compuestoTabla = a => COMPUESTO_TABLA.test(sinTildes([a.nombre, a.nombreOr
    «ultracongelado», «salsa») se sigue detectando. */
 let PROC_RE = null;
 const procRe = () => PROC_RE || (PROC_RE = [PROCESADO, PROCESO_EXTRA].map(r=>new RegExp("(?:^|[^a-z0-9ñ])(?:pre|ultra|semi|sobre|re|en|multi|super|mini)?(?:" + r.source + ")")));
-const procesadoManual = a => { if(a.origen==="personal") return false; const t = sinTildes([a.nombre, a.nombreOriginal, a.variedad].map(txtCampo).join(" "));
+/* auditoría 7 (R19-AUD-05): «origen personal» es un dato guardado (viene de una importación, un respaldo o una versión antigua; la
+   app no lo pone sola) y no prueba que sea casero: si el registro tiene una señal COMERCIAL (marca, código de barras, enlace de una
+   tienda, ficha publicada o «envasado») es un producto y necesita la revisión de su etiqueta como cualquier otro. Antes, un
+   producto envasado con origen personal y una lista de ingredientes quedaba como «preparación» sin revisión. */
+const senalComercial = a => !!a && (!!txtCampo(a.marca) || /^https?:/i.test(String(a.url||"")) || !!txtCampo(a.ean) || /^(?:ean:|sw:|off:)/.test(String(a.ref||"")) || a.envasado===true);
+const procesadoManual = a => { if(a.origen==="personal") return senalComercial(a); const t = sinTildes([a.nombre, a.nombreOriginal, a.variedad].map(txtCampo).join(" "));
   return muestraProceso(t) || !!txtCampo(a.marca) || CAT_PROCESADA.has(a.cat); };   // R12-08: la misma regla que la tienda
 const esEnvasado = a => !!a && (/^(ean:|sw:|off:)/.test(String(a.ref||"")) || a.envasado===true
   || (a.id!=="__producto" && (tablaVerificada(a) ? (compuestoTabla(a) || !!txtCampo(a.marca)) : procesadoManual(a))));   // R13-AUD A.3: en la tabla, la categoría no es evidencia; el producto compuesto sí
@@ -9371,18 +9412,52 @@ const COMPUESTO_ING = /^(?:salsas?|masas?|rellenos?|aderezos?|alinos?|adobos?|ma
    sirve como evidencia de que no lo tiene («onion powder») → pide revisión */
 const LISTA_OTRO_IDIOMA = /\b(?:water|salt|sugar|flour|oil|powder|milk|extract|flavou?rs?|flavou?ring|starch|syrup|juice|acid|and|with|contains|may contain|onion|garlic|wheat|corn|soy|egg|eggs|butter|cream|cheese|peanuts?|vegetable|spices?|modified|dried|whole|acucar|farinha|oleo|leite)\b/;
 const listaEnEspanol = v => !LISTA_OTRO_IDIOMA.test(sinTildes(txtCampo(v)));
+/* auditoría 7 (R19-AUD-04): CONTRATO DE COMPOSICIÓN de una lista de ingredientes. Cada ingrediente de la lista es:
+     simple               · un alimento que se nombra («arroz», «harina de trigo», «leche en polvo»)
+     compuesto_conocido   · un compuesto que dice de qué está hecho: con su propia lista entre paréntesis («chocolate (cacao,
+                            azúcar, leche)») o, si es una salsa, masa o relleno, con el alimento que la define («salsa de tomate»)
+     compuesto_desconocido · una CLASE de cosas que no dice cuáles («condimentos», «especias», «mezcla de…», «sabor…», «aroma»,
+                            «colorante», «aditivos», «salsa», «relleno») o dice de quién es y no qué tiene («de la abuela»)
+     desconocido          · dice que NO se sabe («sin información», «no informa», «desconocido», «por confirmar», «?»)
+   La lista es evidencia (ok) solo si TODOS sus ingredientes son simples o compuestos conocidos. Es una regla general por la
+   CABEZA del ingrediente (la primera palabra con contenido) y no una lista de excepciones: «Arroz, sin información», «Arroz,
+   condimentos de la abuela», «Arroz, mezcla de especias» y «Arroz, sabor natural» quedaban como listas completas.
+   La etiqueta REVISADA es otra evidencia (etiquetaCubre): esta función solo lee el texto. */
+const GENERICO_ING = /^(?:condimentos?|especias?|especieria|sabor(?:es)?|saborizantes?|saborizador(?:es)?|aromas?|aromatizantes?|esencias?|colorantes?|aditivos?|preservantes?|conservantes?|estabilizantes?|emulsionantes?|espesantes?|potenciador(?:es)?|resaltador(?:es)?|ingredientes?|productos?|cosas|otros?|otras?|varios|varias|sazonador(?:es)?|premezclas?|aderezos?|alinos?|adobos?|marinad[oa]s?|polvos?|concentrados?|extractos?)$/;
+const DUDA_ING = /(?:^| )(?:sin (?:informacion|info|datos?|detalles?|especificar|identificar)|no (?:informa|indica|especifica|declara|dice|se sabe|se|lo se|disponible)|desconocid[oa]s?|por (?:confirmar|definir|completar)|pendientes?|n ?\/ ?d|s ?\/ ?i|ilegible)(?: |$)/;
+const DUENO_ING = /(?:^| )(?:de (?:la|mi|mis|el|tu|su) (?:abuel[oa]|mama|papa|tia|tio|casa|familia|vecin[oa])|de la casa|del chef|de (?:la )?receta|caser[oa]s?|secret[oa]s?|especial(?:es)?|propi[oa]s?|tradicional(?:es)?|de siempre|al gusto|a gusto)(?: |$)/;
+/* parte la lista en ingredientes sin romper lo que va entre paréntesis («chocolate (cacao, azúcar)») */
+const partesIng = t => { const sub = []; let u = t, prev;
+  do { prev = u; u = u.replace(/[(\[]([^()\[\]]*)[)\]]/g, (m, c)=>{ sub.push(c); return " \u0001" + (sub.length - 1) + "\u0002 "; }); } while(u!==prev);
+  const vuelve = x => x.replace(/\u0001(\d+)\u0002/g, (m, i)=>"(" + vuelve(sub[+i]) + ")");
+  return u.split(/[,;\n\/+&]+|\s+y\s+|\s+e\s+|\s+con\s+/).map(x=>vuelve(x).trim()).filter(Boolean); };
+function claseIngrediente(x0){
+  const subM = /\(([^]*)\)/.exec(x0), sub = subM ? partesIng(subM[1]) : [];
+  let x = x0.replace(/\([^]*\)/g, " ").replace(/[\[\].:*·_-]+/g, " ").replace(/\s+/g, " ").trim();
+  if(DUDA_ING.test(" " + x0.replace(/[().:*·-]+/g, " ").replace(/\s+/g, " ") + " ")) return {txt: x0, clase:"desconocido"};
+  let y = x, z; while((z = y.replace(VAGO_ING, ""))!==y && z) y = z;
+  if(!/[a-zñ]{3,}/.test(y) && !sub.length) return {txt: x0, clase:"desconocido"};
+  if(/\betc\b|\bentre otros\b|\by otros\b/.test(x)) return {txt: x0, clase:"compuesto_desconocido"};
+  const ws = y.split(" ").filter(w=>w && !/^(?:de|del|la|el|los|las|a|al|en|tipo)$/.test(w)), cabeza = ws[0] || "";
+  const subOk = sub.length && sub.every(s=>{ const c = claseIngrediente(s).clase; return c==="simple" || c==="compuesto_conocido"; });
+  if(COMODIN_ING.test(y) || GENERICO_ING.test(cabeza)) return {txt: x0, clase: subOk ? "compuesto_conocido" : "compuesto_desconocido"};
+  if(COMPUESTO_ING.test(y) || COMPUESTO_ING.test(cabeza) || /^(?:mezclas?|mix|blend)$/.test(cabeza)){
+    // «salsa de tomate» o «mezcla de arroz» dicen qué es; «salsa», «salsa de la abuela», «mezcla de especias» o «relleno especial» no
+    const resto = ws.slice(1).filter(w=>!GENERICO_ING.test(w) && !COMPUESTO_ING.test(w));
+    return {txt: x0, clase: subOk || (resto.length && !DUENO_ING.test(" " + x + " ")) ? "compuesto_conocido" : "compuesto_desconocido"}; }
+  if(sub.length) return {txt: x0, clase: subOk ? "compuesto_conocido" : "compuesto_desconocido"};
+  return {txt: x0, clase:"simple"}; }
 function listaIngredientes(v){
   const t = sinTildes(txtCampo(v)); if(!t) return {ok:false, motivo:"vacía"};
   /* auditoría 2 (R14-AUD-06): «pollo con salsa», «pollo + salsa» o «salsa casera» esconden un compuesto sin decir cuál: «con», «+» y
      «&» separan ingredientes, y un calificativo vago al final («casera», «varias», «naturales», «al gusto»…) no lo identifica */
-  const items = t.split(/[,;\n\/+&]+|\s+y\s+|\s+e\s+|\s+con\s+/).map(x=>x.replace(/[().:*·-]+/g, " ").replace(/\s+/g, " ").trim()).filter(Boolean)
-    .map(x=>{ let y = x, z; while((z = y.replace(VAGO_ING, ""))!==y && z) y = z; return y; });
-  if(!items.length) return {ok:false, motivo:"vacía"};
+  const crudos = partesIng(t);
+  if(!crudos.length) return {ok:false, motivo:"vacía"};
   if(!textoLegible(t)) return {ok:false, motivo:"letras que no se pueden leer"};   // AUD.3
-  /* auditoría interna (AUD.9/10): un ingrediente COMPUESTO sin decir cuál («salsa», «masa», «relleno») puede esconder
-     cualquier alérgeno; «salsa de tomate» sí dice qué es */
-  const malo = items.find(x=>COMODIN_ING.test(x) || COMPUESTO_ING.test(x) || !/[a-zñ]{3,}/.test(x) || /\betc\b|\bentre otros\b|\by otros\b/.test(x));
-  return malo ? {ok:false, motivo:"«" + malo + "»"} : {ok:true, motivo:null, items};
+  const clases = crudos.map(claseIngrediente), items = clases.map(c=>c.txt.replace(/[().:*·-]+/g, " ").replace(/\s+/g, " ").trim());
+  const malo = clases.find(c=>c.clase==="desconocido" || c.clase==="compuesto_desconocido");
+  return malo ? {ok:false, motivo:"«" + malo.txt.replace(/\s+/g, " ").trim() + "»" + (malo.clase==="desconocido" ? " (no se sabe qué es)" : " (compuesto que no dice qué tiene)"), clases}
+    : {ok:true, motivo:null, items, clases};
 }
 const palabraSimple = w => SIMPLES_NOMBRE.has(w) || SIMPLES_NOMBRE.has(w.replace(/es$/, "")) || SIMPLES_NOMBRE.has(w.replace(/s$/, "")) || (/ces$/.test(w) && SIMPLES_NOMBRE.has(w.slice(0, -3) + "z"));
 function simpleIdentificado(a){
@@ -9406,7 +9481,7 @@ function clasificaComposicion(a){
   if(!a) return {clase:"desconocida", motivo:"ingrediente desconocido"};
   if(compConflictoVivo(a)) return {clase:"contradictoria", motivo:"composición distinta entre versiones"};
   const li = listaIngredientes(a.ingredientes);   // R13-AUD A.3: un texto cualquiera no es una lista de ingredientes
-  if(a.origen==="personal") return li.ok ? {clase:"preparacion", motivo:null} : {clase:"desconocida", motivo: txtCampo(a.ingredientes) ? "lista de ingredientes incompleta o no identificable (" + li.motivo + ")" : "preparación propia sin lista de ingredientes"};
+  if(a.origen==="personal" && !senalComercial(a)) return li.ok ? {clase:"preparacion", motivo:null} : {clase:"desconocida", motivo: txtCampo(a.ingredientes) ? "lista de ingredientes incompleta o no identificable (" + li.motivo + ")" : "preparación propia sin lista de ingredientes"};
   if(esEnvasado(a)) return {clase:"procesado", motivo:null};
   if(a.id==="__producto" || tablaVerificada(a)) return {clase:"simple", motivo:null};   // fresco simple de la tienda (frescoSinEtiqueta) o tabla de composición VERIFICADA
   if(li.ok) return {clase:"preparacion", motivo:null};
@@ -9431,7 +9506,7 @@ const pluralZ = k => /[a-zñ]z$/.test(k) ? k.slice(0, -1) + "ces" : "";   // «n
 const singularR = k => k.includes(" ") ? k : k.length > 4 && /ces$/.test(k) ? k.slice(0, -3) + "z" : k.length > 4 && /[lnrdj]es$/.test(k) ? k.slice(0, -2)
   : k.length > 3 && /s$/.test(k) && !/ss$/.test(k) ? k.slice(0, -1) : k;
 const LLAVE_ALERGENO = Object.fromEntries(Object.keys(ALERGENO_PAL).map(x=>[sinTildes(x), x]));
-const GRUPO_RESTRICCION = {"lacteo":["leche"], "lacteos":["leche"], "marisco":["crustáceos","moluscos"], "mariscos":["crustáceos","moluscos"], "fruto seco":["frutos secos"],
+const GRUPO_RESTRICCION = {"lacteo":["leche"], "lacteos":["leche"], "marisco":["crustáceos","moluscos","otros mariscos"], "mariscos":["crustáceos","moluscos","otros mariscos"], "fruto seco":["frutos secos"],
   "frutos secos":["frutos secos"], "pescado":["pescado"], "pescados":["pescado"], "gluten":["gluten"], "crustaceo":["crustáceos"], "crustaceos":["crustáceos"], "molusco":["moluscos"], "moluscos":["moluscos"],
   /* auditoría 3 (R15-AUD-02): la alergia como se escribe en Chile. «lactosa» se trata como la leche (lo que no se puede asegurar
      no se ofrece: el producto «sin lactosa» se ofrece cuando su etiqueta revisada lo dice); la enfermedad celíaca, como el gluten */
@@ -9450,7 +9525,13 @@ const GRUPO_RESTRICCION = {"lacteo":["leche"], "lacteos":["leche"], "marisco":["
   "lactoglobulina":["leche"], "proteina lactea":["leche"], "proteinas lacteas":["leche"], "proteina de leche":["leche"], "proteina de la leche":["leche"], "proteinas de la leche":["leche"],
   "suero de leche":["leche"], "suero lacteo":["leche"], "lactosuero":["leche"], "whey":["leche"], "milk":["leche"], "dairy":["leche"],
   "ovoalbumina":["huevo"], "lisozima":["huevo"], "ovomucoide":["huevo"], "egg":["huevo"], "eggs":["huevo"], "clara de huevo":["huevo"], "yema de huevo":["huevo"],
-  "wheat":["trigo"], "fish":["pescado"], "shellfish":["crustáceos","moluscos"], "frutos del mar":["crustáceos","moluscos"],
+  "wheat":["trigo"], "fish":["pescado"], "shellfish":["crustáceos","moluscos"], "frutos del mar":["crustáceos","moluscos","otros mariscos"],
+  /* auditoría 7 (R19-AUD-06): la clara y la yema son partes del huevo: un huevo entero las lleva (antes «Alergia a la clara»
+     solo buscaba la palabra «clara» y el «Huevo, entero» pasaba). Equinodermos y tunicados: «otros mariscos». Sulfitos */
+  "clara":["huevo"], "claras":["huevo"], "clara de huevo":["huevo"], "claras de huevo":["huevo"], "yema":["huevo"], "yemas":["huevo"], "yema de huevo":["huevo"], "yemas de huevo":["huevo"],
+  "equinodermo":["otros mariscos"], "equinodermos":["otros mariscos"], "tunicado":["otros mariscos"], "tunicados":["otros mariscos"],
+  "sulfito":["sulfitos"], "sulfitos":["sulfitos"], "metabisulfito":["sulfitos"], "metabisulfito de sodio":["sulfitos"], "metabisulfito de potasio":["sulfitos"], "bisulfito":["sulfitos"],
+  "bisulfito de sodio":["sulfitos"], "sulfito de sodio":["sulfitos"], "dioxido de azufre":["sulfitos"], "anhidrido sulfuroso":["sulfitos"], "sulfite":["sulfitos"], "sulfites":["sulfitos"],
   "frutos de cascara":["frutos secos"], "fruto de cascara":["frutos secos"], "nueces de arbol":["frutos secos"], "nuez de arbol":["frutos secos"], "tree nuts":["frutos secos"], "tree nut":["frutos secos"]};
 /* auditoría 3 (R15-AUD-03): sinónimos chilenos de una exclusión que no es un alérgeno («chancho» = «cerdo») */
 const SINONIMO_EXCLUYE = {"cerdo":["chancho","puerco","pork"], "chancho":["cerdo","puerco","pork"], "puerco":["cerdo","chancho","pork"], "vacuno":["res=","beef"], "res":["vacuno","beef"]};
@@ -9462,10 +9543,10 @@ const variantesR = k => { const s1 = singularR(k), m = /^carnes? de ([a-zñ]+)$/
 const llaveDe = k => { const vs = [k].concat(variantesR(k)); for(const v of vs){ if(LLAVE_ALERGENO[v]) return LLAVE_ALERGENO[v]; if(GRUPO_RESTRICCION[v]) return GRUPO_RESTRICCION[v][0]; } return null; };
 const grupoDe = k => { for(const v of [k].concat(variantesR(k))){ if(GRUPO_RESTRICCION[v]) return GRUPO_RESTRICCION[v]; if(LLAVE_ALERGENO[v]) return [LLAVE_ALERGENO[v]]; } return []; };
 const palAlergia = al => { const k = sinTildes(String(al||"")).toLowerCase().trim();
-  return [...new Set(grupoDe(k).flatMap(x=>ALERGENO_PAL[x]||[]).concat(k, variantesR(k)).filter(Boolean).map(sinTildes))]; };
+  return [...new Set(grupoDe(k).flatMap(x=>ALERGENO_PAL[x]||[]).concat(k, variantesR(k)).filter(Boolean).map(x=>typeof desambigua==="function" ? desambigua(sinTildes(x)) : sinTildes(x)))]; };
 const llaveAlergia = al => llaveDe(sinTildes(String(al||"")).toLowerCase().trim());
 const palExcluye = d => { const k = sinTildes(String(d||"")).toLowerCase().trim(), vs = [k].concat(variantesR(k)), g = GRUPO_RESTRICCION[k] || GRUPO_RESTRICCION[vs[1]] || [];
-  return [...new Set(g.flatMap(x=>ALERGENO_PAL[x]||[]).concat(vs, vs.flatMap(v=>SINONIMO_EXCLUYE[v]||[])).filter(Boolean).map(sinTildes))]; };
+  return [...new Set(g.flatMap(x=>ALERGENO_PAL[x]||[]).concat(vs, vs.flatMap(v=>SINONIMO_EXCLUYE[v]||[])).filter(Boolean).map(x=>typeof desambigua==="function" ? desambigua(sinTildes(x)) : sinTildes(x)))]; };
 /* auditoría 2 (R14-AUD-03): para las dietas sin productos animales, la «leche», «crema» o «mantequilla» VEGETAL (de almendra, de
    coco, de soya…) no es un lácteo; todo lo demás de la lista de la leche sí cuenta */
 const VEGETAL_RE = /\b(?:leche|bebida|crema|mantequilla|queso|yogur|yoghurt|manjar|milk|butter|cream|cheese|yogurt)\s+(?:vegetal|de\s+(?:almendras?|coco|soya|soja|avena|arroz|mani|nuez|nueces|castanas? de caju|caju|anacardos?|avellanas?|cacahuate|cacahuete|quinoa|chia|linaza|sesamo|maravilla|pistachos?))\b|\b(?:almond|coconut|soy|oat|rice|peanut|cashew|hazelnut)\s+(?:milk|butter|cream|yogurt|cheese)\b/g;
@@ -9474,7 +9555,7 @@ const txtEstilo = t => String(t||"").replace(VEGETAL_RE, " ");
    su nombre no lo diga («Filete» en Pescados, «Codorniz» en Huevos). En Pescados, lo que se identifica como marisco y no como
    pescado no cuenta como pescado (sí cuenta para su propia alergia por sus palabras). */
 const CAT_ALERGENO = {"Pescados":"pescado", "Huevos":"huevo", "Lácteos":"leche"};
-const MARISCO_PAL = () => ALERGENO_PAL["crustáceos"].concat(ALERGENO_PAL["moluscos"]).filter(w=>!["marisco","seafood","surimi","kanikama"].includes(w)).map(sinTildes);
+const MARISCO_PAL = () => ALERGENO_PAL["crustáceos"].concat(ALERGENO_PAL["moluscos"], ALERGENO_PAL["otros mariscos"]).filter(w=>!["marisco","seafood","surimi","kanikama"].includes(w)).map(sinTildes);
 const alergenoPorCategoria = (a, llave) => { if(!a || !llave || CAT_ALERGENO[a.cat]!==llave) return false; if(llave!=="pescado") return true;
   const t = sinTildes(textoSeguridad(a)); return !(contienePalabra(t, MARISCO_PAL()) && !contienePalabra(t, ALERGENO_PAL["pescado"].map(sinTildes))); };
 const CARNE_PAL = ["pollo","carne","vacuno","cerdo","jamon","tocino","pavo","cordero","chorizo","longaniza","salchicha","vienesa","lomo","posta","pechuga","trutro","charqui","chicken","beef","pork","ham","hamburg","bacon","turkey","lamb","sausage",
@@ -9577,9 +9658,31 @@ const valoresComp = a => compConflictoVivo(a) ? (a.composicionConflicto.valores|
 /* 14.ª ronda (auditoría interna AUD.6/7): la VARIEDAD también se busca («Palta» · «con camarón»): antes no se miraba */
 const textoSeguridad = a => a ? [a, ...valoresComp(a)].flatMap(z=>[z.nombre, z.nombreOriginal, z.variedad, z.ingredientes, z.alerg, z.alergenos]).map(txtCampo).filter(Boolean).join(" ") : "";
 const textoTrazas = a => a ? [a, ...valoresComp(a)].map(z=>txtCampo(z.trazas)).filter(Boolean).join(" ") : "";
+/* auditoría 7 (R19-AUD-07, R18-AUD-19): NOMBRES AMBIGUOS. Algunas palabras de un alérgeno son parte del nombre de OTRO alimento:
+   «leche de coco» o «de almendras» (bebida vegetal, no leche de vaca), «mantequilla de maní» (maní, no leche), «nuez moscada» (una
+   semilla, no un fruto seco), «pan-fried» (frito en sartén, no pan), «queso de cabeza» (cerdo, no queso), «leche de tigre» (jugo
+   de ceviche: pescado, no leche). Se reescriben a un nombre SIN la palabra engañosa y se CONSERVA lo que sí tienen («bebida de
+   coco», «untable de maní», «jugo de ceviche de pescado»): la alergia al coco, al maní o al pescado sigue calzando. Se aplica igual
+   al texto de los alimentos y a lo que la persona escribió (las dos direcciones: «No como leche de coco» sigue excluyéndola). No
+   quita nada más: un envasado sigue pidiendo su etiqueta y las trazas declaradas siguen contando. */
+const PLANTA_AMB = "almendras?|coco|soya|soja|avena|arroz|mani|nuez|nueces|castanas? de caju|caju|anacardos?|avellanas?|cacahuate|cacahuete|quinoa|chia|linaza|sesamo|maravilla|pistachos?|macadamias?|canamo|arvejas?|guisantes?";
+const AMBIGUO_RE = [
+  [new RegExp("\\b(?:leche|bebida|yogur|yoghurt)\\s+(?:vegetal\\s+)?de\\s+(" + PLANTA_AMB + ")\\b", "g"), "bebida de $1"],
+  [new RegExp("\\b(?:mantequilla|crema|queso|manjar)\\s+(?:vegetal\\s+)?de\\s+(" + PLANTA_AMB + ")\\b", "g"), "untable de $1"],
+  [/\b(?:mantequilla|manteca)\s+de\s+cacao\b/g, "grasa de cacao"],
+  [/\b(?:leche|bebida|yogur|yoghurt)\s+vegetal\b/g, "bebida vegetal"],
+  [/\b(almond|coconut|soy|soya|oat|rice|peanut|cashew|hazelnut|hemp|pea)\s+milk\b/g, "$1 drink"],
+  [/\b(almond|coconut|soy|soya|peanut|cashew|hazelnut)\s+(?:butter|cream|cheese|yogurt)\b/g, "$1 spread"],
+  [/\bcocoa\s+butter\b/g, "cocoa fat"],
+  [/\bnuez\s+moscada\b/g, "moscada"],
+  [/\b(?:estilo crema|cream[\s-]+style|choclo cremoso)\b/g, "estilo cremoso"],   // R19-AUD-08: «maíz estilo crema» no declara leche (queda por revisar: es formulado)
+  [/\bpan[\s-]+(fried|broiled|browned|seared|roasted|frying|cooked)\b/g, "sarten $1"],
+  [/\bqueso\s+de\s+(?:cabeza|chancho|cerdo)\b/g, "fiambre de cerdo"],
+  [/\bleche\s+de\s+tigre\b/g, "jugo de ceviche de pescado"]];
+const desambigua = t => AMBIGUO_RE.reduce((x, [re, r])=>x.replace(re, r), String(t||""));
 function textoIngredientes(rec, busca = alimento, conNombre = true){
   const t = (conNombre ? [rec.nombre] : []).concat((rec.ing||[]).map(i=>{ const a = busca(i.alim); return a ? textoSeguridad(a) : ""; })).join(" | ");
-  return sinTildes(t).replace(/pasta de (tomate|aji|curry|pimenton)/g, "salsa de $1").replace(/tomato paste/g, "tomato puree");
+  return desambigua(sinTildes(t).replace(/pasta de (tomate|aji|curry|pimenton)/g, "salsa de $1").replace(/tomato paste/g, "tomato puree"));
 }
 /* Devuelve {ok, motivos:[...], equipoFalta:[...]} para una receta según tus preferencias */
 /* QA fase 3 · 4.ª ronda (B1): UNA lista de quién come y sus restricciones (tú + cada integrante). La usan la… (detalle: docs/QA_FASE_3.md) */
@@ -9615,6 +9718,17 @@ const EMOJI_ALIMENTO = {"🥜":"maní","🥛":"leche","🧀":"leche","🥚":"hue
   "🍆":"berenjena","🌶":"ají","🫑":"pimentón","🍋":"limón","🍊":"naranja","🍌":"plátano","🍎":"manzana","🍏":"manzana","🍐":"pera","🍑":"durazno","🍒":"cereza","🍇":"uva","🍉":"sandía","🍈":"melón","🍍":"piña",
   "🥭":"mango","🥥":"coco","🫒":"aceituna","🥒":"pepino","🥬":"lechuga","🥦":"brócoli","🍚":"arroz","🫘":"porotos","🍣":"sushi","🌮":"taco","🌯":"burrito","🍔":"hamburguesa","🌭":"hot dog","🥪":"sandwich",
   "🍟":"papas fritas","🧆":"falafel","🍿":"cabritas","🍺":"cerveza","🍻":"cerveza","🍷":"vino","☕":"café","🍵":"té","🫖":"té","🥜🥜":"maní"};
+/* auditoría 7 (R18-AUD-18, R19-AUD-06): nombres chilenos de alimentos y preparaciones que la app debe RECONOCER en una restricción
+   («No como humitas», «Alergia al piure»), aunque el catálogo no esté cargado. Reconocer no es asumir los ingredientes: lo que
+   cada preparación puede llevar está en ALERGENO_PLATOS (seguro) y PUEDE_CONTENER (la receta varía) */
+const NOMBRES_CHILENOS = ("humita,humitas,pastel de choclo,cazuela,charquican,porotos granados,porotos con riendas,sopaipilla,sopaipillas,empanada,empanadas,completo,completos," +
+  "mote,mote con huesillo,huesillo,huesillos,chapalele,milcao,curanto,pebre,chancho en piedra,marraqueta,hallulla,dobladita,pan amasado,colacion,cochayuyo,luche,ulte,pinon,merken," +
+  "longaniza,prieta,prietas,arrollado,chorrillana,lomito,churrasco,barros luco,barros jarpa,ave mayo,pichanga,paila marina,caldillo,caldillo de congrio,machas a la parmesana,chupe de jaibas,pino,sanguche," +
+  "calzones rotos,picarones,chilenitos,alfajor,alfajores,berlin,berlines,kuchen,leche asada,semola con leche,chuchoca,harina tostada,ulpo,chicha,cola de mono,pisco,navegado,mistela," +
+  "murta,murtilla,maqui,calafate,camote,choclo,poroto,porotos verdes,acelga,betarraga,zapallo,zapallo italiano,lucuma,chirimoya,tuna,palta,palta reina,locos,loco,piure,erizo,erizos," +
+  "picoroco,picaroco,cholga,cholgas,chorito,choritos,almeja,almejas,macha,machas,ostion,ostiones,jaiba,centolla,congrio,reineta,merluza,jurel,sierra,corvina,pejerrey," +
+  "cordero,costillar,mechada,plateada,posta,asado,tira de asado,ossobuco,pollo arvejado,carbonada,valdiviano,ajiaco,bistec a lo pobre,guiso,tortilla de rescoldo,tortilla de zanahoria," +
+  "tortilla de verduras,panqueque,panqueques,queque,torta mil hojas,brazo de reina,manjar,dulce de leche,mermelada,flan,leche nevada").split(",");
 const R_ENLACE = new Set("a al de del con en por para que y e o u lo la las los el un una unos unas mi mis su sus".split(" "));
 const R_CLITICO = new Set("me te le les se nos".split(" "));
 const R_VERBO = new Set(("yo ella ellos ellas hijo hija hijos hijas nino nina ninos ninas guagua bebe esposo esposa pareja persona " +
@@ -9631,34 +9745,50 @@ const R_CABEZA = new Set(("alimento alimentos producto productos subproducto sub
   "derivado derivados traza trazas rastro rastros ingrediente ingredientes todo toda todos todas tipo tipos clase clases base algo cualquier cualquiera").split(" "));
 const R_FINAL = new Set("no nunca jamas porfa favor por gracias grave graves severa severo leve fuerte importante ojo tampoco nada tambien ademas please muy".split(" "));
 const R_ESTADO = new Set("crudo cruda crudos crudas cocido cocida cocidos cocidas frito frita horneado horneada natural fresco fresca entero entera poco medico medica".split(" "));
-const R_RELLENO = w => R_VERBO.has(w) || R_ENLACE.has(w) || R_CLITICO.has(w) || R_CABEZA.has(w) || R_FINAL.has(w) || R_ESTADO.has(w);
-/* quita del comienzo lo que no es el alimento (nunca la última palabra: «no tomo té» deja «te») y del final «no», «grave»… */
-const nucleoR = ws0 => { const ws = ws0.slice();
-  const quita = i => R_VERBO.has(ws[i]) || R_ENLACE.has(ws[i])
-    || (R_CLITICO.has(ws[i]) && !!ws[i+1] && (R_VERBO.has(ws[i+1]) || R_CLITICO.has(ws[i+1])))   // «me carga», «no te gusta»; no «té verde»
-    || (R_CABEZA.has(ws[i]) && !!ws[i+1] && (R_ENLACE.has(ws[i+1]) || R_CABEZA.has(ws[i+1]) || R_VERBO.has(ws[i+1]) || R_CLITICO.has(ws[i+1])));   // «productos de», no «comida rápida»
-  while(ws.length > 1 && quita(0)) ws.shift();
-  while(ws.length > 1 && (R_FINAL.has(ws[ws.length-1]) || R_ENLACE.has(ws[ws.length-1]))) ws.pop();
-  return ws.every(R_RELLENO) ? [] : ws; };   // una parte hecha solo de enlaces o calificativos («y», «(grave)», «derivados») no es un alimento
+/* auditoría 7 (R19-AUD-01): palabras que CALIFICAN la restricción sin ser un alimento («por contacto», «sin excepción», «en
+   cualquier forma», «muy severa», síntomas). Lo calificado se protege en TODAS sus formas: es lo más seguro («No puedo comer kiwi
+   crudo» protege el kiwi, también cocido, porque la app no sabe si el kiwi de una receta está crudo). */
+const R_CALIFICA = new Set(("contacto tacto piel olor olores oler vapor vapores humo sabor sabores aroma respirar inhalar inhalado tocar toco toque " +
+  "excepcion excepciones exepcion forma formas manera maneras cantidad cantidades minima minimo minimas minimos pequena pequeno pequenas pequenos poca pocas pocos " +
+  "pizca gota gotas estricta estricto estrictas estrictos total totalmente absoluta absoluto absolutamente siempre completamente " +
+  "reaccion reacciones roncha ronchas picazon hinchazon urticaria sintoma sintomas vomito vomitos diarrea dolor mortal peligrosa peligroso riesgo " +
+  "comprobada comprobado certificada certificado medicamente epinefrina adrenalina epipen").split(" "));
+/* auditoría 7 (R19-AUD-03): DUDA. «no sé», «creo», «quizás», «y otros», «etc.», «?»: la persona no está segura o no lo dice todo.
+   Lo que sí se nombró se protege igual, pero la seguridad no se puede confirmar */
+const R_DUDA = new Set("nose quizas quiza talvez posiblemente probablemente creo creemos sospecho sospecha sospechamos duda dudas dudoso dudosa etc etcetera otros otras varios varias algunos algunas demas desconozco desconocido desconocida desconocidos desconocidas ignoro averiguar pendiente mas".split(" "));
+const R_DUDA_FRASE = /(?:^| )(?:no se(?! (?:puede|pueden|come|comen|debe|deben|tolera|toleran|consume|consumen|usa|usan|recomienda|permite|da|dan|le|les|lo|la|incluye))|no sabemos|no sabe|no sabia|tal vez|a lo mejor|puede ser|podria ser|no estoy segur[oa]|no estamos segur[oa]s|no recuerdo|no me acuerdo|no lo se|por confirmar|sin confirmar|y mas|y otros|y otras|entre otros|entre otras)(?: |$)/;
+/* «ninguna», «no tengo», «sin alergias»: dice expresamente que NO hay restricción (no es algo desconocido) */
+const R_NINGUNA = /^(?:ningun[oa]?|ningunas?|ninguna alergia|ninguna restriccion|nada|no|no tengo|no tiene|no hay|sin alergias?|sin restricciones?|n ?\/ ?a|-+)$/;
+const R_RELLENO = w => R_VERBO.has(w) || R_ENLACE.has(w) || R_CLITICO.has(w) || R_CABEZA.has(w) || R_FINAL.has(w) || R_ESTADO.has(w) || R_CALIFICA.has(w);
 const conocidaR = g => g.length > 2 && !!(LLAVE_ALERGENO[g] || GRUPO_RESTRICCION[g] || SINONIMO_EXCLUYE[g] || LLAVE_ALERGENO[singularR(g)] || GRUPO_RESTRICCION[singularR(g)]);
-/* nombres de alérgenos y grupos conocidos DENTRO de una parte. En una exclusión no se toma el ingrediente de una preparación
-   (precedido de «con», «de», «al», «en», «sin» o seguido de «de»/«con»: «arroz con leche», «leche de coco») */
-const conocidasEn = (q, esExcluye) => { const ws = sinTildes(q).toLowerCase().split(" "), out = [];
-  for(let n = Math.min(4, ws.length); n >= 1; n--) for(let i = 0; i + n <= ws.length; i++){ const g = ws.slice(i, i+n).join(" ");
-    if(conocidaR(g) && !(esExcluye && ((i > 0 && /^(?:con|de|del|al|a|en|sin)$/.test(ws[i-1])) || /^(?:de|con)$/.test(ws[i+n]||"")))) out.push(g); }
-  return out; };
-/* vocabulario de alimentos que la app conoce (listas de alérgenos, carnes, disgustos comunes, tus alimentos y recetas, catálogo si
-   está cargado): decide si lo que quedó es un alimento RECONOCIDO. Se rehace cuando cambian esas listas. */
+/* auditoría 7 (R19-AUD-02): vocabulario FIJO (listas de la app: alérgenos, platos, carnes, alimentos simples, emojis, disgustos
+   comunes). Solo este vocabulario puede decir que una palabra ya es un alimento y no un error de tipeo. Los nombres de TUS
+   alimentos y recetas (editables) y el catálogo ayudan a reconocer, pero nunca quitan una corrección ni una protección: antes,
+   agregar un alimento llamado «Lehce QA6H» hacía que «lehce» dejara de leerse como leche y la leche quedaba sin proteger. */
+let VOCAB_BASE = null;
+const metePalabras = (v, t) => sinTildes(String(t||"")).replace(/=$/, "").split(/[^a-z0-9ñ]+/).forEach(w=>{ if(w.length > 2 && !R_RELLENO(w)){ v.add(w); v.add(singularR(w)); } });
+const vocabBase = () => { if(VOCAB_BASE) return VOCAB_BASE; const v = new Set();
+  Object.values(ALERGENO_PAL).flat().concat(Object.keys(ALERGENO_PAL), Object.values(ALERGENO_PLATOS).flat(), Object.keys(GRUPO_RESTRICCION), Object.keys(SINONIMO_EXCLUYE), Object.values(EMOJI_ALIMENTO),
+    typeof CARNE_PAL!=="undefined" ? CARNE_PAL : [], typeof DISGUSTOS_COMUNES!=="undefined" ? DISGUSTOS_COMUNES : [], typeof SIMPLES_NOMBRE!=="undefined" ? [...SIMPLES_NOMBRE] : [], NOMBRES_CHILENOS).forEach(x=>metePalabras(v, x));
+  return (VOCAB_BASE = v); };
+/* vocabulario COMPLETO: el fijo + tus alimentos y recetas + el catálogo si está cargado. Solo decide si una palabra se RECONOCE.
+   auditoría 7 (R19-AUD-21): se rehace por VERSIÓN de los datos (cada guardado) y por identidad de las listas, no por cuántos
+   registros hay (antes, cambiar el nombre de un alimento sin cambiar la cantidad dejaba el vocabulario viejo). */
+const ID_OBJ = new WeakMap(); let ID_OBJ_N = 0;
+const idObj = o => o && typeof o==="object" ? (ID_OBJ.get(o) || (ID_OBJ.set(o, ++ID_OBJ_N), ID_OBJ_N)) : 0;
+const normFrase = t => sinTildes(String(t||"")).replace(/[^a-z0-9ñ]+/g, " ").trim();
+let VOCAB_CAT = {id: "", v: new Set(), fr: ""};   // el catálogo es fijo mientras no se recargue: sus palabras se arman una vez
+const vocabCat = ct => { const id = idObj(ct) + ":" + ct.length; if(VOCAB_CAT.id===id) return VOCAB_CAT; const v = new Set(), fr = [];
+  ct.forEach(c=>[c.n, c.o].forEach(t=>{ if(t){ metePalabras(v, t); fr.push(normFrase(t)); } })); return (VOCAB_CAT = {id, v, fr: fr.join(" | ")}); };
 let VOCAB_R = null, VOCAB_K = "";
 const vocabularioR = () => { const s = typeof S!=="undefined" && S ? S : {}, al = s.alimentos || [], rc = s.recetas || [], ct = typeof CATALOGO!=="undefined" && Array.isArray(CATALOGO) ? CATALOGO : [];
-  const k = al.length + "|" + rc.length + "|" + ct.length; if(VOCAB_R && VOCAB_K===k) return VOCAB_R;
-  const v = new Set(), mete = t => sinTildes(String(t||"")).split(/[^a-z0-9ñ]+/).forEach(w=>{ if(w.length > 2 && !R_RELLENO(w)){ v.add(w); v.add(singularR(w)); } });
-  Object.values(ALERGENO_PAL).flat().concat(Object.values(ALERGENO_PLATOS).flat(), Object.keys(GRUPO_RESTRICCION), Object.keys(SINONIMO_EXCLUYE), Object.values(EMOJI_ALIMENTO),
-    typeof CARNE_PAL!=="undefined" ? CARNE_PAL : [], typeof DISGUSTOS_COMUNES!=="undefined" ? DISGUSTOS_COMUNES : []).forEach(x=>mete(String(x).replace(/=$/, "")));
-  al.forEach(a=>{ mete(a.nombre); mete(a.nombreOriginal); }); rc.forEach(r=>mete(r.nombre)); ct.forEach(c=>{ mete(c.n); mete(c.o); });
-  VOCAB_R = v; VOCAB_K = k; return v; };
-const reconocidaR = q => conocidaR(q) || conocidaR(singularR(q)) || (typeof variantesR==="function" && variantesR(q).some(conocidaR))
-  || q.split(" ").some(w=>w.length > 2 && !R_RELLENO(w) && (vocabularioR().has(w) || vocabularioR().has(singularR(w))));
+  const k = (typeof VER_DATOS!=="undefined" ? VER_DATOS : 0) + "|" + idObj(al) + ":" + al.length + "|" + idObj(rc) + ":" + rc.length + "|" + idObj(ct) + ":" + ct.length;
+  if(VOCAB_R && VOCAB_K===k) return VOCAB_R;
+  const base = vocabBase(), cat = vocabCat(ct), usr = new Set(), fr = [];
+  const mete = t => { if(!t) return; metePalabras(usr, t); fr.push(normFrase(t)); };
+  Object.values(ALERGENO_PLATOS).flat().concat(NOMBRES_CHILENOS).forEach(mete); al.forEach(a=>{ mete(a.nombre); mete(a.nombreOriginal); }); rc.forEach(r=>mete(r.nombre));
+  const frases = " " + fr.join(" | ") + " | " + cat.fr + " ";
+  VOCAB_R = Object.freeze({has: w => base.has(w) || cat.v.has(w) || usr.has(w), frase: f => frases.includes(" " + f + " ")}); VOCAB_K = k; return VOCAB_R; };
 /* error de tipeo a una letra (cambio, falta, sobra o dos letras al revés) de un alérgeno o su alias; solo palabras de 4 o más */
 const ALIAS_TIPEO = () => Object.keys(LLAVE_ALERGENO).concat(Object.keys(GRUPO_RESTRICCION)).filter(w=>w.length > 3);
 const unaLetra = (a, b) => { if(a===b) return false; if(Math.abs(a.length - b.length) > 1) return false;
@@ -9666,43 +9796,147 @@ const unaLetra = (a, b) => { if(a===b) return false; if(Math.abs(a.length - b.le
     return d.length===1 || (d.length===2 && d[1]===d[0]+1 && a[d[0]]===b[d[1]] && a[d[1]]===b[d[0]]); }
   const [c, l] = a.length < b.length ? [a, b] : [b, a]; for(let i = 0; i < l.length; i++) if(l.slice(0, i) + l.slice(i+1)===c) return true; return false; };
 const corrigeR = q => { if(q.length < 4 || q.includes(" ")) return null; const xs = [...new Set(ALIAS_TIPEO().filter(w=>!w.includes(" ") && unaLetra(q, w)))]; return xs.length===1 ? xs[0] : null; };
+/* auditoría 7 (R19-AUD-01): error de tipeo de un alimento del vocabulario FIJO («frutllla» → frutilla); 5 letras o más y un único
+   candidato. Se protegen las dos formas y se informa la lectura (queda por confirmar) */
+let VOCAB_LISTA = null;
+const corrigeVocab = q => { if(q.length < 5) return null; const L = VOCAB_LISTA || (VOCAB_LISTA = [...vocabBase()].filter(w=>w.length > 3));
+  const xs = [...new Set(L.filter(w=>Math.abs(w.length - q.length) <= 1 && unaLetra(q, w)).map(singularR))]; return xs.length===1 ? xs[0] : null; };
 /* lee UNA restricción escrita. tipo: "alergia" | "exclusion" */
 /* auditoría 6 (bloque I): la lectura de una frase se guarda mientras el vocabulario sea el MISMO objeto (vocabularioR lo rehace al
-   cambiar alimentos, recetas o catálogo): así nunca queda una lectura hecha con otro vocabulario. Antes se releía cada frase del
-   hogar en cada receta revisada (1.560 recetas × 7 integrantes). El resultado se congela: nadie puede cambiarlo por fuera. */
+   cambiar alimentos, recetas o catálogo): así nunca queda una lectura hecha con otro vocabulario. El resultado se congela. */
 let IR_MEMO = {v: null, m: new Map()};
 const interpretaRestriccion = (x, tipo) => { const v = vocabularioR(); if(IR_MEMO.v!==v) IR_MEMO = {v, m: new Map()};
   const k = (tipo==="alergia" ? "a|" : "e|") + String(x==null ? "" : x); let r = IR_MEMO.m.get(k);
-  if(!r){ r = interpretaRestriccion0(x, tipo); [r.partes, r.noReconocidas, r.leidas].forEach(Object.freeze); r.leidas.forEach(Object.freeze); Object.freeze(r);
+  if(!r){ r = interpretaRestriccion0(x, tipo); [r.partes, r.noReconocidas, r.leidas, r.entidades, r.dudas, r.vistas].forEach(Object.freeze); r.leidas.forEach(Object.freeze); Object.freeze(r);
     if(IR_MEMO.m.size > 2000) IR_MEMO.m.clear(); IR_MEMO.m.set(k, r); }
   return r; };
-const interpretaRestriccion0 = (x, tipo) => { const t = String(x==null ? "" : x), esExcluye = tipo!=="alergia", partes = [t], noReconocidas = [], leidas = [];
+/* auditoría 7 (R19-AUD-01): cada palabra de la frase se CLASIFICA:
+     alimento   · está en el vocabulario (o es un alérgeno, grupo o alias conocido, también de varias palabras: «frutos secos»,
+                  «metabisulfito de sodio»), o es un error de tipeo de uno de ellos (se protegen las dos formas)
+     enlace     · «de», «con», «al», «por»… (une dos alimentos en una preparación: «arroz con leche»)
+     calificativo · verbos y sujetos («no puedo comer»), intensidad («muy severa»), estado («crudo», «cocidas»), «por contacto»,
+                  «sin excepción», síntomas
+     duda       · «no sé», «creo», «quizás», «otros», «etc.», «más» suelto, «?»
+     desconocida · todo lo demás
+   Una frase se ENTIENDE solo si no le queda ninguna palabra desconocida ni duda, y nombra al menos un alimento. Antes bastaba con
+   que UNA palabra fuera conocida («kiwi más frutilla» se daba por entendida y no protegía ni el kiwi ni la frutilla). Lo que no
+   se entiende queda en noReconocidas: la app no puede confirmar la seguridad (compatibilidad lo dice, R19-AUD-03). */
+/* un alimento que existe SOLO (no un adjetivo ni una parte de otro nombre): alimentos simples, alérgenos y sus palabras, carnes,
+   platos, emojis y disgustos comunes */
+let SUELTO_SET = null;
+const alimentoSuelto = w => { if(!SUELTO_SET){ SUELTO_SET = new Set(); const mete = x => { const k = sinTildes(String(x||"")).replace(/=$/, "").trim(); if(k && !k.includes(" ")) SUELTO_SET.add(k); };
+    [...(typeof SIMPLES_NOMBRE!=="undefined" ? SIMPLES_NOMBRE : [])].concat(Object.keys(LLAVE_ALERGENO), Object.keys(GRUPO_RESTRICCION), Object.values(ALERGENO_PAL).flat(), Object.values(ALERGENO_PLATOS).flat(),
+      typeof CARNE_PAL!=="undefined" ? CARNE_PAL : [], Object.values(EMOJI_ALIMENTO), typeof DISGUSTOS_COMUNES!=="undefined" ? DISGUSTOS_COMUNES : []).forEach(mete); }
+  return [w, singularR(w)].concat(variantesR(w)).some(x=>SUELTO_SET.has(x)); };
+/* adjetivos de alimentos (R19-AUD-01): forma, estado, color, sabor u origen; y participios regulares («tostado», «molido») */
+const R_ADJ_ALIM = new Set(("seco seca secos secas fresco fresca frescos frescas tierno tierna tiernos tiernas maduro madura maduros maduras entero entera enteros enteras " +
+  "natural naturales integral integrales blanco blanca blancos blancas negro negra negros negras rojo roja rojos rojas verde verdes amarillo amarilla dulce dulces " +
+  "salado salada salados saladas amargo amarga picante picantes suave suaves light diet frito frita fritos fritas hecho hecha cubierto cubierta cubiertos cubiertas " +
+  "caliente calientes frio fria frios frias fino fina finos finas grueso gruesa liquido liquida solido solida vegetal vegetales animal marino marina silvestre " +
+  "organico organica organicos organicas comun regular chileno chilena nacional importado importada casero casera tradicional clasico clasica").split(" "));
+const adjAlimento = w => R_ADJ_ALIM.has(w) || /^[a-zñ]{3,}(?:ad|id)(?:o|a|os|as)$/.test(w);
+/* palabras que después de un alimento son ADJETIVOS aunque también nombren algo («cerveza clara», «carne blanca», «té verde») */
+const R_ADJ_COLOR = new Set("clara claras claro claros blanca blancas blanco blancos negra negras negro negros roja rojas rojo rojos verde verdes dulce dulces amarga amargo rosada rosado morada morado amarilla amarillo natural entera entero integral fina fino light diet".split(" "));
+const R_SEPARA = /\s*(?:[,;\/+&|·\n]|\s-\s|(?<=\p{L})-(?=\p{L})|\s+(?:y|e|o|u|ni|excepto|salvo|menos|pero|m[aá]s|adem[aá]s|tambi[eé]n|as[ií]\s+como)\s+)\s*/u;
+const interpretaRestriccion0 = (x, tipo) => { const t = String(x==null ? "" : x), esExcluye = tipo!=="alergia", partes = [], noReconocidas = [], leidas = [], entidades = [], dudas = [], vistas = [];
+  const sale = extra => { const vistos = new Set(), unico = xs => xs.filter(z=>{ const k = sinTildes(String(z)).trim(); if(!k || vistos.has(k)) return false; vistos.add(k); return true; });
+    const ps = unico(partes); vistos.clear(); const es = unico(entidades); vistos.clear(); const du = unico(dudas); vistos.clear(); const nr = unico(noReconocidas);
+    vistos.clear(); const vi = unico(vistas);
+    return Object.assign({texto: t, tipo: esExcluye ? "exclusion" : "alergia", partes: ps, noReconocidas: nr, leidas, entidades: es, dudas: du, vistas: vi,
+      entendida: !noReconocidas.length && !leidas.length && !dudas.length}, extra || {}); };
+  const tN = sinTildes(t).replace(/[^a-z0-9ñ\/\s-]+/g, " ").replace(/\s+/g, " ").trim();
+  if(!t.trim()) return sale();
+  if(R_NINGUNA.test(tN)) return sale({ninguna: true});
+  partes.push(t);   // la frase tal cual también se busca (no quita nada)
+  if(/[?¿]/.test(t) || /(?:^|[^\p{L}])no\s+sé(?![\p{L}])/iu.test(t)) dudas.push(t.trim());
+  // una CANTIDAD («no más de 2 huevos», «menos de 100 g») no se puede respetar: el alimento se protege entero y queda por confirmar
+  if(/(?:^| )(?:mas|menos) de \d|(?:^| )\d+ ?(?:g|gr|grs|gramos|kg|ml|cc|litros?|unidades|veces|porcion(?:es)?)(?: |$)/.test(tN)) dudas.push(t.trim());
   // 1) emojis
   let t2 = t.replace(/(\p{Extended_Pictographic})\uFE0F?/gu, (m, e)=>{ const n = EMOJI_ALIMENTO[e]; if(n) return " , " + n + " , "; noReconocidas.push(e); return " , "; });
   // 2) «alérgico/a», «alérgico(a)», «alergic@»
   t2 = t2.replace(/(\p{L})@/gu, "$1o").replace(/(\p{L}{2,})(?:\/(?:a|o|as|os)|\((?:a|o|as|os)\))(?![\p{L}])/gu, "$1");
   const trozos = []; t2.replace(/\(([^)]*)\)/g, (m, c)=>{ trozos.push(c); return ""; }); trozos.unshift(t2.replace(/\([^)]*\)/g, " , "));
-  trozos.forEach(tr=>tr.split(/\s*(?:[,;\/+&|·\n]|\s-\s|(?<=\p{L})-(?=\p{L})|\s+(?:y|e|o|u|ni|excepto|salvo|menos|pero)\s+)\s*/u).forEach(p=>{
-    const ws = sinTildes(p).replace(/[^a-z0-9ñ\s]+/g, " ").replace(/\s+/g, " ").trim().split(" ").filter(Boolean), nu = nucleoR(ws);
-    if(!nu.length) return; const q = nu.join(" ");
-    partes.push(q);
-    // «olor del ajo», «sabor a frutilla»: si la cabeza no es un alimento, también se toma lo que sigue al enlace
-    const j = nu.findIndex(w=>/^(?:de|del|con|a|al)$/.test(w));
-    if(j > 0 && !reconocidaR(nu.slice(0, j).join(" ")) && nu.length > j + 1) partes.push(nucleoR(nu.slice(j + 1)).join(" "));
-    conocidasEn(q, esExcluye).forEach(g=>partes.push(g));
-    if(!reconocidaR(q) && !(j > 0 && reconocidaR(nu.slice(j + 1).join(" ")))){ const c = corrigeR(q);
-      if(c){ partes.push(c); leidas.push({escrito: q, leido: c}); } else noReconocidas.push(q); } }));
-  const vistos = new Set(); return {texto: t, tipo: esExcluye ? "exclusion" : "alergia",
-    partes: partes.filter(z=>{ const k = sinTildes(String(z)).toLowerCase().trim(); if(!k || vistos.has(k)) return false; vistos.add(k); return true; }), noReconocidas, leidas}; };
+  const v = vocabularioR(), vb = vocabBase(), vars = w => [w, singularR(w)].concat(variantesR(w)), esAl = w => w.length > 2 && vars(w).some(x=>v.has(x));
+  trozos.forEach(tr=>tr.split(R_SEPARA).forEach(p=>{
+    const raws = String(p).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    let tk = raws.map(r=>({r, w: sinTildes(r).replace(/[^a-z0-9ñ]/g, "")})).filter(k=>k.w);
+    if(!tk.length) return;
+    const pn = tk.map(k=>k.w).join(" ");
+    if(R_DUDA_FRASE.test(pn)) dudas.push(String(p).trim());
+    // alérgenos, grupos y alias de VARIAS palabras se toman como un solo alimento («frutos secos», «dióxido de azufre»)
+    for(let n = Math.min(4, tk.length); n >= 2; n--) for(let i = 0; i + n <= tk.length; i++){ const g = tk.slice(i, i+n).map(k=>k.w).join(" ");
+      if(!tk.slice(i, i+n).some(k=>k.f) && conocidaR(g)) tk.splice(i, n, {r: g, w: g, f: true, fijo: true}); }
+    // clase de cada palabra
+    tk.forEach((k, i)=>{ if(k.f) return; const w = k.w;
+      if(k.r==="té" || k.r==="tés") { k.f = true; k.fijo = true; return; }   // «té» con tilde es la bebida, no el pronombre
+      if(R_DUDA.has(w)) { k.duda = true; return; }
+      if(R_ENLACE.has(w)) { k.e = true; return; }
+      if(w==="sin") { k.sinE = true; return; }   // «pan sin gluten» (une) o «sin excepción» (califica): se decide abajo
+      if(R_RELLENO(w)) { k.c = true; return; }
+      if(conocidaR(w) || vars(w).some(x=>vb.has(x))) { k.f = true; k.fijo = true; return; }
+      if(esAl(w)) { k.f = true; return; }   // reconocida por tus alimentos, recetas o el catálogo
+      const ca = corrigeR(w);   // primero, un posible error de tipeo de un ALÉRGENO («frutllla», «lehce»)
+      if(ca){ k.f = true; k.leido = ca; leidas.push({escrito: w, leido: ca}); return; }
+      /* un ADJETIVO pegado a un alimento («carne seca», «maní tostado», «pollo apanado») es parte de su nombre, no una palabra
+         desconocida: la frase se protege entera y, en una alergia, también el alimento. Solo adjetivos de alimentos y participios
+         («-ado», «-ido»); una palabra que no lo es («kiwi xqzw», «kiwi blabla») sigue siendo desconocida */
+      if(i > 0 && (tk[i-1].f || tk[i-1].m) && adjAlimento(w)) { k.m = true; return; }
+      const c = corrigeVocab(w);
+      if(c){ k.f = true; k.leido = c; leidas.push({escrito: w, leido: c}); return; }
+      if(/^\d+$/.test(w)) { k.c = true; return; }   // números («2 huevos») no son el alimento
+      k.u = true; });
+    // R19-AUD-02: una palabra reconocida SOLO por tus alimentos o el catálogo igual se revisa como posible error de tipeo de un
+    // alérgeno (agregar un alimento nunca quita la protección)
+    tk.forEach(k=>{ if(k.f && !k.fijo && !k.leido){ const c = corrigeR(k.w); if(c){ k.leido = c; leidas.push({escrito: k.w, leido: c}); } } });
+    tk.forEach((k, i)=>{ if(k.sinE){ const a = tk[i-1], b = tk[i+1]; if(a && b && a.f && b.f) k.e = true; else k.c = true; } });
+    if(tk.some(k=>k.duda)) dudas.push(String(p).trim());
+    // desconocidas: tramos seguidos de palabras desconocidas
+    let des = [];
+    tk.forEach(k=>{ if(k.u) des.push(k.r); else if(des.length){ noReconocidas.push(des.join(" ")); des = []; } }); if(des.length) noReconocidas.push(des.join(" "));
+    // alimentos: tramos de alimentos unidos por enlaces («arroz con leche» es UNA preparación); un calificativo, una duda o una
+    // palabra desconocida corta el tramo; el enlace del final se descarta
+    const tramos = []; let cur = [];
+    const cierra = () => { while(cur.length && cur[cur.length-1].e) cur.pop(); if(cur.length) tramos.push(cur); cur = []; };
+    tk.forEach(k=>{ if(k.f || (k.m && cur.length)) cur.push(k); else if(k.e && cur.length) cur.push(k); else cierra(); }); cierra();
+    tramos.forEach(tr=>{ const fs = tr.filter(k=>k.f), frase = tr.map(k=>k.w).join(" "), conEnlace = tr.some(k=>k.e);
+      partes.push(frase); entidades.push(frase); vistas.push(tr.map(k=>k.r).join(" ") + fs.filter(k=>k.leido).map(k=>" (" + k.leido + ")").join(""));
+      fs.forEach(k=>{ if(k.leido){ partes.push(k.leido); entidades.push(k.leido); } });
+      if(fs.length > 1 || tr.length > 1){
+        /* alergia: el alimento principal (el primero) y cada otro alimento que exista SOLO («arroz con leche» → arroz y leche;
+           «carne asada» → carne, no «asada»; «cerveza clara» → cerveza, no «clara»: ahí es un adjetivo). Exclusión: una
+           preparación con enlace («arroz con leche») se respeta como plato (R17-AUD-04); sin enlace se separa solo si TODAS sus
+           palabras son alimentos que existen solos y no es un nombre conocido («kiwi frutilla» sí; «carne asada», «pan amasado» no) */
+        const sueltos = fs.filter((k, j)=>alimentoSuelto(k.w) && !(j > 0 && R_ADJ_COLOR.has(k.w)));
+        if(!esExcluye){ [fs[0]].concat(sueltos).forEach(k=>{ if(k){ partes.push(k.w); if(k.leido) partes.push(k.leido); } }); }
+        else if(!conEnlace && fs.length > 1 && sueltos.length===fs.length && tr.length===fs.length && !v.frase(frase)) fs.forEach(k=>{ partes.push(k.w); if(k.leido) partes.push(k.leido); });
+      } });
+  }));
+  // la frase no nombra NINGÚN alimento («alergia», «?», «no sé»): no se puede proteger nada → desconocida
+  if(!entidades.length && !noReconocidas.length) noReconocidas.push(t.trim());
+  return sale(); };
 const partesRestriccion = (xs, esExcluye) => { const vistos = new Set();
   return (xs||[]).flatMap(x=>interpretaRestriccion(x, esExcluye ? "exclusion" : "alergia").partes).filter(z=>{ const k = sinTildes(String(z)).toLowerCase().trim(); if(!k || vistos.has(k)) return false; vistos.add(k); return true; }); };
 /* lo que nadie (tú o un integrante) dejó escrito de forma que la app NO entiende: el estado del plan lo informa */
 const restriccionesNoLeidas = () => { const pr = (typeof S!=="undefined" && S && S.prefs) || {}, out = [];
   const mira = (xs, tipo, quien) => (xs||[]).forEach(x=>{ const r = interpretaRestriccion(x, tipo); r.noReconocidas.forEach(n=>out.push({quien, tipo, escrito: r.texto, noReconocido: n}));
-    r.leidas.forEach(l=>out.push({quien, tipo, escrito: r.texto, leidoComo: l.leido, noReconocido: null})); });
+    r.leidas.forEach(l=>out.push({quien, tipo, escrito: r.texto, palabra: l.escrito, leidoComo: l.leido, noReconocido: null}));
+    (r.dudas||[]).forEach(d=>out.push({quien, tipo, escrito: r.texto, duda: d, noReconocido: null})); });   // auditoría 7 (R19-AUD-03)
   mira(pr.alergias, "alergia", null); mira(pr.disgustos, "exclusion", null);
   (typeof miembrosHogar==="function" ? miembrosHogar() : []).filter(m=>!m.titular).forEach(m=>{ mira(m.alergias, "alergia", nombreMiembro(m)); mira(m.excluye, "exclusion", nombreMiembro(m)); });
   return out; };
+/* auditoría 7 (D16-01 como corrección de seguridad existente, R19-AUD-03): bajo cada campo de alergias y exclusiones se muestra
+   lo que la app ENTENDIÓ con la misma lectura que usa para proteger (interpretaRestriccion): qué protege, qué no reconoció, qué
+   leyó de otra forma y dónde hay una duda. Así la persona ve y corrige lo que no quedó protegido. */
+function lecturaRestriccionHTML(xs, tipo){
+  const L = (xs||[]).map(x=>interpretaRestriccion(x, tipo)).filter(r=>String(r.texto).trim()); if(!L.length) return "";
+  const u = a => [...new Set(a)], prot = u(L.flatMap(r=>r.vistas||[])), no = u(L.flatMap(r=>r.noReconocidas)), le = L.flatMap(r=>r.leidas), du = u(L.flatMap(r=>r.dudas||[]));
+  if(L.every(r=>r.ninguna)) return `<div class="chico" data-lectura-ninguna>Sin ${tipo==="alergia" ? "alergias" : "exclusiones"} anotadas.</div>`;
+  return (prot.length ? `<div class="chico" data-lectura-protegido>✓ ${tipo==="alergia" ? "Protegido" : "Excluido"} en todas sus formas: ${esc(prot.join(", "))}</div>` : "")
+    + (no.length ? `<div class="chico" style="color:var(--mal,#b3261e)" data-lectura-no>⚠ No reconocí ${esc(no.map(x=>"«" + x + "»").join(", "))}: no se puede confirmar la seguridad. Escríbelo con el nombre del alimento (ej. «maní», «camarón», «leche»).</div>` : "")
+    + (le.length ? `<div class="chico" style="color:var(--mal,#b3261e)" data-lectura-leido>⚠ Leí ${le.map(l=>"«" + esc(l.escrito) + "» como «" + esc(l.leido) + "»").join(", ")}: protejo las dos, pero no puedo confirmar la seguridad hasta que lo corrijas.</div>` : "")
+    + (du.length ? `<div class="chico" style="color:var(--mal,#b3261e)" data-lectura-duda>⚠ Hay una duda en ${esc(du.map(x=>"«" + x + "»").join(", "))}: protejo lo que nombraste, pero no puedo confirmar la seguridad.</div>` : ""); }
+const pintaLectura = (inp, tipo) => { const d = inp && inp.parentElement && inp.parentElement.querySelector("[data-lectura-de]"); if(!d) return;
+  d.innerHTML = lecturaRestriccionHTML(String(inp.value||"").split(",").map(z=>z.trim()).filter(Boolean), tipo); };
 function restriccionesHogar(){
   const pr = S.prefs;
   return [{nombre:null, alergias: partesRestriccion(pr.alergias), estilo: pr.estilo||"", excluye: partesRestriccion(pr.disgustos, true)}]
@@ -9711,7 +9945,7 @@ function restriccionesHogar(){
 function compatibilidad(rec, busca = alimento){   // busca: para revisar recetas del recetario sin agregarlas
   const pr = S.prefs, motivos = [];
   const txt = textoIngredientes(rec, busca), txtIng = textoIngredientes(rec, busca, false);
-  const txtTr = sinTildes((rec.ing||[]).map(i=>textoTrazas(busca(i.alim))).join(" | "));   // R6-04: trazas declaradas
+  const txtTr = desambigua(sinTildes((rec.ing||[]).map(i=>textoTrazas(busca(i.alim))).join(" | ")));   // R6-04: trazas declaradas
   const faltaIng = (rec.ing||[]).some(i=>!busca(i.alim));
   /* QA fase 3 · 3.ª ronda (C7): tus restricciones y las de cada integrante (se dice de quién es cada una) */
   const quienes = restriccionesHogar();
@@ -9722,12 +9956,13 @@ function compatibilidad(rec, busca = alimento){   // busca: para revisar recetas
     const pal = palAlergia(al), platos = ALERGENO_PLATOS[al] || ALERGENO_PLATOS[k] || (ll && ALERGENO_PLATOS[ll]) || [];
     if(contienePalabra(txt, pal) || contienePalabra(txtIng, platos) || (rec.ing||[]).some(i=>alergenoPorCategoria(busca(i.alim), ll))) motivos.push("contiene "+al+de(q));
     else if(txtTr && contienePalabra(txtTr, pal)) motivos.push("puede contener "+al+" (trazas declaradas en la etiqueta)"+de(q));
-    else PUEDE_CONTENER.forEach(([pp, als, nota, conNombre])=>{   // conNombre: la palabra también vale en el nombre del plato
+    else PUEDE_CONTENER.forEach(([pp, als, nota, conNombre, varia])=>{   // conNombre: la palabra también vale en el nombre del plato
       /* 8.ª ronda: (1) la lista de alérgenos se compara SIN tildes (antes «maní» y «sésamo» nunca calzaban con k = «mani»,
          y el aviso «puede contener maní» de chocolates, galletas o helados no salía); (2) se mira ingrediente por ingrediente:
          un envasado cuya etiqueta se revisó para ESTA composición y ESTE alérgeno ya tiene la evidencia que el aviso pide. */
       if(!als.map(sinTildes).includes(k) && !(ll && als.includes(ll))) return;
       const porIng = (rec.ing||[]).some(i=>{ const a = busca(i.alim); if(!a || (esEnvasado(a) && etiquetaCubre(a, al))) return false;
+        if(varia && clasificaComposicion(a).clase==="preparacion") return false;   // auditoría 7 (R19-AUD-06): composición declarada
         return contienePalabra(textoIngredientes({ing:[i]}, busca, false), pp); });
       if(porIng || (conNombre && contienePalabra(sinTildes(rec.nombre||""), pp))) motivos.push("puede contener "+al+" ("+nota+"; revisa la etiqueta)"+de(q)); });
   }));
@@ -9763,6 +9998,13 @@ function compatibilidad(rec, busca = alimento){   // busca: para revisar recetas
     } });
   quienes.forEach(q=>(q.excluye||[]).forEach(d=>{
     if(d && contienePalabra(txt, palExcluye(d))) motivos.push("tiene "+d+(q.nombre ? ` (${q.nombre} no lo come)` : " (no te gusta)")); }));
+  /* auditoría 7 (R19-AUD-03): una restricción que la app NO entendió del todo (palabra desconocida, duda, error de tipeo leído
+     de otra forma, frase que no nombra ningún alimento) no permite CONFIRMAR la seguridad de nada: lo que sí se entendió se
+     protege igual (arriba), y todo lo demás queda «sin confirmar» (estado desconocido) hasta que la persona la corrija. Antes la
+     receta salía «apta» y solo el estado del plan lo advertía. No se nombra al integrante (el motivo puede salir en un texto). */
+  const nlR = typeof restriccionesNoLeidas==="function" ? restriccionesNoLeidas() : [];
+  if(nlR.length){ const x = nlR[0], d = x.leidoComo ? `leí «${x.palabra || x.escrito}» como «${x.leidoComo}»` : x.duda ? `hay una duda en «${x.duda}»` : `no reconocí «${x.noReconocido}»`;
+    motivos.push(`restricción sin confirmar (${d}${nlR.length > 1 ? ` y ${nlR.length - 1} más` : ""}): corrígela en ${x.quien ? "el perfil del integrante" : "Mi perfil"}`); }
   const pasos = sinTildes((rec.pasos||[]).join(" "));
   const equipoFalta = [];
   EQUIPO_PASOS.forEach(([pal, grupo])=>{
@@ -9770,8 +10012,14 @@ function compatibilidad(rec, busca = alimento){   // busca: para revisar recetas
   });
   if(equipoFalta.length) motivos.push("necesita "+[...new Set(equipoFalta)].join(", ").toLowerCase());
   /* QA fase 3 (auditoría): restricción ESTRICTA = alergia, dieta estricta o alimento excluido. Manda sobre fijadas,… (detalle: docs/QA_FASE_3.md) */
-  const estricta = motivos.some(x=>!/^necesita /.test(x));
-  return {ok: !motivos.length, motivos, alergia, estricta, motivosEstrictos: motivos.filter(x=>!/^necesita /.test(x))};
+  const estricta = motivos.some(x=>!/^necesita /.test(x)), mE = motivos.filter(x=>!/^necesita /.test(x));
+  /* auditoría 7 (R19-AUD-03): TRES estados de seguridad, iguales en todas las rutas:
+       compatible   · ninguna restricción obligatoria en juego
+       incompatible · lo tiene de verdad: contiene, «no lo come», no es de la dieta, o la etiqueta declara trazas
+       desconocido  · no se puede confirmar: falta la etiqueta o la composición, un ingrediente que no existe, versiones distintas,
+                      «puede contener» por el tipo de plato, o una restricción sin confirmar */
+  const estado = !mE.length ? "compatible" : mE.some(x=>/^(?:contiene |tiene |no es )/.test(x) || /^puede contener .*\(trazas declaradas/.test(x)) ? "incompatible" : "desconocido";
+  return {ok: !motivos.length, motivos, alergia, estricta, motivosEstrictos: mE, estado};
 }
 function porcionesHogar(){
   const h = hogar();
@@ -10737,10 +10985,12 @@ function estadoAlternativa(resumenAlt, compraAlt, desconocidos, plan){
    (el aviso puede salir en un texto compartido). */
 function marcaNoLeidas(e){ let nl; try{ nl = restriccionesNoLeidas(); }catch(err){ nl = [{quien:null, tipo:"alergia", escrito:"", noReconocido:"(no se pudieron leer tus restricciones)"}]; }
   e.restriccionesNoLeidas = nl;
-  const no = nl.filter(x=>x.noReconocido), le = nl.filter(x=>x.leidoComo), deQuien = xs => xs.some(x=>x.quien) ? (xs.some(x=>!x.quien) ? "tu perfil y el de un integrante" : "el perfil de un integrante") : "tu perfil";
-  if(no.length){ e.avisos = [`⚠ No reconocí ${no.slice(0, 3).map(x=>"«" + x.noReconocido + "»").join(", ")}${no.length > 3 ? " y " + (no.length - 3) + " más" : ""} en las restricciones de ${deQuien(no)}: no puedo asegurar que se respete${no.length > 1 ? "n" : ""}. Escríbela${no.length > 1 ? "s" : ""} con el nombre del alimento (ej. «maní», «camarón», «leche»).`].concat(e.avisos || []);
+  const no = nl.filter(x=>x.noReconocido || x.duda), le = nl.filter(x=>x.leidoComo), deQuien = xs => xs.some(x=>x.quien) ? (xs.some(x=>!x.quien) ? "tu perfil y el de un integrante" : "el perfil de un integrante") : "tu perfil";
+  if(no.length){ e.avisos = [`⚠ No reconocí ${no.slice(0, 3).map(x=>"«" + (x.noReconocido || x.duda) + "»").join(", ")}${no.length > 3 ? " y " + (no.length - 3) + " más" : ""} en las restricciones de ${deQuien(no)}: no puedo asegurar que se respete${no.length > 1 ? "n" : ""}. Escríbela${no.length > 1 ? "s" : ""} con el nombre del alimento (ej. «maní», «camarón», «leche»).`].concat(e.avisos || []);
     if(e.estado==="apto") e.estado = "no_confirmado"; e.aprobado = false; }
-  if(le.length) e.avisos = (e.avisos || []).concat([`Leí ${le.slice(0, 3).map(x=>"«" + x.escrito + "» como «" + x.leidoComo + "»").join(", ")} (${deQuien(le)}): si no es lo que quisiste decir, corrígelo en el perfil.`]);
+  /* auditoría 7 (R19-AUD-03): una lectura por error de tipeo protege lo leído, pero tampoco CONFIRMA: el plan no queda «apto» */
+  if(le.length){ e.avisos = (e.avisos || []).concat([`Leí ${le.slice(0, 3).map(x=>"«" + (x.palabra || x.escrito) + "» como «" + x.leidoComo + "»").join(", ")} (${deQuien(le)}): si no es lo que quisiste decir, corrígelo en el perfil; mientras, no puedo confirmar que el plan sea seguro.`]);
+    if(e.estado==="apto") e.estado = "no_confirmado"; e.aprobado = false; }
   return e; }
 function pastillaAlternativa(e){
   const cls = e.estado==="apto" ? "pastilla ok" : e.estado==="insuficiente" || e.estado==="fuera_presupuesto" || e.estado==="no_valido" ? "pastilla mal" : "pastilla aviso";
@@ -10924,7 +11174,7 @@ function modalDiarioSemanal(){
       <div class="fila sep"><strong>${FRANJA_IC[x.f]||"🍽"} ${esc(x.f)}</strong><span class="chico"><strong>${minimo(x.nut,"prot")}${r0(x.prot)} g</strong> proteína · ${mil(x.kcal)} kcal · <strong>${clp(x.caja)}</strong></span></div>
       <div class="tit" data-ver-receta="${esc(x.rec.id)}" style="cursor:pointer">${esc(x.rec.nombre)}${x.por!==1 ? ` <span class="chico">(${String(x.por).replace(".",",")} porc.)</span>` : ""}</div>
       ${(()=>{ const cc = compatibilidad(x.rec);   /* auditoría 4 (R16-AUD-04): la pantalla dice lo mismo que el texto exportado */
-        return cc.estricta ? `<div class="chico"><span class="pastilla mal" data-ds-bloq="${esc(x.rec.id)}">⚠ no cumple tus restricciones: ${esc(cc.motivosEstrictos[0]||"")} (no se compra)</span></div>` : ""; })()}
+        return cc.estricta ? `<div class="chico"><span class="pastilla mal" data-ds-bloq="${esc(x.rec.id)}" data-compat="${esc(cc.estado)}">⚠ ${cc.estado==="desconocido" ? "sin confirmar para tu hogar" : "no cumple tus restricciones"}: ${esc(cc.motivosEstrictos[0]||"")} (no se compra)</span></div>` : ""; })()}
       ${x.ings.length ? `<div class="chico">${esc(x.ings.map(i=>`${nomDS(i.a)} ${gTxt(i.g)} g`).join(" · "))}</div>` : ""}
       ${x.s.protCol ? `<div class="chico">💪 Colación de proteína: completa lo que le faltaba al día</div>` : ""}
       ${x.s.sobraDe!=null || x.s.sobraCasa ? `<div class="chico">♻ ${x.s.sobraCasa ? "sobra que tienes en casa" : "preparado el " + esc(DIAS[x.s.sobraDe])}</div>` : ""}
@@ -11355,6 +11605,7 @@ function conecta(){
   if($("#ver-rescate-e")) $("#ver-rescate-e").addEventListener("click", ()=>{ const b = $("#ver-rescate"); if(b) b.click(); else ir("semana"); });
   on("[data-pref-bool]","change", e=>{ S.prefs[e.currentTarget.dataset.prefBool] = !!e.currentTarget.checked; guardar("prefs"); render(); });
   on("[data-sin-limite]","change", e=>{ S.prefs.sinLimite = !!e.currentTarget.checked; guardar("prefs"); render(); });
+  on("[data-prefs-texto]","input", e=>{ const k = e.currentTarget.dataset.prefsTexto; if(k==="alergias" || k==="disgustos") pintaLectura(e.currentTarget, k==="alergias" ? "alergia" : "exclusion"); });
   on("[data-prefs-texto]","change", e=>{
     const k = e.currentTarget.dataset.prefsTexto;
     S.prefs[k] = e.currentTarget.value.split(",").map(s=>s.trim()).filter(Boolean);

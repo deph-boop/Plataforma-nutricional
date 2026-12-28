@@ -1,0 +1,7 @@
+const M = require(__dirname + '/../../auditoria_6/sonda_motor.cjs')(process.argv[2]);
+const F = [['al','Alergia kiwi más frutilla'],['al','Alergia a la frutilla por contacto'],['al','Alergia muy severa al kiwi sin excepción'],
+ ['ex','No puedo comer kiwi crudo'],['ex','No puedo consumir kiwi ni frutillas cocidas'],['al','Alergia a maní más frutllla'],['ex','No como arroz más papa'],
+ ['al','🫕'],['al','?'],['al','alergia'],['al','no sé'],['al','lehce'],['al','Alergia a la clara'],['al','sulfitos'],['al','metabisulfito de sodio'],['ex','piure'],['ex','erizos'],['ex','picaroco'],['ex','humitas'],['ex','tortilla de papa'],
+ ['ex','No tomo té'],['ex','arroz con leche'],['al','ninguna'],['al','Alergia al maní (grave)'],['ex','No como más de 2 huevos'],['al','kiwi y otros'],['ex','olor del ajo'],['ex','No como kiwi frutilla'],['ex','pan amasado'],['al','frutos secos'],['al','otros mariscos'],['al','mariscos']].concat((process.argv[3]||'').split('|').filter(Boolean).map(x=>x.split('::')));
+for(const [t,x] of F){ const r = M.interpreta(x, t==='al'?'alergia':'exclusion'); const p = r.partes; const pal = p.flatMap(q=>t==='al'?M.palAlergia(q):M.palExcluye(q));
+  console.log(`[${t}] «${x}» → ent ${JSON.stringify(r.entidades)} partes ${JSON.stringify(p)} noRec ${JSON.stringify(r.noReconocidas)} leidas ${JSON.stringify(r.leidas)} dudas ${JSON.stringify(r.dudas)} ok=${r.entendida} | pal ${JSON.stringify([...new Set(pal)]).slice(0,110)}`); }

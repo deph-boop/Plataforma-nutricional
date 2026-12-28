@@ -1,0 +1,3592 @@
+{
+ "ronda": 14,
+ "auditoria": "auditoría independiente de la ronda 13 del PR #4 (1ca00aa + 5f4ea17), R13-AUD-01 … R13-AUD-10",
+ "app": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/r19/snapAB/app",
+ "app_es_repo": false,
+ "html_sha256": "59d4cd311b877eed8952e709dd09c759cb13f60f3f473fa309e94d22a62073a5",
+ "html_bytes": 1113293,
+ "sw_sha256": "d1b701eb89070ceeac89e47e522af5704a5e48c59e2851bc543c73c6b212c407",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "59d4cd311b877eed8952e709dd09c759cb13f60f3f473fa309e94d22a62073a5"
+  },
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/fotos_propias/min/fit-tofu-salteado-a-la-soya-con-arroz-integral-y-brocoli.jpg",
+   "sha256": "2fc59454595c5c2d7b545bb2f09ffd8e30140b378da7240663d1e4db0190d258"
+  },
+  {
+   "archivo": "datos/fotos_propias/min/fit-tostada-integral-con-hummus-y-huevo.jpg",
+   "sha256": "eeb2232d962839d288f3443e168ce3de3bfb73527fbc75243734de7c003a4f24"
+  },
+  {
+   "archivo": "datos/fotos_propias/min/sandwich-queso-fresco-tomate.jpg",
+   "sha256": "ebe80b52ce6cea0706a8812dfbe04acacd296f372168ac69a1c13aa897a1e419"
+  },
+  {
+   "archivo": "datos/fotos_propias/min/tostadas-atun-palta.jpg",
+   "sha256": "ff150c590c7f749151b035250ae2cc8e5880d8c7c09c6ef4f44acffe704b2424"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  }
+ ],
+ "commit_repo": "466ed6494f7482f37fa8bc7e5b083ee9e01c06b3",
+ "html_igual_a_commit": false,
+ "worker": {
+  "archivo": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/r19/snapAB/worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "copia externa (ver archivo)"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda14.mjs",
+   "sha256": "d65da3f6ba25c686e1ab66d29405ebc46a9baf13eed8cbacf351286a3f8644b9"
+  },
+  {
+   "archivo": "qa/fase3/r14/01_seguridad.mjs",
+   "sha256": "813e420f34fb1db97c2a2b4b57a91f068e76def45819e302dab5b58b9c40555e"
+  },
+  {
+   "archivo": "qa/fase3/r14/02_alcance.mjs",
+   "sha256": "afba8537cda9fb085a93c174a7f61a6ec4cf59fdfd71149d20a243369bd18afc"
+  },
+  {
+   "archivo": "qa/fase3/r14/03_inventario.mjs",
+   "sha256": "5974fee8fedecd5dab9aaa436c534de8a3efbafe029b6cc70da7407c6b45a649"
+  },
+  {
+   "archivo": "qa/fase3/r14/04_planificador.mjs",
+   "sha256": "0c0741b5c0bb41f85c9af29d65e20e2d685e33403208054f85e87db3635cce08"
+  },
+  {
+   "archivo": "qa/fase3/r14/05_persistencia.mjs",
+   "sha256": "83b670c76a043d325de56bdb0634777555178ebf71196c5806fd2b378636246f"
+  },
+  {
+   "archivo": "qa/fase3/r14/06_textos.mjs",
+   "sha256": "38c75e76e04e5cdf33a90091fb14423301379f75db24859642bf262a35737bef"
+  },
+  {
+   "archivo": "qa/fase3/r14/07_auditoria.mjs",
+   "sha256": "b392b852b94154f594f9206ddff9cbdaf00717973f61144f000f55a94925e4ea"
+  },
+  {
+   "archivo": "qa/fase3/r14/08_auditoria2.mjs",
+   "sha256": "cff5504a486ff5062dc7d35e4ca9a166c34150b735cf422de9cf507ca20acc22"
+  },
+  {
+   "archivo": "qa/fase3/r14/09_auditoria3.mjs",
+   "sha256": "a7dedc7f4e3982c91cc5f61081495dc5485041f3996d318c411a6bc9d03f19c1"
+  },
+  {
+   "archivo": "qa/fase3/r14/10_auditoria4.mjs",
+   "sha256": "562ab53efbed6fd4226d8c02159558f69ea4b6e2efcdc05f8a065ca96ec683ad"
+  },
+  {
+   "archivo": "qa/fase3/r14/11_auditoria5.mjs",
+   "sha256": "bec5074e70489f7fda92428e97c0063fd516daba071a2327e649da4f0dee87bd"
+  },
+  {
+   "archivo": "qa/fase3/r14/12_auditoria6.mjs",
+   "sha256": "78614b01a92c9b12d76aa53896b6269439f590a0dd75b4a2330111137f33c3b4"
+  },
+  {
+   "archivo": "qa/fase3/r14/13_auditoria6d.mjs",
+   "sha256": "92dd0283aa66a016c72b111e48e9ce07c581e99bee897d38ddbe4ca31522dcbb"
+  },
+  {
+   "archivo": "qa/fase3/r14/14_auditoria6f.mjs",
+   "sha256": "a342148bb7cbd2eba46d2f3c9d6c603d75081ea55061aa7799684f6f47774abd"
+  },
+  {
+   "archivo": "qa/fase3/r14/15_auditoria6g.mjs",
+   "sha256": "dadbabd799453fdbbb85db08043585c96de9aa3e318bb361127189bb0a728236"
+  },
+  {
+   "archivo": "qa/fase3/r14/16_auditoria6h.mjs",
+   "sha256": "c3c7be704459673cddf027ebc474ced1e7be01bc8f80e296321455a67098e236"
+  },
+  {
+   "archivo": "qa/fase3/r14/17_auditoria7a.mjs",
+   "sha256": "aeeedd2ab59f0ed6f992902f5a943ffa5bd21b7ea7af40a04dd701b240f4dca8"
+  },
+  {
+   "archivo": "qa/fase3/r14/18_auditoria7bc.mjs",
+   "sha256": "a152cfbc384980bf1b86f0af05bf50bbf2687e67adfda0435b895d96f3fdfab9"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5796",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-28T16:20:52.905Z",
+  "fin": "2026-12-28T16:24:24.827Z"
+ },
+ "resumen": {
+  "PASS": 8,
+  "FAIL": 1
+ },
+ "comprobaciones": {
+  "total": 124,
+  "PASS": 120,
+  "FAIL": 4
+ },
+ "grupos": [
+  {
+   "id": "SEG-R14",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "A.1.1 uno revisó maní+cebolla y el otro solo maní: en los DOS órdenes lo revisado es solo maní y, con un integrante que no come cebolla, NO es compatible",
+     "ok": true,
+     "detalle": {
+      "ab": {
+       "al": [
+        "maní"
+       ],
+       "r": []
+      },
+      "ba": {
+       "al": [
+        "maní"
+       ],
+       "r": []
+      },
+      "cAB": {
+       "v": "no",
+       "motivos": [
+        "producto envasado sin revisar (Galletas QA14 de avena): revisa su etiqueta y las trazas y márcalo en Alimentos"
+       ]
+      },
+      "cBA": {
+       "v": "no",
+       "motivos": [
+        "producto envasado sin revisar (Galletas QA14 de avena): revisa su etiqueta y las trazas y márcalo en Alimentos"
+       ]
+      },
+      "igual": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.1.2 la unión es la MISMA sin importar el orden de llegada (revisión idéntica)",
+     "ok": true,
+     "detalle": {
+      "ab": {
+       "al": [
+        "maní"
+       ],
+       "r": []
+      },
+      "ba": {
+       "al": [
+        "maní"
+       ],
+       "r": []
+      },
+      "cAB": {
+       "v": "no",
+       "motivos": [
+        "producto envasado sin revisar (Galletas QA14 de avena): revisa su etiqueta y las trazas y márcalo en Alimentos"
+       ]
+      },
+      "cBA": {
+       "v": "no",
+       "motivos": [
+        "producto envasado sin revisar (Galletas QA14 de avena): revisa su etiqueta y las trazas y márcalo en Alimentos"
+       ]
+      },
+      "igual": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.1.3 revisión que cubre SOLO una restricción (sin alergias) en los dos equipos: se conserva y el producto es compatible con un hogar que solo excluye cebolla (control: no se rechaza todo)",
+     "ok": true,
+     "detalle": {
+      "rev": [
+       "excluye:cebolla"
+      ],
+      "revBA": [
+       "excluye:cebolla"
+      ],
+      "c": {
+       "v": "compatible",
+       "motivos": []
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.1.4 control: composición DISTINTA entre versiones → ninguna revisión vale (en los dos órdenes) y queda «por confirmar»",
+     "ok": true,
+     "detalle": {
+      "rv": false,
+      "rw": false,
+      "cf": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.1.5 control: misma composición pero OTRA presentación revisada (250 g y 1 kg) → no queda revisión",
+     "ok": true,
+     "detalle": {
+      "rv": false,
+      "rw": false
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.2.1 procesado identificado (código, marca, tamaño) SIN revisión y un integrante que no come cebolla (sin alergias): NO compatible",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "producto envasado sin revisar (Galletas QA14 de avena): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.2.2 el nombre dice «libres de alérgenos», con marca y código de barras: eso no es evidencia de que no tenga cebolla → NO compatible sin revisión (y el motivo es la falta de revisión, no una palabra del nombre)",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "producto envasado sin revisar (Galletas QA14 libres de alérgenos): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.2.3 revisión que cubre maní pero NO la cebolla del integrante: NO compatible",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "producto envasado sin revisar (Galletas QA14 de avena): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.2.4 control: revisión que cubre maní Y la cebolla → compatible",
+     "ok": true,
+     "detalle": {
+      "v": "compatible",
+      "motivos": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.2.5 «No me gusta» del titular (también es «nunca» en la app) cuenta igual: procesado sin revisión → NO compatible",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "producto envasado sin revisar (Galletas QA14 de avena): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.2.6 control: un alimento SIMPLE anotado a mano («Pera») con la misma exclusión → compatible (la regla no rechaza todo)",
+     "ok": true,
+     "detalle": {
+      "v": "compatible",
+      "motivos": [],
+      "clase": "simple"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.2.7 control: sin ninguna restricción en el hogar el mismo procesado sin revisión SÍ se ofrece",
+     "ok": true,
+     "detalle": {
+      "v": "compatible",
+      "motivos": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.2.8 control: procesado con su lista de ingredientes PUBLICADA y completa («avena, harina de trigo, azúcar»), sin revisión, con un integrante que no come cebolla: compatible (la lista es evidencia del excluido; el nombre o el código no)",
+     "ok": true,
+     "detalle": {
+      "v": "compatible",
+      "motivos": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.2.9 la lista publicada DICE «cebolla en polvo»: NO compatible (tiene cebolla)",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "tiene cebolla (Integrante QA14 no lo come)"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.2.10 la lista publicada tiene un COMODÍN («avena, aromas»): no prueba que no tenga cebolla → NO compatible sin revisión",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "producto envasado sin revisar (Galletas QA14 de avena): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.2.11 la lista publicada NO basta para una ALERGIA (trazas): mismo procesado con alergia a maní del titular y sin revisión → NO compatible",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "puede contener maní (galletas, barras y cereales suelen llevar trigo, leche o trazas de frutos secos; revisa la etiqueta)",
+       "producto envasado sin revisar (Galletas QA14 de avena): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.2.12 la lista publicada NO basta para una DIETA (integrante vegano): NO compatible sin revisión",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "producto envasado sin revisar (Galletas QA14 de avena): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.3.1 referencia «fdc:» INVENTADA en un alimento anotado a mano («Salchichas QA14», Carnes): el prefijo no basta → NO compatible con maní",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "producto envasado sin revisar (Salchichas QA14): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ],
+      "clase": "procesado"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.3.2 producto COMPUESTO de la tabla real (fdc:173862 «Vienesa, vacuno», copiado del catálogo): no es simple → NO compatible con maní sin revisión",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "producto envasado sin revisar (Vienesa): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ],
+      "clase": "procesado",
+      "nombre": "Vienesa, vacuno, sin calentar"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.3.3 control: alimento SIMPLE real de la tabla (fdc:169118 «Peras, crudo», copiado del catálogo) → simple y compatible con maní",
+     "ok": true,
+     "detalle": {
+      "v": "compatible",
+      "motivos": [],
+      "clase": "simple"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.3.4 control: la misma pera de la tabla con el catálogo SIN cargar se reconoce por la fuente anotada al copiarla (USDA · FDC 169118)",
+     "ok": true,
+     "detalle": {
+      "v": "compatible",
+      "motivos": [],
+      "clase": "simple",
+      "fuente": "USDA FoodData Central, SR Legacy 2018 · FDC 169118"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.3.5 alimento de la tabla RENOMBRADO a mano («Peras rellenas QA14»): ya no es la entrada del catálogo → no se da por simple",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "producto envasado sin revisar (Peras rellenas QA14): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ],
+      "clase": "procesado"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.3.6 preparación propia con ingredientes «no sé»: no es una lista identificable → composición desconocida, NO compatible con maní",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Guiso QA14): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.3.7 preparación propia con ingredientes «varios»: no es una lista identificable → composición desconocida, NO compatible con maní",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Guiso QA14): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.3.8 preparación propia con ingredientes «pollo, arroz y otros»: no es una lista identificable → composición desconocida, NO compatible con maní",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Guiso QA14): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.3.9 preparación propia con ingredientes «x»: no es una lista identificable → composición desconocida, NO compatible con maní",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Guiso QA14): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.3.10 preparación propia con ingredientes «pollo, condimentos»: no es una lista identificable → composición desconocida, NO compatible con maní",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Guiso QA14): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.3.11 control: preparación propia con ingredientes identificables («pollo, arroz, zanahoria») → preparación y compatible con maní",
+     "ok": true,
+     "detalle": {
+      "v": "compatible",
+      "motivos": [],
+      "clase": "preparacion"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.3.12 control: preparación propia que DECLARA maní → no compatible por el ingrediente (no por desconocida)",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "contiene maní"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.3.13 palabra con números que NO es una medida («Pollo omega3», a mano): no se ignora → no es simple, NO compatible con maní",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Pollo omega3): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.3.13b palabra con números cuya parte en letras SÍ nombra algo («Arroz mani2»): no se ignora → no es simple, NO compatible con maní",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "contiene maní",
+       "composición desconocida (Arroz mani2): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.3.14 control: números que SÍ son medidas o códigos cortos («Arroz grado 2», «Pollo entero 1kg», «Arroz G1»): siguen siendo simples y compatibles",
+     "ok": true,
+     "detalle": {
+      "a": {
+       "v": "compatible",
+       "motivos": [],
+       "clase": "simple"
+      },
+      "b": {
+       "v": "compatible",
+       "motivos": [],
+       "clase": "simple"
+      },
+      "c": {
+       "v": "compatible",
+       "motivos": [],
+       "clase": "simple"
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.3.15 nombre ORIGINAL que dice otra cosa («Pollo» · original «Chicken teriyaki», una salsa con ingredientes ocultos): no es simple → NO compatible con maní",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Pollo): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.5.1 titular alérgico a maní + integrante VEGANO: revisión que cubre maní pero no la dieta → NO compatible",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "producto envasado sin revisar (Galletas QA14 de avena): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.5.2 control: la revisión cubre maní, la dieta vegana y la cebolla del integrante → compatible",
+     "ok": true,
+     "detalle": {
+      "v": "compatible",
+      "motivos": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.5.3 la alergia es del INTEGRANTE (no del titular) y la revisión no la cubre → NO compatible",
+     "ok": true,
+     "detalle": {
+      "v": "no",
+      "motivos": [
+       "puede contener sésamo (galletas, barras y cereales suelen llevar trigo, leche o trazas de frutos secos; revisa la etiqueta) (Integrante QA14)",
+       "producto envasado sin revisar (Galletas QA14 de avena): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "A.5.4 dos equipos de la misma cuenta revisan A LA VEZ el mismo producto (uno maní+cebolla, otro solo maní) y sincronizan: en los DOS equipos lo revisado es la intersección y el producto NO es compatible con el hogar que excluye cebolla",
+     "ok": true,
+     "detalle": {
+      "enB": true,
+      "ra": {
+       "c": "no",
+       "r": [],
+       "hogar": [
+        [
+         "cebolla"
+        ]
+       ]
+      },
+      "rb": {
+       "c": "no",
+       "r": [],
+       "hogar": [
+        [
+         "cebolla"
+        ]
+       ]
+      }
+     },
+     "clase": "PASS"
+    }
+   ],
+   "actual": {
+    "casos": {
+     "A.1.1 uno revisó maní+cebolla y el otro ": {
+      "ab": {
+       "al": [
+        "maní"
+       ],
+       "r": []
+      },
+      "ba": {
+       "al": [
+        "maní"
+       ],
+       "r": []
+      },
+      "cAB": {
+       "v": "no",
+       "motivos": [
+        "producto envasado sin revisar (Galletas QA14 de avena): revisa su etiqueta y las trazas y márcalo en Alimentos"
+       ]
+      },
+      "cBA": {
+       "v": "no",
+       "motivos": [
+        "producto envasado sin revisar (Galletas QA14 de avena): revisa su etiqueta y las trazas y márcalo en Alimentos"
+       ]
+      },
+      "igual": true
+     },
+     "A.1.2 la unión es la MISMA sin importar ": {
+      "ab": {
+       "al": [
+        "maní"
+       ],
+       "r": []
+      },
+      "ba": {
+       "al": [
+        "maní"
+       ],
+       "r": []
+      },
+      "cAB": {
+       "v": "no",
+       "motivos": [
+        "producto envasado sin revisar (Galletas QA14 de avena): revisa su etiqueta y las trazas y márcalo en Alimentos"
+       ]
+      },
+      "cBA": {
+       "v": "no",
+       "motivos": [
+        "producto envasado sin revisar (Galletas QA14 de avena): revisa su etiqueta y las trazas y márcalo en Alimentos"
+       ]
+      },
+      "igual": true
+     },
+     "A.1.3 revisión que cubre SOLO una restri": {
+      "rev": [
+       "excluye:cebolla"
+      ],
+      "revBA": [
+       "excluye:cebolla"
+      ],
+      "c": {
+       "v": "compatible",
+       "motivos": []
+      }
+     },
+     "A.1.4 control: composición DISTINTA entr": {
+      "rv": false,
+      "rw": false,
+      "cf": true
+     },
+     "A.1.5 control: misma composición pero OT": {
+      "rv": false,
+      "rw": false
+     },
+     "A.2.1 procesado identificado (código, ma": {
+      "v": "no",
+      "motivos": [
+       "producto envasado sin revisar (Galletas QA14 de avena): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ]
+     },
+     "A.2.2 el nombre dice «libres de alérgeno": {
+      "v": "no",
+      "motivos": [
+       "producto envasado sin revisar (Galletas QA14 libres de alérgenos): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ]
+     },
+     "A.2.3 revisión que cubre maní pero NO la": {
+      "v": "no",
+      "motivos": [
+       "producto envasado sin revisar (Galletas QA14 de avena): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ]
+     },
+     "A.2.4 control: revisión que cubre maní Y": {
+      "v": "compatible",
+      "motivos": []
+     },
+     "A.2.5 «No me gusta» del titular (también": {
+      "v": "no",
+      "motivos": [
+       "producto envasado sin revisar (Galletas QA14 de avena): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ]
+     },
+     "A.2.6 control: un alimento SIMPLE anotad": {
+      "v": "compatible",
+      "motivos": [],
+      "clase": "simple"
+     },
+     "A.2.7 control: sin ninguna restricción e": {
+      "v": "compatible",
+      "motivos": []
+     },
+     "A.2.8 control: procesado con su lista de": {
+      "v": "compatible",
+      "motivos": []
+     },
+     "A.2.9 la lista publicada DICE «cebolla e": {
+      "v": "no",
+      "motivos": [
+       "tiene cebolla (Integrante QA14 no lo come)"
+      ]
+     },
+     "A.2.10 la lista publicada tiene un COMOD": {
+      "v": "no",
+      "motivos": [
+       "producto envasado sin revisar (Galletas QA14 de avena): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ]
+     },
+     "A.2.11 la lista publicada NO basta para ": {
+      "v": "no",
+      "motivos": [
+       "puede contener maní (galletas, barras y cereales suelen llevar trigo, leche o trazas de frutos secos; revisa la etiqueta)",
+       "producto envasado sin revisar (Galletas QA14 de avena): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ]
+     },
+     "A.2.12 la lista publicada NO basta para ": {
+      "v": "no",
+      "motivos": [
+       "producto envasado sin revisar (Galletas QA14 de avena): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ]
+     },
+     "A.3.1 referencia «fdc:» INVENTADA en un ": {
+      "v": "no",
+      "motivos": [
+       "producto envasado sin revisar (Salchichas QA14): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ],
+      "clase": "procesado"
+     },
+     "A.3.2 producto COMPUESTO de la tabla rea": {
+      "v": "no",
+      "motivos": [
+       "producto envasado sin revisar (Vienesa): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ],
+      "clase": "procesado",
+      "nombre": "Vienesa, vacuno, sin calentar"
+     },
+     "A.3.3 control: alimento SIMPLE real de l": {
+      "v": "compatible",
+      "motivos": [],
+      "clase": "simple"
+     },
+     "A.3.4 control: la misma pera de la tabla": {
+      "v": "compatible",
+      "motivos": [],
+      "clase": "simple",
+      "fuente": "USDA FoodData Central, SR Legacy 2018 · FDC 169118"
+     },
+     "A.3.5 alimento de la tabla RENOMBRADO a ": {
+      "v": "no",
+      "motivos": [
+       "producto envasado sin revisar (Peras rellenas QA14): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ],
+      "clase": "procesado"
+     },
+     "A.3.6 preparación propia con ingrediente": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Guiso QA14): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "A.3.7 preparación propia con ingrediente": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Guiso QA14): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "A.3.8 preparación propia con ingrediente": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Guiso QA14): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "A.3.9 preparación propia con ingrediente": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Guiso QA14): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "A.3.10 preparación propia con ingredient": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Guiso QA14): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "A.3.11 control: preparación propia con i": {
+      "v": "compatible",
+      "motivos": [],
+      "clase": "preparacion"
+     },
+     "A.3.12 control: preparación propia que D": {
+      "v": "no",
+      "motivos": [
+       "contiene maní"
+      ]
+     },
+     "A.3.13 palabra con números que NO es una": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Pollo omega3): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "A.3.13b palabra con números cuya parte e": {
+      "v": "no",
+      "motivos": [
+       "contiene maní",
+       "composición desconocida (Arroz mani2): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "A.3.14 control: números que SÍ son medid": {
+      "a": {
+       "v": "compatible",
+       "motivos": [],
+       "clase": "simple"
+      },
+      "b": {
+       "v": "compatible",
+       "motivos": [],
+       "clase": "simple"
+      },
+      "c": {
+       "v": "compatible",
+       "motivos": [],
+       "clase": "simple"
+      }
+     },
+     "A.3.15 nombre ORIGINAL que dice otra cos": {
+      "v": "no",
+      "motivos": [
+       "composición desconocida (Pollo): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos"
+      ],
+      "clase": "desconocida"
+     },
+     "A.5.1 titular alérgico a maní + integran": {
+      "v": "no",
+      "motivos": [
+       "producto envasado sin revisar (Galletas QA14 de avena): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ]
+     },
+     "A.5.2 control: la revisión cubre maní, l": {
+      "v": "compatible",
+      "motivos": []
+     },
+     "A.5.3 la alergia es del INTEGRANTE (no d": {
+      "v": "no",
+      "motivos": [
+       "puede contener sésamo (galletas, barras y cereales suelen llevar trigo, leche o trazas de frutos secos; revisa la etiqueta) (Integrante QA14)",
+       "producto envasado sin revisar (Galletas QA14 de avena): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ]
+     }
+    },
+    "dos": {
+     "enB": true,
+     "ra": {
+      "c": "no",
+      "r": [],
+      "hogar": [
+       [
+        "cebolla"
+       ]
+      ]
+     },
+     "rb": {
+      "c": "no",
+      "r": [],
+      "hogar": [
+       [
+        "cebolla"
+       ]
+      ]
+     }
+    }
+   },
+   "ms": 6036
+  },
+  {
+   "id": "AUD3-R14",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "AUD3.1a alergia leche: ricota, queso chanco, gauda, gorgonzola, roquefort, emmental, provoleta, quesitos → ninguno compatible",
+     "ok": true,
+     "detalle": [],
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.1b alergia huevo: huevitos de codorniz, omelette, leche asada → ninguno compatible",
+     "ok": true,
+     "detalle": [],
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.1c alergia trigo: marraqueta, hallulla, dobladita, pancito, espaguetis, macarrones, canelones, pollo apanado, tostadas, kuchen, alfajor, churros, torta → ninguno compatible",
+     "ok": true,
+     "detalle": [],
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.1d alergia gluten: marraqueta, hallulla, espaguetis, pollo apanado → ninguno compatible",
+     "ok": true,
+     "detalle": [],
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.1e alergia pescado: panga, basa, pescada, rollizo, tollo, ceviche → ninguno compatible",
+     "ok": true,
+     "detalle": [],
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.1f alergia crustáceos y moluscos: paila marina, mariscal; navajuelas (moluscos) → ninguno compatible",
+     "ok": true,
+     "detalle": [],
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.1g CONTROL: lo que no lleva el alérgeno sigue compatible (lechuga con leche; arroz, papa, choclo, maíz tostado, tortilla de papas, quínoa, avena tostada con trigo; pollo, lentejas con pescado; base de tomate)",
+     "ok": true,
+     "detalle": {
+      "leche": 3,
+      "trigo": 7,
+      "pescado": 4,
+      "huevo": 3,
+      "mariscos": 2
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.2a «lactosa», «intolerancia a la lactosa», «APLV», «leche de vaca», «proteína de leche de vaca» → la leche y el yogur NO son compatibles",
+     "ok": true,
+     "detalle": {
+      "lactosa": "no",
+      "intol": "no",
+      "aplv": "no",
+      "vaca": "no",
+      "plv": "no"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.2b «celíaco», «celíaca», «celiaquía», «enfermedad celíaca» → el trigo y la cebada NO son compatibles",
+     "ok": true,
+     "detalle": {
+      "a": "no",
+      "b": "no",
+      "c": "no",
+      "d": "no"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.2c CONTROL: con esas mismas alergias el arroz y la palta siguen compatibles",
+     "ok": true,
+     "detalle": {
+      "a": "compatible",
+      "b": "compatible",
+      "c": "compatible"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.3a alergia «maníes» → el maní NO es compatible; exclusión «ajíes» → el ají NO es compatible",
+     "ok": true,
+     "detalle": {
+      "mani": "no",
+      "aji": "no"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.3b exclusión «carne de cerdo» o «chancho» → el lomo de cerdo NO es compatible; «cerdo» → el costillar de chancho NO es compatible",
+     "ok": true,
+     "detalle": {
+      "a": "no",
+      "b": "no",
+      "c": "no"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.3c CONTROL: «carne de cerdo» no quita la pechuga de pollo; «ajíes» no quita el ajo",
+     "ok": true,
+     "detalle": {
+      "a": "compatible",
+      "b": "compatible"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.4a tabla USDA, alergia maní: pechuga de pollo cocida (fdc:171140), ciruela seca guisada (fdc:167751), tomate guisado (fdc:170089), cordero para guiso (fdc:172510), mantequilla batida (fdc:173411), kiwi ZESPRI crudo (fdc:168211) → compatibles",
+     "ok": true,
+     "detalle": {
+      "pollo": "compatible",
+      "ciruela": "compatible",
+      "tomate": "compatible",
+      "cordero": "compatible",
+      "mantequilla": "compatible",
+      "kiwi": "compatible"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.4b CONTROL: siguen bloqueados con alergia maní el batido de comida rápida (fdc:175102), el de BURGER KING (fdc:170700), las tortitas de jaiba caseras (fdc:171967) y la sopa de guiso de ostras (fdc:171553); con alergia leche, la mantequilla batida (fdc:173411)",
+     "ok": true,
+     "detalle": {
+      "a": "no",
+      "b": "no",
+      "c": "no",
+      "d": "no",
+      "e": "no"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.5a vista Mes: la semana actual con una receta de maní y alergia maní → el texto visible la marca («no cumple»)",
+     "ok": true,
+     "detalle": {
+      "hay": true,
+      "receta": true,
+      "aviso": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.5b CONTROL: sin la alergia, la misma semana se muestra sin aviso",
+     "ok": true,
+     "detalle": {
+      "hay": true,
+      "receta": true,
+      "aviso": false
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.6 un cambio en la pestaña 2: a lo más 2 subidas de esa sección en la cuenta (la suya y una de la pestaña que lo recibió), ninguna más en 12 s de calma, y el otro equipo lo recibe",
+     "ok": true,
+     "detalle": {
+      "subidas": 2,
+      "despuesDeCalma": 2,
+      "otroEquipo": 45454
+     },
+     "clase": "PASS"
+    }
+   ],
+   "ms": 24688
+  },
+  {
+   "id": "AUD4-R14",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "AUD4.1a alergia escrita «alergia al maní», «alérgico al maní», «no puede comer maní», «sin maní», «maní.», «maní (grave)» → el maní NO es compatible, por la alergia",
+     "ok": true,
+     "detalle": {
+      "a": "por restricción",
+      "b": "por restricción",
+      "c": "por restricción",
+      "d": "por restricción",
+      "e": "por restricción",
+      "f": "por restricción",
+      "g": "por restricción"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD4.1b varias alergias en un mismo campo: «maní y nueces», «maní, nueces», «gluten/trigo», «pescado y mariscos» → cada una protege",
+     "ok": true,
+     "detalle": {
+      "a": "por restricción",
+      "b": "por restricción",
+      "c": "por restricción",
+      "d": "por restricción"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD4.1c «alergia a la leche», «leche y derivados», «alérgico a los mariscos», «sin TACC» → protegen (leche entera, camarón, trigo)",
+     "ok": true,
+     "detalle": {
+      "a": "por restricción",
+      "b": "por restricción",
+      "c": "por restricción",
+      "d": "por restricción"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD4.1d exclusión escrita «no come cerdo», «sin cebolla», «cerdo y vacuno»; disgusto «no me gusta la cebolla» → no se ofrece",
+     "ok": true,
+     "detalle": {
+      "a": "por restricción",
+      "b": "por restricción",
+      "c": "por restricción",
+      "d": "por restricción"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD4.1f frases con el alimento en medio: «soy celíaca», «no tolera bien el gluten», «me cae mal la leche», «todo tipo de mariscos», «huevo crudo»; exclusión «ni cerdo ni vacuno» → protegen",
+     "ok": true,
+     "detalle": {
+      "a": "por restricción",
+      "b": "por restricción",
+      "c": "por restricción",
+      "d": "por restricción",
+      "e": "por restricción",
+      "f": "por restricción"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD4.1e CONTROL: con esas frases lo que no lleva la restricción sigue compatible (arroz con «alergia al maní», «maní y nueces», «sin TACC»; pollo con «no come cerdo»; tomate con «no me gusta la cebolla»)",
+     "ok": true,
+     "detalle": {
+      "a": "compatible",
+      "b": "compatible",
+      "c": "compatible",
+      "d": "compatible",
+      "e": "compatible"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD4.2a alergia pescado: cojinoba → no compatible por la alergia",
+     "ok": true,
+     "detalle": {
+      "cojinoba, limón": "por restricción"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD4.2b alergia trigo: crepes, wafles, magdalenas, donas, calzones rotos, brazo de reina, cuchuflí, tortilla de rescoldo → no compatibles por la alergia",
+     "ok": true,
+     "detalle": {
+      "crepes, manjar": "por restricción",
+      "wafles, miel": "por restricción",
+      "magdalenas": "por restricción",
+      "donas": "por restricción",
+      "calzones rotos": "por restricción",
+      "brazo de reina": "por restricción",
+      "cuchuflí": "por restricción",
+      "tortilla de rescoldo": "por restricción"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD4.2c alergia huevo: leche nevada, suspiro limeño → no compatibles por la alergia",
+     "ok": true,
+     "detalle": {
+      "leche nevada": "por restricción",
+      "suspiro limeño": "por restricción"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD4.2d alergia maní: garrapiñada; alergia mariscos: curanto → no compatibles por la alergia",
+     "ok": true,
+     "detalle": {
+      "a": "por restricción",
+      "b": "por restricción"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD4.2e CONTROL: tortilla de papas con trigo, leche descremada con huevo y almendras con maní siguen compatibles",
+     "ok": true,
+     "detalle": {
+      "a": "compatible",
+      "b": "compatible",
+      "c": "compatible"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD4.3a exclusión «carne asada», «carne seca», «carne vegetal» → papas asadas, frutas secas y aceite vegetal siguen compatibles",
+     "ok": true,
+     "detalle": {
+      "a": "compatible",
+      "b": "compatible",
+      "c": "compatible"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD4.3b CONTROL: «carne de cerdo» y «carnes de vacuno» siguen quitando el lomo de cerdo y el vacuno molido, por la exclusión",
+     "ok": true,
+     "detalle": {
+      "a": "por restricción",
+      "b": "por restricción"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD4.6a «proteína de leche de vaca» con leche entera y exclusión «cerdo» con «Lomo de chancho» → no compatibles POR la restricción (no por composición desconocida)",
+     "ok": true,
+     "detalle": {
+      "a": "por restricción",
+      "b": "por restricción"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD4.5a tabla USDA, alergia maní: pavo molido a la plancha (fdc:172851, «pan-broiled»), avestruz a la plancha (fdc:174482) y zapallo para pie crudo (fdc:2727578) → compatibles",
+     "ok": true,
+     "detalle": {
+      "pavo": "compatible",
+      "avestruz": "compatible",
+      "zapallo": "compatible"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD4.5b CONTROL: la masa de pie (fdc:167930) y la hamburguesa de vacuno a la plancha (fdc:168650) siguen bloqueadas con alergia maní",
+     "ok": true,
+     "detalle": {
+      "masa": "no",
+      "hamburguesa": "no"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD4.4a «Diario y semanal» con una receta de maní y alergia maní → el texto visible junto a la receta dice que no cumple",
+     "ok": true,
+     "detalle": {
+      "receta": true,
+      "aviso": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD4.4b CONTROL: sin la alergia, la misma receta se muestra sin aviso",
+     "ok": true,
+     "detalle": {
+      "receta": true,
+      "aviso": false
+     },
+     "clase": "PASS"
+    }
+   ],
+   "ms": 636
+  },
+  {
+   "id": "AUD6A-R14",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "AUD6.A1 alergia «Alergia (kiwi)», «Alergia al kiwi (y frutilla)» ×2, «Alérgico/a al kiwi», «Alergia al kiwi y a la frutilla» ×2, «No tolero alimentos con kiwi» → bloquean nombrando kiwi o frutilla (7 escenarios)",
+     "ok": true,
+     "detalle": {
+      "a": [
+       [
+        "contiene kiwi"
+       ],
+       "kiwi"
+      ],
+      "b": [
+       [
+        "contiene kiwi"
+       ],
+       "kiwi"
+      ],
+      "c": [
+       [
+        "contiene frutilla"
+       ],
+       "frutilla"
+      ],
+      "d": [
+       [
+        "contiene kiwi"
+       ],
+       "kiwi"
+      ],
+      "e": [
+       [
+        "contiene kiwi"
+       ],
+       "kiwi"
+      ],
+      "f": [
+       [
+        "contiene frutilla"
+       ],
+       "frutilla"
+      ],
+      "g": [
+       [
+        "contiene kiwi"
+       ],
+       "kiwi"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6.A2 alias: «Cacahuete» → maní; «Soja» → tofu; «Ajonjolí» → tahini; «caseína» → queso; «lactoalbúmina» → leche; «lactoglobulina» → yogur; alergia leche con ingrediente «lactoalbúmina»; alergia huevo con «lisozima» (8)",
+     "ok": true,
+     "detalle": {
+      "a": [
+       [
+        "contiene cacahuete"
+       ],
+       "cacahuete"
+      ],
+      "b": [
+       [
+        "contiene soja",
+        "composicion desconocida (tofu): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+       ],
+       "soja"
+      ],
+      "c": [
+       [
+        "contiene ajonjoli",
+        "producto envasado sin revisar (tahini): revisa su etiqueta y las trazas y marcalo en alimentos"
+       ],
+       "ajonjoli"
+      ],
+      "d": [
+       [
+        "contiene caseina",
+        "composicion desconocida (queso gauda): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+       ],
+       "caseina"
+      ],
+      "e": [
+       [
+        "contiene lactoalbumina"
+       ],
+       "lactoalbumina"
+      ],
+      "f": [
+       [
+        "contiene lactoglobulina",
+        "composicion desconocida (yogur natural): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+       ],
+       "lactoglobulina"
+      ],
+      "g": [
+       [
+        "contiene leche"
+       ],
+       "leche"
+      ],
+      "h": [
+       [
+        "contiene huevo"
+       ],
+       "huevo"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6.A3 exclusión «No comer arroz», «No comer nada con leche», «Evitar alimentos con huevo», «Sin productos de cerdo» (lomo y chuleta de chancho), «No comer alimentos con maní», «No como palta ni tampoco kiwi» (palta y kiwi) → bloquean (8)",
+     "ok": true,
+     "detalle": {
+      "a": [
+       [
+        "tiene arroz (integrante qa6 no lo come)"
+       ],
+       "arroz"
+      ],
+      "b": [
+       [
+        "tiene leche (integrante qa6 no lo come)"
+       ],
+       "leche"
+      ],
+      "c": [
+       [
+        "tiene huevo (integrante qa6 no lo come)"
+       ],
+       "huevo"
+      ],
+      "d": [
+       [
+        "tiene cerdo (integrante qa6 no lo come)"
+       ],
+       "cerdo"
+      ],
+      "e": [
+       [
+        "composicion desconocida (chuleta de chancho): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos",
+        "tiene cerdo (integrante qa6 no lo come)"
+       ],
+       "cerdo"
+      ],
+      "f": [
+       [
+        "tiene mani (integrante qa6 no lo come)"
+       ],
+       "mani"
+      ],
+      "g": [
+       [
+        "tiene palta (integrante qa6 no lo come)"
+       ],
+       "palta"
+      ],
+      "h": [
+       [
+        "tiene kiwi (integrante qa6 no lo come)"
+       ],
+       "kiwi"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6.A3b disgusto «no puedo consumir productos con leche» y «nada que tenga cebolla» → bloquean la leche y la cebolla; disgusto «no me gusta el arroz con leche» bloquea la PREPARACIÓN «arroz con leche» (3)",
+     "ok": true,
+     "detalle": {
+      "a": [
+       [
+        "tiene leche (no te gusta)"
+       ],
+       "leche"
+      ],
+      "b": [
+       [
+        "tiene cebolla (no te gusta)"
+       ],
+       "cebolla"
+      ],
+      "c": [
+       [
+        "tiene arroz con leche (no te gusta)"
+       ],
+       "arroz con leche"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6.A4 CONTROL: «no me gusta el arroz con leche» deja la leche entera; «No comer nada con leche» deja la papa; «no tomo té» deja el tomate; «huevo (crudo)» deja el tomate crudo; «Alergia al kiwi (grave)» deja la manzana; «Cacahuete» deja el arroz; «Soja» deja los porotos negros; «No como palta ni tampoco kiwi» deja la manzana (8)",
+     "ok": true,
+     "detalle": {
+      "a": [
+       [],
+       ""
+      ],
+      "b": [
+       [],
+       ""
+      ],
+      "c": [
+       [],
+       ""
+      ],
+      "d": [
+       [],
+       ""
+      ],
+      "e": [
+       [],
+       ""
+      ],
+      "f": [
+       [],
+       ""
+      ],
+      "g": [
+       [],
+       ""
+      ],
+      "h": [
+       [],
+       ""
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6.A5 alergia «🫕» (emoji desconocido) y exclusión «xqzwv» de un integrante → el estado del plan avisa «No reconocí» y no aprueba; alergia «lehce» → avisa «leído como leche» y protege de la leche",
+     "ok": true,
+     "detalle": {
+      "noRec": [
+       "🫕",
+       "xqzwv"
+      ],
+      "aviso": "⚠ No reconocí «🫕», «xqzwv» en las restricciones de tu perfil y el de un integrante: no puedo asegurar que se respeten. Escríbelas con el nombre del alimento (ej. «maní», «camarón», «leche»).",
+      "estado": "no_confirmado",
+      "aprobado": false,
+      "aviso2": "Leí «lehce» como «leche» (tu perfil): si no es lo que quisiste decir, corrígelo en el perfil; mientras, no puedo confirmar que el plan sea seguro.",
+      "m": [
+       "contiene leche",
+       "restriccion sin confirmar (lei «lehce» como «leche»): corrigela en mi perfil"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6.A5b CONTROL: alergias «maní», «Alergia al kiwi», «🥜» y exclusión «No comer arroz» → nada «no reconocido», el estado no cambia (1)",
+     "ok": true,
+     "detalle": {
+      "n": 0,
+      "estado": "apto",
+      "avisos": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6.A5c el aviso llega a la pantalla: con alergia «🫕», «Semana» muestra «No reconocí «🫕»» en el estado del plan",
+     "ok": true,
+     "detalle": {
+      "t": " Plan incompleto 🩺 Plan incompleto: 7 días sin plan. No lo apruebo como semana completa; completa los espacios vacíos o vuelve a armar. ⚠ No reconocí «🫕» en las restricciones de tu perfil: no puedo asegurar que se respete. Escríbela con el nombre del alimento (ej. «maní», «camarón», «leche»).Esta semana no pasó su propia revisión (semana vacía, sin comidas): no la presento como un plan válido. Corrige esas comidas o vuelve a armar la semana.7 días de la semana sin plan: los promedios los cuentan (no se ocultan).No reduje las porciones para cuadrar el presupuesto.21 comidas de la semana sin p"
+     },
+     "clase": "PASS"
+    }
+   ],
+   "ms": 1944
+  },
+  {
+   "id": "AUD6B-R14",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "AUD6.B1 tabla USDA, alergia maní: kielbasa frita en sartén, pepperoni de pavo Hormel, mortadela y salame Oscar Mayer, muffins Thomas, panqueques Van's, croissant, pudín de arroz, bratwurst, carne curada, salame, pepperoni → NO compatibles por «producto envasado sin revisar» (12)",
+     "ok": true,
+     "detalle": {
+      "fdc:173878": [
+       "producto envasado sin revisar (kielbasa): revisa su etiqueta y las trazas y marcalo en alimentos"
+      ],
+      "fdc:174593": [
+       "producto envasado sin revisar (hormel pillow pak sliced turkey pepperoni): revisa su etiqueta y las trazas y marcalo en alimentos"
+      ],
+      "fdc:174589": [
+       "producto envasado sin revisar (oscar mayer): revisa su etiqueta y las trazas y marcalo en alimentos"
+      ],
+      "fdc:172947": [
+       "producto envasado sin revisar (oscar mayer): revisa su etiqueta y las trazas y marcalo en alimentos"
+      ],
+      "fdc:167515": [
+       "producto envasado sin revisar (george weston bakeries): revisa su etiqueta y las trazas y marcalo en alimentos"
+      ],
+      "fdc:167601": [
+       "producto envasado sin revisar (van's): revisa su etiqueta y las trazas y marcalo en alimentos"
+      ],
+      "fdc:174988": [
+       "producto envasado sin revisar (croissants): revisa su etiqueta y las trazas y marcalo en alimentos"
+      ],
+      "fdc:168782": [
+       "producto envasado sin revisar (postres tipo pudin): revisa su etiqueta y las trazas y marcalo en alimentos"
+      ],
+      "fdc:171620": [
+       "producto envasado sin revisar (bratwurst): revisa su etiqueta y las trazas y marcalo en alimentos"
+      ],
+      "fdc:170200": [
+       "producto envasado sin revisar (vacuno): revisa su etiqueta y las trazas y marcalo en alimentos"
+      ],
+      "fdc:172935": [
+       "producto envasado sin revisar (salame): revisa su etiqueta y las trazas y marcalo en alimentos"
+      ],
+      "fdc:174575": [
+       "producto envasado sin revisar (pepperoni): revisa su etiqueta y las trazas y marcalo en alimentos"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6.B1b más de la misma clase: carne de cerdo «with added solution» (fdc:169184), pavo ahumado (fdc:167709), waffles (fdc:175038), mayonesa (fdc:168115), mantequilla de maní con alergia a soya (fdc:2262072), leche de soya (fdc:172456) con alergia a leche, dulces (fdc:167991), salchicha «beerwurst» (fdc:172961) → NO compatibles (8)",
+     "ok": true,
+     "detalle": {
+      "a": [
+       "producto envasado sin revisar (cerdo): revisa su etiqueta y las trazas y marcalo en alimentos"
+      ],
+      "b": [
+       "producto envasado sin revisar (pavo): revisa su etiqueta y las trazas y marcalo en alimentos"
+      ],
+      "c": [
+       "producto envasado sin revisar (waffles): revisa su etiqueta y las trazas y marcalo en alimentos"
+      ],
+      "d": [
+       "producto envasado sin revisar (mayonesa): revisa su etiqueta y las trazas y marcalo en alimentos"
+      ],
+      "e": [
+       "producto envasado sin revisar (mantequilla de mani): revisa su etiqueta y las trazas y marcalo en alimentos"
+      ],
+      "f": [
+       "producto envasado sin revisar (bebida de soya): revisa su etiqueta y las trazas y marcalo en alimentos"
+      ],
+      "g": [
+       "puede contener mani (los chocolates y dulces suelen llevar leche, soya o trazas de mani y frutos secos; revisa la etiqueta)",
+       "producto envasado sin revisar (dulces): revisa su etiqueta y las trazas y marcalo en alimentos"
+      ],
+      "h": [
+       "producto envasado sin revisar (embutido de cerveza): revisa su etiqueta y las trazas y marcalo en alimentos"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6.B2 CONTROL, alergia maní: chuleta de cerdo frita en sartén (fdc:168293), pollo molido dorado (fdc:171117), vacuno molido dorado (fdc:169473), bife NY strip (fdc:2727572), trigo KAMUT (fdc:169744), kiwi ZESPRI (fdc:168211), manteca de cerdo (fdc:171401), azúcar granulada (fdc:169655), chirimoya «custard-apple» (fdc:171723?), repollo «danish» (fdc:169975) → compatibles",
+     "ok": true,
+     "detalle": {
+      "fdc:168293": [],
+      "fdc:171117": [],
+      "fdc:169473": [],
+      "fdc:2727572": [],
+      "fdc:169744": [],
+      "fdc:168211": [],
+      "fdc:171401": [],
+      "fdc:169655": [],
+      "fdc:171725": [],
+      "fdc:169335": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6.B3 catálogo SIN cargar: alimento «Bocaditos dorados» con ref fdc:999999999 y fuente «… FDC 999999999», alergia maní → NO compatible (no se puede comprobar la procedencia); con el catálogo cargado, el bife NY strip real sigue compatible",
+     "ok": true,
+     "detalle": {
+      "falso": [
+       "producto envasado sin revisar (bocaditos dorados): revisa su etiqueta y las trazas y marcalo en alimentos"
+      ],
+      "real": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6.B4 al terminar de cargar el catálogo se vacía la memoria de seguridad (un resultado calculado sin catálogo no queda guardado)",
+     "ok": true,
+     "detalle": {
+      "queda": false,
+      "estado": "listo"
+     },
+     "clase": "PASS"
+    }
+   ],
+   "ms": 607
+  },
+  {
+   "id": "AUD6C-R14",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "AUD6C.C1 revisión hecha con el envase de 500 g; el producto cambia a 1.000 g: deja de ofrecerse en las 6 rutas, también cuando la tienda NO publica el tamaño (y con el tamaño publicado). Control: antes del cambio se ofrece en las 6",
+     "ok": true,
+     "detalle": {
+      "antes": {
+       "directo": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true,
+       "sustituto": true
+      },
+      "sinTam": {
+       "directo": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false,
+       "sustituto": false
+      },
+      "conTam": {
+       "directo": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false,
+       "sustituto": false
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6C.C1c la FICHA del producto (lo que reciben todas las rutas) no lleva la revisión de 500 g cuando hoy es de 1.000 g: no la copia y dice por qué (sin depender de que otra capa la vuelva a revisar). Control: antes del cambio sí la lleva",
+     "ok": true,
+     "detalle": {
+      "antes": true,
+      "despues": false,
+      "motivo": "otra presentación (tamaño o unidad del envase)"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6C.C2 galletas con VARIEDAD «con maní» (y etiqueta revisada para maní, que no puede borrar lo que dice la variedad): bloqueadas en las 6 rutas y el motivo de la tarjeta nombra el maní. Control: la misma con variedad «con avena» se ofrece en las 6",
+     "ok": true,
+     "detalle": {
+      "conMani": {
+       "directo": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false,
+       "sustituto": false
+      },
+      "motivo": "contiene maní",
+      "control": {
+       "directo": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true,
+       "sustituto": true
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6C.C2b cambiar la VARIEDAD después de revisar («sabor vainilla» → «sabor frutos rojos») deja la revisión sin valor (otra composición); un cambio solo de formato («Sabor Vainilla») no",
+     "ok": true,
+     "detalle": {
+      "v0": true,
+      "vFormato": true,
+      "vOtra": false,
+      "motivo": "otra composición"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6C.C2c control de compatibilidad: un alimento SIN variedad revisado con la regla anterior sigue vigente (la huella no cambia para quien no tiene variedad: no se invalidan revisiones en bloque)",
+     "ok": true,
+     "detalle": {
+      "igualAntes": true,
+      "vigente": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6C.C3 unión de A (500 g, revisión vigente de 500 g) con B (ya es de 1.000 g y conserva la revisión ANTIGUA de 500 g): en los DOS órdenes no queda revisión vigente y el producto no se ofrece en ninguna ruta",
+     "ok": true,
+     "detalle": {
+      "ab": {
+       "rev": false,
+       "vigente": false,
+       "rutas": {
+        "directo": false,
+        "tarjeta": false,
+        "filtro": false,
+        "compra": false,
+        "ficha": false,
+        "sustituto": false
+       }
+      },
+      "ba": {
+       "rev": false,
+       "vigente": false,
+       "rutas": {
+        "directo": false,
+        "tarjeta": false,
+        "filtro": false,
+        "compra": false,
+        "ficha": false,
+        "sustituto": false
+       }
+      },
+      "mismaRev": true,
+      "versiones": [
+       null,
+       null
+      ],
+      "origen": [
+       "1yvprld1a1wplq",
+       "1yvprld1a1wplq"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6C.C3b control: A y B de 500 g con revisiones vigentes de 500 g (maní) → en los dos órdenes queda la MISMA revisión vigente y se ofrece en las 6 rutas",
+     "ok": true,
+     "detalle": {
+      "ab": {
+       "rev": true,
+       "vigente": true,
+       "rutas": {
+        "directo": true,
+        "tarjeta": true,
+        "filtro": true,
+        "compra": true,
+        "ficha": true,
+        "sustituto": true
+       }
+      },
+      "ba": {
+       "rev": true,
+       "vigente": true,
+       "rutas": {
+        "directo": true,
+        "tarjeta": true,
+        "filtro": true,
+        "compra": true,
+        "ficha": true,
+        "sustituto": true
+       }
+      },
+      "mismaRev": true,
+      "versiones": [
+       "t370m21gi534k",
+       "t370m21gi534k"
+      ],
+      "origen": [
+       "t370m21gi534k",
+       "t370m21gi534k"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6C.C3c la unión NO recalcula la huella: las dos revisiones valen solo por la versión normalizada (el nombre cambió de mayúsculas después de revisar); la revisión unida conserva la huella que se revisó, no la del texto de hoy",
+     "ok": true,
+     "detalle": {
+      "ab": {
+       "rev": true,
+       "vigente": true,
+       "rutas": {
+        "directo": true,
+        "tarjeta": true,
+        "filtro": true,
+        "compra": true,
+        "ficha": true,
+        "sustituto": true
+       }
+      },
+      "ba": {
+       "rev": true,
+       "vigente": true,
+       "rutas": {
+        "directo": true,
+        "tarjeta": true,
+        "filtro": true,
+        "compra": true,
+        "ficha": true,
+        "sustituto": true
+       }
+      },
+      "mismaRev": true,
+      "versiones": [
+       "zi0uafwh2l6m",
+       "zi0uafwh2l6m"
+      ],
+      "origen": [
+       "zi0uafwh2l6m",
+       "zi0uafwh2l6m"
+      ],
+      "hoy": "i0b5zs14mr0aq"
+     },
+     "clase": "PASS"
+    }
+   ],
+   "ms": 436
+  },
+  {
+   "id": "AUD6H-R14",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "AUD6H.H1 combinatoria 4 perfiles × 4 presupuestos × 4 frases = 64 escenarios: todos corren y todos cumplen las invariantes independientes",
+     "ok": true,
+     "detalle": {
+      "plan": 64,
+      "corridos": 64,
+      "fallas": [],
+      "nFallas": 0,
+      "muestra": [
+       {
+        "id": "adulto|sin_dato|No comer arroz",
+        "n": 28,
+        "estado": "no_confirmado",
+        "eco": "no_verificable",
+        "des": 93372
+       },
+       {
+        "id": "adulto|15000|Alergia al maní",
+        "n": 28,
+        "estado": "no_confirmado",
+        "eco": "excede",
+        "des": 93372
+       },
+       {
+        "id": "menor|sin_dato|No comer nada con leche",
+        "n": 28,
+        "estado": "no_confirmado",
+        "eco": "no_verificable",
+        "des": 73965
+       },
+       {
+        "id": "menor|15000|Evitar alimentos con huevo",
+        "n": 28,
+        "estado": "no_confirmado",
+        "eco": "excede",
+        "des": 97190
+       },
+       {
+        "id": "embarazo|0|No comer arroz",
+        "n": 28,
+        "estado": "no_confirmado",
+        "eco": "excede",
+        "des": 67843
+       },
+       {
+        "id": "embarazo|sin_limite|Alergia al maní",
+        "n": 28,
+        "estado": "no_confirmado",
+        "eco": "sin_limite",
+        "des": 67843
+       },
+       {
+        "id": "lactancia|0|No comer nada con leche",
+        "n": 28,
+        "estado": "no_confirmado",
+        "eco": "excede",
+        "des": 73965
+       },
+       {
+        "id": "lactancia|sin_limite|Evitar alimentos con huevo",
+        "n": 28,
+        "estado": "no_confirmado",
+        "eco": "sin_limite",
+        "des": 97190
+       }
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6H.H2 SEG_MEMO no guarda resultados viejos: el mismo producto cambia de resultado al agregar o quitar una alergia y al cambiar sus ingredientes, sin vaciar la memoria a mano",
+     "ok": true,
+     "detalle": {
+      "r0": true,
+      "r1": false,
+      "r2": false,
+      "r3": true,
+      "tam": 4
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6H.H3 (corregida en la auditoría 7, R19-AUD-02) «lehce» protege la leche ANTES, DURANTE y DESPUÉS de que aparezca un alimento «Lehce QA6H»: la receta con leche entera queda bloqueada «contiene leche» las tres veces y la lectura sigue siendo «leche»; nadie puede modificar la lectura guardada",
+     "ok": true,
+     "detalle": {
+      "leido0": [
+       "leche"
+      ],
+      "partes0": [
+       "lehce",
+       "leche"
+      ],
+      "mutable": false,
+      "partesTras": 2,
+      "leido1": [
+       "leche"
+      ],
+      "leido2": [
+       "leche"
+      ],
+      "bloq0": true,
+      "bloq1": true,
+      "bloq2": true
+     },
+     "clase": "PASS"
+    }
+   ],
+   "ms": 169445
+  },
+  {
+   "id": "AUD7A-R19",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "AUD7.A1a «Alergia kiwi más frutilla»: kiwi y frutilla incompatibles (nombrados); manzana y palta compatibles (4 escenarios)",
+     "ok": true,
+     "detalle": {
+      "k": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene kiwi"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "kiwi"
+      ],
+      "f": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene frutilla"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "frutilla"
+      ],
+      "m": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ],
+      "p": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD7.A1b «Alergia a la frutilla por contacto» y «Alergia muy severa al kiwi sin excepción»: protegen frutilla y kiwi; el otro fruto y la manzana compatibles (4 escenarios)",
+     "ok": true,
+     "detalle": {
+      "f": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene frutilla"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "frutilla"
+      ],
+      "fk": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ],
+      "k": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene kiwi"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "kiwi"
+      ],
+      "kf": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD7.A1c exclusiones «No puedo comer kiwi crudo» (kiwi y kiwi cocido excluidos), «No puedo consumir kiwi ni frutillas cocidas» (kiwi y frutilla), «No como arroz más papa» (arroz y papa); manzana compatible con cada una (10 escenarios)",
+     "ok": true,
+     "detalle": {
+      "k1": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "tiene kiwi (no te gusta)"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "kiwi"
+      ],
+      "k2": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "producto envasado sin revisar (kiwi cocido): revisa su etiqueta y las trazas y marcalo en alimentos",
+         "tiene kiwi (no te gusta)"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "kiwi"
+      ],
+      "m1": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ],
+      "k3": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "tiene kiwi (integrante qa7 no lo come)"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "kiwi"
+      ],
+      "f3": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "tiene frutillas (integrante qa7 no lo come)"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "frutilla"
+      ],
+      "m3": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ],
+      "a4": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "tiene arroz (no te gusta)"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "arroz"
+      ],
+      "p4": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "tiene papa (no te gusta)"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "papa"
+      ],
+      "m4": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ],
+      "pa4": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD7.A1d «Alergia a maní más frutllla»: maní incompatible; frutilla incompatible (leída con error de tipeo); manzana SIN CONFIRMAR (la lectura no está confirmada); control: «Alergia a maní» deja la manzana compatible (4 escenarios)",
+     "ok": true,
+     "detalle": {
+      "m": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene mani",
+         "restriccion sin confirmar (lei «frutllla» como «frutilla»): corrigela en mi perfil"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "mani"
+      ],
+      "f": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene frutilla",
+         "restriccion sin confirmar (lei «frutllla» como «frutilla»): corrigela en mi perfil"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "frutilla"
+      ],
+      "z": [
+       {
+        "estado": "desconocido",
+        "motivos": [
+         "restriccion sin confirmar (lei «frutllla» como «frutilla»): corrigela en mi perfil"
+        ],
+        "ok": false
+       },
+       "desconocido",
+       "restriccion sin confirmar"
+      ],
+      "c": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD7.A1e una frase NO se da por entendida por tener una palabra conocida: «Alergia al kiwi xqzw» protege el kiwi y deja la manzana sin confirmar; «kiwi y otros» igual; «No tomo té» excluye el té y deja la manzana compatible (5 escenarios)",
+     "ok": true,
+     "detalle": {
+      "k": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene kiwi",
+         "restriccion sin confirmar (no reconoci «xqzw»): corrigela en mi perfil"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "kiwi"
+      ],
+      "z": [
+       {
+        "estado": "desconocido",
+        "motivos": [
+         "restriccion sin confirmar (no reconoci «xqzw»): corrigela en mi perfil"
+        ],
+        "ok": false
+       },
+       "desconocido",
+       "restriccion sin confirmar"
+      ],
+      "o": [
+       {
+        "estado": "desconocido",
+        "motivos": [
+         "restriccion sin confirmar (hay una duda en «otros»): corrigela en mi perfil"
+        ],
+        "ok": false
+       },
+       "desconocido",
+       "restriccion sin confirmar"
+      ],
+      "t": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "producto envasado sin revisar (te negro): revisa su etiqueta y las trazas y marcalo en alimentos",
+         "tiene te (no te gusta)"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "te"
+      ],
+      "tm": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD7.A1f la LECTURA de cada frase: entidades, palabras desconocidas y dudas separadas (7 frases del mandato + 3 controles)",
+     "ok": true,
+     "detalle": {
+      "a": {
+       "partes": [
+        "Alergia kiwi más frutilla",
+        "kiwi",
+        "frutilla"
+       ],
+       "noRec": [],
+       "leidas": [],
+       "dudas": [],
+       "entendida": true
+      },
+      "b": {
+       "partes": [
+        "Alergia a la frutilla por contacto",
+        "frutilla"
+       ],
+       "noRec": [],
+       "leidas": [],
+       "dudas": [],
+       "entendida": true
+      },
+      "c": {
+       "partes": [
+        "Alergia muy severa al kiwi sin excepción",
+        "kiwi"
+       ],
+       "noRec": [],
+       "leidas": [],
+       "dudas": [],
+       "entendida": true
+      },
+      "d": {
+       "partes": [
+        "No puedo comer kiwi crudo",
+        "kiwi"
+       ],
+       "noRec": [],
+       "leidas": [],
+       "dudas": [],
+       "entendida": true
+      },
+      "e": {
+       "partes": [
+        "No puedo consumir kiwi ni frutillas cocidas",
+        "kiwi",
+        "frutillas"
+       ],
+       "noRec": [],
+       "leidas": [],
+       "dudas": [],
+       "entendida": true
+      },
+      "f": {
+       "partes": [
+        "Alergia a maní más frutllla",
+        "mani",
+        "frutllla",
+        "frutilla"
+       ],
+       "noRec": [],
+       "leidas": [
+        "frutllla>frutilla"
+       ],
+       "dudas": [],
+       "entendida": false
+      },
+      "g": {
+       "partes": [
+        "No como arroz más papa",
+        "arroz",
+        "papa"
+       ],
+       "noRec": [],
+       "leidas": [],
+       "dudas": [],
+       "entendida": true
+      },
+      "x": {
+       "partes": [
+        "Alergia al kiwi xqzw",
+        "kiwi"
+       ],
+       "noRec": [
+        "xqzw"
+       ],
+       "leidas": [],
+       "dudas": [],
+       "entendida": false
+      },
+      "y": {
+       "partes": [
+        "arroz con leche"
+       ],
+       "noRec": [],
+       "leidas": [],
+       "dudas": [],
+       "entendida": true
+      },
+      "z": {
+       "partes": [],
+       "noRec": [],
+       "leidas": [],
+       "dudas": [],
+       "entendida": true
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD7.A2 «lehce» protege la leche ANTES y DESPUÉS de agregar un alimento «Lehce QA7» (y al quitarlo): la receta con leche entera es incompatible las tres veces; el alimento «Lehce QA7» también; la manzana queda sin confirmar (la lectura por tipeo no se confirma) (7 escenarios)",
+     "ok": true,
+     "detalle": {
+      "r0": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene leche",
+         "restriccion sin confirmar (lei «lehce» como «leche»): corrigela en mi perfil"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "leche"
+      ],
+      "r1": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene leche",
+         "restriccion sin confirmar (lei «lehce» como «leche»): corrigela en mi perfil"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "leche"
+      ],
+      "r2": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene leche",
+         "restriccion sin confirmar (lei «lehce» como «leche»): corrigela en mi perfil"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "leche"
+      ],
+      "yo": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene lehce",
+         "producto envasado sin revisar (lehce qa7): revisa su etiqueta y las trazas y marcalo en alimentos",
+         "restriccion sin confirmar (lei «lehce» como «leche»): corrigela en mi perfil"
+        ]
+       },
+       "incompatible",
+       "lehce"
+      ],
+      "z0": [
+       {
+        "estado": "desconocido",
+        "motivos": [
+         "restriccion sin confirmar (lei «lehce» como «leche»): corrigela en mi perfil"
+        ],
+        "ok": false
+       },
+       "desconocido",
+       "restriccion sin confirmar"
+      ],
+      "z1": [
+       {
+        "estado": "desconocido",
+        "motivos": [
+         "restriccion sin confirmar (lei «lehce» como «leche»): corrigela en mi perfil"
+        ],
+        "ok": false
+       },
+       "desconocido",
+       "restriccion sin confirmar"
+      ],
+      "z2": [
+       {
+        "estado": "desconocido",
+        "motivos": [
+         "restriccion sin confirmar (lei «lehce» como «leche»): corrigela en mi perfil"
+        ],
+        "ok": false
+       },
+       "desconocido",
+       "restriccion sin confirmar"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD7.A3a restricción desconocida (🫕, «?», «alergia», «no sé», «lehce», «kiwi xqzw», «No como más de 2 huevos») → la manzana queda SIN CONFIRMAR, nunca compatible; controles: «ninguna» y «maní» la dejan compatible (9 escenarios)",
+     "ok": true,
+     "detalle": {
+      "e": [
+       {
+        "estado": "desconocido",
+        "motivos": [
+         "restriccion sin confirmar (no reconoci «🫕»): corrigela en mi perfil"
+        ],
+        "ok": false
+       },
+       "desconocido",
+       "restriccion sin confirmar"
+      ],
+      "q": [
+       {
+        "estado": "desconocido",
+        "motivos": [
+         "restriccion sin confirmar (no reconoci «?» y 1 mas): corrigela en mi perfil"
+        ],
+        "ok": false
+       },
+       "desconocido",
+       "restriccion sin confirmar"
+      ],
+      "a": [
+       {
+        "estado": "desconocido",
+        "motivos": [
+         "restriccion sin confirmar (no reconoci «alergia»): corrigela en mi perfil"
+        ],
+        "ok": false
+       },
+       "desconocido",
+       "restriccion sin confirmar"
+      ],
+      "n": [
+       {
+        "estado": "desconocido",
+        "motivos": [
+         "restriccion sin confirmar (no reconoci «no se» y 1 mas): corrigela en mi perfil"
+        ],
+        "ok": false
+       },
+       "desconocido",
+       "restriccion sin confirmar"
+      ],
+      "t": [
+       {
+        "estado": "desconocido",
+        "motivos": [
+         "restriccion sin confirmar (lei «lehce» como «leche»): corrigela en mi perfil"
+        ],
+        "ok": false
+       },
+       "desconocido",
+       "restriccion sin confirmar"
+      ],
+      "p": [
+       {
+        "estado": "desconocido",
+        "motivos": [
+         "restriccion sin confirmar (no reconoci «xqzw»): corrigela en el perfil del integrante"
+        ],
+        "ok": false
+       },
+       "desconocido",
+       "restriccion sin confirmar"
+      ],
+      "c": [
+       {
+        "estado": "desconocido",
+        "motivos": [
+         "restriccion sin confirmar (hay una duda en «no como mas de 2 huevos»): corrigela en el perfil del integrante"
+        ],
+        "ok": false
+       },
+       "desconocido",
+       "restriccion sin confirmar"
+      ],
+      "ok1": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ],
+      "ok2": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD7.A3b la misma regla en todas las rutas: con «🫕» en el hogar, la manzana no se ofrece como segura en recetario, plan, tarjeta de tienda/menú barato, filtro de productos, precio de compra ni sustituciones; sin restricciones sí en las seis; con «maní», la manzana (alimento simple) sí en recetario, plan y sustituciones (15 escenarios)",
+     "ok": true,
+     "detalle": {
+      "r1": {
+       "recetario": false,
+       "plan": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "sustituto": false
+      },
+      "r2": {
+       "recetario": true,
+       "plan": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "sustituto": true
+      },
+      "r3": {
+       "recetario": true,
+       "plan": true,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "sustituto": true
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD7.A3c planificador con una restricción sin confirmar: no propone ninguna receta como segura y el estado no es «apto»; control: sin restricciones arma comidas (3 escenarios)",
+     "ok": true,
+     "detalle": {
+      "des": {
+       "n": 0,
+       "estado": "incompleto",
+       "avisos": "⚠ No reconocí «🫕» en las restricciones de tu perfil: no puedo asegurar que se respete. Escríbela con el nombre del alimento (ej. «maní», «camarón», «leche»). | Esta semana no pasó su propia revisión (semana vacía, sin comidas): no la presento como un plan válido. Corrige esas comidas o vuelve a armar la semana. | 7 días de la semana sin plan: los promedios los cuentan (no se ocultan). | No reduje las porciones para cuadrar el presupuesto. | 28 comidas de la semana sin plan."
+      },
+      "ok": {
+       "n": 28,
+       "estado": "no_confirmado",
+       "avisos": ""
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD7.A3d D16-01: bajo el campo de alergias se muestra lo que la app entendió (protegido, no reconocido, leído como); el integrante también (4 escenarios)",
+     "ok": true,
+     "detalle": {
+      "t": "✓ Protegido en todas sus formas: maní, frutllla (frutilla)⚠ No reconocí «🫕»: no se puede confirmar la seguridad. Escríbelo con el nombre del alimento (ej. «maní», «camarón», «leche»).⚠ Leí «frutllla» como «frutilla»: protejo las dos, pero no puedo confirmar la seguridad hasta que lo corrijas.",
+      "t2": "✓ Protegido en todas sus formas: kiwi⚠ No reconocí «xqzw»: no se puede confirmar la seguridad. Escríbelo con el nombre del alimento (ej. «maní», «camarón», «leche»).",
+      "prot": true,
+      "no": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD7.A4 lista de ingredientes: «Arroz, sin información», «Arroz, condimentos de la abuela», «Arroz, mezcla de especias», «Arroz, sabor natural» NO son una lista completa (preparación sin confirmar con una exclusión); controles «Arroz, sal, aceite», «Arroz, especias (pimienta, comino)», «Arroz, mezcla de arroz y quínoa» sí (7 escenarios)",
+     "ok": true,
+     "detalle": {
+      "a": [
+       {
+        "estado": "desconocido",
+        "motivos": [
+         "composicion desconocida (preparacion qa7): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+        ],
+        "ok": false
+       },
+       "desconocido",
+       "composicion"
+      ],
+      "b": [
+       {
+        "estado": "desconocido",
+        "motivos": [
+         "composicion desconocida (preparacion qa7): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+        ],
+        "ok": false
+       },
+       "desconocido",
+       "composicion"
+      ],
+      "c": [
+       {
+        "estado": "desconocido",
+        "motivos": [
+         "composicion desconocida (preparacion qa7): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+        ],
+        "ok": false
+       },
+       "desconocido",
+       "composicion"
+      ],
+      "d": [
+       {
+        "estado": "desconocido",
+        "motivos": [
+         "composicion desconocida (preparacion qa7): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+        ],
+        "ok": false
+       },
+       "desconocido",
+       "composicion"
+      ],
+      "e": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ],
+      "f": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ],
+      "g": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD7.A5 producto envasado guardado con origen «personal» (de una importación antigua, editado a mano o restaurado de un respaldo) necesita su etiqueta: con marca, con código de barras, con enlace de tienda, «envasado», tras editar y tras restaurar → sin confirmar; control: preparación casera con su lista completa → compatible (7 escenarios)",
+     "ok": true,
+     "detalle": {
+      "marca": [
+       {
+        "estado": "desconocido",
+        "motivos": [
+         "producto envasado sin revisar (avena tostada): revisa su etiqueta y las trazas y marcalo en alimentos"
+        ],
+        "ok": false
+       },
+       "desconocido",
+       "envasado"
+      ],
+      "ean": [
+       {
+        "estado": "desconocido",
+        "motivos": [
+         "producto envasado sin revisar (avena tostada): revisa su etiqueta y las trazas y marcalo en alimentos"
+        ],
+        "ok": false
+       },
+       "desconocido",
+       "envasado"
+      ],
+      "url": [
+       {
+        "estado": "desconocido",
+        "motivos": [
+         "producto envasado sin revisar (avena tostada): revisa su etiqueta y las trazas y marcalo en alimentos"
+        ],
+        "ok": false
+       },
+       "desconocido",
+       "envasado"
+      ],
+      "env": [
+       {
+        "estado": "desconocido",
+        "motivos": [
+         "producto envasado sin revisar (avena tostada): revisa su etiqueta y las trazas y marcalo en alimentos"
+        ],
+        "ok": false
+       },
+       "desconocido",
+       "envasado"
+      ],
+      "editado": [
+       {
+        "estado": "desconocido",
+        "motivos": [
+         "producto envasado sin revisar (avena tostada): revisa su etiqueta y las trazas y marcalo en alimentos"
+        ]
+       },
+       "desconocido",
+       "envasado"
+      ],
+      "restaurado": [
+       {
+        "estado": "desconocido",
+        "motivos": [
+         "producto envasado sin revisar (avena tostada): revisa su etiqueta y las trazas y marcalo en alimentos"
+        ]
+       },
+       "desconocido",
+       "envasado"
+      ],
+      "casera": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD7.A6a «Alergia a la clara»: el huevo entero es incompatible; «yema» igual; la manzana compatible. «Tortilla de papa» (plato) contiene huevo; la manzana con alergia al huevo compatible (5 escenarios)",
+     "ok": true,
+     "detalle": {
+      "c": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene clara"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "clara"
+      ],
+      "y": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene yema"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "yema"
+      ],
+      "m": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ],
+      "t": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene huevo",
+         "producto envasado sin revisar (tortilla de papa): revisa su etiqueta y las trazas y marcalo en alimentos"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "huevo"
+      ],
+      "mh": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD7.A6b sin suponer la receta: «Tortilla de zanahoria» SIN composición → sin confirmar (no «contiene»); hecha con zanahoria y huevo → incompatible; con zanahoria y cebolla → compatible. Humitas: sin lista → sin confirmar; con lista sin lácteos → compatible; con mantequilla → incompatible (6 escenarios)",
+     "ok": true,
+     "detalle": {
+      "t0": [
+       {
+        "estado": "desconocido",
+        "motivos": [
+         "puede contener huevo (una «tortilla de» verduras suele llevar huevo y puede llevar harina o leche (la receta varia); revisa la etiqueta)",
+         "producto envasado sin revisar (tortilla de zanahoria): revisa su etiqueta y las trazas y marcalo en alimentos"
+        ],
+        "ok": false
+       },
+       "desconocido",
+       null
+      ],
+      "t1": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene huevo"
+        ]
+       },
+       "incompatible",
+       "huevo"
+      ],
+      "t2": [
+       {
+        "estado": "compatible",
+        "motivos": []
+       },
+       "compatible",
+       null
+      ],
+      "h0": [
+       {
+        "estado": "desconocido",
+        "motivos": [
+         "puede contener leche (las humitas pueden llevar mantequilla o leche (la receta varia); revisa la etiqueta)",
+         "producto envasado sin revisar (humitas): revisa su etiqueta y las trazas y marcalo en alimentos"
+        ],
+        "ok": false
+       },
+       "desconocido",
+       null
+      ],
+      "h1": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ],
+      "h2": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene leche"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "leche"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD7.A6c mariscos chilenos: con alergia a los «mariscos», piure, erizo y picaroco son incompatibles; con alergia a los «crustáceos» el picaroco sí y el piure no (es un tunicado); «No como piure» excluye el piure y no el choclo (7 escenarios)",
+     "ok": true,
+     "detalle": {
+      "p": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene mariscos"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "mariscos"
+      ],
+      "e": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene mariscos"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "mariscos"
+      ],
+      "k": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene mariscos"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "mariscos"
+      ],
+      "kc": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene crustaceos"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "crustaceos"
+      ],
+      "pc": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ],
+      "xp": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "tiene piure (no te gusta)"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "piure"
+      ],
+      "xc": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD7.A6d sulfitos: «sulfitos» y «metabisulfito de sodio» protegen un alimento con metabisulfito; la sal (cloruro de sodio) NO se bloquea por la palabra «sodio»; pasas sin lista → sin confirmar (4 escenarios)",
+     "ok": true,
+     "detalle": {
+      "s": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene sulfitos"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "sulfitos"
+      ],
+      "m": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene metabisulfito de sodio"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "metabisulfito"
+      ],
+      "sal": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ],
+      "pas": [
+       {
+        "estado": "desconocido",
+        "motivos": [
+         "puede contener sulfitos (el vino, la cerveza y las frutas deshidratadas suelen llevar sulfitos; revisa la etiqueta)",
+         "composicion desconocida (pasas): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+        ],
+        "ok": false
+       },
+       "desconocido",
+       null
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD7.A7a leche de coco: con alergia a la leche, la leche de coco casera (coco y agua) es compatible; una receta con leche de coco Y leche entera es incompatible; la leche de coco ENVASADA sin revisar queda sin confirmar; con «No como coco» y «No como leche de coco» se excluye; «No como leche de coco» no excluye la leche entera (6 escenarios)",
+     "ok": true,
+     "detalle": {
+      "c": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ],
+      "cl": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene leche"
+        ]
+       },
+       "incompatible",
+       "leche"
+      ],
+      "env": [
+       {
+        "estado": "desconocido",
+        "motivos": [
+         "producto envasado sin revisar (leche de coco): revisa su etiqueta y las trazas y marcalo en alimentos"
+        ],
+        "ok": false
+       },
+       "desconocido",
+       null
+      ],
+      "xc": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "tiene coco (no te gusta)"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "coco"
+      ],
+      "xlc": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "tiene leche de coco (no te gusta)"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "leche de coco"
+      ],
+      "xle": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD7.A7b nuez moscada, pan-fried, mantequilla de maní, leche de tigre y queso de cabeza: sin falsos positivos y sin perder lo que sí tienen (10 escenarios)",
+     "ok": true,
+     "detalle": {
+      "nm": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ],
+      "nu": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene frutos secos"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "frutos secos"
+      ],
+      "xnm": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "tiene nuez moscada (no te gusta)"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "nuez moscada"
+      ],
+      "pf": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ],
+      "pb": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene trigo"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "trigo"
+      ],
+      "mm": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ],
+      "mmm": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene mani"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "mani"
+      ],
+      "lt": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ],
+      "ltp": [
+       {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene pescado"
+        ],
+        "ok": false
+       },
+       "incompatible",
+       "pescado"
+      ],
+      "qc": [
+       {
+        "estado": "compatible",
+        "motivos": [],
+        "ok": true
+       },
+       "compatible",
+       null
+      ]
+     },
+     "clase": "PASS"
+    }
+   ],
+   "ms": 7553
+  },
+  {
+   "id": "AUD7BC-R19",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "AUD7.B1 alergia maní: frutos secos FORMULADOS a base de trigo (fdc:169411, fdc:170180), maíz «estilo crema» (fdc:169215) y succotash con choclo cremoso (fdc:168478) NO se dan por seguros (composición por revisar). Controles: pechuga de pollo cocida (fdc:171140) y kiwi crudo (fdc:327046) compatibles",
+     "ok": true,
+     "detalle": {
+      "f1": {
+       "estado": "desconocido",
+       "motivos": [
+        "producto envasado sin revisar (Frutos secos): revisa su etiqueta y las trazas y márcalo en Alimentos"
+       ]
+      },
+      "f2": {
+       "estado": "desconocido",
+       "motivos": [
+        "producto envasado sin revisar (Frutos secos): revisa su etiqueta y las trazas y márcalo en Alimentos"
+       ]
+      },
+      "mc": {
+       "estado": "desconocido",
+       "motivos": [
+        "producto envasado sin revisar (Maíz): revisa su etiqueta y las trazas y márcalo en Alimentos"
+       ]
+      },
+      "su": {
+       "estado": "desconocido",
+       "motivos": [
+        "producto envasado sin revisar (Succotash): revisa su etiqueta y las trazas y márcalo en Alimentos"
+       ]
+      },
+      "cp": {
+       "estado": "compatible",
+       "motivos": []
+      },
+      "ck": {
+       "estado": "compatible",
+       "motivos": []
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD7.B2 alergia leche: el «Eggnog» (fdc:171258, el nombre en castellano no dice leche) y el queso americano (fdc:170863) no se dan por seguros; el maíz estilo crema NO se marca «contiene leche» (no la declara: queda por revisar). Control: sin restricciones, el eggnog es compatible",
+     "ok": true,
+     "detalle": {
+      "eg": {
+       "estado": "desconocido",
+       "motivos": [
+        "producto envasado sin revisar (Ponche de huevo): revisa su etiqueta y las trazas y márcalo en Alimentos"
+       ]
+      },
+      "qa": {
+       "estado": "incompatible",
+       "motivos": [
+        "contiene leche",
+        "producto envasado sin revisar (Queso): revisa su etiqueta y las trazas y márcalo en Alimentos"
+       ]
+      },
+      "mc": {
+       "estado": "desconocido",
+       "motivos": [
+        "producto envasado sin revisar (Maíz): revisa su etiqueta y las trazas y márcalo en Alimentos"
+       ]
+      },
+      "libre": {
+       "estado": "compatible",
+       "motivos": []
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD7.B3 MUESTRA independiente de 120 entradas de la tabla clasificadas a mano: ninguna elaborada (E) ni dudosa (D) queda como simple; se informa el exceso de protección (S marcadas como elaboradas)",
+     "ok": true,
+     "detalle": {
+      "total": 120,
+      "faltan": [],
+      "peligro": [],
+      "exceso": [
+       "fdc:168225",
+       "fdc:174039",
+       "fdc:174032",
+       "fdc:174291"
+      ],
+      "ok": 116
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD7.C1 producto revisado (500 g, código X); la tienda publica HOY la variedad «con maní» (o el sabor «maní tostado») con el MISMO código: la revisión anterior no vale y no se ofrece en las 6 rutas. Controles: sin variedad publicada, o con la variedad «de avena» (ya revisada), se ofrece en las 6",
+     "ok": false,
+     "detalle": {
+      "sinVar": {
+       "directo": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true,
+       "sustituto": true
+      },
+      "conMani": {
+       "directo": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true,
+       "sustituto": true
+      },
+      "avena": {
+       "directo": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true,
+       "sustituto": true
+      },
+      "sabor": {
+       "directo": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true,
+       "sustituto": true
+      }
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD7.C1b la variedad publicada queda en el registro del precio (fichaPrecio) y se evalúa SIN conexión: un precio guardado «con maní» no se ofrece; control: el mismo precio sin variedad sí",
+     "ok": false,
+     "detalle": {
+      "guarda": null,
+      "conMani": true,
+      "sinVar": true
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD7.C2 revisión de 500 g: si la presentación de HOY es ilegible («abc»), de unidad desconocida («lb»), cero, borrada o distinta (1.000 g), la revisión NO vale (con motivo). Control: sigue en 500 g → vale",
+     "ok": false,
+     "detalle": {
+      "igual": {
+       "valida": true,
+       "motivo": null
+      },
+      "ilegible": {
+       "valida": true,
+       "motivo": null
+      },
+      "unidad": {
+       "valida": true,
+       "motivo": null
+      },
+      "borrada": {
+       "valida": true,
+       "motivo": null
+      },
+      "otra": {
+       "valida": false,
+       "motivo": "otra presentación (tamaño o unidad del envase)"
+      },
+      "cero": {
+       "valida": true,
+       "motivo": null
+      }
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD7.C2b la tienda publica un envase ILEGIBLE («abc», 0 o negativo) del producto revisado de 500 g: no demuestra que sea el revisado (no se ofrece en las 6 rutas). Control: publica 500 g → se ofrece en las 6",
+     "ok": false,
+     "detalle": {
+      "ok500": {
+       "directo": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true,
+       "sustituto": true
+      },
+      "abc": {
+       "directo": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true,
+       "sustituto": true
+      },
+      "cero": {
+       "directo": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true,
+       "sustituto": true
+      },
+      "neg": {
+       "directo": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true,
+       "sustituto": true
+      }
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD7.C2c cambios por otras vías (edición, respaldo importado o restaurado, y sincronización en LOS DOS órdenes) de cantidad, unidad, variedad, marca, ingredientes, alérgenos, trazas y código: la revisión antigua no vale en ninguno. Control: el registro sin cambios la conserva",
+     "ok": true,
+     "detalle": {
+      "cambios": {
+       "cant": {
+        "edit": false,
+        "ab": false,
+        "ba": false
+       },
+       "unidad": {
+        "edit": false,
+        "ab": false,
+        "ba": false
+       },
+       "variedad": {
+        "edit": false,
+        "ab": false,
+        "ba": false
+       },
+       "marca": {
+        "edit": false,
+        "ab": false,
+        "ba": false
+       },
+       "ingredientes": {
+        "edit": false,
+        "ab": false,
+        "ba": false
+       },
+       "alergenos": {
+        "edit": false,
+        "ab": false,
+        "ba": false
+       },
+       "trazas": {
+        "edit": false,
+        "ab": false,
+        "ba": false
+       },
+       "codigo": {
+        "edit": false,
+        "ab": false,
+        "ba": false
+       }
+      },
+      "control": {
+       "edit": true,
+       "ab": true
+      }
+     },
+     "clase": "PASS"
+    }
+   ],
+   "ms": 481
+  }
+ ]
+}
