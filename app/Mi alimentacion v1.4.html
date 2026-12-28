@@ -359,7 +359,8 @@ const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFini
 const montoCLP = v => { const t = String(v==null ? "" : v).replace(/[$\s]/g, ""); return /^-?\d{1,3}(\.\d{3})+$/.test(t) ? Number(t.replace(/\./g, "")) : n(t); };
 const r0 = v => Math.round(v||0);
 const r1 = v => Math.round((v||0)*10)/10;
-const clp = v => "$" + r0(v).toLocaleString("es-CL");
+/* auditoría 7 (R19-AUD-15): un monto DESCONOCIDO (null, undefined, texto, NaN) no se muestra como «$0»; el cero explícito sí */
+const clp = v => v==null || v==="" || !isFinite(Number(v)) ? "sin dato" : "$" + r0(Number(v)).toLocaleString("es-CL");
 /* QA fase 2: un costo con precios faltantes no se muestra como si fuera exacto (ni como $0): «≥ $X» o «sin precio» */
 const clpMin = (v, faltan) => faltan ? (v > 0 ? "≥ " + clp(v) : "sin precio") : clp(v);
 /* QA fase 3 · 5.ª ronda (R4-15): «hoy» es la fecha civil de Chile (America/Santiago), aunque el equipo tenga otra… (detalle: docs/QA_FASE_3.md) */
@@ -2405,7 +2406,7 @@ function vistaSemana(){
 /* QA fase 3: compra estimada de la semana = total de la lista de compras (envases completos, ya descontada la… (detalle: docs/QA_FASE_3.md) */
 let COMPRA_MEMO = null, CALCULANDO_LISTA = 0, SIMULA_PLAN = 0;   // SIMULA_PLAN: cálculo de un plan que no es el tuyo (no guarda nada)
 function compraEstimadaSemana(){
-  const clave = JSON.stringify([S.plan, S.despensa, S.compras, S.prefs.franjas, S.prefs.hogar, S.prefs.personas, (S.precios||[]).length, (S.alimentos||[]).length, (S.recetas||[]).length, typeof SW_ESTADO!=="undefined" ? SW_ESTADO : ""]);
+  const clave = JSON.stringify([S.plan, S.despensa, S.compras, S.prefs.franjas, S.prefs.hogar, S.prefs.personas, VER_DATOS, idObj(S.precios), idObj(S.alimentos), idObj(S.recetas), typeof SW_ESTADO!=="undefined" ? SW_ESTADO : ""]);   // R19-AUD-21: versión, no cantidad
   if(COMPRA_MEMO && COMPRA_MEMO.clave===clave) return COMPRA_MEMO.r;
   let r;
   try{
@@ -2781,12 +2782,17 @@ function cocinadoPlanDe(id){ const m = {};
     for(let i = us.length - 1; i >= 0 && quita > 1e-9; i--){ const q = Math.min(us[i].g, quita); us[i].g = R6D(us[i].g - q); quita -= q; }
     us.forEach(u=>{ if(u.g > 1e-9){ const k = u.f + "|" + u.ref; (m[k] = m[k] || []).push({g: u.g, rec: u.rec}); } }); });
   return m; }
+/* auditoría 7 (R19-AUD-14): esta es la ÚNICA asignación de lo que la despensa cubre. La usan la lista de compras, la cotización
+   y también la caja de cada comida (asignacionStock → cajaSlot). Antes la caja llamaba aparte a tengoEnCasaPara, sin acreditar lo
+   ya cocinado para el plan: cocinar el almuerzo con un envase comprado volvía a cobrarlo ($0 en la lista, $500 en la caja).
+   cocinadoPorRef: gramos ya cocinados acreditados a cada comida del plan (para que la caja los descuente igual que la lista). */
 function asignaInventario(id, demandas){
-  const hechos = cocinadoPlanDe(id); let cocinadoG = 0;
+  const hechos = cocinadoPlanDe(id), cocinadoPorRef = {}; let cocinadoG = 0;
   const resto = demandas.map(d=>{ const k = d.fecha + "|" + d.ref; let c = 0;
     if(d.ref!=null) (hechos[k]||[]).forEach(u=>{ if(u.rec && d.rec && u.rec!==d.rec) return; const t = Math.min(d.g - c, u.g); if(t > 1e-9){ c += t; u.g -= t; } });
+    if(c > 1e-9 && d.ref!=null) cocinadoPorRef[d.ref] = R6D(n(cocinadoPorRef[d.ref]) + c);
     cocinadoG += c; return Object.assign({}, d, {g: R6D(d.g - c)}); }).filter(d=>d.g > 1e-6);
-  return Object.assign({}, tengoEnCasaPara(id, resto), {cocinadoG});
+  return Object.assign({}, tengoEnCasaPara(id, resto), {cocinadoG, cocinadoPorRef});
 }
 function demandasDe(id, total){
   const ds = (ING_DIAS[id] || []).slice(), suma = ds.reduce((a,d)=>a+d.g, 0);
@@ -7095,7 +7101,7 @@ function uneRegistro(k, c, base, m, o){
 /* aplica en memoria una sección que llegó de otra pestaña (o la unión con ella), con los valores de fábrica que falten */
 function aplicaDePestana(nm, v){
   const f = JSON.parse(JSON.stringify(S_FABRICA[nm]));
-  S[nm] = Array.isArray(f) || typeof f!=="object" ? v : Object.assign(f, v); SIN_DATOS_PROPIOS.delete(nm);
+  S[nm] = Array.isArray(f) || typeof f!=="object" ? v : Object.assign(f, v); SIN_DATOS_PROPIOS.delete(nm); VER_DATOS++;   // R19-AUD-21
   if(typeof COMPRA_MEMO!=="undefined") COMPRA_MEMO = null; if(typeof CAL_MEMO!=="undefined") CAL_MEMO = new Map(); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
 }
 /* QA fase 3 · 5.ª ronda (R4-02): registros de seguridad y cómo se unen */
@@ -7508,7 +7514,7 @@ function aplicaSeccion0(k, v){
   if(v===null || v===undefined) return;
   if(typeof CAMBIANDO_DUENO!=="undefined" && CAMBIANDO_DUENO) return;   // nunca se escribe en la cuenta que está entrando
   const prev = S[k], prevPlan = S.plan, prevPlanRaw = ALM.raw("plan"), eraPendiente = !!(SIN_DATOS_PROPIOS && SIN_DATOS_PROPIOS.has(k));
-  S[k] = v; if(SIN_DATOS_PROPIOS) SIN_DATOS_PROPIOS.delete(k);
+  S[k] = v; if(SIN_DATOS_PROPIOS) SIN_DATOS_PROPIOS.delete(k); VER_DATOS++;   // R19-AUD-21: lo recibido también cambia la versión
   if(k==="prefs"){ normalizaDinero(S.prefs); if(typeof semanaDesdeFechas==="function"){ S.plan = semanaDesdeFechas(semanaLunes()); ALM.set("plan", S.plan); } }
   if(k==="tiendas" && (!S.tiendas || !S.tiendas.length)) S.tiendas = TIENDAS_BASE;
   if(k==="despensa" && !Array.isArray(S.despensa)) S.despensa = [];
@@ -9842,6 +9848,8 @@ const vocabBase = () => { if(VOCAB_BASE) return VOCAB_BASE; const v = new Set();
    registros hay (antes, cambiar el nombre de un alimento sin cambiar la cantidad dejaba el vocabulario viejo). */
 const ID_OBJ = new WeakMap(); let ID_OBJ_N = 0;
 const idObj = o => o && typeof o==="object" ? (ID_OBJ.get(o) || (ID_OBJ.set(o, ++ID_OBJ_N), ID_OBJ_N)) : 0;
+/* idObj también la usan compraEstimadaSemana y asignacionStock (R19-AUD-21), que corren después de cargar todo el código; se queda
+   aquí, dentro del bloque del motor de restricciones, porque las pruebas rápidas (tests/) cargan solo este bloque */
 const normFrase = t => sinTildes(String(t||"")).replace(/[^a-z0-9ñ]+/g, " ").trim();
 let VOCAB_CAT = {id: "", v: new Set(), fr: ""};   // el catálogo es fijo mientras no se recargue: sus palabras se arman una vez
 const vocabCat = ct => { const id = idObj(ct) + ":" + ct.length; if(VOCAB_CAT.id===id) return VOCAB_CAT; const v = new Set(), fr = [];
@@ -11164,13 +11172,16 @@ let DS_DIA = null;
 let ASIG_MEMO = null;
 function asignacionStock(plan){
   /* memo: misma fecha, mismo plan, misma despensa, mismas comidas del día, mismos precios y marcados = misma asignación */
-  const propio = !plan, firma = propio ? FECHA + "|" + JSON.stringify(S.plan) + "|" + JSON.stringify(S.despensa) + "|" + (S.prefs.franjas||[]).join() + "|" + (S.precios||[]).length + "|" + JSON.stringify((S.compras||{}).marcados||[]) + "|" + (S.recetas||[]).length : null;
+  /* auditoría 7 (R19-AUD-21): la firma usa la VERSIÓN de los datos (cada guardado o dato recibido la sube) y la identidad de las
+     listas, no su CANTIDAD: antes, cambiar un ingrediente de una receta o un precio sin cambiar cuántos hay devolvía la asignación vieja */
+  const propio = !plan, firma = propio ? FECHA + "|" + JSON.stringify(S.plan) + "|" + JSON.stringify(S.despensa) + "|" + (S.prefs.franjas||[]).join() + "|" + VER_DATOS + "|" + idObj(S.precios) + "|" + idObj(S.recetas) + "|" + idObj(S.alimentos) + "|" + JSON.stringify((S.compras||{}).marcados||[]) : null;
   if(propio && ASIG_MEMO && ASIG_MEMO.v===firma) return ASIG_MEMO.r;
   const p0 = S.plan, ie0 = ING_EXCLUIDAS, id0 = ING_DIAS; if(plan) S.plan = plan;
   let r;
   try{ const mapa = ingredientesSemana(), porSlot = {}, porAlim = {};
-    Object.keys(mapa).forEach(id=>{ const t = tengoEnCasaPara(id, demandasDe(id, mapa[id])); porAlim[id] = t;
-      (t.pasos||[]).forEach(p=>{ if(p.ref && p.usaG>0){ (porSlot[p.ref] = porSlot[p.ref] || {})[id] = (porSlot[p.ref][id]||0) + p.usaG; } }); });
+    Object.keys(mapa).forEach(id=>{ const t = asignaInventario(id, demandasDe(id, mapa[id])); porAlim[id] = t;   // R19-AUD-14: la misma asignación que la lista
+      (t.pasos||[]).forEach(p=>{ if(p.ref && p.usaG>0){ (porSlot[p.ref] = porSlot[p.ref] || {})[id] = (porSlot[p.ref][id]||0) + p.usaG; } });
+      Object.entries(t.cocinadoPorRef||{}).forEach(([ref, g])=>{ if(g > 0){ (porSlot[ref] = porSlot[ref] || {})[id] = (porSlot[ref][id]||0) + g; } }); });
     r = {porSlot, porAlim, excluidas: ING_EXCLUIDAS.slice()};
   } finally { if(plan){ S.plan = p0; ING_EXCLUIDAS = ie0; ING_DIAS = id0; } }
   if(propio) ASIG_MEMO = {v: firma, r};
@@ -11207,11 +11218,15 @@ function textoDiarioSemanal(dsDia, semana, m, compra){
   const L = [`Diario — ${DIAS[dsDia.d]}`, ""];
   dsDia.comidas.forEach(x=>{
     const cc = compatibilidad(x.rec);   // QA fase 3 · 4.ª ronda (B1): el informe exportado dice lo mismo que la pantalla
-    L.push(`${x.f}: ${x.rec.nombre}${x.por!==1 ? ` (${String(x.por).replace(".",",")} porc.)` : ""}${cc.estricta ? ` ⚠ NO CUMPLE: ${cc.motivosEstrictos[0]} (no se compra)` : ""}`);
+    /* auditoría 7 (R19-AUD-20): el texto que se comparte NO lleva nombres de integrantes, alergias, condiciones protegidas ni la
+       frase de la restricción (antes copiaba el primer motivo: «contiene maní (alergia de …)»). Queda un aviso genérico. */
+    L.push(`${x.f}: ${x.rec.nombre}${x.por!==1 ? ` (${String(x.por).replace(".",",")} porc.)` : ""}${cc.estricta ? (cc.estado==="desconocido" ? " ⚠ SIN CONFIRMAR para las restricciones del hogar (no se compra)" : " ⚠ NO CUMPLE las restricciones del hogar (no se compra)") : ""}`);
     if(x.ings.length) L.push("  " + x.ings.map(i=>`${nomDS(i.a)} ${gTxt(i.g)} g`).join(", "));
     L.push(`  ${r0(x.prot)} g proteína · ${mil(x.kcal)} kcal · ${clp(x.caja)}`, "");
   });
-  L.push(`Total del día: ${r0(dsDia.t.prot)} g proteína (meta ${r0(m.prot)}) · ${mil(dsDia.t.kcal)} kcal (meta ${mil(m.kcal)}) · ${clp(dsDia.t.caja)}`, "", "Semanal:", "");
+  /* R19-AUD-15: una meta protegida o desconocida (null) no es «meta 0» */
+  const metaTxt = (v, f) => v==null || !isFinite(Number(v)) ? "sin meta" : "meta " + f(v);
+  L.push(`Total del día: ${r0(dsDia.t.prot)} g proteína (${metaTxt(m.prot, r0)}) · ${mil(dsDia.t.kcal)} kcal (${metaTxt(m.kcal, mil)}) · ${clp(dsDia.t.caja)}`, "", "Semanal:", "");
   semana.forEach(x=>{ if(x.comidas.length) L.push(`${DIAS[x.d]}: ${r0(x.t.prot)} g proteína · ${mil(x.t.kcal)} kcal · ${clp(x.t.caja)}`); });
   const tc = semana.reduce((a,x)=>a+x.t.caja, 0);
   L.push("", `Semana: ${clp(tc)} (≈ ${clp(tc/7)} al día) · Mes ≈ ${clp(tc*4.3)}`);

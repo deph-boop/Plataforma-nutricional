@@ -339,8 +339,10 @@ const PRUEBAS = {
     // informe exportado: dice lo mismo que la pantalla (una comida que no cumple se marca y no se compra)
     act.informe = await pag.evaluate(()=>{ S.plan["4|Almuerzo"] = {rec:"qa-r-mani", porciones:1};   // dato antiguo (p. ej. de otro equipo)
       const sem = DIAS.map((_,d)=>diaDS(d)), t = textoDiarioSemanal(sem[4], sem, metas(), null);   // lo que copia el botón «Copiar» del Diario/Semanal
-      return {noCumple: /NO CUMPLE/.test(t) && /Ana/.test(t), aviso: /no es una evaluación nutricional profesional/.test(t)}; });
-    cs.push(chk("informe exportado: marca «NO CUMPLE» con el motivo (Ana) y aclara que no es una evaluación profesional", act.informe.noCumple && act.informe.aviso, act.informe));
+      // auditoría 7 (R19-AUD-20, requisito nuevo del propietario): el texto que se comparte NO lleva el nombre del integrante ni su
+      // alergia. Antes esta verificación exigía «Ana» en el texto; ahora exige lo contrario (la marca «NO CUMPLE» se mantiene).
+      return {noCumple: /NO CUMPLE/.test(t), sinNombre: !/\bAna\b/.test(t) && !/contiene man[ií]/i.test(t), aviso: /no es una evaluación nutricional profesional/.test(t), texto: t.slice(0, 600)}; });
+    cs.push(chk("informe exportado: marca «NO CUMPLE» SIN el nombre del integrante ni su alergia (auditoría 7, R19-AUD-20; antes exigía «Ana») y aclara que no es una evaluación profesional", act.informe.noCumple && act.informe.sinNombre && act.informe.aviso, act.informe));
     cs.push(chk("sin errores de página", !errores.length, errores.slice(0,3)));
     await ctx.close(); return {checks: cs, actual: act};
   },

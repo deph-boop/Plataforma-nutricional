@@ -1390,9 +1390,11 @@ def test_despensa_sin_cantidad_se_compra_y_se_avisa():
     html = HTML.read_text(encoding="utf-8")
     assert "if(t.hay && t.g==null)" not in html                                      # la regla antigua ya no está
     # 14.ª ronda (R13-AUD B.12): lista y resumen de la compra usan asignaInventario (lo cocinado para el plan + tengoEnCasaPara
-    # sobre lo que queda); la caja sigue con tengoEnCasaPara. Antes eran 3 llamadas directas a tengoEnCasaPara.
-    assert html.count("asignaInventario(id, demandasDe(id, mapa[id]))") == 2 and html.count("tengoEnCasaPara(id, demandasDe(id, mapa[id]))") == 1
-    assert "Object.assign({}, tengoEnCasaPara(id, resto), {cocinadoG})" in html                  # la misma regla de lotes por debajo
+    # sobre lo que queda). Antes eran 3 llamadas directas a tengoEnCasaPara.
+    # Auditoría 7 (R19-AUD-14): la caja (asignacionStock) también usa asignaInventario: una sola fuente. Antes quedaba 1 llamada
+    # directa a tengoEnCasaPara en la caja, que volvía a cobrar lo ya cocinado (prueba AUD7D.H14b). Ahora son 3 y 0.
+    assert html.count("asignaInventario(id, demandasDe(id, mapa[id]))") == 3 and html.count("tengoEnCasaPara(id, demandasDe(id, mapa[id]))") == 0
+    assert "Object.assign({}, tengoEnCasaPara(id, resto), {cocinadoG, cocinadoPorRef})" in html                  # la misma regla de lotes por debajo
     assert "data-sin-cantidad" in html
     assert 'id="dicta-desp"' in html and 'id="ver-diario"' in html
 
