@@ -11132,7 +11132,9 @@ function referenciaSemana(libre, usada, usadoPlan){
   const m = metas(), seg = !!m.seguro, rs = libre.resumen || {};
   return {caja: rs.caja==null || !isFinite(rs.caja) ? null : Math.round(rs.caja), kcalDia: rs.kcalDia, protDia: rs.protDia,
     porDia: (rs.porDia||[]).map(x=>({k:x.k, p:x.p})), metaKcal: seg ? null : m.kcal, metaProt: seg ? null : m.prot, usada,
-    plan: Object.fromEntries(Object.entries(libre.plan||{}).filter(([,s])=>s && s.rec).map(([k,s])=>[k, Object.assign({rec:s.rec, porciones:s.porciones}, s.ajuste!=null ? {ajuste:s.ajuste} : {}, s.individual ? {individual:true} : {}, s.para!==undefined ? {para:s.para} : {})])),
+    /* auditoría 10 (R21-AUD-09): copia INDEPENDIENTE y COMPLETA de cada comida (antes solo rec, porciones, ajuste, individual y para:
+       con la versión canónica, una referencia sin sus sobras o su colación de proteína nunca coincidiría con su propia versión) */
+    plan: JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(libre.plan||{}).filter(([,s])=>s && s.rec)))),
     /* (el planificador también corre aislado, en las pruebas de tests/test_db.py, sin el resto de la app: lo que no esté queda null,
        y una referencia sin versión, huella o costos no se presenta como vigente) */
     version: queSiExiste(()=>versionPlan(libre.plan)), huella: queSiExiste(()=>F3.huellaPerfil(S.perfil, S.prefs)), costos: queSiExiste(()=>huellaCostos(libre.plan, usadoPlan))};
@@ -11747,10 +11749,26 @@ function adecuacionPlan(u){
   catch(e){ return {adecuacion:"UNKNOWN", error:true}; }
 }
 /* QA fase 3 · 3.ª ronda (C2): VERSIÓN de un plan = huella de su contenido (receta, porciones y sobras de cada… (detalle: docs/QA_FASE_3.md) */
+/* auditoría 10 (R21-AUD-09): la versión antes miraba solo receta, porciones (con 0 leído como 1) y sobras: un plan con ajuste 0,25
+   (la persona come la cuarta parte), una comida individual reasignada a otro integrante o porciones 0 tenían la MISMA versión que
+   el original, y verificaCandidato los tomaba como «la misma semana» (cobertura sin dato, ok). Ahora la versión es la huella
+   CANÓNICA del contenido: por comida TODOS sus campos (receta, porciones, ajuste, individual, para quién, sobras, colación de
+   proteína, porciones protegidas y cualquier campo nuevo), normalizados (claves en orden fijo; «1» y 1 son la misma porción; una
+   porción ilegible queda como tal, no como 1). Solo se excluye lo que no cambia lo que se come: «fijo» (comida fijada) y «auto»
+   (qué modo la eligió). Lo que depende de la persona y el hogar (perfil, restricciones, integrantes) es la huella de DEPENDENCIAS
+   (F3.huellaPerfil), que se guarda y compara aparte. */
+const PLAN_NO_SEMANTICO = new Set(["fijo", "auto"]);
+function canonPlanValor(v){ return Array.isArray(v) ? v.map(canonPlanValor) : v && typeof v==="object" ? Object.fromEntries(Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>[k, canonPlanValor(v[k])])) : v; }
+function canonComida(x){ const o = {};
+  Object.keys(x).sort().forEach(k=>{ if(PLAN_NO_SEMANTICO.has(k)) return; let v = x[k]; if(v===undefined) return;
+    if(k==="porciones" || k==="ajuste" || k==="porcionesProtegidas"){ const q = porcionValida(v); v = q==null ? {ilegible: String(v)} : q; }
+    else if(k==="individual" || k==="sobraCasa" || k==="protCol"){ if(!v) return; v = true; }
+    o[k] = canonPlanValor(v); });
+  return JSON.stringify(o); }
 function versionPlan(plan){
   plan = plan || S.plan || {};
   const ks = Object.keys(plan).filter(k=>plan[k] && plan[k].rec).sort(), recs = new Set(), alims = new Set();
-  const txt = [ks.map(k=>{ const x = plan[k]; recs.add(x.rec); return [k, x.rec, n(x.porciones)||1, x.sobraDe==null ? "" : x.sobraDe, x.sobraCasa ? 1 : 0].join("~"); }).join("|")];
+  const txt = [ks.map(k=>{ const x = plan[k]; recs.add(x.rec); return k + "=" + canonComida(x); }).join("|")];
   [...recs].sort().forEach(id=>{ const r = receta(id); if(!r){ txt.push(id+":sin-receta"); return; }
     txt.push(id+":"+(r.porciones||1)+":"+(r.ing||[]).map(i=>{ alims.add(i.alim); return i.alim+"*"+n(i.g); }).join(",")); });
   [...alims].sort().forEach(id=>{ const a = alimento(id); txt.push(id+"="+(a ? [a.kcal, a.prot, a.carb, a.gras, a.fib].join("/") : "sin-dato")); });
