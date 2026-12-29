@@ -2629,6 +2629,7 @@ function modalMenuBarato(){
   });
   const minimos = S.prefs.menuMin || {};
   const r = usados.length ? armaMenuBarato({kcal, prot, fib:m.fib, min:minimos}, usados) : null;
+  if(r) r.contexto = contextoDecision();   // auditoría 10 (R21-AUD-11): con qué cuenta, perfil, presupuesto y semana se calculó
   const fechas = Object.entries(SW.tiendas||{}).map(([t,v])=>`${t} ${fechaCorta(v.fecha)}`).join(" · ");
   let cuerpo;
   /* 14.ª ronda (R13-AUD C.15): si las restricciones del hogar dejaron productos fuera, se dice que NO HAY un menú SEGURO con lo
@@ -2725,6 +2726,7 @@ function modalMenuPorTienda(){
     } finally { TIENDA_SOLO = null; S.plan = planBak; LISTA_ULT = luBak; COMPRA_MEMO = null; }
     res.sort((a,b)=> (a.u.nSinPrecio||0)-(b.u.nSinPrecio||0) || a.u.costo-b.u.costo);
     if(!$("#mt-res")) return;
+    const ctxT = contextoDecision();   // auditoría 10 (R21-AUD-11)
     $("#mt-res").innerHTML = `<p>Cada menú usa solo los precios de esa tienda. Si falta el precio de un ingrediente, el costo es "≥" y la tienda no se declara más barata.</p>
       <table><thead><tr><th>Tienda</th><th class="num">Semana</th><th class="num">Sin precio</th><th>Estado</th><th></th></tr></thead><tbody>
       ${res.map((x,i)=>{ const comp = x.u.compra!=null && isFinite(x.u.compra) ? x.u.compra : null, e = estadoAlternativa(x.u, comp==null ? null : Math.round(comp), (x.u.nSinPrecio||0) + (x.u.compraSinPrecio||0), x.plan);   // 4.ª ronda (B5): sin compra calculada no se usa el costo de consumo
@@ -2735,6 +2737,7 @@ function modalMenuPorTienda(){
       <button class="btn gris bloque" id="mt-cerrar">Cerrar</button>`;
     $("#mt-cerrar").addEventListener("click", cierraModal);
     document.querySelectorAll("[data-usa-menu]").forEach(b=>b.addEventListener("click", ()=>{
+      const vc = revalidaContexto(ctxT); if(!vc.ok){ avisa(vc.msg); return; }   // auditoría 10 (R21-AUD-11): menú calculado con datos anteriores
       const x = res[+b.dataset.usaMenu], fp = filtraPlanSeguro(x.plan, "menú por tienda");
       S.plan = fp.plan; S.prefs.ultimoPlan = anotaCaja(Object.assign({}, x.u, {tienda:x.t}));
       if(fp.bloqueadas.length) revalidaPlan("menú por tienda");
@@ -5117,7 +5120,28 @@ function alimDeLineaMenu(l){
   const x = l.c.x; if(x.et) return desdeEtiqueta(x);
   const c = catPorId(x.al); return c ? desdeCatalogo(c) : null;
 }
+/* auditoría 10 (R21-AUD-11): CONTEXTO de una decisión tomada en un diálogo. Lo que el diálogo calculó (un menú con metas de adulto, un
+   menú por tienda) vale solo para la cuenta, el perfil y el hogar, el presupuesto y la semana que había al abrirlo. Justo antes de
+   guardar (sin nada asíncrono entre la revisión y la escritura) se absorbe lo que otra pestaña ya dejó guardado y se compara: si
+   cambió algo, el candidato es OBSOLETO y se rechaza sin tocar el plan, los precios ni las porciones. */
+function contextoDecision(){ let pres = null; try{ pres = JSON.stringify([maxSemana(), S.prefs.reserva==null ? null : S.prefs.reserva, S.prefs.presupuesto==null ? null : S.prefs.presupuesto, !!S.prefs.sinLimite, S.prefs.presMeses || null]); }catch(e){}
+  return {dueno: DUENO, huella: F3.huellaPerfil(S.perfil, S.prefs), seguro: !!metas().seguro, pres, plan: versionPlan(S.plan)}; }
+function absorbeOtraPestana(claves){ if(SOLO_LECTURA) return; claves.forEach(c=>{ try{ const ahora = ALM.raw(c); if(ahora==null || !(c in BASE_PESTANA) || ahora===BASE_PESTANA[c]) return;
+  const base = BASE_PESTANA[c]!=null ? JSON.parse(BASE_PESTANA[c]) : null; aplicaDePestana(c, uneTresVias(c, base, S[c], JSON.parse(ahora))); vioPestana(c, ahora); }catch(e){} }); }
+function revalidaContexto(c0){
+  let duenoAlm = null; try{ duenoAlm = localStorage.getItem(ALM_PRE + "dueno"); }catch(e){}
+  if(SOLO_LECTURA || !c0 || c0.dueno!==DUENO || (duenoAlm && duenoAlm!==DUENO)) return {ok:false, motivo:"cuenta", msg:"No cambié tu semana: la cuenta de esta pestaña ya no es la activa. Recarga la página."};
+  absorbeOtraPestana(["perfil","prefs","plan","recetas","alimentos"]);
+  const c1 = contextoDecision();
+  if(c1.huella!==c0.huella || c1.seguro!==c0.seguro) return {ok:false, motivo:"perfil", msg:"No cambié tu semana: tu perfil o tu hogar cambió mientras esta ventana estaba abierta (por ejemplo en otra pestaña o al sincronizar). Este menú se calculó con los datos anteriores: vuelve a abrirlo para calcularlo de nuevo."};
+  if(c1.pres!==c0.pres) return {ok:false, motivo:"presupuesto", msg:"No cambié tu semana: tu presupuesto cambió mientras esta ventana estaba abierta. Vuelve a abrirla para revisarlo con el presupuesto nuevo."};
+  if(c1.plan!==c0.plan) return {ok:false, motivo:"plan", msg:"No cambié tu semana: tu semana cambió mientras esta ventana estaba abierta (otra pestaña, una sincronización o una semana importada). Vuelve a abrirla para ver qué se reemplazaría."};
+  return {ok:true}; }
 function pasaMenuASemana(r){
+  /* auditoría 10 (R21-AUD-11): revalidación ATÓMICA del contexto con el que se calculó el menú (antes de cualquier escritura) */
+  if(r && r.contexto){ const v = revalidaContexto(r.contexto); if(!v.ok) return {ok:false, msg: v.msg, motivo: v.motivo}; }
+  /* el menú se calcula con metas de ADULTO: un titular protegido (menor, embarazo, lactancia, edad sin dato) no lo recibe nunca */
+  if(metas().seguro) return {ok:false, motivo:"protegido", msg:"No cambié tu semana: este menú se calcula con metas de adulto y tu perfil no tiene metas automáticas. Usa «Armar mi semana»."};
   /* QA fase 3 · 4.ª ronda (B1): antes de tocar nada. (1) cada alimento del menú pasa por las restricciones de todos;… (detalle: docs/QA_FASE_3.md) */
   const choca = (r.lineas||[]).map(l=>({l, m: restriccionMenu(l.it) || restriccionProductoMenu(l.it, l.c && l.c.x)})).find(x=>x.m);   // 5.ª ronda: también el producto
   if(choca) return {ok:false, msg:`No cambié tu semana: ${choca.l.it.nombre} no cumple las restricciones del hogar (${choca.m}).`};
@@ -10869,8 +10893,13 @@ function porcionesProtegidas(){
 }
 /* porciones de una comida con el ajuste fd: lo protegido va con factor 1, el resto con fd (en cuartos) */
 /* 5.ª ronda (R4-10): lo protegido va EXACTO y el redondeo (a cuartos, hacia arriba) solo toca la parte ajustada:… (detalle: docs/QA_FASE_3.md) */
-function porcionesConAjuste(fd){ const p = porcionesHogar(), q = porcionesProtegidas(), t = Math.max(0, (p - q)*fd);
-  return Math.round((q + Math.ceil(t*4 - 1e-9)/4)*100)/100; }
+/* auditoría 10 (R21-AUD-11, D-AUD9-1 resuelta por el mandato: «el objetivo personal de un integrante no modifica automáticamente el de
+   otro»): el ajuste fd (déficit o superávit) es SOLO de la persona con metas (el titular, 1 porción de adulto). Antes se multiplicaba
+   todo lo no protegido del hogar (p − q) por fd: con dos adultos y fd 0,75 el otro adulto comía 0,75 sin haberlo pedido. Ahora:
+   protegidos exactos + otros integrantes con su porción general + el titular con fd (en cuartos, hacia arriba). */
+function porcionesConAjuste(fd){ const p = porcionesHogar(), q = porcionesProtegidas();
+  const tit = metas().seguro ? 0 : Math.min(1, Math.max(0, p - q)), otros = Math.max(0, p - q - tit), t = tit*(isFinite(fd) && fd >= 0 ? fd : 1);
+  return Math.round((q + otros + Math.ceil(t*4 - 1e-9)/4)*100)/100; }
 /* reparto INDIVIDUAL de una comida: cada integrante protegido con su porción propia; el resto se reparte entre los demás */
 /* 6.ª ronda (R5-14): la suma del reparto NUNCA supera lo preparado (comida fijada, importada o cambiada a mano con menos
    porciones). Cada protegido recibe su porción mientras alcance; lo que falta queda anotado (falta) y la comida «no alcanza».
@@ -12137,7 +12166,8 @@ function textoDiarioSemanal(dsDia, semana, m, compra){
     L.push(`  ${r0(x.prot)} g proteína · ${mil(x.kcal)} kcal · ${Monto.txt(x.cajaM)}`, "");
   });
   /* R19-AUD-15: una meta protegida o desconocida (null) no es «meta 0» */
-  const metaTxt = (v, f) => v==null || !isFinite(Number(v)) ? "sin meta" : "meta " + f(v);
+  /* auditoría 10 (R21-AUD-11): un perfil protegido (o sin meta) no tiene meta automática: no se muestra 0 */
+  const metaTxt = (v, f) => m.seguro || v==null || !isFinite(Number(v)) || !(Number(v) > 0) ? "sin meta automática" : "meta " + f(v);
   L.push(`Total del día: ${r0(dsDia.t.prot)} g proteína (${metaTxt(m.prot, r0)}) · ${mil(dsDia.t.kcal)} kcal (${metaTxt(m.kcal, mil)}) · ${Monto.txt(dsDia.t.cajaM)}`, "", "Semanal:", "");
   semana.forEach(x=>{ if(x.comidas.length) L.push(`${DIAS[x.d]}: ${r0(x.t.prot)} g proteína · ${mil(x.t.kcal)} kcal · ${Monto.txt(x.t.cajaM)}`); });
   /* auditoría 10 (R21-AUD-08): el mismo resultado central que la pantalla; si falta un precio, subtotal conocido y la nota */
@@ -12179,8 +12209,9 @@ function modalDiarioSemanal(){
     </div>`).join("")}
     <div class="tarjeta destacada" style="margin:.5rem 0">
       <div class="fila sep"><strong>Total del día</strong><strong data-ds-monto="${dd.t.cajaM.faltan ? "parcial" : "completo"}">${Monto.txt(dd.t.cajaM)}</strong></div>
-      <div class="chico">💪 ${dd.t.falta?"≥ ":""}${r0(dd.t.prot)} g proteína de ${r0(m.prot)} ${marca(dd.t.prot, m.prot, 0.03)}</div>
-      <div class="chico">🔥 ${mil(dd.t.kcal)} kcal de ${mil(m.kcal)} ${kMarca(dd.t.kcal)}</div>
+      ${m.seguro || !(m.prot > 0) || !(m.kcal > 0) ? `<div class="chico" data-ds-meta="sin_meta">💪 ${dd.t.falta?"≥ ":""}${r0(dd.t.prot)} g proteína · 🔥 ${dd.t.falta?"≥ ":""}${mil(dd.t.kcal)} kcal · sin meta automática</div>`   /* auditoría 10 (R21-AUD-11): antes «de 0» */
+        : `<div class="chico">💪 ${dd.t.falta?"≥ ":""}${r0(dd.t.prot)} g proteína de ${r0(m.prot)} ${marca(dd.t.prot, m.prot, 0.03)}</div>
+      <div class="chico">🔥 ${mil(dd.t.kcal)} kcal de ${mil(m.kcal)} ${kMarca(dd.t.kcal)}</div>`}
     </div>
     <h3>Semanal</h3>
     <div class="desglose">${semana.map(x=>x.comidas.length ? `<div class="fila sep" data-ds-dia="${x.d}" style="cursor:pointer;padding:.15rem 0">
