@@ -5,10 +5,21 @@
 // Resúmenes sintéticos (los mismos campos que guarda anotaCaja). Datos SINTÉTICOS.
 export default h => {
   const {abre, paso, cierra} = h;
-  const tarjeta = (p, u) => p.evaluate(u=>{ __adulto(); S.prefs.presupuesto = 40000; S.prefs.sinLimite = false; S.plan = {}; guardar("prefs","plan");
-    const base = {modo:"equilibrado", fecha: hoyISO(), costo: 30000, caja: 30000, objetivo: 36000, maximo: 40000, sinLimite: false, maxEstado: "monto", porc: 1, distintas: 5, compatibles: 10, total: 10,
-      huella: F3.huellaPerfil(S.perfil, S.prefs), versionPlan: versionPlan(S.plan), kcalDia: 2000, protDia: 80, metaKcal: 2200, metaProt: 90, porDia: [], diasSinPlan: 7};
-    const x = Object.assign(base, u); if(u.__sinMaxEstado) delete x.maxEstado; delete x.__sinMaxEstado;
+  /* auditoría 9 (R20-AUD-17): la tarjeta muestra las cifras de la semana TAL COMO ESTÁ (antes copiaba las del resumen guardado) y
+     presenta una comparación de costo solo si la semana de referencia con la que se hizo sigue vigente. El resumen sintético de
+     antes iba con una semana VACÍA (S.plan = {}) y cifras que no eran las de esa semana; ahora la semana es real y coherente con
+     el resumen: 7 almuerzos de 140 g de «qa-k» a $20.000 el kg (__semana20) → 7 × 140 g × $20 el g = $19.600 en caja, calculado
+     a mano. En E.25.3 la receta lleva además dos ingredientes SIN precio. La referencia anotada es la misma semana (vigente). */
+  const tarjeta = (p, u) => p.evaluate(u=>{ __semana20(); S.prefs.presupuesto = 40000; S.prefs.sinLimite = false;
+    if(u.__dosSinPrecio){ __alim({id:"qa14-sp-a", ref:"fdc:qa14-sp-a", nombre:"Ingrediente QA14 a", cat:"Cereales", kcal:350, prot:10, carb:70, gras:2, fib:3});
+      __alim({id:"qa14-sp-b", ref:"fdc:qa14-sp-b", nombre:"Ingrediente QA14 b", cat:"Cereales", kcal:350, prot:10, carb:70, gras:2, fib:3});
+      S.precios = S.precios.filter(p=>!["qa14-sp-a","qa14-sp-b"].includes(p.alim)); __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:140}, {alim:"qa14-sp-a", g:20}, {alim:"qa14-sp-b", g:20}]); }
+    guardar("perfil","prefs","plan","alimentos","recetas","precios","despensa","compras"); COMPRA_MEMO = null;
+    const refPlan = JSON.parse(JSON.stringify(S.plan));
+    const base = {modo:"equilibrado", fecha: hoyISO(), costo: 19600, caja: 19600, objetivo: 36000, maximo: 40000, sinLimite: false, maxEstado: "monto", porc: 1, distintas: 1, compatibles: 1, total: 1,
+      huella: F3.huellaPerfil(S.perfil, S.prefs), versionPlan: versionPlan(S.plan), kcalDia: 504, protDia: 17, metaKcal: 2200, metaProt: 90, porDia: [], diasSinPlan: 0,
+      referenciaLibre: {plan: refPlan, version: versionPlan(refPlan), huella: F3.huellaPerfil(S.perfil, S.prefs), usada: true, costos: typeof huellaCostos==="function" ? huellaCostos(refPlan, S.plan) : null}};
+    const x = Object.assign(base, u); if(u.__sinMaxEstado) delete x.maxEstado; delete x.__sinMaxEstado; delete x.__dosSinPrecio;
     const d = document.createElement("div"); d.innerHTML = textoResumenPlan(x) || ""; return {texto: d.textContent.replace(/\s+/g, " "), noReg: !!d.querySelector("[data-maximo-no-registrado]"),
       nv: !!d.querySelector('[data-comparacion-costo="no_verificable"]'), inc: !!d.querySelector('[data-comparacion-costo="inconclusa"]')}; }, u);
   return {
@@ -20,8 +31,8 @@ export default h => {
       ()=>tarjeta(pag, {comparacionCosto: {estado: "no_verificable", minimoA: null, sinPrecioA: null, minimoB: 30000, sinPrecioB: 0, usada: "sin_presion"}}), r=>r.nv && /no di ninguna por más barata/.test(r.texto));
     await caso("E.25.2 · control: comparación INCONCLUSA (precios faltantes) sigue con su texto", ()=>tarjeta(pag, {comparacionCosto: {estado: "inconclusa", minimoA: 25000, sinPrecioA: 2, minimoB: 30000, sinPrecioB: 0, usada: "sin_presion"}}),
       r=>r.inc && /no se puede saber cuál cuesta menos/.test(r.texto));
-    await caso("E.25.3 · precios desconocidos: el costo de la semana va como «≥» y se dice cuántos faltan (no se toman como $0)", ()=>tarjeta(pag, {nSinPrecio: 2, sinPrecio: ["Ingrediente QA14 a", "Ingrediente QA14 b"]}),
-      r=>/≥ \$30\.000/.test(r.texto) && /Falta el precio de 2 ingredientes/.test(r.texto));
+    await caso("E.25.3 · precios desconocidos: el costo de la semana va como «≥» y se dice cuántos faltan (no se toman como $0)", ()=>tarjeta(pag, {__dosSinPrecio: true}),
+      r=>/≥ \$19\.600/.test(r.texto) && /Falta el precio de 2 ingredientes/.test(r.texto));
     await caso("E.26.1 · resumen de una versión ANTERIOR (sin maxEstado) con máximo 0 guardado: no muestra «máximo $0» (no se sabe si era $0 o sin configurar)",
       ()=>tarjeta(pag, {maximo: 0, objetivo: 0, __sinMaxEstado: true}), r=>r.noReg && !/máximo \$0/.test(r.texto));
     await caso("E.26.2 · control: un resumen actual con máximo $0 anotado (maxEstado «cero») sí lo muestra", ()=>tarjeta(pag, {maximo: 0, objetivo: 0, maxEstado: "cero"}),

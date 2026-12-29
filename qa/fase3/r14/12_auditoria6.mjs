@@ -196,7 +196,9 @@ export default h => {
     try{
     await caso("AUD6E.E0 control: la semana armada por el planificador (adulto) es generada, válida, segura, COMPLETA y con cobertura estimada; la adecuación sigue sin confirmar (protocolo apagado) y no dice «apto»",
       `async ()=>{ await __e6(); __arma6(); return __est6(); }`,
-      r=>r.ep && r.ep.generado===true && r.ep.valido===true && r.ep.seguridad===true && r.ep.completo===true && r.ep.cobertura===true && r.ep.adecuacion==="UNKNOWN" && r.estado!=="apto" && r.completoUI==="si");
+      // auditoría 9 (R20-AUD-17): la cobertura es «sí» solo frente a una referencia INDEPENDIENTE; si la semana usada ES la referencia
+      // (sin presión de precio), queda sin dato (null) — antes se comparaba consigo misma y siempre decía «sí»
+      r=>r.ep && r.ep.generado===true && r.ep.valido===true && r.ep.seguridad===true && r.ep.completo===true && ((r.ep.cobertura===true && r.ep.coberturaRef==="referencia_independiente") || (r.ep.cobertura===null && r.ep.coberturaRef==="es_la_referencia")) && r.ep.adecuacion==="UNKNOWN" && r.estado!=="apto" && r.completoUI==="si");
     await caso("AUD6E.E1 semana VACÍA (se armó y después se vaciaron todas las comidas): NO es un plan válido (motivo «semana vacía»), no generado, no completa, sin cobertura, no aprobada y la tarjeta lo dice",
       `async ()=>{ await __e6(); __arma6(); S.plan = {}; guardar("plan"); return __est6(); }`,
       r=>r.comidas===0 && r.valido===false && (r.motivos||[]).some(m=>/vac[ií]a/.test(m)) && r.ep.generado===false && r.ep.completo===false && r.ep.cobertura===false && r.aprobado===false && r.estado!=="apto" && r.noValido);
@@ -209,18 +211,22 @@ export default h => {
       S.recetas = S.recetas.filter(r=>!/^qa6e-/.test(r.id)).concat({id:"qa6e-alta", nombre:"Plato QA6E proteico", porciones:1, ing:[{alim:"qa6e-p", g:200}], pasos:["Cocer."], franja:["Almuerzo"]},
         {id:"qa6e-baja", nombre:"Plato QA6E energético", porciones:1, ing:[{alim:"qa6e-e", g:200}], pasos:["Cocer."], franja:["Almuerzo"]}); guardar("alimentos","recetas");
       const semana = rec => Object.fromEntries([0,1,2,3,4,5,6].map(d=>[d + "|Almuerzo", {rec, porciones:1}]));
-      const base = semana("qa6e-alta"), baja = semana("qa6e-baja"), v = verificaCandidato({plan: baja}, {plan: base}), igual = verificaCandidato({plan: base}, {plan: base});
+      // auditoría 9 (R20-AUD-17): el control ya no compara la semana CONSIGO MISMA (eso queda sin dato: null); es una semana
+      // independiente con MÁS de lo mismo (1,25 porciones de la receta proteica) frente a la de referencia → sí mantiene la cobertura
+      const semanaP = (rec, p) => Object.fromEntries([0,1,2,3,4,5,6].map(d=>[d + "|Almuerzo", {rec, porciones:p}]));
+      const base = semana("qa6e-alta"), baja = semana("qa6e-baja"), v = verificaCandidato({plan: baja}, {plan: base}), igual = verificaCandidato({plan: semanaP("qa6e-alta", 1.25)}, {plan: base}),
+        mismo = verificaCandidato({plan: base}, {plan: base});
       const kc = id => Math.round(calculaReceta(receta(id), null).porPorcion.kcal), pr = id => Math.round(calculaReceta(receta(id), null).porPorcion.prot);
-      return {seguro: !!metas().seguro, kcal: [kc("qa6e-alta"), kc("qa6e-baja")], prot: [pr("qa6e-alta"), pr("qa6e-baja")], cobBaja: v.cobertura, okBaja: v.ok, motivos: v.motivos, cobIgual: igual.cobertura}; })()`;
-    await caso("AUD6E.E3 perfil PROTEGIDO (menor de 12): una semana con la MISMA energía pero sin la proteína de la semana de referencia NO pasa como cobertura mantenida (antes solo se miraban las calorías). Control: la misma semana contra sí misma sí",
+      return {seguro: !!metas().seguro, kcal: [kc("qa6e-alta"), kc("qa6e-baja")], prot: [pr("qa6e-alta"), pr("qa6e-baja")], cobBaja: v.cobertura, okBaja: v.ok, motivos: v.motivos, cobIgual: igual.cobertura, cobMismo: mismo.cobertura, okMismo: mismo.ok}; })()`;
+    await caso("AUD6E.E3 perfil PROTEGIDO (menor de 12): una semana con la MISMA energía pero sin la proteína de la semana de referencia NO pasa como cobertura mantenida (antes solo se miraban las calorías). Control: una semana independiente con más de lo mismo (1,25 porciones) sí; la misma semana contra sí misma queda sin dato (auditoría 9)",
       `async ()=>{ await __e6({edad:12, peso:40, estatura:150}); return ${DOS}; }`,
-      r=>r.seguro===true && r.kcal[0]===r.kcal[1] && r.prot[0] > r.prot[1] && r.cobBaja===false && r.okBaja===false && (r.motivos||[]).includes("cobertura") && r.cobIgual===true);
+      r=>r.seguro===true && r.kcal[0]===r.kcal[1] && r.prot[0] > r.prot[1] && r.cobBaja===false && r.okBaja===false && (r.motivos||[]).includes("cobertura") && r.cobIgual===true && r.cobMismo===null && r.okMismo===true);
     await caso("AUD6E.E3b perfil PROTEGIDO (embarazo): misma regla (energía igual, proteína menor → no se mantiene la cobertura)",
       `async ()=>{ await __e6({sexo:"M", etapa:"embarazo"}); return ${DOS}; }`,
-      r=>r.seguro===true && r.cobBaja===false && r.cobIgual===true);
+      r=>r.seguro===true && r.cobBaja===false && r.cobIgual===true && r.cobMismo===null);
     await caso("AUD6E.E3c adulto con metas: la semana con la misma energía y sin proteína tampoco mantiene la cobertura (control independiente del camino con metas)",
       `async ()=>{ await __e6(); return ${DOS}; }`,
-      r=>r.seguro===false && r.cobBaja===false && r.cobIgual===true);
+      r=>r.seguro===false && r.cobBaja===false && r.cobIgual===true && r.cobMismo===null);
     } finally { await cierra(E); }
     return {checks: cs};
   }};

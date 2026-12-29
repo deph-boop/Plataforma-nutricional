@@ -67,6 +67,43 @@ M = {
  "M54_revalidaPierdeSinPrecio": ("...(sp0 => ({nSinPrecio: sp0.length, sinPrecio: sp0.slice(0, 8)}))(sinPrecioPlan()),", "", "AUD9B-R20"),
  # R20-AUD-14: el subtítulo de Mi semana vuelve a mostrar el monto guardado aunque se eligiera «sin límite»
  "M55_subtituloCrudo": ('return mu.estado==="sin_limite" ? "Sin límite de presupuesto" : mu.estado==="sin_dato" ? "Presupuesto sin configurar" : `Presupuesto ${mu.texto} a la semana`; })() : "";', 'return `Presupuesto ${clp(S.prefs.presupuesto)} a la semana`; })() : "";', "AUD9B-R20"),
+ # ── bloque C (nutrición y hogares mixtos) ──
+ # R20-AUD-17 (causa): una semana comparada consigo misma vuelve a tener «cobertura mantenida» (sí)
+ "M56_mismoDaCobertura": ("  const coberturaTitular = mismo ? null : cobertura;", "  const coberturaTitular = cobertura;", "AUD9C-R20",
+   [("  cobertura = mismo ? null : coberturaTitular!==false && coberturaIntegrantes!==false;", "  cobertura = coberturaTitular!==false && coberturaIntegrantes!==false;")]),
+ # R20-AUD-15 (causa): la comparación vuelve a mirar solo al titular (los integrantes protegidos no se comparan)
+ "M57_sinIntegrantesProtegidos": ("  const coberturaIntegrantes = mismo || !protM.length ? null :", "  const coberturaIntegrantes = true ? null :", "AUD9C-R20"),
+ # R20-AUD-17 (cifras): el resumen vuelve a mostrar las cifras guardadas al armar (no las de ahora)
+ "M58_resumenConCifrasGuardadas": ("  try{ const c = compraEstimadaSemana(), sp = sinPrecioPlan();", "  try{ if(true) throw 0; const c = compraEstimadaSemana(), sp = sinPrecioPlan();", "AUD9C-R20"),
+ # R20-AUD-17 (cifras nutricionales): la estimación por día vuelve a ser la del momento de armar
+ "M59_estimacionGuardada": ("const mV = metas(), kV = ef.vivo && ef.vivo.kcalDia!=null ? ef.vivo.kcalDia : u.kcalDia, pV = ef.vivo && ef.vivo.protDia!=null ? ef.vivo.protDia : u.protDia;",
+   "const mV = metas(), kV = u.kcalDia, pV = u.protDia;", "AUD9C-R20"),
+ # R20-AUD-17 (vigencia): la referencia vuelve a usarse aunque cambiaron el perfil o las recetas y nutrientes
+ "M60_referenciaSiempreVigente": ('    if(!(ref.huella ? ref.huella===hu : vig) || versionPlan(ref.plan)!==ref.version) coberturaRef = "referencia_no_vigente";', '    if(false) coberturaRef = "referencia_no_vigente";', "AUD9C-R20"),
+ # R20-AUD-17 (costo): la comparación de costo vuelve a presentarse aunque cambiaron los precios
+ "M61_costosSiempreVigentes": ("  e.costosVigentes = !!(ref && ref.costos && !planCambiado && huellaCostos(ref.plan, S.plan)===ref.costos);", "  e.costosVigentes = !!ref;", "AUD9C-R20"),
+ # R20-AUD-17 (exceso): la huella de costos vuelve a depender de CUALQUIER guardado (VER_DATOS): la comparación desaparece sola
+ "M62_costosConVerDatos": ("S.prefs.superTiendas||[], S.prefs.traslado||null]));", "S.prefs.superTiendas||[], S.prefs.traslado||null, VER_DATOS]));", "AUD9C-R20"),
+ # R20-AUD-16 (causa): el menú simple vuelve a estimar a los protegidos con las porciones de todo el hogar
+ "M63_menuConProtegidos": ("  const nProt = typeof protegidosHogar===\"function\" ? protegidosHogar().length : 0, ph = nProt ? Math.max(0, Math.round((porcionesHogar() - porcionesProtegidas())*100)/100) : porcionesHogar();",
+   "  const nProt = 0, ph = porcionesHogar();", "AUD9C-R20"),
+ # ── bloque D (sincronización, persistencia y privacidad) ──
+ # R20-AUD-20 (causa): una sección de la lista de fallos sin momento vuelve a valer momento 0
+ "M64_momentoCero": (": vis(k)])); }catch(e){ return {}; } }", ": 0])); }catch(e){ return {}; } }", "AUD9D-R20"),
+ # R20-AUD-18 (causa): la intención de borrado guardada deja de usarse al sellar (solo la memoria de la pestaña)
+ "M65_intencionIgnorada": ("  Object.keys(est).forEach(c=>{ if(!(c in recs) && (vistos.has(c) || intB[c]!=null)){", "  Object.keys(est).forEach(c=>{ if(!(c in recs) && (vistos.has(c))){", "AUD9D-R20"),
+ # R20-AUD-18 (capa): la intención de borrado deja de anotarse al guardar
+ "M66_intencionNoSeAnota": ("  if(ok) anotaIntencionBorrado(clave);", "  if(false) anotaIntencionBorrado(clave);", "AUD9D-R20"),
+ # R20-AUD-18 (ausencia temporal): un registro sellado que falta aquí deja de volver a bajarse con la misma revisión
+ "M67_faltanteNoVuelve": ("        const faltaLocal = revR && revR===revL &&", "        const faltaLocal = false &&", "AUD9D-R20",
+   [(" && !faltanSellados(k)) break;", ") break;")]),
+ # R20-AUD-18 (una capa): solo se quita la revisión «falta algo sellado» del atajo «nada cambió»
+ "M67a_atajoSinFaltantes": (" && !faltanSellados(k)) break;", ") break;", "AUD9D-R20"),
+ # R20-AUD-19 (causa): la versión de partida deja de viajar con la revisión entre pestañas
+ "M68_baseNoViaja": ("  Object.entries(src.rev||{}).forEach(([k,v])=>{ if(n(v) > n((dest.rev||{})[k])){", "  Object.entries({}).forEach(([k,v])=>{ if(n(v) > n((dest.rev||{})[k])){", "AUD9D-R20"),
+ # R20-AUD-20 (privacidad): el diario compartido vuelve a decir que en el hogar hay menores o embarazo
+ "M69_textoRevelaProtegidos": ('    L.push("Las porciones son las del plan del hogar; no son recomendaciones individuales.");',
+   '    if(porcionesProtegidas() > 0) L.push("Las porciones de los integrantes protegidos (menores, embarazo, lactancia) son las generales: no se ajustan a tus metas.");', "AUD9D-R20"),
 }
 hechos = {}
 for k, v in M.items():

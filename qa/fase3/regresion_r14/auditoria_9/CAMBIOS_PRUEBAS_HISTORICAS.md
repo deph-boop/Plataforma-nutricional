@@ -1,4 +1,4 @@
-# Auditoría 9 · cambios en pruebas históricas (bloque A)
+# Auditoría 9 · cambios en pruebas históricas (bloques A a E)
 
 Diff exacto: `cambios_pruebas_historicas.diff` (contra ae9c024). No se quitó ninguna aserción, no se cambió ninguna tolerancia y
 ningún caso pasó de «debe fallar» a «puede pasar». Cada cambio sale de un contrato nuevo del mandato de la auditoría 9, no del
@@ -37,3 +37,48 @@ resultado del código.
   11 son los dos contratos de arriba. Aparte, al medir el vocabulario estricto con 168 palabras comunes de recetas caseras, 23 no
   se reconocían; se agregaron (control nuevo AUD9.A12).
 - Las pruebas nuevas de la auditoría 9 (AUD9.A1b, A5a, A13) prueban el lado negativo de los mismos contratos y fallan en 9bacad6.
+
+## Bloque C (R20-AUD-17)
+
+### Contrato que obliga a cambiarlas
+
+3. **R20-AUD-17 (comparar una semana consigo misma no prueba nada).** `verificaCandidato(x, x)` ya no responde «cobertura
+   mantenida: sí». No hay una referencia independiente, así que la cobertura queda **sin dato (null)** y no se presenta como
+   mantenida. La revisión estructural (`ok`) no cambia: una semana igual a sí misma sigue siendo válida.
+4. **R20-AUD-17 (las cifras de la tarjeta son las de ahora).** La tarjeta «Semana armada» calcula costo en caja, lo que falta
+   pagar, lo que no tiene precio y la estimación por día con la semana TAL COMO ESTÁ. Una comparación de costo guardada se
+   muestra solo si la semana de referencia con la que se hizo sigue vigente (mismos precios, despensa, lista y tiendas).
+
+### Cambios, uno por uno
+
+| Prueba | Antes | Ahora | Por qué sigue probando lo mismo |
+|---|---|---|---|
+| AUD6E.E3 (12) | control positivo: `verificaCandidato(base, base)` → cobertura sí | control positivo con una semana DISTINTA que da más (cada comida × 1,25) → cobertura sí; además se exige que `verificaCandidato(base, base)` dé cobertura null y ok true | El control positivo sigue siendo una semana que mantiene la cobertura, ahora independiente de la referencia (contrato 3). Se agrega la aserción del caso «consigo misma». |
+| AUD6E.E3b / E3c (12) | (sin el caso consigo misma) | también exigen cobertura null consigo misma | Aserción agregada; ninguna quitada. |
+| AUD6E.E0 (12) | el estado vivo de una semana recién armada con «cobertura: sí» | acepta «sí» con referencia independiente **o** «sin dato» cuando la semana ES su referencia (`es_la_referencia`) | La semana sin presión de precio es su propia referencia: decir «sí» sería compararla consigo misma (contrato 3). Si fuera otra semana, se sigue exigiendo «sí». |
+| TXT-R14 E.25.1–E.25.3 (06), ayudante `tarjeta` | resumen sintético con cifras ($30.000, 2 sin precio) y una semana VACÍA (`S.plan = {}`) | la semana es real y coherente con el resumen: 7 almuerzos de 140 g a $20.000 el kg = $19.600 en caja (cuenta a mano); en E.25.3 la receta lleva dos ingredientes de verdad sin precio; el resumen anota una referencia vigente (la misma semana) | Las tres pruebas siguen exigiendo lo mismo: «no di ninguna por más barata», «no se puede saber cuál cuesta menos», «≥ $X» y «Falta el precio de 2 ingredientes». Antes pasaban porque la tarjeta copiaba cifras guardadas que no eran las de la semana (contrato 4). E.25.3 exige «≥ $19.600» en vez de «≥ $30.000» porque $30.000 no era el costo de ninguna semana. |
+
+### Comprobación (bloque C)
+
+- En la rama: AUD6E-R14 6/6 y TXT-R14 6/6 con los cambios. En 9bacad6 con las pruebas cambiadas: TXT-R14 5/6 (E.25.3 falla:
+  la tarjeta de 9bacad6 ignoraba los ingredientes sin precio de la semana real y mostraba «$19.600» sin «≥» → es el defecto
+  R20-AUD-13/17, no una regresión).
+- Las pruebas nuevas AUD9C.17a–17g prueban el lado negativo del contrato y fallan en 9bacad6.
+
+## Bloque D (R20-AUD-18..20)
+
+No se cambió ninguna prueba histórica. Las pruebas nuevas están en `24_auditoria9d.mjs`. Ahí, la expresión de privacidad de
+AUD9D.20f se acotó antes de su primera entrega: el aviso genérico de cada receta («según las alergias y restricciones de quien la
+vaya a comer») es un texto constante que no revela a nadie. Se dejó fuera solo «alergias» en plural genérico, y siguen exigidos el
+nombre de cada integrante, «embaraz», «lactan», «menores», «menor de», «niño(s)», «alergia de», «alérgic» y «maní».
+
+## Bloque E (R20-AUD-21..24)
+
+- No se cambió ninguna prueba histórica.
+- `04_planificador.mjs` C.13.1 y C.13.2 llaman `verificaCandidato(r, r)`, es decir, comparan la semana consigo misma. Se dejaron
+  así a propósito: comprueban que una comida con porciones inválidas no pasa como plan válido, y eso no depende de la referencia.
+  La cobertura frente a una referencia INDEPENDIENTE se prueba en AUD9C.15a–15d y 17a–17c. Como la semana es su propia
+  referencia, la cobertura de esas dos pruebas queda «sin dato» (no «sí»).
+- Limpiezas artificiales de memoria: las pruebas históricas vacían a mano `SEG_MEMO`, `COMPRA_MEMO`, `ASIG_MEMO`, `EXP_CACHE` o
+  `ENVASE_CACHE` en 98 lugares. Se conservan, y se hizo una corrida completa aparte con las 98 neutralizadas (ver
+  `MEMORIAS_BLOQUE_E.md`). Si una prueba pasara solo gracias a una limpieza manual, en esa corrida fallaría.

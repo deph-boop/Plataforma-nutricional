@@ -1064,6 +1064,29 @@ const HIST_PESTANA = {}, META_PESTANA = {};
    sincronización antes que los datos) no es evidencia de borrado: antes se sellaba una lápida falsa y el registro se perdía en la
    cuenta. Es por pestaña y por cuenta (se vacía al cambiar de cuenta); no se guarda. */
 let VISTO_LOCAL = {};
+/* auditoría 9 (R20-AUD-18): lo que la persona BORRÓ aquí queda anotado en el teléfono, por propietario y por registro
+   (ma_8/<dueño>/borrar_int), apenas la sección se guarda. Antes la evidencia del borrado era solo la memoria de la pestaña
+   (VISTO_LOCAL): si se borraba sin conexión y se recargaba o cerraba la pestaña antes de sincronizar, la evidencia se perdía y el
+   registro volvía desde la cuenta. Solo se anota un registro que la cuenta conoce (sellado) y que esta pestaña tuvo (no una
+   ausencia temporal). Cada pestaña suma o quita UN registro sobre lo guardado (como la marca de fallo); se quita cuando la
+   sincronización de la sección terminó bien (la lápida ya está en la cuenta) o el registro volvió a estar. Si el teléfono está
+   lleno, queda en la memoria de esta pestaña. */
+const claveIntBorra = () => ALM_PRE + DUENO + "/borrar_int";
+let INT_BORRA_MEM = {};
+function leeIntBorra(){ try{ const v = JSON.parse(localStorage.getItem(claveIntBorra()) || "{}"); return v && typeof v==="object" && !Array.isArray(v) ? v : {}; }catch(e){ return {}; } }
+const intencionesBorrado = k => Object.assign({}, leeIntBorra()[k] || {}, INT_BORRA_MEM[k] || {});
+function anotaIntencionBorrado(k){ try{
+  if(SOLO_LECTURA || typeof SYNC==="undefined" || !SYNC || !SYNC.codigo || !SYNC.est || !SYNC.est[k] || !VISTO_LOCAL[k]) return;
+  const est = SYNC.est[k], vis = VISTO_LOCAL[k], cur = descompone(k, S[k]), cs = Object.keys(est).filter(c=>!(c in cur) && vis.has(c));
+  if(!cs.length) return; const g = leeIntBorra(), t = Date.now(); cs.forEach(c=>{ (g[k] = g[k] || {})[c] = t; });
+  try{ localStorage.setItem(claveIntBorra(), JSON.stringify(g)); }catch(e){ cs.forEach(c=>{ (INT_BORRA_MEM[k] = INT_BORRA_MEM[k] || {})[c] = t; }); } }catch(e){} }
+function quitaIntencionBorrado(k, cs){ if(!cs.length) return; const g = leeIntBorra(); let cambio = false;
+  cs.forEach(c=>{ if(g[k] && g[k][c]!=null){ delete g[k][c]; cambio = true; } if(INT_BORRA_MEM[k]) delete INT_BORRA_MEM[k][c]; }); if(g[k] && !Object.keys(g[k]).length) delete g[k];
+  if(cambio) try{ if(Object.keys(g).length) localStorage.setItem(claveIntBorra(), JSON.stringify(g)); else localStorage.removeItem(claveIntBorra()); }catch(e){} }
+/* al terminar bien la sincronización de una sección: la intención ya no hace falta si su lápida está en la cuenta, si el registro
+   volvió a estar aquí o si la cuenta no lo conoce */
+function cierraIntenciones(k, recs){ const it = intencionesBorrado(k), tum = (SYNC.tum||{})[k] || {}, est = (SYNC.est||{})[k] || {};
+  quitaIntencionBorrado(k, Object.keys(it).filter(c=>(recs && c in recs) || tum[c] || !est[c])); }
 function anotaVistos(k, v){ try{ const st = VISTO_LOCAL[k] = VISTO_LOCAL[k] || new Set(); Object.keys(descompone(k, v)).forEach(c=>st.add(c)); }catch(_){} }
 function vioPestana(nm, raw){ BASE_PESTANA[nm] = raw; if(raw==null) return; try{ anotaVistos(nm, JSON.parse(raw)); }catch(_){} const h = HIST_PESTANA[nm] = HIST_PESTANA[nm] || new Map();
   h.set(hashTxt(raw), raw); while(h.size > 8) h.delete(h.keys().next().value); }
@@ -1224,6 +1247,7 @@ function escribeLocal(clave, union){
   if(!SOLO_LECTURA) try{ localStorage.setItem(claveLocal("pestana_meta/" + clave), JSON.stringify({padre: padre==null ? null : hashTxt(padre), hijo: hashTxt(JSON.stringify(S[clave])), union: !!union})); }catch(e){}
   const ok = ALM.set(clave, S[clave]);
   if(!SOLO_LECTURA){ if(ok) sueltaRetenido(DUENO, clave); else retiene(DUENO, clave); }   // 12.ª ronda (R11-04)
+  if(ok) anotaIntencionBorrado(clave);   // R20-AUD-18: DESPUÉS de guardar los datos (otra pestaña ve primero los datos y luego la intención)
   return ok;
 }
 async function escribir(clave){
@@ -1255,12 +1279,19 @@ const claveFallo = () => ALM_PRE + DUENO + "/fallo_sec";
    La LISTA de secciones (fallo_sec) sigue igual que antes, para que una pestaña con la versión anterior de la app la siga leyendo;
    los momentos van aparte (fallo_sec_t). Manda la lista: una sección que no está en la lista no tiene fallo, aunque quede un
    momento viejo; una sección de la lista sin momento (marcada por una versión anterior) vale momento 0. */
-let FALLO_T = {};
+/* auditoría 9 (R20-AUD-20): una sección de la lista SIN momento ya no vale 0. Pasaba cuando el teléfono guardaba la lista y no los
+   momentos (lleno a medias) o con una versión anterior: otra pestaña leía «momento 0» y una confirmación ANTIGUA (copia recibida
+   antes del fallo) lo soltaba. Ahora vale el momento en que ESTA pestaña vio la marca por primera vez: el fallo no pudo ocurrir
+   después de que se vio, así que solo una copia recibida después de ese momento lo suelta (lado seguro). Ese momento se guarda
+   con los demás en cuanto se puede. */
+let FALLO_T = {}, VISTO_FALLO = {};
 const claveFalloT = () => claveFallo() + "_t";
 function leeFalloT(){ try{ const v = JSON.parse(localStorage.getItem(claveFallo()) || "[]"); let t = {};
   try{ const x = JSON.parse(localStorage.getItem(claveFalloT()) || "{}"); if(x && typeof x==="object" && !Array.isArray(x)) t = x; }catch(_){}
   const ks = Array.isArray(v) ? v : v && typeof v==="object" ? Object.keys(v) : [];   // un objeto (formato de prueba intermedio) también se lee
-  return Object.fromEntries(ks.filter(k=>CLAVES.includes(k)).map(k=>[k, typeof t[k]==="number" && isFinite(t[k]) ? t[k] : !Array.isArray(v) && typeof v[k]==="number" && isFinite(v[k]) ? v[k] : 0])); }catch(e){ return {}; } }
+  const vis = k => VISTO_FALLO[k] || (VISTO_FALLO[k] = Date.now());   // R20-AUD-20: sin momento guardado → cuando esta pestaña la vio
+  Object.keys(VISTO_FALLO).forEach(k=>{ if(!ks.includes(k)) delete VISTO_FALLO[k]; });
+  return Object.fromEntries(ks.filter(k=>CLAVES.includes(k)).map(k=>[k, typeof t[k]==="number" && isFinite(t[k]) && t[k] > 0 ? t[k] : !Array.isArray(v) && typeof v[k]==="number" && isFinite(v[k]) && v[k] > 0 ? v[k] : vis(k)])); }catch(e){ return {}; } }
 function leeFalloGuardado(){ return Object.keys(leeFalloT()); }
 let RELOJ_FALLO = 0;
 const momentoFallo = () => { const t = Math.max(Date.now(), RELOJ_FALLO + 1); RELOJ_FALLO = t; return t; };
@@ -1273,7 +1304,7 @@ function persisteFallo(quita, desde){
   try{ const t = Object.fromEntries(Object.entries(g).filter(([, x])=>x > 0)); if(Object.keys(t).length) localStorage.setItem(claveFalloT(), JSON.stringify(t)); else localStorage.removeItem(claveFalloT()); }catch(e){}
   const nuevo = new Set([...Object.keys(g), ...FALLO_SOLO_MEM].filter(x=>g[x]!==undefined || x!==quita));
   FALLO_T = Object.fromEntries([...nuevo].map(x=>[x, Math.max(n(g[x]), n(FALLO_T[x]))])); FALLO_SECCION = nuevo; }
-function cargaFallo(){ FALLO_SOLO_MEM = new Set(); FALLO_T = leeFalloT(); FALLO_SECCION = new Set(Object.keys(FALLO_T)); }
+function cargaFallo(){ FALLO_SOLO_MEM = new Set(); VISTO_FALLO = {}; FALLO_T = leeFalloT(); FALLO_SECCION = new Set(Object.keys(FALLO_T)); }
 /* marca un fallo de la sección k (en este momento) */
 function marcaFallo(k){ FALLO_T[k] = momentoFallo(); FALLO_SECCION.add(k); persisteFallo(); }
 /* se suelta solo la sección cuya copia recibida SÍ quedó guardada (aunque la marca la haya puesto otra pestaña), y solo si se
@@ -2583,13 +2614,14 @@ function modalMenuBarato(){
       <div id="mb-sem-res" class="chico"></div>
       ${(()=>{ /* QA fase 3 · 3.ª ronda (C1): mismo motor financiero y mismo estado que el plan (nunca «apto» sin protocolo) */
         const e = estadoAlternativa({menuBarato:true, kcalDia:r.kcal, protDia:r.prot}, semanaHogar.costo, semanaHogar.desconocidos);
-        return `<div class="chico" style="margin-top:.3rem" data-mb-estado="${esc(e.estado)}" data-mb-compra="${semanaHogar.costo==null ? "" : semanaHogar.costo}" data-mb-encasa="${semanaHogar.enCasa}">Para ${pers} persona${pers>1?"s":""}, con lo que ya tienes en casa${semanaHogar.enCasa ? ` (${semanaHogar.enCasa} producto${semanaHogar.enCasa>1?"s":""})` : ""}, la primera compra sería ${semanaHogar.costo==null ? "desconocida" : clp(semanaHogar.costo)}. ${pastillaAlternativa(e)}
+        return `<div class="chico" style="margin-top:.3rem" data-mb-estado="${esc(e.estado)}" data-mb-compra="${semanaHogar.costo==null ? "" : semanaHogar.costo}" data-mb-encasa="${semanaHogar.enCasa}">Para ${pers} persona${pers>1?"s":""}, con lo que ya tienes en casa${semanaHogar.enCasa ? ` (${semanaHogar.enCasa} producto${semanaHogar.enCasa>1?"s":""})` : ""}, la primera compra sería ${semanaHogar.costo==null ? "desconocida" : semanaHogar.sinEstimar ? `al menos ${clp(semanaHogar.costo)} (sin estimar la parte de ${semanaHogar.sinEstimar===1 ? "un integrante" : semanaHogar.sinEstimar + " integrantes"} sin metas: no les aplicamos las tuyas)` : clp(semanaHogar.costo)}. ${pastillaAlternativa(e)}
           <div>🩺 ${esc(e.texto)}</div></div>`; })()}
     </div>
     <div class="tarjeta ajustada"><strong>Repartido en el día</strong><div class="chico" style="margin-top:.3rem">${porComida}
       ${r.lineas.some(l=>l.it.k==="aceite") ? `<div>Aceite: para cocinar.</div>` : ""}</div></div>
     ${usados.map(u=>{ const l = r.lineas.find(l=>l.it.k===u.it.k), cw = l ? compraSemanaMenu(l, 7) : null;
-      const ph = porcionesHogar(), sinCasa = l ? compraSemanaMenu({...l, g: l.g*ph}, 7, 0).costo : null, conCasa = l ? compraHogarMenu([l]).costo : null;
+      const ph = protegidosHogar().length ? Math.max(0, Math.round((porcionesHogar() - porcionesProtegidas())*100)/100) : porcionesHogar();   // R20-AUD-16: la misma parte que compraHogarMenu
+      const sinCasa = l ? compraSemanaMenu({...l, g: l.g*ph}, 7, 0).costo : null, conCasa = l ? compraHogarMenu([l]).costo : null;
       return `<div class="tarjeta ajustada"${l ? "" : ` style="opacity:.75"`} data-mb-k="${esc(u.it.k)}" data-mb-ref="${esc(refMenu(u.c.x)||"")}" data-mb-semana-sin="${sinCasa==null ? "" : Math.round(sinCasa)}" data-mb-semana="${conCasa==null ? "" : conCasa}">
         <div class="fila sep"><strong>${esc(u.it.nombre)}</strong><span>${l ? clp(l.costo)+" al día" : "no entra"}</span></div>
         <div class="chico">${l ? `${cantidadMenu(l)} · ${r0(l.g*n(l.c.nut.p)/100)} g de proteína · semana: ${cw.envases ? cw.envases+" × " : ""}${clp(cw.costo)}`
@@ -4752,8 +4784,8 @@ function enCasaMenu(l){
 /* 6.ª ronda (R5-12): lo que hay en casa para el menú se asigna DÍA POR DÍA (7 días desde la fecha que se mira) con la misma
    regla que la lista (F3.asignaLotes: verificado, sin lo reservado, no vencido ANTES de ese día, primero lo que vence antes)
    y una sola vez por alimento aunque lo usen varias líneas/comidas. Antes se restaba todo lo de hoy de una vez. */
-function enCasaMenuSemana(lineas){
-  const ph = porcionesHogar(), porA = {}, out = new Map();
+function enCasaMenuSemana(lineas, phDe){
+  const ph = phDe==null ? porcionesHogar() : phDe, porA = {}, out = new Map();
   lineas.forEach(l=>{ const ref = refMenu(l.c && l.c.x), a = ref && S.alimentos.find(z=>z.ref===ref); out.set(l, {g:0}); if(a) (porA[a.id] = porA[a.id] || []).push(l); });
   Object.entries(porA).forEach(([id, ls])=>{ const dem = [];
     /* 8.ª ronda (R7-14): la fecha de cada comida es la de SU día en la semana del plan (lunes + d), no el día que se mira
@@ -4764,10 +4796,14 @@ function enCasaMenuSemana(lineas){
   return out;
 }
 function compraHogarMenu(lineas){
-  const ph = porcionesHogar(), casa = enCasaMenuSemana(lineas); let costo = 0, enCasa = 0, desconocidos = 0;
+  /* auditoría 9 (R20-AUD-16): el menú sale de las metas del TITULAR. A un integrante protegido (menor, embarazo, lactancia) no se le
+     aplican metas ni déficits de otro: su parte de la compra queda SIN ESTIMAR (desconocida, nunca $0 ni la del titular). Antes se
+     multiplicaba el menú del titular por todas las porciones del hogar. */
+  const nProt = typeof protegidosHogar==="function" ? protegidosHogar().length : 0, ph = nProt ? Math.max(0, Math.round((porcionesHogar() - porcionesProtegidas())*100)/100) : porcionesHogar();
+  const casa = enCasaMenuSemana(lineas, ph); let costo = 0, enCasa = 0, desconocidos = nProt ? 1 : 0;
   lineas.forEach(l=>{ const c = casa.get(l); if(c.g > 0) enCasa++; if(c.desconocido) desconocidos++;
     const w = compraSemanaMenu({...l, g: l.g*ph}, 7, c.g); if(w.costo==null || !isFinite(w.costo)) desconocidos++; else costo += w.costo; });
-  return {costo: Math.round(costo), enCasa, desconocidos};
+  return {costo: Math.round(costo), enCasa, desconocidos, sinEstimar: nProt};
 }
 /* §72 Pasar el menú barato a la semana (TASKS 4.57): una receta por comida («Menú barato · Desayuno»…), los 7 días,
    con el producto elegido como alimento y su precio de referencia; la lista de compras sale sola de la semana. */
@@ -6803,6 +6839,12 @@ function limpiaSucio(k, t0){ SYNC.limpio = SYNC.limpio || {}; if(n(t0) > n(SYNC.
 function mezclaSync(dest, src){   // trae a «dest» (en el mismo objeto: las referencias de una sincronización en curso siguen valiendo) lo más nuevo de «src»
   if(!dest || !src || !src.codigo || (dest.codigo||null)!==(src.codigo||null)) return dest;
   dest.L = Math.max(n(dest.L), n(src.L));
+  /* auditoría 9 (R20-AUD-19): la revisión del servidor y la versión de partida de cada registro (sellos y valores que tenía el
+     servidor en esa revisión) son UNA identidad: viajan juntas. Antes otra pestaña traía la revisión nueva y se quedaba con su
+     versión de partida vieja; al unir con un cambio posterior de otro equipo veía «los dos cambiaron» y podía ganar su valor viejo. */
+  Object.entries(src.rev||{}).forEach(([k,v])=>{ if(n(v) > n((dest.rev||{})[k])){
+    if(src.base && src.base[k]) (dest.base = dest.base || {})[k] = JSON.parse(JSON.stringify(src.base[k])); else if(dest.base) delete dest.base[k];
+    if(src.baseV && src.baseV[k]) (dest.baseV = dest.baseV || {})[k] = JSON.parse(JSON.stringify(src.baseV[k])); else if(dest.baseV) delete dest.baseV[k]; } });
   dest.rev = dest.rev || {}; Object.entries(src.rev||{}).forEach(([k,v])=>{ if(n(v) > n(dest.rev[k])) dest.rev[k] = v; });
   /* R13-NEW-02: una marca de la otra copia se trae solo si es POSTERIOR a lo ya confirmado por el servidor para esa sección (lo
      anterior ya se subió). Las marcas propias nunca se borran aquí: si otra pestaña marcó justo antes de un sellado de esta y sus
@@ -7013,7 +7055,9 @@ function sellaLocal(k){
   /* auditoría 7 (R19-AUD-18): lápida SOLO si el registro estuvo en la memoria de esta pestaña y ya no está (borrado explícito
      de aquí, atribuido a este equipo y a esta cuenta). Un sello sin su registro en memoria puede ser de otra pestaña cuyos datos
      aún no llegan: se deja como está (no se sube ni registro ni lápida; cuando lleguen los datos, se sella normal). */
-  Object.keys(est).forEach(c=>{ if(!(c in recs) && vistos.has(c)){ SYNC.L = n(SYNC.L) + 1; tum[c] = [SYNC.L, dev]; delete est[c]; vistos.delete(c); } });
+  /* auditoría 9 (R20-AUD-18): o si la persona lo borró aquí y quedó anotado en el teléfono (sobrevive a recargar y a cerrar la pestaña) */
+  const intB = intencionesBorrado(k);
+  Object.keys(est).forEach(c=>{ if(!(c in recs) && (vistos.has(c) || intB[c]!=null)){ SYNC.L = n(SYNC.L) + 1; tum[c] = [SYNC.L, dev]; delete est[c]; vistos.delete(c); } });
   Object.keys(recs).forEach(c=>vistos.add(c));
   /* 8.ª ronda (R7-06): las lápidas ya NO caducan por la hora del teléfono (antes: 400 días por Date.now(); un equipo
      desconectado más tiempo, o con la hora adelantada, revivía lo eliminado). Se guardan compactas: [sello, equipo]. */
@@ -7026,6 +7070,9 @@ const firmaSync = k => hashTxt(JSON.stringify([SYNC.est && SYNC.est[k], SYNC.tum
    (cambio guardado cuya marca «falta subir» se perdió), no se da la sección por subida. En un solo sentido: un sello SIN el
    registro en memoria puede ser de otra pestaña cuyos datos aún no llegan (ver mezclaSync); eso no se toma como un borrado de
    aquí, para no subir una lápida de un registro ajeno (riesgo residual: un borrado cuya marca se perdió espera al próximo cambio). */
+/* auditoría 9 (R20-AUD-18): ¿falta en la copia local algún registro sellado (la cuenta lo tiene) sin lápida? Entonces hay que volver a
+   bajar la sección aunque la revisión sea la misma (la ausencia no es un borrado y el registro tiene que volver) */
+function faltanSellados(k){ try{ const est = (SYNC.est||{})[k]||{}, recs = descompone(k, S[k]); return Object.keys(est).some(c=>!(c in recs)); }catch(e){ return false; } }
 function igualAloConfirmado(k){ try{ const est = (SYNC.est||{})[k]||{}, recs = descompone(k, S[k]);
   return Object.keys(recs).every(c=>est[c] && est[c][0]===hashTxt(JSON.stringify(recs[c]))); }catch(e){ return false; } }
 function paqueteSync(k, recs){
@@ -7673,7 +7720,7 @@ function sincroniza(){
         const revR = n(revs[k]), revL = n(SYNC.rev[k]);
         /* auditoría 6 (R18-AUD-17): «nada cambió» exige además evidencia de CONTENIDO (lo que hay hoy es lo sellado y confirmado),
            no solo que falte la marca con hora (una marca puede perderse al combinar copias de pestañas o con un reloj que retrocede) */
-        if(revR && revR===revL && !SYNC.sucio[k] && SYNC.ok[k] && !FALLO_SECCION.has(k) && igualAloConfirmado(k)) break;   // nada cambió aquí ni allá
+        if(revR && revR===revL && !SYNC.sucio[k] && SYNC.ok[k] && !FALLO_SECCION.has(k) && igualAloConfirmado(k) && !faltanSellados(k)) break;   // nada cambió aquí ni allá (R20-AUD-18: y no falta aquí nada de lo sellado)
         /* 14.ª ronda (D.20): lo recibido que NO se pudo aplicar se vuelve a bajar al reconectar (antes la revisión ya contaba como vista) */
         if(FALLO_SECCION.has(k) && revR && revR===revL){ SYNC.rev[k] = 0; continue; }
         let recs, rem = null, base = revR;
@@ -7724,7 +7771,11 @@ function sincroniza(){
           (SYNC.v1hecho = SYNC.v1hecho||{})[k] = 1;
         }
         let subir = true;
-        if(revR && revR!==revL){
+        /* auditoría 9 (R20-AUD-18): un registro que la cuenta tiene (sellado aquí) y que FALTA en la copia local sin que nadie lo borrara
+           (sin lápida ni intención de borrado: ausencia temporal, copia incompleta) se vuelve a bajar aunque la revisión sea la misma.
+           Antes, con la misma revisión no se bajaba nada y este equipo quedaba sin el registro para siempre (sin aviso). */
+        const faltaLocal = revR && revR===revL && Object.keys(SYNC.est[k]||{}).some(c=>!(c in recs) && !(SYNC.tum[k]||{})[c]);
+        if(revR && (revR!==revL || faltaLocal)){
           const r = await apiSync2("/"+k, codigo); if(!vigente()) throw corta();
           if(r.status===409){ revs[k] = n(r.j.rev); continue; }
           if(!r.ok) throw new Error(r.j.error || "No se pudo bajar "+k+".");
@@ -7753,7 +7804,7 @@ function sincroniza(){
           if(!r.ok) throw new Error(r.j.error || "No se pudo subir "+k+".");
           base = r.j.rev; subidas++;
         }
-        SYNC.rev[k] = base; SYNC.ok[k] = firmaSync(k); baseSync(k, recs); cierraPendientesBorrado(k);
+        SYNC.rev[k] = base; SYNC.ok[k] = firmaSync(k); baseSync(k, recs); cierraPendientesBorrado(k); guardaSync(); cierraIntenciones(k, recs);   // R20-AUD-18: la lápida quedó guardada y en la cuenta
         /* R4-01 / 6.ª ronda (R5-01): lo cambiado MIENTRAS se subía no estaba en lo subido: se vuelve a sellar y a subir en
            esta misma sincronización (reintento); si no alcanza, queda pendiente (también tras recargar: SYNC.sucio se guarda) */
         if((SYNC_MOD[k]||0)!==mod0 || JSON.stringify(descompone(k, S[k]))!==JSON.stringify(recs)){ SYNC.sucio[k] = tickSucio(); SYNC.ok[k] = null; revs[k] = base; guardaSync();
@@ -10516,6 +10567,10 @@ function verificaCandidato(cand, base){
   const nut = p => DIAS.map((_, d)=>{ let k = 0, q = 0; (pr.franjas||[]).forEach(f=>{ const s = p[d+"|"+f]; if(!s || !s.rec) return; const r = receta(s.rec); if(!r) return;
     const c = (calculaReceta(r, null) || {}).porPorcion || {}, pp = partePersona(s, f); k += n(c.kcal)*pp; q += n(c.prot)*pp; }); return {k, p: q}; });
   const nc = nut(plan), nb = nut(ref);
+  /* auditoría 9 (R20-AUD-17): una semana comparada CONSIGO MISMA (la misma semana, o una con la misma versión) no tiene una
+     referencia independiente: su «cobertura mantenida» no dice nada y queda SIN DATO (null), no «sí». No impide pasar la revisión
+     (ok mira solo que la cobertura no sea false). */
+  const mismo = cand===base || plan===ref || (typeof versionPlan==="function" && versionPlan(plan)===versionPlan(ref));
   let cobertura;
   /* auditoría 6 (R18-AUD-15): en un perfil PROTEGIDO (sin metas personales) la cobertura se compara con la semana sin presión en
      calorías Y en proteína: antes solo calorías, y una semana más barata con la misma energía y MENOS proteína pasaba como «sin
@@ -10523,18 +10578,33 @@ function verificaCandidato(cand, base){
   if(seg) cobertura = nc.every((c,d)=>(!(nb[d].k > 0) || c.k >= nb[d].k*(1 - TOL_COB.kcal)) && (!(nb[d].p > 0) || c.p >= nb[d].p*(1 - TOL_COB.prot)));
   else { const ck = x => Math.min(1, x.k/m.kcal), cp = x => Math.min(1, x.p/m.prot), prom = (l, f)=>l.reduce((a,x)=>a + f(x), 0)/l.length, EPS = 1e-4;
     cobertura = nc.every((c,d)=>ck(c) >= ck(nb[d]) - TOL_COB.kcal && cp(c) >= cp(nb[d]) - TOL_COB.prot) && prom(nc, ck) >= prom(nb, ck) - EPS && prom(nc, cp) >= prom(nb, cp) - EPS; }
+  /* auditoría 9 (R20-AUD-15): la suficiencia de CADA integrante protegido (embarazo, lactancia, menores: sin metas personales) se
+     compara también con la semana de referencia, día por día, en calorías y proteína, con las mismas tolerancias. Antes solo se
+     miraba a la persona con metas: con una meta ya cubierta (tope 100 %), una semana más barata con la MITAD de proteína pasaba
+     aunque a la integrante embarazada y al niño les bajara a la mitad. Lo que come cada uno sale de su parte del reparto. */
+  const protM = typeof protegidosHogar==="function" ? protegidosHogar() : [];
+  const nutM = (p, id) => DIAS.map((_, d)=>{ let k = 0, q = 0; (pr.franjas||[]).forEach(f=>{ const s = p[d+"|"+f]; if(!s || !s.rec) return; const r = receta(s.rec); if(!r) return;
+    const c = (calculaReceta(r, null) || {}).porPorcion || {}, x = repartoComida(s, f).find(y=>y && y.id===id), pp = x ? n(x.porcion) : 0; k += n(c.kcal)*pp; q += n(c.prot)*pp; }); return {k, p: q}; });
+  const coberturaTitular = mismo ? null : cobertura;
+  const coberturaIntegrantes = mismo || !protM.length ? null : protM.every(mb=>{ const a = nutM(plan, mb.id), b = nutM(ref, mb.id);
+    return a.every((c,d)=>(!(b[d].k > 0) || c.k >= b[d].k*(1 - TOL_COB.kcal)) && (!(b[d].p > 0) || c.p >= b[d].p*(1 - TOL_COB.prot))); });
+  cobertura = mismo ? null : coberturaTitular!==false && coberturaIntegrantes!==false;
   /* auditoría 6 (R18-AUD-14): una semana VACÍA no es un plan válido (antes pasaba: no había nada que fallara) */
   const vacia = llenas(plan).length===0;
   if(vacia) motivos.push("semana vacía, sin comidas");
   if(!existen) motivos.push("receta eliminada"); if(!seguridad) motivos.push("seguridad"); if(!comidas) motivos.push("faltan comidas: " + faltan.join(", "));
-  if(!porciones) motivos.push("porciones inválidas"); if(!protegidos) motivos.push("porción de un integrante protegido"); if(!cobertura) motivos.push("cobertura");
-  return {existen, seguridad, comidas, porciones, protegidos, cobertura, vacia, ok: !vacia && existen && seguridad && comidas && porciones && protegidos && cobertura, motivos,
+  if(!porciones) motivos.push("porciones inválidas"); if(!protegidos) motivos.push("porción de un integrante protegido"); if(coberturaTitular===false) motivos.push("cobertura");
+  if(coberturaIntegrantes===false) motivos.push("cobertura de un integrante protegido");   // sin nombres: el motivo puede verse en un texto compartido
+  return {existen, seguridad, comidas, porciones, protegidos, cobertura, coberturaTitular, coberturaIntegrantes, coberturaRef: mismo ? "es_la_referencia" : "referencia_independiente", vacia,
+    ok: !vacia && existen && seguridad && comidas && porciones && protegidos && cobertura!==false, motivos,
     nut: nc.map(x=>({k: Math.round(x.k), p: Math.round(x.p*10)/10}))};
 }
 function planificaSemana(modo, evita){
   const maxP = maxSemana(), conPresion = maxP!=null && maxP!==0;
   if(!conPresion){ const u = planificaSemanaBase(modo, evita, {});   // R12-07: también la semana única pasa por el contrato
-    u.resumen.contratoFinal = {usada: "unica", verificacion: verificaCandidato(u, u), primero: null, costo: null}; return conFinanzasContrato(finalizaPlan(u)); }
+    u.resumen.contratoFinal = {usada: "unica", verificacion: verificaCandidato(u, u), primero: null, costo: null};
+    u.resumen.referenciaLibre = referenciaSemana(u, true, u.plan);   // auditoría 9 (R20-AUD-17): la semana única es su propia referencia
+    return conFinanzasContrato(finalizaPlan(u)); }
   const libre = planificaSemanaBase(modo, evita, {sinPresion:true});
   const m = metas(), seg = !!m.seguro;
   const cob = r => r.resumen.porDia.map(x=>({k:x.k, p:x.p, ck: seg ? null : Math.min(1, x.k/m.kcal), cp: seg ? null : Math.min(1, x.p/m.prot)}));
@@ -10604,11 +10674,33 @@ function planificaSemana(modo, evita){
   r.resumen.suficienciaProtegida = peor;
   r.resumen.coberturaSemana = seg ? null : {sinPresion: sL, conPresion: cobSemana(c2), motivo: peorDia ? "un día bajaba más que la tolerancia" : peorSemana ? "la semana bajaba su cobertura" : null};
   r.resumen.segundoIntento = r2Verif;
-  r.resumen.referenciaLibre = {caja: Math.round(libre.resumen.caja), kcalDia: libre.resumen.kcalDia, protDia: libre.resumen.protDia,
-    porDia: libre.resumen.porDia.map(x=>({k:x.k, p:x.p})), metaKcal: seg ? null : m.kcal, metaProt: seg ? null : m.prot, usada: r===libre,
-    // QA fase 3 · 3.ª ronda (C3): el plan sin presión queda guardado para que una prueba lo recalcule de forma independiente
-    plan: Object.fromEntries(Object.entries(libre.plan).filter(([,s])=>s && s.rec).map(([k,s])=>[k, {rec:s.rec, porciones:s.porciones}])), version: typeof versionPlan==="function" ? versionPlan(libre.plan) : null};
+  r.resumen.referenciaLibre = referenciaSemana(libre, r===libre, r.plan);
   return conFinanzasContrato(finalizaPlan(r));
+}
+/* la semana SIN presión de precio que sirve de referencia. QA fase 3 · 3.ª ronda (C3): su plan queda guardado para que una prueba
+   lo recalcule de forma independiente. Auditoría 9 (R20-AUD-17): también el perfil (huella) y los precios y la despensa de sus
+   ingredientes (costos) con los que se armó: si cambian, la comparación con ella deja de presentarse como vigente. */
+const queSiExiste = f => { try{ const v = f(); return v===undefined ? null : v; }catch(e){ return null; } };
+function referenciaSemana(libre, usada, usadoPlan){
+  const m = metas(), seg = !!m.seguro, rs = libre.resumen || {};
+  return {caja: rs.caja==null || !isFinite(rs.caja) ? null : Math.round(rs.caja), kcalDia: rs.kcalDia, protDia: rs.protDia,
+    porDia: (rs.porDia||[]).map(x=>({k:x.k, p:x.p})), metaKcal: seg ? null : m.kcal, metaProt: seg ? null : m.prot, usada,
+    plan: Object.fromEntries(Object.entries(libre.plan||{}).filter(([,s])=>s && s.rec).map(([k,s])=>[k, Object.assign({rec:s.rec, porciones:s.porciones}, s.ajuste!=null ? {ajuste:s.ajuste} : {}, s.individual ? {individual:true} : {}, s.para!==undefined ? {para:s.para} : {})])),
+    /* (el planificador también corre aislado, en las pruebas de tests/test_db.py, sin el resto de la app: lo que no esté queda null,
+       y una referencia sin versión, huella o costos no se presenta como vigente) */
+    version: queSiExiste(()=>versionPlan(libre.plan)), huella: queSiExiste(()=>F3.huellaPerfil(S.perfil, S.prefs)), costos: queSiExiste(()=>huellaCostos(libre.plan, usadoPlan))};
+}
+/* huella de lo que decide el COSTO de una o más semanas (la de referencia y la que se usa): precios anotados de sus ingredientes,
+   precios de las tiendas web de esos ingredientes, lo que hay en la despensa de ellos, la lista de compras (marcados, quitados,
+   tienda elegida), las tiendas activas y las elegidas, y el traslado. No incluye nutrientes (eso lo cubre versionPlan). Antes
+   incluía VER_DATOS, que sube con CUALQUIER guardado: la comparación quedaba «no vigente» apenas se guardaba la semana. */
+function huellaCostos(...planes){
+  const al = new Set(); planes.forEach(plan=>Object.values(plan||{}).forEach(s=>{ const r = s && s.rec ? receta(s.rec) : null; if(r) (r.ing||[]).forEach(i=>al.add(i.alim)); }));
+  const ids = [...al].sort(), pr = (S.precios||[]).filter(p=>al.has(p.alim)).map(p=>JSON.stringify(p)).sort();
+  const de = (S.despensa||[]).filter(x=>al.has(x.alim)).map(x=>JSON.stringify(x)).sort();
+  let sw = []; try{ sw = ids.map(id=>{ const a = alimento(id); return productosSW(a).map(x=>[x.tienda, x.precio, x.pk, x.disp]); }); }catch(e){ sw = ["?"]; }
+  const c = S.compras || {}, lista = [c.marcados||[], c.quitados||[], c.tiendaItem||{}, c.tiendaTodo||null, c.soloTienda||null];   // lo de la lista que cambia lo que se paga (no los compromisos)
+  return hashTxt(JSON.stringify([ids, pr, de, sw, lista, (S.tiendas||[]).map(t=>[t.nombre, !!t.ok]), S.prefs.superTiendas||[], S.prefs.traslado||null]));
 }
 /* R12-07: el contrato final anota también el estado financiero del motor central (pagos, compromisos y montos desconocidos) */
 function conFinanzasContrato(r){ try{ if(r && r.resumen && r.resumen.contratoFinal){ const f = r.resumen.factibilidad;
@@ -11258,6 +11350,9 @@ function revalidaPlan(origen){
     diasSinPlan: v.diasSinPlan, espaciosSinPlan: [], metaKcal: m.kcal, metaProt: m.prot, seguro: !!m.seguro,
     distintas: new Set(Object.values(S.plan||{}).map(s=>s && s.rec).filter(Boolean)).size, compatibles: S.recetas.filter(r=>compatibilidad(r).ok).length, total: S.recetas.length,
     huella: F3.huellaPerfil(S.perfil, S.prefs), versionPlan: versionPlan(S.plan), protocolo: PROTOCOLO_NUTRICIONAL ? PROTOCOLO_NUTRICIONAL.id : null});
+  /* auditoría 9 (R20-AUD-17): la semana de referencia (sin presión de precio) se conserva si es del MISMO perfil; si no, se pierde
+     (no se compara contra una referencia de otro perfil). Sus otras condiciones de vigencia se revisan en estadoPlanActual. */
+  if(ant.referenciaLibre && ant.referenciaLibre.huella && ant.referenciaLibre.huella===u.huella) u.referenciaLibre = ant.referenciaLibre;
   S.prefs.ultimoPlan = u; guardar("prefs"); return u;
 }
 function estadoPlanActual(u){
@@ -11286,8 +11381,19 @@ function estadoPlanActual(u){
      seguridad (restricciones del hogar) · semana completa · cobertura estimada (solo con la semana completa: una incompleta no es
      suficiente) · factibilidad económica · adecuación nutricional (UNKNOWN mientras no haya protocolo validado) */
   const completo = !(vivo.diasSinPlan > 0) && !(vivo.espaciosSinPlan > 0);
+  /* auditoría 9 (R20-AUD-17): la cobertura se mide frente a una referencia INDEPENDIENTE (la semana sin presión de precio con la que
+     se armó) y solo mientras siga vigente: mismo perfil y hogar, mismas recetas y nutrientes (versionPlan). Antes la semana se
+     comparaba consigo misma y siempre decía «sí». Sin referencia, o si la semana ES la referencia, queda sin dato (null). */
+  const ref = u.referenciaLibre; let cobertura = null, coberturaRef = "sin_referencia";
+  if(!(completo && !vv.vacia)){ cobertura = false; coberturaRef = "semana_incompleta"; }
+  else if(ref && ref.plan && ref.version){
+    if(!(ref.huella ? ref.huella===hu : vig) || versionPlan(ref.plan)!==ref.version) coberturaRef = "referencia_no_vigente";
+    else if(ver===ref.version) coberturaRef = "es_la_referencia";
+    else { let vr; try{ vr = verificaCandidato({plan: S.plan}, {plan: ref.plan}); }catch(err){ vr = {cobertura:null}; } cobertura = vr.cobertura==null ? null : !!vr.cobertura; coberturaRef = vr.coberturaRef || "referencia_independiente"; } }
+  e.coberturaRef = coberturaRef; e.vivo = {kcalDia: vivo.kcalDia, protDia: vivo.protDia, porDia: vivo.porDia};
+  e.costosVigentes = !!(ref && ref.costos && !planCambiado && huellaCostos(ref.plan, S.plan)===ref.costos);
   e.estadosPlan = {generado: Object.values(S.plan||{}).some(s=>s && s.rec), valido: e.valido, seguridad: !!vv.seguridad && !(vivo.incompatibles||[]).length, completo,
-    cobertura: completo && !vv.vacia ? !!vv.cobertura : false, economico: compra ? compra.estado || null : null,
+    cobertura, coberturaRef, economico: compra ? compra.estado || null : null,
     desembolso: fin && fin.pendiente!=null ? fin.pendiente : null, adecuacion: a.adecuacion || "UNKNOWN"};
   return e;
 }
@@ -11356,6 +11462,15 @@ function avisoEstadoPlan(e){
 function textoResumenPlan(u){
   if(!u) return "";
   const ef = estadoPlanActual(u);
+  /* auditoría 9 (R20-AUD-17): la tarjeta muestra las cifras de la semana TAL COMO ESTÁ AHORA (costo en caja, lo que falta pagar, lo
+     que no tiene precio y la estimación de calorías y proteína), no las del momento de armarla: antes, después de cambiar un precio
+     o una comida, seguía diciendo lo de antes. Las comparaciones con la semana de referencia se muestran solo si siguen vigentes. */
+  try{ const c = compraEstimadaSemana(), sp = sinPrecioPlan();
+    u = Object.assign({}, u, {caja: Math.round(cajaSemana()), costo: Math.round(totalesSemana().costo), nSinPrecio: sp.length, sinPrecio: sp.slice(0, 8), yaComprados: ((S.compras||{}).marcados || []).length},
+      c ? {compra: c.pendiente!=null ? c.pendiente : c.total===0 ? 0 : null, compraSinPrecio: c.pendiente!=null ? (c.pendienteSinPrecio||0) : c.total===0 ? 0 : null} : {compra: null, compraSinPrecio: null});
+  }catch(err){ /* sin poder recalcular: quedan las cifras guardadas */ }
+  const mV = metas(), kV = ef.vivo && ef.vivo.kcalDia!=null ? ef.vivo.kcalDia : u.kcalDia, pV = ef.vivo && ef.vivo.protDia!=null ? ef.vivo.protDia : u.protDia;
+  const comparaVigente = !ef.planCambiado && ef.coberturaRef!=="referencia_no_vigente";
   const modo = (PLAN_MODOS.find(x=>x[0]===u.modo)||[])[2] || "";
   const desc = Object.entries(u.descartes||{}).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>`${esc(k)} (${v})`).join(" · ");
   /* Dos cifras que no se mezclan: lo que cuesta en caja comer esta semana (§67, con lo que ya tienes) y lo que pagas hoy
@@ -11372,7 +11487,7 @@ function textoResumenPlan(u){
   const pastilla = sinMax ? '<span class="pastilla aviso">sin límite</span>' : sinDatoU ? '<span class="pastilla aviso" data-presupuesto-sin-configurar>Presupuesto sin configurar</span>' : ec.estado==="excede" ? '<span class="pastilla mal">sobre el máximo</span>'
     : ec.estado==="no_verificable" ? '<span class="pastilla aviso">compra no verificable</span>' : ec.estado==="incompleta" || faltan ? '<span class="pastilla aviso">no confirmado</span>'
     : ec.estado==="dentro" && ok ? '<span class="pastilla ok">compra dentro del presupuesto</span>' : ec.estado==="dentro" ? (S.prefs.reserva==null ? '<span class="pastilla aviso">sobre la meta del plan (90 % del máximo)</span>' : '<span class="pastilla aviso">usa la reserva</span>') : '<span class="pastilla aviso">no confirmado</span>';
-  const cubre = !seg && u.kcalDia!=null && u.metaKcal>0 ? u.kcalDia/u.metaKcal : null;
+  const cubre = !seg && !mV.seguro && kV!=null && mV.kcal>0 ? kV/mV.kcal : null;
   if(!ef.vigente) return `<div class="tarjeta destacada" id="resumen-plan">
     <div class="fila sep"><strong>Semana armada el ${fechaCorta(u.fecha)}</strong><span class="chico">historial</span></div>${avisoEstadoPlan(ef)}</div>`;
   return `<div class="tarjeta destacada" id="resumen-plan">
@@ -11387,15 +11502,15 @@ function textoResumenPlan(u){
       ${compra!=null ? `<br>${u.yaComprados ? `Te falta comprar (ya marcaste ${u.yaComprados} producto${u.yaComprados>1?"s":""}; están en tu despensa)` : "Pagas hoy (envases completos)"}: <strong>${clpAl(compra, (u.compraSinPrecio||0) > 0)}</strong>${compra > gasto + 500 ? " · lo que sobra queda en tu despensa" : ""}` : ""}
       · ${u.distintas} recetas distintas · ${seg ? "porciones generales" : "porciones ajustadas cada día a tu meta"}${u.porc!==1?` (hogar = ${String(u.porc).replace(".",",")} porciones)`:""}
     </div>
-    ${u.kcalDia!=null && !metas().seguro ? `<div class="chico">Tu estimación por día (adulto que usa la app): ${r0(u.kcalDia)} kcal (meta ${r0(u.metaKcal)}, estimada) · ${r0(u.protDia)} g proteína (meta ${r0(u.metaProt)})</div>
+    ${kV!=null && !mV.seguro ? `<div class="chico">Tu estimación por día (adulto que usa la app): ${r0(kV)} kcal (meta ${r0(mV.kcal)}, estimada) · ${r0(pV)} g proteína (meta ${r0(mV.prot)})</div>
       ${(()=>{ const pz = protegidosHogar().filter(m=>{ const e = edadMiembro(m); return !(e!=null && e<18); });
         return pz.length ? `<div class="chico" data-integrantes-protegidos="${pz.length}">🤰 ${pz.length===1 ? "Un integrante" : pz.length+" integrantes"} con embarazo, lactancia o una condición de salud: porciones generales de cada receta, sin metas personales; su alimentación conviene revisarla con un profesional de salud (matrona, nutricionista o médico).</div>` : ""; })()}
       ${(()=>{ const h = hogar(); return h.adolescentes + h.ninos > 0 ? `<div class="chico">👧 Menores del hogar: porciones generales de cada receta, sin metas personales; esta estimación de adulto no aplica a ellos ni suma metas del hogar.</div>` : ""; })()}
       ${S.prefs.bebida && S.prefs.bebida!=="agua" ? `<div class="chico">🥤 Bebestible del almuerzo: ${S.prefs.bebCosto ? `<strong>${clp(S.prefs.bebCosto)}</strong> a la semana · ${esc(S.prefs.bebTxt||"")} (ya descontado del objetivo)` : esc(S.prefs.bebTxt||"")}</div>` : ""}
-      <div class="chico">💪 Proteína de la semana: <strong>${r0(u.protDia*7)} g</strong> de ${r0(u.metaProt*7)} g estimados (${r0(u.protDia/u.metaProt*100)} %; una estimación, no una certificación)</div>` : ""}
+      <div class="chico">💪 Proteína de la semana: <strong>${r0(pV*7)} g</strong> de ${r0(mV.prot*7)} g estimados (${r0(pV/mV.prot*100)} %; una estimación, no una certificación)</div>` : ""}
     ${u.colAgregada ? `<div class="chico">💪 Agregué <strong>Colación</strong> a tus comidas porque con ${u.colAgregada} comidas no llegabas a tu proteína. Si no la quieres, quítala en Mi perfil → Comidas.</div>` : ""}
     ${u.colProt ? `<div class="chico">💪 Colación de proteína elegida para ${u.colProt} día${u.colProt>1?"s":""}: la que cubre lo que falta al menor costo${(S.despensa||[]).length ? ", primero con lo que tienes en casa" : ""}.</div>` : ""}
-    ${u.faltaProtDias ? `<div class="aviso" style="margin:.4rem 0 0">${u.faltaProtDias} día${u.faltaProtDias>1?"s quedan":" queda"} bajo tu meta de proteína sin pasarte de calorías. ${u.conColacion ? "Prueba el estilo «Alta en proteínas» o agrega recetas con más proteína." : "Agrega «Colación» a tus comidas para que la app la arme."}</div>` : ""}
+    ${u.faltaProtDias && !ef.planCambiado ? `<div class="aviso" style="margin:.4rem 0 0">${u.faltaProtDias} día${u.faltaProtDias>1?"s quedan":" queda"} bajo tu meta de proteína sin pasarte de calorías. ${u.conColacion ? "Prueba el estilo «Alta en proteínas» o agrega recetas con más proteína." : "Agrega «Colación» a tus comidas para que la app la arme."}</div>` : ""}
     ${u.fijosQuitados && u.fijosQuitados.length ? `<div class="aviso" style="margin:.4rem 0 0">⚠️ Cambié ${u.fijosQuitados.length} comida${u.fijosQuitados.length>1?"s":""} fijada${u.fijosQuitados.length>1?"s":""} o sobra${u.fijosQuitados.length>1?"s":""} (📌) porque choca${u.fijosQuitados.length>1?"n":""} con tus alergias o restricciones: ${esc(u.fijosQuitados.slice(0,3).join(", "))}${(u.motivosQuitados||[]).length ? " ("+esc(u.motivosQuitados.slice(0,2).join("; "))+")" : ""}. Siguen en tu historial; no las vuelvo a poner.</div>` : ""}
     <div class="chico">${u.compatibles} de ${u.total} recetas compatibles contigo${desc ? ` · descartadas: ${desc}` : ""}.</div>
     ${u.comparte && u.comparte.length ? `<div class="chico">♻ Aprovecha ingredientes entre recetas: ${esc(u.comparte.map(([nm,v])=>`${nm.toLowerCase()} en ${v}`).join(", "))} · ${u.nCompra} ingredientes distintos por comprar.</div>` : ""}
@@ -11414,11 +11529,11 @@ function textoResumenPlan(u){
       return avisoEstadoPlan(ef) + `<div class="chico" role="note" style="margin:.4rem 0 0">${pp.protegido
         ? `No calculamos metas de calorías ni proteínas para este perfil (${esc(pp.motivos.join(", "))}): las porciones son las generales de cada receta. No te saltes comidas. Para una pauta propia, consulta a un profesional de salud (pediatra, matrona o nutricionista)${pp.motivos.includes("menor de 18 años") ? " junto a un adulto de confianza" : ""}.`
         : "Las calorías y proteínas son estimaciones generales para adultos (fórmula Mifflin-St Jeor), no una evaluación profesional ni un protocolo validado."}</div>`; })()}
-    ${(()=>{ const cc = u.comparacionCosto; if(cc && cc.estado==="no_verificable")   // 14.ª ronda (R13-AUD E.25): tampoco se calla una comparación imposible
+    ${(()=>{ const cc = ef.costosVigentes ? u.comparacionCosto : null; if(cc && cc.estado==="no_verificable")   // 14.ª ronda (R13-AUD E.25): tampoco se calla una comparación imposible
         return `<div class="chico" role="note" data-comparacion-costo="no_verificable" style="margin:.4rem 0 0">No pude calcular el costo de una de las semanas que comparé (faltan precios o la lista de compras): no di ninguna por más barata y dejé ${cc.usada==="con_presion" ? "la más económica que sí pasó todas las revisiones" : "la semana sin presión de precio"}.</div>`;
       if(!cc || cc.estado!=="inconclusa") return "";   // R12-06: la duda de costo queda a la vista
       return `<div class="chico" role="note" data-comparacion-costo="inconclusa" style="margin:.4rem 0 0">Comparé una semana más económica (al menos ${clp(cc.minimoA)} + ${cc.sinPrecioA} ingrediente(s) sin precio) con esta (al menos ${clp(cc.minimoB)}${cc.sinPrecioB ? ` + ${cc.sinPrecioB} sin precio` : ""}): con precios faltantes no se puede saber cuál cuesta menos, así que dejé esta. Pendiente: anota esos precios para comparar.</div>`; })()}
-    ${cubre!=null ? `<div class="chico" style="margin:.4rem 0 0">Cobertura estimada: cerca del ${r0(cubre*100)} % de tus calorías estimadas por persona al día (promedio de los 7 días). Es una estimación, no una certificación.${u.suficienciaProtegida ? " No reduje las porciones para cuadrar el presupuesto." : ""}${u.referenciaLibre && u.presion ? ` Referencia sin presión de precio: ${clp(u.referenciaLibre.caja)} en caja.` : ""}</div>
+    ${cubre!=null ? `<div class="chico" style="margin:.4rem 0 0">Cobertura estimada: cerca del ${r0(cubre*100)} % de tus calorías estimadas por persona al día (promedio de los 7 días). Es una estimación, no una certificación.${u.suficienciaProtegida && comparaVigente ? " No reduje las porciones para cuadrar el presupuesto." : ""}${u.referenciaLibre && u.presion && ef.costosVigentes ? ` Referencia sin presión de precio: ${clp(u.referenciaLibre.caja)} en caja.` : ""}</div>
       ${cubre < 1 ? `<button class="btn sec bloque" data-menu-barato style="margin-top:.5rem">💰 Ver un menú simple de menor costo para tus metas estimadas</button>` : ""}` : ""}
   </div>`;
 }
@@ -11496,7 +11611,9 @@ function textoDiarioSemanal(dsDia, semana, m, compra){
   if(compra) L.push(`Supermercado (envases completos): ${clp(compra.total)}`);
   { let e = null; try{ e = estadoPlanActual(); }catch(err){}
     if(e) L.push(`Estado del plan: ${TXT_ESTADO_PLAN[e.estado] || e.estado}${e.estado!=="apto" ? " (no es una aprobación)" : ""}`);
-    if(porcionesProtegidas() > 0) L.push("Las porciones de los integrantes protegidos (menores, embarazo, lactancia) son las generales: no se ajustan a tus metas.");
+    /* auditoría 9 (R20-AUD-20): esta línea solo aparecía si en el hogar había un menor o alguien con embarazo o lactancia: el texto que
+       sale del hogar revelaba esa condición. Ahora va siempre la misma (no depende de quién vive en el hogar). */
+    L.push("Las porciones son las del plan del hogar; no son recomendaciones individuales.");
     L.push("Estimación con datos de la app; no es una evaluación nutricional profesional."); }
   return L.join("\n");
 }
