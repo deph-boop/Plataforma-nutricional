@@ -381,7 +381,11 @@ const Monto = Object.freeze({
 });
 /* QA fase 3 · 5.ª ronda (R4-15): «hoy» es la fecha civil de Chile (America/Santiago), aunque el equipo tenga otra… (detalle: docs/QA_FASE_3.md) */
 const ZONA_APP = "America/Santiago";
-const hoyISO = () => { try{ return new Date().toLocaleDateString("sv-SE", {timeZone: ZONA_APP}); }catch(e){ return new Date().toLocaleDateString("sv-SE"); } };
+/* auditoría 10 (R21-AUD-15/16): «hoy» se consulta en cada lectura del día del diario (FECHA); se recuerda por MINUTO del reloj: los
+   desfases horarios son de horas enteras, así que el día civil no puede cambiar dentro de un mismo minuto (exacto, no aproximado) */
+let HOY_MEMO = {min: NaN, v: ""};
+const hoyISO = () => { const t = Date.now(), mi = Math.floor(t / 60000); if(mi===HOY_MEMO.min) return HOY_MEMO.v; let v;
+  try{ v = new Date(t).toLocaleDateString("sv-SE", {timeZone: ZONA_APP}); }catch(e){ v = new Date(t).toLocaleDateString("sv-SE"); } HOY_MEMO = {min: mi, v}; return v; };
 const diaSemanaHoy = () => (new Date(hoyISO()+"T12:00:00").getDay()+6)%7;
 /* FASE3-MOTOR-INICIO · QA fase 3 (docs/QA_FASE_3.md). Reglas de dinero, fechas civiles y estados del plan como funciones
    PURAS (sin pantalla ni estado global): se prueban solas en tests/test_qa_fase3.py y qa/fase3/matriz.mjs.
@@ -1608,7 +1612,11 @@ function vinculaDueno(){
 }
 addEventListener("pagehide", guardaPendienteYa);
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="hidden") guardaPendienteYa();
-  else if(document.visibilityState==="visible"){ const f = FECHA; alineaFechaHoy(); if(FECHA!==f) render(); } });   // AUD9-N5: al volver a la pestaña otro día
+  else if(document.visibilityState==="visible"){ const h0 = HOY_DEL_DIARIO; alineaFechaHoy(); if(HOY_DEL_DIARIO!==h0 && !$("#modal")) render(); } });   // AUD9-N5: al volver a la pestaña otro día · R21-AUD-15: también si solo cambió el día (lo que vence, la compra)
+/* auditoría 10 (R21-AUD-15 y 16): con la pestaña A LA VISTA al pasar la medianoche no llega ningún evento: cada 30 segundos se mira
+   el día civil y, si cambió, la pantalla se vuelve a dibujar (el diario que estaba en «hoy» pasa al día nuevo; la compra y lo que
+   vence se recalculan). Con una ventana abierta no se toca: esa ventana pregunta al guardar (R21-AUD-16). */
+setInterval(()=>{ try{ if(document.visibilityState!=="visible" || hoyISO()===HOY_DEL_DIARIO || $("#modal")) return; alineaFechaHoy(); render(); }catch(_){} }, 30000);
 
 /* ---------- cálculos ---------- */
 function alimento(id){ return S.alimentos.find(a=>a.id===id); }
@@ -2003,13 +2011,22 @@ function totalesRegistro(fecha){
 
 /* ---------- navegación ---------- */
 let TAB = "hoy";
-let FECHA = hoyISO();
+/* auditoría 10 (R21-AUD-15 y 16): FECHA (el día que muestra el diario) ya NO es una memoria de «hoy». Era una variable con la
+   fecha de cuando se abrió o dibujó la pantalla: con la pestaña abierta (o dormida) pasada la medianoche, todo lo que la leía
+   antes de volver a dibujar —la compra de la semana, lo que vence, lo que se anotaba— usaba el día anterior (una pestaña del
+   lunes 4 calculaba el lunes 11 la semana del 4: $0 en vez de $500). Ahora se guarda solo la fecha ELEGIDA por la persona
+   (‹ Anterior / Siguiente ›, otra fecha); sin elección, FECHA ES hoy en cada lectura. Asignar hoy vuelve a «hoy». */
+let FECHA_ELEGIDA = null;
+Object.defineProperty(globalThis, "FECHA", {configurable: true, enumerable: true,
+  get(){ return FECHA_ELEGIDA==null ? hoyISO() : FECHA_ELEGIDA; },
+  set(v){ const x = String(v==null ? "" : v); FECHA_ELEGIDA = !/^\d{4}-\d{2}-\d{2}$/.test(x) || x===hoyISO() ? null : x; }});
 /* auditoría 9 (bloque E, AUD9-N5): FECHA (el día que muestra el diario) es una memoria de «hoy». Con la pestaña abierta pasada la
    medianoche seguía en el día anterior: lo que se anotaba a la mañana quedaba con la fecha de ayer (y contaba en el presupuesto y
    la despensa de ese día). Ahora, si el diario estaba en «hoy» y el día cambió, pasa al día nuevo; si la persona eligió otro día
    con «‹ Anterior / Siguiente ›», se respeta su elección. */
-let HOY_DEL_DIARIO = FECHA;
-function alineaFechaHoy(){ const h = hoyISO(); if(h !== HOY_DEL_DIARIO){ if(FECHA === HOY_DEL_DIARIO) FECHA = h; HOY_DEL_DIARIO = h; } }
+/* R21-AUD-15/16: HOY_DEL_DIARIO es el día en que se dibujó la pantalla por última vez (para saber si quedó vieja); FECHA ya sigue sola */
+let HOY_DEL_DIARIO = hoyISO();
+function alineaFechaHoy(){ HOY_DEL_DIARIO = hoyISO(); }
 let SUBVISTA = null;
 
 const TABS = [
@@ -2562,8 +2579,14 @@ function vistaSemana(){
 }
 /* QA fase 3: compra estimada de la semana = total de la lista de compras (envases completos, ya descontada la… (detalle: docs/QA_FASE_3.md) */
 let COMPRA_MEMO = null, CALCULANDO_LISTA = 0, SIMULA_PLAN = 0;   // SIMULA_PLAN: cálculo de un plan que no es el tuyo (no guarda nada)
+/* auditoría 10 (R21-AUD-15): la compra depende del DÍA. La semana que se compra es la del día que mira el diario (lunes de FECHA) y
+   lo que sirve de la despensa depende de las fechas (un lote que vence el 10 no sirve para la comida del 11; los precios a granel
+   tienen vigencia). La clave no tenía fecha: una pestaña dormida desde el lunes 4 seguía mostrando $0 el lunes 11 aunque el lote
+   había vencido el 10 (el cálculo nuevo daba $500), y el diario puesto en otra semana mostraba la compra de la anterior. Ahora la
+   clave lleva el día civil de hoy en Chile (hoyISO: la fecha del calendario, no «24 horas después») y el lunes de la semana mirada;
+   los datos (despensa, reservas, compras, consumos, cambios de otra pestaña o equipo) ya entraban por VER_DATOS y las listas. */
 function compraEstimadaSemana(){
-  const clave = JSON.stringify([S.plan, S.despensa, S.compras, S.prefs.franjas, S.prefs.hogar, S.prefs.personas, VER_DATOS, idObj(S.precios), idObj(S.alimentos), idObj(S.recetas), typeof SW_ESTADO!=="undefined" ? SW_ESTADO : ""]);   // R19-AUD-21: versión, no cantidad
+  const clave = JSON.stringify([hoyISO(), lunesISO(FECHA), S.plan, S.despensa, S.compras, S.prefs.franjas, S.prefs.hogar, S.prefs.personas, VER_DATOS, idObj(S.precios), idObj(S.alimentos), idObj(S.recetas), typeof SW_ESTADO!=="undefined" ? SW_ESTADO : ""]);   // R19-AUD-21: versión, no cantidad
   if(COMPRA_MEMO && COMPRA_MEMO.clave===clave) return COMPRA_MEMO.r;
   let r;
   try{
@@ -12174,7 +12197,7 @@ function asignacionStock(plan){
   /* memo: misma fecha, mismo plan, misma despensa, mismas comidas del día, mismos precios y marcados = misma asignación */
   /* auditoría 7 (R19-AUD-21): la firma usa la VERSIÓN de los datos (cada guardado o dato recibido la sube) y la identidad de las
      listas, no su CANTIDAD: antes, cambiar un ingrediente de una receta o un precio sin cambiar cuántos hay devolvía la asignación vieja */
-  const propio = !plan, firma = propio ? FECHA + "|" + JSON.stringify(S.plan) + "|" + JSON.stringify(S.despensa) + "|" + (S.prefs.franjas||[]).join() + "|" + VER_DATOS + "|" + idObj(S.precios) + "|" + idObj(S.recetas) + "|" + idObj(S.alimentos) + "|" + JSON.stringify((S.compras||{}).marcados||[]) : null;
+  const propio = !plan, firma = propio ? hoyISO() + "|" + FECHA + "|" + JSON.stringify(S.plan) + "|" + JSON.stringify(S.despensa) + "|" + (S.prefs.franjas||[]).join() + "|" + VER_DATOS + "|" + idObj(S.precios) + "|" + idObj(S.recetas) + "|" + idObj(S.alimentos) + "|" + JSON.stringify((S.compras||{}).marcados||[]) : null;
   if(propio && ASIG_MEMO && ASIG_MEMO.v===firma) return ASIG_MEMO.r;
   const p0 = S.plan, ie0 = ING_EXCLUIDAS, id0 = ING_DIAS; if(plan) S.plan = plan;
   let r;
