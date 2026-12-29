@@ -15,7 +15,8 @@ export default h => {
     S.alimentos = S.alimentos.filter(x=>x.id!==id).concat(Object.assign({id, cat:"Otros", kcal:150, prot:8, carb:10, gras:5, fib:1}, alim));
     __receta("qa4-r", "Plato QA4", [{alim:id, g:80}], "Almuerzo"); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
     const c = compatibilidad(receta("qa4-r")); if(!c.estricta) return "compatible";
-    const m = c.motivosEstrictos || []; return m.some(x=>/^(contiene|tiene|no es)\b|no te gusta|no lo come/.test(x)) ? "por restricción" : String(m[0]||"sin motivo").slice(0, 60); };
+    /* auditoría 9 (R20-AUD-05): lo HABITUAL de un plato sin composición declarada sale «puede contener X («plato» suele llevarlo…)», no «contiene» (eso es solo lo declarado); sigue siendo la regla de ESA alergia y la receta sigue sin ser compatible. Ver qa/fase3/regresion_r14/auditoria_9/CAMBIOS_PRUEBAS_HISTORICAS.md */
+    const m = c.motivosEstrictos || []; return m.some(x=>/^(contiene|tiene|no es)\b|no te gusta|no lo come|^puede contener [^(]+ \(«[^»]+» suele llevarlo/.test(x)) ? "por restricción" : String(m[0]||"sin motivo").slice(0, 60); };
   window.__p4 = ing => ({nombre:"Preparación casera QA4", origen:"personal", ingredientes: ing});
   window.__cat4 = async (ref, hog) => { await new Promise(ok=>cargaCatalogo(()=>ok())); const x = catPorId(ref); if(!x) return "sin catálogo";
     __h4(hog); S.alimentos = S.alimentos.filter(a=>a.ref!==ref); const id = desdeCatalogo(x); __receta("qa4-rc", "Plato QA4 catálogo", [{alim:id, g:80}], "Almuerzo");
@@ -56,8 +57,9 @@ export default h => {
     await caso("AUD4.2c alergia huevo: leche nevada, suspiro limeño → no compatibles por la alergia", W("huevo", ["leche nevada", "suspiro limeño"]), todos("por restricción"));
     await caso("AUD4.2d alergia maní: garrapiñada; alergia mariscos: curanto → no compatibles por la alergia",
       `()=>({a: __v4(__p4("garrapiñada"), {al:["maní"]}), b: __v4(__p4("curanto"), {al:["mariscos"]})})`, todos("por restricción"));
-    await caso("AUD4.2e CONTROL: tortilla de papas con trigo, leche descremada con huevo y almendras con maní siguen compatibles",
-      `()=>({a: __v4(__p4("tortilla de papas"), {al:["trigo"]}), b: __v4(__p4("leche descremada"), {al:["huevo"]}), c: __v4(__p4("almendras"), {al:["maní"]})})`, todos("compatible"));
+    /* auditoría 9 (R20-AUD-01/05): una mezcla nombrada SIN su lista («tortilla de papas», «almuerzo completo») no es una composición confirmada; el control da su lista para seguir probando que la regla de la alergia no la confunde. Ver qa/fase3/regresion_r14/auditoria_9/CAMBIOS_PRUEBAS_HISTORICAS.md */
+    await caso("AUD4.2e CONTROL: tortilla de papas (papa, huevo, aceite, cebolla) con trigo, leche descremada con huevo y almendras con maní siguen compatibles",
+      `()=>({a: __v4(__p4("tortilla de papas (papa, huevo, aceite, cebolla)"), {al:["trigo"]}), b: __v4(__p4("leche descremada"), {al:["huevo"]}), c: __v4(__p4("almendras"), {al:["maní"]})})`, todos("compatible"));
     // ── R16-AUD-03 · la regla «carne de X» tomaba también un ADJETIVO («carne asada» quitaba todo lo «asado») ──
     await caso("AUD4.3a exclusión «carne asada», «carne seca», «carne vegetal» → papas asadas, frutas secas y aceite vegetal siguen compatibles",
       `()=>({a: __v4(__p4("papas asadas, lechuga"), {ex:["carne asada"]}), b: __v4(__p4("frutas secas, avena"), {ex:["carne seca"]}), c: __v4(__p4("aceite vegetal, arroz"), {ex:["carne vegetal"]})})`, todos("compatible"));

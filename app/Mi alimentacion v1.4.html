@@ -4534,6 +4534,11 @@ const frescoSinEtiqueta = x => { const c = x && catPorId(x.al), nm = sinTildes([
   /* R12-08: la misma regla por palabra que lo manual; la marca declarada es etiqueta (como en lo manual) */
   const delCat = new Set(palabrasClase(c.n).flatMap(w=>[w, w+"s", w+"es", w.replace(/s$/, ""), w.replace(/es$/, "")]));
   if(muestraProceso(nm, delCat) || txtCampo(x.marca)) return false;
+  /* auditoría 9 (R20-AUD-07): también deja de ser «solo el alimento» si publica una VARIEDAD o un sabor que no es el alimento
+     («con camarón»), una TABLA NUTRICIONAL (es un envase con etiqueta) o un CÓDIGO DE BARRAS (es un envase) */
+  { const v = typeof variedadPublicada==="function" ? variedadPublicada(x) : txtCampo(x.variedad);
+    if(v && !palabrasClase(v).every(w=>delCat.has(w) || (typeof palabraNeutra==="function" && palabraNeutra(w)))) return false; }
+  if(txtCampo(x.ean).trim() || (Array.isArray(x.et) && x.et.length) || x.envasado===true) return false;
   /* 12.ª ronda (R11-06): un producto fresco que DECLARA ingredientes, marca o alérgenos ya no es «solo el alimento»: tiene etiqueta */
   if(txtCampo(x.ingredientes!=null ? x.ingredientes : x.ing) || txtCampo(x.alerg) || txtCampo(x.alergenos) || txtCampo(x.trazas)) return false;
   const pal = t => sinTildes(t||"").split(/[^a-z0-9ñ]+/).filter(Boolean), cat = new Set(pal(c.n).flatMap(w=>[w, w+"s", w+"es", w.replace(/s$/, ""), w.replace(/es$/, "")]));
@@ -4585,8 +4590,13 @@ function fichaPublicada(x){ const f = {};
   ["nombre","nombreOriginal","marca","ingredientes","alerg","alergenos","trazas"].forEach(c=>{ const v = c==="ingredientes" ? (x.ingredientes!=null ? x.ingredientes : x.ing) : x[c]; if(v!=null && txtCampo(v)!=="") f[c] = v; });
   { const v = variedadPublicada(x); if(v) f.variedad = v; }
   /* 12.ª ronda (R11-02): el envase publicado lleva SU unidad (g, ml o unidades); una unidad desconocida queda null (no se supone g) */
-  if(x.ean) f.ean = String(x.ean); if(n(x.tam) > 0){ f.envase = n(x.tam); f.envaseU = UNIDADES_ENV.includes(x.u) ? x.u : null; }
-  else if(x.envaseInvalido || (x.tam!=null && String(x.tam).trim()!=="")) f.envaseInvalido = true;
+  /* auditoría 9 (R20-AUD-09): número ESTRICTO (antes parseFloat: «500abc» = 500) y la marca de envase inválido que dejó la
+     normalización (normalizaProductoSW) se conserva aunque el tamaño ya se haya borrado */
+  const tam = typeof x.tam==="number" ? (isFinite(x.tam) ? x.tam : null) : typeof x.tam==="string" && /^\s*\d+(?:[.,]\d+)?\s*$/.test(x.tam) ? Number(x.tam.trim().replace(",", ".")) : null;
+  if(x.ean) f.ean = String(x.ean).trim();
+  if(x.envaseInvalido) f.envaseInvalido = true;
+  else if(tam > 0){ f.envase = tam; f.envaseU = ["g","ml","un"].includes(x.u) ? x.u : null; }
+  else if(x.tam!=null && String(x.tam).trim()!=="") f.envaseInvalido = true;
   return f; }
 /* ¿lo publicado agrega identidad, variedad o composición que el producto revisado no tiene? (marca y nombre original solo cuentan
    si el producto revisado los tenía DECLARADOS: si no se anotaron, son desconocidos y no se pueden contradecir) */
@@ -4595,11 +4605,13 @@ function publicaOtra(pub, a){ pub = pub || {};
   return !(contieneTxt(ident, pub.nombre) && (!txtCampo(a.nombreOriginal) || contieneTxt(ident, pub.nombreOriginal)) && (!txtCampo(a.marca) || contieneTxt(ident, pub.marca)) && contieneTxt(ident, pub.variedad)
     && contieneTxt(compo, pub.alerg) && contieneTxt(compo, pub.alergenos) && contieneTxt(compo, pub.ingredientes) && contieneTxt(a.trazas, pub.trazas)); }
 /* auditoría 7 (R19-AUD-09): lo que la tienda publica HOY con el MISMO código de barras (o la misma página) que el producto revisado */
-function publicadosMismoCodigo(a){ if(!a || !SW || !Array.isArray(SW.items)) return []; const ref = String(a.ref||"");
+function publicadosMismoCodigo(a){ if(!a || !SW || !Array.isArray(SW.items)) return [];
+  /* auditoría 9 (R20-AUD-06): la referencia se lee normalizada («EAN: 780…» = «ean:780…») */
+  const ref0 = String(a.ref||"").trim(), m = /^(ean|sw|off)\s*:\s*/i.exec(ref0), ref = m ? m[1].toLowerCase() + ":" + ref0.slice(m[0].length) : ref0;
   if(/^sw:/.test(ref)){ const x = swPorUrl(ref.slice(3)); return x ? [x] : []; }
   if(!/^ean:/.test(ref)) return [];
-  if(!SW._porEan){ SW._porEan = new Map(); SW.items.forEach(x=>{ if(x && x.ean){ const k = String(x.ean); if(!SW._porEan.has(k)) SW._porEan.set(k, []); SW._porEan.get(k).push(x); } }); }
-  return SW._porEan.get(ref.slice(4)) || []; }
+  if(!SW._porEan){ SW._porEan = new Map(); SW.items.forEach(x=>{ if(x && x.ean){ const k = String(x.ean).replace(/[\s-]+/g, ""); if(!SW._porEan.has(k)) SW._porEan.set(k, []); SW._porEan.get(k).push(x); } }); }
+  return SW._porEan.get(ref.slice(4).replace(/[\s-]+/g, "")) || []; }
 function fichaSeguridad(pub, a, nombreBase){
   pub = pub || {}; const f = {id:"__producto", cat: pub.cat || (a && a.cat) || "", nombreBase: txtCampo(nombreBase)};
   const src = a || pub;
@@ -4607,7 +4619,7 @@ function fichaSeguridad(pub, a, nombreBase){
   if(compConflictoVivo(src)) f.composicionConflicto = src.composicionConflicto;
   /* auditoría 6 (R18-AUD-07): la ficha lleva la PRESENTACIÓN de lo que se evalúa (la que publica la tienda o, si no la publica, la
      del registro de origen), para que evidenciaRevision compare la revisión con ella y no con «nada» */
-  const prPub = pub.envase > 0 ? {cant: n(pub.envase), u: UNIDADES_ENV.includes(pub.envaseU) ? pub.envaseU : null} : null, prSrc = presentacionDe(src);
+  const prPub = typeof pub.envase==="number" && isFinite(pub.envase) && pub.envase > 0 ? {cant: pub.envase, u: UNIDADES_ENV.includes(pub.envaseU) ? pub.envaseU : null} : null, prSrc = presentacionDe(src);
   if(prPub || prSrc) f.envase = prPub || prSrc;
   if(!a){ if(pub.etiquetaOk) f.etiquetaOk = pub.etiquetaOk; return f; }
   const otra = publicaOtra(pub, a);
@@ -4621,7 +4633,7 @@ function fichaSeguridad(pub, a, nombreBase){
   /* 11.ª ronda (R10-03): un envase DESCONOCIDO en la revisión no se da por igual al publicado: si la tienda informa el envase
      y la revisión no dice cuál se revisó, no se puede demostrar que sea ese producto (queda por revisar) */
   const otroEnvase = !!(pub.envaseInvalido || (pub.envase && !mismaPresentacion(prRev, {cant: pub.envase, u: pub.envaseU})));
-  const otroCodigo = !!(pub.ean && /^ean:/.test(String(a.ref||"")) && String(a.ref).slice(4)!==String(pub.ean));
+  const refEan = (/^\s*ean\s*:\s*(.*)$/i.exec(String(a.ref||"")) || [])[1], otroCodigo = !!(pub.ean && refEan!=null && refEan.replace(/[\s-]+/g, "")!==String(pub.ean).replace(/[\s-]+/g, ""));   // R20-AUD-06: normalizada
   /* auditoría 6 (R18-AUD-07): una ruta temporal NUNCA tiene más evidencia que el registro de origen: la revisión del alimento se
      aplica solo si es VIGENTE para el propio alimento (su composición, su producto y su presentación de hoy). Antes bastaba que la
      tienda no publicara el tamaño: la revisión de 500 g valía para el alimento que hoy es de 1 kg en la tienda, el menú barato y
@@ -4768,8 +4780,12 @@ function normalizaProductoSW(x){
   const p = F3.leePrecio(x.precio); if(p==null){ if(x.precio!=null) motivos.push("precio"); } x.precio = p;
   const nn = F3.leePrecio(x.normal); x.normal = nn!=null && p!=null && nn > p ? nn : null;
   const tj = F3.leePrecio(x.tarjeta); x.tarjeta = tj!=null && p!=null && tj < p ? tj : null;
-  x.tam = typeof x.tam==="number" && isFinite(x.tam) && x.tam > 0 ? x.tam : null; if(x.tam==null) motivos.push("tamaño");
-  if(!["g","ml","un"].includes(x.u)){ x.u = null; motivos.push("unidad"); }
+  /* auditoría 9 (R20-AUD-09): un tamaño o una unidad PUBLICADOS pero ilegibles («abc», 0, −5, «lb») no se convierten en «sin dato»:
+     quedan marcados (envaseInvalido). Antes se borraban y el producto parecía no publicar envase: la ficha tomaba el del registro y
+     una revisión antigua de 500 g volvía a valer */
+  const tam0 = x.tam, u0 = x.u, publicado = v => v!=null && String(v).trim()!=="";
+  x.tam = typeof x.tam==="number" && isFinite(x.tam) && x.tam > 0 ? x.tam : null; if(x.tam==null){ motivos.push("tamaño"); if(publicado(tam0)) x.envaseInvalido = true; }
+  if(!["g","ml","un"].includes(x.u)){ if(publicado(u0)) x.envaseInvalido = true; x.u = null; motivos.push("unidad"); }
   const pm = F3.leePrecio(x.pm); x.pm = pm; if(!["kg","l","un"].includes(x.med)) x.med = null;
   x.esc = Array.isArray(x.esc) ? x.esc.filter(e=>Array.isArray(e) && Number.isSafeInteger(e[0]) && e[0] > 1 && F3.leePrecio(e[1])!=null && p!=null && e[1] < p).map(e=>[e[0], F3.leePrecio(e[1])]) : null;
   x.disp = x.disp===0 || x.disp===false ? 0 : 1;
@@ -4795,6 +4811,10 @@ function cargaSuperWeb(){
           al: k.alimento != null ? f[k.alimento] : null, en: k.enlace != null ? f[k.enlace] : null,
           ean: k.ean != null ? f[k.ean] : null, et: k.etiqueta != null ? f[k.etiqueta] : null,
           esc: k.escalones != null ? f[k.escalones] : null};
+        /* auditoría 9 (R20-AUD-09): las señales de seguridad que publique la tienda (ingredientes, alérgenos, trazas, variedad, sabor,
+           nombre original) se conservan; antes la carga solo copiaba las columnas de precio y se perdían */
+        [["ingredientes","ingredientes"],["alergenos","alergenos"],["alerg","alerg"],["trazas","trazas"],["variedad","variedad"],["variante","variante"],["sabor","sabor"],["nombre_original","nombreOriginal"]]
+          .forEach(([c, campo])=>{ if(k[c]!=null && f[k[c]]!=null && String(f[k[c]]).trim()!=="") x[campo] = f[k[c]]; });
         normalizaProductoSW(x); x._n = normaliza(x.nombre + " " + x.marca); x.pk = porMedida(x); return x;
       });
       delete d.p; SW = d; SW_ESTADO = "listo"; if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear(); if(SUBVISTA==="super") render();   // R19-AUD-09: lo publicado hoy cambia la vigencia
@@ -9292,13 +9312,13 @@ const ALERGENO_PAL = {
   /* auditoría 7 (R19-AUD-06): los SULFITOS deben declararse en la etiqueta (Reglamento Sanitario de los Alimentos, art. 107,
      desde 10 mg/kg; pendiente de validación externa con el texto vigente): el metabisulfito, el bisulfito y el dióxido de azufre
      (E220 a E228) son sulfitos. Ese umbral es de ROTULACIÓN, no un umbral seguro para una persona alérgica */
-  "sulfitos":["sulfito","metabisulfito","bisulfito","dioxido de azufre","anhidrido sulfuroso","e220","e221","e222","e223","e224","e225","e226","e227","e228","sulfite","sulphite","metabisulfite","metabisulphite","sulfur dioxide","sulphur dioxide"],
+  "sulfitos":["sulfit","metabisulfit","bisulfit","dioxido de azufre","anhidrido sulfuroso","e220","e221","e222","e223","e224","e225","e226","e227","e228","sulphit","metabisulphit","sulfur","sulphur", /* auditoría 9 (R20-AUD-04): raíces (sulfito, sulfitos, «sulfitado», «sulfured», «sulfuroso»); antes «sulfitado» no calzaba con «sulfito» */ "azufrad"],
   "sésamo":["sesamo","tahini","tahina","sesame","hummus","humus","gomasio","halva","halvah","ajonjoli"]
 };
 /* Preparaciones y productos que llevan el alérgeno aunque su nombre no lo diga. Se buscan solo en los INGREDIENTES
    (un producto «Lasaña congelada»), no en el nombre de la receta: una receta casera «Panqueques de avena» dice lo que lleva. */
 const ALERGENO_PLATOS = {
-  "leche":["helado","ice cream","flan","bechamel","salsa blanca","alfredo","carbonara", /* auditoría 5 (R17-AUD-05) */ "chupe de"],
+  "leche":["helado","ice cream","flan","bechamel","salsa blanca","alfredo","carbonara", /* auditoría 5 (R17-AUD-05) */ "chupe de", /* auditoría 9 (R20-AUD-05): «crema de zapallo» (sopa) */ "sopa cremosa"],
   "huevo":["souffle","quiche","tostada francesa","french toast","merengue","meringue","flan","alioli","aioli","custard","natilla","tortita","croqueta","carbonara", /* auditoría 3 (R15-AUD-01) */ "leche asada", /* auditoría 4 (R16-AUD-02) */ "leche nevada","suspiro limeno",
     /* auditoría 5 (R17-AUD-05): en Chile la «tortilla de» verduras es una omelette; «tortillas de maíz/harina» no */ "salsa golf","berlin=","chorrillana","tortilla espanola","tortilla de papa","tortilla de acelga","tortilla de espinaca","tortilla de verdura","tortilla de zapallo","tortilla de poroto","tortilla de cebolla","tortilla de huevo"],
   "trigo":["barquillo","lasana","lasagna","noqui","gnocchi","raviol","ravioli","tortellini","empanada","pizza","sopaipilla","crutones","crouton","pretzel","cracker","croissant","bagel","biscuit","cookie","brownie","donut","doughnut","waffle","pancake","panqueque","queque","bizcocho","muffin","cerveza","beer","malta","malt","dumpling","wonton","wantan","gyoza","potsticker","tortita","croqueta","cake=", /* auditoría 3 (R15-AUD-01) */ "kuchen","alfajor","churro","picaron","chilenito","berlin=","torta=",
@@ -9405,7 +9425,11 @@ const subcatTabla = a => { const c = a && a.ref && typeof catPorId==="function" 
    dice leche) y el «queso americano» (queso fundido con sales emulsionantes). Una mezcla de alimentos simples que el nombre declara («Succotash (corn and limas), raw») o un alimento molido
    («coconut, creamed») NO entra: su composición se conoce. */
 const FORMULADO_TABLA = /\b(?:formulated|formulad[oa]s?|imitation|imitacion|substitutes?|sustitut[oa]s?|analogs?|analog[oa]s?|replacers?|replacement|reemplazos?|flavou?rs?|flavou?red|sabores|cream[- ]style|estilo crema|(?:oriental|ranch|italian|mexican|cajun|creole|southern|western|restaurant)[- ]style|estilo (?:oriental|ranchero|italiano|mexicano)|chili powder|chile en polvo|aji en polvo|eggnog|ponche de huevo|barbecue|\bbbq|barbacoa|teriyaki|chili con carne|beans?, chili|cheese, american|american cheese|queso,? americano|meatless|textured|texturizad[oa]s?|with (?:cheese|gravy|butter|cream|milk|eggs?|nuts|peanuts|chocolate|filling|breading|batter|noodles|pasta|meat|pork|beef|chicken|sauce|cream style corn)|con (?:queso|mantequilla|crema|leche|huevos?|chocolate|relleno|frutos secos|mani|fideos|carne|cerdo|salsa|choclo cremoso)|in (?:sauce|gravy|cream|tomato sauce|cheese sauce))\b/;
+/* auditoría 9 (R20-AUD-08): una entrada que dice que PUEDE TENER aditivos sin decir cuáles («may contain additives to retain
+   moisture»: camarón, abadejo, bacalao) o que los tiene sin nombrarlos («with additives») no tiene composición confirmada */
+const ADITIVO_INCIERTO = /\b(?:may (?:contain|have) additives?|with additives?|additives? (?:added|to retain)|puede (?:tener|contener) aditivos|con aditivos)\b/;
 const motivoElaboradoTabla = a => { const o = sinTildes(txtCampo(a.nombreOriginal)), t = sinTildes([a.nombre, a.nombreOriginal, a.variedad].map(txtCampo).join(" ")), sc = subcatTabla(a);
+  { const ma = t.match(ADITIVO_INCIERTO); if(ma) return "puede tener aditivos sin nombrarlos: «" + ma[0] + "»"; }
   if(SUBCAT_ELABORADA.has(sc) && !SIMPLE_EN_ELABORADA.test(o)) return "subcategoría «" + sc + "»";
   { const mf = t.match(FORMULADO_TABLA); if(mf) return "formulado o con otro ingrediente: «" + mf[0] + "»"; }
   let m = t.match(ELABORADO_TABLA); if(m) return "nombre: «" + m[0] + "»";
@@ -9424,10 +9448,19 @@ const procRe = () => PROC_RE || (PROC_RE = [PROCESADO, PROCESO_EXTRA].map(r=>new
    app no lo pone sola) y no prueba que sea casero: si el registro tiene una señal COMERCIAL (marca, código de barras, enlace de una
    tienda, ficha publicada o «envasado») es un producto y necesita la revisión de su etiqueta como cualquier otro. Antes, un
    producto envasado con origen personal y una lista de ingredientes quedaba como «preparación» sin revisión. */
-const senalComercial = a => !!a && (!!txtCampo(a.marca) || /^https?:/i.test(String(a.url||"")) || !!txtCampo(a.ean) || /^(?:ean:|sw:|off:)/.test(String(a.ref||"")) || a.envasado===true);
+/* auditoría 9 (R20-AUD-06): la señal comercial se lee NORMALIZADA. Antes bastaba escribirla de otra forma para perderla: ref
+   «EAN:…» (mayúsculas) o « ean: …», una URL con espacios al comienzo o sin «https://» («www.tienda.cl/…»), o el código en otro
+   campo de una importación («codigoBarras», «gtin», «upc», «barcode»): el registro «personal» quedaba como preparación propia sin
+   revisión de etiqueta. Esto no cambia los datos guardados: solo cómo se leen. */
+const CAMPOS_EAN = ["ean","EAN","codigoBarras","codigo_barras","codigoDeBarras","codigo_de_barras","gtin","GTIN","upc","UPC","barcode","codigoEan"], CAMPOS_URL = ["url","URL","enlace","link"], CAMPOS_MARCA = ["marca","Marca","brand"];
+const campoAlias = (a, ks) => { for(const k of ks){ const v = txtCampo(a && a[k]).trim(); if(v) return v; } return ""; };
+const pareceUrl = u => /^(?:https?:\/\/|www\.)/i.test(u) || /^[a-z0-9-]+(?:\.[a-z0-9-]+)+\/\S*/i.test(u);
+const refComercial = a => /^\s*(?:ean|sw|off)\s*:/i.test(String(a && a.ref || ""));
+const envasadoDeclarado = a => !!a && (a.envasado===true || a.envasado===1 || /^\s*(?:true|si|sí|1)\s*$/i.test(String(a.envasado==null ? "" : a.envasado)));
+const senalComercial = a => !!a && (!!campoAlias(a, CAMPOS_MARCA) || pareceUrl(campoAlias(a, CAMPOS_URL)) || !!campoAlias(a, CAMPOS_EAN) || refComercial(a) || envasadoDeclarado(a));
 const procesadoManual = a => { if(a.origen==="personal") return senalComercial(a); const t = sinTildes([a.nombre, a.nombreOriginal, a.variedad].map(txtCampo).join(" "));
   return muestraProceso(t) || !!txtCampo(a.marca) || CAT_PROCESADA.has(a.cat); };   // R12-08: la misma regla que la tienda
-const esEnvasado = a => !!a && (/^(ean:|sw:|off:)/.test(String(a.ref||"")) || a.envasado===true
+const esEnvasado = a => !!a && (refComercial(a) || envasadoDeclarado(a)
   || (a.id!=="__producto" && (tablaVerificada(a) ? (compuestoTabla(a) || !!txtCampo(a.marca)) : procesadoManual(a))));   // R13-AUD A.3: en la tabla, la categoría no es evidencia; el producto compuesto sí
 /* 13.ª ronda (R12-02): CLASIFICACIÓN EXPLÍCITA DE LA COMPOSICIÓN de cada alimento. Antes era implícita («simple salvo que el
    nombre muestre proceso»): «Pollo rebozado», «Pollo inyectado», «Pechuga reconstituida», «Bocaditos crocantes» o una
@@ -9496,26 +9529,99 @@ const partesIng = t => { const sub = []; let u = t, prev;
   do { prev = u; u = u.replace(/[(\[]([^()\[\]]*)[)\]]/g, (m, c)=>{ sub.push(c); return " \u0001" + (sub.length - 1) + "\u0002 "; }); } while(u!==prev);
   const vuelve = x => x.replace(/\u0001(\d+)\u0002/g, (m, i)=>"(" + vuelve(sub[+i]) + ")");
   return u.split(/[,;\n\/+&]+|\s+y\s+|\s+e\s+|\s+con\s+/).map(x=>vuelve(x).trim()).filter(Boolean); };
+/* auditoría 9 (R20-AUD-02): VARIOS PARÉNTESIS y paréntesis ANIDADOS. Antes se tomaba todo lo que había entre el PRIMER «(» y el
+   ÚLTIMO «)»: «salsa (tomate) (?)» se leía como un solo grupo «tomate) (?» y el «?» se perdía (la lista quedaba confirmada). Ahora
+   cada ingrediente se separa en su CABEZA (lo que va fuera de paréntesis) y sus GRUPOS (cada paréntesis de primer nivel, con lo
+   anidado adentro), y cada grupo se clasifica entero. Un paréntesis sin abrir o sin cerrar no se puede leer: no es una lista. */
+const parentesisOk = t => { let d = 0; for(const ch of String(t)){ if(ch==="(" || ch==="[") d++; else if(ch===")" || ch==="]"){ if(--d < 0) return false; } } return d===0; };
+const trozaIng = x => { let d = 0, cab = "", g = ""; const grupos = [];
+  for(const ch of String(x)){ if(ch==="(" || ch==="["){ if(d++ > 0) g += ch; }
+    else if(ch===")" || ch==="]"){ if(--d===0){ grupos.push(g); g = ""; cab += " "; } else g += ch; }
+    else if(d===0) cab += ch; else g += ch; }
+  return {cab: cab.replace(/\s+/g, " ").trim(), grupos}; };
+/* auditoría 9 (R20-AUD-04): CÓDIGOS DE ADITIVOS. El mismo aditivo se escribe «E223», «E-223», «E 223», «E.223», «INS 223» o
+   «INS-223» (Sistema Internacional de Numeración del Codex, CXG 36-1989; el «E» es la forma europea del mismo número). Se
+   escriben todos como «e223» antes de leer una lista o buscar un alérgeno (sulfitos = E220 a E228). Validación externa pendiente
+   del listado vigente del Codex y del Reglamento Sanitario de los Alimentos. */
+const normaCodigos = t => String(t==null ? "" : t).replace(/(^|[^a-z0-9ñ])(?:e|ins)[\s.\-]*(\d{3,4})([a-f])?(?![a-z0-9ñ])/gi, (m, p, d, l)=>p + "e" + d + (l ? l.toLowerCase() : ""));
+const CODIGO_E = /^e\d{3,4}[a-f]?$/;
+/* auditoría 9 (R20-AUD-01): una palabra que la app NO conoce no es un alimento identificado. Vocabulario FIJO (no depende de que
+   el catálogo esté cargado: el resultado no puede cambiar según lo que se abrió antes): alimentos, alérgenos y platos de la app
+   (vocabBase) y estas palabras comunes de las listas de ingredientes. Lo que no está aquí queda «no se sabe qué es». */
+const ING_ETIQUETA = new Set(("agua sal azucar aceite harina levadura vinagre almidon maicena fecula polvo hornear bicarbonato sodio potasio calcio "
+  + "hierro zinc magnesio vitamina vitaminas cacao vainilla vainillina canela clavo comino pimienta merken paprika curry laurel tomillo "
+  + "nuez moscada curcuma jengibre anis hinojo cardamomo azafran mostaza oliva girasol maravilla canola maiz raps palma coco vegetal "
+  + "leche suero lactosa caseinato dextrosa glucosa fructosa sacarosa maltosa miel jarabe maltodextrina melaza panela chancaca "
+  + "edulcorante sucralosa stevia estevia sacarina aspartamo acesulfamo eritritol xilitol sorbitol maltitol "
+  + "acido citrico ascorbico lactico acetico malico tartarico fosforico sorbico benzoico "
+  + "lecitina goma xantica guar arabiga garrofin pectina gelatina colapez agar carragenina celulosa alginato "
+  + "sorbato benzoato propionato nitrito nitrato fosfato difosfato trifosfato polifosfato citrato carbonato cloruro sulfato acetato lactato "
+  + "glutamato inosinato guanilato metabisulfito bisulfito sulfito "
+  + "caramelo clorofila betacaroteno carmin cochinilla antocianina riboflavina tartrazina "
+  + "tomate cebolla ajo pimenton zanahoria papa camote zapallo choclo arveja poroto lenteja garbanzo haba "
+  + "arroz avena quinoa trigo cebada centeno espelta mijo sorgo amaranto trigo sarraceno "
+  + "pollo pavo vacuno cerdo cordero carne pescado huevo clara yema "
+  + "semola semolina germen salvado gluten fibra proteina concentrado aislado hidrolizado extracto esencia jugo zumo pulpa cascara "
+  + "fideos tallarines spaghetti espagueti tallarin "
+  + "perita italiana graneado graneada pelado pelada entero entera molido molida rallado rallada picado picada trozado trozada "
+  + "fresco fresca cocido cocida crudo cruda natural tostado tostada deshidratado deshidratada seco seca liofilizado "
+  + "integral refinado refinada blanco blanca negro negra rojo roja verde amarillo amarilla morado dulce salado salada "
+  + "extra virgen fino fina grueso gruesa yodado yodada marina mineral potable purificada filtrada gasificada carbonatada "
+  + "descremado descremada semidescremado semidescremada condensada evaporada pasteurizado pasteurizada "
+  + "enriquecido enriquecida fortificado fortificada sin con de del en para tipo trozos hojas granos grano semillas semilla "
+  + "rodajas cubos laminas tiras polvo hojuelas copos "
+  + "limon naranja manzana pera uva frutilla durazno pina mango platano banana kiwi "
+  /* palabras comunes que faltaban (medido en la auditoría 9 con 168 palabras de recetas caseras: 23 no se reconocían) */
+  + "fruta pasa orejon datil pimiento burgol bulgur frito frita hervido hervida salteado salteada horneado horneada plancha vapor "
+  + "cubitos cortado cortada batido batida color").split(" ").filter(Boolean));
+const palabraIngConocida = w => { if(!w || w.length <= 2 || CODIGO_E.test(w) || /^\d/.test(w) || (typeof palabraNeutra==="function" && palabraNeutra(w))) return true;
+  const vb = typeof vocabBase==="function" ? vocabBase() : new Set(), vs = [w, w.replace(/es$/, ""), w.replace(/s$/, ""), typeof singularR==="function" ? singularR(w) : w];
+  return vs.some(x=>ING_ETIQUETA.has(x) || vb.has(x)); };
+/* auditoría 9 (R20-AUD-01/05): un ingrediente que nombra un PRODUCTO HECHO DE VARIAS COSAS (un plato, una salsa, un embutido, una
+   galleta, un vino) sin su propia lista entre paréntesis es un compuesto de composición incompleta, no una composición
+   confirmada: «Arroz, mayonesa» o «Arroz, salsa tártara». Las palabras salen de las mismas listas de platos y de productos que
+   «suelen llevar» un alérgeno (ALERGENO_PLATOS y PUEDE_CONTENER) y de unos pocos productos más. */
+const COMPUESTO_EXTRA = ["mayonesa","mayo=","ketchup","catsup","mostaza","pesto","margarina","aderezo","alino","embutido","fiambre","pan=","panes","marraqueta","hallulla","tortilla","masa","manjar","nutella","salsa","vino","licor","cerveza","chocolate","galleta","cereal","granola","caldo","sopa","pure","mermelada","jalea","postre","relleno","cobertura","glaseado","bano","premezcla","sazonador","salsa inglesa"];
+let COMPUESTO_NOMBRE_L = null;
+const compuestoPorNombre = y => { COMPUESTO_NOMBRE_L = COMPUESTO_NOMBRE_L || [...new Set([].concat(typeof ALERGENO_PLATOS!=="undefined" ? Object.values(ALERGENO_PLATOS).flat() : [],
+    /* lo que solo «puede llevar sulfitos» (pasas, frutas secas, huesillos) es UNA fruta, no una mezcla: su aviso es el de sulfitos */
+    typeof PUEDE_CONTENER!=="undefined" ? PUEDE_CONTENER.filter(x=>!(x[1].length===1 && x[1][0]==="sulfitos")).flatMap(x=>x[0]) : [], COMPUESTO_EXTRA).map(sinTildes))];
+  return contienePalabra(" " + y + " ", COMPUESTO_NOMBRE_L); };
+/* alimentos de un solo ingrediente que se nombran como un compuesto («crema de leche», «pasta de tomate») */
+const COMPUESTO_SIMPLE = /^(?:crema (?:de leche|acida|espesa|para batir)|pasta de tomate|pure de tomate|concentrado de tomate|leche (?:en polvo|condensada|evaporada|descremada|semidescremada|entera|cultivada)|vinagre (?:de )?(?:vino|manzana|arroz|frutas?)(?: (?:blanco|tinto))?)$/;
 function claseIngrediente(x0){
-  const subM = /\(([^]*)\)/.exec(x0), sub = subM ? partesIng(subM[1]) : [];
-  let x = x0.replace(/\([^]*\)/g, " ").replace(/[\[\].:*·_-]+/g, " ").replace(/\s+/g, " ").trim();
-  if(DUDA_ING.test(" " + x0.replace(/[().:*·-]+/g, " ").replace(/\s+/g, " ") + " ")) return {txt: x0, clase:"desconocido"};
+  /* un paréntesis sin cerrar, o un signo de pregunta, dicen que no se sabe qué es */
+  if(!parentesisOk(x0) || /\?/.test(x0)) return {txt: x0, clase:"desconocido"};
+  const {cab, grupos} = trozaIng(x0), sub = grupos.flatMap(partesIng);
+  let x = cab.replace(/[\[\].:*·_-]+/g, " ").replace(/\s+/g, " ").trim();
+  if(DUDA_ING.test(" " + x0.replace(/[()\[\].:*·-]+/g, " ").replace(/\s+/g, " ") + " ")) return {txt: x0, clase:"desconocido"};
+  const subOk = grupos.length > 0 && sub.length > 0 && sub.every(s=>{ const c = claseIngrediente(s).clase; return c==="simple" || c==="compuesto_conocido"; });
   let y = x, z; while((z = y.replace(VAGO_ING, ""))!==y && z) y = z;
-  if(!/[a-zñ]{3,}/.test(y) && !sub.length) return {txt: x0, clase:"desconocido"};
+  if(!/[a-zñ]{3,}/.test(y) && !CODIGO_E.test(y)) return {txt: x0, clase: grupos.length ? (subOk ? "compuesto_conocido" : "compuesto_desconocido") : "desconocido"};
+  if(CODIGO_E.test(y)) return {txt: x0, clase:"simple"};   // un aditivo identificado por su número
   if(/\betc\b|\bentre otros\b|\by otros\b/.test(x)) return {txt: x0, clase:"compuesto_desconocido"};
   const ws = y.split(" ").filter(w=>w && !/^(?:de|del|la|el|los|las|a|al|en|tipo)$/.test(w)), cabeza = ws[0] || "";
-  const subOk = sub.length && sub.every(s=>{ const c = claseIngrediente(s).clase; return c==="simple" || c==="compuesto_conocido"; });
-  if(COMODIN_ING.test(y) || GENERICO_ING.test(cabeza)) return {txt: x0, clase: subOk ? "compuesto_conocido" : "compuesto_desconocido"};
-  if(COMPUESTO_ING.test(y) || COMPUESTO_ING.test(cabeza) || /^(?:mezclas?|mix|blend)$/.test(cabeza)){
-    // «salsa de tomate» o «mezcla de arroz» dicen qué es; «salsa», «salsa de la abuela», «mezcla de especias» o «relleno especial» no
-    const resto = ws.slice(1).filter(w=>!GENERICO_ING.test(w) && !COMPUESTO_ING.test(w));
-    return {txt: x0, clase: subOk || (resto.length && !DUENO_ING.test(" " + x + " ")) ? "compuesto_conocido" : "compuesto_desconocido"}; }
-  if(sub.length) return {txt: x0, clase: subOk ? "compuesto_conocido" : "compuesto_desconocido"};
+  if(COMODIN_ING.test(y) || GENERICO_ING.test(cabeza)){
+    /* «conservante e223»: la clase seguida SOLO de códigos de aditivo dice cuál es */
+    const conCodigo = ws.length > 1 && ws.slice(1).every(w=>CODIGO_E.test(w));
+    return {txt: x0, clase: subOk || conCodigo ? "compuesto_conocido" : "compuesto_desconocido"}; }
+  if(COMPUESTO_SIMPLE.test(y)) return {txt: x0, clase:"simple"};
+  /* auditoría 9 (R20-AUD-01): un compuesto (salsa, masa, relleno, plato, producto) es CONOCIDO solo con su lista completa entre
+     paréntesis. Antes «salsa de tomate» o «salsa tártara» contaban como conocidos por nombrar algo después de la clase: la
+     composición del resto (huevo de la tártara, azúcar, almidón…) no estaba declarada */
+  /* una MEZCLA que nombra lo que mezcla («mezcla de arroz y quínoa») declara su composición: cada parte debe ser un alimento conocido */
+  if(/^(?:mezclas?|mix|blend)$/.test(cabeza)){ const resto = ws.slice(1).filter(w=>!GENERICO_ING.test(w) && !COMPUESTO_ING.test(w));
+    return {txt: x0, clase: subOk || (resto.length && resto.length===ws.length - 1 && resto.every(palabraIngConocida) && !compuestoPorNombre(resto.join(" ")) && !DUENO_ING.test(" " + x + " ")) ? "compuesto_conocido" : "compuesto_desconocido"}; }
+  if(COMPUESTO_ING.test(y) || COMPUESTO_ING.test(cabeza) || compuestoPorNombre(y)) return {txt: x0, clase: subOk ? "compuesto_conocido" : "compuesto_desconocido"};
+  if(grupos.length) return {txt: x0, clase: subOk ? "compuesto_conocido" : "compuesto_desconocido"};
+  /* auditoría 9 (R20-AUD-01): «simple» exige que CADA palabra sea un alimento o ingrediente conocido («Arroz, xyzqua» no) */
+  if(!ws.every(palabraIngConocida)) return {txt: x0, clase:"desconocido"};
   return {txt: x0, clase:"simple"}; }
 function listaIngredientes(v){
-  const t = sinTildes(txtCampo(v)); if(!t) return {ok:false, motivo:"vacía"};
+  const t = normaCodigos(sinTildes(txtCampo(v))); if(!t.trim()) return {ok:false, motivo:"vacía"};
   /* auditoría 2 (R14-AUD-06): «pollo con salsa», «pollo + salsa» o «salsa casera» esconden un compuesto sin decir cuál: «con», «+» y
      «&» separan ingredientes, y un calificativo vago al final («casera», «varias», «naturales», «al gusto»…) no lo identifica */
+  if(!parentesisOk(t)) return {ok:false, motivo:"un paréntesis sin abrir o sin cerrar: no se puede leer la lista"};   // auditoría 9 (R20-AUD-02)
   const crudos = partesIng(t);
   if(!crudos.length) return {ok:false, motivo:"vacía"};
   if(!textoLegible(t)) return {ok:false, motivo:"letras que no se pueden leer"};   // AUD.3
@@ -9689,10 +9795,14 @@ const procedenciaRevision = (r, a) => !!(r && typeof r==="object" && typeof r.eq
    el alimento tiene hoy otra presentación, tampoco. La huella se compara con la que se guardó (no se recalcula para
    calzar); un cambio solo de formato (mayúsculas, tildes, espacios) no invalida una revisión nueva (versión normalizada). */
 const UNIDADES_ENV = ["g","ml","un"];
-const presentacionRevisada = r => r && typeof r==="object" && n(r.envase) > 0 && UNIDADES_ENV.includes(r.envaseU) ? {cant: n(r.envase), u: r.envaseU} : null;
+/* auditoría 9 (R20-AUD-09): CONTRATO NUMÉRICO ESTRICTO de la presentación: un número finito, o un texto SOLO con dígitos (con coma o
+   punto decimal). Antes se leía con parseFloat: «500abc», «5e2», «500 g» o [500] valían 500 g y demostraban el envase revisado */
+const numEstricto = v => typeof v==="number" ? (isFinite(v) ? v : null) : typeof v==="string" && /^\s*\d+(?:[.,]\d+)?\s*$/.test(v) ? Number(v.trim().replace(",", ".")) : null;
+const presentacionRevisada = r => r && typeof r==="object" && numEstricto(r.envase) > 0 && UNIDADES_ENV.includes(r.envaseU) ? {cant: numEstricto(r.envase), u: r.envaseU} : null;
 const presentacionDe = a => { if(!a) return null; const e = a.envase;
-  if(e && typeof e==="object") return n(e.cant) > 0 && UNIDADES_ENV.includes(e.u) ? {cant: n(e.cant), u: e.u} : null;
-  return n(a.gramosPorUnidad) > 0 ? {cant: n(a.gramosPorUnidad), u: a.unidadMedida==="ml" ? "ml" : "g"} : null; };
+  if(e && typeof e==="object" && !Array.isArray(e)) return numEstricto(e.cant) > 0 && UNIDADES_ENV.includes(e.u) ? {cant: numEstricto(e.cant), u: e.u} : null;
+  if(Array.isArray(e) || typeof e==="number" || (typeof e==="string" && e.trim())) return null;   // un envase que no es {cant, u} no es legible
+  return numEstricto(a.gramosPorUnidad) > 0 ? {cant: numEstricto(a.gramosPorUnidad), u: a.unidadMedida==="ml" ? "ml" : "g"} : null; };
 const mismaPresentacion = (p, q) => !!(p && q && p.u===q.u && Math.abs(p.cant - q.cant) <= 0.5);
 const normCompN = v => Array.isArray(v) ? v.map(x=>sinTildes(x).replace(/\s+/g," ").trim()).filter(Boolean) : sinTildes(v==null ? "" : v).replace(/\s+/g," ").trim();
 const versionComposicionN = a => "n1:" + hashTxt(JSON.stringify(conVariedad(Object.fromEntries(COMP_CAMPOS.map(c=>[c, normCompN(a && a[c])])), a, normCompN)));
@@ -9708,9 +9818,14 @@ function evidenciaRevision(a){
   if(r.ref!=null && r.ref!==(a.ref||"")) return {valida:false, motivo:"otro producto (código o referencia)"};
   /* auditoría 7 (R19-AUD-09): si la tienda publica HOY, con el mismo código, otra variedad o composición («con maní»), la revisión
      del envase anterior no demuestra lo que se compraría: no vale en ninguna ruta (tampoco en las recetas ni en las sustituciones) */
-  if(a.id!=="__producto"){ const otro = (typeof publicadosMismoCodigo==="function" ? publicadosMismoCodigo(a) : []).find(x=>publicaOtra(fichaPublicada(x), a));
+  const pubsHoy = a.id!=="__producto" && typeof publicadosMismoCodigo==="function" ? publicadosMismoCodigo(a) : [];
+  if(pubsHoy.length){ const otro = pubsHoy.find(x=>publicaOtra(fichaPublicada(x), a));
     if(otro) return {valida:false, motivo:"la tienda publica hoy, con el mismo código, otra variedad o composición («" + txtCampo([otro.nombre, variedadPublicada(otro)].filter(Boolean).join(" · ")).slice(0, 80) + "»)"}; }
   if(esEnvasado(a)){ const pr = presentacionRevisada(r); if(!pr) return {valida:false, motivo:"la revisión no dice qué presentación (tamaño y unidad del envase) se revisó"};
+    /* auditoría 9 (R20-AUD-09): si la tienda publica HOY, con el mismo código, un envase ilegible u otra presentación, la revisión
+       no demuestra lo que se compraría, en NINGUNA ruta (antes solo en las de la tienda: las recetas y sustituciones la usaban) */
+    if(pubsHoy.some(x=>{ const f = fichaPublicada(x); return f.envaseInvalido || (f.envase > 0 && !mismaPresentacion(pr, {cant: f.envase, u: f.envaseU})); }))
+      return {valida:false, motivo:"la tienda publica hoy, con el mismo código, un envase ilegible u otra presentación"};
     /* auditoría 7 (R19-AUD-10): una presentación de HOY desconocida, ilegible o borrada no demuestra que sea la revisada (antes
        «sin presentación hoy» = la revisión seguía valiendo: bastaba con dañar o borrar el envase para conservarla) */
     const hoy = presentacionDe(a); if(!hoy) return {valida:false, motivo:"la presentación de hoy es desconocida o ilegible: no demuestra que sea el envase revisado"};
@@ -9747,7 +9862,14 @@ const AMBIGUO_RE = [
   [/\b(almond|coconut|soy|soya|peanut|cashew|hazelnut)\s+(?:butter|cream|cheese|yogurt)\b/g, "$1 spread"],
   [/\bcocoa\s+butter\b/g, "cocoa fat"],
   [/\bnuez\s+moscada\b/g, "moscada"],
-  [/\b(?:estilo crema|cream[\s-]+style|choclo cremoso)\b/g, "estilo cremoso"],   // R19-AUD-08: «maíz estilo crema» no declara leche (queda por revisar: es formulado)
+  [/\b(?:estilo crema|cream[\s-]+style)\b/g, "estilo cremoso"],   // R19-AUD-08: «maíz estilo crema» no declara leche (queda por revisar: es formulado)
+  /* auditoría 9 (R20-AUD-03): la regla quitaba la palabra engañosa Y el alimento: «choclo cremoso» quedaba «estilo cremoso» y quien
+     excluye el choclo (o el maíz) ya no estaba protegido. Se quita solo «cremoso» como leche; el choclo se CONSERVA */
+  [/\bchoclo cremoso\b/g, "choclo estilo cremoso"],
+  /* auditoría 9 (R20-AUD-05): «crema de zapallo» (de espárragos, de choclo…) es una SOPA: suele llevar leche, pero no la declara.
+     Se lee como «sopa cremosa de …» (un plato que suele llevar leche: queda por confirmar, no «contiene leche»). «Crema de leche»,
+     «crema de nata» o «crema de queso» siguen siendo leche */
+  [/\bcrema\s+de\s+(?!(?:leche|nata|queso|batir|vaca|cabra)\b)(?=[a-zñ])/g, "sopa cremosa de "],
   [/\bpan[\s-]+(fried|broiled|browned|seared|roasted|frying|cooked)\b/g, "sarten $1"],
   [/\bqueso\s+de\s+(?:cabeza|chancho|cerdo)\b/g, "fiambre de cerdo"],
   [/\bleche\s+de\s+tigre\b/g, "jugo de ceviche de pescado"]];
@@ -9756,8 +9878,9 @@ const AMBIGUO_RE = [
    texto: se recuerda en una memoria acotada (se vacía al pasar de 20.000 textos). Mismo resultado, menos trabajo. */
 const AMBIGUO_PISTA = /\b(?:leche|bebida|yogur|yoghurt|mantequilla|manteca|crema|queso|manjar|milk|butter|cream|cheese|yogurt|cocoa|nuez|estilo|choclo|pan)\b/;
 const DESAMB_MEMO = new Map();
-const desambigua0 = t => AMBIGUO_RE.reduce((x, [re, r])=>x.replace(re, r), String(t||""));
-const desambigua = t => { const s = String(t||""); if(!AMBIGUO_PISTA.test(s)) return s;
+/* auditoría 9 (R20-AUD-04): antes de las reglas, los códigos de aditivos se escriben de una sola forma («INS 223» → «e223») */
+const desambigua0 = t => AMBIGUO_RE.reduce((x, [re, r])=>x.replace(re, r), normaCodigos(String(t||"")));
+const desambigua = t => { const s = normaCodigos(String(t||"")); if(!AMBIGUO_PISTA.test(s)) return s;
   let r = DESAMB_MEMO.get(s); if(r === undefined){ r = desambigua0(s); if(DESAMB_MEMO.size >= 20000) DESAMB_MEMO.clear(); DESAMB_MEMO.set(s, r); }
   return r; };
 function textoIngredientes(rec, busca = alimento, conNombre = true){
@@ -10024,6 +10147,19 @@ function restriccionesHogar(){
   return [{nombre:null, alergias: partesRestriccion(pr.alergias), estilo: pr.estilo||"", excluye: partesRestriccion(pr.disgustos, true)}]
     .concat((typeof miembrosHogar==="function" ? miembrosHogar() : []).filter(m=>!m.titular).map(m=>({nombre: nombreMiembro(m), alergias: partesRestriccion(m.alergias), estilo: m.estilo||"", excluye: partesRestriccion(m.excluye, true)})));
 }
+/* auditoría 9 (hallazgo propio AUD9-N1, misma causa que R20-AUD-05): una lista declarada dice si el plato lleva algo SOLO por lo que
+   declara. Si lo que «puede llevar» el alérgeno es un INGREDIENTE de esa lista sin su propia composición entre paréntesis («avena,
+   pasas» o «lechuga, vinagre de vino» con alergia a sulfitos), la lista no dice si ESE ingrediente lo lleva: el aviso se mantiene.
+   Antes la lista completa apagaba el aviso aunque la palabra estuviera dentro de ella. Con su composición («pasas (uva)») manda lo
+   declarado. */
+const enIngredienteAbierto = (a, pp) => { const t = normaCodigos(sinTildes(txtCampo(a && a.ingredientes))); if(!t.trim() || !parentesisOk(t)) return false;
+  return partesIng(t).some(x=>{ const {cab, grupos} = trozaIng(x); return !grupos.length && contienePalabra(" " + cab.replace(/[\[\].:*·_-]+/g, " ") + " ", pp); }); };
+/* auditoría 9 (R20-AUD-05): ¿algún ingrediente es un plato que suele llevar el alérgeno, SIN composición declarada ni revisada? */
+const platoHabitual = (rec, busca, platos, al) => { for(const i of (rec.ing||[])){ const a = busca(i.alim); if(!a) continue;
+    const t = textoIngredientes({ing:[i]}, busca, false), p = platos.find(x=>contienePalabra(t, [x])); if(!p) continue;
+    if((clasificaComposicion(a).clase==="preparacion" && !enIngredienteAbierto(a, [p])) || (esEnvasado(a) && etiquetaCubre(a, al))) continue;   // lo declarado o revisado manda
+    return p.replace(/=$/, ""); }
+  return null; };
 function compatibilidad(rec, busca = alimento){   // busca: para revisar recetas del recetario sin agregarlas
   const pr = S.prefs, motivos = [];
   const txt = textoIngredientes(rec, busca), txtIng = textoIngredientes(rec, busca, false);
@@ -10036,15 +10172,21 @@ function compatibilidad(rec, busca = alimento){   // busca: para revisar recetas
   quienes.forEach(q=>(q.alergias||[]).forEach(al=>{
     const k = sinTildes(al), ll = llaveAlergia(al);   // auditoría 2 (R14-AUD-04): «Huevos», «Lácteos», «Mariscos»
     const pal = palAlergia(al), platos = ALERGENO_PLATOS[al] || ALERGENO_PLATOS[k] || (ll && ALERGENO_PLATOS[ll]) || [];
-    if(contienePalabra(txt, pal) || contienePalabra(txtIng, platos) || (rec.ing||[]).some(i=>alergenoPorCategoria(busca(i.alim), ll))) motivos.push("contiene "+al+de(q));
+    /* auditoría 9 (R20-AUD-05): un PLATO que suele llevar el alérgeno («tortilla de papa» → huevo, «flan» → leche, «sopa cremosa» →
+       leche) dice lo HABITUAL, no lo DECLARADO. Antes salía «contiene» aunque el alimento declarara su composición sin el alérgeno.
+       Ahora «contiene» sale solo de lo declarado (nombre, ingredientes, alérgenos o la categoría); el plato, si su composición no
+       está declarada ni revisada, deja la receta «sin confirmar» con el motivo de qué suele llevar. */
+    const plato = platos.length ? platoHabitual(rec, busca, platos, al) : null;
+    if(contienePalabra(txt, pal) || (rec.ing||[]).some(i=>alergenoPorCategoria(busca(i.alim), ll))) motivos.push("contiene "+al+de(q));
     else if(txtTr && contienePalabra(txtTr, pal)) motivos.push("puede contener "+al+" (trazas declaradas en la etiqueta)"+de(q));
+    else if(plato) motivos.push("puede contener "+al+" («"+plato+"» suele llevarlo y su composición no está declarada; anota sus ingredientes o revisa su etiqueta)"+de(q));
     else PUEDE_CONTENER.forEach(([pp, als, nota, conNombre, varia])=>{   // conNombre: la palabra también vale en el nombre del plato
       /* 8.ª ronda: (1) la lista de alérgenos se compara SIN tildes (antes «maní» y «sésamo» nunca calzaban con k = «mani»,
          y el aviso «puede contener maní» de chocolates, galletas o helados no salía); (2) se mira ingrediente por ingrediente:
          un envasado cuya etiqueta se revisó para ESTA composición y ESTE alérgeno ya tiene la evidencia que el aviso pide. */
       if(!als.map(sinTildes).includes(k) && !(ll && als.includes(ll))) return;
       const porIng = (rec.ing||[]).some(i=>{ const a = busca(i.alim); if(!a || (esEnvasado(a) && etiquetaCubre(a, al))) return false;
-        if(varia && clasificaComposicion(a).clase==="preparacion") return false;   // auditoría 7 (R19-AUD-06): composición declarada
+        if(varia && clasificaComposicion(a).clase==="preparacion" && !enIngredienteAbierto(a, pp)) return false;   // auditoría 7 (R19-AUD-06): composición declarada; auditoría 9 (AUD9-N1): salvo que la palabra sea un ingrediente sin su composición
         return contienePalabra(textoIngredientes({ing:[i]}, busca, false), pp); });
       if(porIng || (conNombre && contienePalabra(sinTildes(rec.nombre||""), pp))) motivos.push("puede contener "+al+" ("+nota+"; revisa la etiqueta)"+de(q)); });
   }));

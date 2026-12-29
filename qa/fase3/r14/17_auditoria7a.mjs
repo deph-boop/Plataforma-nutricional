@@ -137,9 +137,10 @@ export default h => {
         return {marca: [R({marca:"Marca QA7"}), "desconocido", "envasado"], ean: [R({ref:"ean:7800000000017"}), "desconocido", "envasado"], url: [R({url:"https://www.jumbo.cl/galletas-qa7"}), "desconocido", "envasado"],
           env: [R({envasado:true}), "desconocido", "envasado"], editado: [ed, "desconocido", "envasado"], restaurado: [re, "desconocido", "envasado"], casera: [R({}), "compatible", null]}; }`, caso7(7));
     // ── R19-AUD-06 · nombres chilenos, preparaciones cuya receta varía, sulfitos ──
-    await caso("AUD7.A6a «Alergia a la clara»: el huevo entero es incompatible; «yema» igual; la manzana compatible. «Tortilla de papa» (plato) contiene huevo; la manzana con alergia al huevo compatible (5 escenarios)",
+    /* auditoría 9 (R20-AUD-05): lo HABITUAL de un plato sin composición declarada sale «puede contener X («plato» suele llevarlo…)», no «contiene» (eso es solo lo declarado); sigue siendo la regla de ESA alergia y la receta sigue sin ser compatible. Ver qa/fase3/regresion_r14/auditoria_9/CAMBIOS_PRUEBAS_HISTORICAS.md */
+    await caso("AUD7.A6a «Alergia a la clara»: el huevo entero es incompatible; «yema» igual; la manzana compatible. «Tortilla de papa» (plato sin composición declarada) queda sin confirmar porque suele llevar huevo (no «contiene»); la manzana con alergia al huevo compatible (5 escenarios)",
       `()=>({c: ${M(HU, {al:["Alergia a la clara"]}, "incompatible", "clara")}, y: ${M(HU, {al:["yema"]}, "incompatible", "yema")}, m: ${M(MZ, {al:["Alergia a la clara"]}, "compatible", null)},
-        t: ${M({nombre:"Tortilla de papa", cat:"Otros"}, {al:["huevo"]}, "incompatible", "huevo")}, mh: ${M(MZ, {al:["huevo"]}, "compatible", null)}})`, caso7(5));
+        t: ${M({nombre:"Tortilla de papa", cat:"Otros"}, {al:["huevo"]}, "desconocido", "huevo")}, mh: ${M(MZ, {al:["huevo"]}, "compatible", null)}})`, caso7(5));
     await caso("AUD7.A6b sin suponer la receta: «Tortilla de zanahoria» SIN composición → sin confirmar (no «contiene»); hecha con zanahoria y huevo → incompatible; con zanahoria y cebolla → compatible. Humitas: sin lista → sin confirmar; con lista sin lácteos → compatible; con mantequilla → incompatible (6 escenarios)",
       `()=>({t0: ${M({nombre:"Tortilla de zanahoria", cat:"Otros"}, {al:["huevo"]}, "desconocido", null)},
         t1: [__mr7("Tortilla de zanahoria", [${J(ZA)}, ${J(HU)}], {al:["huevo"]}), "incompatible", "huevo"], t2: [__mr7("Tortilla de zanahoria", [${J(ZA)}, ${J(CE)}], {al:["huevo"]}), "compatible", null],

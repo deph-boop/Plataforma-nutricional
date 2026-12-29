@@ -88,8 +88,9 @@ export default h => {
     await caso("AUD2.6d lista «pollo, especias varias», alergia maní → NO compatible", P("qa2-6d", "pollo, especias varias", ["maní"]), no);
     await caso("AUD2.6e envasado con lista «agua, sal, aromas naturales» y exclusión cebolla → NO compatible (no es evidencia)",
       uno("qa2-6e", {nombre:"Caldo QA2", ref:"ean:7800000099002", marca:"Marca QA2", cat:"Abarrotes", ingredientes:"agua, sal, aromas naturales"}, {ex:["cebolla"]}), no);
-    await caso("AUD2.6f control: «pollo, salsa de tomate, arroz» y «arroz con leche» (alergia maní) y envasado «agua, sal, zanahoria» (exclusión cebolla) → compatibles",
-      `()=>{ __h2({al:["maní"]}); __a2("qa2-6f", {nombre:"Preparación casera QA2", origen:"personal", ingredientes:"pollo, salsa de tomate, arroz"}); const a = __c2("qa2-6f");
+    /* auditoría 9 (R20-AUD-01/05): una mezcla nombrada SIN su lista no es una composición confirmada; el control da la lista de la mezcla para seguir probando lo mismo (ver qa/fase3/regresion_r14/auditoria_9/CAMBIOS_PRUEBAS_HISTORICAS.md) */
+    await caso("AUD2.6f control: «pollo, salsa de tomate (tomate, sal), arroz» y «arroz con leche» (alergia maní) y envasado «agua, sal, zanahoria» (exclusión cebolla) → compatibles",
+      `()=>{ __h2({al:["maní"]}); __a2("qa2-6f", {nombre:"Preparación casera QA2", origen:"personal", ingredientes:"pollo, salsa de tomate (tomate, sal), arroz"}); const a = __c2("qa2-6f");
         __a2("qa2-6g", {nombre:"Preparación casera QA2", origen:"personal", ingredientes:"arroz con leche, azúcar"}); const b = __c2("qa2-6g");
         __h2({ex:["cebolla"]}); __a2("qa2-6h", {nombre:"Caldo QA2", ref:"ean:7800000099003", marca:"Marca QA2", cat:"Abarrotes", ingredientes:"agua, sal, zanahoria"}); const c = __c2("qa2-6h"); return {a, b, c}; }`,
       r=>r.a.v==="compatible" && r.b.v==="compatible" && r.c.v==="compatible");

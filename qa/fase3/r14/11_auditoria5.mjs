@@ -13,7 +13,8 @@ export default h => {
     S.alimentos = S.alimentos.filter(x=>x.id!==id).concat(Object.assign({id, cat:"Otros", kcal:150, prot:8, carb:10, gras:5, fib:1}, alim));
     __receta("qa5-r", "Plato QA5", [{alim:id, g:80}], "Almuerzo"); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
     const c = compatibilidad(receta("qa5-r")); if(!c.estricta) return "compatible";
-    const m = c.motivosEstrictos || []; return m.some(x=>/^(contiene|tiene|no es)\b|no te gusta|no lo come/.test(x)) ? "por restricción" : String(m[0]||"sin motivo").slice(0, 60); };
+    /* auditoría 9 (R20-AUD-05): lo HABITUAL de un plato sin composición declarada sale «puede contener X («plato» suele llevarlo…)», no «contiene» (eso es solo lo declarado); sigue siendo la regla de ESA alergia y la receta sigue sin ser compatible. Ver qa/fase3/regresion_r14/auditoria_9/CAMBIOS_PRUEBAS_HISTORICAS.md */
+    const m = c.motivosEstrictos || []; return m.some(x=>/^(contiene|tiene|no es)\b|no te gusta|no lo come|^puede contener [^(]+ \(«[^»]+» suele llevarlo/.test(x)) ? "por restricción" : String(m[0]||"sin motivo").slice(0, 60); };
   window.__p5 = ing => ({nombre:"Preparación casera QA5", origen:"personal", ingredientes: ing});
   window.__cat5 = async (ref, hog) => { await new Promise(ok=>cargaCatalogo(()=>ok())); const x = catPorId(ref); if(!x) return "sin catálogo";
     __h5(hog); S.alimentos = S.alimentos.filter(a=>a.ref!==ref); const id = desdeCatalogo(x); __receta("qa5-rc", "Plato QA5 catálogo", [{alim:id, g:80}], "Almuerzo");
@@ -57,8 +58,9 @@ export default h => {
       W("trigo", ["barros luco", "chacarero", "completo italiano", "pantrucas", "pancutras", "chapalele", "hot dog", "sándwich de pollo", "chupe de locos"]), todos("por restricción"));
     await caso("AUD5.4b alergia huevo: salsa golf, berlines, chorrillana, tortilla de acelga, tortilla de papas, tortilla española → no compatibles; alergia leche: chupe de locos → no compatible",
       `()=>Object.assign(Object.fromEntries(["salsa golf", "berlines", "chorrillana", "tortilla de acelga", "tortilla de papas", "tortilla española"].map(w=>[w, __v5(__p5(w), {al:["huevo"]})])), {chupe: __v5(__p5("chupe de locos"), {al:["leche"]})})`, todos("por restricción"));
-    await caso("AUD5.4c CONTROL: con huevo, «tortillas de maíz» y «tortilla de harina» siguen compatibles; con trigo, «tortilla de papas» y «completo de verduras» no se confunden",
-      `()=>({a: __v5(__p5("tortillas de maíz"), {al:["huevo"]}), b: __v5(__p5("tortilla de harina"), {al:["huevo"]}), c: __v5(__p5("tortilla de papas"), {al:["trigo"]}), d: __v5(__p5("almuerzo completo de verduras"), {al:["trigo"]})})`, todos("compatible"));
+    /* auditoría 9 (R20-AUD-01/05): una mezcla nombrada SIN su lista («tortilla de papas», «almuerzo completo») no es una composición confirmada; el control da su lista para seguir probando que la regla de la alergia no la confunde. Ver qa/fase3/regresion_r14/auditoria_9/CAMBIOS_PRUEBAS_HISTORICAS.md */
+    await caso("AUD5.4c CONTROL: con huevo, «tortillas de maíz (maíz, agua, sal)» y «tortilla de harina (harina de trigo, agua, sal, aceite)» siguen compatibles; con trigo, «tortilla de papas (papa, huevo, aceite, cebolla)» y «completo de verduras (lechuga, tomate, zanahoria)» no se confunden",
+      `()=>({a: __v5(__p5("tortillas de maíz (maíz, agua, sal)"), {al:["huevo"]}), b: __v5(__p5("tortilla de harina (harina de trigo, agua, sal, aceite)"), {al:["huevo"]}), c: __v5(__p5("tortilla de papas (papa, huevo, aceite, cebolla)"), {al:["trigo"]}), d: __v5(__p5("almuerzo completo de verduras (lechuga, tomate, zanahoria)"), {al:["trigo"]})})`, todos("compatible"));
     // ── R17-AUD-06 · R16-AUD-05 quedó incompleto: «pan-fried» y «pan-browned» también son un método de cocción ──
     await caso("AUD5.5a tabla USDA, alergia maní: lomo de cerdo frito en sartén (fdc:168293), pollo molido dorado (fdc:171117), vacuno molido dorado (fdc:169473) → compatibles",
       `async ()=>({lomo: await __cat5("fdc:168293", {al:["maní"]}), pollo: await __cat5("fdc:171117", {al:["maní"]}), vacuno: await __cat5("fdc:169473", {al:["maní"]})})`, todos("compatible"));

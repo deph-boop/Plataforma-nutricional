@@ -41,9 +41,10 @@ export default h => {
       `()=>__pal3("pescado", ["panga", "basa", "pescada", "rollizo", "tollo", "ceviche"])`, vacio);
     await caso("AUD3.1f alergia crustáceos y moluscos: paila marina, mariscal; navajuelas (moluscos) → ninguno compatible",
       `()=>__pal3("crustáceos", ["paila marina", "mariscal"]).concat(__pal3("moluscos", ["paila marina", "mariscal", "navajuelas"]))`, vacio);
-    await caso("AUD3.1g CONTROL: lo que no lleva el alérgeno sigue compatible (lechuga con leche; arroz, papa, choclo, maíz tostado, tortilla de papas, quínoa, avena tostada con trigo; pollo, lentejas con pescado; base de tomate)",
-      `()=>({leche: __pal3("leche", ["lechuga", "palta", "tomate"]).length, trigo: __pal3("trigo", ["arroz", "papa", "choclo", "maíz tostado", "tortilla de papas", "quínoa", "avena tostada"]).length,
-        pescado: __pal3("pescado", ["pollo", "lentejas", "base de tomate", "pancito"]).length, huevo: __pal3("huevo", ["papa", "zapallo", "leche"]).length, mariscos: __pal3("mariscos", ["pollo", "arroz"]).length})`,
+    /* auditoría 9 (R20-AUD-01/05): una mezcla nombrada SIN su lista no es una composición confirmada; el control da la lista de la mezcla para seguir probando lo mismo (ver qa/fase3/regresion_r14/auditoria_9/CAMBIOS_PRUEBAS_HISTORICAS.md) */
+    await caso("AUD3.1g CONTROL: lo que no lleva el alérgeno sigue compatible (lechuga con leche; arroz, papa, choclo, maíz tostado, tortilla de papas (papa, huevo, aceite, cebolla), quínoa, avena tostada con trigo; pollo, lentejas con pescado; base de tomate (tomate, cebolla, sal))",
+      `()=>({leche: __pal3("leche", ["lechuga", "palta", "tomate"]).length, trigo: __pal3("trigo", ["arroz", "papa", "choclo", "maíz tostado", "tortilla de papas (papa, huevo, aceite, cebolla)", "quínoa", "avena tostada"]).length,
+        pescado: __pal3("pescado", ["pollo", "lentejas", "base de tomate (tomate, cebolla, sal)", "pancito"]).length, huevo: __pal3("huevo", ["papa", "zapallo", "leche"]).length, mariscos: __pal3("mariscos", ["pollo", "arroz"]).length})`,
       r=>r.leche===3 && r.trigo===7 && r.pescado===4 && r.huevo===3 && r.mariscos===2);
     // ── R15-AUD-02 · la alergia escrita como la escribe una persona en Chile (no la palabra del listado) ──
     const L = {nombre:"Leche entera", cat:"Lácteos"}, Y = {nombre:"Yogur natural", cat:"Lácteos"}, T = {nombre:"Trigo", cat:"Cereales"}, T2 = {nombre:"Cebada", cat:"Cereales"};

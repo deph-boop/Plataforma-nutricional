@@ -50,8 +50,9 @@ export default h => {
       uno("qa14-x9", {nombre:"Pollo QA14 casero", origen:"personal", cat:"Otros", ingredientes:"pollo, salsa"}, {al:["maní"], solo:true}), no);
     await caso("AUD.10 preparación propia «masa, relleno», alergia leche → NO compatible",
       uno("qa14-x10", {nombre:"Empanada QA14 casera", origen:"personal", cat:"Otros", ingredientes:"masa, relleno"}, {al:["leche"], solo:true}), no);
-    await caso("AUD.11 control: preparación propia que nombra la salsa («pollo, salsa de tomate, cebolla») → compatible con maní",
-      uno("qa14-x11", {nombre:"Pollo QA14 con tomate", origen:"personal", cat:"Otros", ingredientes:"pollo, salsa de tomate, cebolla"}, {al:["maní"], solo:true}), si);
+    /* auditoría 9 (R20-AUD-01/05): una mezcla nombrada SIN su lista no es una composición confirmada; el control da la lista de la mezcla para seguir probando lo mismo (ver qa/fase3/regresion_r14/auditoria_9/CAMBIOS_PRUEBAS_HISTORICAS.md) */
+    await caso("AUD.11 control: preparación propia que nombra la salsa («pollo, salsa de tomate (tomate, sal), cebolla») → compatible con maní",
+      uno("qa14-x11", {nombre:"Pollo QA14 con tomate", origen:"personal", cat:"Otros", ingredientes:"pollo, salsa de tomate (tomate, sal), cebolla"}, {al:["maní"], solo:true}), si);
     // ── 4. procesado con lista de ingredientes PUBLICADA (vale para exclusiones) escrita en INGLÉS ──
     await caso("AUD.12 envasado con lista publicada en inglés («water, salt, onion powder»), el integrante NO come cebolla → NO compatible",
       uno("qa14-x12", {nombre:"Caldo QA14 en polvo", ref:"ean:7800000012", marca:"Marca QA14", cat:"Abarrotes", ingredientes:"water, salt, onion powder"}, {ex:["cebolla"]}), no);

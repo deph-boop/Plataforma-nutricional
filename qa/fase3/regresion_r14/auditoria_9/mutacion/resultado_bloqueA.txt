@@ -1,0 +1,16 @@
+# Mutación del bloque A (auditoría 9), grupo AUD9A-R20 sobre la rama (cada mutante deshace UNA corrección). Detectado = al menos una verificación falla.
+M31_palabraDesconocidaConocida AUD9A-R20 AUD9.A1a,AUD9.A13,AUD9.A12
+M34_codigosSinNormalizar AUD9A-R20 AUD9.A4a
+M35_platoSobreDeclarado AUD9A-R20 AUD9.A5a
+M36_listaApagaAviso AUD9A-R20 AUD9.A11
+M37_refComercialEstricta AUD9A-R20 AUD9.A6a,AUD9.A6b
+M38_frescoIgnoraEnvase AUD9A-R20 AUD9.A7
+M39_aditivoIncierto AUD9A-R20 AUD9.A8
+M40_cargaPierdeCampos AUD9A-R20 AUD9.A9a
+M41_envaseIlegibleBorrado AUD9A-R20 AUD9.A9a,AUD9.A9b
+M42_numeroLaxo AUD9A-R20 AUD9.A9c
+M32_parentesisCodicioso AUD9A-R20 AUD9.A2a,AUD9.A2c
+M32a_soloUnaCapa AUD9A-R20 NINGUNO-FALLA (mutante sobrevive) — equivalente para estas entradas: la lectura por grupos (trozaIng) y la revisión de la lista (listaIngredientes) atrapan los mismos casos; defensa en profundidad
+M33_desambiguaBorraChoclo AUD9A-R20 AUD9.A3a,AUD9.A3b
+M33a_reglaRedundante AUD9A-R20 NINGUNO-FALLA (mutante sobrevive) — la regla «choclo cremoso → choclo estilo cremoso» es una normalización redundante: la corrección de la causa fue sacar «choclo cremoso» de la regla «estilo crema»
+# Resumen: 14 mutantes; 12 detectados; 2 sobreviven (M32a, M33a: una sola capa de una defensa con respaldo; documentados, no son huecos de la prueba)
