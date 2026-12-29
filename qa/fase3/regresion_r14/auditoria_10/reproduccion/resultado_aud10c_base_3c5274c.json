@@ -1,0 +1,550 @@
+{
+ "ronda": 14,
+ "auditoria": "auditoría independiente de la ronda 13 del PR #4 (1ca00aa + 5f4ea17), R13-AUD-01 … R13-AUD-10",
+ "app": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/r21/base/app",
+ "app_es_repo": false,
+ "html_sha256": "13e8e3a2be718dbc47c4c5930c273bde051350b8fd041bbf34c447f1b401d87a",
+ "html_bytes": 1178996,
+ "sw_sha256": "d1b701eb89070ceeac89e47e522af5704a5e48c59e2851bc543c73c6b212c407",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "13e8e3a2be718dbc47c4c5930c273bde051350b8fd041bbf34c447f1b401d87a"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  }
+ ],
+ "commit_repo": "e00c8ed962bf34bec3e8c21fb22a8b30c127aa41",
+ "html_igual_a_commit": false,
+ "worker": {
+  "archivo": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/r21/base/worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "copia externa (ver archivo)"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda14.mjs",
+   "sha256": "d65da3f6ba25c686e1ab66d29405ebc46a9baf13eed8cbacf351286a3f8644b9"
+  },
+  {
+   "archivo": "qa/fase3/r14/01_seguridad.mjs",
+   "sha256": "813e420f34fb1db97c2a2b4b57a91f068e76def45819e302dab5b58b9c40555e"
+  },
+  {
+   "archivo": "qa/fase3/r14/02_alcance.mjs",
+   "sha256": "afba8537cda9fb085a93c174a7f61a6ec4cf59fdfd71149d20a243369bd18afc"
+  },
+  {
+   "archivo": "qa/fase3/r14/03_inventario.mjs",
+   "sha256": "e8d519379c03a67cc51837fdbbdaeea22551be1032367be496f7b46d9b1b9e12"
+  },
+  {
+   "archivo": "qa/fase3/r14/04_planificador.mjs",
+   "sha256": "0c0741b5c0bb41f85c9af29d65e20e2d685e33403208054f85e87db3635cce08"
+  },
+  {
+   "archivo": "qa/fase3/r14/05_persistencia.mjs",
+   "sha256": "83b670c76a043d325de56bdb0634777555178ebf71196c5806fd2b378636246f"
+  },
+  {
+   "archivo": "qa/fase3/r14/06_textos.mjs",
+   "sha256": "f5f707f403fa870de4435774c04f5be9e142ce1d7d6d9e1c3c4d53272f110562"
+  },
+  {
+   "archivo": "qa/fase3/r14/07_auditoria.mjs",
+   "sha256": "d5de44034eaf9c75e0080d47ed6cd2c5321d06d47bd86e22ef67bf07a2432484"
+  },
+  {
+   "archivo": "qa/fase3/r14/08_auditoria2.mjs",
+   "sha256": "36a1923467c79680c5c3b171060d27e0168bbc3e1917ad6d15ec4aef2ccd8e92"
+  },
+  {
+   "archivo": "qa/fase3/r14/09_auditoria3.mjs",
+   "sha256": "2a7a5e36e7842ff634615c57cf006815e0292e587a69caa55e3879bec658c940"
+  },
+  {
+   "archivo": "qa/fase3/r14/10_auditoria4.mjs",
+   "sha256": "ba147d0b85d6bf36aac9d65e307335100b716d1a3d49be67fc22a376ea1e5882"
+  },
+  {
+   "archivo": "qa/fase3/r14/11_auditoria5.mjs",
+   "sha256": "7c2f64becdd79a1809add0d244301bf0500ceb4e4f15bd3fb749bd9ac86cd400"
+  },
+  {
+   "archivo": "qa/fase3/r14/12_auditoria6.mjs",
+   "sha256": "331b9aad26cadd8b05f0f96ba2e875f0c9850a65bd3f999f7c747e2eda3eecc9"
+  },
+  {
+   "archivo": "qa/fase3/r14/13_auditoria6d.mjs",
+   "sha256": "92dd0283aa66a016c72b111e48e9ce07c581e99bee897d38ddbe4ca31522dcbb"
+  },
+  {
+   "archivo": "qa/fase3/r14/14_auditoria6f.mjs",
+   "sha256": "a342148bb7cbd2eba46d2f3c9d6c603d75081ea55061aa7799684f6f47774abd"
+  },
+  {
+   "archivo": "qa/fase3/r14/15_auditoria6g.mjs",
+   "sha256": "dadbabd799453fdbbb85db08043585c96de9aa3e318bb361127189bb0a728236"
+  },
+  {
+   "archivo": "qa/fase3/r14/16_auditoria6h.mjs",
+   "sha256": "c3c7be704459673cddf027ebc474ced1e7be01bc8f80e296321455a67098e236"
+  },
+  {
+   "archivo": "qa/fase3/r14/17_auditoria7a.mjs",
+   "sha256": "6094bdcae822dba0c8f48e8fdfde881f3e61734eeb47ee38a9e8f811182c5b53"
+  },
+  {
+   "archivo": "qa/fase3/r14/18_auditoria7bc.mjs",
+   "sha256": "a89e573cb7135580f302b252298e3990a031db6f8988b7ee1fc882ce7d52ae4f"
+  },
+  {
+   "archivo": "qa/fase3/r14/19_auditoria7fg.mjs",
+   "sha256": "2d20546192c56b3fbffbddfab359fa3914dd1ccc1c074252b9e9b6a364af213d"
+  },
+  {
+   "archivo": "qa/fase3/r14/20_auditoria7d.mjs",
+   "sha256": "38210f54516dcf34f091043c5a2bc967dd9e08662cf8c8552a459819ed03eda6"
+  },
+  {
+   "archivo": "qa/fase3/r14/21_auditoria9a.mjs",
+   "sha256": "d7620a1327f9655f573e6505aece7e368947f89572ab4f31d6729bbbba79a74f"
+  },
+  {
+   "archivo": "qa/fase3/r14/22_auditoria9b.mjs",
+   "sha256": "c8a4ff36875dfeca0d9f623509ec4f176d949e6d1adb6b0b32f308b9b3eb5fa3"
+  },
+  {
+   "archivo": "qa/fase3/r14/23_auditoria9c.mjs",
+   "sha256": "e05f56b34c2d5fd9ac271f935fbf24cb0a87b05866ac66adde6d9523fbf1dea0"
+  },
+  {
+   "archivo": "qa/fase3/r14/24_auditoria9d.mjs",
+   "sha256": "0c9e431f2d92aa2f08cc3e1af41f6ff3c024aafdb3168d3158830519a79e353d"
+  },
+  {
+   "archivo": "qa/fase3/r14/25_auditoria9e.mjs",
+   "sha256": "02e49ac819425a04f7d74d1bc29199423c885c14bd9ca72b1644d6a69b743830"
+  },
+  {
+   "archivo": "qa/fase3/r14/26_auditoria10a.mjs",
+   "sha256": "3fb552f58ff10a8135cdb29c59c09b91321f9a60ddb4a058b09be2ebf5a9c261"
+  },
+  {
+   "archivo": "qa/fase3/r14/27_auditoria10b.mjs",
+   "sha256": "3ed305bb348f4abda344c8b7bba1c1597629c694087e70ce997dc2fff9a0a0e4"
+  },
+  {
+   "archivo": "qa/fase3/r14/28_auditoria10c.mjs",
+   "sha256": "6987ee2b71bfd66255d61a60f2b27fb583c5129218f6b18ba0edbaa73163f08a"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5796",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-29T20:30:33.161Z",
+  "fin": "2026-12-29T20:30:34.344Z"
+ },
+ "resumen": {
+  "FAIL": 1
+ },
+ "comprobaciones": {
+  "total": 6,
+  "FAIL": 3,
+  "PASS": 3
+ },
+ "grupos": [
+  {
+   "id": "AUD10C-R14",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "AUD10.C8a (R21-AUD-08) arroz $500 + quínoa SIN precio: el resultado central es importe conocido $500, 1 pendiente, total NULL; el texto que se comparte con el botón real «Copiar o compartir» no tiene NINGUNA cifra sin «≥» (comida, día, lunes, semana, día promedio, mes, supermercado) y dice que falta un precio",
+     "ok": false,
+     "detalle": {
+      "receta": null,
+      "modal": "📋 Diario y semanal Qué comes en cada comida, con sus ingredientes principales, proteína, calorías y lo que cuesta en caja. Lo que ya tienes en la Despensa cuenta $0. Lun Diario · Lunes 🍲 Almuerzo 21 g proteína · 730 kcal · $500 Arroz con quínoa QA21 Arroz QA21 ocho 100 g · Quínoa QA21 ocho 100 g Total del día $500 💪 ≥ 21 g proteína de 94 (22 % de la estimación) 🔥 730 kcal de 2.295 (32 % de la estimación) Semanal Lunes 21 g · 730 kcal · $500 Semana (lo que comes) $500 Al día ≈ $71 Mes (4,3 semanas) ≈ $2.150 Pagas en el super (envases completos) ≥ $500 📤 Copiar o compartir 🛒 Lista de compras Cerrar",
+      "texto": "Diario — Lunes\n\nAlmuerzo: Arroz con quínoa QA21\n  Arroz QA21 ocho 100 g, Quínoa QA21 ocho 100 g\n  21 g proteína · 730 kcal · $500\n\nTotal del día: 21 g proteína (meta 94) · 730 kcal (meta 2.295) · $500\n\nSemanal:\n\nLunes: 21 g proteína · 730 kcal · $500\n\nSemana: $500 (≈ $71 al día) · Mes ≈ $2.150\nSupermercado (envases completos): $500\nLas porciones son las del plan del hogar; no son recomendaciones individuales.\nEstimación con datos de la app; no es una evaluación nutricional profesional.",
+      "sinMarcaTexto": [
+       "$500",
+       "$500",
+       "$500",
+       "$500",
+       "$71",
+       "$2.150",
+       "$500"
+      ],
+      "sinMarcaModal": [
+       "$500",
+       "$500",
+       "$500",
+       "$500",
+       "$71",
+       "$2.150"
+      ],
+      "semanaLunes": "Lunes 730 / 2295 kcal · ≥ $500 ↻ 🍲 Almuerzo Arroz con quínoa QA21 1 porción(es) · 0 min · 730 kcal · ≥ $500 Cambiar",
+      "semanaCome": "Lo que se come esta semana vale ≥ $500 ",
+      "estad": "Semana completa (todo el hogar) ≥ $500 ",
+      "presCosto": "Costo del plan ≥ $500 ",
+      "porComida": "Por persona por comida $500 ",
+      "porDia": "Por persona al día $500 ",
+      "consumoMes": "Comidas planificadas de esta semana que caen en enero: $500 de consumo (lo que se come; no es un pago ni se suma al saldo).",
+      "lista": "Total estimado: ≥ $500 · 1 sin precio",
+      "cotiza": {
+       "desembolso": 500,
+       "sinPrecio": 1,
+       "consumoIncompleto": true,
+       "cajaIncompleta": false
+      }
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD10.C8b (R21-AUD-08) el MODAL «Diario y semanal» con la misma receta: ninguna cifra sin «≥» y la nota de precio pendiente; Semana, Estadísticas y Presupuesto (costo del plan, por persona por comida y por día, consumo del mes civil) dicen «≥ $500»; la lista dice «≥ $500 · 1 sin precio»; la cotización interna marca el consumo y la caja como incompletos",
+     "ok": false,
+     "detalle": {
+      "receta": null,
+      "modal": "📋 Diario y semanal Qué comes en cada comida, con sus ingredientes principales, proteína, calorías y lo que cuesta en caja. Lo que ya tienes en la Despensa cuenta $0. Lun Diario · Lunes 🍲 Almuerzo 21 g proteína · 730 kcal · $500 Arroz con quínoa QA21 Arroz QA21 ocho 100 g · Quínoa QA21 ocho 100 g Total del día $500 💪 ≥ 21 g proteína de 94 (22 % de la estimación) 🔥 730 kcal de 2.295 (32 % de la estimación) Semanal Lunes 21 g · 730 kcal · $500 Semana (lo que comes) $500 Al día ≈ $71 Mes (4,3 semanas) ≈ $2.150 Pagas en el super (envases completos) ≥ $500 📤 Copiar o compartir 🛒 Lista de compras Cerrar",
+      "texto": "Diario — Lunes\n\nAlmuerzo: Arroz con quínoa QA21\n  Arroz QA21 ocho 100 g, Quínoa QA21 ocho 100 g\n  21 g proteína · 730 kcal · $500\n\nTotal del día: 21 g proteína (meta 94) · 730 kcal (meta 2.295) · $500\n\nSemanal:\n\nLunes: 21 g proteína · 730 kcal · $500\n\nSemana: $500 (≈ $71 al día) · Mes ≈ $2.150\nSupermercado (envases completos): $500\nLas porciones son las del plan del hogar; no son recomendaciones individuales.\nEstimación con datos de la app; no es una evaluación nutricional profesional.",
+      "sinMarcaTexto": [
+       "$500",
+       "$500",
+       "$500",
+       "$500",
+       "$71",
+       "$2.150",
+       "$500"
+      ],
+      "sinMarcaModal": [
+       "$500",
+       "$500",
+       "$500",
+       "$500",
+       "$71",
+       "$2.150"
+      ],
+      "semanaLunes": "Lunes 730 / 2295 kcal · ≥ $500 ↻ 🍲 Almuerzo Arroz con quínoa QA21 1 porción(es) · 0 min · 730 kcal · ≥ $500 Cambiar",
+      "semanaCome": "Lo que se come esta semana vale ≥ $500 ",
+      "estad": "Semana completa (todo el hogar) ≥ $500 ",
+      "presCosto": "Costo del plan ≥ $500 ",
+      "porComida": "Por persona por comida $500 ",
+      "porDia": "Por persona al día $500 ",
+      "consumoMes": "Comidas planificadas de esta semana que caen en enero: $500 de consumo (lo que se come; no es un pago ni se suma al saldo).",
+      "lista": "Total estimado: ≥ $500 · 1 sin precio",
+      "cotiza": {
+       "desembolso": 500,
+       "sinPrecio": 1,
+       "consumoIncompleto": true,
+       "cajaIncompleta": false
+      }
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD10.C8c CONTROL: la quínoa GRATIS ($0 explícito): total COMPLETO $500 en el resultado central, el texto compartido, el modal y las demás rutas, sin «≥» ni nota de precio pendiente",
+     "ok": false,
+     "detalle": {
+      "receta": null,
+      "modal": "📋 Diario y semanal Qué comes en cada comida, con sus ingredientes principales, proteína, calorías y lo que cuesta en caja. Lo que ya tienes en la Despensa cuenta $0. Lun Diario · Lunes 🍲 Almuerzo 21 g proteína · 730 kcal · $500 Arroz con quínoa QA21 Arroz QA21 ocho 100 g · Quínoa QA21 ocho 100 g Total del día $500 💪 ≥ 21 g proteína de 94 (22 % de la estimación) 🔥 730 kcal de 2.295 (32 % de la estimación) Semanal Lunes 21 g · 730 kcal · $500 Semana (lo que comes) $500 Al día ≈ $71 Mes (4,3 semanas) ≈ $2.150 Pagas en el super (envases completos) $500 📤 Copiar o compartir 🛒 Lista de compras Cerrar",
+      "texto": "Diario — Lunes\n\nAlmuerzo: Arroz con quínoa QA21\n  Arroz QA21 ocho 100 g, Quínoa QA21 ocho 100 g\n  21 g proteína · 730 kcal · $500\n\nTotal del día: 21 g proteína (meta 94) · 730 kcal (meta 2.295) · $500\n\nSemanal:\n\nLunes: 21 g proteína · 730 kcal · $500\n\nSemana: $500 (≈ $71 al día) · Mes ≈ $2.150\nSupermercado (envases completos): $500\nLas porciones son las del plan del hogar; no son recomendaciones individuales.\nEstimación con datos de la app; no es una evaluación nutricional profesional.",
+      "sinMarcaTexto": [
+       "$500",
+       "$500",
+       "$500",
+       "$500",
+       "$71",
+       "$2.150",
+       "$500"
+      ],
+      "sinMarcaModal": [
+       "$500",
+       "$500",
+       "$500",
+       "$500",
+       "$71",
+       "$2.150",
+       "$500"
+      ],
+      "semanaLunes": "Lunes 730 / 2295 kcal · $500 ↻ 🍲 Almuerzo Arroz con quínoa QA21 1 porción(es) · 0 min · 730 kcal · $500 Cambiar",
+      "semanaCome": "Lo que se come esta semana vale ≈ $500 ",
+      "estad": "Semana completa (todo el hogar) $500 ",
+      "presCosto": "Costo del plan $500 ",
+      "porComida": "Por persona por comida $500 ",
+      "porDia": "Por persona al día $500 ",
+      "consumoMes": "Comidas planificadas de esta semana que caen en enero: $500 de consumo (lo que se come; no es un pago ni se suma al saldo).",
+      "lista": "Total estimado: $500",
+      "cotiza": {
+       "desembolso": 500,
+       "sinPrecio": 0,
+       "consumoIncompleto": false,
+       "cajaIncompleta": false
+      }
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD10.C8d (R21-AUD-08) caso obligatorio con RESERVA del 10 %: máximo $40.000, pagado $30.000, compromiso $8.000, compra $5.000 → total $43.000, límite operativo $36.000 (una vez), exceso $7.000 en Semana, Compras, Presupuesto, el motor y la alternativa; sin reserva, exceso $3.000",
+     "ok": true,
+     "detalle": {
+      "r10": {
+       "semana": {
+        "estado": "excede",
+        "exceso": 7000,
+        "total": 43000
+       },
+       "compras": {
+        "estado": "excede",
+        "exceso": 7000,
+        "total": 43000
+       },
+       "presupuesto": {
+        "estado": "excede",
+        "exceso": 7000,
+        "total": 43000
+       },
+       "motor": {
+        "estado": "excede",
+        "operativo": 36000,
+        "total": 43000,
+        "exceso": 7000,
+        "pagado": 30000
+       },
+       "alt": {
+        "estado": "no_confirmado",
+        "total": 43000,
+        "exceso": 7000,
+        "operativo": 36000
+       }
+      },
+      "r0": {
+       "semana": {
+        "estado": "excede",
+        "exceso": 3000,
+        "total": 43000
+       },
+       "compras": {
+        "estado": "excede",
+        "exceso": 3000,
+        "total": 43000
+       },
+       "presupuesto": {
+        "estado": "excede",
+        "exceso": 3000,
+        "total": 43000
+       },
+       "motor": {
+        "estado": "excede",
+        "operativo": 40000,
+        "total": 43000,
+        "exceso": 3000,
+        "pagado": 30000
+       },
+       "alt": {
+        "estado": "no_confirmado",
+        "total": 43000,
+        "exceso": 3000,
+        "operativo": 40000
+       }
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10.C8e (R21-AUD-08) máximo $0 con compra $500 → excede en $500; máximo NO configurado (null o vacío) → nunca «dentro» (no verificable); precio desconocido con máximo $1.000.000 → «incompleta»; marcar comprado sin pago → pagado $0",
+     "ok": true,
+     "detalle": {
+      "cero": {
+       "semana": {
+        "estado": "excede",
+        "exceso": 500,
+        "total": 500
+       },
+       "compras": {
+        "estado": "excede",
+        "exceso": 500,
+        "total": 500
+       },
+       "presupuesto": {
+        "estado": "excede",
+        "exceso": 500,
+        "total": 500
+       },
+       "motor": {
+        "estado": "excede",
+        "operativo": 0,
+        "total": 500,
+        "exceso": 500,
+        "pagado": 0
+       },
+       "alt": {
+        "estado": "no_confirmado",
+        "total": 5000,
+        "exceso": 5000,
+        "operativo": 0
+       }
+      },
+      "nulo": {
+       "semana": {
+        "estado": "no_verificable",
+        "exceso": 0,
+        "total": 500
+       },
+       "compras": {
+        "estado": "no_verificable",
+        "exceso": 0,
+        "total": 500
+       },
+       "presupuesto": null,
+       "motor": {
+        "estado": "no_verificable",
+        "operativo": null,
+        "total": 500,
+        "exceso": null,
+        "pagado": 0
+       },
+       "alt": {
+        "estado": "no_confirmado",
+        "total": 5000,
+        "exceso": null,
+        "operativo": null
+       }
+      },
+      "vacio": {
+       "semana": {
+        "estado": "no_verificable",
+        "exceso": 0,
+        "total": 500
+       },
+       "compras": {
+        "estado": "no_verificable",
+        "exceso": 0,
+        "total": 500
+       },
+       "presupuesto": null,
+       "motor": {
+        "estado": "no_verificable",
+        "operativo": null,
+        "total": 500,
+        "exceso": null,
+        "pagado": 0
+       },
+       "alt": {
+        "estado": "no_confirmado",
+        "total": 5000,
+        "exceso": null,
+        "operativo": null
+       }
+      },
+      "desc": {
+       "semana": {
+        "estado": "incompleta",
+        "exceso": 0,
+        "total": 0
+       },
+       "compras": {
+        "estado": "incompleta",
+        "exceso": 0,
+        "total": 0
+       },
+       "presupuesto": {
+        "estado": "incompleta",
+        "exceso": 0,
+        "total": 0
+       },
+       "motor": {
+        "estado": "incompleta",
+        "operativo": 1000000,
+        "total": 0,
+        "exceso": 0,
+        "pagado": 0
+       },
+       "alt": {
+        "estado": "no_confirmado",
+        "total": 5000,
+        "exceso": 0,
+        "operativo": 1000000
+       }
+      },
+      "marca": {
+       "semana": {
+        "estado": "dentro",
+        "exceso": 0,
+        "total": 500
+       },
+       "compras": {
+        "estado": "dentro",
+        "exceso": 0,
+        "total": 500
+       },
+       "presupuesto": {
+        "estado": "dentro",
+        "exceso": 0,
+        "total": 500
+       },
+       "motor": {
+        "estado": "dentro",
+        "operativo": 40000,
+        "total": 500,
+        "exceso": 0,
+        "pagado": 0
+       },
+       "alt": {
+        "estado": "no_confirmado",
+        "total": 5000,
+        "exceso": 0,
+        "operativo": 40000
+       }
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10C sin errores de página",
+     "ok": true,
+     "clase": "PASS",
+     "detalle": []
+    }
+   ],
+   "ms": 1112
+  }
+ ]
+}
