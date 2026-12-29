@@ -9715,17 +9715,20 @@ const DUDA_ING = /(?:^| )(?:sin (?:informacion|info|datos?|detalles?|especificar
 const DUENO_ING = /(?:^| )(?:de (?:la|mi|mis|el|tu|su) (?:abuel[oa]|mama|papa|tia|tio|casa|familia|vecin[oa])|de la casa|del chef|de (?:la )?receta|caser[oa]s?|secret[oa]s?|especial(?:es)?|propi[oa]s?|tradicional(?:es)?|de siempre|al gusto|a gusto)(?: |$)/;
 /* parte la lista en ingredientes sin romper lo que va entre paréntesis («chocolate (cacao, azúcar)») */
 const partesIng = t => { const sub = []; let u = t, prev;
-  do { prev = u; u = u.replace(/[(\[]([^()\[\]]*)[)\]]/g, (m, c)=>{ sub.push(c); return " \u0001" + (sub.length - 1) + "\u0002 "; }); } while(u!==prev);
+  do { prev = u; u = u.replace(/[(\[{]([^()\[\]{}]*)[)\]}]/g, (m, c)=>{ sub.push(c); return " \u0001" + (sub.length - 1) + "\u0002 "; }); } while(u!==prev);
   const vuelve = x => x.replace(/\u0001(\d+)\u0002/g, (m, i)=>"(" + vuelve(sub[+i]) + ")");
   return u.split(/[,;\n\/+&]+|\s+y\s+|\s+e\s+|\s+con\s+/).map(x=>vuelve(x).trim()).filter(Boolean); };
 /* auditoría 9 (R20-AUD-02): VARIOS PARÉNTESIS y paréntesis ANIDADOS. Antes se tomaba todo lo que había entre el PRIMER «(» y el
    ÚLTIMO «)»: «salsa (tomate) (?)» se leía como un solo grupo «tomate) (?» y el «?» se perdía (la lista quedaba confirmada). Ahora
    cada ingrediente se separa en su CABEZA (lo que va fuera de paréntesis) y sus GRUPOS (cada paréntesis de primer nivel, con lo
    anidado adentro), y cada grupo se clasifica entero. Un paréntesis sin abrir o sin cerrar no se puede leer: no es una lista. */
-const parentesisOk = t => { let d = 0; for(const ch of String(t)){ if(ch==="(" || ch==="[") d++; else if(ch===")" || ch==="]"){ if(--d < 0) return false; } } return d===0; };
+/* auditoría 10 (R21-AUD-04): cada signo que abre se cierra con SU pareja: «salsa (tomate]» no es una lista legible (antes solo se
+   contaba la profundidad y un «(» cerrado con «]» pasaba). Las llaves «{ }» también agrupan. */
+const PAR_CIERRA = {"(": ")", "[": "]", "{": "}"};
+const parentesisOk = t => { const pila = []; for(const ch of String(t)){ if(PAR_CIERRA[ch]) pila.push(PAR_CIERRA[ch]); else if(ch===")" || ch==="]" || ch==="}"){ if(pila.pop()!==ch) return false; } } return pila.length===0; };
 const trozaIng = x => { let d = 0, cab = "", g = ""; const grupos = [];
-  for(const ch of String(x)){ if(ch==="(" || ch==="["){ if(d++ > 0) g += ch; }
-    else if(ch===")" || ch==="]"){ if(--d===0){ grupos.push(g); g = ""; cab += " "; } else g += ch; }
+  for(const ch of String(x)){ if(PAR_CIERRA[ch]){ if(d++ > 0) g += ch; }
+    else if(ch===")" || ch==="]" || ch==="}"){ if(--d===0){ grupos.push(g); g = ""; cab += " "; } else g += ch; }
     else if(d===0) cab += ch; else g += ch; }
   return {cab: cab.replace(/\s+/g, " ").trim(), grupos}; };
 /* auditoría 9 (R20-AUD-04): CÓDIGOS DE ADITIVOS. El mismo aditivo se escribe «E223», «E-223», «E 223», «E.223», «INS 223» o
@@ -9734,6 +9737,44 @@ const trozaIng = x => { let d = 0, cab = "", g = ""; const grupos = [];
    del listado vigente del Codex y del Reglamento Sanitario de los Alimentos. */
 const normaCodigos = t => String(t==null ? "" : t).replace(/(^|[^a-z0-9ñ])(?:e|ins)[\s.\-]*(\d{3,4})([a-f])?(?![a-z0-9ñ])/gi, (m, p, d, l)=>p + "e" + d + (l ? l.toLowerCase() : ""));
 const CODIGO_E = /^e\d{3,4}[a-f]?$/;
+/* auditoría 10 (R21-AUD-04): un número de aditivo es un aditivo IDENTIFICADO solo si existe en el Sistema Internacional de Numeración
+   (Codex, CXG 36-1989). Antes cualquier «E» seguida de 3 o 4 cifras («E9999», que no existe) contaba como un ingrediente conocido y
+   la lista quedaba completa. Un código que no está aquí queda «no se sabe qué es» (no se da por inocuo ni por alérgeno). Lista
+   escrita a partir del INS (colorantes 100–199, conservantes 200–299, antioxidantes y reguladores 300–399, espesantes y
+   emulsionantes 400–499, antiaglutinantes 500–599, potenciadores 600–699, agentes de glaseado y edulcorantes 900–999, otros
+   1100–1521). Validación externa pendiente: el texto vigente del Codex (fao.org) y el Reglamento Sanitario de los Alimentos no se
+   pudieron abrir desde aquí (red bloqueada); un código que falte solo deja la lista «sin confirmar». */
+const INS_CONOCIDOS = new Set(("100 101 102 104 110 120 122 123 124 127 129 131 132 133 140 141 150a 150b 150c 150d 151 153 155 160a 160b 160c 160d 160e 161b 162 163 170 171 172 "
+  + "173 174 175 200 201 202 203 210 211 212 213 214 215 216 218 219 220 221 222 223 224 225 226 227 228 234 235 239 242 249 250 251 252 260 261 262 263 270 "
+  + "280 281 282 283 290 296 297 300 301 302 304 306 307 308 309 310 311 312 315 316 319 320 321 322 325 326 327 330 331 332 333 334 335 336 337 338 339 340 "
+  + "341 343 350 351 352 353 354 355 363 380 385 392 400 401 402 403 404 405 406 407 407a 410 412 413 414 415 416 417 418 420 421 422 425 427 440 442 444 445 "
+  + "450 451 452 459 460 461 462 463 464 465 466 468 469 470 471 472a 472b 472c 472e 473 475 476 477 481 482 491 492 493 494 495 500 501 503 504 507 508 509 "
+  + "511 512 513 514 515 516 517 520 521 522 523 524 525 526 527 528 529 530 535 536 538 541 551 552 553 554 556 558 559 570 574 575 576 577 578 579 585 620 "
+  + "621 622 623 624 625 626 627 631 635 640 900 901 902 903 904 905 907 914 920 927b 938 939 941 942 943a 943b 944 948 949 950 951 952 953 954 955 957 959 "
+  + "960 961 962 965 966 967 968 1100 1101 1102 1103 1104 1105 1200 1201 1202 1203 1204 1400 1401 1402 1403 1404 1405 1410 1412 1413 1414 1420 1422 1440 1442 "
+  + "1450 1451 1452 1505 1510 1517 1518 1520").split(" ").filter(Boolean));
+const codigoConocido = w => { if(!CODIGO_E.test(w)) return false; const d = w.slice(1);
+  return INS_CONOCIDOS.has(d) || (!/[a-f]$/.test(d) && [..."abcdef"].some(l=>INS_CONOCIDOS.has(d + l))) || (/[a-f]$/.test(d) && INS_CONOCIDOS.has(d.slice(0, -1)) && !/^(?:150|160|472)/.test(d)); };
+/* auditoría 10 (R21-AUD-04): ingredientes que se DECLARAN pero no dicen DE QUÉ son («aceite vegetal», «almidón», «proteína vegetal»,
+   «suero», «cereales»): la lista es legible, pero no resuelve una restricción a la que esa fuente le importa. No se adivina la fuente:
+   la ambigüedad viaja con lo que PUEDE ser (para cada restricción se decide si importa: un «aceite vegetal» no cambia nada para la
+   leche y deja «sin confirmar» la soya o el maní). Con su especie o fuente («aceite de oliva», «almidón de maíz», «aceite vegetal
+   (maravilla)») ya no es ambiguo. Los aditivos identificados que pueden venir de un alérgeno (lecitinas E322 de soya o huevo,
+   almidones modificados E1404–E1452 de trigo) también viajan como ambiguos. */
+const AMBIGUO_ING = [
+  [/^(?:grasas?|materias? grasas?)$/, ["soya","maní","sésamo","frutos secos","leche"]],   // sin decir si es vegetal o láctea
+  [/^(?:aceites?|grasas?|materias? grasas?|manteca)(?: (?:vegetal(?:es)?|comestibles?|refinad[oa]s?|hidrogenad[oa]s?|parcialmente hidrogenad[oa]s?|interesterificad[oa]s?|vegetal(?:es)? hidrogenad[oa]s?))+$|^aceites?$/, ["soya","maní","sésamo","frutos secos"]],
+  [/^(?:almidon(?:es)?|feculas?)(?: (?:modificad[oa]s?|nativ[oa]s?|alimentari[oa]s?|pregelatinizad[oa]s?|resistentes?))*$/, ["trigo","gluten"]],
+  [/^(?:proteinas?|proteinas? (?:vegetal(?:es)?|hidrolizad[oa]s?|texturizad[oa]s?|vegetal(?:es)? (?:hidrolizad[oa]s?|texturizad[oa]s?)))$/, ["soya","trigo","gluten","leche","huevo"]],
+  [/^(?:suero|suero en polvo|solidos de suero)$/, ["leche"]],
+  [/^(?:cereales?|granos?|semillas?|frutos?)$/, ["trigo","gluten","sésamo","frutos secos","maní"]],
+  /* un GRUPO sin decir cuál: le importa a quien tiene alergia a UN miembro («nueces», «camarón», «salmón»; ambiguoToca y miembroDe) */
+  [/^(?:frutos? secos?|frutos? de cascara|nueces mixtas|mix de frutos secos)$/, ["frutos secos"]], [/^mariscos?$/, ["crustáceos","moluscos","otros mariscos"]], [/^pescados?$/, ["pescado"]],
+  [/^(?:e322|e1404|e1410|e1412|e1413|e1414|e1420|e1422|e1440|e1442|e1450|e1451|e1452)$/, null]];
+const POSIBLES_CODIGO = {e322:["soya","huevo"]};
+const ambiguoDe = cab => { const y = String(cab||"").replace(/[\[\]{}().:*·_-]+/g, " ").replace(/\s+/g, " ").trim();
+  for(const [re, pos] of AMBIGUO_ING) if(re.test(y)) return pos || POSIBLES_CODIGO[y] || ["trigo","gluten"];
+  return null; };
 /* auditoría 9 (R20-AUD-01): una palabra que la app NO conoce no es un alimento identificado. Vocabulario FIJO (no depende de que
    el catálogo esté cargado: el resultado no puede cambiar según lo que se abrió antes): alimentos, alérgenos y platos de la app
    (vocabBase) y estas palabras comunes de las listas de ingredientes. Lo que no está aquí queda «no se sabe qué es». */
@@ -9763,7 +9804,7 @@ const ING_ETIQUETA = new Set(("agua sal azucar aceite harina levadura vinagre al
   /* palabras comunes que faltaban (medido en la auditoría 9 con 168 palabras de recetas caseras: 23 no se reconocían) */
   + "fruta pasa orejon datil pimiento burgol bulgur frito frita hervido hervida salteado salteada horneado horneada plancha vapor "
   + "cubitos cortado cortada batido batida color").split(" ").filter(Boolean));
-const palabraIngConocida = w => { if(!w || w.length <= 2 || CODIGO_E.test(w) || /^\d/.test(w) || (typeof palabraNeutra==="function" && palabraNeutra(w))) return true;
+const palabraIngConocida = w => { if(CODIGO_E.test(w)) return codigoConocido(w); if(!w || w.length <= 2 || /^\d/.test(w) || (typeof palabraNeutra==="function" && palabraNeutra(w))) return true;
   const vb = typeof vocabBase==="function" ? vocabBase() : new Set(), vs = [w, w.replace(/es$/, ""), w.replace(/s$/, ""), typeof singularR==="function" ? singularR(w) : w];
   return vs.some(x=>ING_ETIQUETA.has(x) || vb.has(x)); };
 /* auditoría 9 (R20-AUD-01/05): un ingrediente que nombra un PRODUCTO HECHO DE VARIAS COSAS (un plato, una salsa, un embutido, una
@@ -9782,17 +9823,20 @@ function claseIngrediente(x0){
   /* un paréntesis sin cerrar, o un signo de pregunta, dicen que no se sabe qué es */
   if(!parentesisOk(x0) || /\?/.test(x0)) return {txt: x0, clase:"desconocido"};
   const {cab, grupos} = trozaIng(x0), sub = grupos.flatMap(partesIng);
+  /* auditoría 10 (R21-AUD-04): un grupo VACÍO («salsa (tomate) ()») es una composición que no se dijo: antes se perdía al juntar los
+     grupos y el compuesto quedaba «conocido» */
+  if(grupos.some(g=>!/[a-z0-9ñ]/.test(g))) return {txt: x0, clase:"desconocido"};
   let x = cab.replace(/[\[\].:*·_-]+/g, " ").replace(/\s+/g, " ").trim();
   if(DUDA_ING.test(" " + x0.replace(/[()\[\].:*·-]+/g, " ").replace(/\s+/g, " ") + " ")) return {txt: x0, clase:"desconocido"};
   const subOk = grupos.length > 0 && sub.length > 0 && sub.every(s=>{ const c = claseIngrediente(s).clase; return c==="simple" || c==="compuesto_conocido"; });
   let y = x, z; while((z = y.replace(VAGO_ING, ""))!==y && z) y = z;
   if(!/[a-zñ]{3,}/.test(y) && !CODIGO_E.test(y)) return {txt: x0, clase: grupos.length ? (subOk ? "compuesto_conocido" : "compuesto_desconocido") : "desconocido"};
-  if(CODIGO_E.test(y)) return {txt: x0, clase:"simple"};   // un aditivo identificado por su número
+  if(CODIGO_E.test(y)) return {txt: x0, clase: codigoConocido(y) ? "simple" : "desconocido"};   // un aditivo identificado por su número (R21-AUD-04: si existe)
   if(/\betc\b|\bentre otros\b|\by otros\b/.test(x)) return {txt: x0, clase:"compuesto_desconocido"};
   const ws = y.split(" ").filter(w=>w && !/^(?:de|del|la|el|los|las|a|al|en|tipo)$/.test(w)), cabeza = ws[0] || "";
   if(COMODIN_ING.test(y) || GENERICO_ING.test(cabeza)){
     /* «conservante e223»: la clase seguida SOLO de códigos de aditivo dice cuál es */
-    const conCodigo = ws.length > 1 && ws.slice(1).every(w=>CODIGO_E.test(w));
+    const conCodigo = ws.length > 1 && ws.slice(1).every(w=>codigoConocido(w));
     return {txt: x0, clase: subOk || conCodigo ? "compuesto_conocido" : "compuesto_desconocido"}; }
   if(COMPUESTO_SIMPLE.test(y)) return {txt: x0, clase:"simple"};
   /* auditoría 9 (R20-AUD-01): un compuesto (salsa, masa, relleno, plato, producto) es CONOCIDO solo con su lista completa entre
@@ -9816,9 +9860,29 @@ function listaIngredientes(v){
   if(!textoLegible(t)) return {ok:false, motivo:"letras que no se pueden leer"};   // AUD.3
   const clases = crudos.map(claseIngrediente), items = clases.map(c=>c.txt.replace(/[().:*·-]+/g, " ").replace(/\s+/g, " ").trim());
   const malo = clases.find(c=>c.clase==="desconocido" || c.clase==="compuesto_desconocido");
-  return malo ? {ok:false, motivo:"«" + malo.txt.replace(/\s+/g, " ").trim() + "»" + (malo.clase==="desconocido" ? " (no se sabe qué es)" : " (compuesto que no dice qué tiene)"), clases}
-    : {ok:true, motivo:null, items, clases};
+  /* auditoría 10 (R21-AUD-04): lo AMBIGUO se busca en todo el árbol (también dentro de un paréntesis: «mezcla (avena, aceite)»). La
+     lista legible y sin desconocidos pero con algo ambiguo NO certifica la composición (ok = false, «soloAmbiguos»): para cada
+     restricción se decide si esa ambigüedad le importa (listaCompletaPara) */
+  const ambiguos = hojasIng(t).filter(h=>h.abierto).map(h=>({txt: h.cab, posibles: ambiguoDe(h.cab)})).filter(x=>x.posibles);
+  if(malo) return {ok:false, motivo:"«" + malo.txt.replace(/\s+/g, " ").trim() + "»" + (malo.clase==="desconocido" ? " (no se sabe qué es)" : " (compuesto que no dice qué tiene)"), clases, ambiguos};
+  if(ambiguos.length) return {ok:false, soloAmbiguos:true, motivo:"«" + ambiguos[0].txt + "» (no dice de qué es: puede ser de " + ambiguos[0].posibles.join(", ") + ")", items, clases, ambiguos};
+  return {ok:true, motivo:null, items, clases, ambiguos};
 }
+/* auditoría 10 (R21-AUD-04): ¿la ambigüedad de un ingrediente le importa a ESTA restricción? (alergia o exclusión, por su alérgeno,
+   su grupo o sus palabras) */
+/* auditoría 10 (R21-AUD-04): una restricción que es UN MIEMBRO de un grupo («nueces» o «almendra» de los frutos secos, «camarón» de
+   los crustáceos): lo que solo nombra el grupo («frutos secos», «mariscos») puede ser ese miembro u otro */
+const MIEMBRO_MEMO = new Map();
+const miembroDe = k => { if(MIEMBRO_MEMO.has(k)) return MIEMBRO_MEMO.get(k); const vs = [k].concat(variantesR(k));
+  const r = Object.keys(ALERGENO_PAL).filter(g=>sinTildes(g)!==k && !vs.includes(sinTildes(g)) && (ALERGENO_PAL[g]||[]).some(w=>vs.includes(sinTildes(w)))); MIEMBRO_MEMO.set(k, r); return r; };
+const terminosGrupo = g => [...new Set([sinTildes(g)].concat(Object.keys(GRUPO_RESTRICCION).filter(t=>GRUPO_RESTRICCION[t].includes(g))))];
+const ambiguoToca = (x, k0) => { const k = sinTildes(String(k0||"")).replace(/^excluye:/, "").trim(); if(!k) return false; const ll = llaveDe(k), gr = grupoDe(k).map(sinTildes), pe = palExcluye(k), mi = miembroDe(k).map(sinTildes);
+  return x.posibles.some(p=>{ const sp = sinTildes(p); return sp===k || (ll && sp===sinTildes(ll)) || gr.includes(sp) || mi.includes(sp) || contienePalabra(" " + sp + " ", pe); }); };
+const listaCompletaPara = (li, k) => !!li && (li.ok || (li.soloAmbiguos && !li.ambiguos.some(x=>ambiguoToca(x, k))));
+/* auditoría 10 (R21-AUD-04): el ÁRBOL de una lista (cada ingrediente, sus subingredientes y los de estos, a cualquier profundidad).
+   «abierto» = no dice su propia composición (no tiene paréntesis) */
+const hojasIng = (t, prof = 0) => prof > 8 ? [{cab: String(t), abierto: true, prof}] : partesIng(t).flatMap(x=>{ const {cab, grupos} = trozaIng(x);
+  return [{cab: cab.replace(/[\[\]{}().:*·_-]+/g, " ").replace(/\s+/g, " ").trim(), abierto: !grupos.length, prof}].concat(grupos.flatMap(g=>hojasIng(g, prof + 1))); });
 const palabraSimple = w => SIMPLES_NOMBRE.has(w) || SIMPLES_NOMBRE.has(w.replace(/es$/, "")) || SIMPLES_NOMBRE.has(w.replace(/s$/, "")) || (/ces$/.test(w) && SIMPLES_NOMBRE.has(w.slice(0, -3) + "z"));
 function simpleIdentificado(a){
   if(![a.nombre, a.nombreOriginal, a.variedad].every(v=>textoLegible(txtCampo(v)))) return false;   // AUD.3: otro alfabeto
@@ -9841,10 +9905,13 @@ function clasificaComposicion(a){
   if(!a) return {clase:"desconocida", motivo:"ingrediente desconocido"};
   if(compConflictoVivo(a)) return {clase:"contradictoria", motivo:"composición distinta entre versiones"};
   const li = listaIngredientes(a.ingredientes);   // R13-AUD A.3: un texto cualquiera no es una lista de ingredientes
-  if(a.origen==="personal" && !senalComercial(a)) return li.ok ? {clase:"preparacion", motivo:null} : {clase:"desconocida", motivo: txtCampo(a.ingredientes) ? "lista de ingredientes incompleta o no identificable (" + li.motivo + ")" : "preparación propia sin lista de ingredientes"};
+  /* auditoría 10 (R21-AUD-04): una lista legible con algo AMBIGUO («aceite vegetal») sí declara la composición; lo ambiguo se decide
+     para cada restricción en compatibilidad (no deja «compatible» a quien le importa) */
+  const declarada = li.ok || !!li.soloAmbiguos;
+  if(a.origen==="personal" && !senalComercial(a)) return declarada ? {clase:"preparacion", motivo:null} : {clase:"desconocida", motivo: txtCampo(a.ingredientes) ? "lista de ingredientes incompleta o no identificable (" + li.motivo + ")" : "preparación propia sin lista de ingredientes"};
   if(esEnvasado(a)) return {clase:"procesado", motivo:null};
   if(a.id==="__producto" || tablaVerificada(a)) return {clase:"simple", motivo:null};   // fresco simple de la tienda (frescoSinEtiqueta) o tabla de composición VERIFICADA
-  if(li.ok) return {clase:"preparacion", motivo:null};
+  if(declarada) return {clase:"preparacion", motivo:null};
   if(txtCampo(a.ingredientes)) return {clase:"desconocida", motivo:"lista de ingredientes incompleta o no identificable (" + li.motivo + ")"};
   if(CAT_ENTERA.has(a.cat) && simpleIdentificado(a)) return {clase:"simple", motivo:null};
   return {clase:"desconocida", motivo:"no se sabe qué contiene"};
@@ -10346,8 +10413,69 @@ function restriccionesHogar(){
    pasas» o «lechuga, vinagre de vino» con alergia a sulfitos), la lista no dice si ESE ingrediente lo lleva: el aviso se mantiene.
    Antes la lista completa apagaba el aviso aunque la palabra estuviera dentro de ella. Con su composición («pasas (uva)») manda lo
    declarado. */
-const enIngredienteAbierto = (a, pp) => { const t = normaCodigos(sinTildes(txtCampo(a && a.ingredientes))); if(!t.trim() || !parentesisOk(t)) return false;
-  return partesIng(t).some(x=>{ const {cab, grupos} = trozaIng(x); return !grupos.length && contienePalabra(" " + cab.replace(/[\[\].:*·_-]+/g, " ") + " ", pp); }); };
+const enIngredienteAbierto = (a, pp) => { const t = normaCodigos(sinTildes(txtCampo(a && a.ingredientes))); if(!t.trim()) return false;
+  /* auditoría 10 (R21-AUD-04): A CUALQUIER PROFUNDIDAD: «mezcla (avena, pasas)» tiene a «pasas» sin su composición igual que «avena,
+     pasas» (antes solo se miraba el primer nivel y la mezcla escondía las pasas). Una lista que no se puede leer no demuestra nada */
+  if(!parentesisOk(t)) return true;
+  return hojasIng(t).some(h=>h.abierto && contienePalabra(" " + h.cab + " ", pp)); };
+/* auditoría 10 (R21-AUD-05): COHERENCIA ENTRE INGREDIENTES Y PASOS. Una receta se aprueba por lo que DECLARA; si sus pasos AGREGAN algo
+   que la lista no tiene («Agrega 100 ml de leche», «Sirve con queso», «(arroz, fideos o cuscús)», «si es pescado…») la receta se
+   contradice y no se aprueba para quien tenga esa restricción (antes los pasos solo se miraban para el equipo de cocina). Se lee
+   cada frase de los pasos con la misma lectura que los ingredientes (sin tildes y sin las palabras engañosas: «leche de coco»)
+   y se descarta lo que NO incorpora el alimento: una negación antes de la palabra («no agregar leche», «sin queso», «en vez de
+   harina»; con «reemplaza … por leche» sí se agrega), una TEXTURA («hasta dejar una pasta gruesa», «como harina gruesa»), lo que se
+   hace con un alimento de la receta («la pasta de choclo»), la FORMA que se da («forma 12 galletas») y la preparación que un paso
+   anterior ya formó («la masa» de lo que se molió «hasta formar una pasta»). No se corrige ni se inventa nada en la receta. */
+const NEG_PASO = /(?:^|\s)(?:no|sin|ni|nunca|jamas|evita(?:r|ndo)?|omite|omitir|omitiendo|en vez de|en lugar de|reemplaza(?:r|ndo)?|sustituye|sustituir|cambia|cambiar|quita|quitar|saca|sacar)\s/;
+const TEXTURA_ANTES = /(?:hasta (?:formar|dejar(?:la|lo|las|los)?|obtener|lograr|tener|que (?:quede|se forme|tenga|parezca))|formar|dejar(?:la|lo|las|los)?|como|textura de|consistencia de|punto de|aspecto de|en forma de|tipo)\s+(?:(?:un|una|unos|unas|el|la|los|las)\s+)?$/;
+const TEXTURA_DESPUES = /^(?:s|es)?\s+(?:gruesa|grueso|gruesas|espesa|espeso|espesas|homogenea|homogeneo|suave|lisa|liso|fina|fino|uniforme|cremosa|cremoso|firme|blanda|compacta|humeda|pegajosa|manejable)(?=\s|$)/;
+const FORMA_PASO = /^(?:forma|formar|moldea|moldear|haz|hacer|corta en forma de)\s/;
+const CLASE_TEXTURA = [["pasta","masa"], ["crema","pure"], ["harina"]];
+const buscaPalabraPaso = (seg, w0) => { const entera = /=$/.test(w0), w = entera ? w0.slice(0, -1) : w0, e = w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  /* palabra COMPLETA (con su plural): en los pasos «machacadas» no es «macha»; una raíz que termina en d o t («apanad», «sulfit») sí calza al comienzo */
+  const re = new RegExp("(^|[^a-zñ])(" + e + (!entera && /[dt]$/.test(w) ? "[a-zñ]*" : "(?:s|es)?") + (/z$/.test(w) ? "|" + e.slice(0, -1) + "ces" : "") + ")(?=[^a-zñ]|$)");
+  const m = re.exec(seg); return m ? {i: m.index + m[1].length, len: m[2].length} : null; };
+function pasoAgrega(rec, pal, txtIng, pre){
+  const pasos = rec && rec.pasos; if(!Array.isArray(pasos) || !pasos.length || !pal || !pal.length) return null;
+  const ingW = new Set(palabrasClase(txtIng || "")), formados = new Set(), nom = " " + desambigua(sinTildes(rec.nombre || "")) + " ";
+  for(const p0 of pasos){ const t0 = desambigua(sinTildes(String(p0 || ""))), t = pre ? pre(t0) : t0;
+    const segs = t.split(/[.;:!?\n]+|\s+(?:pero|luego|despues)\s+/);
+    const nuevos = [];
+    for(const seg0 of segs){ const seg = " " + seg0.replace(/[(),]/g, m=>" " + m + " ").replace(/\s+/g, " ").trim() + " ";
+      CLASE_TEXTURA.forEach(cl=>cl.forEach(w=>{ const m = buscaPalabraPaso(seg, w); if(m && TEXTURA_ANTES.test(seg.slice(0, m.i))) nuevos.push(...cl); }));
+      for(const w of pal){ const m = buscaPalabraPaso(seg, w); if(!m) continue;
+        const antes = seg.slice(0, m.i), despues = seg.slice(m.i + m.len), pn = antes.search(NEG_PASO);
+        if(pn >= 0 && !/\spor\s/.test(antes.slice(pn))) continue;   // «no agregar leche», «en vez de agregar harina»
+        if(TEXTURA_ANTES.test(antes) || TEXTURA_DESPUES.test(despues)) continue;   // «hasta dejar una pasta gruesa»
+        { const md = /^(?:s|es)?\s+de\s+(?:la\s+|el\s+|los\s+|las\s+)?([a-zñ]+)/.exec(despues);
+          if(md && !pal.some(x=>buscaPalabraPaso(" " + md[1] + " ", x)) && (ingW.has(md[1]) || (typeof palabraSimple==="function" && palabraSimple(md[1])))) continue; }   // «la pasta de choclo»
+        if(FORMA_PASO.test(seg0.trim() + " ") && !/\s(?:con|de)\s+(?:(?:la|el|los|las|un|una)\s+)?$/.test(antes)) continue;   // «forma 12 galletas»
+        if(/\s(?:la|el|los|las|esa|ese|esas|esos|esta|este|estas|estos)\s+$/.test(antes) && (formados.has(seg.substr(m.i, m.len).replace(/e?s$/, "")) || formados.has(seg.substr(m.i, m.len)) || buscaPalabraPaso(nom, w))) continue;   // «pon la masa al centro»: lo que ya se formó o el plato mismo
+        return String(p0).trim().slice(0, 90); } }
+    nuevos.forEach(w=>formados.add(w)); }
+  return null; }
+/* auditoría 10 (R21-AUD-04): ¿algún ingrediente declara algo que no dice de qué es y puede ser ESTE alérgeno? (la etiqueta revisada
+   para él lo resuelve) */
+/* (también con la etiqueta revisada: la revisión dice lo que la etiqueta dice, y la etiqueta no dice de qué es ese aceite o almidón;
+   se resuelve anotando el tipo en la lista, p. ej. «aceite vegetal (maravilla)», y revisando de nuevo) */
+const ambiguoEnReceta = (rec, busca, al) => { for(const i of (rec.ing||[])){ const a = busca(i.alim); if(!a || !txtCampo(a.ingredientes)) continue;
+    const x = (listaIngredientes(a.ingredientes).ambiguos || []).find(z=>ambiguoToca(z, al)); if(x) return x.txt; }
+  return null; };
+/* auditoría 10 (R21-AUD-04): una lista que NO SE PUEDE LEER (paréntesis o corchetes que no cierran o se cruzan, un grupo vacío) o con
+   un código de aditivo que no existe en la referencia («E9999»): no se sabe qué hay en ella. No es un alérgeno confirmado ni algo
+   inocuo: no hay evidencia (también con la etiqueta revisada, que solo dice lo que la etiqueta dice) */
+const ilegibleEnLista = t => { const y = normaCodigos(sinTildes(txtCampo(t))); if(!y.trim()) return null; if(!parentesisOk(y)) return "paréntesis sin cerrar o cruzados";
+  if(/[(\[{]\s*[)\]}]/.test(y)) return "un grupo vacío «()»";
+  const h = hojasIng(y).find(z=>CODIGO_E.test(z.cab) && !codigoConocido(z.cab)); return h ? "«" + h.cab + "» no es un código de aditivo conocido" : null; };
+const ilegibleEnReceta = (rec, busca) => { for(const i of (rec.ing||[])){ const a = busca(i.alim); const m = a && ilegibleEnLista(a.ingredientes); if(m) return {a, m}; } return null; };
+/* auditoría 10 (R21-AUD-04): trazas declaradas que no dicen CUÁLES («puede contener cereales», «otros alérgenos», «frutos»): no son
+   una evidencia de que no hay trazas de este alérgeno */
+const TRAZA_GENERICA = [[/\b(?:alergenos?|otros (?:alergenos|ingredientes|productos)|varios|etc)\b/, null], [/\bcereales?\b/, ["trigo","gluten"]],
+  [/\bfrutos\b(?! secos| de cascara)|\bsemillas?\b|\bnueces de\b/, ["frutos secos","maní","sésamo"]], [/\bgranos?\b/, ["trigo","gluten","soya","maní"]]];
+const trazaAmbigua = (txtTr, al) => { for(const [re, pos] of TRAZA_GENERICA){ const m = re.exec(txtTr); if(m && (!pos || ambiguoToca({posibles: pos}, al))) return m[0]; }
+  /* «puede contener frutos secos» con alergia a las nueces: el grupo puede ser ese miembro */
+  const k = sinTildes(String(al||"")).toLowerCase().trim(); for(const g of miembroDe(k)){ const t = terminosGrupo(g).find(w=>contienePalabra(" " + txtTr + " ", [w])); if(t) return t; }
+  return null; };
 /* auditoría 9 (R20-AUD-05): ¿algún ingrediente es un plato que suele llevar el alérgeno, SIN composición declarada ni revisada? */
 const platoHabitual = (rec, busca, platos, al) => { for(const i of (rec.ing||[])){ const a = busca(i.alim); if(!a) continue;
     const t = textoIngredientes({ing:[i]}, busca, false), p = platos.find(x=>contienePalabra(t, [x])); if(!p) continue;
@@ -10371,8 +10499,16 @@ function compatibilidad(rec, busca = alimento){   // busca: para revisar recetas
        Ahora «contiene» sale solo de lo declarado (nombre, ingredientes, alérgenos o la categoría); el plato, si su composición no
        está declarada ni revisada, deja la receta «sin confirmar» con el motivo de qué suele llevar. */
     const plato = platos.length ? platoHabitual(rec, busca, platos, al) : null;
+    let amb = null, paso = null, trA = null;
     if(contienePalabra(txt, pal) || (rec.ing||[]).some(i=>alergenoPorCategoria(busca(i.alim), ll))) motivos.push("contiene "+al+de(q));
     else if(txtTr && contienePalabra(txtTr, pal)) motivos.push("puede contener "+al+" (trazas declaradas en la etiqueta)"+de(q));
+    /* auditoría 10 (R21-AUD-05): los PASOS agregan el alérgeno y la lista no lo tiene («Agrega 100 ml de leche»): la receta se
+       contradice; no se aprueba (queda «sin confirmar» con la frase) */
+    else if((paso = pasoAgrega(rec, pal, txtIng))) motivos.push("receta que se contradice: los pasos agregan "+al+" («"+paso+"») y no está en los ingredientes; corrige la receta"+de(q));
+    /* auditoría 10 (R21-AUD-04): un ingrediente declarado que no dice de qué es y puede ser este alérgeno («aceite vegetal» con la soya) */
+    else if((amb = ambiguoEnReceta(rec, busca, al))) motivos.push("puede contener "+al+" («"+amb+"» no dice de qué es; anota su tipo o revisa la etiqueta)"+de(q));
+    /* auditoría 10 (R21-AUD-04): unas trazas declaradas que no dicen cuáles («puede contener cereales», «otros alérgenos») */
+    else if(txtTr && (trA = trazaAmbigua(txtTr, al))) motivos.push("puede contener "+al+" (las trazas declaradas dicen «"+trA+"» sin decir cuáles; revisa la etiqueta)"+de(q));
     else if(plato) motivos.push("puede contener "+al+" («"+plato+"» suele llevarlo y su composición no está declarada; anota sus ingredientes o revisa su etiqueta)"+de(q));
     else PUEDE_CONTENER.forEach(([pp, als, nota, conNombre, varia])=>{   // conNombre: la palabra también vale en el nombre del plato
       /* 8.ª ronda: (1) la lista de alérgenos se compara SIN tildes (antes «maní» y «sésamo» nunca calzaban con k = «mani»,
@@ -10389,6 +10525,9 @@ function compatibilidad(rec, busca = alimento){   // busca: para revisar recetas
   const otrasR = typeof otrasRestriccionesHogar==="function" ? otrasRestriccionesHogar() : [], hayRestr = todasAl.length > 0 || otrasR.length > 0;
   const nomb = l => [...new Set(l.map(a=>String(a.nombre).split(",")[0]))].slice(0,2).join(", ");
   if(hayRestr && faltaIng) motivos.push("ingrediente desconocido (no se puede asegurar que no tenga alérgenos)");
+  /* auditoría 10 (R21-AUD-05): una receta SIN ingredientes no es una garantía (antes «nada que revisar» = compatible) */
+  if(hayRestr && !(rec.ing||[]).length) motivos.push("receta sin ingredientes: no se puede confirmar qué lleva; anótalos");
+  if(hayRestr){ const il = ilegibleEnReceta(rec, busca); if(il) motivos.push("lista de ingredientes que no se puede leer (" + String(il.a.nombre).split(",")[0] + ": " + il.m + "): no se puede confirmar qué lleva; revisa la etiqueta"); }
   if(hayRestr){ const cf = (rec.ing||[]).map(i=>busca(i.alim)).filter(compConflictoVivo);   // R7-02: dos composiciones distintas sin confirmar
     if(cf.length) motivos.push(`composición distinta entre versiones (${nomb(cf)}): confírmala en Alimentos`); }
   /* evidencia según el TIPO de restricción (decisión D13-01, docs/RONDA13_REGISTRO.md; endurecida en la 14.ª ronda, abajo).
@@ -10403,7 +10542,7 @@ function compatibilidad(rec, busca = alimento){   // busca: para revisar recetas
     const cubre = (a, ks) => todasAl.every(al=>etiquetaCubre(a, al)) && ks.every(k=>etiquetaCubreR(a, k));
     const ings = (rec.ing||[]).map(i=>busca(i.alim)).filter(Boolean), clase = a => clasificaComposicion(a).clase;
     const excl = otrasR.filter(k=>!/^estilo:/.test(k)), dietas = otrasR.filter(k=>/^estilo:/.test(k));
-    const cubreProc = a => cubre(a, dietas) && excl.every(k=>etiquetaCubreR(a, k) || (listaIngredientes(a.ingredientes).ok && listaEnEspanol(a.ingredientes)));   // AUD.12
+    const cubreProc = a => cubre(a, dietas) && excl.every(k=>etiquetaCubreR(a, k) || (listaCompletaPara(listaIngredientes(a.ingredientes), k) && listaEnEspanol(a.ingredientes)));   // R21-AUD-04: la ambigüedad que le importa a ESE excluido   // AUD.12
     const env = ings.filter(a=>clase(a)==="procesado" && !cubreProc(a)), desc = ings.filter(a=>clase(a)==="desconocida" && !cubre(a, otrasR));
     if(env.length) motivos.push(`producto envasado sin revisar (${nomb(env)}): revisa su etiqueta y las trazas y márcalo en Alimentos`);
     if(desc.length) motivos.push(`composición desconocida (${nomb(desc)}): no se sabe qué ingredientes tiene; anótalos o revisa su envase y márcalo en Alimentos`);
@@ -10413,9 +10552,11 @@ function compatibilidad(rec, busca = alimento){   // busca: para revisar recetas
     if(est){
       const cats = (rec.ing||[]).map(i=>(busca(i.alim)||{}).cat);
       if(cats.some(c=>est.cats.includes(c)) || contienePalabra(txtEstilo(txt), est.pal.map(sinTildes))) motivos.push("no es "+q.estilo+de(q));
+      else { const ps = pasoAgrega(rec, est.pal.map(sinTildes), txtIng, txtEstilo); if(ps) motivos.push("receta que se contradice: los pasos agregan algo que no es "+q.estilo+" («"+ps+"»)"+de(q)); }
     } });
   quienes.forEach(q=>(q.excluye||[]).forEach(d=>{
-    if(d && contienePalabra(txt, palExcluye(d))) motivos.push("tiene "+d+(q.nombre ? ` (${q.nombre} no lo come)` : " (no te gusta)")); }));
+    if(d && contienePalabra(txt, palExcluye(d))) motivos.push("tiene "+d+(q.nombre ? ` (${q.nombre} no lo come)` : " (no te gusta)"));
+    else if(d){ const ps = pasoAgrega(rec, palExcluye(d), txtIng); if(ps) motivos.push("receta que se contradice: los pasos agregan "+d+" («"+ps+"») y no está en los ingredientes"+(q.nombre ? ` (${q.nombre} no lo come)` : " (no te gusta)")); } }));
   /* auditoría 7 (R19-AUD-03): una restricción que la app NO entendió del todo (palabra desconocida, duda, error de tipeo leído
      de otra forma, frase que no nombra ningún alimento) no permite CONFIRMAR la seguridad de nada: lo que sí se entendió se
      protege igual (arriba), y todo lo demás queda «sin confirmar» (estado desconocido) hasta que la persona la corrija. Antes la
