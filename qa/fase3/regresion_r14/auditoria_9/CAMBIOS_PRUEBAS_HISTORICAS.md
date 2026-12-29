@@ -65,6 +65,16 @@ resultado del código.
   R20-AUD-13/17, no una regresión).
 - Las pruebas nuevas AUD9C.17a–17g prueban el lado negativo del contrato y fallan en 9bacad6.
 
+### Bloque C · cambio detectado en la regresión final (ronda 13)
+
+Este cambio no se vio al cerrar los bloques C y D. En ese momento solo se corrieron la ronda 14 y pytest, no la ronda 13.
+Apareció en la regresión completa del HTML final (`3289c80f…`): CMP-COSTO-R13 6.1 y 6.2 daban FAIL, con la nota de la
+comparación en null.
+
+| Prueba | Antes | Ahora | Por qué sigue probando lo mismo |
+|---|---|---|---|
+| CMP-COSTO-R13 (`qa/fase3/r13/06_comparacion.mjs`, ayudante `__corre6`) | dibuja `textoResumenPlan(r.resumen)` con `S.plan` vacío, que no es la semana del resumen | antes de dibujar pone la semana armada (`S.plan = r.plan`), como hace la app. La app solo muestra el resumen con `textoResumenPlan(S.prefs.ultimoPlan)` cuando la semana armada está puesta (única llamada, l. 2458) | Contrato del bloque C (R20-AUD-17): una comparación de costo de una semana que no es la puesta no se presenta como vigente. Con la prueba vieja, 6.1 y 6.2 fallaban por la ruta irreal. Además, 6.3 y 6.4 («sin nota») pasaban sin probar nada, porque la nota no aparecía nunca. No se quitó ni se cambió ninguna aserción. Resultado: 11/11 en 9bacad6 y 11/11 en la rama (`resultado_cmp13_9bacad6.json`, `resultado_cmp13_rama.json`) |
+
 ## Bloque D (R20-AUD-18..20)
 
 No se cambió ninguna prueba histórica. Las pruebas nuevas están en `24_auditoria9d.mjs`. Ahí, la expresión de privacidad de

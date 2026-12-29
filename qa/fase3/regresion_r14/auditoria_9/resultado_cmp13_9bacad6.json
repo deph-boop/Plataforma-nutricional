@@ -1,0 +1,390 @@
+{
+ "ronda": 13,
+ "auditoria": "12.ª auditoría independiente del PR #4 (b6b7aa2 + 8725500), R12-01 … R12-10",
+ "app": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/r20/snap9b/app",
+ "app_es_repo": false,
+ "html_sha256": "68cf26cf4002c0676812fa4dbe55c98a4760c88383809ebaede1a3465f49f33e",
+ "html_bytes": 1124170,
+ "sw_sha256": "d1b701eb89070ceeac89e47e522af5704a5e48c59e2851bc543c73c6b212c407",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "68cf26cf4002c0676812fa4dbe55c98a4760c88383809ebaede1a3465f49f33e"
+  },
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  }
+ ],
+ "commit_repo": "5af7d49eb50b8c013d4684de9247d1e079ecc0f0",
+ "html_igual_a_commit": true,
+ "worker": {
+  "archivo": "worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "copia externa (ver archivo)"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda13.mjs",
+   "sha256": "edd8d588da480fb3a1d8d4443a406e8cea9ab7501c3563404b9a0def499695e5"
+  },
+  {
+   "archivo": "qa/fase3/r13/01_finanzas.mjs",
+   "sha256": "b4dd280d4abf6d5a8cc1e3e9415e64169241a2b49687b72dc5f2de7ab320f51a"
+  },
+  {
+   "archivo": "qa/fase3/r13/02_composicion.mjs",
+   "sha256": "24d09b101892a9c815214d3ebf8844657c69e482781c66faa537630793245239"
+  },
+  {
+   "archivo": "qa/fase3/r13/03_secciones.mjs",
+   "sha256": "c34760e7b23073ff830641c306a7f499aaaba5534e3dc8befb5d5f50825d9ed5"
+  },
+  {
+   "archivo": "qa/fase3/r13/04_lineas.mjs",
+   "sha256": "b7bea6b7c2544bfb55abf5dc64297ac0d60329b4cc44ab0a71e6fbae3c516b95"
+  },
+  {
+   "archivo": "qa/fase3/r13/05_anuladas.mjs",
+   "sha256": "2f1b0b99b22b24051de1649f8e55ce3d8262ff612d1ea24178c01f8e7bc0d47b"
+  },
+  {
+   "archivo": "qa/fase3/r13/06_comparacion.mjs",
+   "sha256": "69df50971fe00586dc8b244b38acdf3a8d3301dd086fa6f1ce67536f92439e7a"
+  },
+  {
+   "archivo": "qa/fase3/r13/07_contrato.mjs",
+   "sha256": "df1e5015d6f375a7aed3be45873795fbc97beb9d2681ebeaa982b3b6d04fabb1"
+  },
+  {
+   "archivo": "qa/fase3/r13/08_emergencia.mjs",
+   "sha256": "f00a77ca482b020c786d88323d401ec288ddc7fdfa3f8892131b4cce37ae9250"
+  },
+  {
+   "archivo": "qa/fase3/r13/09_frescos.mjs",
+   "sha256": "f7b3c8a6226b808a2ad46b8e1f35393d83c6e35519bcb02c0352dace06f567d6"
+  },
+  {
+   "archivo": "qa/fase3/r13/10_presupuesto.mjs",
+   "sha256": "2882cdbc490dfe1bb21f71ee303448a8393c01297057bd5a0e314d988711d53b"
+  },
+  {
+   "archivo": "qa/fase3/r13/11_perfiles.mjs",
+   "sha256": "2cb8780152ef5198aa058c52b7bb9a2453e2dbbe919f97b8d4d3cf26de3b2cfd"
+  },
+  {
+   "archivo": "qa/fase3/r13/12_protocolo.mjs",
+   "sha256": "e262049d92fb05cf1ab54d14fae9674bcdaf5c657f31c68436f034847467c382"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5796",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-29T16:28:10.193Z",
+  "fin": "2026-12-29T16:28:28.453Z"
+ },
+ "resumen": {
+  "PASS": 1
+ },
+ "comprobaciones": {
+  "total": 11,
+  "PASS": 11
+ },
+ "grupos": [
+  {
+   "id": "CMP-COSTO-R13",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "6.1 con presión $5.000 + 1 sin precio, sin presión $10.000 + OTRO sin precio: NO se declara más barata (inconclusa); se deja la semana sin presión y se muestra la duda con los mínimos conocidos — decisión",
+     "ok": true,
+     "detalle": {
+      "usado": "sin_presion",
+      "comparacion": {
+       "minimoA": 5000,
+       "sinPrecioA": 1,
+       "minimoB": 10000,
+       "sinPrecioB": 1,
+       "estado": "inconclusa",
+       "usada": "sin_presion"
+      },
+      "nota": "Comparé una semana más económica (al menos $5.000 + 1 ingrediente(s) sin precio) con esta (al menos $10.000 + 1 sin precio): con precios faltantes no se puede saber cuál cuesta menos, así que dejé esta. Pendiente: anota esos precios para comparar."
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "6.1 con presión $5.000 + 1 sin precio, sin presión $10.000 + OTRO sin precio: NO se declara más barata (inconclusa); se deja la semana sin presión y se muestra la duda con los mínimos conocidos — informe",
+     "ok": true,
+     "detalle": {
+      "usado": "sin_presion",
+      "comparacion": {
+       "minimoA": 5000,
+       "sinPrecioA": 1,
+       "minimoB": 10000,
+       "sinPrecioB": 1,
+       "estado": "inconclusa",
+       "usada": "sin_presion"
+      },
+      "nota": "Comparé una semana más económica (al menos $5.000 + 1 ingrediente(s) sin precio) con esta (al menos $10.000 + 1 sin precio): con precios faltantes no se puede saber cuál cuesta menos, así que dejé esta. Pendiente: anota esos precios para comparar."
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "6.2 con presión $5.000 + 1 sin precio, sin presión $10.000 sin faltantes: inconclusa (lo desconocido podría pasar de $5.000) — decisión",
+     "ok": true,
+     "detalle": {
+      "usado": "sin_presion",
+      "comparacion": {
+       "minimoA": 5000,
+       "sinPrecioA": 1,
+       "minimoB": 10000,
+       "sinPrecioB": 0,
+       "estado": "inconclusa",
+       "usada": "sin_presion"
+      },
+      "nota": "Comparé una semana más económica (al menos $5.000 + 1 ingrediente(s) sin precio) con esta (al menos $10.000): con precios faltantes no se puede saber cuál cuesta menos, así que dejé esta. Pendiente: anota esos precios para comparar."
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "6.2 con presión $5.000 + 1 sin precio, sin presión $10.000 sin faltantes: inconclusa (lo desconocido podría pasar de $5.000) — informe",
+     "ok": true,
+     "detalle": {
+      "usado": "sin_presion",
+      "comparacion": {
+       "minimoA": 5000,
+       "sinPrecioA": 1,
+       "minimoB": 10000,
+       "sinPrecioB": 0,
+       "estado": "inconclusa",
+       "usada": "sin_presion"
+      },
+      "nota": "Comparé una semana más económica (al menos $5.000 + 1 ingrediente(s) sin precio) con esta (al menos $10.000): con precios faltantes no se puede saber cuál cuesta menos, así que dejé esta. Pendiente: anota esos precios para comparar."
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "6.3 control: con presión $5.000 SIN faltantes, sin presión $10.000 + 1 sin precio: SÍ es más barata con certeza → se usa la semana con presión — decisión",
+     "ok": true,
+     "detalle": {
+      "usado": "con_presion",
+      "comparacion": {
+       "minimoA": 5000,
+       "sinPrecioA": 0,
+       "minimoB": 10000,
+       "sinPrecioB": 1,
+       "estado": "cierta",
+       "usada": "con_presion"
+      },
+      "nota": null
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "6.3 control: con presión $5.000 SIN faltantes, sin presión $10.000 + 1 sin precio: SÍ es más barata con certeza → se usa la semana con presión — informe",
+     "ok": true,
+     "detalle": {
+      "usado": "con_presion",
+      "comparacion": {
+       "minimoA": 5000,
+       "sinPrecioA": 0,
+       "minimoB": 10000,
+       "sinPrecioB": 1,
+       "estado": "cierta",
+       "usada": "con_presion"
+      },
+      "nota": null
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "6.4 control: con presión $12.000, sin presión $10.000 (ambas completas): no es más barata → sin presión, sin nota de duda — decisión",
+     "ok": true,
+     "detalle": {
+      "usado": "sin_presion",
+      "comparacion": {
+       "minimoA": 12000,
+       "sinPrecioA": 0,
+       "minimoB": 10000,
+       "sinPrecioB": 0,
+       "estado": "no",
+       "usada": "sin_presion"
+      },
+      "nota": null
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "6.4 control: con presión $12.000, sin presión $10.000 (ambas completas): no es más barata → sin presión, sin nota de duda — informe",
+     "ok": true,
+     "detalle": {
+      "usado": "sin_presion",
+      "comparacion": {
+       "minimoA": 12000,
+       "sinPrecioA": 0,
+       "minimoB": 10000,
+       "sinPrecioB": 0,
+       "estado": "no",
+       "usada": "sin_presion"
+      },
+      "nota": null
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "6.5 la semana con presión no se pudo cotizar (desembolso desconocido): no verificable → sin presión — decisión",
+     "ok": true,
+     "detalle": {
+      "usado": "sin_presion",
+      "comparacion": {
+       "minimoA": null,
+       "sinPrecioA": null,
+       "minimoB": 10000,
+       "sinPrecioB": 0,
+       "estado": "no_verificable",
+       "usada": "sin_presion"
+      },
+      "nota": "No pude calcular el costo de una de las semanas que comparé (faltan precios o la lista de compras): no di ninguna por más barata y dejé la semana sin presión de precio."
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "6.5 la semana con presión no se pudo cotizar (desembolso desconocido): no verificable → sin presión — informe",
+     "ok": true,
+     "detalle": {
+      "usado": "sin_presion",
+      "comparacion": {
+       "minimoA": null,
+       "sinPrecioA": null,
+       "minimoB": 10000,
+       "sinPrecioB": 0,
+       "estado": "no_verificable",
+       "usada": "sin_presion"
+      },
+      "nota": "No pude calcular el costo de una de las semanas que comparé (faltan precios o la lista de compras): no di ninguna por más barata y dejé la semana sin presión de precio."
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "6.6 comparaDesembolso: 10.000 + 1 frente a 5.000 + 1 (en los dos sentidos) nunca da «cierta»; 5.000 + 0 frente a 10.000 + 1 sí",
+     "ok": true,
+     "detalle": [
+      "inconclusa",
+      "no",
+      "cierta"
+     ],
+     "clase": "PASS"
+    }
+   ],
+   "actual": {
+    "6.1": {
+     "usado": "sin_presion",
+     "comparacion": {
+      "minimoA": 5000,
+      "sinPrecioA": 1,
+      "minimoB": 10000,
+      "sinPrecioB": 1,
+      "estado": "inconclusa",
+      "usada": "sin_presion"
+     },
+     "nota": "Comparé una semana más económica (al menos $5.000 + 1 ingrediente(s) sin precio) con esta (al menos $10.000 + 1 sin precio): con precios faltantes no se puede saber cuál cuesta menos, así que dejé esta. Pendiente: anota esos precios para comparar."
+    },
+    "6.2": {
+     "usado": "sin_presion",
+     "comparacion": {
+      "minimoA": 5000,
+      "sinPrecioA": 1,
+      "minimoB": 10000,
+      "sinPrecioB": 0,
+      "estado": "inconclusa",
+      "usada": "sin_presion"
+     },
+     "nota": "Comparé una semana más económica (al menos $5.000 + 1 ingrediente(s) sin precio) con esta (al menos $10.000): con precios faltantes no se puede saber cuál cuesta menos, así que dejé esta. Pendiente: anota esos precios para comparar."
+    },
+    "6.3": {
+     "usado": "con_presion",
+     "comparacion": {
+      "minimoA": 5000,
+      "sinPrecioA": 0,
+      "minimoB": 10000,
+      "sinPrecioB": 1,
+      "estado": "cierta",
+      "usada": "con_presion"
+     },
+     "nota": null
+    },
+    "6.4": {
+     "usado": "sin_presion",
+     "comparacion": {
+      "minimoA": 12000,
+      "sinPrecioA": 0,
+      "minimoB": 10000,
+      "sinPrecioB": 0,
+      "estado": "no",
+      "usada": "sin_presion"
+     },
+     "nota": null
+    },
+    "6.5": {
+     "usado": "sin_presion",
+     "comparacion": {
+      "minimoA": null,
+      "sinPrecioA": null,
+      "minimoB": 10000,
+      "sinPrecioB": 0,
+      "estado": "no_verificable",
+      "usada": "sin_presion"
+     },
+     "nota": "No pude calcular el costo de una de las semanas que comparé (faltan precios o la lista de compras): no di ninguna por más barata y dejé la semana sin presión de precio."
+    },
+    "c66": [
+     "inconclusa",
+     "no",
+     "cierta"
+    ]
+   },
+   "ms": 18194
+  }
+ ]
+}

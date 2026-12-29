@@ -128,6 +128,14 @@ export default h => {
         const f = o => frescoSinEtiqueta(Object.assign({}, b, o));
         return {variedad: f({variedad:"con camarón"}), etiqueta: f({et:[160, 2, 9, 15, 2, 7, 0, 0, 0, 0]}), ean: f({ean:"7800000009020"}), molida: f({nombre:"Palta molida"}), bolsa: f({nombre:"Palta en bolsa sellada"}), ok: f({})}; }`,
       n(6, r=>r.ok===true && ["variedad","etiqueta","ean","molida","bolsa"].every(k=>r[k]===false)));
+    await caso("AUD9.A7b el código que la TIENDA asigna a lo fresco suelto (balanza GS1 «2…», «02…», «04…» de 13 dígitos; «2…» de 12; PLU o código interno corto) NO es un envase: «Palta» sigue fresca. Un código de FÁBRICA (EAN-13 «780…», EAN-8 «780…»), uno con letras o de largo raro, SÍ es envase; y un código de balanza no salva un nombre con elaboración ni una marca",
+      `async ()=>{ await new Promise(ok=>cargaCatalogo(()=>ok())); const c = CATALOGO.find(x=>x.c==="Verduras" && /^Palta/.test(x.n)) || CATALOGO.find(x=>x.c==="Frutas" && /^Palta/.test(x.n));
+        if(!c) return {sinCatalogo: true}; const b = {tienda:"Lider", nombre:"Palta", cat:"Verduras", al: c.i, precio:1990, tam:1000, u:"g"};
+        const f = o => frescoSinEtiqueta(Object.assign({}, b, o));
+        return {bal13: f({ean:"2000000000028"}), bal13esp: f({ean:"20 0000 000002 8"}), rc02: f({ean:"0200000000028"}), bal12: f({ean:"200000000002"}), plu: f({ean:"4046"}), interno: f({ean:"117"}),
+          fab13: f({ean:"7800000009020"}), fab8: f({ean:"78000001"}), letras: f({ean:"ABC123"}), raro: f({ean:"7800000009"}),
+          balMolida: f({ean:"2000000000028", nombre:"Palta molida"}), balMarca: f({ean:"2000000000028", marca:"Marca QA9"})}; }`,
+      n(12, r=>["bal13","bal13esp","rc02","bal12","plu","interno"].every(k=>r[k]===true) && ["fab13","fab8","letras","raro","balMolida","balMarca"].every(k=>r[k]===false)));
     // ── R20-AUD-08 · tabla con aditivos posibles ──
     await caso("AUD9.A8 entradas de la tabla que dicen «puede tener aditivos» (camarón fdc:174210, abadejo fdc:175130, bacalao fdc:171990) NO son simples: con alergia al maní quedan sin confirmar. Control: kiwi crudo (fdc:327046) compatible",
       `async ()=>({cam: await __cat9("fdc:174210", ${J(MANI)}), aba: await __cat9("fdc:175130", ${J(MANI)}), bac: await __cat9("fdc:171990", ${J(MANI)}), ok: await __cat9("fdc:327046", ${J(MANI)})})`,
@@ -153,6 +161,15 @@ export default h => {
         const v = c => { const b = JSON.parse(JSON.stringify(a)); b.envase = {cant: c, u:"g"}; return evidenciaRevision(b).valida; };
         return {abc: v("500abc"), exp: v("5e2"), txt: v("500 g"), bool: v(true), arr: v([500]), num: v(500), str: v("500")}; }`,
       n(7, r=>["abc","exp","txt","bool","arr"].every(k=>r[k]===false) && r.num===true && r.str===true));
+    // ── R20-AUD-09 sin sobre-bloqueo (regresión de la primera versión, encontrada en la regresión completa: ETQ-R12 B.5 y UI) ──
+    await caso("AUD9.A9d la tienda publica HOY, con el MISMO código, 500 g y 1 kg: la revisión de 500 g sigue valiendo para el envase de 500 g en las 6 rutas; el de 1 kg es otro producto: las rutas de ese producto (tarjeta, filtro, compra, ficha) no lo ofrecen y las del alimento (directo, sustituto) sí. Si con ese código publica SOLO 1 kg, la revisión de 500 g no vale en ninguna ruta",
+      `()=>{ __h9({al:["maní"]}); const ean = "7800000009043"; const a = __prod9("qa9-c12", {ref:"ean:"+ean}); a.etiquetaOk = revisionEtiqueta(a, ["maní"], []); guardar("alimentos");
+        const nx = tam => normalizaProductoSW({tienda:"Jumbo", url:"https://qa9.invalid/p" + tam, nombre: a.nombre, marca:"Marca QA9", ean, precio: 1990*tam/500, tam, u:"g", disp:1});
+        const corre = (items, x) => { const prev = SW; SW = {items}; try{ return __rutas9(a, x); } finally { SW = prev; if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear(); } };
+        const x5 = nx(500), x10 = nx(1000);
+        return {ambos: corre([x5, x10], x5), ambos1kg: corre([x5, x10], x10), solo1kg: corre([x10], x10)}; }`,
+      n(3, r=>enTodas(r.ambos, true) && enTodas(r.solo1kg, false) && r.ambos1kg && r.ambos1kg.directo===true && r.ambos1kg.sustituto===true
+        && ["tarjeta","filtro","compra","ficha"].every(k=>r.ambos1kg[k]===false)));
     // ── AUD9-N1 (hallazgo propio, misma causa que R20-AUD-05): la lista declarada solo responde por lo que DECLARA ──
     await caso("AUD9.A11 alergia a sulfitos: «avena, pasas», «frutas secas, avena», «huesillos, agua, azúcar» y «lechuga, vinagre de vino, aceite» NO son compatibles (cada uno nombra un ingrediente que suele llevar sulfitos y no dice su composición) y el motivo nombra los sulfitos. Controles: «avena, pasas (uva)» (lo declarado manda), «avena, manzana» en un plato llamado «Postre de pasas» y «frutas secas, avena» con una exclusión «carne seca» → compatibles",
       `()=>({pasas: __pp9("Preparación QA9", "avena, pasas", SULF), fsec: __pp9("Preparación QA9", "frutas secas, avena", SULF), hues: __pp9("Preparación QA9", "huesillos, agua, azúcar", SULF),

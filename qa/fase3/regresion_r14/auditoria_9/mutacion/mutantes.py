@@ -25,7 +25,7 @@ M = {
  # R20-AUD-06: la referencia comercial vuelve a mirarse solo en minúsculas y sin espacios
  "M37_refComercialEstricta": ('const refComercial = a => /^\\s*(?:ean|sw|off)\\s*:/i.test(String(a && a.ref || ""));', 'const refComercial = a => /^(?:ean|sw|off):/.test(String(a && a.ref || ""));', "AUD9A-R20"),
  # R20-AUD-07: un producto fresco con variedad, código de barras o tabla vuelve a ser «solo el alimento»
- "M38_frescoIgnoraEnvase": ("  if(txtCampo(x.ean).trim() || (Array.isArray(x.et) && x.et.length) || x.envasado===true) return false;", "", "AUD9A-R20"),
+ "M38_frescoIgnoraEnvase": ("  if((txtCampo(x.ean).trim() && !codigoDeTienda(x.ean)) || (Array.isArray(x.et) && x.et.length) || x.envasado===true) return false;", "", "AUD9A-R20"),
  # R20-AUD-08: la tabla que dice «puede tener aditivos» vuelve a ser simple
  "M39_aditivoIncierto": ('  { const ma = t.match(ADITIVO_INCIERTO); if(ma) return "puede tener aditivos sin nombrarlos: «" + ma[0] + "»"; }', "", "AUD9A-R20"),
  # R20-AUD-09: la carga de la tienda vuelve a perder ingredientes, alérgenos, trazas y variedad
@@ -106,10 +106,10 @@ M = {
    '    if(porcionesProtegidas() > 0) L.push("Las porciones de los integrantes protegidos (menores, embarazo, lactancia) son las generales: no se ajustan a tus metas.");', "AUD9D-R20"),
  # ── bloque E (memorias) ──
  # AUD9-N4 (causa): la memoria de «Explorar» vuelve a indexarse solo con las preferencias del titular
- "M70_explorarSoloTitular": ('  const clave = SW_ESTADO + "|" + PA_ESTADO + "|" + CAT_ESTADO + "|" + VER_DATOS + "|" + idObj(S.prefs) + "|" + idObj(S.alimentos) + "|" + idObj(S.recetas) + "|" + idObj(RECETARIO)\n    + "|" + JSON.stringify([S.prefs.alergias, S.prefs.estilo, S.prefs.disgustos, S.prefs.equipos]);',
+ "M70_explorarSoloTitular": ('  const clave = SW_ESTADO + "|" + PA_ESTADO + "|" + CAT_ESTADO + "|" + ver + "|" + id(S.prefs) + "|" + id(S.alimentos) + "|" + id(S.recetas) + "|" + id(RECETARIO)\n    + "|" + JSON.stringify([S.prefs.alergias, S.prefs.estilo, S.prefs.disgustos, S.prefs.equipos]);',
    '  const clave = SW_ESTADO + "|" + PA_ESTADO + "|" + CAT_ESTADO + "|" + JSON.stringify([S.prefs.alergias, S.prefs.estilo, S.prefs.disgustos, S.prefs.equipos]);', "AUD9E-R20"),
  # AUD9-N4 (capa): el filtro «Compatibles» vuelve a encenderse solo con las restricciones del titular
- "M71_filtroSoloTitular": ("  const conPrefs = hayRestricciones();", "  const conPrefs = (S.prefs.alergias||[]).length || !!ESTILO_EXCLUYE[S.prefs.estilo] || (S.prefs.disgustos||[]).length;", "AUD9E-R20"),
+ "M71_filtroSoloTitular": ('  const conPrefs = typeof hayRestricciones==="function" ? hayRestricciones()', "  const conPrefs = false ? 0", "AUD9E-R20"),
  # R20-AUD-21 (causa): el envase más barato vuelve a indexarse por cuántos precios hay y el id del último
  "M72_envasePorCantidad": ('  const k = (TIENDA_SOLO||"") + "|" + VER_DATOS + "|" + idObj(S.precios) + "|" + idObj(S.tiendas) + "|" + idObj(S.prefs)\n    + "|" + S.precios.length + "|" + (S.precios[S.precios.length-1]||{}).id;',
    '  const k = (TIENDA_SOLO||"")+"|"+S.precios.length+"|"+(S.precios[S.precios.length-1]||{}).id;', "AUD9E-R20"),
@@ -117,6 +117,14 @@ M = {
  "M73_seguridadSinVocabulario": ("  try{ vocabularioR(); if(SEG_VOCAB!==VOCAB_K){ SEG_MEMO.clear(); SEG_VOCAB = VOCAB_K; } }catch(e){ SEG_MEMO.clear(); }", "", "AUD9E-R20"),
  # AUD9-N5 (causa): el día del diario vuelve a quedar fijo en el día en que se abrió la pestaña
  "M74_diarioSinAlinearFecha": ("function alineaFechaHoy(){ const h = hoyISO();", "function alineaFechaHoy(){ return; const h = hoyISO();", "AUD9E-R20"),
+ # ── correcciones de las regresiones del bloque A encontradas en la regresión completa ──
+ # el código que la tienda asigna a lo fresco suelto (balanza, PLU) vuelve a contarse como envase de fábrica
+ "M75_codigoTiendaEsEnvase": ("  if((txtCampo(x.ean).trim() && !codigoDeTienda(x.ean)) ||", "  if((txtCampo(x.ean).trim()) ||", "AUD9A-R20"),
+ # un código de fábrica vuelve a no contar como envase (la corrección R20-AUD-07 apagada por el otro lado)
+ "M76_codigoFabricaNoEsEnvase": ("  if((txtCampo(x.ean).trim() && !codigoDeTienda(x.ean)) ||", "  if((false) ||", "AUD9A-R20"),
+ # una revisión de 500 g vuelve a anularse con CUALQUIER otra presentación publicada con el mismo código (sobre-bloqueo)
+ "M77_otraPresentacionAnula": ("    if(fichasHoy.some(f=>f.envaseInvalido) || (legibles.length && !legibles.some(f=>mismaPresentacion(pr, {cant: f.envase, u: f.envaseU}))))",
+   "    if(fichasHoy.some(f=>f.envaseInvalido || (f.envase > 0 && !mismaPresentacion(pr, {cant: f.envase, u: f.envaseU}))))", "AUD9A-R20"),
 }
 hechos = {}
 for k, v in M.items():

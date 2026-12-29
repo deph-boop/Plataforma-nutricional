@@ -25,6 +25,10 @@ export default h => {
     cotizaPlan = plan => JSON.stringify(plan)===(libre && libre.__json) ? fija(B) : fija(A);
     let r; try{ r = planificaSemana("equilibrado"); } finally{ planificaSemanaBase = orig; cotizaPlan = cot0; }
     const pj = JSON.stringify(r.plan), usado = pj===(libre && libre.__json) ? "sin_presion" : aj && pj===aj.__json ? "con_presion" : "otro";
+    /* auditoría 9 (R20-AUD-17/23, ruta real): la app solo muestra el resumen de la semana PUESTA (textoResumenPlan(S.prefs.ultimoPlan)
+       con ese plan en S.plan). Antes la prueba lo dibujaba con S.plan vacío, una semana que no es la del resumen: desde el bloque C
+       la comparación de costo de una semana que no es la puesta no se presenta como vigente, y 6.3/6.4 («sin nota») pasaban sin probar nada */
+    S.plan = r.plan;
     const d = document.createElement("div"); d.innerHTML = textoResumenPlan(Object.assign({}, r.resumen)); const nota = d.querySelector("[data-comparacion-costo]");
     return {usado, comparacion: r.resumen.comparacionCosto ?? null, nota: nota ? nota.textContent.replace(/\s+/g, " ").trim() : null}; };
   `;
