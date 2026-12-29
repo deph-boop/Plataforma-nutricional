@@ -143,12 +143,12 @@ export default h => {
     // ── R18-AUD-07 · revisión de 500 g, el producto pasa a 1 kg: la revisión no vale en NINGUNA pantalla ──
     await caso("AUD6C.C1 revisión hecha con el envase de 500 g; el producto cambia a 1.000 g: deja de ofrecerse en las 6 rutas, también cuando la tienda NO publica el tamaño (y con el tamaño publicado). Control: antes del cambio se ofrece en las 6",
       `()=>{ __h6({al:["maní"]}); const ean = "7800000006101"; const a = __prod6("qa6-c1", {ref:"ean:"+ean}); a.etiquetaOk = revisionEtiqueta(a, ["maní"], []); guardar("alimentos");
-        const x = {nombre: a.nombre, ean, marca: "Marca QA6"}; const antes = __rutas6(a, x);
+        const x = {nombre: a.nombre, ean, marca: "Marca QA6"}; const antes = __rutas6(a, Object.assign({tam:500, u:"g"}, x));   // auditoría 10 (R21-AUD-03): el control publica el envase revisado
         a.envase = {cant:1000, u:"g"}; guardar("alimentos"); return {antes, sinTam: __rutas6(a, x), conTam: __rutas6(a, Object.assign({tam:1000, u:"g"}, x))}; }`,
       r=>enTodas(r.antes, true) && enTodas(r.sinTam, false) && enTodas(r.conTam, false));
     await caso("AUD6C.C1c la FICHA del producto (lo que reciben todas las rutas) no lleva la revisión de 500 g cuando hoy es de 1.000 g: no la copia y dice por qué (sin depender de que otra capa la vuelva a revisar). Control: antes del cambio sí la lleva",
       `()=>{ __h6({al:["maní"]}); const ean = "7800000006199"; const a = __prod6("qa6-c1c", {ref:"ean:"+ean}); a.etiquetaOk = revisionEtiqueta(a, ["maní"], []); guardar("alimentos");
-        const it = {nombre: a.nombre, cat: a.cat}, x = {nombre: a.nombre, ean, marca: "Marca QA6"}; const f0 = productoComoAlimento(it, x);
+        const it = {nombre: a.nombre, cat: a.cat}, x = {nombre: a.nombre, ean, marca: "Marca QA6"}; const f0 = productoComoAlimento(it, Object.assign({tam:500, u:"g"}, x));   // auditoría 10 (R21-AUD-03)
         a.envase = {cant:1000, u:"g"}; guardar("alimentos"); const f1 = productoComoAlimento(it, x);
         return {antes: !!f0.etiquetaOk, despues: !!f1.etiquetaOk, motivo: f1.revisionNoAplica || null}; }`,
       r=>r.antes===true && r.despues===false && !!r.motivo && /presentaci|tama|envase/i.test(r.motivo));
@@ -157,7 +157,7 @@ export default h => {
       `()=>{ __h6({al:["maní"]}); const a = __prod6("qa6-c2", {ref:"ean:7800000006102", nombre:"Galletas QA6 surtidas", variedad:"con maní"}); a.etiquetaOk = revisionEtiqueta(a, ["maní"], []); guardar("alimentos");
         const x = {nombre: a.nombre, ean: "7800000006102", marca: "Marca QA6"}; const r = __rutas6(a, x); const mot = restriccionProductoMenu({nombre:a.nombre, cat:a.cat}, x);
         const b = __prod6("qa6-c2b", {ref:"ean:7800000006103", nombre:"Galletas QA6 surtidas", variedad:"con avena"}); b.etiquetaOk = revisionEtiqueta(b, ["maní"], []); guardar("alimentos");
-        return {conMani: r, motivo: mot, control: __rutas6(b, {nombre: b.nombre, ean: "7800000006103", marca: "Marca QA6"})}; }`,
+        return {conMani: r, motivo: mot, control: __rutas6(b, {nombre: b.nombre, ean: "7800000006103", marca: "Marca QA6", tam:500, u:"g"})}; }`,   // auditoría 10 (R21-AUD-03): el control publica su envase
       r=>enTodas(r.conMani, false) && /man[ií]/i.test(String(r.motivo)) && enTodas(r.control, true));
     await caso("AUD6C.C2b cambiar la VARIEDAD después de revisar («sabor vainilla» → «sabor frutos rojos») deja la revisión sin valor (otra composición); un cambio solo de formato («Sabor Vainilla») no",
       `()=>{ __h6({al:["maní"]}); const a = __prod6("qa6-c2c", {ref:"ean:7800000006104", variedad:"sabor vainilla"}); a.etiquetaOk = revisionEtiqueta(a, ["maní"], []); guardar("alimentos");
@@ -171,7 +171,7 @@ export default h => {
       r=>r.igualAntes===true && r.vigente===true);
     // ── R18-AUD-09 · unión A+B y B+A ──
     const UNION = `(A, B) => { const nada = ()=>{}, ab = uneAlimentoSeg(A, B, nada), ba = uneAlimentoSeg(B, A, nada);
-        const ver = v => { S.alimentos = S.alimentos.filter(z=>z.id!==v.id).concat(v); guardar("alimentos"); return {rev: !!v.etiquetaOk, vigente: etiquetaVigente(v), rutas: __rutas6(alimento(v.id), {nombre: v.nombre, ean: String(v.ref).slice(4), marca: "Marca QA6"})}; };
+        const ver = v => { S.alimentos = S.alimentos.filter(z=>z.id!==v.id).concat(v); guardar("alimentos"); return {rev: !!v.etiquetaOk, vigente: etiquetaVigente(v), rutas: __rutas6(alimento(v.id), {nombre: v.nombre, ean: String(v.ref).slice(4), marca: "Marca QA6", tam: v.envase && v.envase.cant, u: v.envase && v.envase.u})}; };   /* auditoría 10 (R21-AUD-03): la oferta publica el envase del registro unido */
         return {ab: ver(ab), ba: ver(ba), mismaRev: JSON.stringify(ab.etiquetaOk||null)===JSON.stringify(ba.etiquetaOk||null), versiones: [ab, ba].map(v=>v.etiquetaOk ? v.etiquetaOk.version : null), origen: [A.etiquetaOk && A.etiquetaOk.version, B.etiquetaOk && B.etiquetaOk.version]}; }`;
     await caso("AUD6C.C3 unión de A (500 g, revisión vigente de 500 g) con B (ya es de 1.000 g y conserva la revisión ANTIGUA de 500 g): en los DOS órdenes no queda revisión vigente y el producto no se ofrece en ninguna ruta",
       `()=>{ __h6({al:["maní"]}); const a = __prod6("qa6-c3", {ref:"ean:7800000006106"}); a.etiquetaOk = revisionEtiqueta(a, ["maní"], []);

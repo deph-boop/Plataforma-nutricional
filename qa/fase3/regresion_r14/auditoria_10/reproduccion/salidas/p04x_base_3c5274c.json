@@ -1,0 +1,151 @@
+{
+ "r": {
+  "neg": {
+   "arroz, aceite vegetal": true,
+   "arroz , aceite  vegetal.": true,
+   "ARROZ, ACEITE VEGETAL": true,
+   "arroz; aceite vegetal": true,
+   "arroz, aceites vegetales": true,
+   "arroz, aceite": true,
+   "arroz, grasa vegetal": false,
+   "arroz, almidón": true,
+   "arroz, almidon modificado": false,
+   "arroz, fécula": true,
+   "arroz, E9999": true,
+   "arroz, e-9999": true,
+   "arroz, INS 9999": true,
+   "arroz, salsa (tomate]": true,
+   "arroz, salsa [tomate)": true,
+   "arroz, salsa (tomate": false,
+   "arroz, salsa tomate)": false,
+   "arroz, salsa {tomate)": false,
+   "arroz, salsa (tomate) ()": true,
+   "arroz, salsa ( )": false,
+   "arroz, salsa []": false,
+   "arroz, mezcla (avena, (pasas]))": false,
+   "arroz, salsa": false,
+   "arroz, mezcla": false,
+   "arroz, proteína vegetal": true,
+   "arroz, proteína hidrolizada": false,
+   "arroz, mezcla (avena, ( ))": false,
+   "arroz, salsa ((tomate)": false
+  },
+  "pos": {
+   "arroz, aceite de oliva": true,
+   "arroz, aceite de oliva extra virgen": true,
+   "salsa (tomate, sal)": true,
+   "arroz, salsa [tomate, sal]": true,
+   "arroz, salsa {tomate, sal}": false,
+   "mezcla (avena, pasas)": true,
+   "arroz, E330": true,
+   "arroz, mezcla (avena, (pasas))": true,
+   "arroz, salsa (tomate (natural), sal)": true,
+   "Arroz,  sal.": true,
+   "arroz, almidón de maíz": true,
+   "arroz, almidón de papa": true
+  },
+  "abierto": {
+   "mezcla (avena, pasas)": false,
+   "mezcla [avena, pasas]": false,
+   "cereal (mezcla (avena, pasas))": false,
+   "avena, pasas": true,
+   "avena": false,
+   "mezcla (avena, (pasas]": false,
+   "mezcla(avena,pasas)": false,
+   "MEZCLA ( AVENA , PASAS )": false
+  },
+  "rutas": {
+   "trazaAlergenos": {
+    "estado": "compatible",
+    "motivos": []
+   },
+   "trazaCereales": {
+    "estado": "compatible",
+    "motivos": []
+   },
+   "trazaFrutosSecosNuez": {
+    "estado": "compatible",
+    "motivos": []
+   },
+   "aceiteVegetalSoya": {
+    "estado": "compatible",
+    "motivos": []
+   },
+   "aceiteOlivaSoya": {
+    "estado": "compatible",
+    "motivos": []
+   },
+   "almidonGluten": {
+    "estado": "compatible",
+    "motivos": []
+   },
+   "almidonMaizGluten": {
+    "estado": "compatible",
+    "motivos": []
+   },
+   "e9999Leche": {
+    "estado": "compatible",
+    "motivos": []
+   },
+   "mezclaPasasSulf": {
+    "estado": "compatible",
+    "motivos": []
+   },
+   "e220Sulf": {
+    "estado": "incompatible",
+    "motivos": [
+     "contiene sulfitos"
+    ]
+   },
+   "metabisulfSulf": {
+    "estado": "incompatible",
+    "motivos": [
+     "contiene sulfitos"
+    ]
+   },
+   "controlSulf": {
+    "estado": "compatible",
+    "motivos": []
+   },
+   "trazaFrutosSecosAlmendra": {
+    "estado": "compatible",
+    "motivos": []
+   },
+   "ingFrutosSecosNuez": {
+    "estado": "compatible",
+    "motivos": []
+   },
+   "ingMariscosCamaron": {
+    "estado": "compatible",
+    "motivos": []
+   },
+   "controlFrutosSecosGrupo": {
+    "estado": "incompatible",
+    "motivos": [
+     "contiene frutos secos"
+    ]
+   },
+   "corcheteLeche": {
+    "estado": "compatible",
+    "motivos": []
+   },
+   "vacioLeche": {
+    "estado": "compatible",
+    "motivos": []
+   },
+   "e9999LecheGuion": {
+    "estado": "compatible",
+    "motivos": []
+   },
+   "e330Leche": {
+    "estado": "compatible",
+    "motivos": []
+   },
+   "controlNuezAvena": {
+    "estado": "compatible",
+    "motivos": []
+   }
+  }
+ },
+ "errores": []
+}

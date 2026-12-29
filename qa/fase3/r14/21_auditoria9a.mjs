@@ -56,7 +56,7 @@ export default h => {
       n(2, r=>desc(r.x) && comp(r.ok)));
     await caso("AUD9.A1b compuesto sin su lista: «salsa tártara» (huevo) y «salsa de tomate» (huevo) quedan sin confirmar; «mayonesa» sin lista (maní) también. Controles con su lista completa: «salsa de tomate (tomate, sal)» y «mayonesa (huevo, aceite, limón, sal)» (maní) compatibles",
       `()=>({tartara: __pp9("Plato QA9 t", "Arroz, salsa tártara", ${J(HUEVO)}), tomate: __pp9("Plato QA9 st", "Arroz, salsa de tomate", ${J(HUEVO)}), mayo: __pp9("Plato QA9 m", "Arroz, mayonesa", ${J(MANI)}),
-        tomateL: __pp9("Plato QA9 stl", "Arroz, salsa de tomate (tomate, sal)", ${J(HUEVO)}), mayoL: __pp9("Plato QA9 ml", "Arroz, mayonesa (huevo, aceite, limón, sal)", ${J(MANI)})})`,
+        tomateL: __pp9("Plato QA9 stl", "Arroz, salsa de tomate (tomate, sal)", ${J(HUEVO)}), mayoL: __pp9("Plato QA9 ml", "Arroz, mayonesa (huevo, aceite de maravilla, limón, sal)", ${J(MANI)})})`,
       n(5, r=>noComp(r.tartara) && !inc(r.tartara, "mani") && desc(r.tomate) && desc(r.mayo) && comp(r.tomateL) && comp(r.mayoL)));
     await caso("AUD9.A1c declaración ambigua o vaga dentro de la lista («Arroz, ingrediente secreto», «Arroz, otros», «Arroz, ingredientes varios») con alergia al maní: desconocido. Control: «Arroz, sal, agua» compatible",
       `()=>({sec: __pp9("Plato QA9 s1", "Arroz, ingrediente secreto", ${J(MANI)}), otros: __pp9("Plato QA9 s2", "Arroz, otros", ${J(MANI)}), varios: __pp9("Plato QA9 s3", "Arroz, ingredientes varios", ${J(MANI)}),
@@ -105,15 +105,15 @@ export default h => {
       n(2, r=>desc(r.sin, "leche") && comp(r.rev)));
     // ── R20-AUD-06 · identificadores comerciales ──
     await caso("AUD9.A6a «origen personal» con una señal comercial escrita de otra forma (ref «EAN:…», URL con espacio inicial o sin «https», campo «codigoBarras» o «gtin») pide revisión (maní: desconocido). Control: sin señal comercial, compatible",
-      `()=>{ const b = {nombre:"Arroz graneado QA9", origen:"personal", ingredientes:"arroz, aceite, sal"};
+      `()=>{ const b = {nombre:"Arroz graneado QA9", origen:"personal", ingredientes:"arroz, aceite de maravilla, sal"};   // auditoría 10 (R21-AUD-04): el aceite con su tipo
         return {ref: __e9(Object.assign({ref:"EAN:7800000009001"}, b), ${J(MANI)}), url: __e9(Object.assign({url:"  https://tienda.invalid/p/9002"}, b), ${J(MANI)}),
           www: __e9(Object.assign({url:"www.tienda.invalid/p/9003"}, b), ${J(MANI)}), cod: __e9(Object.assign({codigoBarras:"7800000009004"}, b), ${J(MANI)}),
           gtin: __e9(Object.assign({gtin:"07800000009005"}, b), ${J(MANI)}), ok: __e9(b, ${J(MANI)})}; }`,
       n(6, r=>["ref","url","www","cod","gtin"].every(k=>desc(r[k])) && comp(r.ok)));
     await paso(cs, "AUD9.A6b por la ruta REAL de importación (archivo de respaldo): un registro «origen personal» con «EAN:…» importado sigue pidiendo revisión con alergia al maní; el mismo sin código, compatible", async ()=>{
       const resp = await pag.evaluate(()=>{ __h9({al:["maní"]}); const d = {}; CLAVES.forEach(k=>d[k] = JSON.parse(JSON.stringify(S[k])));
-        d.alimentos = d.alimentos.filter(a=>!/^qa9-i/.test(a.id)).concat([{id:"qa9-i1", nombre:"Arroz graneado QA9 importado", origen:"personal", ref:"EAN:7800000009011", ingredientes:"arroz, aceite, sal", cat:"Otros", kcal:400, prot:6, carb:70, gras:10, fib:2},
-          {id:"qa9-i2", nombre:"Arroz graneado QA9 propio", origen:"personal", ingredientes:"arroz, aceite, sal", cat:"Otros", kcal:400, prot:6, carb:70, gras:10, fib:2}]);
+        d.alimentos = d.alimentos.filter(a=>!/^qa9-i/.test(a.id)).concat([{id:"qa9-i1", nombre:"Arroz graneado QA9 importado", origen:"personal", ref:"EAN:7800000009011", ingredientes:"arroz, aceite de maravilla, sal", cat:"Otros", kcal:400, prot:6, carb:70, gras:10, fib:2},
+          {id:"qa9-i2", nombre:"Arroz graneado QA9 propio", origen:"personal", ingredientes:"arroz, aceite de maravilla, sal", cat:"Otros", kcal:400, prot:6, carb:70, gras:10, fib:2}]);
         SUBVISTA = null; ir("perfil"); render(); return JSON.stringify({datos: d}); });
       await pag.setInputFiles("#archivo-import", {name:"respaldo-qa9.json", mimeType:"application/json", buffer: Buffer.from(resp)});
       await pag.waitForSelector("#cf-si", {timeout:10000}); await pag.click("#cf-si");
