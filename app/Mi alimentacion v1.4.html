@@ -1088,11 +1088,23 @@ const claveIntBorra = () => ALM_PRE + DUENO + "/borrar_int";
 let INT_BORRA_MEM = {};
 function leeIntBorra(){ try{ const v = JSON.parse(localStorage.getItem(claveIntBorra()) || "{}"); return v && typeof v==="object" && !Array.isArray(v) ? v : {}; }catch(e){ return {}; } }
 const intencionesBorrado = k => Object.assign({}, leeIntBorra()[k] || {}, INT_BORRA_MEM[k] || {});
+/* auditoría 10 (R21-AUD-14): la intención se guarda ANTES que los datos y es inseparable del borrado. Antes se anotaba DESPUÉS de
+   guardar la sección y, si esa escritura fallaba, quedaba solo en la memoria de la pestaña: al cerrarla sin conexión, el registro
+   volvía desde la cuenta (lote, receta, boleta, compromiso, comida del plan). Ahora devuelve {cs, ok}: si no se pudo guardar, la
+   sección NO se escribe sin esos registros (escribeLocal los repone y avisa): un borrado que puede perderse no se da por hecho.
+   Que otra pestaña vea la intención antes que los datos no hace daño: con el registro aún presente no hay lápida (sellaLocal), y al
+   terminar bien la sincronización la intención de un registro presente se quita (cierraIntenciones). */
 function anotaIntencionBorrado(k){ try{
-  if(SOLO_LECTURA || typeof SYNC==="undefined" || !SYNC || !SYNC.codigo || !SYNC.est || !SYNC.est[k] || !VISTO_LOCAL[k]) return;
-  const est = SYNC.est[k], vis = VISTO_LOCAL[k], cur = descompone(k, S[k]), cs = Object.keys(est).filter(c=>!(c in cur) && vis.has(c));
-  if(!cs.length) return; const g = leeIntBorra(), t = Date.now(); cs.forEach(c=>{ (g[k] = g[k] || {})[c] = t; });
-  try{ localStorage.setItem(claveIntBorra(), JSON.stringify(g)); }catch(e){ cs.forEach(c=>{ (INT_BORRA_MEM[k] = INT_BORRA_MEM[k] || {})[c] = t; }); } }catch(e){} }
+  if(SOLO_LECTURA || typeof SYNC==="undefined" || !SYNC || !SYNC.codigo || !SYNC.est || !SYNC.est[k] || !VISTO_LOCAL[k]) return {cs: [], ok: true};
+  const est = SYNC.est[k], vis = VISTO_LOCAL[k], cur = descompone(k, S[k]), g = leeIntBorra(), ya = g[k] || {}, cs = Object.keys(est).filter(c=>!(c in cur) && vis.has(c) && ya[c]==null);
+  if(!cs.length) return {cs: [], ok: true}; const t = Date.now(); cs.forEach(c=>{ (g[k] = g[k] || {})[c] = t; });
+  try{ localStorage.setItem(claveIntBorra(), JSON.stringify(g)); cs.forEach(c=>{ if(INT_BORRA_MEM[k]) delete INT_BORRA_MEM[k][c]; }); return {cs, ok: true}; }catch(e){ return {cs, ok: false}; } }catch(e){ return {cs: [], ok: true}; } }
+/* R21-AUD-14: repone en la sección los registros cuyo borrado no se pudo anotar (desde lo último que esta pestaña leyó o escribió) */
+function reponeBorrado(k, cs){ try{ const base = BASE_PESTANA[k]!=null ? descompone(k, JSON.parse(BASE_PESTANA[k])) : {}, cur = descompone(k, S[k]), sin = [];
+  cs.forEach(c=>{ if(c in base) cur[c] = JSON.parse(JSON.stringify(base[c])); else sin.push(c); });
+  S[k] = recompone(k, cur, S[k]); VER_DATOS++; if(typeof COMPRA_MEMO!=="undefined") COMPRA_MEMO = null;
+  sin.forEach(c=>{ (INT_BORRA_MEM[k] = INT_BORRA_MEM[k] || {})[c] = Date.now(); });   // sin copia para reponer: queda en memoria (aviso de abajo)
+  return {repuestos: cs.length - sin.length, sin: sin.length}; }catch(e){ return {repuestos: 0, sin: cs.length}; } }
 function quitaIntencionBorrado(k, cs){ if(!cs.length) return; const g = leeIntBorra(); let cambio = false;
   cs.forEach(c=>{ if(g[k] && g[k][c]!=null){ delete g[k][c]; cambio = true; } if(INT_BORRA_MEM[k]) delete INT_BORRA_MEM[k][c]; }); if(g[k] && !Object.keys(g[k]).length) delete g[k];
   if(cambio) try{ if(Object.keys(g).length) localStorage.setItem(claveIntBorra(), JSON.stringify(g)); else localStorage.removeItem(claveIntBorra()); }catch(e){} }
@@ -1257,10 +1269,15 @@ function escribeLocal(clave, union){
     if(!SOLO_LECTURA && ahora!=null && (clave in BASE_PESTANA) && ahora!==BASE_PESTANA[clave]){
       const base = BASE_PESTANA[clave]!=null ? JSON.parse(BASE_PESTANA[clave]) : null;
       aplicaDePestana(clave, uneTresVias(clave, base, S[clave], JSON.parse(ahora))); vioPestana(clave, ahora); padre = ahora; } }catch(e){}
+  /* auditoría 10 (R21-AUD-14): primero la intención de borrado; si no se puede guardar, los registros vuelven y se avisa */
+  if(!SOLO_LECTURA){ const ib = anotaIntencionBorrado(clave);
+    if(ib && ib.cs.length && !ib.ok){ const r = reponeBorrado(clave, ib.cs);
+      if(typeof avisa==="function") setTimeout(()=>{ try{ avisa(r.sin ? "No pude anotar en este teléfono que borraste " + (ib.cs.length===1 ? "un registro" : ib.cs.length + " registros") + " (espacio lleno o el navegador no lo permite). No cierres ni recargues esta pestaña: si se cierra, puede volver desde la cuenta. Libera espacio y vuelve a borrarlo."
+        : "No pude borrar " + (ib.cs.length===1 ? "ese registro" : "esos " + ib.cs.length + " registros") + " de forma segura: este teléfono no tiene espacio para anotar el borrado (si se cerrara la app, volvería desde la cuenta). Lo dejé como estaba. Libera espacio e inténtalo de nuevo."); }catch(_){} }, 0);
+      setTimeout(()=>{ try{ if(typeof render==="function") render(); }catch(_){} }, 0); } }
   if(!SOLO_LECTURA) try{ localStorage.setItem(claveLocal("pestana_meta/" + clave), JSON.stringify({padre: padre==null ? null : hashTxt(padre), hijo: hashTxt(JSON.stringify(S[clave])), union: !!union})); }catch(e){}
   const ok = ALM.set(clave, S[clave]);
   if(!SOLO_LECTURA){ if(ok) sueltaRetenido(DUENO, clave); else retiene(DUENO, clave); }   // 12.ª ronda (R11-04)
-  if(ok) anotaIntencionBorrado(clave);   // R20-AUD-18: DESPUÉS de guardar los datos (otra pestaña ve primero los datos y luego la intención)
   return ok;
 }
 async function escribir(clave){
