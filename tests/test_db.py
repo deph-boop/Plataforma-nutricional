@@ -481,6 +481,8 @@ def test_app_planner_respects_constraints():
     usa sobras en días sin cocina y da siempre el mismo resultado con los mismos datos."""
     html = HTML.read_text(encoding="utf-8")
     block = html[html.index("// PLANIFICADOR-INICIO"):html.index("// PLANIFICADOR-FIN")]
+    # auditoría 10 (R21-AUD-10): el planificador lee los nutrientes con nutDato (definida fuera del bloque): se usa la de la app
+    block = next(l for l in html.splitlines() if l.startswith("const nutDato =")) + "\n" + block
     js = """
 function vencidoDesp(){ return false; } function despensaUtil(){ return S.despensa||[]; }   // QA fase 2: lo vencido no cuenta (stub)
 const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };
@@ -547,6 +549,8 @@ def test_app_planner_almuerzo_con_ensalada_y_reparto():
     acompañamiento nunca ocupan el lugar del plato de fondo. §48: el almuerzo no queda chico (reparto por comida)."""
     html = HTML.read_text(encoding="utf-8")
     block = html[html.index("// PLANIFICADOR-INICIO"):html.index("// PLANIFICADOR-FIN")]
+    # auditoría 10 (R21-AUD-10): el planificador lee los nutrientes con nutDato (definida fuera del bloque): se usa la de la app
+    block = next(l for l in html.splitlines() if l.startswith("const nutDato =")) + "\n" + block
     js = """
 function vencidoDesp(){ return false; } function despensaUtil(){ return S.despensa||[]; }   // QA fase 2: lo vencido no cuenta (stub)
 const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };
@@ -1326,6 +1330,8 @@ def test_colacion_de_proteina_y_costo_en_caja():
     en la despensa cuenta $0), sin pasar las calorías del día en más de 5 %; el resumen informa lo que pagas en caja."""
     html = HTML.read_text(encoding="utf-8")
     block = html[html.index("// PLANIFICADOR-INICIO"):html.index("// PLANIFICADOR-FIN")]
+    # auditoría 10 (R21-AUD-10): el planificador lee los nutrientes con nutDato (definida fuera del bloque): se usa la de la app
+    block = next(l for l in html.splitlines() if l.startswith("const nutDato =")) + "\n" + block
     js = """
 function vencidoDesp(){ return false; } function despensaUtil(){ return S.despensa||[]; }   // QA fase 2: lo vencido no cuenta (stub)
 const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };

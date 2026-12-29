@@ -29,7 +29,7 @@ def _metas_js(perfiles):
     js = helper + "\nlet S = {perfil:{}};\n" + motor + "\n" + fn + f"""
 const out = {json.dumps(perfiles)}.map(p => {{ S.perfil = p; return metas(); }});
 console.log(JSON.stringify(out));"""
-    r = subprocess.run([NODE, "-e", js], check=True, capture_output=True, text=True)
+    r = subprocess.run([NODE, "-"], input=js, check=True, capture_output=True, text=True)
     return json.loads(r.stdout)
 
 
@@ -105,12 +105,17 @@ def test_no_me_gusta_pescado_excluye_todas_las_especies():
     js = "\n".join(helpers) + "\n" + pal + "\n" + fn + f"""
 let S = {{prefs:{{}}}};
 const R = {json.dumps(recetas)}.map(x => ({{nombre:x, ing:[], pasos:[]}}));
-const corre = d => {{ S.prefs = {{disgustos:d, alergias:[], equipos:[]}}; return R.map(r => compatibilidad(r, ()=>null).ok); }};
+const corre = d => {{ S.prefs = {{disgustos:d, alergias:[], equipos:[]}}; return R.map(r => compatibilidad(r, ()=>null)); }};
 console.log(JSON.stringify({{pescado: corre(["pescado"]), mariscos: corre(["mariscos"]), cilantro: corre(["cilantro"])}}));"""
-    r = json.loads(subprocess.run([NODE, "-e", js], check=True, capture_output=True, text=True).stdout)
-    assert r["pescado"] == [False, False, False, True, True, True, False]
-    assert r["mariscos"] == [True, True, True, True, True, False, True]
-    assert all(r["cilantro"])
+    r = json.loads(subprocess.run([NODE, "-"], input=js, check=True, capture_output=True, text=True).stdout)
+    # auditoría 10 (R21-AUD-05): una receta SIN ingredientes ya no es «compatible» si hay restricciones (no se puede confirmar qué
+    # lleva). Estas recetas de prueba no tienen ingredientes a propósito (se prueba solo el NOMBRE): la garantía de antes —qué nombres
+    # activan la restricción— se comprueba igual, con los motivos que NO son el de la receta vacía; y se exige además la regla nueva.
+    por_nombre = lambda c: not [m for m in c["motivos"] if not m.startswith("receta sin ingredientes")]
+    assert all(not c["ok"] and any(m.startswith("receta sin ingredientes") for m in c["motivos"]) for k in r for c in r[k])
+    assert [por_nombre(c) for c in r["pescado"]] == [False, False, False, True, True, True, False]
+    assert [por_nombre(c) for c in r["mariscos"]] == [True, True, True, True, True, False, True]
+    assert all(por_nombre(c) for c in r["cilantro"])
 
 
 def _playwright_disponible():
@@ -210,7 +215,7 @@ let S = {prefs:{}, tiendas:[{nombre:"Líder", ok:true}, {nombre:"Jumbo", ok:true
 const T = ["Líder","Jumbo","Tottus","Feria (prom. Temuco)","Carnicería","Supermercado (prom. Temuco)","Ekono"];
 const corre = el => { S.prefs.superTiendas = el; return T.map(tiendaOk); };
 console.log(JSON.stringify({nada: corre([]), jumboFeria: corre(["Jumbo","Feria"]), lider: corre(["Líder","Mayoristas"])}));"""
-    r = json.loads(subprocess.run([NODE, "-e", js], check=True, capture_output=True, text=True).stdout)
+    r = json.loads(subprocess.run([NODE, "-"], input=js, check=True, capture_output=True, text=True).stdout)
     assert r["nada"] == [True, True, False, True, True, True, True]
     assert r["jumboFeria"] == [False, True, False, True, True, True, False]
     assert r["lider"] == [True, False, False, False, True, True, True]
@@ -229,8 +234,11 @@ let S = {{prefs:{{}}}};
 const R = {json.dumps(recetas)}.map(x => ({{nombre:x, ing:[], pasos:[]}}));
 const corre = a => {{ S.prefs = {{alergias:a, disgustos:[], equipos:[]}}; return R.map(r => compatibilidad(r, ()=>null)); }};
 console.log(JSON.stringify({{gluten: corre(["gluten"]), leche: corre(["leche"]), mani: corre(["maní"]), nada: corre([])}}));"""
-    r = json.loads(subprocess.run([NODE, "-e", js], check=True, capture_output=True, text=True).stdout)
-    assert [x["ok"] for x in r["gluten"]] == [False, False, False, True, True]
+    r = json.loads(subprocess.run([NODE, "-"], input=js, check=True, capture_output=True, text=True).stdout)
+    # auditoría 10 (R21-AUD-05): receta sin ingredientes + restricción = no compatible (ver la prueba de arriba); se mira el NOMBRE
+    por_nombre = lambda c: not [m for m in c["motivos"] if not m.startswith("receta sin ingredientes")]
+    assert all(not c["ok"] and any(m.startswith("receta sin ingredientes") for m in c["motivos"]) for k in ("gluten", "leche", "mani") for c in r[k])
+    assert [por_nombre(x) for x in r["gluten"]] == [False, False, False, True, True]
     assert any("puede contener gluten" in m and "revisa la etiqueta" in m for m in r["gluten"][1]["motivos"])
-    assert [x["ok"] for x in r["leche"]] == [True, True, False, True, True]
-    assert all(x["ok"] for x in r["mani"]) and all(x["ok"] for x in r["nada"])
+    assert [por_nombre(x) for x in r["leche"]] == [True, True, False, True, True]
+    assert all(por_nombre(x) for x in r["mani"]) and all(x["ok"] for x in r["nada"])
