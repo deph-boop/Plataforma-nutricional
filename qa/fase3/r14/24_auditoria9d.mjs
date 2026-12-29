@@ -40,7 +40,10 @@ export default h => {
   window.__lleno9d = (fin, fn) => { const s0 = Storage.prototype.setItem; Storage.prototype.setItem = function(k, v){ if(fin.some(f=>String(k).endsWith(f))) throw new DOMException("lleno QA9D", "QuotaExceededError"); return s0.call(this, k, v); };
     try{ return fn(); } finally{ Storage.prototype.setItem = s0; } };
   // la ruta REAL de lo recibido: aplicaSeccion con el momento en que se recibió (RECIBIDO_EN)
-  window.__confirma9d = (k, recibido) => { RECIBIDO_EN = recibido; try{ aplicaSeccion(k, JSON.parse(JSON.stringify(S[k]))); return true; } catch(e){ return String(e.message||e); } finally{ RECIBIDO_EN = null; } };
+  // auditoría 10 (R21-AUD-12): una confirmación es la FICHA de una copia pedida al servidor (fichaRecepcion), tomada en el momento
+  // que el caso indica; una versión sin fichas usa el momento del reloj como antes. __toma9d() → {id, t}
+  window.__f9d = []; window.__toma9d = () => ({id: typeof fichaRecepcion==="function" ? (window.__f9d.push(fichaRecepcion()), "f" + (window.__f9d.length - 1)) : Date.now(), t: Date.now()});
+  window.__confirma9d = (k, recibido) => { RECIBIDO_EN = typeof recibido==="string" && /^f\d+$/.test(recibido) ? window.__f9d[Number(recibido.slice(1))] : recibido; try{ aplicaSeccion(k, JSON.parse(JSON.stringify(S[k]))); return true; } catch(e){ return String(e.message||e); } finally{ RECIBIDO_EN = null; } };
   `;
   const prep = p => p.evaluate(P=>(0,eval)(P), PREP);
   const ve = p => p.evaluate(()=>__ve9d());
@@ -109,10 +112,10 @@ export default h => {
     await paso(cs, "AUD9D.20a (R20-AUD-20) dos pestañas del mismo equipo. La 2 recibió «recetas» en el momento R; DESPUÉS la 1 marca un fallo en «recetas» y el teléfono guarda la lista de fallos pero NO su momento (lleno a medias); la 2 confirma su copia recibida en R (antigua): el fallo sigue en las dos pestañas y tras recargar la 1",
       async ()=>{ const E = await abre(nav, base); let P2 = null; try{ await prep(E.pag); await E.pag.evaluate(()=>__limpiaFallo9d());
           const t = await E.pag.evaluate(()=>Date.now()); P2 = await h.pestana(E.ctx, base, {reloj: t}); await prep(P2); await P2.evaluate(()=>cargaFallo());
-          const R = await P2.evaluate(()=>Date.now()); await espera(400);
+          const FR = await P2.evaluate(()=>__toma9d()), R = FR.t; await espera(400);
           const m = await E.pag.evaluate(()=>__lleno9d(["/fallo_sec_t"], ()=>{ marcaFallo("recetas"); return {lista: localStorage.getItem(claveFallo()), momentos: localStorage.getItem(claveFallo() + "_t"), t: Date.now()}; }));
           await espera(400); const b0 = await P2.evaluate(()=>estadoSeccion("recetas"));
-          const c = await P2.evaluate(R=>__confirma9d("recetas", R), R); await espera(400);
+          const c = await P2.evaluate(R=>__confirma9d("recetas", R), FR.id); await espera(400);
           const b1 = await P2.evaluate(()=>estadoSeccion("recetas")), a1 = await E.pag.evaluate(()=>estadoSeccion("recetas"));
           await h.recarga(E.pag); const a2 = await E.pag.evaluate(()=>estadoSeccion("recetas"));
           const r = {R, m, b0, c, b1, a1, a2}; act.a20 = r;
@@ -122,7 +125,7 @@ export default h => {
       async ()=>{ const E = await abre(nav, base); let P2 = null; try{ await prep(E.pag); await E.pag.evaluate(()=>__limpiaFallo9d());
           const t = await E.pag.evaluate(()=>Date.now()); P2 = await h.pestana(E.ctx, base, {reloj: t}); await prep(P2); await P2.evaluate(()=>cargaFallo());
           const m = await E.pag.evaluate(()=>__lleno9d(["/fallo_sec_t"], ()=>{ marcaFallo("recetas"); return {t: Date.now()}; }));
-          await espera(1500); const R2 = await P2.evaluate(()=>Date.now()); const c = await P2.evaluate(R=>__confirma9d("recetas", R), R2); await espera(400);
+          await espera(1500); const F2 = await P2.evaluate(()=>__toma9d()), R2 = F2.t; const c = await P2.evaluate(R=>__confirma9d("recetas", R), F2.id); await espera(400);
           const b1 = await P2.evaluate(()=>estadoSeccion("recetas")), a1 = await E.pag.evaluate(()=>estadoSeccion("recetas"));
           await h.recarga(E.pag); const a2 = await E.pag.evaluate(()=>estadoSeccion("recetas"));
           const r = {m, R2, c, b1, a1, a2}; act.b20 = r;
@@ -131,30 +134,32 @@ export default h => {
     await paso(cs, "AUD9D.20c (R20-AUD-20, almacenamiento lleno del todo) la pestaña 1 no puede guardar ni la lista ni el momento: el fallo queda en SU memoria; la pestaña 2 (que no lo conoce) confirma una copia antigua: el fallo de la 1 sigue",
       async ()=>{ const E = await abre(nav, base); let P2 = null; try{ await prep(E.pag); await E.pag.evaluate(()=>__limpiaFallo9d());
           const t = await E.pag.evaluate(()=>Date.now()); P2 = await h.pestana(E.ctx, base, {reloj: t}); await prep(P2); await P2.evaluate(()=>cargaFallo());
-          const R = await P2.evaluate(()=>Date.now()); await espera(300);
+          const FR = await P2.evaluate(()=>__toma9d()); await espera(300);
           const m = await E.pag.evaluate(()=>__lleno9d(["/fallo_sec", "/fallo_sec_t"], ()=>{ marcaFallo("alimentos"); return {lista: localStorage.getItem(claveFallo()), est: estadoSeccion("alimentos")}; }));
-          const c = await P2.evaluate(R=>__confirma9d("alimentos", R), R); await espera(400);
+          const c = await P2.evaluate(R=>__confirma9d("alimentos", R), FR.id); await espera(400);
           const r = {m, c, b: await P2.evaluate(()=>estadoSeccion("alimentos")), a: await E.pag.evaluate(()=>estadoSeccion("alimentos"))}; act.c20 = r;
           return {ok: !m.lista && m.est==="fallo" && c===true && r.a==="fallo", det: r}; }
         finally{ if(P2) await P2.close().catch(()=>{}); await cierra(E); } });
     await paso(cs, "AUD9D.20d (R20-AUD-20, cambio de hora de Chile) el fallo se marca a las 23:30 del sábado 3 de abril de 2027 (antes de que la hora retroceda a las 00:00); una copia recibida a las 23:20 (antes del fallo) no lo suelta; una recibida a las 23:10 de la SEGUNDA pasada (después del cambio: más tarde en tiempo real aunque el reloj marque una hora menor) sí lo suelta",
       async ()=>{ const E = await abre(nav, base, {reloj: "2027-04-04T02:20:00Z"}); try{ await prep(E.pag); await E.pag.evaluate(()=>__limpiaFallo9d());
           const hora = () => E.pag.evaluate(()=>new Intl.DateTimeFormat("es-CL", {timeZone:"America/Santiago", hour:"2-digit", minute:"2-digit", hourCycle:"h23"}).format(new Date()));
-          const R1 = await E.pag.evaluate(()=>Date.now()), h1 = await hora();
+          const F1 = await E.pag.evaluate(()=>__toma9d()), h1 = await hora();
           await E.pag.clock.fastForward(10*60*1000); const h2 = await hora(); await E.pag.evaluate(()=>marcaFallo("recetas"));
-          const c1 = await E.pag.evaluate(R=>__confirma9d("recetas", R), R1), e1 = await E.pag.evaluate(()=>estadoSeccion("recetas"));
-          await E.pag.clock.fastForward(40*60*1000); const h3 = await hora(), R3 = await E.pag.evaluate(()=>Date.now());
-          const c3 = await E.pag.evaluate(R=>__confirma9d("recetas", R), R3), e3 = await E.pag.evaluate(()=>estadoSeccion("recetas"));
+          const c1 = await E.pag.evaluate(R=>__confirma9d("recetas", R), F1.id), e1 = await E.pag.evaluate(()=>estadoSeccion("recetas"));
+          await E.pag.clock.fastForward(40*60*1000); const h3 = await hora(), F3 = await E.pag.evaluate(()=>__toma9d());
+          const c3 = await E.pag.evaluate(R=>__confirma9d("recetas", R), F3.id), e3 = await E.pag.evaluate(()=>estadoSeccion("recetas"));
           const r = {h1, h2, h3, c1, e1, c3, e3}; act.d20 = r;
           return {ok: h1==="23:20" && h2==="23:30" && h3==="23:10" && c1===true && e1==="fallo" && c3===true && e3!=="fallo", det: r}; }
         finally{ await cierra(E); } });
     await paso(cs, "AUD9D.20e (R20-AUD-20, reloj que retrocede) tras marcar el fallo, el reloj del teléfono vuelve 1 hora atrás: una copia recibida en ese momento NO suelta el fallo (no se puede saber si es posterior: queda del lado seguro, la sección se vuelve a bajar); cuando el reloj pasa el momento del fallo, una copia nueva sí lo suelta",
       async ()=>{ const E = await abre(nav, base); try{ await prep(E.pag); await E.pag.evaluate(()=>__limpiaFallo9d());
+          // auditoría 10: la copia que NO debe soltar es una pedida ANTES del fallo (en una versión sin fichas: la hora atrasada, como antes)
+          const F0 = await E.pag.evaluate(()=>__toma9d()); await espera(20);
           const T = await E.pag.evaluate(()=>{ marcaFallo("recetas"); return Date.now(); });
           await E.pag.clock.setSystemTime(new Date(T - 3600*1000)); const R1 = await E.pag.evaluate(()=>Date.now());
-          const c1 = await E.pag.evaluate(R=>__confirma9d("recetas", R), R1), e1 = await E.pag.evaluate(()=>estadoSeccion("recetas"));
-          await E.pag.clock.setSystemTime(new Date(T + 60*1000)); const R2 = await E.pag.evaluate(()=>Date.now());
-          const c2 = await E.pag.evaluate(R=>__confirma9d("recetas", R), R2), e2 = await E.pag.evaluate(()=>estadoSeccion("recetas"));
+          const c1 = await E.pag.evaluate(R=>__confirma9d("recetas", R), typeof F0.id==="string" ? F0.id : R1), e1 = await E.pag.evaluate(()=>estadoSeccion("recetas"));
+          await E.pag.clock.setSystemTime(new Date(T + 60*1000)); const F2 = await E.pag.evaluate(()=>__toma9d()), R2 = F2.t;
+          const c2 = await E.pag.evaluate(R=>__confirma9d("recetas", R), F2.id), e2 = await E.pag.evaluate(()=>estadoSeccion("recetas"));
           const r = {T, R1, R2, c1, e1, c2, e2}; act.e20 = r;
           return {ok: R1 < T && c1===true && e1==="fallo" && R2 > T && c2===true && e2!=="fallo", det: r}; }
         finally{ await cierra(E); } });

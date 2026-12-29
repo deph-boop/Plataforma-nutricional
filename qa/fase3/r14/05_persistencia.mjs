@@ -29,7 +29,7 @@ export default h => {
       const e1 = await p.evaluate(()=>estadoSeccion("prefs")); return {ok: e0==="fallo" && e1==="fallo", det: {e0, e1}}; });
     await uno("D.19.2 · control: con espacio de nuevo, un guardado local escribe pero NO suelta la marca (lo de aquí no es lo recibido); aplicar lo recibido sí la suelta", async p=>{
       await pat(p, SOLO_PREFS); const e0 = await falloRecibido(p); await pat(p, null); await p.evaluate(()=>{ S.prefs.presupuesto = 12122; guardar("prefs"); }); await espera(900);
-      const e1 = await p.evaluate(()=>estadoSeccion("prefs")); const e2 = await p.evaluate(()=>{ aplicaSeccion("prefs", Object.assign({}, S.prefs, {presupuesto: 77778})); return {e: estadoSeccion("prefs"), pres: S.prefs.presupuesto}; });
+      const e1 = await p.evaluate(()=>estadoSeccion("prefs")); const e2 = await p.evaluate(()=>{ RECIBIDO_EN = typeof fichaRecepcion==="function" ? fichaRecepcion() : null; try{ aplicaSeccion("prefs", Object.assign({}, S.prefs, {presupuesto: 77778})); } finally { RECIBIDO_EN = null; } return {e: estadoSeccion("prefs"), pres: S.prefs.presupuesto}; });   // auditoría 10 (R21-AUD-12): lo recibido lleva su ficha
       return {ok: e0==="fallo" && e1==="fallo" && e2.e!=="fallo" && e2.pres===77778, det: {e0, e1, e2}}; });
     await uno("D.19.3 · la marca es de CADA cuenta: en otra cuenta la sección no figura fallida, y al volver a la primera sigue «fallo»", async p=>{
       await pat(p, SOLO_PREFS); const e0 = await falloRecibido(p);

@@ -25,7 +25,7 @@ export default h => {
         await pat(B, "/compras$"); const b = await falla(B, "compras"); await pat(B, null); await espera(300);
         const vivoA = await estados(E.pag), vivoB = await estados(B);
         await recarga(E.pag); await espera(500); const tras = await estados(E.pag);
-        const conf = await E.pag.evaluate(()=>{ aplicaSeccion("despensa", []); return {despensa: estadoSeccion("despensa"), compras: estadoSeccion("compras")}; });
+        const conf = await E.pag.evaluate(()=>{ RECIBIDO_EN = typeof fichaRecepcion==="function" ? fichaRecepcion() : null; try{ aplicaSeccion("despensa", []); } finally { RECIBIDO_EN = null; } return {despensa: estadoSeccion("despensa"), compras: estadoSeccion("compras")}; });
         await recarga(E.pag); await espera(500); const fin = await estados(E.pag);
         return {ok: a==="fallo" && b==="fallo" && tras.despensa==="fallo" && tras.compras==="fallo" && conf.despensa!=="fallo" && conf.compras==="fallo" && fin.despensa!=="fallo" && fin.compras==="fallo"
           && vivoA.compras==="fallo" && vivoB.despensa==="fallo", det: {a, b, vivoA, vivoB, tras, conf, fin}}; }
@@ -35,7 +35,9 @@ export default h => {
       try{ await E.ctx.addInitScript(FALLA); await E.pag.evaluate(FALLA);
         const r = await E.pag.evaluate(()=>{ localStorage.setItem(ALM_PRE + DUENO + "/fallo_sec", JSON.stringify(["despensa"])); return null; });
         await pat(E.pag, "/compras$"); const b = await falla(E.pag, "compras"); await pat(E.pag, null);
-        const g = await E.pag.evaluate(()=>JSON.parse(localStorage.getItem(ALM_PRE + DUENO + "/fallo_sec") || "[]").sort());
+        // auditoría 10 (R21-AUD-13): la lista guardada lleva al final la identidad de los fallos («§{…}», que las versiones anteriores
+        // ignoran); lo que se compara son las SECCIONES marcadas, como antes
+        const g = await E.pag.evaluate(()=>JSON.parse(localStorage.getItem(ALM_PRE + DUENO + "/fallo_sec") || "[]").filter(x=>!(typeof x==="string" && x.charAt(0)==="§")).sort());
         return {ok: b==="fallo" && JSON.stringify(g)===JSON.stringify(["compras","despensa"]), det: {b, guardado: g}}; }
       finally{ await cierra(E); } });
     await paso(cs, "AUD6F.F2 la marca «falta subir» se pierde al combinar pestañas (A sella y sube DESPUÉS de la marca de A2 pero ANTES de que lleguen sus datos, y se cierra); A2 recarga: igual sube su cambio (evidencia de contenido) y el otro equipo lo recibe", async ()=>{
