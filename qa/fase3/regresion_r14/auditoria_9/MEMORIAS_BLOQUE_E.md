@@ -55,3 +55,9 @@ Los 5 mutantes se corrieron con el HTML final del bloque E (`mutacion/resultado_
 La clave nueva depende de que cada cambio pase por `guardar` (que sube `VER_DATOS`). La clave anterior también detectaba un
 cambio del titular hecho sin guardar, o un precio agregado sin guardar. Para no perder esa protección, la clave anterior se
 conserva entera y la nueva se le suma. Cuesta poco: unos pocos textos cortos por receta (ver `rendimiento/`).
+
+**Nota posterior (`3c5274c`).** El bloque EXPLORAR también se prueba solo, sin el resto de la app (`tests/test_db.py`). Por eso
+`infoExp` y el filtro leen `VER_DATOS`, `idObj` y `hayRestricciones` con `typeof`. En la app las tres existen y la clave es la misma
+de arriba. En la prueba aislada queda la regla anterior (solo el titular, y sin versión). Se corrigió porque la regresión completa
+mostró `test_app_recetario_vitrina` FAIL con «ReferenceError». Los mutantes M70 y M71 se ajustaron al texto nuevo y se siguen
+detectando.

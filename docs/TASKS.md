@@ -205,4 +205,10 @@ Implementado y probado · Bloqueado · Requiere autorización
 | 4.150 | Auditoría 7: R19-AUD-22, pruebas combinatorias completas | Parcialmente implementado | 4.147 |
 | 4.151 | Decisión: «Especias, ají en polvo» (fdc:171319, «chili powder») como elaborado; 120 recetas piden revisar su etiqueta | Requiere decisión del propietario (registro §15.11) | 4.147 |
 | 4.152 | Auditoría 7: validación externa de sulfitos, clara/yema, mariscos chilenos y platos sin composición (Res. 427 MINSAL, RSA, manual de rotulación, ISP) | Bloqueado (fuentes no accesibles desde este entorno) | 4.147 |
+| 4.153 | 14.ª ronda · auditoría 9, mandato de estabilización: R20-AUD-01 … 24 y hallazgos propios AUD9-N1 … N5 (grupos AUD9A … AUD9E-R20; QA_FASE_3.md §20.12; registro §16) | Implementado y probado en qa/fase-3-p0; sin publicar; la correspondencia número ↔ tema es inferida (el mandato no traía el texto de cada hallazgo); pendiente de auditoría independiente | 4.147 |
+| 4.154 | D-AUD9-1: ¿el déficit que el titular fija para sí se aplica también a los otros adultos NO protegidos del hogar? (hoy sí; a los protegidos nunca) | Requiere decisión del propietario | 4.153 |
+| 4.155 | Auditoría 9: aceite, almidón y lecitina sin más detalle, ¿se tratan como simples o se pide la etiqueta? | Requiere decisión del propietario | 4.153 |
+| 4.156 | Auditoría 9: R20-AUD-16 (16a–16c) y R20-AUD-20 (20c–20e) no se reprodujeron con las entradas usadas (registro §16.3) | Pendiente: falta la entrada concreta del auditor | 4.153 |
+| 4.157 | Auditoría 9: 3 mutantes sobreviven (M32a, M33a: capa con respaldo; M47a: probablemente equivalente) | Documentado (registro §16.5) | 4.153 |
+| 4.158 | Auditoría 9: prueba en teléfonos físicos, navegadores reales y lectores de pantalla (plan en registro §16.10) | Requiere autorización (despliegue de prueba con datos sintéticos) | 4.138 |
 | 4.138 | 14.ª ronda: versión de prueba para teléfono en HTTPS aislado con datos sintéticos (plan en RONDA14_REGISTRO.md §7) | Requiere autorización (despliegue) | 4.136 |

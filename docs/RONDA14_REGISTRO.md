@@ -1678,3 +1678,352 @@ Cada corrida usó una copia hecha con `git archive`, idéntica al commit (`app/`
 4. Versión de prueba con datos solo sintéticos para teléfonos físicos y navegadores reales: el mandato la pide «cuando se cierren
    los defectos críticos». R19-AUD-18 (crítico) está corregido, pero R19-AUD-11..13 y 16/17 siguen abiertos. Publicar una versión de
    prueba es un despliegue: **necesita autorización del propietario** y no se hizo.
+
+## 16. Auditoría 9: mandato de estabilización (hallazgos R20-AUD-01 … 24)
+
+Base auditada por ChatGPT:
+- código `9bacad6`, evidencia `ae9c024`;
+- HTML `68cf26cf…` (1.124.170 bytes).
+
+**Aviso sobre los identificadores.** El mandato nombra R20-AUD-01 … 24, pero no trae el texto completo de cada hallazgo. Por eso,
+la correspondencia entre número y tema de esta sección es **inferida** a partir de los temas del mandato (clasificación,
+inventario, nutrición, sincronización, pruebas). Si la auditoría independiente numeró distinto, la tabla 16.1 sirve igual por
+tema, y hay que corregir el número.
+
+Reglas del mandato que se respetaron:
+- no se fusionó, no se publicó, no se integró el PR #5 y no hay cambios comerciales;
+- `PROTOCOLO_NUTRICIONAL` sigue en `null` y `PROTO_MINIMO_GLOBAL` sigue sin definirse (inactivo);
+- `app/datos/incrustados.js` y `app/datos/catalogo.json` sin cambios (integridad «ok» antes de cada commit);
+- ningún ejemplo se corrigió con una excepción individual: cada corrección está en la regla común (ver la columna «Causa»);
+- datos sintéticos en todas las pruebas; el PR #4 sigue en borrador;
+- la evidencia anterior no se sobrescribió: lo nuevo está en `qa/fase3/regresion_r14/auditoria_9/`.
+
+Método, el mismo para cada hallazgo:
+1. reproducirlo en `9bacad6` con una prueba negativa, con el valor esperado escrito a mano;
+2. agregar un control positivo independiente;
+3. corregir la causa en un solo lugar;
+4. correr la misma prueba antes (`9bacad6`) y después (rama);
+5. correr las pruebas del mismo tema y la ronda 14 completa;
+6. agregar un mutante que deshace la corrección y comprobar que la prueba lo detecta.
+
+Commits (código, y su evidencia):
+
+| Bloque | Código | Evidencia | Grupo nuevo: `9bacad6` → rama | Ronda 14 completa con ese HTML |
+|---|---|---|---|---|
+| A · seguridad alimentaria (R20-AUD-01..09, AUD9-N1) | `321eca6` | `321eca6` | AUD9A-R20: 5/24 → 24/24 | 328 PASS · 1 NO_APLICA (`d4b94df8…`) |
+| B · inventario y finanzas (R20-AUD-10..14, AUD9-N2, N3) | `48a9f13` | `0483e82` | AUD9B-R20: 8/29 → 29/29 | 357 PASS · 1 NO_APLICA (`2f89d0ba…`) |
+| C+D · hogares mixtos, sincronización y privacidad (R20-AUD-15..20) | `b280ae9` | `b280ae9` | AUD9C-R20: 5/16 → 16/16 · AUD9D-R20: 4/11 → 11/11 | 385 PASS · 1 NO_APLICA · 6 FAIL (`4ccee953…`; los 6 FAIL son AUD9E, del bloque E que aún no estaba) |
+| E · memorias y pruebas (R20-AUD-21..24, AUD9-N4, N5) | `5af7d49` | `5af7d49` | AUD9E-R20: 1/7 → 7/7 | 391 PASS · 1 NO_APLICA (`3289c80f…`) |
+| Regresiones de A y E halladas en la regresión completa (16.2) | `3c5274c` | `3c5274c` y el commit de cierre de esta sección | AUD9A-R20 con A7b y A9d: 5/26 → (`5af7d49`) 24/26 → 26/26 | 393 PASS · 1 NO_APLICA (`13e8e3a2…`, final) |
+
+### 16.1 Registro por hallazgo
+
+Las líneas son del HTML final (`13e8e3a2…`). «Corregido» significa:
+- el defecto se reprodujo en `9bacad6`;
+- la prueba pasa en la rama;
+- el mutante que deshace la corrección se detecta.
+
+**El cierre definitivo lo decide la auditoría independiente.**
+
+| ID | Tema | Causa común | Corrección | Pruebas: negativas / control | Mutantes | Estado |
+|---|---|---|---|---|---|---|
+| R20-AUD-01 | Texto desconocido, mezcla incompleta o declaración vaga contaban como composición confirmada | Una palabra no reconocida dentro de una lista se leía como «sin nada de lo restringido» | Vocabulario estricto de la composición: lo no reconocido deja la lista «sin confirmar» | A1a, A1b FAIL → PASS · A1c PASS en 9b (no reproducido, ver 16.3) · control A12 | M31 detectado | Corregido |
+| R20-AUD-02 | Paréntesis múltiples, anidados o rotos | La lectura de paréntesis no cubría varios seguidos, anidados ni rotos | Lectura por grupos y por capas; un paréntesis roto no es lista confirmada | A2a, A2b FAIL → PASS · control A2c | M32 detectado · M32a sobrevive (capa redundante) | Corregido |
+| R20-AUD-03 | `desambigua` borraba un alimento real («choclo cremoso») | La regla de «estilo cremoso» tapaba el ingrediente | Las reglas de nombres ambiguos conservan el alimento (`desambigua`) | A3a, A3b FAIL → PASS | M33 detectado · M33a sobrevive (regla redundante) | Corregido |
+| R20-AUD-04 | Códigos E/INS y sulfitos | Los códigos se buscaban escritos de una sola forma | Normalización única de E223 / E-223 / E 223 / INS 223; sulfitos por código; frutas sulfitadas de la tabla | A4a, A4b, A11 (AUD9-N1) FAIL → PASS | M34, M36 detectados | Corregido |
+| R20-AUD-05 | Lo habitual de un plato contra lo declarado | «Tortilla» → «contiene huevo» aunque nadie lo declaró | Lo habitual da «puede contener» (sin confirmar), lo declarado manda | A5a FAIL → PASS · A5b PASS en 9b (no reproducido) | M35 detectado | Corregido |
+| R20-AUD-06 | Identificadores comerciales escritos de otra forma | `origen: personal` con «EAN:…» o una URL con espacio saltaba la revisión | Señales comerciales normalizadas; también por la ruta real de importación | A6a, A6b FAIL → PASS | M37 detectado | Corregido |
+| R20-AUD-07 | `frescoSinEtiqueta` | Un producto fresco seguía «sin etiqueta» aunque publicara variedad, elaboración o envase | `frescoSinEtiqueta` (l. 4672) mira variedad, elaboración, envase y composición. Un código de FÁBRICA es envase; el que la tienda asigna a lo fresco suelto (balanza GS1, PLU, código interno) no (`codigoDeTienda`, l. 4670; corrige la regresión de 16.2) | A7, A7b FAIL → PASS · ALE-R6, ALE-R7, ALI-R8 (históricas) PASS | M38, M75, M76 detectados | Corregido |
+| R20-AUD-08 | Aditivos posibles del catálogo | «Puede tener aditivos» se trataba como simple | Esas entradas quedan «sin confirmar» | A8 FAIL → PASS | M39 detectado | Corregido |
+| R20-AUD-09 | Carga de la tienda y números estrictos | La carga perdía ingredientes, trazas y envases inválidos; «500abc» valía 500 | La carga conserva todos los campos; contrato numérico estricto | A9a, A9b, A9c, A9d FAIL → PASS · ETQ-R12 B.5 y UI (históricas) PASS | M40–M42, M77 detectados | Corregido. Desde `3c5274c`, la revisión se anula solo si la tienda publica, con el mismo código, un envase ilegible o ninguno igual al revisado (`pubsHoy`, l. 10010; corrige la regresión de 16.2) |
+| R20-AUD-10 | Dos correcciones divergentes del mismo lote | Se elegía una sola, sin aviso | Queda EN DISPUTA hasta que la persona confirma con la casilla (AUD9-N2) | 10a, 10c–10f FAIL → PASS · control 10b | M44, M45 detectados | Corregido |
+| R20-AUD-11 | Un lote antiguo sin base revivía un lote consumido | La unión no tenía base para saber qué cambió | `uneLoteSinBase` (l. 2992); unión de tres vías de los datos descriptivos (AUD9-N3) | 11a, 11b, 11e FAIL → PASS · controles 11c, 11d (ruta real de importación y dos pestañas) | M43, M47, M47b detectados · M47a sobrevive (probablemente equivalente) | Corregido |
+| R20-AUD-12 | Dos cocciones parciales de la misma comida | Cada cocción se contaba como comida entera | `porcionesCocinadas` (l. 3041) | 12a, 12c FAIL → PASS · control 12b | M46 detectado | Corregido |
+| R20-AUD-13 | Costo desconocido mostrado como $0 | Las pantallas sumaban un precio desconocido como 0 y mostraban el subtotal como total | `clpAl` (l. 366): «≥ $X» o «precio desconocido» en Semana, Quincena/Mes, diario, Estadísticas, Presupuesto, semanas guardadas y resumen | 13a–13d, 13f, TXT E.25.3 FAIL → PASS · controles 13e (gratis = $0 conocido), 13g | M48–M50 detectados | Corregido |
+| R20-AUD-14 | Una sola asignación; caso 40.000 | Cada pantalla calculaba aparte | `finanzasSemana` (l. 6504) en Inicio, diario, Compras, Presupuesto y resumen: $43.000, exceso $3.000; también $0, sin límite, sin precio y cantidades en disputa | 14a–14f FAIL → PASS · control 14g | M51–M55 detectados | Corregido |
+| R20-AUD-15 | Suficiencia en hogares mixtos | La revisión de la semana miraba solo al titular | `verificaCandidato` (l. 10593) con `coberturaIntegrantes` (l. 10628): a ningún protegido le baja energía ni proteína, ningún día; con poco presupuesto la semana no se recorta | 15a, 15c, 15d FAIL → PASS · control 15b | M57 detectado | Corregido |
+| R20-AUD-16 | Metas o déficit automáticos para protegidos | El menú simple de menor costo repartía a todos el menú de las metas del titular | `compraHogarMenu` (l. 4828) deja fuera a los protegidos | 16d FAIL → PASS · 16a–16c PASS en 9b (no reproducidos) | M63 detectado | Corregido en la ruta reproducida |
+| R20-AUD-17 | Comparación consigo misma y comparaciones vencidas | La referencia era la misma semana, o una semana armada con otros precios o con otro perfil | `mismo` en `verificaCandidato` → sin dato; `referenciaSemana` (l. 10723) guarda versión, huella del perfil y huella de costos (`huellaCostos`, l. 10736); el resumen usa cifras vivas | 17a–17g FAIL → PASS · control 17c (referencia independiente) | M56, M58–M62 detectados | Corregido |
+| R20-AUD-18 | Intenciones de borrado | Un borrado hecho sin conexión se perdía al recargar o cerrar la pestaña | Intención persistente (`anotaIntencionBorrado` l. 1078, `cierraIntenciones` l. 1088); un registro sellado que falta sin lápida vuelve a bajarse (`faltanSellados` l. 7105) | 18a, 18b, 18d FAIL → PASS · control 18c (ausencia temporal) | M65–M67a detectados | Corregido |
+| R20-AUD-19 | Identidad y base entre pestañas | La base de la unión no viajaba con la revisión más nueva | `mezclaSync` copia `base`/`baseV` | 19a FAIL → PASS | M68 detectado | Corregido |
+| R20-AUD-20 | Fallo de sección, confirmación antigua, privacidad | Un fallo sin momento valía 0 (cualquier copia lo soltaba); el diario compartido nombraba protegidos | Momento desconocido = primer momento visto (`VISTO_FALLO`, l. 1287); línea constante en el diario (l. 11653) | 20a, 20f FAIL → PASS · 20b control · 20c–20e PASS en 9b (no reproducidos) | M64, M69 detectados | Corregido en la ruta reproducida |
+| R20-AUD-21 | Memorias sin todas sus dependencias | Claves armadas con cantidades o solo con el titular | `infoExp` (l. 3813, AUD9-N4), filtro de Explorar (l. 3846), `envaseMinDe` (l. 10519), `SEG_VOCAB` (l. 1673), fecha del diario (`alineaFechaHoy`, l. 1910, AUD9-N5) | AUD9E 21a–21f FAIL → PASS · control 21g | M70–M74 detectados | Corregido |
+| R20-AUD-22 | Pruebas que se comparan consigo mismas | — | AUD6E.E3 ya no usa `verificaCandidato(base, base)` como control positivo (bloque C); las pruebas nuevas usan valores escritos a mano | Ver 16.4 | — | Hecho, con límite (16.4) |
+| R20-AUD-23 | Limpiezas artificiales de memoria y rutas reales | 98 limpiezas manuales en pruebas históricas | AUD9E cambia los datos por formularios, botones y sincronización; corrida completa con las 98 neutralizadas | Ver 16.4 | — | Hecho |
+| R20-AUD-24 | Mutantes, rendimiento y tamaño | — | 52 mutantes (M31–M77 y variantes); medición alternada; tamaño | Ver 16.5–16.7 | 49 detectados · 3 sobreviven | Hecho |
+
+Hallazgos propios de esta auditoría:
+- **AUD9-N1**: con alergia a sulfitos, «avena, pasas» o «lechuga, vinagre de vino» quedaban compatibles (bloque A).
+- **AUD9-N2**: la cantidad en disputa la resuelve la persona con la casilla del formulario (bloque B).
+- **AUD9-N3**: unión de tres vías del lugar y el vencimiento de un lote (bloque B).
+- **AUD9-N4 (P0)**: la memoria de «Explorar recetas» y su filtro miraban solo al titular. Con un integrante alérgico al huevo,
+  «Huevos al plato con tomate y pimentón» seguía sin aviso en la grilla y en la ficha (bloque E).
+- **AUD9-N5**: con la pestaña abierta pasada la medianoche, lo anotado quedaba con la fecha de ayer (bloque E).
+
+### 16.2 Defectos que causé yo en esta ronda
+
+**Los más importantes: tres regresiones de la aplicación**, que solo mostró la regresión completa del HTML `3289c80f…`
+(`5af7d49`), porque los bloques A y E se cerraron sin correr todas las suites históricas. Las pruebas históricas pedían lo
+correcto, así que se corrigió la aplicación en `3c5274c` y no se tocó ninguna prueba (`CAMBIOS_PRUEBAS_HISTORICAS.md`, última
+sección):
+- **Lo fresco con el código de la tienda pedía etiqueta (bloque A, R20-AUD-07).** La regla nueva tomaba CUALQUIER código como
+  envase de fábrica. «Tomate granel kg», con el código que imprime la balanza (`2000000000011`), y «Lechuga granel kg», con un
+  código interno corto, pasaron a «producto envasado sin revisar». FAIL en ALE-R6, ALE-R7 (R6-03) y ALI-R8 (R7-03); eran PASS
+  en `9bacad6`. El efecto era quitar frutas y verduras sueltas de las rutas de la tienda (exceso de protección, no un riesgo para
+  la seguridad). Corrección: `codigoDeTienda`. La balanza GS1 de circulación restringida (13 dígitos que empiezan por 2, 02 o 04;
+  12 que empiezan por 2 o 4; 8 que empiezan por 0 o 2), el PLU y el código interno de menos de 8 dígitos no son envase. Un código
+  de fábrica, uno con letras o uno de largo raro siguen siéndolo. Prueba nueva AUD9.A7b (12 casos); mutantes M75 y M76.
+- **Una revisión válida quedaba sin uso (bloque A, R20-AUD-09).** La revisión de 300 g se anulaba en todas las rutas si la
+  tienda publicaba, con el mismo código, también el envase de 1,5 kg. FAIL en ETQ-R12 B.5 (control positivo) y en la prueba del
+  botón «Revisé el envase»; eran PASS en `9bacad6`. Peor aún, tras recargar, sin los datos de la tienda cargados, el mismo
+  producto volvía a «compatible»: el resultado dependía del estado de carga. Corrección: la revisión se anula si hay un envase
+  ilegible o si NINGUNO de los publicados con ese código es el revisado. El otro envase es otro producto, y cada ruta de la tienda
+  lo evalúa por separado. Prueba nueva AUD9.A9d; mutante M77.
+- **El bloque EXPLORAR dejó de funcionar solo (bloque E, AUD9-N4).** Usaba `hayRestricciones`, `VER_DATOS` e `idObj`, que no
+  existen cuando `tests/test_db.py` lo corre aislado. Resultado: `test_app_recetario_vitrina` FAIL con «ReferenceError». En la
+  app no fallaba. Es el mismo tipo de defecto que el del planificador aislado (abajo), y por eso se repitió. Corrección: lo de
+  fuera del bloque se lee con `typeof`, y sin ello queda la regla anterior.
+- **Lección, que no se cumplió en los bloques A y E:** cada bloque se cierra con la regresión completa (todas las suites y
+  pytest), no solo con la ronda 14 y algunas suites.
+
+Los demás:
+
+- **Planificador aislado (bloque C).** `referenciaSemana` llamaba a `versionPlan` y `huellaCostos`, que no existen cuando
+  `tests/test_db.py` corre el planificador solo. Hicieron fallar 3 pruebas de pytest (`pytest_bloqueCD_defecto_733b1b67.log`).
+  En la app no fallaba. Se corrigió antes del commit: si falta una de esas funciones, el valor queda null, y una referencia sin
+  versión no se presenta como vigente. pytest volvió a 93 passed · 1 skipped (`pytest_bloqueCD.log`).
+- **Claves de memoria más débiles (bloque E, antes del commit).** La primera versión de las claves nuevas de `infoExp` y
+  `envaseMinDe` reemplazaba la clave anterior en vez de sumarse a ella. Así se perdía la protección ante un cambio hecho sin
+  guardar. Se repuso la parte anterior y se repitieron AUD9E y los mutantes M70–M74 con el HTML final.
+- **Ronda 13 no corrida al cerrar los bloques C y D.** El contrato nuevo del bloque C (una comparación de costo de una semana
+  que no es la puesta no se presenta) hizo fallar CMP-COSTO-R13 6.1 y 6.2. Esa prueba histórica dibujaba el resumen sin poner la
+  semana, una ruta que la app no tiene. Se vio recién en la regresión final. Se corrigió la prueba por contrato, sin quitar
+  aserciones (`CAMBIOS_PRUEBAS_HISTORICAS.md`), y se repitió: 11/11 en 9bacad6 y en la rama. La lección: cerrar cada bloque
+  con la regresión completa, no solo con la ronda 14.
+- **Primera corrección de 18c (bloque D).** Solo cubría la descarga, no el atajo «nada cambió», y no alcanzaba. La prueba la
+  detectó antes del commit.
+
+### 16.3 Casos no reproducidos (no se marcan como corregidos por eso)
+
+| Prueba | Entrada usada en `9bacad6` | Qué pasó |
+|---|---|---|
+| AUD9.A1c | «Arroz, ingrediente secreto», «Arroz, otros», «Arroz, ingredientes varios», con alergia al maní | Ya daba «desconocido» |
+| AUD9.A5b | «Lasaña congelada QA9», envasado sin revisar, con alergia a la leche | Ya daba «sin confirmar» y, revisada sin leche, «compatible» |
+| AUD9.A10 | Formulario del titular «kiwi, xyzqua»; integrante «maní, frutlla», «choclo» en «No come» | Ya mostraba y aplicaba la lectura |
+| AUD9C.16a | Titular con 500 kcal fijadas (factor 0,75) en un hogar con embarazo y un niño | Porciones 2,35; reparto 1 y 0,6 a los protegidos: el déficit no les llegaba |
+| AUD9C.16b | Titular con embarazo, objetivo «bajar», 800 kcal escritas y otro adulto | Sin metas ni déficit (3,6 porciones); sin «meta 800» |
+| AUD9C.16c | Titular de 15 años, objetivo «bajar», 800 kcal | Sin metas ni déficit (2,6 porciones) |
+| AUD9D.20c | Almacenamiento lleno: la pestaña 1 no guarda ni la lista ni el momento | El fallo seguía en la pestaña 1 |
+| AUD9D.20d | Fallo a las 23:30 del 3 de abril de 2027, en el cambio de hora de Chile | Una copia anterior no lo soltaba; una posterior sí |
+| AUD9D.20e | El reloj del teléfono retrocede 1 hora | Una copia en ese momento no soltaba el fallo |
+
+Si la auditoría independiente tiene otra entrada para R20-AUD-16 o R20-AUD-20 (fuera del menú simple y del fallo sin momento),
+hace falta esa entrada.
+
+### 16.4 Auditoría de las pruebas (R20-AUD-22 y 23)
+
+Pruebas que se comparan consigo mismas:
+- Se buscó en `qa/fase3/r14/*.mjs` una misma función a los dos lados de una comparación, y llamadas `verificaCandidato(x, x)`.
+- Hallazgos:
+  - AUD6E.E3 (12): el control positivo era `verificaCandidato(base, base)`. Se cambió en el bloque C por una semana distinta y
+    se agregó que la comparación consigo misma dé «sin dato» (`CAMBIOS_PRUEBAS_HISTORICAS.md`).
+  - C.13.1 y C.13.2 (04): usan `verificaCandidato(r, r)`, pero prueban porciones inválidas, que no dependen de la referencia.
+    Se dejaron así y se anotaron.
+- Límite: la búsqueda es por texto. Una prueba que calcula su valor esperado con otra función de la app que comparte la misma
+  causa no se detecta así. Las pruebas nuevas de esta auditoría (AUD9A–E) tienen sus valores escritos a mano.
+
+Limpiezas artificiales de memoria:
+- Las pruebas de `qa/fase3/r14/` vacían a mano `SEG_MEMO`, `COMPRA_MEMO`, `ASIG_MEMO`, `EXP_CACHE` o `ENVASE_CACHE` en 99
+  lugares. Eran 98 al cerrar el bloque E; AUD9.A9d suma 1, copiado del patrón de A9b. El conteo por archivo está en
+  `sin_memorias_conteo.txt`.
+- `auditoria_9/sin_memorias.py` hace una copia de todas esas pruebas con las 99 limpiezas neutralizadas. Con esa copia se corrió
+  la ronda 14 completa sobre el HTML final:
+  - resultado: **393 PASS · 1 NO_APLICA, igual que la corrida normal**, verificación por verificación (0 diferencias en 394;
+    `resultado_ronda14_sin_memorias.json`);
+  - ninguna prueba pasa solo porque vacía una memoria a mano.
+- Límite: la copia solo neutraliza las formas escritas de esas limpiezas. Una prueba que recarga la página o cambia de cuenta
+  también vacía las memorias, pero eso es una ruta real de la app.
+- Las pruebas nuevas del bloque E no vacían ninguna memoria y cambian los datos por su ruta real.
+
+Revisión de las memorias: `auditoria_9/MEMORIAS_BLOQUE_E.md`, 15 filas, 4 con defecto: Explorar (AUD9-N4), el envase más
+barato y la seguridad de un producto (R20-AUD-21) y la fecha del diario (AUD9-N5).
+
+Cambios en pruebas históricas: `auditoria_9/CAMBIOS_PRUEBAS_HISTORICAS.md` y `cambios_pruebas_historicas.diff`. Cada cambio se
+hizo por contrato, no por resultado, y no se quitó ninguna aserción.
+
+### 16.5 Mutantes M31–M77
+
+| Bloque | Mutantes | Detectados | Sobreviven |
+|---|---|---|---|
+| A | 14 (M31–M42, M32a, M33a) | 12 | M32a, M33a: una capa de una defensa con respaldo; documentados |
+| B | 15 (M43–M55, M47a, M47b) | 14 | M47a: probablemente equivalente (la guarda quitada es redundante en todos los casos probados) |
+| C+D | 15 (M56–M69, M67a) | 15 | — |
+| E | 5 (M70–M74) | 5 | — |
+| Regresiones de A y E (`3c5274c`) | 3 (M75–M77) | 3 | — (además se repitieron M38, M70 y M71 con el texto nuevo: detectados) |
+| **Total** | **52** | **49** | **3** |
+
+Archivos: `mutacion/mutantes.py`, `mutacion/resultado_bloque{A,B,CD,E}.txt` y `mutacion/resultado_regresiones.txt`. Cada mutante se corre contra el grupo de su
+bloque; «detectado» = al menos una verificación falla.
+
+### 16.6 Regresión completa (HTML final)
+
+HTML `13e8e3a2…`, commit `3c5274c`. El snapshot sale de `git archive` (`app/` y `worker/` idénticos al repositorio, `diff -rq`).
+Evidencia:
+- `auditoria_9/regresion_final/` (todas las suites, `pytest.log` y `resumen.txt`);
+- la corrida anterior sobre `5af7d49`, que mostró las regresiones de 16.2, en `auditoria_9/regresion_5af7d49/`.
+
+| Suite | Auditoría 7 (`68cf26cf…`) | `5af7d49` (`3289c80f…`) | Final (`13e8e3a2…`) | ¿FAIL nuevo? |
+|---|---|---|---|---|
+| matriz (34 casos) | 26 PASS · 2 FAIL · 5 NOT_RUN · 1 BLOCKED | igual | 26 PASS · 2 FAIL (C01, C02: calendario 2027 del PR #5) · 5 NOT_RUN · 1 BLOCKED | no |
+| ronda3 | 100 PASS · 1 BLOCKED · 1 NOT_RUN | igual | igual | no |
+| ronda4 | 82 PASS · 4 NOT_RUN · 1 BLOCKED | igual | igual | no |
+| ronda5 | 53 PASS · 1 NOT_RUN · 1 BLOCKED | igual | igual | no |
+| ronda6 | 78 PASS · 1 NOT_RUN · 2 BLOCKED | 77 PASS · **1 FAIL** | 78 PASS · 1 NOT_RUN · 2 BLOCKED | no (corregido) |
+| ronda7 | 111 PASS · 1 BLOCKED | 110 PASS · **1 FAIL** | 111 PASS · 1 BLOCKED | no (corregido) |
+| ronda8 | 288 PASS · 3 NO_APLICA · 1 BLOCKED · 1 AUSENTE | 287 PASS · **1 FAIL** | 288 PASS · 3 NO_APLICA · 1 BLOCKED · 1 AUSENTE | no (corregido) |
+| ronda9 | 55 PASS | igual | 55 PASS | no |
+| ronda10 | 71 PASS | igual | 71 PASS | no |
+| ronda11 | 65 PASS | igual | 65 PASS | no |
+| ronda12 | 159 PASS · 1 NO_APLICA | 157 PASS · **2 FAIL** | 159 PASS · 1 NO_APLICA | no (corregido) |
+| ronda13 | 139 PASS · 1 NOT_RUN | 137 PASS · **2 FAIL** | 139 PASS · 1 NOT_RUN | no (prueba corregida por contrato, 16.2) |
+| ronda14 | 304 PASS · 1 NO_APLICA | 391 PASS · 1 NO_APLICA | **393 PASS · 1 NO_APLICA** (incluye las 89 verificaciones nuevas: AUD9A 26, AUD9B 29, AUD9C 16, AUD9D 11, AUD9E 7) | no |
+| ronda14 con el código anterior (`1ca00aa`) | 103 PASS · 201 FAIL | 115 PASS · 276 FAIL | 115 PASS · 278 FAIL · 1 NO_APLICA | esperado: el código viejo no cumple las pruebas nuevas |
+| pytest | 93 passed · 1 skipped | 92 passed · **1 failed** · 1 skipped | **93 passed · 1 skipped** | no (corregido) |
+
+Los estados se informan por separado: PASS, FAIL, NOT_RUN, BLOCKED, NO_APLICA y AUSENTE.
+- NOT_RUN, BLOCKED y AUSENTE son los mismos de las auditorías anteriores: teléfonos físicos, servicios externos, D1 real y
+  calendario del PR #5.
+- No hay FAIL nuevos.
+- Los 2 FAIL de la matriz (C01 y C02) son del calendario del PR #5, que no se integró.
+
+### 16.7 Tamaño y rendimiento
+
+**Tamaño** (`scripts/tamano_html.mjs`):
+- HTML: `9bacad6` 1.124.170 bytes → final 1.178.996 bytes (+54.826), 56,2 % de 2 MiB (quedan 918.156 bytes; el margen mínimo
+  pedido es 20 %).
+- Conjunto HTML + módulos: 2.515.026 bytes. `incrustados.js` (1.336.030 bytes) y `catalogo.json` sin cambios.
+
+**Rendimiento** (`rendimiento/rendimiento.json`). Método:
+- 5 corridas por versión, alternadas (`9bacad6`, final, `9bacad6`, final…), una a la vez, sin otras pruebas corriendo;
+- sonda PI: la misma de la auditoría 6, sin cambios. Hace 3 revisiones de 1.560 recetas con un hogar de 7 personas y 2 semanas
+  completas;
+- sonda PX (`rendimiento/sonda_explorar.mjs`): Explorar en frío, en tibio y después de guardar, y el envase más barato.
+
+| Medición (mediana) | `9bacad6` | Final | Cambio |
+|---|---|---|---|
+| Revisión de 1.560 recetas (15 pasadas) | 2.405 ms | 2.972 ms | +23,6 % |
+| Primera revisión (5 pasadas) | 2.576 ms | 2.972 ms | +15,4 % |
+| Semana completa, 7 personas (10) | 7.021 ms | 7.654 ms | +9,0 % |
+| Explorar, 1.560 recetas en frío (5) | 975 ms | 1.085 ms | +11,3 % |
+| Explorar después de guardar cualquier cosa (5) | 0 ms | 909 ms | ver abajo |
+| Vista de Explorar ya calculada | 5 ms | 5 ms | igual |
+| Envase más barato de 200 alimentos | 2–3 ms en frío, 0 en tibio | igual | igual |
+
+Lectura:
+- La revisión es más lenta por el vocabulario estricto y por las lecturas nuevas del bloque A. Se mantiene en ~1,9 ms por
+  receta para 7 personas.
+- **Explorar después de guardar: 0 → 909 ms. Es el costo de la corrección AUD9-N4.** En `9bacad6` la memoria no se rehacía al
+  guardar. Por eso costaba 0 ms, y por eso mismo mostraba resultados viejos (con un integrante alérgico al huevo recién agregado,
+  la receta seguía sin aviso). Ahora la memoria se rehace con CUALQUIER guardado, también con uno que no afecta a Explorar (una
+  anotación del diario). En este contenedor eso cuesta 0,9 s la próxima vez que se abre Explorar; en un teléfono de gama baja
+  puede ser 2–4 s. Queda como riesgo P2 (16.9), con una propuesta.
+- Con este hogar, las recetas bloqueadas pasan de 1.206 a 1.204. Las 2 que cambian son «Crema de lentejas rojas y zanahoria» y
+  «Crema de zanahoria y naranja». Su lista completa del recetario no tiene lácteos, y sus pasos no agregan crema. En `9bacad6`
+  las bloqueaba solo el nombre «Crema». Es lo que pide R20-AUD-05: lo declarado manda (control AUD9.A5a `creD`). Ninguna receta
+  pasa de bloqueada a permitida por otra causa, y ninguna en sentido contrario (`rendimiento/diferencia_incompatibles.json`,
+  receta por receta).
+- No se midió en un teléfono (16.10).
+
+### 16.8 SHA-256 del HTML final y de los módulos
+
+Final = commit `3c5274c`. De `app/` y `worker/`, solo el HTML cambió respecto de `9bacad6` (`git diff --stat 9bacad6 3c5274c -- app worker`).
+
+| Archivo | SHA-256 | Bytes | ¿Cambió desde `9bacad6`? |
+|---|---|---|---|
+| `app/Mi alimentacion v1.4.html` | `13e8e3a2be718dbc47c4c5930c273bde051350b8fd041bbf34c447f1b401d87a` | 1.178.996 | sí (`9bacad6`: `68cf26cf4002c0676812fa4dbe55c98a4760c88383809ebaede1a3465f49f33e`) |
+| `app/sw.js` | `d1b701eb89070ceeac89e47e522af5704a5e48c59e2851bc543c73c6b212c407` | 9.014 | no |
+| `app/datos/incrustados.js` | `52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2` | 1.336.030 | no |
+| `app/datos/catalogo.json` | `9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20` | 4.516.202 | no |
+| `worker/index.js` | `327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd` | 14.457 | no |
+| `worker/acceso.js` | `eb8f691125db9115852f4ab000b0900beecdf6c38ace68336650ee6681ccbba8` | 20.298 | no |
+
+HTML intermedios de esta ronda:
+- `d4b94df8…` (A);
+- `2f89d0ba…` (B);
+- `4ccee953…` (C+D);
+- `3289c80f…` (E, `5af7d49`, con las regresiones de 16.2);
+- `13e8e3a2…` (final).
+
+### 16.9 Riesgos pendientes
+
+- Inventario y dinero:
+  - al resolver una disputa se acreditan todos los consumos anotados;
+  - el peor caso de una disputa usa la versión menor;
+  - crecimiento de `baseV` en el almacenamiento;
+  - desempate de Lamport entre equipos;
+  - el tope diario se lleva al saldo semanal.
+- Seguridad alimentaria (bloque A):
+  - aceite, almidón y lecitina quedan como decisión del propietario;
+  - el vocabulario estricto deja «sin confirmar» palabras reales que no conoce;
+  - polvo de hornear;
+  - productos frescos con código: un código de la tienda (balanza, PLU) deja el producto como fresco si su nombre es solo el
+    alimento. Una tienda que pusiera un código de balanza a un preparado con nombre de fruta o verdura simple (sin marca, variedad
+    ni elaboración en el nombre) pasaría como fresco;
+  - `frescoSinEtiqueta` decide por el nombre del producto, no por la entrada del catálogo enlazada: «Tomate granel kg» enlazado a
+    «Tomate, pasta, en conserva» cuenta como fresco (igual que en `9bacad6`);
+  - «la tienda publica hoy» se comprueba solo cuando los datos de la tienda están cargados. Sin ellos, la revisión se compara
+    con la presentación del alimento guardado (regla R19-AUD-10);
+  - Codex y RSA, pendientes de validación externa;
+  - la unión de alergias en la sincronización.
+- Nutrición:
+  - D-AUD9-1 (decisión del propietario): `porcionesConAjuste` aplica el `factorDia` del titular a los adultos NO protegidos;
+  - el menú barato con un titular protegido no se revisó;
+  - `comparacionCosto` «cierta» o «no» no se muestran;
+  - un resumen antiguo sin `referenciaLibre` no muestra comparaciones.
+- Sincronización:
+  - un reloj que retrocede deja el fallo puesto (lado seguro: la sección se vuelve a bajar);
+  - con el almacenamiento lleno, las intenciones de borrado quedan solo en memoria.
+- Privacidad: «sin meta» en el diario compartido podría insinuar que el titular es protegido.
+- Textos: Explorar dice «Compatibles conmigo» o «Según tus preferencias» aunque la restricción sea de un integrante (P3).
+- AUD9-N5: un formulario dejado abierto pasada la medianoche conserva la fecha anterior.
+- El envase más barato es solo una pista para el puntaje del planificador, no un precio que se muestre.
+- **Rendimiento (P2):**
+  - Explorar se recalcula entero (0,9 s aquí) después de CUALQUIER guardado, porque su memoria se indexa con la versión global
+    de los datos.
+  - Propuesta: un contador de versión por sección (prefs, alimentos, recetas, precios, tiendas), para que una anotación del
+    diario no rehaga Explorar.
+  - No se hizo en esta ronda: tocar otra vez esa clave arriesga volver a AUD9-N4. Necesita sus pruebas (AUD9E 21a y 21b, M70 y
+    M71) y una regresión completa.
+- Rendimiento: la revisión de recetas está un 23,6 % más lenta que en `9bacad6` y la semana un 9 % (16.7). No se midió en
+  teléfonos.
+
+### 16.10 Plan para teléfonos físicos y navegadores reales (NOT_RUN)
+
+Requiere una versión de prueba publicada con datos solo sintéticos. Es un despliegue: **necesita autorización del
+propietario**, y no se hizo.
+
+Propuesta:
+1. Equipos:
+   - Android de gama baja (2 GB de RAM) con Chrome;
+   - Android de gama media con Chrome y Samsung Internet;
+   - iPhone con Safari (iOS 16 o más reciente);
+   - computador con Firefox y Safari.
+2. Casos:
+   - instalar como app;
+   - modo sin conexión: borrar un lote, recargar, cerrar y volver (R20-AUD-18);
+   - dos equipos con la misma cuenta (R20-AUD-10, 11, 19);
+   - pestaña abierta pasada la medianoche (AUD9-N5);
+   - almacenamiento casi lleno;
+   - lector de pantalla (TalkBack y VoiceOver) en Explorar, Compras y el diario;
+   - tiempos de la revisión de recetas, la semana y Explorar.
+3. Registro por equipo: modelo, sistema, navegador, versión de la app (SHA del HTML), PASS, FAIL, NOT_RUN o BLOCKED, captura y
+   hora.
+4. Ningún dato real: cuentas y hogares sintéticos.
+
+### 16.11 Decisiones del propietario
+
+1. D-AUD9-1: ¿el déficit que el titular fija para sí debe aplicarse también a los otros adultos no protegidos del hogar? Hoy se
+   aplica. No se cambió.
+2. Aceite, almidón y lecitina: ¿se tratan como simples o se pide la etiqueta? (bloque A).
+3. Versión de prueba para teléfonos físicos (16.10): necesita autorización.
+4. El PR #4 sigue en borrador. Que las pruebas automáticas pasen **no** declara la aplicación lista para publicar.

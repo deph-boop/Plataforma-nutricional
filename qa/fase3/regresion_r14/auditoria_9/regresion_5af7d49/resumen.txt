@@ -1,0 +1,20 @@
+== Regresión completa sobre el HTML 3289c80f (commit 5af7d49). Se guardan solo las suites con FAIL nuevos (las demás, iguales a la final).
+== matriz salida=0 168 s {}
+== ronda13 salida=0 181 s {"PASS":137,"FAIL":2,"NOT_RUN":1}
+== ronda3 salida=0 109 s {"PASS":100,"BLOCKED":1,"NOT_RUN":1}
+== ronda11 salida=0 189 s {"PASS":65}
+== ronda14 salida=0 584 s {"PASS":391,"NO_APLICA":1}
+== ronda10 salida=0 330 s {"PASS":71}
+== ronda9 salida=0 239 s {"PASS":55}
+== ronda6 salida=0 60 s {"PASS":77,"FAIL":1,"NOT_RUN":1,"BLOCKED":2}
+== ronda14_antes salida=0 557 s {"FAIL":276,"PASS":115,"NO_APLICA":1}
+== ronda12 salida=0 893 s {"PASS":157,"FAIL":2,"NO_APLICA":1}
+== ronda7 salida=0 102 s {"PASS":110,"FAIL":1,"BLOCKED":1}
+== ronda4 salida=0 69 s {"PASS":82,"NOT_RUN":4,"BLOCKED":1}
+== ronda8 salida=0 441 s {"PASS":287,"FAIL":1,"NO_APLICA":3,"BLOCKED":1,"AUSENTE":1}
+== ronda5 salida=0 45 s {"PASS":53,"NOT_RUN":1,"BLOCKED":1}
+== pytest
+FAILED tests/test_db.py::test_app_recetario_vitrina - subprocess.CalledProces...
+1 failed, 92 passed, 1 skipped in 345.76s (0:05:45)
+== fin 1975 s
+== matriz (casos[].status): 26 PASS · 2 FAIL (C01, C02: calendario 2027 del PR #5, igual que en la auditoría 7) · 5 NOT_RUN · 1 BLOCKED; html_igual_a_commit true

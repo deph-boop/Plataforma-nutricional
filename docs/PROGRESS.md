@@ -1,6 +1,6 @@
 # Progreso
 
-## Estado actual (2026-12-24) — QA FASE 3 · 14.ª RONDA: ESTABILIZACIÓN DE RAÍZ (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+## Estado actual (2026-12-29) — QA FASE 3 · 14.ª RONDA: ESTABILIZACIÓN DE RAÍZ (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
 - Mandato del propietario sobre `1ca00aa` + `5f4ea17`. El texto de la auditoría R13-AUD-01..10 no venía; se mapeó por
   bloques (es un supuesto, ver docs/RONDA14_REGISTRO.md §0).
 - `qa/fase3/ronda14.mjs`, 6 grupos, 101 verificaciones:
@@ -84,11 +84,65 @@
     la auditoría 6; matriz 26/2 (C01, C02: calendario del PR #5). Cuatro pruebas históricas cambiaron (registro §15.5).
   - **Abiertos:** R19-AUD-11, 12, 13 (falta el caso concreto del auditor), 16 y 17 (no trabajados), 22 parcial; R18-AUD-13.
   - Pendiente de validación externa: MINSAL, RSA, manual de rotulación e ISP.
+- **Auditoría 9** (mandato de estabilización, 2026-12-29). Base `9bacad6` y evidencia `ae9c024`. Grupos `AUD9A`…`AUD9E-R20`,
+  89 verificaciones. Hallazgos R20-AUD-01 … 24. El mandato no traía el texto de cada uno: la correspondencia número ↔ tema es
+  inferida (registro §16).
+  - Antes y después, con los mismos archivos de prueba:
+    - AUD9A 5/26 → 26/26;
+    - AUD9B 8/29 → 29/29;
+    - AUD9C 5/16 → 16/16;
+    - AUD9D 4/11 → 11/11;
+    - AUD9E 1/7 → 7/7.
+  - Seguridad alimentaria:
+    - una palabra desconocida, paréntesis rotos o «puede tener aditivos» ya no confirman una composición;
+    - E/INS y sulfitos escritos de cualquier forma;
+    - lo habitual de un plato queda «sin confirmar»;
+    - identificadores comerciales normalizados;
+    - la carga de la tienda conserva ingredientes, trazas y envases inválidos;
+    - números estrictos.
+  - Inventario y dinero:
+    - dos correcciones divergentes del mismo lote quedan en disputa hasta que la persona confirma;
+    - un lote antiguo sin base no revive lo consumido;
+    - dos cocciones parciales no cuentan dos comidas;
+    - un precio desconocido nunca se muestra como $0 («≥ $X»);
+    - una sola asignación en todas las pantallas (caso 40.000: $43.000, exceso $3.000).
+  - Hogares mixtos: a ningún protegido le baja energía ni proteína; la comparación consigo misma o vencida da «sin dato».
+  - Sincronización:
+    - un borrado sin conexión sobrevive a recargar y cerrar;
+    - la base viaja con la revisión;
+    - un fallo sin momento ya no se suelta solo;
+    - el diario compartido no revela protegidos.
+  - Memorias:
+    - Explorar miraba solo al titular (AUD9-N4, P0);
+    - envase más barato y seguridad por vocabulario;
+    - la fecha del diario pasada la medianoche (AUD9-N5).
+  - **Regresiones mías** encontradas en la regresión completa sobre `5af7d49`, corregidas en la aplicación en `3c5274c` (sin
+    tocar las pruebas):
+    - lo fresco con código de balanza o PLU pedía etiqueta (ALE-R6, ALE-R7, ALI-R8);
+    - una revisión de 300 g se anulaba porque la tienda vendía otro tamaño (ETQ-R12);
+    - el bloque EXPLORAR ya no funcionaba solo (pytest).
+  - Mutantes M31–M77: 52, 49 detectados; sobreviven M32a, M33a (capas con respaldo) y M47a (probablemente equivalente).
+  - Ronda 14 con las 99 limpiezas artificiales de memoria neutralizadas: igual que la normal (393 PASS + 1 NO_APLICA, 0
+    diferencias).
+  - Regresión final (HTML `13e8e3a2…`, 1.178.996 bytes, 56,2 % de 2 MiB):
+    - ronda14 393 + 1 NO_APLICA;
+    - ronda3 … 13 y pytest (93 + 1 omitida) con los mismos conteos que la auditoría 7;
+    - matriz 26/2 (C01, C02: calendario del PR #5).
+  - Rendimiento, con 5 corridas alternadas contra `9bacad6`:
+    - revisión de recetas +23,6 %; semana +9 %; Explorar en frío +11 %;
+    - Explorar después de cualquier guardado: 0 → 0,9 s. Es el costo de corregir AUD9-N4; queda como riesgo P2, con propuesta.
+    - Con un hogar de 7 personas, 2 recetas «Crema de…» sin lácteos declarados dejan de bloquearse, como pide R20-AUD-05.
+  - **Pendiente:**
+    - auditoría independiente;
+    - R20-AUD-16 y 20: no se reprodujeron 16a–c y 20c–e (falta la entrada del auditor);
+    - D-AUD9-1;
+    - aceite, almidón y lecitina;
+    - teléfonos físicos (necesita autorización);
+    - validación externa (MINSAL, RSA).
 - **Próxima acción:**
-  - auditoría independiente (auditoría 8) de la auditoría 7;
-  - decisiones: D14-01, D14-02, D15-01, D15-02, D16-01 (ya implementado), ají en polvo como elaborado, «sin confirmar» bloquea
-    todo, D1 de prueba, versión de teléfono;
-  - validación manual en teléfonos y lectores de pantalla;
+  - auditoría independiente (auditoría 10) de la auditoría 9;
+  - decisiones D-AUD9-1 y aceite, almidón y lecitina, además de las pendientes de auditorías anteriores;
+  - versión de prueba para teléfonos (necesita autorización);
   - no fusionar, no publicar y no integrar el PR #5 sin autorización.
 
 ## Estado anterior (2026-12-24) — QA FASE 3 · 13.ª RONDA: ESTABILIZACIÓN DE RAÍZ (rama qa/fase-3-p0, PR #4 borrador, sin publicar)

@@ -92,3 +92,22 @@ nombre de cada integrante, «embaraz», «lactan», «menores», «menor de», �
 - Limpiezas artificiales de memoria: las pruebas históricas vacían a mano `SEG_MEMO`, `COMPRA_MEMO`, `ASIG_MEMO`, `EXP_CACHE` o
   `ENVASE_CACHE` en 98 lugares. Se conservan, y se hizo una corrida completa aparte con las 98 neutralizadas (ver
   `MEMORIAS_BLOQUE_E.md`). Si una prueba pasara solo gracias a una limpieza manual, en esa corrida fallaría.
+
+## Regresión completa sobre `5af7d49`: FAIL nuevos en suites históricas (se corrigió la APLICACIÓN)
+
+La regresión completa del HTML `3289c80f…` (commit `5af7d49`) dio FAIL que en `9bacad6` eran PASS. En los cuatro casos la
+prueba histórica pedía lo correcto, y la que estaba mal era la corrección nueva. **No se cambió ninguna de estas pruebas**: se
+corrigió la aplicación en `3c5274c`. Durante el diagnóstico se probó y se descartó un cambio a las pruebas de ronda6 y ronda7 (otro
+tomate del catálogo). Se descartó porque ocultaba la causa: el código de balanza.
+
+| Prueba histórica | `9bacad6` | `5af7d49` | Causa (regla nueva demasiado amplia) | Corrección en la app | `3c5274c` |
+|---|---|---|---|---|---|
+| ALE-R6 «producto fresco simple sigue sin pedir etiqueta» (`ronda6.mjs`) | PASS | FAIL | R20-AUD-07: cualquier código contaba como envase, también el `2000000000011` que imprime la balanza de la tienda | `codigoDeTienda`: balanza GS1 de circulación restringida, PLU o código interno corto no son envase | ver regresión final |
+| ALE-R7 R6-03 (control) «Tomate granel kg» (`ronda7.mjs`) | PASS | FAIL | ídem | ídem | ver regresión final |
+| ALI-R8 R7-03 «Lechuga granel kg», «Lechuga malla» frescos (`r8/02_alimentos.mjs`, códigos cortos «117», «118») | PASS | FAIL | ídem (código interno corto) | ídem | ver regresión final |
+| ETQ-R12 B.5 (control positivo) y UI «Revisé el envase… 300 g» (`r12/02_etiquetas.mjs`) | PASS | FAIL | R20-AUD-09: la revisión de 300 g se anulaba si la tienda publicaba, con el mismo código, OTRO envase (1,5 kg) además del revisado. Tras recargar, sin los datos de la tienda cargados, volvía a «compatible»: el resultado dependía del estado de carga | se anula solo si hay un envase ilegible o si NINGUNO de los publicados es el revisado | 29/29 |
+| pytest `test_app_recetario_vitrina` | PASS | FAIL (`ReferenceError: hayRestricciones is not defined`) | AUD9-N4: el bloque EXPLORAR, que la prueba corre solo, pasó a usar funciones de fuera del bloque | lo de fuera se lee con `typeof`; sin ello queda la regla anterior | PASS (`pytest_vitrina_regresion_bloqueE.txt`) |
+
+Pruebas nuevas que fijan las dos reglas (no son históricas): AUD9.A7b y AUD9.A9d en `qa/fase3/r14/21_auditoria9a.mjs`. Resultado:
+`9bacad6` 5/26, `5af7d49` 24/26 (A7b y A9d FAIL), rama 26/26 (`resultado_aud9a_regresiones_*.json`). Mutantes M75–M77 (y M38, M70 y
+M71 con el texto nuevo): 6/6 detectados (`mutacion/resultado_regresiones.txt`).

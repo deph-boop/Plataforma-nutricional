@@ -2967,3 +2967,64 @@ Cuatro pruebas históricas cambiaron (registro §15.5):
 No se fusionó, no se publicó y no se integró el PR #5. El protocolo y `PROTO_MINIMO_GLOBAL` siguen apagados.
 
 **No está lista para publicar**: quedan hallazgos abiertos y falta la auditoría independiente y la prueba en teléfonos reales.
+
+### 20.12 Auditoría 9: mandato de estabilización (R20-AUD-01 … 24)
+
+Base auditada por ChatGPT:
+- código `9bacad6`, evidencia `ae9c024`;
+- HTML `68cf26cf…`.
+
+El mandato no traía el texto de cada hallazgo. La correspondencia número ↔ tema es inferida (registro §16, aviso al
+comienzo).
+
+Registro completo por hallazgo, defectos que causé, casos no reproducidos, mutantes, regresión, SHA-256, riesgos y plan para
+teléfonos: `RONDA14_REGISTRO.md` §16 y `qa/fase3/regresion_r14/auditoria_9/`.
+
+Commits:
+- `321eca6` bloque A (seguridad alimentaria: composición estricta, paréntesis, E/INS y sulfitos, platos habituales, señales
+  comerciales, frescos, carga de la tienda);
+- `48a9f13` bloque B (lotes en disputa, lote sin base, cocciones parciales, costos desconocidos, una sola asignación);
+- `b280ae9` bloques C y D (hogares mixtos, comparaciones vigentes, intenciones de borrado, base entre pestañas, fallos sin
+  momento, privacidad);
+- `5af7d49` bloque E (memorias de Explorar, envase más barato, vocabulario y fecha del diario);
+- `3c5274c` corrige las 3 regresiones de A y E que mostró la regresión completa (registro §16.2).
+
+Grupos nuevos: `AUD9A-R20` … `AUD9E-R20`, 89 verificaciones, en `qa/fase3/r14/21_…25_*.mjs`. Antes y después, con los mismos
+archivos de prueba:
+- `9bacad6`: 23 PASS y 66 FAIL;
+- rama: 89 PASS.
+
+Las que ya pasaban en `9bacad6` son controles o casos no reproducidos (registro §16.3).
+
+**Estado por hallazgo** (pendiente de auditoría independiente):
+- Corregidos: 01–15, 17–21.
+- 16 y 20: corregidos en la ruta reproducida (16d, 20a, 20f). No se reprodujeron 16a–c ni 20c–e con las entradas usadas.
+- 22, 23 y 24 hechos:
+  - mutantes M31–M77: 52, de los cuales 49 detectados;
+  - ronda 14 con las 99 limpiezas artificiales neutralizadas: igual que la normal;
+  - medición alternada de rendimiento.
+- Hallazgos propios: AUD9-N1 a N5, corregidos. El más grave es N4 (P0): Explorar miraba solo al titular.
+
+**Regresión (HTML final `13e8e3a2…`, 1.178.996 bytes):**
+- ronda3 … 13 y pytest (93 passed + 1 skipped) con los mismos conteos que la auditoría 7;
+- ronda14 393 PASS + 1 NO_APLICA;
+- matriz 26 PASS / 2 FAIL, los dos del calendario del PR #5 (C01 y C02), igual que antes.
+
+La primera regresión completa (`5af7d49`) dio 7 FAIL nuevos:
+- ronda6 1, ronda7 1, ronda8 1;
+- ronda12 2;
+- ronda13 2;
+- pytest 1.
+
+Cuatro grupos eran regresiones de la aplicación, corregidas en `3c5274c` sin tocar las pruebas. Uno era una prueba de ronda13
+que seguía una ruta que la app no tiene (corregida por contrato). Ver `CAMBIOS_PRUEBAS_HISTORICAS.md`.
+
+**Decisiones del propietario** (registro §16.11):
+- D-AUD9-1: el déficit del titular aplicado a los otros adultos no protegidos;
+- aceite, almidón y lecitina;
+- la versión de prueba para teléfonos.
+
+No se fusionó, no se publicó y no se integró el PR #5. El protocolo y `PROTO_MINIMO_GLOBAL` siguen apagados.
+
+**No está lista para publicar.** Falta la auditoría independiente, la prueba en teléfonos reales y la validación externa. Que
+las pruebas automáticas pasen no basta.
