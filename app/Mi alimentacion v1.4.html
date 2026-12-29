@@ -1462,6 +1462,10 @@ function guardaPendienteYa(){ let ok = true; const ks = new Set(Object.keys(suci
 /* 8.ª ronda (R7-04): cambio de propietario. Lo pendiente se guarda en el propietario ANTERIOR, se cancela toda
    sincronización en curso (SYNC_GEN; vigente() compara además el propietario) y se cargan los datos del nuevo (o los de
    fábrica): nada de uno queda en memoria ni se sube en el otro. Avisos, respaldo y cuarentena son de cada propietario. */
+/* (si la cuenta cambia mientras la app aún arranca, esas memorias todavía no existen: no hay nada que vaciar) */
+function vaciaMemoriasTexto(){
+  try{ Object.keys(EXP_MEM).forEach(k=>{ EXP_MEM[k].clear(); EXP_MEM_K[k] = ""; }); EXP_DEPS = {t: null}; }catch(e){}
+  try{ PASOS_MEMO.clear(); INGW_MEMO.clear(); }catch(e){} try{ COMP_TABLA_MEMO.clear(); }catch(e){} try{ DESAMB_MEMO.clear(); }catch(e){} }
 function cambiaDueno(nuevo){
   if(!nuevo || nuevo===DUENO) return false;
   CUENTA_GEN++;   // 11.ª ronda (R10-07): toda operación iniciada con el propietario anterior (importar, guardar diferido…) queda cancelada
@@ -1478,6 +1482,10 @@ function cambiaDueno(nuevo){
   if(!S.tiendas || !S.tiendas.length) S.tiendas = TIENDAS_BASE;
   SYNC = ALM.get("sync") || {};
   if(typeof COMPRA_MEMO!=="undefined") COMPRA_MEMO = null; if(typeof CAL_MEMO!=="undefined") CAL_MEMO = new Map(); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
+  /* auditoría 10 (R21-AUD-18): las memorias de Explorar y de lectura de textos (pasos, listas, nombres de la tabla) no pasan de una
+     cuenta a otra: sus claves ya distinguen la cuenta o son solo texto, pero se vacían igual para que nada de la cuenta anterior
+     quede en memoria */
+  vaciaMemoriasTexto();
   if(retenidosDe(nuevo).length) recuperaRetenidos();   // 12.ª ronda (R11-04): lo que esta cuenta no alcanzó a guardar vuelve con ella (y solo con ella)
   programaRetenidos(); pintaEstadoGuardado();
   migraRevisionesSinProcedencia();   // 10.ª ronda (R9-03): también los datos guardados de esta cuenta, la primera vez que se abren
@@ -10093,7 +10101,13 @@ const motivoElaboradoTabla = a => { const o = sinTildes(txtCampo(a.nombreOrigina
   if(MARCA_ORIGINAL(txtCampo(a.nombreOriginal)) || (m = txtCampo(a.nombreOriginal).match(MARCA_MIXTA))) return "marca" + (m ? ": «" + m[0] + "»" : "");
   return null; };
 const ORIGINAL_ELABORADO = /\b(?:fried|breaded|battered|coated|glazed|teriyaki|bbq|barbecue|smoked|cured|canned|processed|flavou?red|nuggets?|strips|fingers|tenders|patties|ready[- ]to|frozen meal|with sauce)\b/;
-const compuestoTabla = a => COMPUESTO_TABLA.test(sinTildes([a.nombre, a.nombreOriginal, a.variedad].map(txtCampo).join(" "))) || MARCA_ORIGINAL(txtCampo(a.nombreOriginal)) || !!motivoElaboradoTabla(a);   // auditoría 6 (R18-AUD-04/05)
+const compuestoTabla0 = a => COMPUESTO_TABLA.test(sinTildes([a.nombre, a.nombreOriginal, a.variedad].map(txtCampo).join(" "))) || MARCA_ORIGINAL(txtCampo(a.nombreOriginal)) || !!motivoElaboradoTabla(a);   // auditoría 6 (R18-AUD-04/05)
+/* auditoría 10 (R21-AUD-18, rendimiento sin cambiar el resultado): compuestoTabla solo lee nombre, nombre original, variedad, categoría
+   y la subcategoría de la tabla (catálogo); con un hogar grande se pedía decenas de veces por ingrediente. Se recuerda por ESOS
+   valores exactos (la subcategoría se lee en cada llamada: si el catálogo se carga después, la clave cambia). Acotada a 8.000. */
+const COMP_TABLA_MEMO = new Map();
+const compuestoTabla = a => { const k = JSON.stringify([txtCampo(a.nombre), txtCampo(a.nombreOriginal), txtCampo(a.variedad), a.cat==null ? null : a.cat, subcatTabla(a)]);
+  let v = COMP_TABLA_MEMO.get(k); if(v===undefined){ v = compuestoTabla0(a); if(COMP_TABLA_MEMO.size >= 8000) COMP_TABLA_MEMO.clear(); COMP_TABLA_MEMO.set(k, v); } return v; };
 /* R12-NEW-07 (P2): las palabras de proceso se buscan al COMIENZO de una palabra (con prefijos como «pre», «ultra», «semi», «en»):
    antes, dentro de cualquier palabra, «plátano» contenía «lata» y «pasado» contenía «asad», y un alimento simple anotado a
    mano pedía etiqueta (con alergias, quedaba fuera de las recetas). Lo procesado de verdad («en lata», «precocido»,
@@ -10921,18 +10935,37 @@ const TEXTURA_ANTES = /(?:hasta (?:formar|dejar(?:la|lo|las|los)?|obtener|lograr
 const TEXTURA_DESPUES = /^(?:s|es)?\s+(?:gruesa|grueso|gruesas|espesa|espeso|espesas|homogenea|homogeneo|suave|lisa|liso|fina|fino|uniforme|cremosa|cremoso|firme|blanda|compacta|humeda|pegajosa|manejable)(?=\s|$)/;
 const FORMA_PASO = /^(?:forma|formar|moldea|moldear|haz|hacer|corta en forma de)\s/;
 const CLASE_TEXTURA = [["pasta","masa"], ["crema","pure"], ["harina"]];
-const buscaPalabraPaso = (seg, w0) => { const entera = /=$/.test(w0), w = entera ? w0.slice(0, -1) : w0, e = w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  /* palabra COMPLETA (con su plural): en los pasos «machacadas» no es «macha»; una raíz que termina en d o t («apanad», «sulfit») sí calza al comienzo */
-  const re = new RegExp("(^|[^a-zñ])(" + e + (!entera && /[dt]$/.test(w) ? "[a-zñ]*" : "(?:s|es)?") + (/z$/.test(w) ? "|" + e.slice(0, -1) + "ces" : "") + ")(?=[^a-zñ]|$)");
+/* auditoría 10 (R21-AUD-18, rendimiento SIN cambiar el resultado): la lectura de los pasos se hacía de nuevo para CADA restricción de
+   CADA integrante (con un hogar de 7, decenas de veces por receta) y cada búsqueda armaba su expresión regular. Ahora: la expresión
+   de cada palabra se arma una vez (RE_PASO); la lectura de los pasos de una receta (sin tildes, desambiguada, cortada en frases, y
+   qué preparaciones dejó formadas cada paso) no depende de la restricción y se recuerda por su TEXTO exacto (pasos, nombre y la
+   lectura previa; ninguna de esas funciones depende de los datos de la persona); las palabras de su lista de ingredientes, por el
+   texto de la lista. Memorias acotadas (se vacían al pasar de 5.000 / 4.000 entradas). La comparación con la versión anterior sobre
+   las 1.560 recetas y 4 hogares está en qa/fase3/regresion_r14/auditoria_10/rendimiento/ (0 diferencias). */
+const RE_PASO = new Map();
+const buscaPalabraPaso = (seg, w0) => { let re = RE_PASO.get(w0);
+  if(!re){ const entera = /=$/.test(w0), w = entera ? w0.slice(0, -1) : w0, e = w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    /* palabra COMPLETA (con su plural): en los pasos «machacadas» no es «macha»; una raíz que termina en d o t («apanad», «sulfit») sí calza al comienzo */
+    re = new RegExp("(^|[^a-zñ])(" + e + (!entera && /[dt]$/.test(w) ? "[a-zñ]*" : "(?:s|es)?") + (/z$/.test(w) ? "|" + e.slice(0, -1) + "ces" : "") + ")(?=[^a-zñ]|$)");
+    if(RE_PASO.size >= 5000) RE_PASO.clear(); RE_PASO.set(w0, re); }
   const m = re.exec(seg); return m ? {i: m.index + m[1].length, len: m[2].length} : null; };
-function pasoAgrega(rec, pal, txtIng, pre){
-  const pasos = rec && rec.pasos; if(!Array.isArray(pasos) || !pasos.length || !pal || !pal.length) return null;
-  const ingW = new Set(palabrasClase(txtIng || "")), formados = new Set(), nom = " " + desambigua(sinTildes(rec.nombre || "")) + " ";
-  for(const p0 of pasos){ const t0 = desambigua(sinTildes(String(p0 || ""))), t = pre ? pre(t0) : t0;
-    const segs = t.split(/[.;:!?\n]+|\s+(?:pero|luego|despues)\s+/);
-    const nuevos = [];
+const PASOS_MEMO = new Map(), INGW_MEMO = new Map(), PRE_ID = new Map(); let PRE_N = 0;
+const lecturaPasos = (rec, pre) => { let pid = ""; if(pre){ pid = PRE_ID.get(pre); if(!pid){ if(PRE_ID.size >= 50){ PRE_ID.clear(); PASOS_MEMO.clear(); } pid = "f" + (++PRE_N); PRE_ID.set(pre, pid); } }
+  const k = JSON.stringify([pid, rec.nombre || "", rec.pasos]); let L = PASOS_MEMO.get(k); if(L) return L;
+  const formados = new Set(), out = [];
+  for(const p0 of rec.pasos){ const t0 = desambigua(sinTildes(String(p0 || ""))), t = pre ? pre(t0) : t0;
+    const segs = t.split(/[.;:!?\n]+|\s+(?:pero|luego|despues)\s+/), nuevos = [], ss = [];
     for(const seg0 of segs){ const seg = " " + seg0.replace(/[(),]/g, m=>" " + m + " ").replace(/\s+/g, " ").trim() + " ";
       CLASE_TEXTURA.forEach(cl=>cl.forEach(w=>{ const m = buscaPalabraPaso(seg, w); if(m && TEXTURA_ANTES.test(seg.slice(0, m.i))) nuevos.push(...cl); }));
+      ss.push([seg0, seg]); }
+    out.push({ret: String(p0).trim().slice(0, 90), segs: ss, formados: new Set(formados)}); nuevos.forEach(w=>formados.add(w)); }
+  L = {nom: " " + desambigua(sinTildes(rec.nombre || "")) + " ", pasos: out}; if(PASOS_MEMO.size >= 4000) PASOS_MEMO.clear(); PASOS_MEMO.set(k, L); return L; };
+const ingWDe = txt => { const k = String(txt || ""); let w = INGW_MEMO.get(k); if(!w){ w = new Set(palabrasClase(k)); if(INGW_MEMO.size >= 4000) INGW_MEMO.clear(); INGW_MEMO.set(k, w); } return w; };
+function pasoAgrega(rec, pal, txtIng, pre){
+  const pasos = rec && rec.pasos; if(!Array.isArray(pasos) || !pasos.length || !pal || !pal.length) return null;
+  const L = lecturaPasos(rec, pre), ingW = ingWDe(txtIng), nom = L.nom;
+  for(const P of L.pasos){ const formados = P.formados;
+    for(const [seg0, seg] of P.segs){
       for(const w of pal){ const m = buscaPalabraPaso(seg, w); if(!m) continue;
         const antes = seg.slice(0, m.i), despues = seg.slice(m.i + m.len), pn = antes.search(NEG_PASO);
         if(pn >= 0 && !/\spor\s/.test(antes.slice(pn))) continue;   // «no agregar leche», «en vez de agregar harina»
@@ -10941,8 +10974,8 @@ function pasoAgrega(rec, pal, txtIng, pre){
           if(md && !pal.some(x=>buscaPalabraPaso(" " + md[1] + " ", x)) && (ingW.has(md[1]) || (typeof palabraSimple==="function" && palabraSimple(md[1])))) continue; }   // «la pasta de choclo»
         if(FORMA_PASO.test(seg0.trim() + " ") && !/\s(?:con|de)\s+(?:(?:la|el|los|las|un|una)\s+)?$/.test(antes)) continue;   // «forma 12 galletas»
         if(/\s(?:la|el|los|las|esa|ese|esas|esos|esta|este|estas|estos)\s+$/.test(antes) && (formados.has(seg.substr(m.i, m.len).replace(/e?s$/, "")) || formados.has(seg.substr(m.i, m.len)) || buscaPalabraPaso(nom, w))) continue;   // «pon la masa al centro»: lo que ya se formó o el plato mismo
-        return String(p0).trim().slice(0, 90); } }
-    nuevos.forEach(w=>formados.add(w)); }
+        return P.ret; } }
+  }
   return null; }
 /* auditoría 10 (R21-AUD-04): ¿algún ingrediente declara algo que no dice de qué es y puede ser ESTE alérgeno? (la etiqueta revisada
    para él lo resuelve) */

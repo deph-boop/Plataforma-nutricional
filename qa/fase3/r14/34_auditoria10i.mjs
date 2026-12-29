@@ -14,6 +14,13 @@
 //     «hornea», «gratina», «al horno»). La regla de la prueba se amplió a esa palabra; no se tomó la salida del motor como esperado); con una alergia ilegible («zorglub») ninguna receta es compatible hasta que la palabra se reconoce;
 //   · los filtros de búsqueda (texto, momento, orden, rápidas, «compatibles») no rehacen nada;
 //   · cada memoria tiene a lo más una entrada por receta del recetario.
+//   · (R21-NEW-05, memorias de lectura de textos agregadas para recuperar el rendimiento en frío) editar los PASOS de una receta EN
+//     EL MISMO OBJETO cambia el veredicto: con alergia a la leche, «Cocina la zanahoria.» no se contradice; al agregar «Agrega 100
+//     ml de leche.» se contradice («pasos agregan leche»); al cambiarlo por «No agregar leche.» deja de contradecirse; otra receta
+//     con los mismos pasos que la segunda también se contradice. Un nombre de la tabla editado en el mismo objeto también cambia lo
+//     que se lee: «Tomate QA10I» (Verduras) no es elaborado; «Salsa de tomate QA10I» sí; de vuelta a «Tomate QA10I», no; con
+//     variedad «en salsa», sí. Al cambiar de cuenta, ninguna memoria de textos guarda el nombre de una receta privada de la cuenta
+//     anterior (y antes del cambio sí lo guardaba: la prueba no es vacía).
 // Sin vaciar memorias desde la prueba: los cambios van por las rutas normales (guardar, importar con el archivo, sincronizar,
 // cambiar de cuenta). Datos SINTÉTICOS. Servidor del repositorio sobre SQLite en memoria (no es D1).
 export default h => {
@@ -110,6 +117,36 @@ export default h => {
         cambiaDueno(d0); await new Promise(ok=>setTimeout(ok, 200)); const c = __lista10i(true); return {d0, a, b, c}; }); act.i = r;
       return {ok: r.a.huevoOk===0 && r.b.dueno==="qa10i-cuenta-b" && r.b.difs===0 && r.b.huevoMotivo===0 && r.b.rehechas.seg > 0 && acotado(r.b)
         && r.c.dueno===r.d0 && r.c.difs===0 && r.c.huevoOk===0 && r.c.huevoMotivo > 0, det: r}; });
+    await paso(cs, "AUD10I.18k pasos editados EN EL MISMO OBJETO de la receta (alergia a leche): sin leche no se contradice; con «Agrega 100 ml de leche.» sí; con «No agregar leche.» no; otra receta con los mismos pasos que la segunda también se contradice", async ()=>{
+      const r = await pag.evaluate(async ()=>{ await new Promise(ok=>cargaCatalogo(()=>ok())); S.prefs.alergias = ["leche"]; S.prefs.miembros = []; sincronizaHogar(); guardar("prefs");
+        S.alimentos = S.alimentos.filter(a=>a.ref!=="fdc:170393"); const z = desdeCatalogo(catPorId("fdc:170393"));
+        const R = {id:"qa10i-k", nombre:"Sopa QA10I", porciones:1, ing:[{alim:z, g:100}], pasos:["Cocina la zanahoria."], franja:["Almuerzo"]};
+        S.recetas = S.recetas.filter(x=>x.id!=="qa10i-k").concat(R); guardar("recetas");
+        const pa = c => c.motivos.filter(m=>/pasos agregan/.test(m));
+        const k1 = pa(compatibilidad(R));
+        R.pasos.push("Agrega 100 ml de leche."); guardar("recetas"); const k2 = pa(compatibilidad(R));
+        R.pasos[1] = "No agregar leche."; guardar("recetas"); const k3 = pa(compatibilidad(R));
+        const k4 = pa(compatibilidad({id:"qa10i-k2", nombre:"Sopa QA10I", porciones:1, ing:[{alim:z, g:100}], pasos:["Cocina la zanahoria.", "Agrega 100 ml de leche."], franja:["Almuerzo"]}));
+        S.recetas = S.recetas.filter(x=>x.id!=="qa10i-k"); guardar("recetas"); return {k1, k2, k3, k4}; }); act.k = r;
+      const leche = m => m.length===1 && /pasos agregan leche/.test(m[0]);
+      return {ok: r.k1.length===0 && leche(r.k2) && r.k3.length===0 && leche(r.k4), det: r}; });
+    await paso(cs, "AUD10I.18l nombre de un alimento de la tabla editado EN EL MISMO OBJETO: «Tomate QA10I» no es elaborado; «Salsa de tomate QA10I» sí; de vuelta, no; con variedad «en salsa», sí", async ()=>{
+      const r = await pag.evaluate(()=>{ const a = {id:"qa10i-l", nombre:"Tomate QA10I", cat:"Verduras"}; const v = [compuestoTabla(a)];
+        a.nombre = "Salsa de tomate QA10I"; v.push(compuestoTabla(a)); a.nombre = "Tomate QA10I"; v.push(compuestoTabla(a)); a.variedad = "en salsa"; v.push(compuestoTabla(a)); return v; }); act.l = r;
+      return {ok: JSON.stringify(r)===JSON.stringify([false, true, false, true]), det: r}; });
+    await paso(cs, "AUD10I.18m cambio de cuenta: antes del cambio las memorias de textos tienen la receta privada «Receta privada QA10I-A» de esta cuenta; después del cambio, ninguna la tiene (tampoco Explorar guarda resultados de la cuenta anterior)", async ()=>{
+      const r = await pag.evaluate(async ()=>{ const d0 = DUENO; await new Promise(ok=>cargaCatalogo(()=>ok())); S.prefs.alergias = ["leche"]; guardar("prefs");
+        S.alimentos = S.alimentos.filter(a=>a.ref!=="fdc:170393"); const z = desdeCatalogo(catPorId("fdc:170393")); const al = S.alimentos.find(a=>a.id===z); if(al) al.nombre = "Zanahoria privada QA10I-A";
+        const R = {id:"qa10i-m", nombre:"Receta privada QA10I-A", porciones:1, ing:[{alim:z, g:100}], pasos:["Cocina la zanahoria privada.", "Sirve."], franja:["Almuerzo"]};
+        S.recetas = S.recetas.filter(x=>x.id!=="qa10i-m").concat(R); guardar("recetas"); guardar("alimentos"); compatibilidad(R); __lista10i(false);
+        const tiene = m => Array.from(m.keys()).filter(k=>/privada qa10i-a/i.test(String(k))).length;
+        const antes = {pasos: tiene(PASOS_MEMO), ing: tiene(INGW_MEMO), tabla: tiene(COMP_TABLA_MEMO), exp: EXP_MEM.seg.size};
+        cambiaDueno("qa10i-cuenta-c"); const justo = {pasos: tiene(PASOS_MEMO), ing: tiene(INGW_MEMO), tabla: tiene(COMP_TABLA_MEMO), expK: EXP_MEM_K.seg, exp: EXP_MEM.seg.size};
+        await new Promise(ok=>setTimeout(ok, 200)); const b = __lista10i(true);
+        const despues = {pasos: tiene(PASOS_MEMO), ing: tiene(INGW_MEMO), tabla: tiene(COMP_TABLA_MEMO), dueno: DUENO, difs: b.difs};
+        cambiaDueno(d0); await new Promise(ok=>setTimeout(ok, 200)); S.recetas = S.recetas.filter(x=>x.id!=="qa10i-m"); guardar("recetas"); return {antes, justo, despues}; }); act.m = r;
+      return {ok: r.antes.pasos > 0 && r.antes.ing > 0 && r.antes.exp > 0 && r.justo.pasos===0 && r.justo.ing===0 && r.justo.tabla===0 && r.justo.exp===0
+        && r.despues.pasos===0 && r.despues.ing===0 && r.despues.tabla===0 && r.despues.dueno==="qa10i-cuenta-c" && r.despues.difs===0, det: r}; });
     }finally{ await cierra(E); }
     await paso(cs, "AUD10I.18j sincronización entre dos equipos: A anota alergia al huevo; B, que ya tenía Explorar calculado, la recibe: se rehace, ninguna receta con «huevo» queda compatible en B; igual a la referencia", async ()=>{
       const D = await h.dosEquipos(nav, base); try{ await prep(D.A.pag); await prep(D.B.pag);

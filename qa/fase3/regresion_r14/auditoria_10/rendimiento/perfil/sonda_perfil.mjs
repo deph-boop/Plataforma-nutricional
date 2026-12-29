@@ -1,0 +1,13 @@
+export default h => ({ async "PF10"(nav, base){ const {abre, cierra} = h; const E = await abre(nav, base); const pag = E.pag;
+  await pag.evaluate(async ()=>{ __adulto(); S.prefs.franjas = ["Desayuno","Almuerzo","Once","Cena"]; S.prefs.bienvenida = {hecho:true};
+    S.prefs.equipos = ["Cocina a gas","Sartén","Olla","Refrigerador","Hervidor","Horno","Congelador"];
+    await new Promise(ok=>preparaPlanificador(ok));
+    const frases = [["Alergia al kiwi (y frutilla)","No como palta ni tampoco kiwi"],["Alergia al maní"],["No comer nada con leche"],["Evitar alimentos con huevo","Sin productos de cerdo"],["Alergia (kiwi)"],["No comer arroz"]];
+    S.prefs.miembros = frases.map((f,i)=>({id:"qa10pf-"+i, nombre:"Integrante QA10PF "+i, edad:30+i, sexo:i%2?"M":"F", peso:60, alergias:f})); S.prefs.alergias = ["Alérgico/a al kiwi"]; sincronizaHogar(); guardar("prefs"); });
+  const cdp = await pag.context().newCDPSession(pag); await cdp.send("Profiler.enable"); await cdp.send("Profiler.setSamplingInterval", {interval: 200}); await cdp.send("Profiler.start");
+  const t = await pag.evaluate(()=>{ const t0 = performance.now(); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear(); S.recetas.forEach(r=>{ try{ compatibilidad(r); }catch(e){} }); return Math.round(performance.now()-t0); });
+  const {profile} = await cdp.send("Profiler.stop");
+  const self = {}, dt = {}; const ids = {}; profile.nodes.forEach(n=>ids[n.id] = n);
+  const tot = profile.samples.length; profile.samples.forEach(s=>{ const n = ids[s]; const k = n.callFrame.functionName || "(anónima)" ; self[k] = (self[k]||0) + 1; });
+  const top = Object.entries(self).sort((a,b)=>b[1]-a[1]).slice(0, 30).map(([k, v])=>[k, Math.round(v/tot*1000)/10]);
+  await cierra(E); return {checks:[{nombre:"x", ok:true, detalle:{ms: t, muestras: tot, top}}]}; } });
