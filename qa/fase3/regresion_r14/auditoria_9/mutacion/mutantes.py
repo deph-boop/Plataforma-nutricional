@@ -104,6 +104,19 @@ M = {
  # R20-AUD-20 (privacidad): el diario compartido vuelve a decir que en el hogar hay menores o embarazo
  "M69_textoRevelaProtegidos": ('    L.push("Las porciones son las del plan del hogar; no son recomendaciones individuales.");',
    '    if(porcionesProtegidas() > 0) L.push("Las porciones de los integrantes protegidos (menores, embarazo, lactancia) son las generales: no se ajustan a tus metas.");', "AUD9D-R20"),
+ # ── bloque E (memorias) ──
+ # AUD9-N4 (causa): la memoria de «Explorar» vuelve a indexarse solo con las preferencias del titular
+ "M70_explorarSoloTitular": ('  const clave = SW_ESTADO + "|" + PA_ESTADO + "|" + CAT_ESTADO + "|" + VER_DATOS + "|" + idObj(S.prefs) + "|" + idObj(S.alimentos) + "|" + idObj(S.recetas) + "|" + idObj(RECETARIO)\n    + "|" + JSON.stringify([S.prefs.alergias, S.prefs.estilo, S.prefs.disgustos, S.prefs.equipos]);',
+   '  const clave = SW_ESTADO + "|" + PA_ESTADO + "|" + CAT_ESTADO + "|" + JSON.stringify([S.prefs.alergias, S.prefs.estilo, S.prefs.disgustos, S.prefs.equipos]);', "AUD9E-R20"),
+ # AUD9-N4 (capa): el filtro «Compatibles» vuelve a encenderse solo con las restricciones del titular
+ "M71_filtroSoloTitular": ("  const conPrefs = hayRestricciones();", "  const conPrefs = (S.prefs.alergias||[]).length || !!ESTILO_EXCLUYE[S.prefs.estilo] || (S.prefs.disgustos||[]).length;", "AUD9E-R20"),
+ # R20-AUD-21 (causa): el envase más barato vuelve a indexarse por cuántos precios hay y el id del último
+ "M72_envasePorCantidad": ('  const k = (TIENDA_SOLO||"") + "|" + VER_DATOS + "|" + idObj(S.precios) + "|" + idObj(S.tiendas) + "|" + idObj(S.prefs)\n    + "|" + S.precios.length + "|" + (S.precios[S.precios.length-1]||{}).id;',
+   '  const k = (TIENDA_SOLO||"")+"|"+S.precios.length+"|"+(S.precios[S.precios.length-1]||{}).id;', "AUD9E-R20"),
+ # R20-AUD-21 (causa): la seguridad de un producto vuelve a recordarse aunque cambie el vocabulario
+ "M73_seguridadSinVocabulario": ("  try{ vocabularioR(); if(SEG_VOCAB!==VOCAB_K){ SEG_MEMO.clear(); SEG_VOCAB = VOCAB_K; } }catch(e){ SEG_MEMO.clear(); }", "", "AUD9E-R20"),
+ # AUD9-N5 (causa): el día del diario vuelve a quedar fijo en el día en que se abrió la pestaña
+ "M74_diarioSinAlinearFecha": ("function alineaFechaHoy(){ const h = hoyISO();", "function alineaFechaHoy(){ return; const h = hoyISO();", "AUD9E-R20"),
 }
 hechos = {}
 for k, v in M.items():

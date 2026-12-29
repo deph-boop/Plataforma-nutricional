@@ -1523,7 +1523,8 @@ function vinculaDueno(){
   guardaSync();
 }
 addEventListener("pagehide", guardaPendienteYa);
-document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="hidden") guardaPendienteYa(); });
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="hidden") guardaPendienteYa();
+  else if(document.visibilityState==="visible"){ const f = FECHA; alineaFechaHoy(); if(FECHA!==f) render(); } });   // AUD9-N5: al volver a la pestaña otro día
 
 /* ---------- cálculos ---------- */
 function alimento(id){ return S.alimentos.find(a=>a.id===id); }
@@ -1666,7 +1667,12 @@ var SEG_MEMO = new Map();
 const hayRestricciones = () => restriccionesHogar().some(q=>(q.alergias||[]).length || q.estilo || (q.excluye||[]).length);
 /* 8.ª ronda (R7-03): la memoria se indexa con TODO lo que decide: restricciones del hogar y la descripción completa del
    producto (composición, versión, revisión vigente, conflicto, alimento base). Cambia cualquiera → se vuelve a evaluar. */
+/* auditoría 9 (bloque E): la lectura de una restricción depende del vocabulario (alimentos propios, recetas, catálogo). Si cambia,
+   la memoria se vacía: antes, «quinzurra» como exclusión seguía «entendida» después de quitar el alimento propio que la definía y
+   el producto seguía «compatible» (el cálculo fresco dice que no se puede confirmar) */
+let SEG_VOCAB = null;
 function productoSeguro(a, x, rk){ if(rk===undefined) rk = JSON.stringify(restriccionesHogar());
+  try{ vocabularioR(); if(SEG_VOCAB!==VOCAB_K){ SEG_MEMO.clear(); SEG_VOCAB = VOCAB_K; } }catch(e){ SEG_MEMO.clear(); }   // (antes de que exista el vocabulario: sin memoria)
   const it = {nombre: a && a.nombre, cat: a && a.cat}, p = productoComoAlimento(it, x);
   const k = rk + "|" + JSON.stringify(p);
   if(!SEG_MEMO.has(k)){ if(SEG_MEMO.size > 5000) SEG_MEMO.clear(); SEG_MEMO.set(k, seguridadDe(p).estado==="compatible"); }
@@ -1896,6 +1902,12 @@ function totalesRegistro(fecha){
 /* ---------- navegación ---------- */
 let TAB = "hoy";
 let FECHA = hoyISO();
+/* auditoría 9 (bloque E, AUD9-N5): FECHA (el día que muestra el diario) es una memoria de «hoy». Con la pestaña abierta pasada la
+   medianoche seguía en el día anterior: lo que se anotaba a la mañana quedaba con la fecha de ayer (y contaba en el presupuesto y
+   la despensa de ese día). Ahora, si el diario estaba en «hoy» y el día cambió, pasa al día nuevo; si la persona eligió otro día
+   con «‹ Anterior / Siguiente ›», se respeta su elección. */
+let HOY_DEL_DIARIO = FECHA;
+function alineaFechaHoy(){ const h = hoyISO(); if(h !== HOY_DEL_DIARIO){ if(FECHA === HOY_DEL_DIARIO) FECHA = h; HOY_DEL_DIARIO = h; } }
 let SUBVISTA = null;
 
 const TABS = [
@@ -3799,7 +3811,12 @@ function compatRecetario(r){
 }
 let EXP_CACHE = null, EXP_CLAVE = "";
 function infoExp(r){
-  const clave = SW_ESTADO + "|" + PA_ESTADO + "|" + CAT_ESTADO + "|" + JSON.stringify([S.prefs.alergias, S.prefs.estilo, S.prefs.disgustos, S.prefs.equipos]);
+  /* auditoría 9 (bloque E, AUD9-N4): la compatibilidad se calcula con las restricciones de TODO el hogar (restriccionesHogar) y con
+     el vocabulario de la app; la memoria se indexaba solo con las preferencias del titular, así que un integrante alérgico que se
+     agregaba no cambiaba nada (la receta seguía sin aviso). Ahora se indexa con la VERSIÓN de los datos (sube con cada guardado y con
+     lo recibido de otra pestaña o equipo) y con la identidad de las listas (otra cuenta = otros objetos), como las demás memorias. */
+  const clave = SW_ESTADO + "|" + PA_ESTADO + "|" + CAT_ESTADO + "|" + VER_DATOS + "|" + idObj(S.prefs) + "|" + idObj(S.alimentos) + "|" + idObj(S.recetas) + "|" + idObj(RECETARIO)
+    + "|" + JSON.stringify([S.prefs.alergias, S.prefs.estilo, S.prefs.disgustos, S.prefs.equipos]);   // (se conserva la parte anterior de la clave: un cambio del titular sin guardar sigue contando)
   if(clave !== EXP_CLAVE){ EXP_CACHE = new Map(); EXP_CLAVE = clave; }
   if(EXP_CACHE.has(r.id)) return EXP_CACHE.get(r.id);
   const por = r.porciones || 1;
@@ -3823,7 +3840,7 @@ function textoCostoExp(x){
 }
 function listaExplorar(){
   const rs = RECETARIO ? RECETARIO.recetas||[] : [];
-  const conPrefs = (S.prefs.alergias||[]).length || !!ESTILO_EXCLUYE[S.prefs.estilo] || (S.prefs.disgustos||[]).length;
+  const conPrefs = hayRestricciones();   // auditoría 9 (AUD9-N4): las de todo el hogar (antes solo las del titular)
   const compat = EXP_COMPAT == null ? !!conPrefs : EXP_COMPAT;
   const q = sinTildes(EXP_BUSCA.trim());
   const xs = rs.filter(r=>(!EXP_MOM || r.momento===EXP_MOM) && (!q || sinTildes(r.nombre).includes(q))).map(r=>({r, x: infoExp(r)}))
@@ -10483,7 +10500,11 @@ const NO_COMPRA = /^(sal|agua|pimienta|oregano|comino|aji de color|aji, color|me
 let ENVASE_CACHE = {k:"", m:{}};
 function envaseMinDe(id){
   if(typeof vigentesPorTienda !== "function" || typeof gramosDePrecio !== "function") return 0;
-  const k = (TIENDA_SOLO||"")+"|"+S.precios.length+"|"+(S.precios[S.precios.length-1]||{}).id;
+  /* auditoría 9 (bloque E): se indexaba por CUÁNTOS precios hay y el id del último: un precio corregido en su lugar, una tienda
+     desactivada o las tiendas elegidas no cambiaban la clave (el envase más barato seguía siendo el de antes). Ahora: versión de
+     los datos e identidad de las listas */
+  const k = (TIENDA_SOLO||"") + "|" + VER_DATOS + "|" + idObj(S.precios) + "|" + idObj(S.tiendas) + "|" + idObj(S.prefs)
+    + "|" + S.precios.length + "|" + (S.precios[S.precios.length-1]||{}).id;   // (se conserva la clave anterior: un precio agregado sin guardar sigue contando)
   if(ENVASE_CACHE.k !== k) ENVASE_CACHE = {k, m:{}};
   if(ENVASE_CACHE.m[id] == null){
     let m = 0; Object.values(vigentesPorTienda(id)).forEach(t=>Object.values(t).forEach(p=>{
@@ -11735,6 +11756,7 @@ function modalCambiar(dia, franja){
   });
 }
 function render(){
+  alineaFechaHoy();   // AUD9-N5
   const v = $("#vista");
   if(BLOQUEO_PESTANA){ $("#titulo").textContent = "Mi alimentación"; $("#subtitulo").textContent = "";
     v.innerHTML = BLOQUEO_PESTANA.motivo==="verificando" ? `<div class="tarjeta" data-verificando-sesion role="status">Confirmando tu sesión…</div>`
