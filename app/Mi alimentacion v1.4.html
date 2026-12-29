@@ -2058,6 +2058,47 @@ function selectorDe(e){ if(!e || e===document.body) return null; if(e.id) return
   const d = [...(e.attributes||[])].find(a=>a.name.startsWith("data-") && a.value); return d ? `[${d.name}="${CSS.escape(d.value)}"]` : null; }
 function midaBarras(){ const r = document.documentElement.style, n = document.querySelector("nav.tabs"), h = document.querySelector("header.top");
   if(n) r.setProperty("--alto-barra", n.offsetHeight + "px"); if(h) r.setProperty("--alto-cab", h.offsetHeight + "px"); }
+/* auditoría 10 (R21-AUD-16): «hoy» implícito en una ventana abierta durante la medianoche. Una ventana abierta el lunes 4 a las
+   23:58 y guardada a las 00:05 del martes anotaba en el lunes sin decir nada (el día se leía al abrirla). Regla: una fecha ELEGIDA
+   por la persona (el diario en otro día, un campo de fecha que cambió) se respeta; un «hoy» implícito (la ventana se abrió en «hoy»
+   y nadie tocó la fecha) no se guarda en silencio con el día anterior: al tocar cualquier botón de la ventana que no sea
+   «Cancelar» se pregunta para qué día es, y lo elegido se guarda una sola vez (el toque original se detiene antes de que llegue
+   a su botón y se repite después de elegir). El día es el del calendario de Chile (hoyISO): el cambio de hora no inventa una
+   medianoche. Se distinguen las fechas: la de un pago, la de una compra y la de un consumo son campos distintos y cada uno se
+   pregunta solo si era el «hoy» implícito de esa ventana. */
+let MODAL_HOY = null;   // de la ventana abierta: {dia: hoy al abrirla, fecha: FECHA al abrirla, usaFecha: anota en el día del diario}
+function hoyModal(yaAbierto){
+  if(!yaAbierto || !MODAL_HOY) MODAL_HOY = {dia: hoyISO(), fecha: FECHA, usaFecha: false};
+  const m = $("#modal"); if(!m) return;
+  m.querySelectorAll('input[type="date"]').forEach(i=>{ if(i.value===MODAL_HOY.dia && !i.dataset.fechaElegida) i.dataset.hoyImplicito = MODAL_HOY.dia;
+    const elige = ()=>{ delete i.dataset.hoyImplicito; i.dataset.fechaElegida = "1"; }; i.addEventListener("input", elige); i.addEventListener("change", elige); }); }
+/* la ventana anota en el día del diario (FECHA): si el diario estaba en «hoy» al abrirla, ese día es un «hoy» implícito */
+function modalAnotaEnFecha(){ if(MODAL_HOY) MODAL_HOY.usaFecha = MODAL_HOY.fecha===MODAL_HOY.dia; }
+const esCancelarModal = b => /cancel|cerrar|^cf-no$|-no$/i.test(b.id || "") || /^\s*(Cancelar|Cerrar|Volver)\b/i.test(b.textContent || "");
+function vencioHoyModal(){ const m = $("#modal"), hoy = hoyISO(); if(!m || !MODAL_HOY || MODAL_HOY.dia===hoy) return null;
+  const ins = [...m.querySelectorAll('input[type="date"][data-hoy-implicito]')].filter(i=>i.value===i.dataset.hoyImplicito);
+  return ins.length || MODAL_HOY.usaFecha ? {ins, hoy, antes: MODAL_HOY.dia, usaFecha: MODAL_HOY.usaFecha} : null; }
+function preguntaDiaModal(b, v){
+  const hoja = $("#modal .hoja"); if(!hoja) return; const prev = hoja.querySelector("#md-medianoche"); if(prev) prev.remove();
+  const largo = iso => { try{ return new Date(iso + "T12:00:00").toLocaleDateString("es-CL", {weekday:"long", day:"numeric", month:"long"}); }catch(e){ return fechaCorta(iso); } };
+  const d = document.createElement("div"); d.id = "md-medianoche"; d.className = "tarjeta"; d.setAttribute("role", "alert"); d.style.margin = ".4rem 0 .8rem";
+  d.innerHTML = `<p style="margin:.2rem 0 .5rem"><strong>Pasó la medianoche</strong> mientras esta ventana estaba abierta. ¿Qué día uso para lo que vas a guardar?</p>
+    <div class="grid2"><button class="btn" data-elige-dia="hoy">Hoy, ${esc(largo(v.hoy))}</button><button class="btn gris" data-elige-dia="antes">${esc(largo(v.antes))}</button></div>`;
+  const ag = hoja.querySelector(".agarre"); hoja.insertBefore(d, ag ? ag.nextSibling : hoja.firstChild);
+  d.querySelectorAll("[data-elige-dia]").forEach(x=>x.addEventListener("click", ()=>{ const dia = x.dataset.eligeDia==="hoy" ? v.hoy : v.antes;
+    v.ins.forEach(i=>{ i.value = dia; delete i.dataset.hoyImplicito; i.dataset.fechaElegida = "1"; });
+    if(v.usaFecha){ FECHA = dia; HOY_DEL_DIARIO = v.hoy; }   // el diario queda en el día elegido (si fue el anterior, se ve ese día)
+    MODAL_HOY = {dia: v.hoy, fecha: FECHA, usaFecha: false}; d.remove(); if(b && b.isConnected) b.click(); }));
+  try{ d.querySelector("[data-elige-dia]").focus({preventScroll:false}); }catch(_){} }
+document.addEventListener("click", e=>{ try{
+  const b = e.target && e.target.closest ? e.target.closest("button") : null; if(!b) return;
+  const m = $("#modal");
+  if(m && m.contains(b)){ if(b.hasAttribute("data-elige-dia") || esCancelarModal(b)) return; const v = vencioHoyModal(); if(!v) return;
+    e.preventDefault(); e.stopImmediatePropagation(); preguntaDiaModal(b, v); return; }
+  /* la pantalla del diario dibujada antes de la medianoche dice «Hoy» del día anterior: el primer toque la pone en el día nuevo */
+  if(!m && TAB==="hoy" && FECHA_ELEGIDA==null && HOY_DEL_DIARIO!==hoyISO() && $("#vista") && $("#vista").contains(b)){
+    e.preventDefault(); e.stopImmediatePropagation(); alineaFechaHoy(); render(); avisa("Pasó la medianoche: ahora ves hoy, " + fechaCorta(FECHA) + ". Vuelve a tocar lo que querías."); }
+}catch(_){} }, true);
 function abreModal(html){
   if(accesoCerrado()){ ocultaPrivado(); return false; }   // 12.ª ronda (R11-03)
   const yaAbierto = !!$("#modal"); // al refrescar un modal abierto no se repite la animación
@@ -2069,10 +2110,11 @@ function abreModal(html){
   else hoja.setAttribute("aria-label", "Ventana");
   if(!yaAbierto){ const f = tit || hoja; f.setAttribute("tabindex","-1"); try{ f.focus({preventScroll:true}); }catch(e){} }
   ponDictado($("#capa")); enlazaEtiquetas(); fondoInerte(true);
+  hoyModal(yaAbierto);   // R21-AUD-16
 }
 /* QA fase 3 · 5.ª ronda (R4-16): con una ventana abierta el fondo queda inerte (ni Tab, ni clic, ni lector de… (detalle: docs/QA_FASE_3.md) */
 function fondoInerte(si){ [...document.body.children].forEach(e=>{ if(e.id==="capa" || /^(SCRIPT|STYLE|TEMPLATE)$/.test(e.tagName)) return; if(si) e.setAttribute("inert",""); else e.removeAttribute("inert"); }); }
-function cierraModal(){ if(DICTADO) try{ DICTADO.abort(); }catch(e){} DICTADO = null; $("#capa").innerHTML = ""; fondoInerte(false);
+function cierraModal(){ if(DICTADO) try{ DICTADO.abort(); }catch(e){} DICTADO = null; MODAL_HOY = null; $("#capa").innerHTML = ""; fondoInerte(false);
   const o = MODAL_ORIGEN, sel = MODAL_ORIGEN_SEL; MODAL_ORIGEN = null; MODAL_ORIGEN_SEL = null; if(o && o.isConnected && o.focus) try{ o.focus({preventScroll:true}); }catch(e){}
   /* si al guardar la pantalla se vuelve a dibujar (render justo después de cerrar), el foco vuelve al botón equivalente */
   setTimeout(()=>{ const a = document.activeElement; if($("#modal") || (a && a!==document.body && a.isConnected)) return;
@@ -2287,6 +2329,7 @@ function modalComidaTexto(texto, ia){
       ${deporte ? `<div class="chico" style="margin-top:.4rem">💡 Orientación general para entrenar: después de una comida grande conviene esperar 2 a 3 horas; después de algo liviano, 30 a 60 minutos. Si tienes alguna condición de salud, consúltalo con tu médico.</div>` : ""}
       <div class="grid2" style="margin-top:.8rem"><button class="btn gris" id="ct-no">Cancelar</button><button class="btn" id="ct-ok">Guardar en ${FECHA===hoyISO() ? "hoy" : esc(fechaCorta(FECHA))}</button></div>`}`);
   if(CAT_ESTADO!=="listo") cargaCatalogo(()=>{});
+  modalAnotaEnFecha();   // R21-AUD-16: anota en el día del diario
   $("#ct-leer").addEventListener("click", ()=>{ CT_IA = null; modalComidaTexto($("#ct-texto").value); });
   $("#ct-ia").addEventListener("click", ()=>{
     const t = $("#ct-texto").value.trim(); if(t.length < 5){ avisa("Primero dicta o escribe lo que comiste."); return; }
@@ -2477,7 +2520,7 @@ function modalAgregarComida(pre){
         <button class="btn gris" id="mc-cancelar">Cancelar</button>
         <button class="btn" id="mc-guardar">Guardar comida</button>
       </div>`);
-    campos(pre); pre = null;
+    campos(pre); pre = null; modalAnotaEnFecha();   // R21-AUD-16: anota en el día del diario
     $("#mc-tipo").addEventListener("change", ()=>{ st.tipo = $("#mc-tipo").value; campos(null); });
     $("#mc-franja").addEventListener("change", ()=>{ st.franja = $("#mc-franja").value; });
     document.querySelectorAll("[data-quita-mc]").forEach(b=>b.addEventListener("click", ()=>{ lista.splice(parseInt(b.dataset.quitaMc,10),1); pinta(); }));
@@ -9343,6 +9386,7 @@ function modalSobra(){
     <div><label>Dura hasta</label><input id="so-vence" type="date" value="${fechaMenos(FECHA,-3)}"></div></div>
     <div class="chico">En el refrigerador las sobras duran 3 a 4 días (FoodSafety.gov). Congeladas, más.</div>
     <div class="grid2" style="margin-top:.8rem"><button class="btn gris" id="so-no">Cancelar</button><button class="btn" id="so-ok">Guardar</button></div>`);
+  modalAnotaEnFecha();   // R21-AUD-16: la sobra se anota en el día del diario
   $("#so-no").addEventListener("click", cierraModal);
   $("#so-ok").addEventListener("click", ()=>{
     const rec = receta($("#so-rec").value), por = n($("#so-por").value);
