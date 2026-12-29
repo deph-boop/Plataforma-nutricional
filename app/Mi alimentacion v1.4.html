@@ -10407,6 +10407,27 @@ const GRUPO_RESTRICCION = {"lacteo":["leche"], "lacteos":["leche"], "marisco":["
   "frutos de cascara":["frutos secos"], "fruto de cascara":["frutos secos"], "nueces de arbol":["frutos secos"], "nuez de arbol":["frutos secos"], "tree nuts":["frutos secos"], "tree nut":["frutos secos"]};
 /* auditoría 3 (R15-AUD-03): sinónimos chilenos de una exclusión que no es un alérgeno («chancho» = «cerdo») */
 const SINONIMO_EXCLUYE = {"cerdo":["chancho","puerco","pork"], "chancho":["cerdo","puerco","pork"], "puerco":["cerdo","chancho","pork"], "vacuno":["res=","beef"], "res":["vacuno","beef"]};
+/* auditoría 10 (R21-AUD-17, al ampliar M33a a sinónimos → R21-NEW-03, defecto ANTERIOR a esta ronda): NOMBRES DE UN MISMO ALIMENTO.
+   Una alergia o una exclusión a «maíz» no reconocía el «choclo» (ni «frutilla» la «fresa», ni la exclusión «maní» el «cacahuate»):
+   las dos palabras eran conocidas y la lista «choclo, sal» quedaba COMPATIBLE para quien no come maíz. Cada grupo reúne los nombres
+   chilenos, de otros países y en inglés (la tabla del USDA) de UN alimento; una restricción a cualquiera de ellos alcanza a todos
+   (alergia, exclusión de un integrante y «no me gusta», en las dos direcciones). DERIVADO_ALIMENTO agrega, solo en un sentido, lo
+   que está HECHO de ese alimento sin nombrarlo (maicena, polenta, cabritas, humitas, chuchoca…). Estas palabras solo AMPLÍAN lo que
+   una restricción alcanza: no entran al vocabulario (una palabra desconocida en una lista sigue sin confirmar la composición). */
+const MISMO_ALIMENTO = [["maiz","choclo","elote","mazorca","corn"], ["frutilla","fresa","strawberry"], ["palta","aguacate","avocado"],
+  ["durazno","melocoton","peach"], ["damasco","albaricoque","chabacano","apricot"], ["zapallo","calabaza","auyama","pumpkin"],
+  ["zapallo italiano","calabacin","zucchini"], ["arveja","guisante","chicharo","pea"], ["camote","batata","boniato","sweet potato"],
+  ["papa","patata"], ["betarraga","remolacha","beetroot","beet"], ["poroto","frijol","frejol","alubia","habichuela"],
+  ["platano","banana","banano"], ["pina","anana","pineapple"], ["frambuesa","raspberry"], ["pimenton","pimiento","morron"],
+  ["cebollin","cebolleta","green onion","scallion"], ["maracuya","fruta de la pasion","passion fruit","parchita"], ["cilantro","coriander"],
+  ["tomate","jitomate","tomato"], ["mani","cacahuate","cacahuete","peanut"], ["cerdo","chancho","puerco","pork"], ["vacuno","res=","beef"],
+  /* el MISMO alérgeno con otro nombre: una exclusión «huevo» alcanza «egg» (no sus derivados: eso es la decisión D14-02) */
+  ["huevo","egg"], ["leche","milk"], ["soya","soja","soy"], ["trigo","wheat"], ["sesamo","ajonjoli","sesame"], ["nuez","walnut"],
+  ["almendra","almond"], ["avellana","hazelnut"], ["camaron","gamba","shrimp"]];
+const DERIVADO_ALIMENTO = {"maiz": ["maicena","polenta","cabritas","palomitas","popcorn","cornstarch","cornflakes","humita","chuchoca"]};
+const MISMO_IDX = (()=>{ const o = {}; MISMO_ALIMENTO.forEach(g=>{ const d = DERIVADO_ALIMENTO[g[0]] || []; g.forEach(w=>{ const k = w.replace(/=$/, "");
+  o[k] = [...new Set((o[k]||[]).concat(g.filter(x=>x!==w), d))]; }); }); return o; })();
+const mismoAlimento = v => MISMO_IDX[v] || [];
 /* «carne de cerdo» → también «cerdo»; plural en -íes/-úes («ajíes», «maníes») → también sin «es» («ají», «maní») */
 const variantesR = k => { const s1 = singularR(k), m = /^carnes? de ([a-zñ]+)$/.exec(k)   /* auditoría 4 (R16-AUD-03): solo «carne DE X»; «carne asada/seca/vegetal» es un adjetivo */, x = [s1, pluralZ(s1)];
   if(k.length > 4 && /[iu]es$/.test(k)) x.push(k.slice(0, -2));
@@ -10415,10 +10436,11 @@ const variantesR = k => { const s1 = singularR(k), m = /^carnes? de ([a-zñ]+)$/
 const llaveDe = k => { const vs = [k].concat(variantesR(k)); for(const v of vs){ if(LLAVE_ALERGENO[v]) return LLAVE_ALERGENO[v]; if(GRUPO_RESTRICCION[v]) return GRUPO_RESTRICCION[v][0]; } return null; };
 const grupoDe = k => { for(const v of [k].concat(variantesR(k))){ if(GRUPO_RESTRICCION[v]) return GRUPO_RESTRICCION[v]; if(LLAVE_ALERGENO[v]) return [LLAVE_ALERGENO[v]]; } return []; };
 const palAlergia = al => { const k = sinTildes(String(al||"")).toLowerCase().trim();
-  return [...new Set(grupoDe(k).flatMap(x=>ALERGENO_PAL[x]||[]).concat(k, variantesR(k)).filter(Boolean).map(x=>typeof desambigua==="function" ? desambigua(sinTildes(x)) : sinTildes(x)))]; };
+  const vs = [k].concat(variantesR(k));   // R21-NEW-03: también los otros nombres del mismo alimento («maíz» → «choclo»)
+  return [...new Set(grupoDe(k).flatMap(x=>ALERGENO_PAL[x]||[]).concat(vs, vs.flatMap(mismoAlimento)).filter(Boolean).map(x=>typeof desambigua==="function" ? desambigua(sinTildes(x)) : sinTildes(x)))]; };
 const llaveAlergia = al => llaveDe(sinTildes(String(al||"")).toLowerCase().trim());
 const palExcluye = d => { const k = sinTildes(String(d||"")).toLowerCase().trim(), vs = [k].concat(variantesR(k)), g = GRUPO_RESTRICCION[k] || GRUPO_RESTRICCION[vs[1]] || [];
-  return [...new Set(g.flatMap(x=>ALERGENO_PAL[x]||[]).concat(vs, vs.flatMap(v=>SINONIMO_EXCLUYE[v]||[])).filter(Boolean).map(x=>typeof desambigua==="function" ? desambigua(sinTildes(x)) : sinTildes(x)))]; };
+  return [...new Set(g.flatMap(x=>ALERGENO_PAL[x]||[]).concat(vs, vs.flatMap(v=>SINONIMO_EXCLUYE[v]||[]), vs.flatMap(mismoAlimento)).filter(Boolean).map(x=>typeof desambigua==="function" ? desambigua(sinTildes(x)) : sinTildes(x)))]; };
 /* auditoría 2 (R14-AUD-03): para las dietas sin productos animales, la «leche», «crema» o «mantequilla» VEGETAL (de almendra, de
    coco, de soya…) no es un lácteo; todo lo demás de la lista de la leche sí cuenta */
 const VEGETAL_RE = /\b(?:leche|bebida|crema|mantequilla|queso|yogur|yoghurt|manjar|milk|butter|cream|cheese|yogurt)\s+(?:vegetal|de\s+(?:almendras?|coco|soya|soja|avena|arroz|mani|nuez|nueces|castanas? de caju|caju|anacardos?|avellanas?|cacahuate|cacahuete|quinoa|chia|linaza|sesamo|maravilla|pistachos?))\b|\b(?:almond|coconut|soy|oat|rice|peanut|cashew|hazelnut)\s+(?:milk|butter|cream|yogurt|cheese)\b/g;
@@ -10669,7 +10691,8 @@ const R_DUDA_FRASE = /(?:^| )(?:no se(?! (?:puede|pueden|come|comen|debe|deben|t
 /* «ninguna», «no tengo», «sin alergias»: dice expresamente que NO hay restricción (no es algo desconocido) */
 const R_NINGUNA = /^(?:ningun[oa]?|ningunas?|ninguna alergia|ninguna restriccion|nada|no|no tengo|no tiene|no hay|sin alergias?|sin restricciones?|n ?\/ ?a|-+)$/;
 const R_RELLENO = w => R_VERBO.has(w) || R_ENLACE.has(w) || R_CLITICO.has(w) || R_CABEZA.has(w) || R_FINAL.has(w) || R_ESTADO.has(w) || R_CALIFICA.has(w);
-const conocidaR = g => g.length > 2 && !!(LLAVE_ALERGENO[g] || GRUPO_RESTRICCION[g] || SINONIMO_EXCLUYE[g] || LLAVE_ALERGENO[singularR(g)] || GRUPO_RESTRICCION[singularR(g)]);
+const conocidaR = g => g.length > 2 && !!(LLAVE_ALERGENO[g] || GRUPO_RESTRICCION[g] || SINONIMO_EXCLUYE[g] || LLAVE_ALERGENO[singularR(g)] || GRUPO_RESTRICCION[singularR(g)] || (!g.includes(" ") && !!(MISMO_IDX[g] || MISMO_IDX[singularR(g)])));   /* R21-NEW-03: un nombre de UNA palabra («aguacate») se entiende; las frases siguen
+   leyéndose por palabras («zapallo italiano» en una alergia protege también el «zapallo», regla de la auditoría 7) */
 /* auditoría 7 (R19-AUD-02): vocabulario FIJO (listas de la app: alérgenos, platos, carnes, alimentos simples, emojis, disgustos
    comunes). Solo este vocabulario puede decir que una palabra ya es un alimento y no un error de tipeo. Los nombres de TUS
    alimentos y recetas (editables) y el catálogo ayudan a reconocer, pero nunca quitan una corrección ni una protección: antes,
