@@ -74,10 +74,13 @@ export default h => {
       await ev(()=>__b14()); await marca(); await ev(()=>__cocina14("qa14-b-r"));
       await ev(()=>{ S.plan["0|Almuerzo"].porciones = 3; guardar("plan"); }); const r = await ev(()=>__v14()); act.b11 = r;
       return {ok: igual(r, 1000) && r.items.some(x=>x.extra && x.g===200), det: r}; });
-    await paso(cs, "B.12 receta MODIFICADA después de cocinar para el plan (100 g → 150 g): faltan 50 g → 1 envase ($500)", async ()=>{
+    // auditoría 10 (R21-AUD-07, regla del mandato): lo cocinado con la versión A de la receta NO satisface en silencio la versión B; antes
+    // este caso esperaba que faltaran solo 50 g ($500). Ahora la versión B se pide entera (150 g = 2 envases, $1.000) y lo cocinado queda
+    // en la despensa como «cocinado con otra versión». Cambio documentado en auditoria_10/CAMBIOS_PRUEBAS_HISTORICAS.md (más estricto).
+    await paso(cs, "B.12 receta MODIFICADA después de cocinar para el plan (100 g → 150 g): lo cocinado con la versión anterior no cubre la nueva → faltan 150 g → 2 envases ($1.000)", async ()=>{
       await ev(()=>__b14()); await marca(); await ev(()=>__cocina14("qa14-b-r"));
       await ev(()=>{ S.recetas.find(r=>r.id==="qa14-b-r").ing[0].g = 150; guardar("recetas"); }); const r = await ev(()=>__v14()); act.b12 = r;
-      return {ok: igual(r, 500) && r.items.some(x=>x.extra && x.g===50), det: r}; });
+      return {ok: igual(r, 1000) && r.items.some(x=>x.extra && x.g===150), det: r}; });
     await paso(cs, "B.13 el MISMO gramo no cubre dos comidas: 100 g comprados, el plan pide 100 g el lunes y 100 g el martes → falta 100 g ($500)", async ()=>{
       await ev(()=>__b14()); await marca(); await ev(()=>{ S.plan["1|Almuerzo"] = {rec:"qa14-b-r", porciones:1}; guardar("plan"); }); const r = await ev(()=>__v14()); act.b13 = r;   // se compró para el lunes; después se agrega el martes
       return {ok: r.marcado && r.items.some(x=>x.extra && x.g===100) && igual(r, 500), det: r}; });

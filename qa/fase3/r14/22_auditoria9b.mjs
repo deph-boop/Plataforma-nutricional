@@ -122,24 +122,30 @@ export default h => {
     await paso(cs, "AUD9B.10b control (correcciones divergentes que SÍ alcanzan): A corrige a 300 g, B a 250 g, cada uno cocina 100 g: los 200 g caben en la corrección menor → las dos comidas quedan cubiertas ($0), el lote sigue por revisar (no se usa como stock) y nada queda en disputa",
       async ()=>{ const r = await DOS(300, 250); act.b10 = r;
         return {ok: okPasos(r) && [r.A, r.B].every(x=>igual(x, 0) && conVers(x) && !/en disputa/i.test(x.fila)), det: r}; });
-    await paso(cs, "AUD9B.10c control (resolución de la persona): tras 10a, la persona revisa en el formulario y CONFIRMA que quedan 20 g (la cifra que ya se ve) → la disputa termina en los dos equipos (no por revisar, stock 20 g, las dos comidas cubiertas: $0) y una copia ANTIGUA de la versión de B que llega después no reabre la disputa",
+    /* auditoría 10 (R21-AUD-06, regla del mandato): confirmar el saldo de HOY fija el stock pero NO confirma los consumos de antes. Antes
+       este caso esperaba $0 (los 200 g acreditados). Esperado nuevo, a mano: con bases 100 y 120 y 20 g confirmados, lo cocinado puede
+       acreditar como máximo min(100, 120) − 20 = 80 g; 120 g quedan en disputa; el plan pide 200 g: 200 − 80 − 20 (stock) = 100 g →
+       1 envase ($500). Cambio documentado en auditoria_10/CAMBIOS_PRUEBAS_HISTORICAS.md (más estricto). */
+    await paso(cs, "AUD9B.10c control (resolución de la persona): tras 10a, la persona revisa en el formulario y CONFIRMA que quedan 20 g → el saldo queda confirmado en los dos equipos (no por revisar la cantidad, stock 20 g) pero lo cocinado solo acredita 80 g (120 g en disputa): falta 1 envase ($500); una copia ANTIGUA de la versión de B que llega después no reabre la cantidad",
       async ()=>{ const r = await DOS(100, 120, async (D, bViejo)=>{ const f = await D.A.pag.evaluate(()=>__forma9({cant:20, confirma:true})); await h.ronda([D.A.pag, D.B.pag, D.A.pag, D.B.pag], 2);
           const A = await D.A.pag.evaluate(()=>__v9()), B = await D.B.pag.evaluate(()=>__v9());
           // llega tarde la copia ANTIGUA de B (la de antes de la primera sincronización): se une con la regla real
           const vieja = await D.A.pag.evaluate(bv=>{ const u = uneVersiones("despensa", "l:qa9b-L", __lote9(), bv); S.despensa = [u]; guardar("despensa"); return __v9(); }, bViejo);
           return {f, A, B, vieja}; });
         act.c10 = r; const d = r.despues || {};
-        return {ok: okPasos(r) && d.f && d.f.ok && [d.A, d.B, d.vieja].every(x=>x && igual(x, 0) && !x.lote.revisar && x.stock.length===1 && x.stock[0]===20 && x.lote.planUsos.length===2), det: r}; });
+        return {ok: okPasos(r) && d.f && d.f.ok && [d.A, d.B, d.vieja].every(x=>x && igual(x, 500) && !x.lote.revisar && x.stock.length===1 && x.stock[0]===20 && x.lote.planUsos.length===2 && /en disputa: 120 g/.test(x.fila) && !/no se usa como disponible/.test(x.fila)), det: r}; });
     /* 10f: la cantidad vigente del lote en disputa depende de qué copia ganó (sello de Lamport + desempate por equipo), así que en 10c
        la persona a veces CAMBIA el número (0 → 20) y la casilla no hace falta. Aquí se confirma SIN cambiar la cifra que muestra el
        formulario: solo la casilla puede resolver la disputa (detecta un mutante que apaga la casilla). Esperado: lo confirmado. */
-    await paso(cs, "AUD9B.10f (AUD9-N2) tras 10a, la persona abre el formulario y confirma con la casilla la cifra que YA muestra (sin escribir otra): la disputa termina en los dos equipos (no por revisar, sin versiones, stock = lo confirmado, $0 pendiente)",
+    // auditoría 10 (R21-AUD-06): como 10c, el saldo confirmado (q) no acredita lo de antes: crédito min(100,120) − q; con q = 20 → 80 g y
+    // falta 200 − 80 − 20 = 100 g; con q = 0 → 100 g y falta 100 g. En los dos casos 1 envase ($500). Antes esperaba $0.
+    await paso(cs, "AUD9B.10f (AUD9-N2) tras 10a, la persona abre el formulario y confirma con la casilla la cifra que YA muestra (sin escribir otra): la cantidad queda confirmada en los dos equipos (no por revisar, sin versiones, stock = lo confirmado) y lo cocinado no se acredita entero: $500 pendiente",
       async ()=>{ const r = await DOS(100, 120, async D => { const vis = await D.A.pag.evaluate(async ()=>{ TAB = "despensa"; SUBVISTA = null; render();
             document.querySelector('[data-edita-desp="qa9b-L"]').click(); await new Promise(r=>setTimeout(r, 60)); const v = document.querySelector("#de-cant").value; cierraModal(); return v; });
           const f = await D.A.pag.evaluate(()=>__forma9({confirma:true})); await h.ronda([D.A.pag, D.B.pag, D.A.pag, D.B.pag], 2);
           return {vis, f, A: await D.A.pag.evaluate(()=>__v9()), B: await D.B.pag.evaluate(()=>__v9())}; });
         act.f10 = r; const d = r.despues || {}, q = Number(d.vis);
-        return {ok: okPasos(r) && d.f && d.f.ok && /^\d+$/.test(d.vis||"") && [d.A, d.B].every(x=>x && igual(x, 0) && !x.lote.revisar && !x.lote.versiones && (q > 0 ? x.stock.length===1 && x.stock[0]===q : x.stock.length===0)), det: r}; });
+        return {ok: okPasos(r) && d.f && d.f.ok && /^\d+$/.test(d.vis||"") && [d.A, d.B].every(x=>x && igual(x, 500) && !x.lote.revisar && !x.lote.versiones && (q > 0 ? x.stock.length===1 && x.stock[0]===q : x.stock.length===0)), det: r}; });
     await paso(cs, "AUD9B.10e control: tras 10a, guardar el formulario solo para cambiar el LUGAR (sin confirmar la cantidad) NO resuelve la disputa: sigue por revisar y con $500 pendiente en los dos equipos",
       async ()=>{ const r = await DOS(100, 120, async D=>{ const f = await D.A.pag.evaluate(()=>__forma9({lugar:"refri"})); await h.ronda([D.A.pag, D.B.pag, D.A.pag, D.B.pag], 2);
           return {f, A: await D.A.pag.evaluate(()=>__v9()), B: await D.B.pag.evaluate(()=>__v9())}; });
