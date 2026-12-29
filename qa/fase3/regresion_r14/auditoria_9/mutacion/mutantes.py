@@ -35,6 +35,38 @@ M = {
  # R20-AUD-09: los números del envase vuelven a leerse con parseFloat («500abc» = 500)
  "M42_numeroLaxo": ('const numEstricto = v => typeof v==="number" ? (isFinite(v) ? v : null) : typeof v==="string" && /^\\s*\\d+(?:[.,]\\d+)?\\s*$/.test(v) ? Number(v.trim().replace(",", ".")) : null;',
                     'const numEstricto = v => { const x = parseFloat(String(v).replace(",", ".")); return isFinite(x) ? x : null; };', "AUD9A-R20"),
+ # ── bloque B (inventario y finanzas) ──
+ # R20-AUD-11 (causa): la unión de un lote con una copia SIN historial vuelve a elegir una de las dos (uneLote0: la copia sin base gana)
+ "M43_uneLoteSinBaseApagado": ("  if(g0 && o0 && typeof g0===\"object\" && typeof o0===\"object\" && (!!g0.base)!==(!!o0.base)", "  if(false && g0 && o0 && typeof g0===\"object\" && typeof o0===\"object\" && (!!g0.base)!==(!!o0.base)", "AUD9B-R20"),
+ # R20-AUD-10 (causa): lo que dos correcciones divergentes ponen EN DISPUTA vuelve a acreditarse
+ "M44_sinDisputa": ("function disputaLoteG(x){ const vs = ((x && x.versionesCantidad) || []).filter(v=>v && v.ep); if(vs.length < 2) return 0;", "function disputaLoteG(x){ return 0; const vs = [];", "AUD9B-R20"),
+ # AUD9-N2: la confirmación de la persona («queda lo que anoté») vuelve a no resolver la disputa
+ "M45_sinConfirmarCantidad": ('    const confirma = !!($("#de-confirma-cant") && $("#de-confirma-cant").checked) && d.cantidad!=null;', "    const confirma = false;", "AUD9B-R20"),
+ # R20-AUD-12 (causa): UNA cocción vuelve a completar la comida del plan aunque falten porciones
+ "M46_unaCoccionCompleta": ("    if(u.por==null || !u.coc){ m[k] = Infinity; return; }", "    { m[k] = Infinity; return; }", "AUD9B-R20"),
+ # AUD9-N3: el lote vuelve a combinarse sin la base común (una edición descriptiva concurrente se pierde)
+ "M47_despensaSinTresVias": ('k==="despensa" ? uneRegistro(k, c, (SYNC.baseV && SYNC.baseV[k] || {})[c], g.v, o.v) : uneVersiones(k, c, g.v, o.v);', "uneVersiones(k, c, g.v, o.v);", "AUD9B-R20"),
+ # AUD9-N3 (capa): la unión a tres vías vuelve a copiar también los campos de inventario (cantidad, eventos) del lado que cambió
+ "M47a_tresViasCopiaInventario": ('        if(k==="despensa" && LOTE_INV.includes(f)) return;', "", "AUD9B-R20"),
+ # AUD9-N3 (segunda causa): pasar de un campo AUSENTE a null vuelve a contar como cambio (el vencimiento de otro equipo se pierde)
+ "M47b_nuloEsCambio": (" && !(x[f]==null && base[f]==null))), cM = cambia(m), cO = cambia(o);", ")), cM = cambia(m), cO = cambia(o);", "AUD9B-R20"),
+ # R20-AUD-13 (causa): lo que se anota sin precio vuelve a valer $0 exacto
+ "M48_sinPrecioEsCero": ("return c!=null ? {costo: c*gramosItem(x), incompleto: false} : {costo: null, incompleto: true}; }", "return c!=null ? {costo: c*gramosItem(x), incompleto: false} : {costo: 0, incompleto: false}; }", "AUD9B-R20"),
+ # R20-AUD-13 (causa): una receta con un ingrediente sin precio vuelve a dar un subtotal «exacto»
+ "M49_recetaSinIncompleto": ('          costoIncompleto: sinPrecio.length > 0 || faltan.includes("ingrediente eliminado"),', "          costoIncompleto: false,", "AUD9B-R20"),
+ # R20-AUD-13 (formato): el formato único vuelve a ignorar la incertidumbre
+ "M50_formatoIgnoraIncompleto": ('const clpAl = (v, incompleto) => incompleto ? (Number(v) > 0 ? "≥ " + clp(v) : "precio desconocido") : clp(v);', "const clpAl = (v, incompleto) => clp(v || 0);", "AUD9B-R20"),
+ # R20-AUD-14 (causa): el tope diario vuelve a salir del monto guardado (S.prefs.presupuesto / 7), no del motor
+ "M51_topeDiarioCrudo": ("tope = opS!=null && opS>0 ? opS/7 : 0;", "tope = n(S.prefs.presupuesto)>0 ? n(S.prefs.presupuesto)/7 : 0;", "AUD9B-R20"),
+ # R20-AUD-14 (causa): el diario vuelve a decir «te quedan» aunque la semana ya supere el máximo
+ "M52_diarioIgnoraSemana": ('  const estado = fS.estado==="excede" ? `', '  const estado = false ? `', "AUD9B-R20"),
+ # R20-AUD-14 (causa): Inicio vuelve a comparar solo lo que falta comprar con el máximo
+ "M53_inicioSoloPendiente": ("(yaH > 0 && usoH!=null ? `con lo ya pagado y comprometido:", "(false ? `con lo ya pagado y comprometido:", "AUD9B-R20",
+   [('${fH.estado==="excede" ? ` · supera en ${fH.exacto ? "" : "al menos "}${clp(fH.excesoMin)}` : !cmpH', '${false ? `` : !cmpH')]),
+ # R20-AUD-14 (causa): el resumen revalidado vuelve a perder cuántos ingredientes no tienen precio («Esta semana: $0»)
+ "M54_revalidaPierdeSinPrecio": ("...(sp0 => ({nSinPrecio: sp0.length, sinPrecio: sp0.slice(0, 8)}))(sinPrecioPlan()),", "", "AUD9B-R20"),
+ # R20-AUD-14: el subtítulo de Mi semana vuelve a mostrar el monto guardado aunque se eligiera «sin límite»
+ "M55_subtituloCrudo": ('return mu.estado==="sin_limite" ? "Sin límite de presupuesto" : mu.estado==="sin_dato" ? "Presupuesto sin configurar" : `Presupuesto ${mu.texto} a la semana`; })() : "";', 'return `Presupuesto ${clp(S.prefs.presupuesto)} a la semana`; })() : "";', "AUD9B-R20"),
 }
 hechos = {}
 for k, v in M.items():

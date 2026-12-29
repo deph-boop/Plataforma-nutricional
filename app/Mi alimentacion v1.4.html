@@ -361,6 +361,9 @@ const r0 = v => Math.round(v||0);
 const r1 = v => Math.round((v||0)*10)/10;
 /* auditoría 7 (R19-AUD-15): un monto DESCONOCIDO (null, undefined, texto, NaN) no se muestra como «$0»; el cero explícito sí */
 const clp = v => v==null || v==="" || !isFinite(Number(v)) ? "sin dato" : "$" + r0(Number(v)).toLocaleString("es-CL");
+/* auditoría 9 (R20-AUD-13): un monto al que le falta el precio de algo NO se muestra como exacto: «≥ $X» si se conoce una parte,
+   «precio desconocido» si no se conoce nada. Un precio marcado gratis es un $0 conocido (contratoPrecio) y sí se muestra $0. */
+const clpAl = (v, incompleto) => incompleto ? (Number(v) > 0 ? "≥ " + clp(v) : "precio desconocido") : clp(v);
 /* QA fase 2: un costo con precios faltantes no se muestra como si fuera exacto (ni como $0): «≥ $X» o «sin precio» */
 const clpMin = (v, faltan) => faltan ? (v > 0 ? "≥ " + clp(v) : "sin precio") : clp(v);
 /* QA fase 3 · 5.ª ronda (R4-15): «hoy» es la fecha civil de Chile (America/Santiago), aunque el equipo tenga otra… (detalle: docs/QA_FASE_3.md) */
@@ -1765,6 +1768,7 @@ function calculaReceta(rec, porcionesDestino){
   const pesado = n(rec.pesoFinal) > 0;
   const pesoFinal = pesado ? n(rec.pesoFinal)*factor : pesoEst;
   return {nut, costo, faltan:[...new Set(faltan)], sinPrecio:[...new Set(sinPrecio)], porciones:porc,
+          costoIncompleto: sinPrecio.length > 0 || faltan.includes("ingrediente eliminado"),   // auditoría 9 (R20-AUD-13)
           pesoEstimado:pesoEst, pesoFinal, pesado, pesoPorcion:pesoFinal/porc,
           costo100: pesoFinal>0 ? costo/pesoFinal*100 : null, kcal100: pesoFinal>0 ? nut.kcal/pesoFinal*100 : null,
           porPorcion:escalaNut(nut, 1/porc),
@@ -1809,21 +1813,22 @@ function metas(){
 /* ---------- plan semanal ---------- */
 function slot(dia, franja){ return S.plan[dia+"|"+franja] || null; }
 function totalesDia(dia){
-  let nut = nutCero(), costo = 0, costoDesc = false;
+  let nut = nutCero(), costo = 0, costoDesc = false, inc = false;
   S.prefs.franjas.forEach(f=>{
     const s = slot(dia,f); if(!s) return;
     const rec = receta(s.rec); if(!rec) return;
     const c = calculaReceta(rec, null);
     const por = porcionValida(s.porciones);   // 8.ª ronda (R7-17): −2, NaN o texto no son porciones (antes −2 daba un costo negativo)
     nut = sumaNut(nut, escalaNut(c.porPorcion, partePersona(s, f)));   // QA fase 3 · 4.ª ronda (B1): lo que come la persona con metas
-    if(por==null) costoDesc = true; else if(!s.sobraCasa) costo += c.costoPorcion*por;   // una sobra que ya está en tu refri no se vuelve a pagar
+    if(por==null) costoDesc = true; else if(!s.sobraCasa){ costo += c.costoPorcion*por; if(c.costoIncompleto && por > 0) inc = true; }   // una sobra que ya está en tu refri no se vuelve a pagar
   });
-  return {nut, costo, costoDesconocido: costoDesc};
+  /* auditoría 9 (R20-AUD-13): costoIncompleto = a este total le falta el precio de algo (es un mínimo, no el total) */
+  return {nut, costo, costoDesconocido: costoDesc, costoIncompleto: inc || costoDesc};
 }
 function totalesSemana(){
-  let nut = nutCero(), costo = 0;
-  DIAS.forEach((d,i)=>{ const t = totalesDia(i); nut = sumaNut(nut,t.nut); costo += t.costo; });
-  return {nut, costo};
+  let nut = nutCero(), costo = 0, inc = false;
+  DIAS.forEach((d,i)=>{ const t = totalesDia(i); nut = sumaNut(nut,t.nut); costo += t.costo; if(t.costoIncompleto) inc = true; });
+  return {nut, costo, costoIncompleto: inc};
 }
 let ING_EXCLUIDAS = [], ING_DIAS = {};
 function ingredientesSemana(){
@@ -1852,8 +1857,9 @@ function ingredientesSemana(){
 function registroDe(fecha){ return S.registro.filter(r=>r.fecha===fecha); }
 function totalesRegistro(fecha){
   let nut = nutCero(), costo = 0;
-  registroDe(fecha).forEach(r=>{ nut = sumaNut(nut, r.nut); costo += r.costo||0; });
-  return {nut, costo};
+  let inc = false;   // auditoría 9 (R20-AUD-13): una comida sin precio (o con precio incompleto) hace del total un mínimo
+  registroDe(fecha).forEach(r=>{ nut = sumaNut(nut, r.nut); const c = r.costo==null ? null : Number(r.costo); if(c==null || !isFinite(c)) inc = true; else costo += c; if(r.costoIncompleto) inc = true; });
+  return {nut, costo, costoIncompleto: inc};
 }
 
 /* ---------- navegación ---------- */
@@ -2137,11 +2143,11 @@ function modalComidaTexto(texto, ia){
       if(!f.enc){
         const kc = n(($(`[data-ct-kcal="${i}"]`)||{}).value); if(!(kc>0)) return;
         S.registro.push({id:uid(), fecha:FECHA, franja, nombre:f.texto + " (calorías estimadas por ti)", cantidad:"estimación tuya",
-          nut:{kcal:kc, prot:0, carb:0, gras:0, fib:0, sod:0, falta:["prot","carb","gras","fib","sod"]}, costo:0, estimado:true}); k++; return; }
+          nut:{kcal:kc, prot:0, carb:0, gras:0, fib:0, sod:0, falta:["prot","carb","gras","fib","sod"]}, costo:null, costoIncompleto:true, estimado:true}); k++; return; }   // auditoría 9: sin precio (no $0)
       const g = n(($(`[data-ct-g="${i}"]`)||{}).value);
       if(!(g>0)){ falta++; return; }
       const id = f.enc.a ? f.enc.a.id : desdeCatalogo(f.enc.x), x = {tipo:"alim", id, cant:g, unidad:"g"};
-      S.registro.push({id:uid(), fecha:FECHA, franja, nombre:nombreItem(x), cantidad:textoCant(x), nut:nutItem(x), costo:costoItem(x)}); k++; });
+      S.registro.push(Object.assign({id:uid(), fecha:FECHA, franja, nombre:nombreItem(x), cantidad:textoCant(x), nut:nutItem(x)}, costoRegistro(x))); k++; });
     if(!k){ avisa(falta ? "Escribe los gramos de lo que quieres guardar." : "No hay nada para guardar."); return; }
     guardar("registro"); CT_IA = null; cierraModal(); render();
     avisa(`Listo: ${k} alimento(s) anotado(s)${falta ? ` · ${falta} sin gramos no se guardaron` : ""}.`);
@@ -2183,7 +2189,7 @@ function vistaHoy(){
     ${barraMeta(t.nut.gras, m.gras, "Grasas", "g", incompleto(t.nut,"gras"))}
     <div class="fila sep chico" style="margin-top:.4rem">
       <span>Fibra ${total(t.nut,"fib",r0,"g")} · Sodio ${total(t.nut,"sod",r0,"mg")}</span>
-      <span>Costo del día: <strong>${clp(t.costo)}</strong></span>
+      <span>Costo del día: <strong>${clpAl(t.costo, t.costoIncompleto)}</strong></span>
     </div>
     ${avisoIncompleto(t.nut)}
   </div>
@@ -2201,7 +2207,7 @@ function vistaHoy(){
       <div class="item">
         <div class="crece">
           <div class="tit">${esc(r.nombre)}</div>
-          <div class="chico">${esc(r.franja)} · ${r.cantidad ? esc(r.cantidad) : ""} · ${minimo(r.nut,"kcal")}${r0(r.nut.kcal)} kcal · ${minimo(r.nut,"prot")}${r1(r.nut.prot)} g prot · ${clp(r.costo||0)}</div>
+          <div class="chico">${esc(r.franja)} · ${r.cantidad ? esc(r.cantidad) : ""} · ${minimo(r.nut,"kcal")}${r0(r.nut.kcal)} kcal · ${minimo(r.nut,"prot")}${r1(r.nut.prot)} g prot · ${clpAl(r.costo, r.costo==null || r.costoIncompleto)}</div>
         </div>
         <button class="btn peligro chica" data-borra-reg="${r.id}">Quitar</button>
       </div>`).join("")
@@ -2227,11 +2233,17 @@ function nutItem(x){
   const c = calculaReceta(rec,null), p = porcionesItem(x), q = c.porPorcion;
   return escalaNut(q, p);
 }
-function costoItem(x){
-  if(x.tipo==="alim"){ const c = costoElegido(x.id); return c!=null ? c*gramosItem(x) : 0; }
-  const rec = receta(x.id); if(!rec) return 0;
-  return calculaReceta(rec,null).costoPorcion*porcionesItem(x);
+/* auditoría 9 (R20-AUD-13): lo que se anota en el diario guarda su costo CON su incertidumbre. Antes un alimento sin precio valía $0
+   (costo: 0) y una receta con un ingrediente sin precio valía el subtotal como si fuera exacto: «Costo del día $0», «Gastado hoy $0»,
+   «te quedan $10.000». Ahora: costo null = no se sabe; costoIncompleto = es un mínimo. */
+function costoItemInfo(x){
+  if(x.tipo==="alim"){ const c = costoElegido(x.id); return c!=null ? {costo: c*gramosItem(x), incompleto: false} : {costo: null, incompleto: true}; }
+  const rec = receta(x.id); if(!rec) return {costo: null, incompleto: true};
+  const c = calculaReceta(rec,null), v = c.costoPorcion*porcionesItem(x);
+  return c.costoIncompleto ? {costo: v > 0 ? v : null, incompleto: true} : {costo: v, incompleto: false};
 }
+function costoItem(x){ return costoItemInfo(x).costo; }
+const costoRegistro = x => { const c = costoItemInfo(x); return c.incompleto ? {costo: c.costo, costoIncompleto: true} : {costo: c.costo}; };
 function textoCant(x){
   if(x.tipo==="alim") return x.unidad==="un" ? `${r1(x.cant)} unidad(es) · ${r0(gramosItem(x))} g` : `${r0(x.cant)} g`;
   return x.unidad==="g" ? `${r0(x.cant)} g · ${r1(porcionesItem(x))} porción(es)` : `${r1(x.cant)} porción(es)`;
@@ -2284,16 +2296,16 @@ function modalAgregarComida(pre){
     return {tipo:st.tipo, id, cant, unidad};
   };
   const pinta = () => {
-    const tk = lista.reduce((s,x)=>s+nutItem(x).kcal,0), tc = lista.reduce((s,x)=>s+costoItem(x),0);
+    const tk = lista.reduce((s,x)=>s+nutItem(x).kcal,0), cs = lista.map(costoItemInfo), tc = cs.reduce((s,c)=>s + (c.costo || 0), 0), tInc = cs.some(c=>c.incompleto);
     abreModal(`
       <h2>Agregar lo que comí</h2>
       <label>Comida</label>
       <select id="mc-franja">${FRANJAS.map(f=>`<option ${f===st.franja?"selected":""}>${esc(f)}</option>`).join("")}</select>
       <div id="mc-lista" style="margin-top:.5rem">${lista.length ? lista.map((x,ix)=>`<div class="item"><div class="crece">
           <div class="tit">${esc(nombreItem(x))}</div>
-          <div class="chico">${esc(textoCant(x))} · ${r0(nutItem(x).kcal)} kcal · ${r1(nutItem(x).prot)} g prot · ${clp(costoItem(x))}</div></div>
+          <div class="chico">${esc(textoCant(x))} · ${r0(nutItem(x).kcal)} kcal · ${r1(nutItem(x).prot)} g prot · ${clpAl(cs[ix].costo, cs[ix].incompleto)}</div></div>
           <button class="btn peligro chica" data-quita-mc="${ix}">Quitar</button></div>`).join("")
-          + `<div class="chico" style="margin:.3rem 0 .6rem"><strong>Esta comida:</strong> ${r0(tk)} kcal · ${clp(tc)}</div>`
+          + `<div class="chico" style="margin:.3rem 0 .6rem"><strong>Esta comida:</strong> ${r0(tk)} kcal · ${clpAl(tc, tInc)}</div>`
         : `<div class="chico" style="margin:.4rem 0">Puedes sumar varios alimentos o recetas a la misma comida.</div>`}</div>
       <label>Tipo</label>
       <select id="mc-tipo"><option value="alim" ${st.tipo==="alim"?"selected":""}>Alimento</option><option value="rec" ${st.tipo==="rec"?"selected":""}>Receta</option></select>
@@ -2312,8 +2324,8 @@ function modalAgregarComida(pre){
     $("#mc-guardar").addEventListener("click", ()=>{
       const x = leeFila(); if(x) lista.push(x);   // lo que quedó escrito sin sumar también se guarda
       if(!lista.length){ avisa("Elige al menos un alimento o una receta."); return; }
-      lista.forEach(x=> S.registro.push({id:uid(), fecha:FECHA, franja:st.franja, nombre:nombreItem(x),
-        cantidad:textoCant(x), nut:nutItem(x), costo:costoItem(x)}));
+      lista.forEach(x=> S.registro.push(Object.assign({id:uid(), fecha:FECHA, franja:st.franja, nombre:nombreItem(x),
+        cantidad:textoCant(x), nut:nutItem(x)}, costoRegistro(x))));
       guardar("registro"); cierraModal(); render();
     });
   };
@@ -2348,7 +2360,7 @@ function vistaSemana(){
     return `<div class="tarjeta ajustada">
       <div class="fila sep">
         <strong>${esc(d)}</strong>
-        <span class="chico">${minimo(t.nut,"kcal")}${r0(t.nut.kcal)}${m.seguro ? "" : " / "+r0(m.kcal)} kcal · ${clp(t.costo)}
+        <span class="chico">${minimo(t.nut,"kcal")}${r0(t.nut.kcal)}${m.seguro ? "" : " / "+r0(m.kcal)} kcal · ${clpAl(t.costo, t.costoIncompleto)}
           <button class="btn gris chica" data-regen-dia="${i}" title="Volver a armar solo este día" aria-label="Volver a armar ${esc(d)}">↻</button></span>
       </div>
       ${S.prefs.franjas.map(f=>{
@@ -2435,10 +2447,10 @@ function planSemanaCal(w){
 }
 function vistaCalLarga(nSem){
   const lunes = new Date(FECHA+"T12:00:00"); lunes.setDate(lunes.getDate() - (lunes.getDay()+6)%7);
-  let total = 0;
+  let total = 0, totalInc = false;
   const tarjetas = Array.from({length:nSem}, (_,w)=>{
     const {plan, nombre, id} = planSemanaCal(w), t = totalesDePlan(plan);
-    total += t.costo;
+    total += t.costo; if(t.costoIncompleto) totalInc = true;
     const ini = new Date(lunes); ini.setDate(ini.getDate()+7*w);
     const fecha = ini.toISOString().slice(0,10);
     const dias = DIAS.map((d,i)=>{
@@ -2450,7 +2462,7 @@ function vistaCalLarga(nSem){
     }).join("");
     /* auditoría 3 (R15-AUD-05): la semana ACTUAL también se marca (antes se mostraba limpia aquí y con aviso en la vista Semana) */
     const nBloq = new Set(Object.values(plan||{}).filter(s=>s && s.rec && !puedeEntrarAlPlan(s.rec).ok).map(s=>s.rec)).size;
-    return `<div class="tarjeta ajustada" data-cal-semana="${w}" data-cal-bloqueadas="${nBloq}"><div class="fila sep"><strong>Semana del ${fechaCorta(fecha)}</strong><span class="chico">${clp(t.costo)}</span></div>
+    return `<div class="tarjeta ajustada" data-cal-semana="${w}" data-cal-bloqueadas="${nBloq}"><div class="fila sep"><strong>Semana del ${fechaCorta(fecha)}</strong><span class="chico">${clpAl(t.costo, t.costoIncompleto)}</span></div>
       ${w===0 ? `<div class="chico">Tu semana actual (se edita en la vista Semana).${nBloq ? ` <strong>${nBloq} receta(s) no cumplen tus restricciones.</strong>` : ""}</div>`
         : `<div class="chico">${id==="repite" ? "" : "Semana guardada sin revisar con tu perfil de hoy: al usarla se revisa y se quita lo que no puedes comer."}${nBloq ? ` <strong>${nBloq} receta(s) no cumplen tus restricciones.</strong>` : ""}</div>`}
       ${w===0 ? ""
@@ -2459,7 +2471,7 @@ function vistaCalLarga(nSem){
       ${dias}
       ${w>0 && id!=="repite" ? `<button class="btn sec chica" data-sem-usa="${esc(id)}" style="margin-top:.3rem">Usar como semana actual</button>` : ""}</div>`;
   }).join("");
-  return `<div class="tarjeta destacada"><strong>${nSem===4 ? "Mes" : "Quincena"}: ${clp(total)}</strong>
+  return `<div class="tarjeta destacada"><strong>${nSem===4 ? "Mes" : "Quincena"}: ${clpAl(total, totalInc)}</strong>
     <div class="chico">Costo estimado de las ${nSem} semanas con los precios de hoy.
     ${semanasG().length ? "Elige qué semana guardada comes cada semana." : "Guarda semanas que te gusten (abajo) para alternarlas."}</div></div>${tarjetas}`;
 }
@@ -2688,7 +2700,7 @@ function tarjetaSemanas(){
   return `<div class="tarjeta"><div class="fila sep"><h2 style="margin:0">💾 Semanas guardadas</h2>
     ${hay ? `<button class="btn sec chica" id="sem-guarda">Guardar esta</button>` : ""}</div>
     ${ls.length ? ls.map(w=>`<div class="item"><div class="crece" data-sem-nombre="${esc(w.id)}" style="cursor:pointer"><div class="tit">${esc(w.nombre)} ✎</div>
-      <div class="chico">${fechaCorta(w.fecha)} · ${w.comidas} comidas${w.costo!=null ? " · "+clp(w.costo) : ""}${w.faltan ? ` · ${w.faltan} receta(s) ya no están` : ""}${(()=>{ const nb = new Set(Object.values(w.plan||{}).filter(s=>s && s.rec && receta(s.rec) && !puedeEntrarAlPlan(s.rec).ok).map(s=>s.rec)).size;   // R14-AUD-08
+      <div class="chico">${fechaCorta(w.fecha)} · ${w.comidas} comidas${w.costo!=null ? " · "+clpAl(w.costo, !!w.costoIncompleto) : ""}${w.faltan ? ` · ${w.faltan} receta(s) ya no están` : ""}${(()=>{ const nb = new Set(Object.values(w.plan||{}).filter(s=>s && s.rec && receta(s.rec) && !puedeEntrarAlPlan(s.rec).ok).map(s=>s.rec)).size;   // R14-AUD-08
         return nb ? ` · <span class="pastilla mal" data-sem-bloq="${nb}">${nb} receta(s) no cumplen tus restricciones (se quitan al usarla)</span>` : ""; })()}</div></div>
       <button class="btn sec chica" data-sem-usa="${esc(w.id)}">Usar</button><button class="btn gris chica" data-sem-borra="${esc(w.id)}" aria-label="Borrar">✕</button></div>`).join("")
       : `<div class="chico">Guarda una semana que te gustó para repetirla otra vez con un toque.</div>`}</div>`;
@@ -2696,7 +2708,7 @@ function tarjetaSemanas(){
 function guardaSemana(){
   const comidas = Object.values(S.plan||{}).filter(x=>x && x.rec).length;
   const nombre = `Semana del ${fechaCorta(FECHA)}`;
-  semanasG().unshift({id:uid(), nombre, fecha:FECHA, plan: JSON.parse(JSON.stringify(S.plan)), comidas, costo: Math.round(totalesSemana().costo)});
+  semanasG().unshift({id:uid(), nombre, fecha:FECHA, plan: JSON.parse(JSON.stringify(S.plan)), comidas, costo: Math.round(totalesSemana().costo), costoIncompleto: totalesSemana().costoIncompleto || undefined});
   S.prefs.semanas = semanasG().slice(0,12);
   guardar("prefs"); render(); avisa(`Guardé "${nombre}". Puedes cambiarle el nombre tocándolo.`);
 }
@@ -2774,14 +2786,39 @@ function tengoEnCasaPara(id, demandas){
    (R18-AUD-12): cada uso recuerda la RECETA cocinada; si la comida del plan cambió de receta después, lo cocinado ya está en el
    plato anterior y no cubre la receta nueva (un uso antiguo sin receta anotada cubre la comida, como antes). */
 const gramosLote = (x, v) => { const u = x && x.unidad; if(u==="kg" || u==="l") return v*1000; if(u==="un"){ const gu = n((alimento(x.alim)||{}).gramosPorUnidad); return gu > 0 ? v*gu : null; } return v; };
+/* auditoría 9 (R20-AUD-10): dos correcciones a mano DISTINTAS del mismo lote (dos equipos sin conexión) dejan la cantidad por revisar
+   con las dos versiones. Antes se acreditaban al plan TODOS sus consumos: con correcciones de 100 g y 120 g y 100 g cocinados en cada
+   equipo, las dos comidas quedaban cubiertas (200 g) aunque, si la corrección menor era la cierta, el lote solo pudo dar 100 g.
+   Ahora lo que la versión MENOR no alcanza a dar queda EN DISPUTA: no cubre el plan (vuelve a la compra pendiente) hasta que la
+   persona confirme cuánto queda. Los eventos se cuentan una vez aunque estén en las dos versiones. Con unidades distintas entre
+   versiones no se puede comparar: todo lo cocinado de ese lote queda en disputa. */
+function disputaLoteG(x){ const vs = ((x && x.versionesCantidad) || []).filter(v=>v && v.ep); if(vs.length < 2) return 0;
+  if(new Set(vs.map(v=>v.unidad || x.unidad || "")).size > 1) return Infinity;
+  const ev = {}; vs.forEach(v=>Object.entries(v.consumos || {}).forEach(([k, c])=>{ ev[k] = Math.max(n(ev[k]), n(c)); }));
+  const e = R6D(Object.values(ev).reduce((a, c)=>a + c, 0) - Math.min(...vs.map(v=>n(v.c)))); if(!(e > 1e-6)) return 0;
+  const g = gramosLote(Object.assign({}, x, {unidad: vs[0].unidad || x.unidad}), e); return g==null ? Infinity : g; }
+/* usos del plan de UN lote: cuánto de cada uno se acredita (g) y cuánto queda en disputa (disputa). Lo que no se acredita sale del
+   último uso (fecha, comida, evento): el mismo resultado en cualquier orden de sincronización. */
+function usosPlanLote(x){
+  const us = Object.entries(x.planUsos||{}).filter(([, u])=>u && u.f && u.ref!=null && n(u.g) > 0).map(([ev, u])=>({ev, f: u.f, ref: u.ref, rec: u.rec || null, g: n(u.g), disputa: 0}))
+    .sort((p, q)=>{ const a = p.f + "|" + p.ref + "|" + p.ev, b = q.f + "|" + q.ref + "|" + q.ev; return a < b ? -1 : a > b ? 1 : 0; });
+  let quita = n(x.excesoConsumo) > 0 ? gramosLote(x, n(x.excesoConsumo)) : 0; if(quita==null) quita = Infinity;   // exceso en unidades sin peso conocido: nada se acredita
+  const dq = disputaLoteG(x); if(dq > quita) quita = dq;
+  for(let i = us.length - 1; i >= 0 && quita > 1e-9; i--){ const q = Math.min(us[i].g, quita); us[i].g = R6D(us[i].g - q); us[i].disputa = R6D(q); quita -= q; }
+  return us; }
 function cocinadoPlanDe(id){ const m = {};
-  (S.despensa||[]).filter(x=>x.alim===id).forEach(x=>{
-    const us = Object.entries(x.planUsos||{}).filter(([, u])=>u && u.f && u.ref!=null && n(u.g) > 0).map(([ev, u])=>({ev, f: u.f, ref: u.ref, rec: u.rec || null, g: n(u.g)}))
-      .sort((p, q)=>{ const a = p.f + "|" + p.ref + "|" + p.ev, b = q.f + "|" + q.ref + "|" + q.ev; return a < b ? -1 : a > b ? 1 : 0; });
-    let quita = n(x.excesoConsumo) > 0 ? gramosLote(x, n(x.excesoConsumo)) : 0; if(quita==null) quita = Infinity;   // exceso en unidades sin peso conocido: nada se acredita
-    for(let i = us.length - 1; i >= 0 && quita > 1e-9; i--){ const q = Math.min(us[i].g, quita); us[i].g = R6D(us[i].g - q); quita -= q; }
-    us.forEach(u=>{ if(u.g > 1e-9){ const k = u.f + "|" + u.ref; (m[k] = m[k] || []).push({g: u.g, rec: u.rec}); } }); });
+  (S.despensa||[]).filter(x=>x.alim===id).forEach(x=>usosPlanLote(x).forEach(u=>{ if(u.g > 1e-9){ const k = u.f + "|" + u.ref; (m[k] = m[k] || []).push({g: u.g, rec: u.rec}); } }));
   return m; }
+/* auditoría 9 (R20-AUD-10/12): el estado de un lote, SEPARADO (en gramos; null = no se sabe): lo disponible (lo que queda y se puede
+   usar), lo apartado, lo cocinado para el plan que se acredita, lo cocinado para el plan EN DISPUTA, lo consumido fuera del plan y si
+   se agotó. La despensa lo muestra así; la compra y el costo usan lo mismo (lotesDe y cocinadoPlanDe). */
+function cuentasLote(x){
+  const us = usosPlanLote(x), conPlan = new Set(Object.keys(x.planUsos || {})), ev = {};
+  [x.consumos || {}].concat(((x.versionesCantidad || []).filter(v=>v && v.ep)).map(v=>v.consumos || {})).forEach(c=>Object.entries(c).forEach(([k, v])=>{ ev[k] = Math.max(n(ev[k]), n(v)); }));
+  const fueraU = Object.entries(ev).filter(([k])=>!conPlan.has(k)).reduce((a, [, v])=>a + v, 0), fuera = fueraU > 0 ? gramosLote(x, fueraU) : 0;
+  const disp = lotesDe(x.alim).find(l=>l.id===x.id);
+  return {disponibleG: agotadoLote(x) ? 0 : disp ? disp.g : null, apartadoG: Math.max(0, n(x.reservadoG) || 0), planG: R6D(us.reduce((a, u)=>a + u.g, 0)),
+    disputaG: R6D(us.reduce((a, u)=>a + u.disputa, 0)), fueraG: fuera==null ? null : R6D(fuera), agotado: agotadoLote(x)}; }
 /* auditoría 7 (R19-AUD-14): esta es la ÚNICA asignación de lo que la despensa cubre. La usan la lista de compras, la cotización
    y también la caja de cada comida (asignacionStock → cajaSlot). Antes la caja llamaba aparte a tengoEnCasaPara, sin acreditar lo
    ya cocinado para el plan: cocinar el almuerzo con un envase comprado volvía a cobrarlo ($0 en la lista, $500 en la caja).
@@ -2880,7 +2917,12 @@ function normLote(x){ if(!x || !x.base || x.base.c==null || Math.abs(calcLote(x)
 function corrigeCantidadLote(it, d){
   if(!(it.id && it.cantidad!=null && d.cantidad!=null)){ delete d.base; d.consumos = {}; return d; }
   const prev = it.base && it.base.c!=null ? normLote(JSON.parse(JSON.stringify(it))).base : {ep: baseImplicita(it), c: n(it.cantidad)};
-  d.base = nuevaBase(d, d.unidad===it.unidad ? prev : null, Object.keys(it.consumos||{}).sort(), Object.assign({}, it.consumos||{})); d.consumos = {};
+  /* auditoría 9 (R20-AUD-10): con el lote en disputa (dos versiones conservadas), la persona que anota cuánto queda resuelve la disputa:
+     la base nueva conoce las DOS versiones (sus bases y sus consumos). Antes solo conocía la versión de este equipo: la otra (igual en
+     el servidor o en el otro equipo) seguía siendo «distinta» y al sincronizar la disputa se reabría sin fin. */
+  const vers = (it.versionesCantidad || []).filter(v=>v && v.ep), cv = Object.assign({}, ...vers.map(v=>v.consumos || {}), it.consumos || {});
+  d.base = nuevaBase(d, d.unidad===it.unidad ? prev : null, Object.keys(cv).sort(), cv); d.consumos = {};
+  if(vers.length && d.unidad===it.unidad){ d.base.anc = [...new Set([...d.base.anc, ...vers.map(v=>v.ep)])]; d.base.todos = [...new Set([...d.base.todos, ...Object.keys(cv)])].sort(); }
   delete d.revisarCantidad; delete d.excesoConsumo; return d; }
 function registraConsumo(x, cant){
   /* sin base, o la cantidad se corrigió a mano (ya no calza con base − consumos): empieza una base nueva */
@@ -2896,8 +2938,30 @@ function recalculaLote(x){ x.cantidad = calcLote(x); if(x.cantidad <= 1e-6){ x.c
    corrigió la cantidad a mano) gana la versión elegida por la sincronización */
 /* 14.ª ronda (R13-AUD B.7): el vínculo «este consumo fue para tal comida del plan» (planUsos: id del evento → {f, ref, g}) se une
    como los consumos (por id de evento): ninguno de los dos equipos lo pierde. Sin vínculo, un consumo cuenta como FUERA del plan. */
+/* auditoría 9 (R20-AUD-11): la MISMA regla para todas las rutas (sincronización, pestañas, importación y respaldo). Antes la
+   sincronización llegaba aquí con una copia ANTIGUA sin historial (sin base: de una versión anterior o de antes del primer consumo)
+   y uneLote0 devolvía esa copia: el lote consumido (o agotado) volvía con su cantidad de compra, se perdían sus eventos y, como el
+   vínculo con el plan sí se sumaba, la comida quedaba cubierta Y el lote volvía a cubrir otra (el mismo gramo dos veces). La regla
+   de la copia sin historial vivía solo en masConsumido (importación). Ahora vive aquí (uneLoteSinBase) y la usan todas. Además la
+   unión trabaja sobre copias: antes podía devolver (y cambiar) el objeto de entrada. */
+const LOTE_INV = ["cantidad","unidad","base","consumos","planUsos","agotado","excesoConsumo","revisarCantidad","versionesCantidad","revisarHistorial","reconcilia","cantidadInicial"];
+function uneLoteSinBase(a, b){
+  const hc = a.base ? a : b, sc = hc===a ? b : a, r = JSON.parse(JSON.stringify(hc)), cp = v => JSON.parse(JSON.stringify(v));
+  /* lo que no es inventario (lugar, vence, nombre, verificado, precio…) viene de la PRIMERA copia (la que ganó la sincronización o la
+     de este equipo), como en la unión de dos copias con historial; el inventario viene siempre de la copia con historial */
+  if(sc===a) Object.keys(Object.assign({}, a, hc)).forEach(f=>{ if(LOTE_INV.includes(f) || f==="id" || f==="alim") return; if(a[f]===undefined) delete r[f]; else r[f] = cp(a[f]); });
+  if(sc.planUsos) r.planUsos = Object.assign({}, cp(sc.planUsos), r.planUsos || {});
+  ["revisarCompra","revisarId"].forEach(f=>{ if(sc[f] && !r[f]) r[f] = cp(sc[f]); });
+  /* 14.ª ronda (R13-AUD D.23): si la copia sin historial dice que queda MENOS (o que se agotó), o está en otra unidad, hay evidencia
+     contradictoria: la cantidad queda POR REVISAR (no se usa como stock) con las dos versiones a la vista */
+  const agz = x => agotadoLote(x) || (x.agotado && !(n(x.cantidad) > 0)), num = x => x.cantidad!=null && isFinite(Number(x.cantidad)) ? Number(x.cantidad) : null;
+  const cs = agz(sc) ? 0 : num(sc), ch = agz(r) ? 0 : num(r), otraUnidad = (sc.unidad || "") !== (r.unidad || "") && cs!=null && cs > 0;
+  if(cs!=null && ch!=null && (cs < ch - 1e-6 || otraUnidad)){ r.revisarCantidad = [cs, ch]; r.versionesCantidad = [{c: cs, cantidad: cs, unidad: sc.unidad || null, sinHistorial: true}, {c: ch, cantidad: ch, unidad: r.unidad || null, consumos: Object.assign({}, r.consumos || {})}];
+    r.revisarHistorial = {motivo: otraUnidad ? "una copia de este lote está en otra unidad y no trae su historial de consumos: revisa cuánto queda" : "una copia de este lote dice que queda menos, pero no trae su historial de consumos: revisa cuánto queda", desde: hoyISO()}; }
+  return r; }
 function uneLote(g0, o0){
-  const r = uneLote0(g0, o0);
+  if(g0 && o0 && typeof g0==="object" && typeof o0==="object" && (!!g0.base)!==(!!o0.base) && (!g0.alim || !o0.alim || g0.alim===o0.alim)) return uneLoteSinBase(g0, o0);
+  const r0 = uneLote0(g0, o0), r = r0 && typeof r0==="object" && (r0===g0 || r0===o0) ? JSON.parse(JSON.stringify(r0)) : r0;
   if(r && typeof r==="object" && g0 && o0 && typeof g0==="object" && typeof o0==="object" && g0.alim===o0.alim && (g0.planUsos || o0.planUsos))
     r.planUsos = Object.assign({}, o0.planUsos || {}, g0.planUsos || {}, r.planUsos || {});
   return r;
@@ -2929,18 +2993,31 @@ function uneLote0(g0, o0){
 /* 14.ª ronda (R13-AUD B.7): cocinar una receta del plan de ESTA semana se anota como consumo «del plan» de esa comida (la de hoy;
    si no hay, la más cercana anterior de la semana que aún no se cocinó). Lo que no calza con ninguna comida del plan es consumo
    FUERA del plan: no cubre lo que el plan pide. No se adivina hacia adelante (cocinar para el jueves es una sobra). */
+/* porciones ya cocinadas para cada comida del plan (fecha|comida|receta), contando cada cocción una sola vez */
+function porcionesCocinadas(){ const m = {}, vistas = new Set();
+  (S.despensa||[]).forEach(x=>Object.values(x.planUsos||{}).forEach(u=>{ if(!u || !u.f || u.ref==null) return; const k = u.f + "|" + u.ref + "|" + (u.rec || "*");
+    if(u.por==null || !u.coc){ m[k] = Infinity; return; } const c = k + "|" + u.coc; if(vistas.has(c)) return; vistas.add(c); m[k] = n(m[k]) + n(u.por); }));
+  return m; }
+/* versión de una receta (porciones e ingredientes): queda anotada en cada consumo para el plan */
+const versionReceta = r => r ? huellaCorta(JSON.stringify([r.porciones || 1, (r.ing || []).map(i=>[i.alim, n(i.g)])])) : null;
 function comidaPlanCocinada(recId){
   const hoy = hoyISO(), lun = lunesISO(FECHA); if(!recId || lunesISO(hoy)!==lun) return null;
   const iHoy = (new Date(hoy + "T12:00:00").getDay() + 6) % 7;
   /* auditoría 6 (R18-AUD-12): una comida está «cocinada» para ESA receta (un uso antiguo sin receta anotada vale para cualquiera) */
-  const usos = (S.despensa||[]).flatMap(x=>Object.values(x.planUsos||{})).filter(Boolean);
-  const hechas = new Set(usos.map(u=>u.f + "|" + u.ref + "|" + (u.rec || "*")));
+  /* auditoría 9 (R20-AUD-12): … y lo está cuando lo cocinado para ella ALCANZA sus porciones. Antes bastaba una cocción: el almuerzo
+     de 2 porciones cocinado en dos veces de 1 porción mandaba la segunda a la cena (o fuera del plan), el almuerzo quedaba a medias en
+     la compra y la cena aparecía cocinada. Cada cocción se cuenta una vez (coc: id de la cocción, por: porciones cocinadas); un uso
+     antiguo sin porciones anotadas completa la comida, como antes. */
+  const hechas = porcionesCocinadas();
   for(let i = iHoy; i >= 0; i--) for(const fr of (S.prefs.franjas||[])){ const s = slot(i, fr);
-    if(s && s.rec===recId && !s.sobraCasa){ const fe = F3.sumaDias(lun, i), ref = i + "|" + fr; if(!hechas.has(fe + "|" + ref + "|" + recId) && !hechas.has(fe + "|" + ref + "|*")) return {fecha: fe, ref, rec: recId}; } }
+    if(s && s.rec===recId && !s.sobraCasa){ const fe = F3.sumaDias(lun, i), ref = i + "|" + fr, pide = porcionValida(s.porciones) || 1;
+      const hay = n(hechas[fe + "|" + ref + "|" + recId]) + n(hechas[fe + "|" + ref + "|*"]);
+      if(hay < pide - 1e-6) return {fecha: fe, ref, rec: recId, pide, hay}; } }
   return null;
 }
 function descuentaReceta(rec, factor, fecha, delPlan){
   const f = fecha || hoyISO(), hechos = [], faltas = [];   // R6-18: se cocina AHORA → fecha real de hoy
+  const coc = delPlan ? uid() : null, por = R6D(n(factor) * (rec.porciones || 1)), rv = delPlan ? versionReceta(rec) : null;   // auditoría 9 (R20-AUD-12)
   (rec.ing||[]).forEach(i=>{
     let falta = n(i.g)*factor;
     /* QA fase 3 · 4.ª ronda (B4): solo lo DISPONIBLE: lote apto hoy (verificado, ya llegó, no vencido) y sin la parte… (detalle: docs/QA_FASE_3.md) */
@@ -2955,7 +3032,7 @@ function descuentaReceta(rec, factor, fecha, delPlan){
          consumos. Dos equipos que consumen del mismo lote suman sus eventos al sincronizar (en cualquier orden). Un lote que
          llega a cero queda «agotado» (no se borra): su compra y su compromiso se conservan. */
       const ev = registraConsumo(x, usa/div);
-      if(delPlan && ev){ x.planUsos = x.planUsos || {}; x.planUsos[ev] = Object.assign({f: delPlan.fecha, ref: delPlan.ref, g: R6D(usa)}, delPlan.rec ? {rec: delPlan.rec} : {}); }   // R13-AUD B.7; auditoría 6: con la receta
+      if(delPlan && ev){ x.planUsos = x.planUsos || {}; x.planUsos[ev] = Object.assign({f: delPlan.fecha, ref: delPlan.ref, g: R6D(usa)}, delPlan.rec ? {rec: delPlan.rec} : {}, {coc, por, rv}); }   // R13-AUD B.7; auditoría 6: con la receta; auditoría 9: cocción, porciones y versión
       hechos.push(`${Math.round(usa)} g de ${x.nombre}`);
     });
     if(falta > 0.5){ const a = alimento(i.alim); faltas.push(`${Math.round(falta)} g de ${a ? nomCorto(a) : i.alim}`); }   // no había disponible: no se inventa
@@ -3142,7 +3219,7 @@ function vistaCompras(){
       /* QA fase 3 · 3.ª ronda (C1): el mismo motor que Mi semana, Inicio y Presupuesto (pagado + pendiente) */
       const muC = maxSemanaUI(), mx = muC.estado==="sin_dato" ? NaN : maxSemana(), finC = finanzasSemana(isFinite(totalLista) ? {total: totalLista, pendiente, pendienteSinPrecio, sinPrecio, costoMarcado, marcadoSinPrecio} : null), ec = finC.compra;
       const txt = textoFinanzas(finC);
-      return `<div style="font-size:var(--t7);font-weight:700;margin:.2rem 0">${sinPrecio?"≥ ":""}${clp(totalLista)} <span class="chico" style="font-weight:400" data-maximo-estado="${muC.estado}">${textoDeMaximo(muC)}</span></div>
+      return `<div style="font-size:var(--t7);font-weight:700;margin:.2rem 0">${clpAl(totalLista, !!sinPrecio)} <span class="chico" style="font-weight:400" data-maximo-estado="${muC.estado}">${textoDeMaximo(muC)}</span></div>
     <div class="barra" role="img" aria-label="${esc(txt)}"><i class="${ec.estado==="excede"?"exceso":mx && (finC.comprometido||0)>mx*0.9?"cerca":""}" style="width:${mx>0 ? Math.min(100, (finC.comprometido||0)/mx*100) : (mx===0 && (finC.comprometido||0)>0 ? 100 : 0)}%"></i></div>
     <div class="chico"><strong>${esc(txt)}</strong></div>
     ${desgloseFinanzas(finC)}
@@ -3152,14 +3229,18 @@ function vistaCompras(){
     <div class="chico">Comprado: ${(S.compras.marcados||[]).filter(i=>necesita[i]!=null).length} de ${Object.keys(necesita).length}. Lo que marques pasa a tu Despensa.</div>
     ${pendiente > 0 || pendienteSinPrecio ? `<button class="btn sec chica bloque" id="concilia-compra" style="margin-top:.4rem">💳 Ya pagué lo pendiente: anotar cuánto pagué</button>` : ""}
     ${totalLista > 0 && totalLista - usoSemana > 1000 ? `<div class="desglose" style="margin-top:.5rem">
-      <div class="fila sep"><span>Pagas hoy (envases completos)</span><strong>${clp(totalLista)}</strong></div>
-      <div class="fila sep"><span>Se usa esta semana</span><span>≈ ${clp(usoSemana)}</span></div>
+      <div class="fila sep"><span>Pagas hoy (envases completos)</span><strong>${clpAl(totalLista, !!sinPrecio)}</strong></div>
+      <div class="fila sep"><span>Se usa esta semana</span><span>${sinPrecio ? "" : "≈ "}${clpAl(usoSemana, !!sinPrecio)}</span></div>
       <div class="fila sep"><span>Queda en tu despensa para otras semanas</span><span>≈ ${clp(totalLista - usoSemana)}</span></div>
       ${quedan.length ? `<div class="chico" style="margin-top:.25rem">Sobre todo: ${esc([...new Set(quedan.sort((x,y)=>y[1]-x[1]).map(q=>q[0]))].slice(0,4).join(", "))}. Si ya los tienes, anótalos en Despensa y salen de la lista.</div>` : ""}
     </div>
-    ${(()=>{ const pres = n(S.prefs.presupuesto), sobra = totalLista - usoSemana;
+    ${(()=>{ const sobra = totalLista - usoSemana;
       if(sobra < 2000) return "";
-      const pasa = pres > 0 && totalLista > pres, planOk = pres > 0 && usoSemana <= pres;
+      /* auditoría 9 (R20-AUD-14): «dentro de tu presupuesto» sale del motor único (lo que queda tras lo pagado y comprometido), no del
+         monto guardado: con $30.000 pagados y $8.000 comprometidos de $40.000, $4.900 de consumo NO caben «dentro». */
+      /* con la compra de ESTA lista (como el estado de arriba): sin argumento se volvería a calcular la lista dentro de sí misma */
+      const fC = finanzasSemana(isFinite(totalLista) ? {total: totalLista, pendiente, pendienteSinPrecio, sinPrecio, costoMarcado, marcadoSinPrecio} : null), disp = fC.disponible!=null && isFinite(fC.disponible) ? fC.disponible : null;
+      const pasa = fC.estado==="excede", planOk = disp!=null && !sinPrecio && usoSemana <= disp;
       const vacia = !(S.despensa||[]).some(x=>n(x.cantidad)>0 || x.hay);
       return `<div class="consejo" style="margin-top:.5rem">💡 ${pasa && planOk
           ? `Lo que comes esta semana (≈ ${clp(usoSemana)}) está dentro de tu presupuesto. El total lo superan los envases completos: en el supermercado varios productos no vienen en un formato más chico.`
@@ -5682,7 +5763,7 @@ function vistaEstadisticas(){
   if(dias.length){
     const tot = dias.reduce((a,x)=>sumaNut(a,x.t.nut), nutCero()), nd = dias.length;
     const prom = escalaNut(tot, 1/nd);
-    const costo = dias.reduce((a,x)=>a+x.t.costo,0);
+    const costo = dias.reduce((a,x)=>a+x.t.costo,0), costoInc = dias.some(x=>x.t.costoIncompleto);   // auditoría 9 (R20-AUD-13)
     const kM = prom.prot*4 + prom.carb*4 + prom.gras*9;
     const pc = k => kM>0 ? Math.round(k/kM*100) : 0;
     const {g, comidas} = gruposSemana();
@@ -5735,13 +5816,13 @@ function vistaEstadisticas(){
         ${NUTS.map(([k,et,u])=>{ const l = aporte(k); return l.length ? `<div class="fila sep" style="margin:.3rem 0;align-items:flex-start"><strong>${et}</strong><span class="chico" style="text-align:right">${l.map(([a,v])=>`${esc(a.nombre.split(",").slice(0,2).join(","))} ${r0(v).toLocaleString("es-CL")} ${u}`).join("<br>")}</span></div>` : ""; }).join("")}
         <hr>`; })()}
     <h3>Costo</h3>
-    <div class="fila sep"><span>Semana completa (todo el hogar)</span><strong>${clp(costo)}</strong></div>
+    <div class="fila sep"><span>Semana completa (todo el hogar)</span><strong>${clpAl(costo, costoInc)}</strong></div>
     ${(()=>{ const nC = DIAS.reduce((a,_,i)=>a + S.prefs.franjas.filter(f=>{ const sl = slot(i,f); return sl && sl.sobraDe==null; }).length, 0);
-      return nC ? `<div class="fila sep"><span>Costo promedio por comida (por persona)</span><strong>${clp(costo/nC/ph)}</strong></div>` : ""; })()}
-    <div class="fila sep"><span>Por persona al día</span><strong>${clp(costo/nd/ph)}</strong></div>
+      return nC ? `<div class="fila sep"><span>Costo promedio por comida (por persona)</span><strong>${clpAl(costo/nC/ph, costoInc)}</strong></div>` : ""; })()}
+    <div class="fila sep"><span>Por persona al día</span><strong>${clpAl(costo/nd/ph, costoInc)}</strong></div>
     ${costo>0 ? `<div class="fila sep"><span>Proteína por cada $1.000</span><strong>${minimo(prom,"prot")}${r1(prom.prot*nd*ph/costo*1000).toString().replace(".",",")} g</strong></div>
     <div class="fila sep"><span>Calorías por cada $1.000</span><strong>${minimo(prom,"kcal")}${r0(prom.kcal*nd*ph/costo*1000)} kcal</strong></div>` : ""}
-    <div class="chico">Presupuesto semanal: ${clp(S.prefs.presupuesto)}.</div>
+    <div class="chico">Presupuesto semanal: ${(()=>{ const mu = maxSemanaUI(); return mu.estado==="sin_limite" ? "sin límite" : mu.estado==="sin_dato" ? "sin configurar" : mu.texto; })()}.</div>
     ${(()=>{ let tot = 0, falta = 0, k = 0;
       DIAS.forEach((_,d)=>S.prefs.franjas.forEach(f=>{ const sl = slot(d,f); if(!sl || sl.sobraDe!=null) return; const r = receta(sl.rec); if(!r) return;
         const ce = costoEnergiaReceta(r); if(!ce.min) return; k++; if(ce.costo==null) falta++; else tot += ce.costo; }));
@@ -6572,7 +6653,7 @@ function vistaPresupuesto(){
   const muP = maxSemanaUI(), sinDatoP = muP.estado==="sin_dato";   // R12-09
   const maxS = maxSemana(), pres = maxS==null ? 0 : maxS, res = reservaSemanal(), obj = isFinite(res) && !sinDatoP ? pres*(1-res/100) : null;
   const eqMax = k => sinDatoP ? "sin configurar" : maxS==null ? "sin límite" : clp(pres*k);
-  const plan = totalesSemana().costo, lun = lunesISO(FECHA);
+  const tsP = totalesSemana(), plan = tsP.costo, planInc = tsP.costoIncompleto, lun = lunesISO(FECHA);   // auditoría 9 (R20-AUD-13)
   const gs = gastos().slice().sort((a,b)=> a.fecha<b.fecha ? 1 : -1);
   const deSemana = l => pagosConfirmados(l, F3.sumaDias(l, 6)).pagado;   // pagos conciliados (una boleta = una vez)
   const gastado = deSemana(lun), queda = pres - gastado;
@@ -6587,7 +6668,7 @@ function vistaPresupuesto(){
   return `<button class="btn gris chica" data-ir="semana" style="margin-bottom:.6rem">‹ Mi semana</button>
   <div class="tarjeta"><h2>💰 Esta semana</h2>
     <div class="fila sep"><span>Máximo semanal</span><strong data-maximo-estado="${muP.estado}">${muP.texto}</strong></div>
-    <div class="fila sep"><span>Reserva (${res}%)${res===0 && S.prefs.presOrigen ? " · ya apartada en el mes" : ""}</span><span data-reserva-monto="${obj==null ? "" : sp.reserva ?? Math.round(pres-obj)}" data-fin-reserva="${obj==null ? "" : sp.reserva ?? ""}">${sinDatoP ? "sin configurar" : obj==null ? "inválida (no verificable)" : clp(sp.reserva ?? pres-obj)}</span></div>
+    <div class="fila sep"><span>Reserva (${res}%)${res===0 && S.prefs.presOrigen ? " · ya apartada en el mes" : ""}</span><span data-reserva-monto="${obj==null ? "" : sp.reserva ?? Math.round(pres-obj)}" data-fin-reserva="${obj==null ? "" : sp.reserva ?? ""}">${sinDatoP ? "sin configurar" : maxS==null ? "no aplica (sin límite)" : obj==null ? "inválida (no verificable)" : clp(sp.reserva ?? pres-obj)}</span></div>
     ${maxSemanaInfo(lun).origen==="sin_dato" ? `<div class="aviso" data-max-sin-dato>No tienes anotado un máximo semanal: no puedo decir si la compra cabe (no lo tomo como $0 ni como «sin límite»). Anótalo en «Presupuesto semanal».</div>` : ""}
     ${(()=>{ const o = S.prefs.presOrigen; if(!o || o.monto!==S.prefs.presupuesto || S.prefs.sinLimite) return "";
       const det = (o.partes||[]).map(p=>`${MESES[Number(p.ym.slice(5))-1]} ${clp(p.monto)}`).join(" + ");
@@ -6595,9 +6676,9 @@ function vistaPresupuesto(){
       if(mi.monto==null) return `<div class="aviso" data-max-falta="${esc((mi.falta||[]).join(","))}">No hay máximo para esta semana: falta el presupuesto de ${esc((mi.falta||[]).join(", "))}. No uso el máximo antiguo.</div>`;
       return o.lunes && o.lunes!==lun ? `<div class="aviso" data-origen-otra="${esc(o.lunes)}" data-max-recalculado="${mi.monto}">El máximo se tomó en la semana del ${fechaCorta(o.lunes)}; para esta semana lo recalculé desde los presupuestos mensuales: ${clp(mi.monto)}.</div>`
         : `<div class="chico" data-origen-max="${esc(det)}">Máximo tomado de los presupuestos mensuales${det ? ": "+esc(det) : ""}.</div>`; })()}
-    <div class="fila sep"><span>Presupuesto operativo (sin la reserva)</span><strong data-operativo="${obj==null ? "" : sp.operativo ?? Math.round(obj)}" data-fin-operativo="${obj==null ? "" : sp.operativo ?? ""}">${sinDatoP ? "sin configurar (no verificable)" : obj==null ? "no verificable" : clp(sp.operativo ?? obj)}</strong></div>
+    <div class="fila sep"><span>Presupuesto operativo (sin la reserva)</span><strong data-operativo="${obj==null ? "" : sp.operativo ?? Math.round(obj)}" data-fin-operativo="${obj==null ? "" : sp.operativo ?? ""}">${sinDatoP ? "sin configurar (no verificable)" : maxS==null ? "sin límite" : obj==null ? "no verificable" : clp(sp.operativo ?? obj)}</strong></div>
     <hr>
-    <div class="fila sep"><span>Costo del plan</span><strong>${clp(plan)}</strong></div>${barra(plan, pres)}
+    <div class="fila sep"><span>Costo del plan</span><strong>${clpAl(plan, planInc)}</strong></div>${barra(plan, pres)}
     <div class="fila sep" style="margin-top:.5rem"><span>Gastado (desde el lunes ${fechaCorta(lun)})</span><strong>${clp(gastado)}</strong></div>${barra(gastado, pres)}
     <div id="saldo-semana" style="margin-top:.5rem">
       <div class="fila sep"><span>Pagado (confirmado)</span><strong data-pagado="${sp.pagado}">${clp(sp.pagado)}</strong></div>
@@ -6622,9 +6703,9 @@ function vistaPresupuesto(){
   ${tarjetaPresMes()}
   ${tarjetaPanelSemana(sinDatoP || maxS==null ? null : pres, gastado, muP)}
   <div class="tarjeta"><h2>📆 Equivalencias</h2>
-    <div class="fila sep"><span>Al día</span><span>${eqMax(1/7)} máximo · plan ${clp(plan/7)}</span></div>
-    <div class="fila sep"><span>A la quincena</span><span>${eqMax(2)} máximo · plan ${clp(plan*2)}</span></div>
-    <div class="fila sep"><span>Al mes (30 días)</span><span>${eqMax(30/7)} máximo · plan ${clp(plan*30/7)}</span></div>
+    <div class="fila sep"><span>Al día</span><span>${eqMax(1/7)} máximo · plan ${clpAl(plan/7, planInc)}</span></div>
+    <div class="fila sep"><span>A la quincena</span><span>${eqMax(2)} máximo · plan ${clpAl(plan*2, planInc)}</span></div>
+    <div class="fila sep"><span>Al mes (30 días)</span><span>${eqMax(30/7)} máximo · plan ${clpAl(plan*30/7, planInc)}</span></div>
     ${comidas ? `<div class="fila sep"><span>Por persona por comida</span><strong>${clp(plan/comidas/ph)}</strong></div>
     <div class="fila sep"><span>Por persona al día</span><strong>${clp(plan/Math.max(1,conComida)/ph)}</strong></div>` : ""}
     <div class="chico" style="margin-top:.3rem">Las equivalencias multiplican la semana; no consideran ofertas ni compras grandes.</div></div>
@@ -7004,7 +7085,9 @@ function combinaSync(k, recs, rem){
         conflictos.push({k, c, borrado:true, gana: g.s, pierde: vivo.s, valor: vivo.v}); } }
     /* 6.ª ronda (R5-11 lotes: se suman sus consumos) · R5-07 (boletas: se unen sus EVENTOS) · 7.ª ronda (R6-25 compromisos:
        se unen sus pagos). 9.ª ronda (R8-01): las tres reglas viven en uneVersiones (la MISMA que usan las pestañas) */
-    if(g.vivo && !esSeguridad(k, c)){ const o = cands.find(x=>x!==g && x.vivo && x.v && JSON.stringify(x.v)!==JSON.stringify(g.v)); const v = o ? uneVersiones(k, c, g.v, o.v) : undefined;
+    if(g.vivo && !esSeguridad(k, c)){ const o = cands.find(x=>x!==g && x.vivo && x.v && JSON.stringify(x.v)!==JSON.stringify(g.v));
+      /* auditoría 9 (R20-AUD-11): un lote se une con la MISMA unión de registro que las pestañas (con la versión de partida si se conoce) */
+      const v = !o ? undefined : k==="despensa" ? uneRegistro(k, c, (SYNC.baseV && SYNC.baseV[k] || {})[c], g.v, o.v) : uneVersiones(k, c, g.v, o.v);
       if(v!==undefined && JSON.stringify(v)!==JSON.stringify(g.v)){ SYNC.L = n(SYNC.L) + 1; g = {s:[SYNC.L, equipoSync()], v, vivo:true, local:true, unido:true}; } }
     const remS = rr[c] ? [rr[c][0], rr[c][1]] : rb[c] || null;
     if(!remS || remS[0]!==g.s[0] || String(remS[1])!==String(g.s[1])) subir = true;   // el servidor no tiene esta versión
@@ -7027,7 +7110,7 @@ function combinaSync(k, recs, rem){
    Devuelve undefined si el registro no tiene regla (dato común: decide quien llama). */
 function uneVersiones(k, c, a, b){
   if(esSeguridad(k, c)) return uneSeguridad(c, a, b);
-  if(k==="despensa" && a && b && b.base) return uneLote(a, b);
+  if(k==="despensa" && a && b && (a.base || b.base)) return uneLote(a, b);   // auditoría 9 (R20-AUD-11): también si solo UNA copia tiene historial
   if(k==="prefs" && String(c).startsWith("l:gastos:")) return uneGasto(a, b);
   if(k==="compras" && String(c).startsWith("l:compromisos:")) return uneCompromiso(a, b);
   return undefined;
@@ -7093,7 +7176,9 @@ function uneRegistro(k, c, base, m, o){
   let m2 = m, o2 = o;
   if(base!==undefined && esObjSimple(base) && esObjSimple(m) && esObjSimple(o)){
     const crit = camposSeg(k, c) || [], todos = [...new Set([...Object.keys(base), ...Object.keys(m), ...Object.keys(o)])];
-    const cambia = x => new Set(todos.filter(f=>!eq(x[f], base[f]))), cM = cambia(m), cO = cambia(o);
+    /* auditoría 9 (AUD9-N3): un campo AUSENTE y uno en null son el mismo dato desconocido (el formulario guarda «vence: null» si se deja
+       vacío): pasar de uno a otro no es un cambio; si se contara, el otro equipo «perdería» su cambio real de ese campo sin aviso */
+    const cambia = x => new Set(todos.filter(f=>!eq(x[f], base[f]) && !(x[f]==null && base[f]==null))), cM = cambia(m), cO = cambia(o);
     /* lo que una resolución explícita de ESTE lado decidió (el conflicto y sus campos) */
     const decide = (x, cx) => { const s = new Set(); Object.entries(CONF_CAMPOS()).forEach(([cf, fs])=>{ if(cx.has(cf) && F3.confVivo(base[cf]) && x[cf] && x[cf].estado==="resuelto"){ s.add(cf); fs.forEach(f=>s.add(f)); } }); return s; };
     const dM = decide(m, cM), dO = decide(o, cO), retenidos = [];
@@ -7103,6 +7188,9 @@ function uneRegistro(k, c, base, m, o){
     m2 = Object.assign({}, m); o2 = Object.assign({}, o);
     todos.forEach(f=>{
       const copia = (de, a, cx, dx, cy) => { if(!cx.has(f) || cy.has(f)) return;
+        /* auditoría 9 (R20-AUD-11): en un lote, lo que es inventario (base, consumos, cantidad, vínculos con el plan…) no se pliega campo a
+           campo (la cantidad sale de la base y sus eventos): lo une uneLote. Se pliegan solo lugar, vence, nombre, precio y demás */
+        if(k==="despensa" && LOTE_INV.includes(f)) return;
         /* edad o etapa que CRUZA la frontera de protección (adulto ↔ menor, embarazo/lactancia ↔ ninguna): no se pliega;
            la une uneVersiones, que conserva la más protectora y ANOTA los dos valores (edadConflicto / etapaConflicto,
            8.ª ronda R7-01). Un cambio que no cruza la frontera (9 → 10 años) se pliega como cualquier otro campo. */
@@ -7255,7 +7343,9 @@ function baseSync(k, valores){ const o = {}; Object.entries((SYNC.est||{})[k]||{
   /* 10.ª ronda (R9-01/R9-02): también el VALOR que tiene el servidor de cada registro de seguridad (alimentos, integrantes):
      es la versión de partida con la que uneRegistro suma los campos que cambió solo un equipo sin perder una restricción.
      Solo se guarda si coincide con el sello (si el valor no se conoce, la unión es la conservadora sin suma de campos). */
-  const bv = {}; if(valores) Object.entries(valores).forEach(([c, v])=>{ if(camposSeg(k, c) && esObjSimple(v) && (SYNC.est[k]||{})[c] && SYNC.est[k][c][0]===hashTxt(JSON.stringify(v))) bv[c] = JSON.parse(JSON.stringify(v)); });
+  /* auditoría 9 (R20-AUD-11): y de cada lote de la despensa, para que la sincronización sume (como las pestañas) el lugar que cambió un
+     equipo y el consumo que registró el otro; antes ganaba la versión con el sello mayor y el otro cambio se perdía sin aviso */
+  const bv = {}; if(valores) Object.entries(valores).forEach(([c, v])=>{ if((camposSeg(k, c) || k==="despensa") && esObjSimple(v) && (SYNC.est[k]||{})[c] && SYNC.est[k][c][0]===hashTxt(JSON.stringify(v))) bv[c] = JSON.parse(JSON.stringify(v)); });
   (SYNC.baseV = SYNC.baseV||{})[k] = bv; if(!Object.keys(bv).length) delete SYNC.baseV[k]; }
 /* QA fase 3 · 4.ª ronda (B3): la MISMA boleta (misma identidad, g.ref) anotada en dos equipos con id distinto queda… (detalle: docs/QA_FASE_3.md) */
 const nCorrecciones = g => (g.historial||[]).filter(h=>h && h.tipo==="corrección").length;
@@ -7381,19 +7471,9 @@ function importaDinero(d, prefsAntes, comprasAntes){
    compra real hecha con la boleta perdía su marca y el vínculo con el pago al recargar (y volvía a la compra pendiente). */
 const compromisoDeMarca = c => !!c && !!c.alim;
 function masConsumido(a, b){
-  if(a && b && a.base && b.base){ try{ return uneLote(a, b); }catch(e){} }
-  /* 14.ª ronda (R13-AUD D.23): si solo UNA copia tiene el historial de consumos (base + eventos, p. ej. la otra viene de una versión
-     anterior), se conserva ese historial y su vínculo con el plan; antes se elegía la copia por la cantidad y el historial se perdía.
-     Si la copia sin historial dice que queda MENOS (o que se agotó), hay evidencia contradictoria: la cantidad queda POR REVISAR
-     (no se usa como stock) con las dos versiones a la vista. */
-  if(a && b && typeof a==="object" && typeof b==="object" && (!!a.base)!==(!!b.base) && (!a.alim || !b.alim || a.alim===b.alim)){
-    const hc = a.base ? a : b, sc = hc===a ? b : a, r = JSON.parse(JSON.stringify(hc));
-    if(sc.planUsos) r.planUsos = Object.assign({}, sc.planUsos, r.planUsos || {});
-    const agz = x => agotadoLote(x) || (x.agotado && !(n(x.cantidad) > 0)), num = x => x.cantidad!=null && isFinite(Number(x.cantidad)) ? Number(x.cantidad) : null;
-    const cs = agz(sc) ? 0 : num(sc), ch = agz(r) ? 0 : num(r);
-    if(cs!=null && ch!=null && cs < ch - 1e-6){ r.revisarCantidad = [cs, ch]; r.versionesCantidad = [{c: cs, cantidad: cs, unidad: sc.unidad || null, sinHistorial: true}, {c: ch, cantidad: ch, unidad: r.unidad || null, consumos: Object.assign({}, r.consumos || {})}];
-      r.revisarHistorial = {motivo: "una copia de este lote dice que queda menos, pero no trae su historial de consumos: revisa cuánto queda", desde: hoyISO()}; }
-    return r; }
+  /* 14.ª ronda (R13-AUD D.23) · auditoría 9 (R20-AUD-11): si alguna copia tiene historial (base + eventos) manda la regla única de
+     uneLote (con la copia sin historial: uneLoteSinBase). Solo dos copias SIN historial se eligen por la cantidad, como antes. */
+  if(a && b && typeof a==="object" && typeof b==="object" && (a.base || b.base)){ try{ return uneLote(a, b); }catch(e){} }
   const ag = x => !!x && (agotadoLote(x) || (x.agotado && !(n(x.cantidad) > 0)));
   if(ag(a) !== ag(b)) return ag(a) ? a : b;
   const ca = a && a.cantidad!=null && isFinite(Number(a.cantidad)) ? Number(a.cantidad) : null, cb = b && b.cantidad!=null && isFinite(Number(b.cantidad)) ? Number(b.cantidad) : null;
@@ -8425,9 +8505,11 @@ function gastoDiasSemana(){
   const hoy = indiceHoy();
   return DIAS.map((dd,i)=>{
     const fecha = fechaDiaSemana(i), nombres = new Set(S.prefs.franjas.map(f=>{ const s = slot(i,f), r = s && receta(s.rec); return r ? r.nombre : null; }).filter(Boolean));
-    let delPlan = 0, extra = 0;
-    registroDe(fecha).forEach(r=>{ if(nombres.has(r.nombre)) delPlan += n(r.costo); else extra += n(r.costo); });
-    return {i, fecha, plan: totalesDia(i).costo, delPlan, extra, hoy: i===hoy};
+    let delPlan = 0, extra = 0, incP = false, incE = false;   // auditoría 9 (R20-AUD-13): lo anotado sin precio no es $0
+    registroDe(fecha).forEach(r=>{ const sin = r.costo==null || !isFinite(Number(r.costo)) || !!r.costoIncompleto, v = r.costo==null ? 0 : n(r.costo);
+      if(nombres.has(r.nombre)){ delPlan += v; if(sin) incP = true; } else { extra += v; if(sin) incE = true; } });
+    const tp = totalesDia(i);
+    return {i, fecha, plan: tp.costo, planInc: tp.costoIncompleto, delPlan, extra, incP, incE, hoy: i===hoy};
   });
 }
 function graficoGastoDias(dias, tope){
@@ -8446,16 +8528,25 @@ function graficoGastoDias(dias, tope){
     <line x1="0" x2="${W}" y1="${base}" y2="${base}" class="gd-base"/></svg>`;
 }
 function tarjetaGastoHoy(){
-  const dias = gastoDiasSemana(), h = dias.find(d=>d.hoy), pres = n(S.prefs.presupuesto), tope = pres>0 ? pres/7 : 0;
-  const gastado = h.delPlan + h.extra;
-  const estado = !(tope>0) ? "" : gastado > tope ? `<span class="pastilla aviso">${clp(gastado-tope)} sobre el tope</span>`
-    : `<span class="pastilla ok">te quedan ${clp(tope-gastado)}</span>`;
+  /* auditoría 9 (R20-AUD-14): el tope diario y lo que queda salen del MISMO motor que Semana, Compras y Presupuesto (finanzasSemana).
+     Antes: tope = S.prefs.presupuesto / 7 aunque la persona eligiera «sin límite» o el máximo viniera de los meses, y «te quedan $5.714»
+     con la semana ya $3.000 sobre el máximo (lo pagado y comprometido no contaba). */
+  const dias = gastoDiasSemana(), h = dias.find(d=>d.hoy), fS = finanzasSemana(), opS = fS.operativo!=null && isFinite(fS.operativo) ? fS.operativo : null, tope = opS!=null && opS>0 ? opS/7 : 0;
+  const gastado = h.delPlan + h.extra, gInc = h.incP || h.incE;
+  /* auditoría 9 (R20-AUD-13): con algo anotado sin precio, lo gastado es un mínimo: se dice cuánto se pasa (al menos) o que no se sabe
+     cuánto queda; nunca «te quedan $X» como si fuera exacto */
+  const quedaHoy = tope - gastado, capS = fS.saldo!=null && isFinite(fS.saldo) && fS.saldo < quedaHoy;
+  const estado = fS.estado==="excede" ? `<span class="pastilla mal" data-semana-excede="${fS.excesoMin||0}">la semana ya supera tu máximo en ${fS.exacto ? "" : "al menos "}${clp(fS.excesoMin)} (lo pagado, comprometido y por comprar)</span>`
+    : !(tope>0) ? "" : gastado > tope ? `<span class="pastilla aviso">${gInc ? "al menos " : ""}${clp(gastado-tope)} sobre el tope</span>`
+    : gInc ? `<span class="pastilla aviso" data-gasto-incompleto="1">hay comidas sin precio: no se sabe cuánto te queda</span>`
+    : capS ? `<span class="pastilla ${fS.exacto ? "ok" : "aviso"}" data-queda-semana="${Math.max(0, Math.round(fS.saldo))}">te quedan ${fS.exacto ? "" : "como mucho "}${clp(Math.max(0, fS.saldo))} en la semana</span>`
+    : `<span class="pastilla ${fS.exacto ? "ok" : "aviso"}">te quedan ${fS.exacto ? "" : "como mucho "}${clp(quedaHoy)}</span>`;
   return `<div class="tarjeta gasto-hoy">
     <div class="fila" style="gap:.7rem;align-items:center">${monedaPixel(44)}
       <div class="crece"><div class="chico">Gastado hoy en comida</div>
-        <div style="font-size:var(--t7);font-weight:800;line-height:1.1">${clp(gastado)}${tope>0 ? ` <span class="chico" style="font-weight:400">de ${clp(tope)} al día</span>` : ""}</div></div></div>
+        <div style="font-size:var(--t7);font-weight:800;line-height:1.1">${clpAl(gastado, gInc)}${tope>0 ? ` <span class="chico" style="font-weight:400">de ${clp(tope)} al día</span>` : ""}</div></div></div>
     ${graficoGastoDias(dias, tope)}
-    <div class="gd-ley chico"><span><i class="c-hecho"></i>Del plan ${clp(h.delPlan)}</span><span><i class="c-extra"></i>Extra ${clp(h.extra)}</span><span><i class="c-plan"></i>Plan de hoy ${clp(h.plan)}</span></div>
+    <div class="gd-ley chico"><span><i class="c-hecho"></i>Del plan ${clpAl(h.delPlan, h.incP)}</span><span><i class="c-extra"></i>Extra ${clpAl(h.extra, h.incE)}</span><span><i class="c-plan"></i>Plan de hoy ${clpAl(h.plan, h.planInc)}</span></div>
     <div style="text-align:center;margin-top:.4rem">${estado}</div>
     <div class="chico" style="margin-top:.35rem">Se calcula con lo que anotas que comiste, a los precios de tu lista. Lo que no está en tu plan de hoy cuenta como extra.</div>
   </div>`;
@@ -8533,7 +8624,11 @@ function vistaInicio(){
   const pres = n(S.prefs.presupuesto);
   /* QA fase 3: lo que se paga = compra estimada (envases completos, sin lo de tu despensa); sin topes con Math.min */
   const cmpH = compraEstimadaSemana(); tot.costo = cmpH ? cmpH.total : cajaSemana();
-  const muH = maxSemanaUI(), maxH = muH.estado==="sin_dato" ? NaN : maxSemana(), pct = maxH>0 ? Math.min(100,(tot.costo/maxH)*100) : (maxH===0 && tot.costo>0 ? 100 : 0);
+  const muH = maxSemanaUI(), maxH = muH.estado==="sin_dato" ? NaN : maxSemana();
+  /* auditoría 9 (R20-AUD-14): la barra y el texto de «Compra de la semana» salen del motor único: lo pagado + comprometido + por comprar
+     frente al máximo operativo. Antes comparaba solo lo que falta comprar ($5.000 de $40.000, 12 %) con la semana ya $3.000 sobre el máximo. */
+  const fH = finanzasSemana(cmpH), usoH = fH.totalComprometido, opH = fH.operativo!=null && isFinite(fH.operativo) ? fH.operativo : null, yaH = (fH.pagado||0) + (fH.marcadoSinPago||0);
+  const pct = usoH==null ? 0 : opH>0 ? Math.min(100,(usoH/opH)*100) : (opH===0 && usoH>0 ? 100 : 0);
   const vence = despensaPorVencer(3);
   let html = `<div class="saludo">${saludo} 👋</div>` + tarjetaAnillos() + `<div class="msg-dia">${esc(mensajeDelDia())}</div>` + tarjetaGastoHoy();
   if(!bv.hecho) html += `<div class="tarjeta destacada">
@@ -8557,9 +8652,10 @@ function vistaInicio(){
   <div class="grid2">
     <div class="tarjeta ajustada" data-ir="semana" style="cursor:pointer">
       <div class="chico">Compra de la semana</div>
-      <div style="font-size:var(--t5);font-weight:700">${cmpH && cmpH.sinPrecio ? "≥ " : ""}${clp(tot.costo)}</div>
-      <div class="barra"><i class="${maxH!=null && tot.costo>maxH?"exceso":maxH!=null && tot.costo>maxH*0.9?"cerca":""}" style="width:${pct}%"></i></div>
-      <div class="chico" data-maximo-estado="${muH.estado}">${muH.estado==="sin_limite" ? "sin límite" : muH.estado==="sin_dato" ? "Presupuesto sin configurar" : "de "+muH.texto}${!cmpH ? " · no verificable" : cmpH.sinPrecio ? " · estimación incompleta" : ""}</div>
+      <div style="font-size:var(--t5);font-weight:700">${clpAl(tot.costo, !!(cmpH && cmpH.sinPrecio))}</div>
+      <div class="barra"><i class="${fH.estado==="excede"?"exceso":opH!=null && usoH!=null && usoH>opH*0.9?"cerca":""}" style="width:${pct}%"></i></div>
+      <div class="chico" data-maximo-estado="${muH.estado}" data-inicio-estado="${esc(fH.estado)}" data-inicio-total="${usoH ?? ""}" data-inicio-exceso="${fH.excesoMin||0}">${muH.estado==="sin_limite" ? "sin límite" : muH.estado==="sin_dato" ? "Presupuesto sin configurar"
+        : (yaH > 0 && usoH!=null ? `con lo ya pagado y comprometido: ${fH.exacto ? "" : "≥ "}${clp(usoH)} ` : "") + "de " + clp(opH!=null ? opH : maxH)}${fH.estado==="excede" ? ` · supera en ${fH.exacto ? "" : "al menos "}${clp(fH.excesoMin)}` : !cmpH ? " · no verificable" : cmpH.sinPrecio || !fH.exacto ? " · estimación incompleta" : ""}</div>
     </div>
     <div class="tarjeta ajustada" data-ir="despensa" style="cursor:pointer">
       <div class="chico">Despensa</div>
@@ -8794,6 +8890,12 @@ function vistaDespensa(){
   /* auditoría 6 (R18-AUD-11): un lote con consumos que superan lo que había (dos equipos usaron el mismo lote) o con la cantidad en
      conflicto NO se esconde aunque quede en 0: se muestra «por revisar» con lo registrado, para que la persona lo confirme */
   const porRevisarLote = x => !!(x && (n(x.excesoConsumo) > 0 || x.revisarCantidad || x.revisarId));
+  /* auditoría 9 (R20-AUD-10/12): lo cocinado para el plan, lo que está EN DISPUTA y lo consumido fuera del plan, por separado */
+  const lineaCuentas = x => { if(!x || x.tipo==="sobra" || !x.alim) return ""; const c = cuentasLote(x), f = g => Math.round(g) + " g", p = [];
+    if(c.planG > 0) p.push("cocinado para el plan: " + f(c.planG));
+    if(c.disputaG > 0) p.push(`<strong>en disputa: ${f(c.disputaG)}</strong> (no cubre el plan hasta que confirmes cuánto queda)`);
+    if(c.fueraG > 0) p.push("fuera del plan: " + f(c.fueraG));
+    return p.length ? `<div class="chico" data-cuentas-lote="${esc(x.id)}">${p.join(" · ")}</div>` : ""; };
   const lista = (S.despensa||[]).filter(x=>(!agotadoLote(x) || porRevisarLote(x)) && (!DESP_LUGAR || (x.lugar||"despensa")===DESP_LUGAR)).slice().sort((a,b)=>{
     const x = diasHasta(a.vence), y = diasHasta(b.vence);
     if(x===null && y===null) return a.nombre.localeCompare(b.nombre,"es");
@@ -8821,7 +8923,7 @@ function vistaDespensa(){
       <div class="crece" data-edita-desp="${esc(x.id)}" style="cursor:pointer">
         <div class="tit">${esc(x.nombre)}</div>
         <div class="chico">${x.tipo!=="sobra" && x.alim ? (F3.estadoLote(x)==="verificado" ? "" : `<span class="pastilla aviso" data-lote-estado="${F3.estadoLote(x)}">${F3.estadoLote(x)==="no_verificado" ? "no sé si sirve" : "sin confirmar"}</span> `) : ""}${x.desde && x.desde > FECHA ? `<span class="pastilla">llega el ${fechaCorta(x.desde)}</span> ` : ""}${n(x.reservadoG)>0 ? `<span class="pastilla">${r0(x.reservadoG)} g apartados</span> ` : ""}${porRevisarLote(x) ? `<span class="pastilla aviso" data-lote-revisar="${esc(x.id)}">cantidad por revisar${n(x.excesoConsumo) > 0 ? `: se anotaron ${esc(String(R6D(x.excesoConsumo)).replace(".",","))} ${esc(x.unidad||"")} más de lo que había (${Object.keys(x.consumos||{}).length} consumos, quizás desde dos equipos)` : ""}; no se usa como disponible</span> ` : ""}${x.cantidad==null ? "cantidad sin anotar" : esc(String(x.cantidad).replace(".",","))+" "+esc(x.unidad||"")} ${etiquetaVence(x.vence)}${x.abierto ? ` <span class="pastilla">abierto ${fechaCorta(x.abierto)}</span>` : ""}${x.precio ? ` · ${clp(x.precio)}${x.tienda ? " en "+esc(x.tienda) : ""}` : ""}</div>
-        ${lineaConserva(x)}
+        ${lineaCuentas(x)}${lineaConserva(x)}
       </div>
       ${x.tipo!=="sobra" && x.alim && F3.estadoLote(x)!=="verificado" ? `<button class="btn sec chica" data-desp-confirma="${esc(x.id)}" aria-label="Confirmar ${esc(x.nombre)}">Confirmar</button>` : ""}
       <button class="btn peligro chica" data-quita-desp="${esc(x.id)}" aria-label="Quitar ${esc(x.nombre)}">Quitar</button>
@@ -8926,6 +9028,8 @@ function modalDespensa(id){
       <div><label>Cantidad (opcional)</label><input id="de-cant" type="text" inputmode="decimal" placeholder="Ej.: 1,5" value="${it.cantidad==null?"":esc(it.cantidad)}"></div>
       <div><label>Unidad</label><select id="de-uni">${UNIDADES.map(u=>`<option ${u===it.unidad?"selected":""}>${u}</option>`).join("")}</select></div>
     </div>
+    ${it.id!=null && (it.revisarCantidad || n(it.excesoConsumo) > 0) ? `<label class="chico" for="de-confirma-cant" style="display:flex;gap:.4rem;align-items:flex-start;margin-top:.4rem"><input type="checkbox" id="de-confirma-cant" style="width:auto;margin-top:.15rem">
+      <span>La cantidad está <strong>por revisar</strong>${(it.versionesCantidad||[]).length > 1 ? ` (una versión dice ${(it.versionesCantidad||[]).map(v=>esc(String(R6D(n(v.cantidad))).replace(".",",")) + " " + esc(v.unidad || it.unidad || "")).join(" y otra ")})` : n(it.excesoConsumo) > 0 ? ` (se anotaron ${esc(String(R6D(it.excesoConsumo)).replace(".",","))} ${esc(it.unidad||"")} más de lo que había)` : ""}. Confirmo que queda lo que anoté arriba.</span></label>` : ""}
     <label>Vence (opcional)</label><input id="de-vence" type="date" value="${esc(it.vence||"")}">
     <label>Dónde lo guardas</label>
     <div class="chips" id="de-lugar">${LUGARES.map(([k,ic,t])=>`<button type="button" data-l="${k}" class="${(it.lugar||"despensa")===k?"on":""}">${ic} ${t}</button>`).join("")}</div>
@@ -8961,7 +9065,11 @@ function modalDespensa(id){
       verificado: $("#de-estado").value==="si" ? true : $("#de-estado").value==="no" ? false : it.verificado,
       reservadoG: n($("#de-reserva").value)>0 ? Math.round(n($("#de-reserva").value)) : null, desde: $("#de-desde").value || null});
     /* R6-23: la corrección a mano crea una base nueva que recuerda la anterior (o la implícita) y los consumos conocidos */
-    if(d.cantidad!==it.cantidad || d.unidad!==it.unidad){ corrigeCantidadLote(it, d); delete d.revisarCantidad; delete d.versionesCantidad; if(n(d.cantidad) > 0) delete d.agotado; }
+    /* auditoría 9 (R20-AUD-10): un lote POR REVISAR se resuelve cuando la persona anota otra cantidad o CONFIRMA la que se ve (casilla).
+       Antes solo una cantidad distinta lo resolvía: quien revisaba y veía que sí quedaban esos 20 g no tenía cómo confirmarlo y el lote
+       seguía por revisar (y su consumo en disputa) para siempre. Guardar otro cambio (lugar, vence) sin la casilla no lo resuelve. */
+    const confirma = !!($("#de-confirma-cant") && $("#de-confirma-cant").checked) && d.cantidad!=null;
+    if(d.cantidad!==it.cantidad || d.unidad!==it.unidad || confirma){ corrigeCantidadLote(it, d); delete d.revisarCantidad; delete d.versionesCantidad; delete d.revisarHistorial; if(n(d.cantidad) > 0) delete d.agotado; }
     S.despensa = (S.despensa||[]).filter(x=>x.id!==d.id).concat(d);
     guardar("despensa"); cierraModal(); render();
   });
@@ -11071,7 +11179,7 @@ function cotizaPlan(plan){
   const out = {consumo:null, caja:null, desembolso:null, desembolsoSinPrecio:null, compraTotal:null, cmp:null, motivo:null, contrato:"cotizaPlan"};
   S.plan = plan || {}; SIMULA_PLAN++; CALCULANDO_LISTA++;
   try{
-    try{ out.consumo = Math.round(totalesSemana().costo); }catch(e){}
+    try{ const ts = totalesSemana(); out.consumo = Math.round(ts.costo); if(ts.costoIncompleto) out.consumoIncompleto = true; }catch(e){}
     try{ out.caja = Math.round(cajaSemana(S.plan)); }catch(e){}
     if(!Object.keys(ingredientesSemana()).length){ out.desembolso = 0; out.desembolsoSinPrecio = 0; out.compraTotal = 0; out.cmp = {total:0, sinPrecio:0, pendiente:0, pendienteSinPrecio:0, costoMarcado:{}, marcadoSinPrecio:[]}; }
     else { LISTA_ULT = null; vistaCompras(); const l = LISTA_ULT;
@@ -11144,7 +11252,8 @@ function resumenVivo(u){
    comparación con la semana sin presión de precio (eso solo lo hace «Armar»). */
 function revalidaPlan(origen){
   const ant = S.prefs.ultimoPlan || {}, v = resumenVivo(null), m = metas();
-  const u = anotaCaja({modo: ant.modo || "equilibrado", fecha: hoyISO(), revalidado: origen || "revisado", costo: Math.round(totalesSemana().costo), caja: Math.round(cajaSemana()),
+  /* auditoría 9 (R20-AUD-14): el resumen revalidado guarda cuántos ingredientes del plan no tienen precio (antes se perdía: «Esta semana: $0») */
+  const u = anotaCaja({modo: ant.modo || "equilibrado", fecha: hoyISO(), revalidado: origen || "revisado", costo: Math.round(totalesSemana().costo), caja: Math.round(cajaSemana()), ...(sp0 => ({nSinPrecio: sp0.length, sinPrecio: sp0.slice(0, 8)}))(sinPrecioPlan()),
     objetivo: ant.objetivo, maximo: maxSemana(), sinLimite: maxSemana()==null, maxEstado: maxSemanaUI().estado, porc: porcionesHogar(), kcalDia: v.kcalDia, protDia: v.protDia, porDia: v.porDia.map(x=>({k:x.k, p:x.p})),
     diasSinPlan: v.diasSinPlan, espaciosSinPlan: [], metaKcal: m.kcal, metaProt: m.prot, seguro: !!m.seguro,
     distintas: new Set(Object.values(S.plan||{}).map(s=>s && s.rec).filter(Boolean)).size, compatibles: S.recetas.filter(r=>compatibilidad(r).ok).length, total: S.recetas.length,
@@ -11273,9 +11382,9 @@ function textoResumenPlan(u){
       return `<div class="chico" style="margin-top:.3rem" data-estados-plan data-generado="${ep.generado ? "si" : "no"}" data-valido="${ep.valido ? "si" : "no"}" data-seguridad="${ep.seguridad ? "si" : "no"}" data-completo="${ep.completo ? "si" : "no"}" data-economico="${esc(ep.economico || "")}" data-adecuacion="${esc(ep.adecuacion || "UNKNOWN")}">
         Plan generado: ${ep.generado ? "sí" : "no"} · Revisión del plan: ${ep.valido ? "la pasa" : "<strong>no la pasa</strong>"} · Semana: ${ep.completo ? "completa" : "<strong>incompleta</strong> (no se considera suficiente)"} · Presupuesto: ${esc(eco[ep.economico] || "sin calcular")} · Adecuación nutricional: ${ep.adecuacion==="PASS" ? "confirmada" : "sin confirmar (no hay un protocolo nutricional validado)"}</div>`; })()}
     <div class="chico" style="margin-top:.3rem">
-      Esta semana: ${u.nSinPrecio ? "≥ " : ""}<strong>${clp(gasto)}</strong>${u.caja!=null && u.caja < u.costo - 500 ? ` en caja (≈ ${clp(u.caja/7)} al día; con lo que ya tienes, la comida vale ${clp(u.costo)})` : ""} · ${sinMax ? "elegiste «Sin límite»: el plan no se limita por precio (puedes poner un máximo en Mi perfil)" : sinDatoU ? "Presupuesto sin configurar: no puedo decir si la semana cabe (anota un máximo en Mi perfil)" : u.maxEstado===undefined ? `<span data-maximo-no-registrado>el máximo de ese momento no quedó registrado (lo armó una versión anterior): no lo supongo; revalida la semana para compararla con tu presupuesto actual</span>` : `objetivo ${clp(u.objetivo)} · máximo ${clp(u.maximo)}`}
+      Esta semana: <strong>${clpAl(gasto, (u.nSinPrecio||0) > 0)}</strong>${u.caja!=null && u.caja < u.costo - 500 ? ` en caja (≈ ${clp(u.caja/7)} al día; con lo que ya tienes, la comida vale ${clp(u.costo)})` : ""} · ${sinMax ? "elegiste «Sin límite»: el plan no se limita por precio (puedes poner un máximo en Mi perfil)" : sinDatoU ? "Presupuesto sin configurar: no puedo decir si la semana cabe (anota un máximo en Mi perfil)" : u.maxEstado===undefined ? `<span data-maximo-no-registrado>el máximo de ese momento no quedó registrado (lo armó una versión anterior): no lo supongo; revalida la semana para compararla con tu presupuesto actual</span>` : `objetivo ${clp(u.objetivo)} · máximo ${clp(u.maximo)}`}
       ${pastilla}
-      ${compra!=null ? `<br>${u.yaComprados ? `Te falta comprar (ya marcaste ${u.yaComprados} producto${u.yaComprados>1?"s":""}; están en tu despensa)` : "Pagas hoy (envases completos)"}: ${u.compraSinPrecio ? "≥ " : ""}<strong>${clp(compra)}</strong>${compra > gasto + 500 ? " · lo que sobra queda en tu despensa" : ""}` : ""}
+      ${compra!=null ? `<br>${u.yaComprados ? `Te falta comprar (ya marcaste ${u.yaComprados} producto${u.yaComprados>1?"s":""}; están en tu despensa)` : "Pagas hoy (envases completos)"}: <strong>${clpAl(compra, (u.compraSinPrecio||0) > 0)}</strong>${compra > gasto + 500 ? " · lo que sobra queda en tu despensa" : ""}` : ""}
       · ${u.distintas} recetas distintas · ${seg ? "porciones generales" : "porciones ajustadas cada día a tu meta"}${u.porc!==1?` (hogar = ${String(u.porc).replace(".",",")} porciones)`:""}
     </div>
     ${u.kcalDia!=null && !metas().seguro ? `<div class="chico">Tu estimación por día (adulto que usa la app): ${r0(u.kcalDia)} kcal (meta ${r0(u.metaKcal)}, estimada) · ${r0(u.protDia)} g proteína (meta ${r0(u.metaProt)})</div>
@@ -11344,6 +11453,10 @@ function cajaSlot(s, key, asig){ const rec = s && receta(s.rec); if(!rec || s.so
   const cub = ((asig || asignacionStock()).porSlot[key]) || {};
   let menos = 0; Object.entries(cub).forEach(([id, g])=>{ const k = costoElegido(id); if(k!=null) menos += k*g; });
   return Math.max(0, base - menos); }
+/* auditoría 9 (R20-AUD-14): ingredientes del plan (lo que se paga: sin las sobras que ya están en casa) que no tienen precio */
+function sinPrecioPlan(plan){ const pl = plan || S.plan || {}, s = new Set();
+  DIAS.forEach((_,d)=>S.prefs.franjas.forEach(f=>{ const x = pl[d+"|"+f], r = x && !x.sobraCasa ? receta(x.rec) : null; if(!r) return; const c = calculaReceta(r, null);
+    (c.sinPrecio||[]).forEach(v=>s.add(v)); if((c.faltan||[]).includes("ingrediente eliminado")) s.add("ingrediente eliminado"); })); return [...s]; }
 function cajaSemana(plan){ const asig = asignacionStock(plan), pl = plan || S.plan; let t = 0;
   DIAS.forEach((_,d)=>S.prefs.franjas.forEach(f=>{ const k = d+"|"+f; t += cajaSlot(pl[k], k, asig); })); return t; }
 function comidaDS(d, f){
@@ -11516,7 +11629,7 @@ function render(){
   const m = metas();
   $("#subtitulo").textContent = TAB==="hoy"
     ? (m.seguro ? "Comidas variadas para tu semana" : `Meta: ${r0(m.kcal)} kcal · ${r0(m.prot)} g de proteína`)
-    : TAB==="semana" ? `Presupuesto ${clp(S.prefs.presupuesto)} a la semana` : "";
+    : TAB==="semana" ? (()=>{ const mu = maxSemanaUI(); return mu.estado==="sin_limite" ? "Sin límite de presupuesto" : mu.estado==="sin_dato" ? "Presupuesto sin configurar" : `Presupuesto ${mu.texto} a la semana`; })() : "";   // auditoría 9 (R20-AUD-14): el máximo del motor, no el monto guardado
 
   if(TAB==="hoy") v.innerHTML = vistaInicio();
   else if(TAB==="semana") v.innerHTML = vistaSemana();
@@ -11652,7 +11765,7 @@ function conecta(){
     const factor = (PORCIONES_VISTA || rec.porciones || 1)/(rec.porciones || 1);
     const delPlan = comidaPlanCocinada(rec.id), hechos = descuentaReceta(rec, factor, hoyISO(), delPlan);
     guardar("despensa"); render();
-    avisa((hechos.length ? "Descontado de tu despensa: " + hechos.join(", ") + (delPlan ? ` (para ${(S.prefs.franjas||[]).length > 1 ? delPlan.ref.split("|")[1].toLowerCase() + " del " : ""}${DIAS[+delPlan.ref.split("|")[0]].toLowerCase()} de tu plan).` : " (fuera de tu plan de esta semana: no cubre lo que el plan pide).") : "Ningún ingrediente de tu despensa tiene cantidad en gramos o unidades; no se descontó nada.")
+    avisa((hechos.length ? "Descontado de tu despensa: " + hechos.join(", ") + (delPlan ? ` (para ${(S.prefs.franjas||[]).length > 1 ? delPlan.ref.split("|")[1].toLowerCase() + " del " : ""}${DIAS[+delPlan.ref.split("|")[0]].toLowerCase()} de tu plan${delPlan.pide!=null && (n(delPlan.hay) > 0 || factor*(rec.porciones||1) < delPlan.pide - 1e-6) ? `: van ${String(R6D(Math.min(delPlan.hay===Infinity ? delPlan.pide : n(delPlan.hay) + factor*(rec.porciones||1), 1e9))).replace(".",",")} de ${String(delPlan.pide).replace(".",",")} porciones` : ""}).` : " (fuera de tu plan de esta semana: no cubre lo que el plan pide).") : "Ningún ingrediente de tu despensa tiene cantidad en gramos o unidades; no se descontó nada.")
       + (hechos.sinConfirmar ? " No descontó " + hechos.sinConfirmar.join(", ") + ": no está confirmado en tu despensa (confírmalo en Despensa)." : ""));
   });
   if($("#cocinada")) $("#cocinada").addEventListener("click", ()=>{
