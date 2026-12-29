@@ -1094,14 +1094,14 @@ out.pgArroz = precioGramoRef(arroz.i); out.pgHuevo = precioGramoRef(hv.i) * hv.u
 // todos los ingredientes con precio salvo la carne de vacuno → esas recetas quedan al final ("≥")
 const refs = [...new Set(RECETARIO.recetas.flatMap(r=>r.ing.map(i=>i.ref)))].filter(i=>i!==arroz.i && i!==hv.i);
 SW.items.push(...refs.filter(i=>!/^(carne de )?vacuno|^beef/i.test((catPorId(i)||{}).n||"")).map((i,k)=>({al:i, pk:1000 + (k%7)*500, u:"g"})));
-SW._pa = null; EXP_CLAVE = "";
+SW._pa = null;   // auditoría 10 (R21-AUD-18): ya no se vacía la memoria de Explorar a mano (EXP_CLAVE no existe): el cambio de precios la invalida sola
 EXP_ORDEN = "barata";
 const cs = listaExplorar().lista.map(y=>y.x.sinPrecio.length ? null : y.x.costo);
 const conPrecio = cs.filter(c=>c != null);
 out.barataOrden = conPrecio.every((c,i)=>!i || conPrecio[i-1] <= c) && cs.indexOf(null) >= conPrecio.length;
 out.nConPrecio = conPrecio.length; out.nSinPrecio = cs.length - conPrecio.length;
 // §63: el archivo liviano (PA) da los mismos costos que la lista completa de supermercados (SW)
-PA = {p: preciosPorAlimento(SW.items)}; PA_ESTADO = "listo"; SW = null; SW_ESTADO = "sin cargar"; EXP_CLAVE = "";
+PA = {p: preciosPorAlimento(SW.items)}; PA_ESTADO = "listo"; SW = null; SW_ESTADO = "sin cargar";   // (R21-AUD-18: sin vaciar la memoria a mano)
 const cs2 = listaExplorar().lista.map(y=>y.x.sinPrecio.length ? null : y.x.costo);
 out.mismoConPA = JSON.stringify(cs2) === JSON.stringify(cs);
 console.log(JSON.stringify(out));

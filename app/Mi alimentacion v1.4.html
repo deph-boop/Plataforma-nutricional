@@ -4102,32 +4102,54 @@ function compatRecetario(r){
   const als = (r.ing||[]).map(i=>{ const c = catPorId(i.ref); return c ? {nombre:c.n, nombreOriginal:c.o||"", cat:c.c, ref:c.i} : null; });
   return compatibilidad({nombre:r.nombre, pasos:r.pasos||[], ing:als.map((a,k)=>({alim:k}))}, k => als[k] || undefined);
 }
-let EXP_CACHE = null, EXP_CLAVE = "";
-function infoExp(r){
+/* auditoría 10 (R21-AUD-18): DEPENDENCIAS EXPLÍCITAS de «Explorar recetas». Antes la memoria se vaciaba con CUALQUIER guardado
+   (la versión de los datos estaba en la clave): anotar un pago, marcar una compra o mover una comida rehacía las 1.560 recetas
+   (≈0,9 s). Ahora cada parte del resultado tiene SUS dependencias y su propia memoria:
+     · nutrición, minutos y foto (baseExp): solo el recetario y el catálogo;
+     · costo (costoExp): solo la tabla de precios por alimento (supermercado o precios de referencia), el recetario y el catálogo;
+     · SEGURIDAD (compatRecetario): la cuenta, las restricciones de TODO el hogar tal como se escribieron (titular e integrantes:
+       alergias, dieta, exclusiones, «no me gusta»), el equipamiento, el vocabulario con que se entienden esas restricciones (los
+       nombres de tus alimentos y recetas y el catálogo), el supermercado y el recetario. Las recetas del recetario se revisan con
+       los ingredientes del CATÁLOGO (no con tus alimentos): tus etiquetas, ofertas, compras, pagos o vencimientos no las cambian.
+   La firma de cada parte se vuelve a calcular con cada versión de los datos (guardado, otra pestaña, sincronización, importación) o
+   si cambian en memoria las preferencias o el hogar; las 1.560 compatibilidades solo se rehacen si su firma CAMBIÓ. Los filtros de
+   búsqueda (texto, momento, orden, rápidas, «compatibles») no entran a la memoria: se aplican sobre el resultado. Cada memoria
+   guarda a lo más una entrada por receta del recetario y se vacía al cambiar su firma; la de seguridad lleva la cuenta en la
+   firma (otra cuenta = memoria vacía); las de nutrición y costo solo tienen datos públicos (recetario, catálogo, precios).
+   infoExpDirecto calcula lo mismo SIN memoria (la referencia de las pruebas). (El bloque EXPLORAR también se prueba SOLO
+   —tests/test_db.py—: lo de fuera del bloque se lee con «typeof».) */
+const EXP_MEM = {base: new Map(), costo: new Map(), seg: new Map()}, EXP_MEM_K = {base: "", costo: "", seg: ""}, EXP_MEM_N = {base: 0, costo: 0, seg: 0};
+let EXP_DEPS = {t: null};
+const hashExp = t => { let h = 2166136261, g = 5381; for(let i = 0; i < t.length; i++){ const c = t.charCodeAt(i); h = Math.imul(h ^ c, 16777619); g = (Math.imul(g, 33) + c) | 0; }
+  return (h>>>0).toString(36) + (g>>>0).toString(36) + ":" + t.length; };
+function depsExp(){
+  const id = o => typeof idObj==="function" ? idObj(o) : 0, pr = S.prefs || {}, ver = typeof VER_DATOS!=="undefined" ? VER_DATOS : 0;
+  const sw = typeof SW!=="undefined" ? SW : null, pa = typeof PA!=="undefined" ? PA : null, ct = typeof CATALOGO!=="undefined" ? CATALOGO : null, due = typeof DUENO!=="undefined" ? DUENO : "";
+  const t = ver + "|" + due + "|" + id(S.prefs) + "|" + id(S.alimentos) + "|" + id(S.recetas) + "|" + id(RECETARIO) + "|" + id(ct) + "|" + id(sw) + "|" + id(pa) + "|" + SW_ESTADO + "|" + PA_ESTADO + "|" + CAT_ESTADO
+    + "|" + JSON.stringify([pr.alergias, pr.estilo, pr.disgustos, pr.equipos, pr.miembros]);
+  if(EXP_DEPS.t===t) return EXP_DEPS;
+  const rec = id(RECETARIO) + "|" + CAT_ESTADO + "|" + id(ct) + ":" + (ct && ct.length), txt = v => v==null ? "" : String(v);
+  const voc = (S.alimentos||[]).map(a=>a ? txt(a.nombre) + "\u0001" + txt(a.nombreOriginal) : "").join("\n") + "\u0002" + (S.recetas||[]).map(r=>r ? txt(r.nombre) : "").join("\n");
+  const hog = (typeof miembrosHogar==="function" ? miembrosHogar() : []).map(m=>[m.titular ? 1 : 0, typeof nombreMiembro==="function" ? nombreMiembro(m) : m.nombre, m.alergias, m.excluye, m.estilo]);
+  const seg = hashExp(JSON.stringify([due, SW_ESTADO, id(sw), rec, pr.alergias, pr.estilo, pr.disgustos, pr.equipos, hog,
+    typeof restriccionesHogar==="function" ? restriccionesHogar() : null]) + "\u0003" + voc);
+  return (EXP_DEPS = {t, base: rec, costo: rec + "|" + SW_ESTADO + "|" + PA_ESTADO + "|" + id(sw) + "|" + id(pa), seg}); }
+const memExp = (parte, k, id, f) => { if(EXP_MEM_K[parte]!==k){ EXP_MEM[parte].clear(); EXP_MEM_K[parte] = k; }
+  const m = EXP_MEM[parte]; if(m.has(id)) return m.get(id); const v = f(); EXP_MEM_N[parte]++; m.set(id, v); return v; };
+function baseExp(r){ const por = r.porciones || 1; let kcal = 0, prot = 0, carb = 0, gras = 0, sinDato = false;
+  (r.ing||[]).forEach(i=>{ const c = catPorId(i.ref), g = (+i.g||0)/por; if(!c){ sinDato = true; return; }
+    kcal += (c.k||0)*g/100; prot += (c.p||0)*g/100; carb += (c.h>0?c.h:0)*g/100; gras += (c.g||0)*g/100; if(c.k == null || c.p == null) sinDato = true; });
+  return {kcal, prot, carb, gras, sinDato, min: minutosReceta(r), foto: !!srcFoto(r)}; }
+function costoExp(r){ const por = r.porciones || 1; let costo = 0; const sinPrecio = [];
+  (r.ing||[]).forEach(i=>{ const c = catPorId(i.ref), g = (+i.g||0)/por; if(!c) return;
+    const pg = precioGramoRef(c.i); if(pg != null) costo += pg*g; else if(!(NO_COSTEA.test(sinTildes(c.n)) || g < 3)) sinPrecio.push(c.n.split(",")[0]); });
+  return {costo: hayPrecios() ? costo : null, sinPrecio}; }
+const juntaExp = (b, c, compat) => ({kcal: b.kcal, prot: b.prot, carb: b.carb, gras: b.gras, sinDato: b.sinDato, min: b.min, costo: c.costo, sinPrecio: c.sinPrecio, compat, foto: b.foto});
+function infoExpDirecto(r){ return juntaExp(baseExp(r), costoExp(r), compatRecetario(r)); }
+function infoExp(r, d = depsExp()){
   /* auditoría 9 (bloque E, AUD9-N4): la compatibilidad se calcula con las restricciones de TODO el hogar (restriccionesHogar) y con
-     el vocabulario de la app; la memoria se indexaba solo con las preferencias del titular, así que un integrante alérgico que se
-     agregaba no cambiaba nada (la receta seguía sin aviso). Ahora se indexa con la VERSIÓN de los datos (sube con cada guardado y con
-     lo recibido de otra pestaña o equipo) y con la identidad de las listas (otra cuenta = otros objetos), como las demás memorias. */
-  /* (el bloque EXPLORAR también se prueba SOLO, sin el resto de la app —tests/test_db.py—: lo que viene de fuera del bloque se lee
-     con «typeof», y sin él queda la regla anterior. Regresión encontrada en la regresión completa: test_app_recetario_vitrina) */
-  const ver = typeof VER_DATOS!=="undefined" ? VER_DATOS : 0, id = o => typeof idObj==="function" ? idObj(o) : 0;
-  const clave = SW_ESTADO + "|" + PA_ESTADO + "|" + CAT_ESTADO + "|" + ver + "|" + id(S.prefs) + "|" + id(S.alimentos) + "|" + id(S.recetas) + "|" + id(RECETARIO)
-    + "|" + JSON.stringify([S.prefs.alergias, S.prefs.estilo, S.prefs.disgustos, S.prefs.equipos]);   // (se conserva la parte anterior de la clave: un cambio del titular sin guardar sigue contando)
-  if(clave !== EXP_CLAVE){ EXP_CACHE = new Map(); EXP_CLAVE = clave; }
-  if(EXP_CACHE.has(r.id)) return EXP_CACHE.get(r.id);
-  const por = r.porciones || 1;
-  let kcal = 0, prot = 0, carb = 0, gras = 0, costo = 0, sinPrecio = [], sinDato = false;
-  (r.ing||[]).forEach(i=>{
-    const c = catPorId(i.ref), g = (+i.g||0)/por; if(!c){ sinDato = true; return; }
-    kcal += (c.k||0)*g/100; prot += (c.p||0)*g/100; carb += (c.h>0?c.h:0)*g/100; gras += (c.g||0)*g/100;
-    if(c.k == null || c.p == null) sinDato = true;
-    const pg = precioGramoRef(c.i);
-    if(pg != null) costo += pg*g;
-    else if(!(NO_COSTEA.test(sinTildes(c.n)) || g < 3)) sinPrecio.push(c.n.split(",")[0]);
-  });
-  const min = minutosReceta(r);
-  const x = {kcal, prot, carb, gras, sinDato, min, costo: hayPrecios() ? costo : null, sinPrecio, compat: compatRecetario(r), foto: !!srcFoto(r)};
-  EXP_CACHE.set(r.id, x); return x;
+     el vocabulario de la app (antes solo con las preferencias del titular: un integrante alérgico nuevo no cambiaba nada). */
+  return juntaExp(memExp("base", d.base, r.id, ()=>baseExp(r)), memExp("costo", d.costo, r.id, ()=>costoExp(r)), memExp("seg", d.seg, r.id, ()=>compatRecetario(r)));
 }
 function textoCostoExp(x){
   if(x.costo == null) return "";
@@ -4139,8 +4161,8 @@ function listaExplorar(){
   const conPrefs = typeof hayRestricciones==="function" ? hayRestricciones()   // auditoría 9 (AUD9-N4): las de todo el hogar (antes solo las del titular)
     : (S.prefs.alergias||[]).length || !!ESTILO_EXCLUYE[S.prefs.estilo] || (S.prefs.disgustos||[]).length;   // (bloque probado solo, sin el hogar)
   const compat = EXP_COMPAT == null ? !!conPrefs : EXP_COMPAT;
-  const q = sinTildes(EXP_BUSCA.trim());
-  const xs = rs.filter(r=>(!EXP_MOM || r.momento===EXP_MOM) && (!q || sinTildes(r.nombre).includes(q))).map(r=>({r, x: infoExp(r)}))
+  const q = sinTildes(EXP_BUSCA.trim()), dx = depsExp();   // R21-AUD-18: las dependencias se leen una vez por lista
+  const xs = rs.filter(r=>(!EXP_MOM || r.momento===EXP_MOM) && (!q || sinTildes(r.nombre).includes(q))).map(r=>({r, x: infoExp(r, dx)}))
     .filter(({x})=> (!EXP_RAPIDA || (x.min != null && x.min <= EXP_MIN_RAPIDA)) && (!compat || x.compat.ok));
   const nombre = (a,b)=>a.r.nombre.localeCompare(b.r.nombre,"es");
   const k = {
