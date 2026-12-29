@@ -1886,11 +1886,11 @@ function ingredientesSemana(){
       if(compatibilidad(rec).estricta){ ING_EXCLUIDAS.push({dia:i, franja:f, rec:rec.id, nombre:rec.nombre}); return; }
       const pv = porcionValida(s.porciones);   // 8.ª ronda (R7-17): porciones ilegibles o negativas no se compran (quedan excluidas, a la vista)
       if(pv==null){ ING_EXCLUIDAS.push({dia:i, franja:f, rec:rec.id, nombre:rec.nombre, motivo:"porciones ilegibles"}); return; }
-      const factor = (pv||1)/(rec.porciones||1);
+      const factor = (pv||1)/(rec.porciones||1), rv = versionReceta(rec), sv = versionComida(s);
       (rec.ing||[]).forEach(ing=>{
         const a = alimento(ing.alim); if(!a) return;
         mapa[a.id] = (mapa[a.id]||0) + n(ing.g)*factor;
-        (ING_DIAS[a.id] = ING_DIAS[a.id] || []).push({fecha: F3.sumaDias(lun, i), g: n(ing.g)*factor, ref: i+"|"+f, rec: rec.id});   // auditoría 6 (R18-AUD-12): con la receta
+        (ING_DIAS[a.id] = ING_DIAS[a.id] || []).push({fecha: F3.sumaDias(lun, i), g: n(ing.g)*factor, ref: i+"|"+f, rec: rec.id, rv, sv});   // auditoría 6 (R18-AUD-12): con la receta; auditoría 10 (R21-AUD-07): y sus versiones
       });
     });
   });
@@ -2843,33 +2843,93 @@ const gramosLote = (x, v) => { const u = x && x.unidad; if(u==="kg" || u==="l") 
    Ahora lo que la versión MENOR no alcanza a dar queda EN DISPUTA: no cubre el plan (vuelve a la compra pendiente) hasta que la
    persona confirme cuánto queda. Los eventos se cuentan una vez aunque estén en las dos versiones. Con unidades distintas entre
    versiones no se puede comparar: todo lo cocinado de ese lote queda en disputa. */
-function disputaLoteG(x){ const vs = ((x && x.versionesCantidad) || []).filter(v=>v && v.ep); if(vs.length < 2) return 0;
-  if(new Set(vs.map(v=>v.unidad || x.unidad || "")).size > 1) return Infinity;
-  const ev = {}; vs.forEach(v=>Object.entries(v.consumos || {}).forEach(([k, c])=>{ ev[k] = Math.max(n(ev[k]), n(c)); }));
-  const e = R6D(Object.values(ev).reduce((a, c)=>a + c, 0) - Math.min(...vs.map(v=>n(v.c)))); if(!(e > 1e-6)) return 0;
-  const g = gramosLote(Object.assign({}, x, {unidad: vs[0].unidad || x.unidad}), e); return g==null ? Infinity : g; }
+/* auditoría 10 (R21-AUD-06): los CONFLICTOS del lote se modelan APARTE del saldo. Antes, confirmar «quedan 0 g» borraba las dos
+   versiones y la disputa: los 200 g cocinados con un lote que pudo tener solo 100 g se acreditaban enteros (sin prueba nueva), y con
+   tres equipos la unión conservaba solo dos versiones (y perdía un evento). Ahora, por separado:
+   (1) VERSIONES: todas las bases distintas que llegan (N, no 2), cada una con sus consumos y su base; la unión es un conjunto por
+       huella de base (los consumos, por id de evento): conmutativa, asociativa e idempotente.
+   (2) REGISTRO DE DISPUTA (base.hist): confirmar cuánto queda HOY fija el saldo, pero NO confirma los consumos de antes. El registro
+       guarda las bases candidatas, los eventos en disputa y lo confirmado; esos eventos pueden acreditar al plan como máximo
+       (la menor base candidata − lo que se confirmó que queda). Pasa a cada base nueva (nada lo borra).
+   (3) BASE ELEGIDA (x.basesElegidas): la persona puede decir con cuánto empezó el lote. Resuelve la BASE, no los eventos. Dos
+       elecciones distintas se unen y vale la menor (lo prudente). */
+const idDisputa = eps => "d" + hashTxt(JSON.stringify([...new Set(eps)].sort()));
+const maxEv = (dst, src) => { Object.entries(src || {}).forEach(([k, c])=>{ dst[k] = Math.max(n(dst[k]), n(c)); }); return dst; };
+function versionesLote(x){ const m = new Map();
+  const pon = v => { if(!v || !v.ep) return; const p = m.get(v.ep);
+    if(!p){ m.set(v.ep, Object.assign(JSON.parse(JSON.stringify(v)), {consumos: maxEv({}, v.consumos)})); return; }
+    maxEv(p.consumos, v.consumos); if(!p.base && v.base) p.base = JSON.parse(JSON.stringify(v.base)); };
+  ((x && x.versionesCantidad) || []).forEach(pon);
+  if(x && x.base && x.base.ep && m.size) pon({ep: x.base.ep, c: n(x.base.c), unidad: x.unidad || null, cantidad: n(x.cantidad), consumos: x.consumos || {}, base: x.base});
+  return [...m.values()].sort((a, b)=>a.ep < b.ep ? -1 : a.ep > b.ep ? 1 : 0); }
+const histLote = x => { const m = new Map();
+  [x && x.base].concat(((x && x.versionesCantidad) || []).map(v=>v && v.base)).forEach(b=>((b && b.hist) || []).forEach(r=>{ if(!r || !r.id) return; const k = r.id + "|" + n(r.q) + "|" + (r.u || ""); if(!m.has(k)) m.set(k, r); }));
+  return [...m.entries()].sort((a, b)=>a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0).map(e=>e[1]); };
+const elegidasDe = (x, id) => [...new Set((((x && x.basesElegidas) || {})[id] || []).map(Number).filter(v=>isFinite(v)))].sort((a, b)=>a - b);
+/* disputas del lote (abierta: versiones vigentes; cerradas: registros). g = gramos que NO se pueden acreditar al plan */
+function disputasLote(x){ const out = [], u0 = (x && x.unidad) || "";
+  const tope = (id, cs) => { const el = elegidasDe(x, id).filter(v=>cs.some(c=>Math.abs(c - v) <= 1e-6)); return Math.min(...(el.length ? el : cs)); };
+  const aG = (u, e) => { if(!(e > 1e-6)) return 0; if(!isFinite(e)) return Infinity; const g = gramosLote(Object.assign({}, x, {unidad: u}), e); return g==null ? Infinity : R6D(g); };
+  const vs = versionesLote(x);
+  if(vs.length >= 2){ const id = idDisputa(vs.map(v=>v.ep)), ev = {}; vs.forEach(v=>maxEv(ev, v.consumos)); const cs = vs.map(v=>n(v.c)), u = vs[0].unidad || u0;
+    const e = new Set(vs.map(v=>v.unidad || u0)).size > 1 ? Infinity : R6D(Object.values(ev).reduce((a, c)=>a + c, 0) - tope(id, cs));
+    out.push({id, abierta: true, ev, bases: [...new Set(cs)].sort((a, b)=>a - b), q: null, unidad: u, g: aG(u, e)}); }
+  histLote(x).forEach(r=>{ const cs = (r.cand || []).map(c=>n(c.c)); if(!cs.length) return; const u = r.u || u0;
+    const otra = new Set((r.cand || []).map(c=>c.u || u)).size > 1 || (r.cand || []).some(c=>(c.u || u)!==u);
+    const e = otra ? Infinity : R6D(Object.values(r.ev || {}).reduce((a, c)=>a + n(c), 0) - Math.max(0, R6D(tope(r.id, cs) - n(r.q))));
+    out.push({id: r.id, abierta: false, ev: r.ev || {}, bases: [...new Set(cs)].sort((a, b)=>a - b), q: n(r.q), unidad: u, g: aG(u, e)}); });
+  return out; }
+function disputaLoteG(x){ return disputasLote(x).filter(d=>d.abierta).reduce((a, d)=>a + d.g, 0); }
+/* auditoría 10 (R21-AUD-07): los eventos de consumo que el lote conoce (los de hoy, los de cada versión y los ya incorporados en
+   alguna base). Un vínculo con el plan cuyo evento NO está en ninguna parte no prueba que se cocinó: no se acredita. */
+function eventosConocidos(x){ const s = new Set(Object.keys((x && x.consumos) || {}));
+  const deB = b => { if(!b) return; todosDe(b).forEach(k=>s.add(k)); Object.keys(b.inc || {}).forEach(k=>s.add(k)); (b.hist || []).forEach(r=>Object.keys((r && r.ev) || {}).forEach(k=>s.add(k))); };
+  deB(x && x.base); ((x && x.versionesCantidad) || []).forEach(v=>{ if(!v) return; Object.keys(v.consumos || {}).forEach(k=>s.add(k)); deB(v.base); });
+  return s; }
 /* usos del plan de UN lote: cuánto de cada uno se acredita (g) y cuánto queda en disputa (disputa). Lo que no se acredita sale del
-   último uso (fecha, comida, evento): el mismo resultado en cualquier orden de sincronización. */
+   último uso (fecha, comida, evento) DE LOS EVENTOS DE ESA DISPUTA: el mismo resultado en cualquier orden de sincronización. */
 function usosPlanLote(x){
-  const us = Object.entries(x.planUsos||{}).filter(([, u])=>u && u.f && u.ref!=null && n(u.g) > 0).map(([ev, u])=>({ev, f: u.f, ref: u.ref, rec: u.rec || null, g: n(u.g), disputa: 0}))
+  const conoce = eventosConocidos(x);
+  const us = Object.entries(x.planUsos||{}).filter(([, u])=>u && u.f && u.ref!=null && n(u.g) > 0).map(([ev, u])=>({ev, f: u.f, ref: u.ref, rec: u.rec || null, rv: u.rv || null, sv: u.sv || null,
+      g: conoce.has(ev) ? n(u.g) : 0, disputa: 0, sinEvento: conoce.has(ev) ? 0 : n(u.g)}))
     .sort((p, q)=>{ const a = p.f + "|" + p.ref + "|" + p.ev, b = q.f + "|" + q.ref + "|" + q.ev; return a < b ? -1 : a > b ? 1 : 0; });
-  let quita = n(x.excesoConsumo) > 0 ? gramosLote(x, n(x.excesoConsumo)) : 0; if(quita==null) quita = Infinity;   // exceso en unidades sin peso conocido: nada se acredita
-  const dq = disputaLoteG(x); if(dq > quita) quita = dq;
-  for(let i = us.length - 1; i >= 0 && quita > 1e-9; i--){ const q = Math.min(us[i].g, quita); us[i].g = R6D(us[i].g - q); us[i].disputa = R6D(q); quita -= q; }
+  const quita = (ids, g) => { for(let i = us.length - 1; i >= 0 && g > 1e-9; i--){ if(ids && !Object.prototype.hasOwnProperty.call(ids, us[i].ev)) continue;
+    const q = Math.min(us[i].g, g); if(q > 0){ us[i].g = R6D(us[i].g - q); us[i].disputa = R6D(us[i].disputa + q); g -= q; } } };
+  let ex = n(x.excesoConsumo) > 0 ? gramosLote(x, n(x.excesoConsumo)) : 0; if(ex==null) ex = Infinity;   // exceso en unidades sin peso conocido: nada se acredita
+  const ds = disputasLote(x), ab = ds.find(d=>d.abierta), cerr = {};
+  ds.filter(d=>!d.abierta).forEach(d=>{ if(!cerr[d.id] || d.g > cerr[d.id].g) cerr[d.id] = d; });   // dos cierres de la MISMA disputa: vale el más prudente (no se suman)
+  Object.keys(cerr).sort().forEach(k=>quita(cerr[k].ev, cerr[k].g));
+  if(ab) quita(ab.ev, Math.max(ab.g, ex)); else quita(null, ex);
   return us; }
 function cocinadoPlanDe(id){ const m = {};
-  (S.despensa||[]).filter(x=>x.alim===id).forEach(x=>usosPlanLote(x).forEach(u=>{ if(u.g > 1e-9){ const k = u.f + "|" + u.ref; (m[k] = m[k] || []).push({g: u.g, rec: u.rec}); } }));
+  (S.despensa||[]).filter(x=>x.alim===id).forEach(x=>usosPlanLote(x).forEach(u=>{ if(u.g > 1e-9){ const k = u.f + "|" + u.ref; (m[k] = m[k] || []).push({g: u.g, rec: u.rec, rv: u.rv, sv: u.sv}); } }));
   return m; }
+/* auditoría 10 (R21-AUD-07): lo cocinado cubre una demanda del plan solo con la MISMA identidad: fecha y comida (la clave), receta,
+   VERSIÓN de la receta (rv: ingredientes, cantidades y porciones) y VERSIÓN de la comida (sv: comida individual y para quién; las
+   porciones de la comida son la ración: lo cocinado cuenta hasta lo que pide). Antes bastaba el id de la receta: editar la receta (otra cantidad u otro ingrediente) o cambiar la comida dejaba lo
+   cocinado antes cubriendo lo nuevo. Un uso sin versión (datos de antes) queda INDETERMINADO: no cubre (no se reasigna en silencio). */
+const usoCubre = (u, d) => !!(u && d && u.rec && d.rec && u.rec===d.rec && u.rv && d.rv && u.rv===d.rv && u.sv && d.sv && u.sv===d.sv);
+/* ¿el uso corresponde a la comida que el plan tiene HOY en esa fecha y franja? (para mostrarlo en la despensa) */
+function usoVigente(u){ if(!u || !u.ref || !u.f) return false; const [i, fr] = String(u.ref).split("|"); if(F3.sumaDias(lunesISO(FECHA), +i)!==u.f) return false;
+  const s = slot(+i, fr), r = s && receta(s.rec); return !!(s && r && !s.sobraCasa && usoCubre(u, {rec: s.rec, rv: versionReceta(r), sv: versionComida(s)})); }
 /* auditoría 9 (R20-AUD-10/12): el estado de un lote, SEPARADO (en gramos; null = no se sabe): lo disponible (lo que queda y se puede
    usar), lo apartado, lo cocinado para el plan que se acredita, lo cocinado para el plan EN DISPUTA, lo consumido fuera del plan y si
-   se agotó. La despensa lo muestra así; la compra y el costo usan lo mismo (lotesDe y cocinadoPlanDe). */
+   se agotó. La despensa lo muestra así; la compra y el costo usan lo mismo (lotesDe y cocinadoPlanDe).
+   auditoría 10 (R21-AUD-06/07): además, la base (o las bases candidatas), cada disputa, lo cocinado para OTRA versión de la comida o
+   sin versión (no cubre) y los vínculos sin su evento. */
 function cuentasLote(x){
   const us = usosPlanLote(x), conPlan = new Set(Object.keys(x.planUsos || {})), ev = {};
   [x.consumos || {}].concat(((x.versionesCantidad || []).filter(v=>v && v.ep)).map(v=>v.consumos || {})).forEach(c=>Object.entries(c).forEach(([k, v])=>{ ev[k] = Math.max(n(ev[k]), n(v)); }));
   const fueraU = Object.entries(ev).filter(([k])=>!conPlan.has(k)).reduce((a, [, v])=>a + v, 0), fuera = fueraU > 0 ? gramosLote(x, fueraU) : 0;
-  const disp = lotesDe(x.alim).find(l=>l.id===x.id);
-  return {disponibleG: agotadoLote(x) ? 0 : disp ? disp.g : null, apartadoG: Math.max(0, n(x.reservadoG) || 0), planG: R6D(us.reduce((a, u)=>a + u.g, 0)),
-    disputaG: R6D(us.reduce((a, u)=>a + u.disputa, 0)), fueraG: fuera==null ? null : R6D(fuera), agotado: agotadoLote(x)}; }
+  const disp = lotesDe(x.alim).find(l=>l.id===x.id), vs = versionesLote(x), ds = disputasLote(x);
+  /* lo que no cubre se informa solo para la semana del plan que se mira (un uso de otra semana no es una anomalía) */
+  const l0 = lunesISO(FECHA), l6 = F3.sumaDias(l0, 6), sem = u => u.f >= l0 && u.f <= l6;
+  const vig = us.filter(u=>u.g > 0 && usoVigente(u)), sinV = us.filter(u=>u.g > 0 && sem(u) && (!u.rv || !u.sv || !u.rec)), otra = us.filter(u=>u.g > 0 && sem(u) && u.rv && u.sv && u.rec && !usoVigente(u));
+  return {disponibleG: agotadoLote(x) ? 0 : disp ? disp.g : null, apartadoG: Math.max(0, n(x.reservadoG) || 0), planG: R6D(vig.reduce((a, u)=>a + u.g, 0)),
+    otraVersionG: R6D(otra.reduce((a, u)=>a + u.g, 0)), sinVersionG: R6D(sinV.reduce((a, u)=>a + u.g, 0)), sinEventoG: R6D(us.filter(sem).reduce((a, u)=>a + u.sinEvento, 0)),
+    disputaG: R6D(us.reduce((a, u)=>a + u.disputa, 0)), fueraG: fuera==null ? null : R6D(fuera), agotado: agotadoLote(x),
+    baseC: vs.length >= 2 ? null : x.base && x.base.c!=null ? n(x.base.c) : null, basesC: vs.length >= 2 ? [...new Set(vs.map(v=>n(v.c)))].sort((a, b)=>a - b) : null,
+    disputas: ds.filter(d=>d.g > 0).map(d=>({id: d.id, abierta: d.abierta, bases: d.bases, q: d.q, unidad: d.unidad, g: d.g, elegidas: elegidasDe(x, d.id)}))}; }
 /* auditoría 7 (R19-AUD-14): esta es la ÚNICA asignación de lo que la despensa cubre. La usan la lista de compras, la cotización
    y también la caja de cada comida (asignacionStock → cajaSlot). Antes la caja llamaba aparte a tengoEnCasaPara, sin acreditar lo
    ya cocinado para el plan: cocinar el almuerzo con un envase comprado volvía a cobrarlo ($0 en la lista, $500 en la caja).
@@ -2877,7 +2937,7 @@ function cuentasLote(x){
 function asignaInventario(id, demandas){
   const hechos = cocinadoPlanDe(id), cocinadoPorRef = {}; let cocinadoG = 0;
   const resto = demandas.map(d=>{ const k = d.fecha + "|" + d.ref; let c = 0;
-    if(d.ref!=null) (hechos[k]||[]).forEach(u=>{ if(u.rec && d.rec && u.rec!==d.rec) return; const t = Math.min(d.g - c, u.g); if(t > 1e-9){ c += t; u.g -= t; } });
+    if(d.ref!=null) (hechos[k]||[]).forEach(u=>{ if(!usoCubre(u, d)) return; const t = Math.min(d.g - c, u.g); if(t > 1e-9){ c += t; u.g -= t; } });   // auditoría 10 (R21-AUD-07)
     if(c > 1e-9 && d.ref!=null) cocinadoPorRef[d.ref] = R6D(n(cocinadoPorRef[d.ref]) + c);
     cocinadoG += c; return Object.assign({}, d, {g: R6D(d.g - c)}); }).filter(d=>d.g > 1e-6);
   return Object.assign({}, tengoEnCasaPara(id, resto), {cocinadoG, cocinadoPorRef});
@@ -2960,7 +3020,9 @@ const todosDe = b => b ? (Array.isArray(b.todos) ? b.todos : Array.isArray(b.vis
 function nuevaBase(x, prev, vistos, inc){ const pb = prev && typeof prev==="object" ? prev : null, pep = pb ? pb.ep : prev || null;
   const anc = pb ? [...ancDe(pb), pb.ep] : pep ? [pep] : [], todos = [...new Set([...(pb ? todosDe(pb) : []), ...(vistos||[])])].sort();
   const b = {ep: "e"+hashTxt(JSON.stringify([x.id, n(x.cantidad), x.unidad||"", pep, vistos])), c: n(x.cantidad), prev: pep, vistos, anc, todos};
-  if(inc && Object.keys(inc).length) b.inc = inc; return b; }
+  if(inc && Object.keys(inc).length) b.inc = inc;
+  if(pb && Array.isArray(pb.hist) && pb.hist.length) b.hist = JSON.parse(JSON.stringify(pb.hist));   // auditoría 10 (R21-AUD-06): ninguna base nueva borra una disputa
+  return b; }
 function normLote(x){ if(!x || !x.base || x.base.c==null || Math.abs(calcLote(x) - n(x.cantidad)) <= 1e-6) return x;
   const vistos = Object.keys(x.consumos||{}).sort(); x.base = nuevaBase(x, x.base, vistos, Object.assign({}, x.consumos||{})); x.consumos = {}; return x; }
 /* corrección a mano de la cantidad (ABSOLUTA): la base nueva declara qué consumos ya conocía (vistos); los que no conocía se
@@ -2971,9 +3033,17 @@ function corrigeCantidadLote(it, d){
   /* auditoría 9 (R20-AUD-10): con el lote en disputa (dos versiones conservadas), la persona que anota cuánto queda resuelve la disputa:
      la base nueva conoce las DOS versiones (sus bases y sus consumos). Antes solo conocía la versión de este equipo: la otra (igual en
      el servidor o en el otro equipo) seguía siendo «distinta» y al sincronizar la disputa se reabría sin fin. */
-  const vers = (it.versionesCantidad || []).filter(v=>v && v.ep), cv = Object.assign({}, ...vers.map(v=>v.consumos || {}), it.consumos || {});
+  const vers = versionesLote(it), cv = {}; vers.forEach(v=>maxEv(cv, v.consumos)); maxEv(cv, it.consumos);
+  /* auditoría 10 (R21-AUD-06): confirmar la cantidad de HOY no confirma los consumos en disputa. Si había versiones distintas o
+     consumos que superaban la base, la base nueva guarda un REGISTRO (bases candidatas, eventos, lo confirmado y su unidad); los
+     registros anteriores (de esta base y de cada versión) se conservan. Una corrección sin conflicto no crea registro (como antes). */
+  const conflicto = vers.length >= 2 || n(it.excesoConsumo) > 0, cand = vers.length >= 2 ? vers.map(v=>({ep: v.ep, c: n(v.c), u: v.unidad || it.unidad || null}))
+    : it.base && it.base.ep ? [{ep: it.base.ep, c: n(it.base.c), u: it.unidad || null}] : [];
+  const hist = new Map(); [it.base].concat(vers.map(v=>v.base)).forEach(b=>((b && b.hist) || []).forEach(r=>{ if(r && r.id) hist.set(r.id + "|" + n(r.q) + "|" + (r.u || ""), r); }));
   d.base = nuevaBase(d, d.unidad===it.unidad ? prev : null, Object.keys(cv).sort(), cv); d.consumos = {};
   if(vers.length && d.unidad===it.unidad){ d.base.anc = [...new Set([...d.base.anc, ...vers.map(v=>v.ep)])]; d.base.todos = [...new Set([...d.base.todos, ...Object.keys(cv)])].sort(); }
+  if(conflicto && cand.length && Object.keys(cv).length){ const r = {id: idDisputa(cand.map(c=>c.ep)), cand, ev: Object.assign({}, cv), q: n(d.cantidad), u: d.unidad || null}; hist.set(r.id + "|" + r.q + "|" + (r.u || ""), r); }
+  if(hist.size) d.base.hist = [...hist.entries()].sort((a, b)=>a[0] < b[0] ? -1 : 1).map(e=>e[1]); else delete d.base.hist;
   delete d.revisarCantidad; delete d.excesoConsumo; return d; }
 function registraConsumo(x, cant){
   /* sin base, o la cantidad se corrigió a mano (ya no calza con base − consumos): empieza una base nueva */
@@ -2995,7 +3065,7 @@ function recalculaLote(x){ x.cantidad = calcLote(x); if(x.cantidad <= 1e-6){ x.c
    vínculo con el plan sí se sumaba, la comida quedaba cubierta Y el lote volvía a cubrir otra (el mismo gramo dos veces). La regla
    de la copia sin historial vivía solo en masConsumido (importación). Ahora vive aquí (uneLoteSinBase) y la usan todas. Además la
    unión trabaja sobre copias: antes podía devolver (y cambiar) el objeto de entrada. */
-const LOTE_INV = ["cantidad","unidad","base","consumos","planUsos","agotado","excesoConsumo","revisarCantidad","versionesCantidad","revisarHistorial","reconcilia","cantidadInicial"];
+const LOTE_INV = ["cantidad","unidad","base","consumos","planUsos","agotado","excesoConsumo","revisarCantidad","versionesCantidad","revisarHistorial","reconcilia","cantidadInicial","basesElegidas"];
 function uneLoteSinBase(a, b){
   const hc = a.base ? a : b, sc = hc===a ? b : a, r = JSON.parse(JSON.stringify(hc)), cp = v => JSON.parse(JSON.stringify(v));
   /* lo que no es inventario (lugar, vence, nombre, verificado, precio…) viene de la PRIMERA copia (la que ganó la sincronización o la
@@ -3015,6 +3085,10 @@ function uneLote(g0, o0){
   const r0 = uneLote0(g0, o0), r = r0 && typeof r0==="object" && (r0===g0 || r0===o0) ? JSON.parse(JSON.stringify(r0)) : r0;
   if(r && typeof r==="object" && g0 && o0 && typeof g0==="object" && typeof o0==="object" && g0.alim===o0.alim && (g0.planUsos || o0.planUsos))
     r.planUsos = Object.assign({}, o0.planUsos || {}, g0.planUsos || {}, r.planUsos || {});
+  /* auditoría 10 (R21-AUD-06): las bases elegidas por la persona se UNEN (dos elecciones distintas: vale la menor, ver disputasLote) */
+  if(r && typeof r==="object" && g0 && o0 && typeof g0==="object" && typeof o0==="object" && (g0.basesElegidas || o0.basesElegidas)){ const be = {};
+    [o0.basesElegidas, g0.basesElegidas, r.basesElegidas].forEach(m=>Object.entries(m || {}).forEach(([k, vs])=>{ be[k] = [...new Set((be[k] || []).concat((vs || []).map(Number).filter(v=>isFinite(v))))].sort((a, b)=>a - b); }));
+    r.basesElegidas = be; }
   return r;
 }
 function uneLote0(g0, o0){
@@ -3024,7 +3098,10 @@ function uneLote0(g0, o0){
   if(g0.alim && o0.alim && g0.alim!==o0.alim){ const g = JSON.parse(JSON.stringify(g0)); g.revisarId = {otro: JSON.parse(JSON.stringify(o0))}; return g; }
   if(!g0.base || !o0.base) return g0;
   const g = normLote(JSON.parse(JSON.stringify(g0))), o = normLote(JSON.parse(JSON.stringify(o0)));
-  if(g.base.ep===o.base.ep){ g.consumos = Object.assign({}, o.consumos||{}, g.consumos||{}); recalculaLote(g); return g; }
+  /* auditoría 10 (R21-AUD-06): si alguno ya tiene versiones en conflicto, la unión es la de conjuntos (no se elige un ganador:
+     una corrección que conocía solo ALGUNAS versiones no borra las demás) */
+  if([g, o].some(x=>(x.versionesCantidad || []).some(v=>v && v.ep))) return uneVersionesCantidad(g, o);
+  if(g.base.ep===o.base.ep){ g.consumos = Object.assign({}, o.consumos||{}, g.consumos||{}); g.base = uneBaseHist(g.base, o.base); recalculaLote(g); return g; }
   /* R6-23 / 8.ª ronda (R7-16): una versión corrigió la cantidad sobre una base que ES ANTEPASADA de la otra (aunque haya
      varias generaciones entre medio) → gana la corrección más nueva y se le suman los consumos del otro equipo que ninguna
      generación incorporó (los que la corrección declaró no conocer); queda anotado (reconcilia) */
@@ -3036,21 +3113,59 @@ function uneLote0(g0, o0){
     recalculaLote(nuevo); return nuevo; }
   /* dos correcciones a mano distintas a la vez (o un cambio de unidad): se conservan LAS DOS versiones (con sus consumos) y
      la cantidad queda POR REVISAR: no se usa como stock confirmado hasta que la persona elija */
-  g.revisarCantidad = [...new Set([n(g.base.c), n(o.base.c)])].sort((a,b)=>a-b);
-  g.versionesCantidad = [g, o].map(x=>({ep: x.base.ep, c: n(x.base.c), unidad: x.unidad || null, cantidad: n(x.cantidad), consumos: Object.assign({}, x.consumos||{})})).sort((a,b)=>a.ep < b.ep ? -1 : 1);
-  return g;
+  return uneVersionesCantidad(g, o);
 }
+/* auditoría 10 (R21-AUD-06): la unión de versiones es un CONJUNTO. Antes, un lote que ya tenía dos versiones unido con una tercera
+   guardaba solo [este, el otro]: la versión del medio (y su evento) se perdía y el resultado dependía del orden. Ahora se juntan
+   TODAS las versiones de los dos lados (por huella de base; los consumos por evento), se descartan las que una corrección posterior
+   ya incorporó (su antepasada; sus consumos no vistos pasan a la más nueva) y, si queda más de una, el lote queda por revisar con
+   todas. El lote visible es la versión de huella menor (el mismo en cualquier orden); lo demás (lugar, vence…) es de la primera copia. */
+/* dos copias de la MISMA base pueden traer registros de disputa distintos (cierres hechos en equipos distintos): se unen */
+function uneBaseHist(a, b){ if(!a || !b || !(Array.isArray(b.hist) && b.hist.length)) return a; const m = new Map();
+  (a.hist || []).concat(b.hist).forEach(r=>{ if(r && r.id) m.set(r.id + "|" + n(r.q) + "|" + (r.u || ""), r); });
+  return Object.assign({}, a, {hist: [...m.entries()].sort((x, y)=>x[0] < y[0] ? -1 : 1).map(e=>e[1])}); }
+function uneVersionesCantidad(g, o){
+  const m = new Map(); [g, o].forEach(x=>versionesLote(x).concat(x.versionesCantidad && x.versionesCantidad.some(v=>v && v.ep) ? [] : [{ep: x.base.ep, c: n(x.base.c), unidad: x.unidad || null, cantidad: n(x.cantidad), consumos: x.consumos || {}, base: x.base}])
+    .forEach(v=>{ const p = m.get(v.ep); if(!p) m.set(v.ep, Object.assign(JSON.parse(JSON.stringify(v)), {consumos: maxEv({}, v.consumos)})); else { maxEv(p.consumos, v.consumos); if(!p.base && v.base) p.base = JSON.parse(JSON.stringify(v.base)); else if(p.base && v.base) p.base = uneBaseHist(p.base, v.base); } }));
+  let vs = [...m.values()].sort((a, b)=>a.ep < b.ep ? -1 : a.ep > b.ep ? 1 : 0);
+  const desc = (a, b) => !!(a.base && ancDe(a.base).includes(b.ep));   // a corrigió sobre b (b es antepasada de a)
+  vs.forEach(b=>{ const hijos = vs.filter(a=>a!==b && desc(a, b)); if(!hijos.length) return; b.absorbida = true;
+    hijos.forEach(a=>{ const vistos = new Set([...todosDe(a.base), ...Object.keys(a.consumos || {})]), extra = Object.keys(b.consumos || {}).filter(k=>!vistos.has(k)).sort();
+      extra.forEach(k=>{ a.consumos[k] = Math.max(n(a.consumos[k]), n(b.consumos[k])); }); if(extra.length) a.reconcilia = (a.reconcilia || []).concat({ep: a.ep, consumos: extra, motivo:"consumo hecho en otro equipo mientras se corregía la cantidad"}); }); });
+  vs = vs.filter(v=>!v.absorbida);
+  const r = JSON.parse(JSON.stringify(g)), sinHist = [g, o].flatMap(x=>(x.versionesCantidad || []).filter(v=>v && !v.ep));
+  const prin = vs[0], fuente = [g, o].find(x=>x.base.ep===prin.ep) || null;
+  r.base = JSON.parse(JSON.stringify(prin.base || (fuente && fuente.base) || {ep: prin.ep, c: prin.c})); r.consumos = Object.assign({}, prin.consumos); r.unidad = prin.unidad || r.unidad;
+  if(prin.reconcilia) r.reconcilia = (r.reconcilia || []).concat(prin.reconcilia).filter((x, i, a)=>a.findIndex(y=>JSON.stringify(y)===JSON.stringify(x))===i);
+  if(vs.length < 2 && !sinHist.length){ delete r.revisarCantidad; delete r.versionesCantidad; recalculaLote(r); return r; }
+  recalculaLote(r);
+  r.versionesCantidad = vs.map(v=>({ep: v.ep, c: n(v.c), unidad: v.unidad || null, cantidad: n(v.cantidad), consumos: Object.assign({}, v.consumos || {}), base: v.base ? JSON.parse(JSON.stringify(v.base)) : undefined}))
+    .concat(sinHist.filter((v, i, a)=>a.findIndex(w=>JSON.stringify(w)===JSON.stringify(v))===i));
+  r.revisarCantidad = [...new Set(vs.map(v=>n(v.c)).concat(sinHist.map(v=>n(v.c))))].sort((a, b)=>a - b);
+  return r; }
 /* Cocinar descuenta de la despensa lo que la receta usa (solo lo que está en gramos o unidades conocidas) */
 /* 14.ª ronda (R13-AUD B.7): cocinar una receta del plan de ESTA semana se anota como consumo «del plan» de esa comida (la de hoy;
    si no hay, la más cercana anterior de la semana que aún no se cocinó). Lo que no calza con ninguna comida del plan es consumo
    FUERA del plan: no cubre lo que el plan pide. No se adivina hacia adelante (cocinar para el jueves es una sobra). */
 /* porciones ya cocinadas para cada comida del plan (fecha|comida|receta), contando cada cocción una sola vez */
-function porcionesCocinadas(){ const m = {}, vistas = new Set();
-  (S.despensa||[]).forEach(x=>Object.values(x.planUsos||{}).forEach(u=>{ if(!u || !u.f || u.ref==null) return; const k = u.f + "|" + u.ref + "|" + (u.rec || "*");
-    if(u.por==null || !u.coc){ m[k] = Infinity; return; } const c = k + "|" + u.coc; if(vistas.has(c)) return; vistas.add(c); m[k] = n(m[k]) + n(u.por); }));
+/* auditoría 10 (R21-AUD-07): la clave incluye la versión de la receta y de la comida, y las porciones cocinadas salen de cada
+   INGREDIENTE: lo descontado para esa comida de cada uno, dividido por lo que pide una porción; vale el menor. Una cocción que
+   solo pudo descontar el arroz de un arroz con pollo no deja la porción «cocinada» (antes bastaba con anotar por: 1); dos
+   cocciones que se completan (el arroz en una, el pollo en otra) sí. Un uso sin versión o sin su evento de consumo (datos de
+   antes o incompletos) no completa la comida: queda indeterminado (antes valía por una comida completa). */
+function porcionesCocinadas(){ const gr = {}, m = {};
+  (S.despensa||[]).forEach(x=>{ const conoce = eventosConocidos(x); Object.entries(x.planUsos||{}).forEach(([ev, u])=>{ if(!u || !u.f || u.ref==null || !u.rec || !u.rv || !u.sv || !conoce.has(ev) || !(n(u.g) > 0) || !x.alim) return;
+    const k = u.f + "|" + u.ref + "|" + u.rec + "|" + u.rv + "|" + u.sv, q = gr[k] = gr[k] || {rec: u.rec, rv: u.rv, g: {}}; q.g[x.alim] = n(q.g[x.alim]) + n(u.g); }); });
+  Object.entries(gr).forEach(([k, q])=>{ const r = receta(q.rec); if(!r || versionReceta(r)!==q.rv){ m[k] = 0; return; } const pide = {};
+    (r.ing || []).forEach(i=>{ if(n(i.g) > 0) pide[i.alim] = n(pide[i.alim]) + n(i.g) / (r.porciones || 1); });
+    const as = Object.keys(pide); m[k] = as.length ? R6D(Math.min(...as.map(a=>n(q.g[a]) / pide[a]))) : 0; });
   return m; }
 /* versión de una receta (porciones e ingredientes): queda anotada en cada consumo para el plan */
 const versionReceta = r => r ? huellaCorta(JSON.stringify([r.porciones || 1, (r.ing || []).map(i=>[i.alim, n(i.g)])])) : null;
+/* auditoría 10 (R21-AUD-07): versión de la COMIDA del plan: si es individual y PARA QUIÉN (los participantes). Las porciones no son
+   identidad sino RACIÓN: si la comida pasa de 1 a 3 porciones, lo cocinado para 1 cuenta como 1 (faltan 2), como ya decía la regla
+   de la 14.ª ronda (INV-R14 B.11); si pasa a ser de otro integrante, lo cocinado no la cubre en silencio. */
+const versionComida = s => s ? huellaCorta(JSON.stringify(["comida", s.individual ? 1 : 0, s.individual ? (s.para===undefined ? null : s.para) : null])) : null;
 function comidaPlanCocinada(recId){
   const hoy = hoyISO(), lun = lunesISO(FECHA); if(!recId || lunesISO(hoy)!==lun) return null;
   const iHoy = (new Date(hoy + "T12:00:00").getDay() + 6) % 7;
@@ -3062,15 +3177,16 @@ function comidaPlanCocinada(recId){
   const hechas = porcionesCocinadas();
   for(let i = iHoy; i >= 0; i--) for(const fr of (S.prefs.franjas||[])){ const s = slot(i, fr);
     if(s && s.rec===recId && !s.sobraCasa){ const fe = F3.sumaDias(lun, i), ref = i + "|" + fr, pide = porcionValida(s.porciones) || 1;
-      const hay = n(hechas[fe + "|" + ref + "|" + recId]) + n(hechas[fe + "|" + ref + "|*"]);
-      if(hay < pide - 1e-6) return {fecha: fe, ref, rec: recId, pide, hay}; } }
+      const rv = versionReceta(receta(recId)), sv = versionComida(s), hay = n(hechas[fe + "|" + ref + "|" + recId + "|" + rv + "|" + sv]);
+      if(hay < pide - 1e-6) return {fecha: fe, ref, rec: recId, pide, hay, rv, sv}; } }
   return null;
 }
 function descuentaReceta(rec, factor, fecha, delPlan){
   const f = fecha || hoyISO(), hechos = [], faltas = [];   // R6-18: se cocina AHORA → fecha real de hoy
   const coc = delPlan ? uid() : null, por = R6D(n(factor) * (rec.porciones || 1)), rv = delPlan ? versionReceta(rec) : null;   // auditoría 9 (R20-AUD-12)
+  const sv = delPlan ? delPlan.sv || null : null, usos = [], fr = [];   // auditoría 10 (R21-AUD-07): versión de la comida y lo que se pudo descontar
   (rec.ing||[]).forEach(i=>{
-    let falta = n(i.g)*factor;
+    let falta = n(i.g)*factor; const pide = falta;
     /* QA fase 3 · 4.ª ronda (B4): solo lo DISPONIBLE: lote apto hoy (verificado, ya llegó, no vencido) y sin la parte… (detalle: docs/QA_FASE_3.md) */
     const items = despensaUtil(f).filter(x=>x.alim===i.alim && gramosDespensa(x)!=null && gramosDespensa(x) - Math.max(0, n(x.reservadoG)||0) > 0)
       .sort((p,q)=> (p.vence||"9999") < (q.vence||"9999") ? -1 : 1);   // primero lo que vence antes
@@ -3083,11 +3199,17 @@ function descuentaReceta(rec, factor, fecha, delPlan){
          consumos. Dos equipos que consumen del mismo lote suman sus eventos al sincronizar (en cualquier orden). Un lote que
          llega a cero queda «agotado» (no se borra): su compra y su compromiso se conservan. */
       const ev = registraConsumo(x, usa/div);
-      if(delPlan && ev){ x.planUsos = x.planUsos || {}; x.planUsos[ev] = Object.assign({f: delPlan.fecha, ref: delPlan.ref, g: R6D(usa)}, delPlan.rec ? {rec: delPlan.rec} : {}, {coc, por, rv}); }   // R13-AUD B.7; auditoría 6: con la receta; auditoría 9: cocción, porciones y versión
+      if(delPlan && ev){ x.planUsos = x.planUsos || {}; x.planUsos[ev] = Object.assign({f: delPlan.fecha, ref: delPlan.ref, g: R6D(usa)}, delPlan.rec ? {rec: delPlan.rec} : {}, {coc, por, rv, sv}); usos.push(x.planUsos[ev]); }   // R13-AUD B.7; auditoría 6: con la receta; auditoría 9: cocción, porciones y versión; auditoría 10: versión de la comida
       hechos.push(`${Math.round(usa)} g de ${x.nombre}`);
     });
     if(falta > 0.5){ const a = alimento(i.alim); faltas.push(`${Math.round(falta)} g de ${a ? nomCorto(a) : i.alim}`); }   // no había disponible: no se inventa
+    fr.push(pide > 1e-9 ? Math.max(0, Math.min(1, (pide - Math.max(0, falta)) / pide)) : 1);
   });
+  /* auditoría 10 (R21-AUD-07): porciones EFECTIVAS de esta cocción = porciones × la menor fracción descontada de cada ingrediente
+     (solo el arroz de un arroz con pollo: 0). Cada uso lo anota; la comida queda cocinada cuando las porciones efectivas alcanzan. */
+  const pe = R6D(por * (fr.length ? Math.min(...fr) : 1)); usos.forEach(u=>{ u.pe = pe; });
+  if(delPlan){ hechos.pe = pe; hechos.van = n(porcionesCocinadas()[delPlan.fecha + "|" + delPlan.ref + "|" + delPlan.rec + "|" + delPlan.rv + "|" + delPlan.sv]);
+    hechos.parcial = pe < por - 1e-6 && hechos.van < n(delPlan.pide) - 1e-6; }
   if(faltas.length) hechos.faltan = faltas;
   const sinConfirmar = [...new Set((rec.ing||[]).map(i=>i.alim))].filter(id=>(S.despensa||[]).some(x=>x.alim===id && x.tipo!=="sobra" && !agotadoLote(x) && !loteAptoEn(x, f) && !vencidoDesp(x) && !(x.vence && x.vence < f)));
   if(sinConfirmar.length) hechos.sinConfirmar = sinConfirmar.map(id=>nomCorto(alimento(id)||{nombre:id}));
@@ -9085,11 +9207,18 @@ function modalSobra(){
 function vistaDespensa(){
   /* auditoría 6 (R18-AUD-11): un lote con consumos que superan lo que había (dos equipos usaron el mismo lote) o con la cantidad en
      conflicto NO se esconde aunque quede en 0: se muestra «por revisar» con lo registrado, para que la persona lo confirme */
-  const porRevisarLote = x => !!(x && (n(x.excesoConsumo) > 0 || x.revisarCantidad || x.revisarId));
+  /* auditoría 10 (R21-AUD-06/07): también con una disputa cerrada sin resolver, o con lo cocinado para esta semana que no cubre por
+     falta de versión o de su evento (para que la persona vea por qué la lista vuelve a pedirlo) */
+  const porRevisarLote = x => { if(!x) return false; if(n(x.excesoConsumo) > 0 || x.revisarCantidad || x.revisarId) return true; if(!x.alim || x.tipo==="sobra") return false;
+    const c = cuentasLote(x); return c.disputas.length > 0 || c.sinEventoG > 0 || c.sinVersionG > 0; };
   /* auditoría 9 (R20-AUD-10/12): lo cocinado para el plan, lo que está EN DISPUTA y lo consumido fuera del plan, por separado */
   const lineaCuentas = x => { if(!x || x.tipo==="sobra" || !x.alim) return ""; const c = cuentasLote(x), f = g => Math.round(g) + " g", p = [];
     if(c.planG > 0) p.push("cocinado para el plan: " + f(c.planG));
-    if(c.disputaG > 0) p.push(`<strong>en disputa: ${f(c.disputaG)}</strong> (no cubre el plan hasta que confirmes cuánto queda)`);
+    /* auditoría 10 (R21-AUD-06/07): confirmar cuánto queda resuelve el SALDO; lo cocinado en disputa necesita saber con cuánto empezó */
+    if(c.disputaG > 0) p.push(`<strong>en disputa: ${f(c.disputaG)}</strong> (no cubre el plan: ${c.disputas.some(d=>d.abierta) ? "confirma cuánto queda y " : ""}${c.disputas.some(d=>d.bases.length > 1 && !d.elegidas.length) ? "elige con cuánto empezó el lote" : "lo registrado supera lo que el lote pudo tener"})`);
+    if(c.otraVersionG > 0) p.push("cocinado para otra versión de la comida: " + f(c.otraVersionG) + " (no cubre la de ahora)");
+    if(c.sinVersionG > 0) p.push("cocinado sin versión anotada (dato antiguo): " + f(c.sinVersionG) + " (no se sabe para qué versión de la comida: no cubre)");
+    if(c.sinEventoG > 0) p.push("vínculo con el plan sin su consumo: " + f(c.sinEventoG) + " (no cubre)");
     if(c.fueraG > 0) p.push("fuera del plan: " + f(c.fueraG));
     return p.length ? `<div class="chico" data-cuentas-lote="${esc(x.id)}">${p.join(" · ")}</div>` : ""; };
   const lista = (S.despensa||[]).filter(x=>(!agotadoLote(x) || porRevisarLote(x)) && (!DESP_LUGAR || (x.lugar||"despensa")===DESP_LUGAR)).slice().sort((a,b)=>{
@@ -9226,6 +9355,8 @@ function modalDespensa(id){
     </div>
     ${it.id!=null && (it.revisarCantidad || n(it.excesoConsumo) > 0) ? `<label class="chico" for="de-confirma-cant" style="display:flex;gap:.4rem;align-items:flex-start;margin-top:.4rem"><input type="checkbox" id="de-confirma-cant" style="width:auto;margin-top:.15rem">
       <span>La cantidad está <strong>por revisar</strong>${(it.versionesCantidad||[]).length > 1 ? ` (una versión dice ${(it.versionesCantidad||[]).map(v=>esc(String(R6D(n(v.cantidad))).replace(".",",")) + " " + esc(v.unidad || it.unidad || "")).join(" y otra ")})` : n(it.excesoConsumo) > 0 ? ` (se anotaron ${esc(String(R6D(it.excesoConsumo)).replace(".",","))} ${esc(it.unidad||"")} más de lo que había)` : ""}. Confirmo que queda lo que anoté arriba.</span></label>` : ""}
+    ${it.id!=null && it.alim ? cuentasLote(it).disputas.filter(d=>d.bases.length > 1).map((d, k)=>`<label for="de-base-${k}">Lo cocinado con este lote no cuadra (${esc(String(Math.round(d.g)))} g en disputa). ¿Con cuánto empezó?</label>
+      <select id="de-base-${k}" data-disputa="${esc(d.id)}"><option value="">No sé (sigue en disputa)</option>${d.bases.map(b=>`<option value="${esc(String(b))}" ${d.elegidas.length===1 && Math.abs(d.elegidas[0] - b) <= 1e-6 ? "selected" : ""}>${esc(String(R6D(b)).replace(".",","))} ${esc(d.unidad || it.unidad || "")}</option>`).join("")}</select>`).join("") : ""}
     <label>Vence (opcional)</label><input id="de-vence" type="date" value="${esc(it.vence||"")}">
     <label>Dónde lo guardas</label>
     <div class="chips" id="de-lugar">${LUGARES.map(([k,ic,t])=>`<button type="button" data-l="${k}" class="${(it.lugar||"despensa")===k?"on":""}">${ic} ${t}</button>`).join("")}</div>
@@ -9265,6 +9396,9 @@ function modalDespensa(id){
        Antes solo una cantidad distinta lo resolvía: quien revisaba y veía que sí quedaban esos 20 g no tenía cómo confirmarlo y el lote
        seguía por revisar (y su consumo en disputa) para siempre. Guardar otro cambio (lugar, vence) sin la casilla no lo resuelve. */
     const confirma = !!($("#de-confirma-cant") && $("#de-confirma-cant").checked) && d.cantidad!=null;
+    /* auditoría 10 (R21-AUD-06): la base elegida se guarda APARTE (resuelve con cuánto empezó, no cuánto se consumió) */
+    document.querySelectorAll("[data-disputa]").forEach(sel=>{ if(sel.value==="" || !isFinite(Number(sel.value))) return; const be = Object.assign({}, d.basesElegidas || {});
+      be[sel.dataset.disputa] = [...new Set((be[sel.dataset.disputa] || []).concat(Number(sel.value)))].sort((a, b)=>a - b); d.basesElegidas = be; });
     if(d.cantidad!==it.cantidad || d.unidad!==it.unidad || confirma){ corrigeCantidadLote(it, d); delete d.revisarCantidad; delete d.versionesCantidad; delete d.revisarHistorial; if(n(d.cantidad) > 0) delete d.agotado; }
     S.despensa = (S.despensa||[]).filter(x=>x.id!==d.id).concat(d);
     guardar("despensa"); cierraModal(); render();
@@ -12178,7 +12312,7 @@ function conecta(){
     const factor = (PORCIONES_VISTA || rec.porciones || 1)/(rec.porciones || 1);
     const delPlan = comidaPlanCocinada(rec.id), hechos = descuentaReceta(rec, factor, hoyISO(), delPlan);
     guardar("despensa"); render();
-    avisa((hechos.length ? "Descontado de tu despensa: " + hechos.join(", ") + (delPlan ? ` (para ${(S.prefs.franjas||[]).length > 1 ? delPlan.ref.split("|")[1].toLowerCase() + " del " : ""}${DIAS[+delPlan.ref.split("|")[0]].toLowerCase()} de tu plan${delPlan.pide!=null && (n(delPlan.hay) > 0 || factor*(rec.porciones||1) < delPlan.pide - 1e-6) ? `: van ${String(R6D(Math.min(delPlan.hay===Infinity ? delPlan.pide : n(delPlan.hay) + factor*(rec.porciones||1), 1e9))).replace(".",",")} de ${String(delPlan.pide).replace(".",",")} porciones` : ""}).` : " (fuera de tu plan de esta semana: no cubre lo que el plan pide).") : "Ningún ingrediente de tu despensa tiene cantidad en gramos o unidades; no se descontó nada.")
+    avisa((hechos.length ? "Descontado de tu despensa: " + hechos.join(", ") + (delPlan ? ` (para ${(S.prefs.franjas||[]).length > 1 ? delPlan.ref.split("|")[1].toLowerCase() + " del " : ""}${DIAS[+delPlan.ref.split("|")[0]].toLowerCase()} de tu plan${delPlan.pide!=null && (n(delPlan.hay) > 0 || (hechos.van!=null ? hechos.van : factor*(rec.porciones||1)) < delPlan.pide - 1e-6) ? `: van ${String(R6D(Math.min(hechos.van!=null ? hechos.van : delPlan.hay===Infinity ? delPlan.pide : n(delPlan.hay) + factor*(rec.porciones||1), 1e9))).replace(".",",")} de ${String(delPlan.pide).replace(".",",")} porciones` : ""}${hechos.parcial ? "; cocción incompleta: faltó descontar parte de los ingredientes, así que esa comida no queda cocinada entera" : ""}).` : " (fuera de tu plan de esta semana: no cubre lo que el plan pide).") : "Ningún ingrediente de tu despensa tiene cantidad en gramos o unidades; no se descontó nada.")
       + (hechos.sinConfirmar ? " No descontó " + hechos.sinConfirmar.join(", ") + ": no está confirmado en tu despensa (confírmalo en Despensa)." : ""));
   });
   if($("#cocinada")) $("#cocinada").addEventListener("click", ()=>{
