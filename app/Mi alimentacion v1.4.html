@@ -1779,11 +1779,16 @@ function textoEnvase(o){
    para que los totales se muestren como mínimo ("≥") y no como un valor completo. */
 const NUT_K = ["kcal","prot","carb","gras","fib","sod"];
 const sinDato = v => v == null || v === "" || !isFinite(parseFloat(String(v).replace(",",".")));
+/* auditoría 10 (R21-AUD-10): un nutriente es un dato numérico ESTRICTO: número finito ≥ 0, o texto solo con dígitos («12», «12,5»).
+   null, vacío, NaN, ∞, negativos o texto como «12abc» o «abc» son DESCONOCIDOS (antes «12abc» valía 12 y −100 restaba). Un 0 escrito
+   es un cero conocido. Lo desconocido se anota en «falta» y nunca se suma como 0 a una cobertura. */
+const nutDato = v => typeof v==="number" ? (isFinite(v) && v >= 0 ? v : null) : typeof v==="string" && /^\s*\d+(?:[.,]\d+)?\s*$/.test(v) ? Number(v.trim().replace(",", ".")) : null;
 function nutrientesPorGramos(a, gramos){
   const f = gramos/100, o = {falta:[]};
   NUT_K.forEach(k=>{
-    if(sinDato(a[k])){ o[k] = 0; if(gramos > 0) o.falta.push(k); }
-    else o[k] = n(a[k])*f;
+    const v = nutDato(a[k]);
+    if(v==null){ o[k] = 0; if(gramos > 0) o.falta.push(k); }
+    else o[k] = v*f;
   });
   return o;
 }
@@ -1808,10 +1813,14 @@ const avisoIncompleto = nut => nut && nut.falta && nut.falta.length
 
 function calculaReceta(rec, porcionesDestino){
   const factor = porcionesDestino ? porcionesDestino/(rec.porciones||1) : 1;
-  let nut = nutCero(), costo = 0, faltan = [], sinPrecio = [];
+  let nut = nutCero(), costo = 0, faltan = [], sinPrecio = [], sinCantidad = [];
+  /* auditoría 10 (R21-AUD-10): una receta SIN ingredientes no es «0 kcal conocidas»: su composición es desconocida; un ingrediente
+     con una cantidad ilegible (ausente, negativa, texto) tampoco aporta un 0 conocido: deja desconocidos sus nutrientes y su costo */
+  if(!(rec.ing||[]).length) nut.falta = NUT_K.slice();
   (rec.ing||[]).forEach(i=>{
     const a = alimento(i.alim);
     if(!a){ faltan.push("ingrediente eliminado"); return; }
+    if(porcionValida(i.g)==null){ sinCantidad.push(a.nombre); nut.falta = [...new Set([...nut.falta, ...NUT_K])]; return; }
     const g = n(i.g)*factor;
     nut = sumaNut(nut, nutrientesPorGramos(a,g));
     const c = costoElegido(a.id);
@@ -1825,8 +1834,9 @@ function calculaReceta(rec, porcionesDestino){
   const pesado = n(rec.pesoFinal) > 0;
   const pesoFinal = pesado ? n(rec.pesoFinal)*factor : pesoEst;
   return {nut, costo, faltan:[...new Set(faltan)], sinPrecio:[...new Set(sinPrecio)], porciones:porc,
-          costoIncompleto: sinPrecio.length > 0 || faltan.includes("ingrediente eliminado"),   // auditoría 9 (R20-AUD-13)
-          monto: Monto.de(costo, new Set(sinPrecio).size + (faltan.includes("ingrediente eliminado") ? 1 : 0)),   // auditoría 10 (R21-AUD-08)
+          costoIncompleto: sinPrecio.length > 0 || sinCantidad.length > 0 || faltan.includes("ingrediente eliminado"),   // auditoría 9 (R20-AUD-13)
+          sinCantidad,   // auditoría 10 (R21-AUD-10)
+          monto: Monto.de(costo, new Set(sinPrecio).size + sinCantidad.length + (faltan.includes("ingrediente eliminado") ? 1 : 0)),   // auditoría 10 (R21-AUD-08)
           pesoEstimado:pesoEst, pesoFinal, pesado, pesoPorcion:pesoFinal/porc,
           costo100: pesoFinal>0 ? costo/pesoFinal*100 : null, kcal100: pesoFinal>0 ? nut.kcal/pesoFinal*100 : null,
           porPorcion:escalaNut(nut, 1/porc),
@@ -10944,7 +10954,9 @@ function datosReceta(rec){
   const enDesp = new Set(despensaUtil().filter(x=>x.alim).map(x=>x.alim));
   const vence = new Set(despensaPorVencer(3).filter(x=>x.alim).map(x=>x.alim));
   const ids = (rec.ing||[]).map(i=>i.alim);
-  const d = {rec, id:rec.id, kcal:p.kcal||0, prot:p.prot||0, carb:p.carb||0, fib:p.fib||0,
+  /* auditoría 10 (R21-AUD-10): kcal/prot siguen siendo el mínimo conocido (para ordenar candidatos), pero la receta dice qué no se
+     conoce (nutFalta): el resumen del planificador y la comparación de semanas no lo leen como un 0 real */
+  const d = {rec, id:rec.id, kcal:p.kcal||0, prot:p.prot||0, carb:p.carb||0, fib:p.fib||0, nutFalta: (c.nut && c.nut.falta) || [],
     costo:c.costoPorcion||0, caja: cajaPorcion(rec, c), sinPrecio:c.sinPrecio.length, nIng:(rec.ing||[]).length,
     min: minutosReceta(rec), minCoc: n(rec.minCoc)||0, momento: rec.momento||"", fav: !!rec.fav, valor: n(rec.valor)||0, vibe: puntajeVibe(rec, p),
     desp: ids.filter(i=>enDesp.has(i)).length, vence: ids.filter(i=>vence.has(i)).length,
@@ -11011,9 +11023,28 @@ function verificaCandidato(cand, base){
   const faltan = llenas(ref).filter(k=>!(plan[k] && plan[k].rec)), comidas = faltan.length===0;
   /* cobertura estimada: nutrientes por porción de cada receta × la parte que come la persona con metas (partePersona) */
   const m = metas(), seg = !!m.seguro;
-  const nut = p => DIAS.map((_, d)=>{ let k = 0, q = 0; (pr.franjas||[]).forEach(f=>{ const s = p[d+"|"+f]; if(!s || !s.rec) return; const r = receta(s.rec); if(!r) return;
-    const c = (calculaReceta(r, null) || {}).porPorcion || {}, pp = partePersona(s, f); k += n(c.kcal)*pp; q += n(c.prot)*pp; }); return {k, p: q}; });
-  const nc = nut(plan), nb = nut(ref);
+  /* auditoría 10 (R21-AUD-10): lo que come cada persona por día y dimensión es un dato CONOCIDO o DESCONOCIDO (null), nunca un 0
+     inventado. Antes n(c.kcal) convertía «sin dato» en 0 y dos semanas con todo desconocido (0 contra 0) quedaban «cobertura
+     mantenida, ok». Desconocido: receta borrada o sin ingredientes, un alimento sin kcal o sin proteína (o con un dato negativo o
+     ilegible), una porción o un ajuste ilegibles. Un día sin comidas es un cero conocido (nada que comer), y se distingue (n = 0). */
+  const nutDias = (p, parte) => DIAS.map((_, d)=>{ let k = 0, q = 0, kU = false, pU = false, nC = 0;
+    (pr.franjas||[]).forEach(f=>{ const s = p[d+"|"+f]; if(!s || !s.rec) return; nC++; const r = receta(s.rec); if(!r){ kU = pU = true; return; }
+      const cr = calculaReceta(r, null) || {}, c = cr.porPorcion || {}, falta = (cr.nut && cr.nut.falta) || ["kcal","prot"], pp = parte(s, f);
+      if(pp==null || !isFinite(pp) || pp < 0){ kU = pU = true; return; }
+      if(pp===0) return;   // esta persona no come de esta comida: aporta un cero conocido
+      if(falta.includes("kcal")) kU = true; else k += c.kcal*pp;
+      if(falta.includes("prot")) pU = true; else q += c.prot*pp; });
+    return {k: kU ? null : k, p: pU ? null : q, n: nC}; });
+  /* la parte de la persona con metas: porciones o ajuste ilegibles son DESCONOCIDOS (partePersona da 0 en ese caso) */
+  const parteTit = (s, f) => porcionValida(s.porciones)==null || (s.ajuste!=null && porcionValida(s.ajuste)==null) ? null : partePersona(s, f);
+  const nc = nutDias(plan, parteTit), nb = nutDias(ref, parteTit);
+  /* lógica de tres valores: un «no» conocido pesa más que un desconocido; sin ningún «no», un desconocido deja el total desconocido */
+  const y3 = l => l.some(x=>x===false) ? false : l.some(x=>x==null) ? null : true;
+  /* comparación con la referencia (perfiles protegidos e integrantes sin metas): si la referencia tiene comidas pero 0 conocido en una
+     dimensión, no hay denominador: desconocido (no 100 %). Un día de referencia sin comidas no exige nada. */
+  const contraRef = (c, b, dim, tol) => b.n===0 ? true : c[dim]==null || b[dim]==null ? null : b[dim] > 0 ? c[dim] >= b[dim]*(1 - tol) : null;
+  const desconocidos = [];
+  const anota = (quien, l) => l.forEach((x, d)=>{ ["k","p"].forEach(dim=>{ if(x[dim]==null) desconocidos.push({quien, dia: d, dim: dim==="k" ? "kcal" : "prot"}); }); });
   /* auditoría 9 (R20-AUD-17): una semana comparada CONSIGO MISMA (la misma semana, o una con la misma versión) no tiene una
      referencia independiente: su «cobertura mantenida» no dice nada y queda SIN DATO (null), no «sí». No impide pasar la revisión
      (ok mira solo que la cobertura no sea false). */
@@ -11022,29 +11053,41 @@ function verificaCandidato(cand, base){
   /* auditoría 6 (R18-AUD-15): en un perfil PROTEGIDO (sin metas personales) la cobertura se compara con la semana sin presión en
      calorías Y en proteína: antes solo calorías, y una semana más barata con la misma energía y MENOS proteína pasaba como «sin
      reducir la suficiencia». Sin metas numéricas (no se inventan para un menor, embarazo o lactancia): la referencia es la semana libre. */
-  if(seg) cobertura = nc.every((c,d)=>(!(nb[d].k > 0) || c.k >= nb[d].k*(1 - TOL_COB.kcal)) && (!(nb[d].p > 0) || c.p >= nb[d].p*(1 - TOL_COB.prot)));
-  else { const ck = x => Math.min(1, x.k/m.kcal), cp = x => Math.min(1, x.p/m.prot), prom = (l, f)=>l.reduce((a,x)=>a + f(x), 0)/l.length, EPS = 1e-4;
-    cobertura = nc.every((c,d)=>ck(c) >= ck(nb[d]) - TOL_COB.kcal && cp(c) >= cp(nb[d]) - TOL_COB.prot) && prom(nc, ck) >= prom(nb, ck) - EPS && prom(nc, cp) >= prom(nb, cp) - EPS; }
+  anota("titular", nc); anota("referencia", nb);
+  if(seg) cobertura = y3(nc.flatMap((c,d)=>[contraRef(c, nb[d], "k", TOL_COB.kcal), contraRef(c, nb[d], "p", TOL_COB.prot)]));
+  else {
+    /* la meta es el denominador: una meta 0, ausente o ilegible no da «100 %» (antes x/0 = ∞ → tope 1 = cubierta) */
+    const mk = nutDato(m.kcal), mp = nutDato(m.prot), okK = mk!=null && mk > 0, okP = mp!=null && mp > 0;
+    if(!okK) desconocidos.push({quien: "titular", dim: "meta_kcal"}); if(!okP) desconocidos.push({quien: "titular", dim: "meta_prot"});
+    const ck = x => !okK || x.k==null ? null : Math.min(1, x.k/mk), cp = x => !okP || x.p==null ? null : Math.min(1, x.p/mp), EPS = 1e-4;
+    const prom = (l, f) => { const v = l.map(f); return v.some(x=>x==null) ? null : v.reduce((a,x)=>a + x, 0)/v.length; };
+    const ge = (a, b, t) => a==null || b==null ? null : a >= b - t;
+    cobertura = y3(nc.flatMap((c,d)=>[ge(ck(c), ck(nb[d]), TOL_COB.kcal), ge(cp(c), cp(nb[d]), TOL_COB.prot)]).concat([ge(prom(nc, ck), prom(nb, ck), EPS), ge(prom(nc, cp), prom(nb, cp), EPS)])); }
   /* auditoría 9 (R20-AUD-15): la suficiencia de CADA integrante protegido (embarazo, lactancia, menores: sin metas personales) se
      compara también con la semana de referencia, día por día, en calorías y proteína, con las mismas tolerancias. Antes solo se
      miraba a la persona con metas: con una meta ya cubierta (tope 100 %), una semana más barata con la MITAD de proteína pasaba
      aunque a la integrante embarazada y al niño les bajara a la mitad. Lo que come cada uno sale de su parte del reparto. */
   const protM = typeof protegidosHogar==="function" ? protegidosHogar() : [];
-  const nutM = (p, id) => DIAS.map((_, d)=>{ let k = 0, q = 0; (pr.franjas||[]).forEach(f=>{ const s = p[d+"|"+f]; if(!s || !s.rec) return; const r = receta(s.rec); if(!r) return;
-    const c = (calculaReceta(r, null) || {}).porPorcion || {}, x = repartoComida(s, f).find(y=>y && y.id===id), pp = x ? n(x.porcion) : 0; k += n(c.kcal)*pp; q += n(c.prot)*pp; }); return {k, p: q}; });
+  const parteDe = id => (s, f) => { const rp = repartoComida(s, f); if(rp.desconocida) return null; const x = rp.find(y=>y && y.id===id); if(!x) return 0; const v = porcionValida(x.porcion); return v==null ? null : v; };
   const coberturaTitular = mismo ? null : cobertura;
-  const coberturaIntegrantes = mismo || !protM.length ? null : protM.every(mb=>{ const a = nutM(plan, mb.id), b = nutM(ref, mb.id);
-    return a.every((c,d)=>(!(b[d].k > 0) || c.k >= b[d].k*(1 - TOL_COB.kcal)) && (!(b[d].p > 0) || c.p >= b[d].p*(1 - TOL_COB.prot))); });
-  cobertura = mismo ? null : coberturaTitular!==false && coberturaIntegrantes!==false;
+  const cobInt = mismo || !protM.length ? null : y3(protM.map((mb, i)=>{ const a = nutDias(plan, parteDe(mb.id)), b = nutDias(ref, parteDe(mb.id));
+    anota("integrante" + (i + 1), a); return y3(a.flatMap((c,d)=>[contraRef(c, b[d], "k", TOL_COB.kcal), contraRef(c, b[d], "p", TOL_COB.prot)])); }));
+  const coberturaIntegrantes = cobInt;
+  cobertura = mismo ? null : y3([coberturaTitular].concat(protM.length ? [cobInt] : []));
   /* auditoría 6 (R18-AUD-14): una semana VACÍA no es un plan válido (antes pasaba: no había nada que fallara) */
   const vacia = llenas(plan).length===0;
   if(vacia) motivos.push("semana vacía, sin comidas");
   if(!existen) motivos.push("receta eliminada"); if(!seguridad) motivos.push("seguridad"); if(!comidas) motivos.push("faltan comidas: " + faltan.join(", "));
   if(!porciones) motivos.push("porciones inválidas"); if(!protegidos) motivos.push("porción de un integrante protegido"); if(coberturaTitular===false) motivos.push("cobertura");
   if(coberturaIntegrantes===false) motivos.push("cobertura de un integrante protegido");   // sin nombres: el motivo puede verse en un texto compartido
+  if(!mismo && cobertura==null) motivos.push("cobertura desconocida (falta el dato de calorías o proteína, o la meta)");
+  /* auditoría 10 (R21-AUD-10): una cobertura DESCONOCIDA nunca aprueba un candidato (antes ok miraba solo que no fuera false). Solo la
+     semana comparada consigo misma (la referencia) no tiene comparación que hacer; sus datos incompletos los informan otros estados. */
   return {existen, seguridad, comidas, porciones, protegidos, cobertura, coberturaTitular, coberturaIntegrantes, coberturaRef: mismo ? "es_la_referencia" : "referencia_independiente", vacia,
-    ok: !vacia && existen && seguridad && comidas && porciones && protegidos && cobertura!==false, motivos,
-    nut: nc.map(x=>({k: Math.round(x.k), p: Math.round(x.p*10)/10}))};
+    ok: !vacia && existen && seguridad && comidas && porciones && protegidos && (mismo || cobertura===true), motivos,
+    desconocidos: desconocidos.length ? desconocidos.slice(0, 40) : [], nDesconocidos: desconocidos.length,
+    adecuacionClinica: "no_validada",   // sin protocolo de adecuación activo: la cobertura estimada no es adecuación clínica
+    nut: nc.map(x=>({k: x.k==null ? null : Math.round(x.k), p: x.p==null ? null : Math.round(x.p*10)/10}))};
 }
 function planificaSemana(modo, evita){
   const maxP = maxSemana(), conPresion = maxP!=null && maxP!==0;
@@ -11061,7 +11104,10 @@ function planificaSemana(modo, evita){
   /* Cobertura = lo estimado como necesidad, con tope 100 % (lo que pasa de la meta es extra, no necesidad). Tolerancia por
      día: 2 % en kcal (las porciones van en cuartos) y 1 % en proteína. Si la presión de precio baja la cobertura, o no
      abarata la caja, se queda la semana sin presión. */
-  const peorDia = c2.some((c,d)=> seg ? ((ref[d].k>0 && c.k < ref[d].k*(1-TOL_COB.kcal)) || (ref[d].p>0 && c.p < ref[d].p*(1-TOL_COB.prot))) : (c.ck < ref[d].ck - TOL_COB.kcal || c.cp < ref[d].cp - TOL_COB.prot));   // auditoría 6 (R18-AUD-15): protegido, también proteína
+  /* auditoría 10 (R21-AUD-10): con calorías o proteína DESCONOCIDAS en la semana sin presión o en la candidata no se puede mostrar que
+     la candidata no baje la cobertura: no se usa (queda la semana sin presión). Antes lo desconocido se sumaba como 0. */
+  const nutDesc = r => r.resumen.porDia.some(x=>x.kDesc || x.pDesc);
+  const peorDia = nutDesc(libre) || nutDesc(ajustado) || c2.some((c,d)=> seg ? ((ref[d].k>0 && c.k < ref[d].k*(1-TOL_COB.kcal)) || (ref[d].p>0 && c.p < ref[d].p*(1-TOL_COB.prot))) : (c.ck < ref[d].ck - TOL_COB.kcal || c.cp < ref[d].cp - TOL_COB.prot));   // auditoría 6 (R18-AUD-15): protegido, también proteína
   /* 10.ª ronda (R8-N1): la tolerancia por día cubre el redondeo de las porciones (cuartos), pero la SEMANA no puede quedar
      con menos cobertura que la semana sin presión de precio: la suficiencia no se reduce para ajustarse al presupuesto.
      Antes, varios días un poco por debajo (cada uno dentro de su tolerancia) sumaban una semana peor (−2,07 puntos en P02).
@@ -11430,18 +11476,20 @@ function planificaSemanaBase(modo, evita, opc = {}){   // evita: {k: id de recet
     .map(([i,v])=>[String((alimento(i)||{}).nombre||i).split(",")[0], v]);
   const porDia = [], diasSobreTiempo = [];
   for(let d=0; d<7; d++){
-    let kd = 0, pd = 0, hay = 0, md = 0;
-    pr.franjas.forEach(f=>{ const s = plan[d+"|"+f]; if(!s) return; const x = datoDe(s.rec); const pp = partePersona(s, f); hay++; kd += x.kcal*pp; pd += x.prot*pp; costo += x.costo*n(s.porciones); caja += (x.caja!=null ? x.caja : x.costo)*n(s.porciones);
+    let kd = 0, pd = 0, hay = 0, md = 0, kDesc = false, pDesc = false;
+    pr.franjas.forEach(f=>{ const s = plan[d+"|"+f]; if(!s) return; const x = datoDe(s.rec); const pp = partePersona(s, f); hay++; kd += x.kcal*pp; pd += x.prot*pp;
+      if(pp > 0 && (x.nutFalta||[]).includes("kcal")) kDesc = true; if(pp > 0 && (x.nutFalta||[]).includes("prot")) pDesc = true; costo += x.costo*n(s.porciones); caja += (x.caja!=null ? x.caja : x.costo)*n(s.porciones);
       distintas.add(s.rec); calculaReceta(receta(s.rec),null).sinPrecio.forEach(z=>sinPrecio.add(z));
       if(s.sobraDe==null && !s.sobraCasa) md += x.min || 0; });
     if(hay){ dias++; kcal += kd; prot += pd; }
     const limD = limite(d); if(pr.tiempoEstricto && limD>0 && md > limD) diasSobreTiempo.push(DIAS[d]);
-    porDia.push({k:kd, p:pd, min:md});
+    porDia.push({k:kd, p:pd, min:md, kDesc, pDesc});
   }
   return {plan, resumen:{modo, fecha:hoyISO(), fijosQuitados, costo, caja, objetivo, maximo:maxP, sinLimite: maxP==null, maxEstado: typeof maxSemanaUI==="function" ? maxSemanaUI().estado : null, sinFondos, porc,
     colProt: colProt.length, faltaProtDias, conColacion: pr.franjas.includes("Colación"),
     /* QA fase 3 (auditoría): el promedio es sobre los 7 días; los días sin plan cuentan y se informan (diasSinPlan) */
     kcalDia: dias ? kcal/7 : null, protDia: dias ? prot/7 : null, diasSinPlan: 7 - dias, porDia, presion, motivosQuitados, diasSobreTiempo,
+    kcalIncompleta: porDia.some(x=>x.kDesc), protIncompleta: porDia.some(x=>x.pDesc),   // auditoría 10 (R21-AUD-10)
     // QA fase 3 (P04): todo espacio que queda sin comida se informa (no solo los que no tenían recetas compatibles)
     espaciosSinPlan: DIAS.flatMap((_,d)=>pr.franjas.filter(f=>!plan[d+"|"+f]).map(f=>d+"|"+f)),
     metaKcal:m.kcal, metaProt:m.prot, seguro:seg,
@@ -11798,11 +11846,16 @@ function resumenVivo(u){
         if(rp.desconocida || (s.ajuste!=null && porcionValida(s.ajuste)==null)) falta.add(`porciones ilegibles en ${r.nombre} (${DIAS[d]})`);
         else if(rp.sinDueno) falta.add(`comida individual sin dueño conocido: ${r.nombre} (${DIAS[d]})`);
         else if(rp.alcanza===false) falta.add(`${r.nombre} (${DIAS[d]}) no alcanza para ${rp.filter(x=>x.falta).map(x=>x.nombre).join(", ")}`); }
-      (r.ing||[]).forEach(i=>{ const a = alimento(i.alim); if(!a) falta.add("ingrediente borrado en "+r.nombre); else if(sinDato(a.kcal) || sinDato(a.prot)) falta.add(String(a.nombre).split(",")[0]); }); });
+      (r.ing||[]).forEach(i=>{ const a = alimento(i.alim); if(!a) falta.add("ingrediente borrado en "+r.nombre); else if(nutDato(a.kcal)==null || nutDato(a.prot)==null || porcionValida(i.g)==null) falta.add(String(a.nombre).split(",")[0]); });
+      if(!(r.ing||[]).length) falta.add(`receta sin ingredientes: ${r.nombre}`); });
     if(hay) dias++;
-    porDia.push({k: t.nut.kcal||0, p: t.nut.prot||0, vacio: !hay}); }
+    /* auditoría 10 (R21-AUD-10): el día dice si sus calorías o su proteína están INCOMPLETAS (falta el dato de algún alimento): la
+       cifra es entonces un mínimo conocido, no el total */
+    const fl = (t.nut && t.nut.falta) || [];
+    porDia.push({k: t.nut.kcal||0, p: t.nut.prot||0, vacio: !hay, kDesc: hay > 0 && fl.includes("kcal"), pDesc: hay > 0 && fl.includes("prot")}); }
   const esp = espaciosObligatorios(S.plan).length;
   return {porDia, diasSinPlan: 7 - dias, espaciosLista: espaciosObligatorios(S.plan), kcalDia: porDia.reduce((a,x)=>a+x.k,0)/7, protDia: porDia.reduce((a,x)=>a+x.p,0)/7,
+    kcalIncompleta: porDia.some(x=>x.kDesc), protIncompleta: porDia.some(x=>x.pDesc),
     incompatibles: [...incompat], datosIncompletos: [...falta], espaciosSinPlan: esp};
 }
 /* Revalidar: deja como evaluación vigente la del plan TAL COMO ESTÁ (perfil actual, versión actual). No promete la
@@ -11855,11 +11908,13 @@ function estadoPlanActual(u){
     if(!(ref.huella ? ref.huella===hu : vig) || versionPlan(ref.plan)!==ref.version) coberturaRef = "referencia_no_vigente";
     else if(ver===ref.version) coberturaRef = "es_la_referencia";
     else { let vr; try{ vr = verificaCandidato({plan: S.plan}, {plan: ref.plan}); }catch(err){ vr = {cobertura:null}; } cobertura = vr.cobertura==null ? null : !!vr.cobertura; coberturaRef = vr.coberturaRef || "referencia_independiente"; } }
-  e.coberturaRef = coberturaRef; e.vivo = {kcalDia: vivo.kcalDia, protDia: vivo.protDia, porDia: vivo.porDia};
+  e.coberturaRef = coberturaRef; e.vivo = {kcalDia: vivo.kcalDia, protDia: vivo.protDia, porDia: vivo.porDia, kcalIncompleta: vivo.kcalIncompleta, protIncompleta: vivo.protIncompleta};
   e.costosVigentes = !!(ref && ref.costos && !planCambiado && huellaCostos(ref.plan, S.plan)===ref.costos);
   e.estadosPlan = {generado: Object.values(S.plan||{}).some(s=>s && s.rec), valido: e.valido, seguridad: !!vv.seguridad && !(vivo.incompatibles||[]).length, completo,
     cobertura, coberturaRef, economico: compra ? compra.estado || null : null,
-    desembolso: fin && fin.pendiente!=null ? fin.pendiente : null, adecuacion: a.adecuacion || "UNKNOWN"};
+    desembolso: fin && fin.pendiente!=null ? fin.pendiente : null, adecuacion: a.adecuacion || "UNKNOWN",
+    /* auditoría 10 (R21-AUD-10): dimensión aparte: ¿se conocen las calorías y la proteína de todo lo planificado? (no se deduce de otra) */
+    datosNutricionales: vivo.kcalIncompleta || vivo.protIncompleta ? "incompletos" : "completos"};
   return e;
 }
 /* QA fase 3 · 3.ª ronda (C1): estado de una ALTERNATIVA (menú barato, menú por tienda) con el mismo motor: su compra… (detalle: docs/QA_FASE_3.md) */
@@ -11959,20 +12014,20 @@ function textoResumenPlan(u){
     <div class="fila sep"><strong>✨ Semana armada · ${esc(modo)}</strong><span class="chico">${fechaCorta(u.fecha)}</span></div>
     ${ef.valido===false ? `<div class="aviso" style="margin:.4rem 0 0" data-plan-no-valido="${esc(ef.motivosValidez.join("|"))}">⚠️ Esta semana no pasó su propia revisión (${esc(ef.motivosValidez.join(", "))}): no la presento como un plan válido. Corrige esas comidas o vuelve a armar la semana.</div>` : ""}
     ${(()=>{ const ep = ef.estadosPlan || {}, eco = {dentro:"dentro del máximo", excede:"sobre el máximo", incompleta:"sin confirmar (faltan precios)", no_verificable:"no verificable", sin_limite:"sin límite", sin_limite_incompleta:"sin límite (faltan precios)"};
-      return `<div class="chico" style="margin-top:.3rem" data-estados-plan data-generado="${ep.generado ? "si" : "no"}" data-valido="${ep.valido ? "si" : "no"}" data-seguridad="${ep.seguridad ? "si" : "no"}" data-completo="${ep.completo ? "si" : "no"}" data-economico="${esc(ep.economico || "")}" data-adecuacion="${esc(ep.adecuacion || "UNKNOWN")}">
-        Plan generado: ${ep.generado ? "sí" : "no"} · Revisión del plan: ${ep.valido ? "la pasa" : "<strong>no la pasa</strong>"} · Semana: ${ep.completo ? "completa" : "<strong>incompleta</strong> (no se considera suficiente)"} · Presupuesto: ${esc(eco[ep.economico] || "sin calcular")} · Adecuación nutricional: ${ep.adecuacion==="PASS" ? "confirmada" : "sin confirmar (no hay un protocolo nutricional validado)"}</div>`; })()}
+      return `<div class="chico" style="margin-top:.3rem" data-estados-plan data-generado="${ep.generado ? "si" : "no"}" data-valido="${ep.valido ? "si" : "no"}" data-seguridad="${ep.seguridad ? "si" : "no"}" data-completo="${ep.completo ? "si" : "no"}" data-economico="${esc(ep.economico || "")}" data-adecuacion="${esc(ep.adecuacion || "UNKNOWN")}" data-nutrientes="${esc(ep.datosNutricionales || "")}">
+        Plan generado: ${ep.generado ? "sí" : "no"} · Revisión del plan: ${ep.valido ? "la pasa" : "<strong>no la pasa</strong>"} · Semana: ${ep.completo ? "completa" : "<strong>incompleta</strong> (no se considera suficiente)"} · ${ep.datosNutricionales==="incompletos" ? "Calorías o proteína: <strong>sin dato de algún alimento</strong> (la cobertura no se puede confirmar) · " : ""}Presupuesto: ${esc(eco[ep.economico] || "sin calcular")} · Adecuación nutricional: ${ep.adecuacion==="PASS" ? "confirmada" : "sin confirmar (no hay un protocolo nutricional validado)"}</div>`; })()}
     <div class="chico" style="margin-top:.3rem">
       Esta semana: <strong>${clpAl(gasto, (u.nSinPrecio||0) > 0)}</strong>${u.caja!=null && u.caja < u.costo - 500 ? ` en caja (${(u.nSinPrecio||0) > 0 ? clpAl(u.caja/7, true) : "≈ " + clp(u.caja/7)} al día; con lo que ya tienes, la comida vale ${clpAl(u.costo, (u.nSinPrecio||0) > 0)})` : ""} · ${sinMax ? "elegiste «Sin límite»: el plan no se limita por precio (puedes poner un máximo en Mi perfil)" : sinDatoU ? "Presupuesto sin configurar: no puedo decir si la semana cabe (anota un máximo en Mi perfil)" : u.maxEstado===undefined ? `<span data-maximo-no-registrado>el máximo de ese momento no quedó registrado (lo armó una versión anterior): no lo supongo; revalida la semana para compararla con tu presupuesto actual</span>` : `objetivo ${clp(u.objetivo)} · máximo ${clp(u.maximo)}`}
       ${pastilla}
       ${compra!=null ? `<br>${u.yaComprados ? `Te falta comprar (ya marcaste ${u.yaComprados} producto${u.yaComprados>1?"s":""}; están en tu despensa)` : "Pagas hoy (envases completos)"}: <strong>${clpAl(compra, (u.compraSinPrecio||0) > 0)}</strong>${compra > gasto + 500 ? " · lo que sobra queda en tu despensa" : ""}` : ""}
       · ${u.distintas} recetas distintas · ${seg ? "porciones generales" : "porciones ajustadas cada día a tu meta"}${u.porc!==1?` (hogar = ${String(u.porc).replace(".",",")} porciones)`:""}
     </div>
-    ${kV!=null && !mV.seguro ? `<div class="chico">Tu estimación por día (adulto que usa la app): ${r0(kV)} kcal (meta ${r0(mV.kcal)}, estimada) · ${r0(pV)} g proteína (meta ${r0(mV.prot)})</div>
+    ${kV!=null && !mV.seguro ? `<div class="chico" data-estimacion-dia="${ef.vivo && (ef.vivo.kcalIncompleta || ef.vivo.protIncompleta) ? "incompleta" : "completa"}">Tu estimación por día (adulto que usa la app): ${ef.vivo && ef.vivo.kcalIncompleta ? "≥ " : ""}${r0(kV)} kcal (meta ${r0(mV.kcal)}, estimada) · ${ef.vivo && ef.vivo.protIncompleta ? "≥ " : ""}${r0(pV)} g proteína (meta ${r0(mV.prot)})${ef.vivo && (ef.vivo.kcalIncompleta || ef.vivo.protIncompleta) ? " · ≥ = falta el dato de algún alimento: el total real puede ser mayor" : ""}</div>
       ${(()=>{ const pz = protegidosHogar().filter(m=>{ const e = edadMiembro(m); return !(e!=null && e<18); });
         return pz.length ? `<div class="chico" data-integrantes-protegidos="${pz.length}">🤰 ${pz.length===1 ? "Un integrante" : pz.length+" integrantes"} con embarazo, lactancia o una condición de salud: porciones generales de cada receta, sin metas personales; su alimentación conviene revisarla con un profesional de salud (matrona, nutricionista o médico).</div>` : ""; })()}
       ${(()=>{ const h = hogar(); return h.adolescentes + h.ninos > 0 ? `<div class="chico">👧 Menores del hogar: porciones generales de cada receta, sin metas personales; esta estimación de adulto no aplica a ellos ni suma metas del hogar.</div>` : ""; })()}
       ${S.prefs.bebida && S.prefs.bebida!=="agua" ? `<div class="chico">🥤 Bebestible del almuerzo: ${S.prefs.bebCosto ? `<strong>${clp(S.prefs.bebCosto)}</strong> a la semana · ${esc(S.prefs.bebTxt||"")} (ya descontado del objetivo)` : esc(S.prefs.bebTxt||"")}</div>` : ""}
-      <div class="chico">💪 Proteína de la semana: <strong>${r0(pV*7)} g</strong> de ${r0(mV.prot*7)} g estimados (${r0(pV/mV.prot*100)} %; una estimación, no una certificación)</div>` : ""}
+      <div class="chico">💪 Proteína de la semana: <strong>${ef.vivo && ef.vivo.protIncompleta ? "≥ " : ""}${r0(pV*7)} g</strong> de ${r0(mV.prot*7)} g estimados (${ef.vivo && ef.vivo.protIncompleta ? "porcentaje sin confirmar: falta el dato de algún alimento" : mV.prot > 0 ? r0(pV/mV.prot*100) + " %" : "sin meta"}; una estimación, no una certificación)</div>` : ""}
     ${u.colAgregada ? `<div class="chico">💪 Agregué <strong>Colación</strong> a tus comidas porque con ${u.colAgregada} comidas no llegabas a tu proteína. Si no la quieres, quítala en Mi perfil → Comidas.</div>` : ""}
     ${u.colProt ? `<div class="chico">💪 Colación de proteína elegida para ${u.colProt} día${u.colProt>1?"s":""}: la que cubre lo que falta al menor costo${(S.despensa||[]).length ? ", primero con lo que tienes en casa" : ""}.</div>` : ""}
     ${u.faltaProtDias && !ef.planCambiado ? `<div class="aviso" style="margin:.4rem 0 0">${u.faltaProtDias} día${u.faltaProtDias>1?"s quedan":" queda"} bajo tu meta de proteína sin pasarte de calorías. ${u.conColacion ? "Prueba el estilo «Alta en proteínas» o agrega recetas con más proteína." : "Agrega «Colación» a tus comidas para que la app la arme."}</div>` : ""}
