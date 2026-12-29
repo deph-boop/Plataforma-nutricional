@@ -1,0 +1,17 @@
+# Auditoría 9 · bloque B · mutantes M43–M55 + M47b contra el grupo AUD9B-R20 (HTML del commit 48a9f13). Detectado = al menos una verificación falla.
+M43_uneLoteSinBaseApagado AUD9B-R20 AUD9B.11b,AUD9B.11d
+M44_sinDisputa AUD9B-R20 AUD9B.10a,AUD9B.10e,AUD9B.10d,AUD9B.14f
+M45_sinConfirmarCantidad AUD9B-R20 AUD9B.10f
+M46_unaCoccionCompleta AUD9B-R20 AUD9B.12a,AUD9B.12b
+M47_despensaSinTresVias AUD9B-R20 AUD9B.11a,AUD9B.11e
+M47a_tresViasCopiaInventario AUD9B-R20 NINGUNO-FALLA (mutante sobrevive)
+M48_sinPrecioEsCero AUD9B-R20 AUD9B.13c,AUD9B.13d
+M49_recetaSinIncompleto AUD9B-R20 AUD9B.13a,AUD9B.13b,AUD9B.13f
+M50_formatoIgnoraIncompleto AUD9B-R20 AUD9B.13a,AUD9B.13b,AUD9B.13c,AUD9B.13d,AUD9B.13f,AUD9B.14d
+M51_topeDiarioCrudo AUD9B-R20 AUD9B.14c
+M52_diarioIgnoraSemana AUD9B-R20 AUD9B.14a,AUD9B.14f
+M53_inicioSoloPendiente AUD9B-R20 AUD9B.14a,AUD9B.14b,AUD9B.14e,AUD9B.14f
+M54_revalidaPierdeSinPrecio AUD9B-R20 AUD9B.14d
+M55_subtituloCrudo AUD9B-R20 AUD9B.14c
+M47b_nuloEsCambio AUD9B-R20 AUD9B.11e
+# M47a sobrevive: probablemente EQUIVALENTE. La guarda quitada (no plegar campo a campo lo que es inventario) es redundante en todos los casos que se probaron: si las dos copias quedan iguales tras plegar, el inventario plegado es el que daría uneLote (base + unión de eventos); si quedan distintas, uneVersiones → uneLote rehace el inventario. Se deja anotado como sobreviviente, no se fuerza una prueba.
