@@ -89,3 +89,24 @@ del motor como esperado.
 
 Los mutantes que ya no aplican (NO_APLICA) están en `../CAMBIOS_PRUEBAS_HISTORICAS.md`, Bloque G: 23 de 82. Son 7 anteriores a
 esta ronda y 16 de esta, portados como «v2» cuando el cambio es de esta ronda.
+
+## R21-NEW-06 (cierre): mutantes M96–M96e
+
+Cada uno deshace una parte de la corrección del alcance de la negación (ver `../reproduccion/LEEME.md`). Se corrieron con
+`corre.sh <carpeta> 4 '^M(8[12]|96)'`; el tercer argumento nuevo filtra los mutantes por nombre. Resultado en
+`resultado_new06.txt`.
+
+| Mutante | Qué deshace | Resultado |
+|---|---|---|
+| M96_negacionTodoElSegmento | la negación vuelve a valer para todo el segmento | DETECTADO (A5g) |
+| M96a_formaTodoElSegmento | la «forma» vuelve a valer para todo lo que sigue | DETECTADO (A5g) |
+| M96b_formaSinLista | la forma sin su lista entre paréntesis (bloqueo de más en el recetario) | DETECTADO (A5g, control t1) |
+| M96c_negacionSinDistancia | la negación alcanza a cualquier distancia dentro de su frase | DETECTADO (A5g) tras agregar n9–n12; **sobrevivió** en la primera corrida |
+| M96d_sinGerundio | el gerundio ya no abre otra acción | DETECTADO (A5g) |
+| M96e_soloPrimeraVez | solo la primera vez que aparece la palabra | DETECTADO (A5g) |
+
+M96c sobrevivió en la primera corrida: ninguna frase de A5g ponía la negación lejos del alimento sin un separador. Se agregaron
+frases naturales de ese tipo (n9 «No dejes que hierva al agregar la leche», n10 «Quita la piel a la zanahoria antes de agregar la
+leche», n11 «Cocina sin tapa hasta que espese antes de agregar el queso», n12 «No uses leche entera, usa leche descremada»). n12
+destapó la parte de la causa que faltaba (solo se miraba la primera aparición) y se corrigió con `todasPalabraPaso`. La corrida
+completa de todos los mutantes sobre el HTML final está en la tercera pasada (ver `../regresion_final/`).

@@ -1,0 +1,184 @@
+{
+ "que": "R21-NEW-06: 1.560 recetas del recetario × 12 alergias + exclusión «queso» (sonda sondas/new06_recetario.js). Se compara la versión ANTES de la corrección con una versión intermedia (primer arreglo de la forma, sin la lista entre paréntesis) y con la final.",
+ "html": {
+  "antes_correccion": "840442c9208f1965f2a4ebc56dc2f238f3c41cd0b80f0bd8325414d0d370c650",
+  "intermedia": "50d901e8a910dfa6b2f1abbc0b8d04555e72a5aea170a1caad211fa15e56dcbb",
+  "final": "a0b37a5e8dafec8dfd715236966376beb73e24aa55f9a838feb3bc286f445609"
+ },
+ "recetas": 1560,
+ "veredictos": 20280,
+ "errores": {
+  "antes": 0,
+  "intermedia": 0,
+  "final": 0
+ },
+ "conteos": {
+  "antes": {
+   "leche": {
+    "compatible": 588,
+    "incompatible": 611,
+    "desconocido": 361
+   },
+   "huevo": {
+    "compatible": 854,
+    "incompatible": 301,
+    "desconocido": 405
+   },
+   "trigo": {
+    "compatible": 909,
+    "incompatible": 351,
+    "desconocido": 300
+   },
+   "gluten": {
+    "compatible": 745,
+    "incompatible": 542,
+    "desconocido": 273
+   },
+   "maní": {
+    "compatible": 1044,
+    "incompatible": 3,
+    "desconocido": 513
+   },
+   "frutos secos": {
+    "compatible": 985,
+    "incompatible": 66,
+    "desconocido": 509
+   },
+   "soya": {
+    "compatible": 1032,
+    "incompatible": 125,
+    "desconocido": 403
+   },
+   "pescado": {
+    "compatible": 848,
+    "incompatible": 262,
+    "desconocido": 450
+   },
+   "crustáceos": {
+    "compatible": 1020,
+    "incompatible": 53,
+    "desconocido": 487
+   },
+   "moluscos": {
+    "compatible": 1044,
+    "incompatible": 0,
+    "desconocido": 516
+   },
+   "sésamo": {
+    "compatible": 1038,
+    "incompatible": 10,
+    "desconocido": 512
+   },
+   "sulfitos": {
+    "compatible": 1034,
+    "incompatible": 1,
+    "desconocido": 525
+   },
+   "ex:queso": {
+    "compatible": 888,
+    "incompatible": 224,
+    "desconocido": 448
+   }
+  },
+  "final": {
+   "leche": {
+    "compatible": 588,
+    "incompatible": 611,
+    "desconocido": 361
+   },
+   "huevo": {
+    "compatible": 854,
+    "incompatible": 301,
+    "desconocido": 405
+   },
+   "trigo": {
+    "compatible": 909,
+    "incompatible": 351,
+    "desconocido": 300
+   },
+   "gluten": {
+    "compatible": 745,
+    "incompatible": 542,
+    "desconocido": 273
+   },
+   "maní": {
+    "compatible": 1044,
+    "incompatible": 3,
+    "desconocido": 513
+   },
+   "frutos secos": {
+    "compatible": 985,
+    "incompatible": 66,
+    "desconocido": 509
+   },
+   "soya": {
+    "compatible": 1032,
+    "incompatible": 125,
+    "desconocido": 403
+   },
+   "pescado": {
+    "compatible": 848,
+    "incompatible": 262,
+    "desconocido": 450
+   },
+   "crustáceos": {
+    "compatible": 1020,
+    "incompatible": 53,
+    "desconocido": 487
+   },
+   "moluscos": {
+    "compatible": 1044,
+    "incompatible": 0,
+    "desconocido": 516
+   },
+   "sésamo": {
+    "compatible": 1038,
+    "incompatible": 10,
+    "desconocido": 512
+   },
+   "sulfitos": {
+    "compatible": 1034,
+    "incompatible": 1,
+    "desconocido": 525
+   },
+   "ex:queso": {
+    "compatible": 888,
+    "incompatible": 224,
+    "desconocido": 448
+   }
+  }
+ },
+ "cambios_intermedia": [
+  {
+   "clave": "trigo|casa:fit2-bolitas-de-ricota-avena-y-cacao",
+   "antes": "compatible|",
+   "despues": "desconocido|receta que se contradice: los pasos agregan trigo («Forma 6 unidades (bolitas, barras, galletas o muffins); hornea 18 minutos a 180 °C (las "
+  },
+  {
+   "clave": "trigo|casa:fit2-bolitas-de-cottage-avena-y-canela",
+   "antes": "compatible|",
+   "despues": "desconocido|receta que se contradice: los pasos agregan trigo («Forma 6 unidades (bolitas, barras, galletas o muffins); hornea 18 minutos a 180 °C (las "
+  },
+  {
+   "clave": "trigo|casa:fit2-barritas-de-avena-almendras-y-clara",
+   "antes": "compatible|",
+   "despues": "desconocido|receta que se contradice: los pasos agregan trigo («Forma 6 unidades (bolitas, barras, galletas o muffins); hornea 18 minutos a 180 °C (las "
+  },
+  {
+   "clave": "trigo|casa:fit2-muffin-de-avena-zanahoria-y-clara",
+   "antes": "desconocido|producto envasado sin revisar (Leudantes): revisa su etiqueta y las trazas y márcalo en Alimentos",
+   "despues": "desconocido|receta que se contradice: los pasos agregan trigo («Forma 6 unidades (bolitas, barras, galletas o muffins); hornea 18 minutos a 180 °C (las "
+  },
+  {
+   "clave": "trigo|casa:fit2-muffin-salado-de-claras-y-verduras",
+   "antes": "compatible|",
+   "despues": "desconocido|receta que se contradice: los pasos agregan trigo («Forma 6 unidades (bolitas, barras, galletas o muffins); hornea 18 minutos a 180 °C (las "
+  },
+  {
+   "clave": "gluten|casa:fit2-muffin-salado-de-claras-y-verduras",
+   "antes": "compatible|",
+   "despues": "desconocido|receta que se contradice: los pasos agregan gluten («Forma 6 unidades (bolitas, barras, galletas o muffins); hornea 18 minutos a 180 °C (las"
+  }
+ ],
+ "cambios_final": []
+}

@@ -10934,6 +10934,24 @@ const NEG_PASO = /(?:^|\s)(?:no|sin|ni|nunca|jamas|evita(?:r|ndo)?|omite|omitir|
 const TEXTURA_ANTES = /(?:hasta (?:formar|dejar(?:la|lo|las|los)?|obtener|lograr|tener|que (?:quede|se forme|tenga|parezca))|formar|dejar(?:la|lo|las|los)?|como|textura de|consistencia de|punto de|aspecto de|en forma de|tipo)\s+(?:(?:un|una|unos|unas|el|la|los|las)\s+)?$/;
 const TEXTURA_DESPUES = /^(?:s|es)?\s+(?:gruesa|grueso|gruesas|espesa|espeso|espesas|homogenea|homogeneo|suave|lisa|liso|fina|fino|uniforme|cremosa|cremoso|firme|blanda|compacta|humeda|pegajosa|manejable)(?=\s|$)/;
 const FORMA_PASO = /^(?:forma|formar|moldea|moldear|haz|hacer|corta en forma de)\s/;
+/* R21-NEW-06 (corrección incompleta de R21-AUD-05, hallada en el cierre de la auditoría 10): una negación o una «forma» valían para
+   TODO lo que venía después en el mismo segmento, así que «Cocina sin tapa y agrega 100 ml de leche», «No agregues sal, agrega
+   leche», «Sirve sin hielo, con queso rallado» y «Forma 12 galletas y agrega queso» quedaban compatibles con alergia a la leche.
+   Ahora la negación alcanza solo hasta el fin de SU frase (coma, paréntesis, «y», «e», «con», «sino», «mientras», «cuando») y solo a
+   lo que está CERCA (hasta 3 palabras después de la negación: «no es necesario agregar leche»; un gerundio que no sigue a la negación
+   abre otra acción: «revuelve sin parar agregando la leche» SÍ agrega); la forma, solo a la palabra que la sigue («forma 12 galletas»). Lo dudoso se corta antes: ante la duda, el alimento
+   cuenta como agregado (lado seguro: «no agregar leche y queso» deja sin confirmar el queso). */
+const FIN_NEG = /\s(?:,|\(|\)|y|e|con|sino|mientras|cuando)(?=\s)/g, NEG_PASO_G = new RegExp(NEG_PASO.source, "g");
+const negacionAlcanza = antes => { let c = 0, m; FIN_NEG.lastIndex = 0; while((m = FIN_NEG.exec(antes))) c = m.index + m[0].length;
+  const tramo = antes.slice(c); let fin = -1; NEG_PASO_G.lastIndex = 0;
+  while((m = NEG_PASO_G.exec(tramo))){ fin = m.index + m[0].length; NEG_PASO_G.lastIndex = m.index + 1; }   // la ÚLTIMA negación de la frase
+  if(fin < 0) return false; const resto = tramo.slice(fin).trim();
+  if(/(?:^|\s)por(?:\s|$)/.test(resto)) return false;   // «reemplaza el agua por leche»: la leche se agrega
+  const ws = resto ? resto.split(/\s+/) : [];
+  if(ws.slice(1).some(w=>/(?:ando|iendo|yendo)$/.test(w))) return false;   // «sin parar agregando la leche»: el gerundio es otra acción
+  return ws.length <= 3; };
+/* la forma y, si sigue, la lista de formas entre paréntesis: «Forma 6 unidades (bolitas, barras, galletas o muffins)» */
+const FORMA_OBJETO = /^\s*(?:corta\s+en\s+forma\s+de|\S+)\s+(?:(?:\d+|un|una|unos|unas|el|la|los|las)\s+)?(?:\S+\s+\(\s+(?:[a-zñ]+\s+(?:,|o|u|y|e)\s+)*)?$/;
 const CLASE_TEXTURA = [["pasta","masa"], ["crema","pure"], ["harina"]];
 /* auditoría 10 (R21-AUD-18, rendimiento SIN cambiar el resultado): la lectura de los pasos se hacía de nuevo para CADA restricción de
    CADA integrante (con un hogar de 7, decenas de veces por receta) y cada búsqueda armaba su expresión regular. Ahora: la expresión
@@ -10949,6 +10967,10 @@ const buscaPalabraPaso = (seg, w0) => { let re = RE_PASO.get(w0);
     re = new RegExp("(^|[^a-zñ])(" + e + (!entera && /[dt]$/.test(w) ? "[a-zñ]*" : "(?:s|es)?") + (/z$/.test(w) ? "|" + e.slice(0, -1) + "ces" : "") + ")(?=[^a-zñ]|$)");
     if(RE_PASO.size >= 5000) RE_PASO.clear(); RE_PASO.set(w0, re); }
   const m = re.exec(seg); return m ? {i: m.index + m[1].length, len: m[2].length} : null; };
+/* R21-NEW-06: TODAS las veces que la palabra aparece en el segmento, no solo la primera: en «No uses leche entera, usa leche
+   descremada» la primera leche está negada, pero la segunda se agrega. */
+const todasPalabraPaso = (seg, w) => { const r = []; let off = 0, m;
+  while(off < seg.length && (m = buscaPalabraPaso(seg.slice(off), w))){ r.push({i: off + m.i, len: m.len}); off += m.i + m.len; } return r; };
 const PASOS_MEMO = new Map(), INGW_MEMO = new Map(), PRE_ID = new Map(); let PRE_N = 0;
 const lecturaPasos = (rec, pre) => { let pid = ""; if(pre){ pid = PRE_ID.get(pre); if(!pid){ if(PRE_ID.size >= 50){ PRE_ID.clear(); PASOS_MEMO.clear(); } pid = "f" + (++PRE_N); PRE_ID.set(pre, pid); } }
   const k = JSON.stringify([pid, rec.nombre || "", rec.pasos]); let L = PASOS_MEMO.get(k); if(L) return L;
@@ -10966,13 +10988,13 @@ function pasoAgrega(rec, pal, txtIng, pre){
   const L = lecturaPasos(rec, pre), ingW = ingWDe(txtIng), nom = L.nom;
   for(const P of L.pasos){ const formados = P.formados;
     for(const [seg0, seg] of P.segs){
-      for(const w of pal){ const m = buscaPalabraPaso(seg, w); if(!m) continue;
-        const antes = seg.slice(0, m.i), despues = seg.slice(m.i + m.len), pn = antes.search(NEG_PASO);
-        if(pn >= 0 && !/\spor\s/.test(antes.slice(pn))) continue;   // «no agregar leche», «en vez de agregar harina»
+      for(const w of pal) for(const m of todasPalabraPaso(seg, w)){
+        const antes = seg.slice(0, m.i), despues = seg.slice(m.i + m.len);
+        if(negacionAlcanza(antes)) continue;   // «no agregar leche», «en vez de agregar harina»
         if(TEXTURA_ANTES.test(antes) || TEXTURA_DESPUES.test(despues)) continue;   // «hasta dejar una pasta gruesa»
         { const md = /^(?:s|es)?\s+de\s+(?:la\s+|el\s+|los\s+|las\s+)?([a-zñ]+)/.exec(despues);
           if(md && !pal.some(x=>buscaPalabraPaso(" " + md[1] + " ", x)) && (ingW.has(md[1]) || (typeof palabraSimple==="function" && palabraSimple(md[1])))) continue; }   // «la pasta de choclo»
-        if(FORMA_PASO.test(seg0.trim() + " ") && !/\s(?:con|de)\s+(?:(?:la|el|los|las|un|una)\s+)?$/.test(antes)) continue;   // «forma 12 galletas»
+        if(FORMA_PASO.test(seg0.trim() + " ") && FORMA_OBJETO.test(antes)) continue;   // «forma 12 galletas»
         if(/\s(?:la|el|los|las|esa|ese|esas|esos|esta|este|estas|estos)\s+$/.test(antes) && (formados.has(seg.substr(m.i, m.len).replace(/e?s$/, "")) || formados.has(seg.substr(m.i, m.len)) || buscaPalabraPaso(nom, w))) continue;   // «pon la masa al centro»: lo que ya se formó o el plato mismo
         return P.ret; } }
   }

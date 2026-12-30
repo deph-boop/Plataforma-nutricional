@@ -148,3 +148,59 @@ cada caso, sin saltos para ocultar carreras), datos sintéticos y las rutas real
   escrito arriba). Las pruebas definitivas están en `qa/fase3/r14/26_auditoria10a.mjs`.
 - `resultado_aud10a_cierre_base_3c5274c.json` (3 PASS / 26 FAIL) y `resultado_aud10a_cierre_final.json` (29 PASS): el grupo AUD10A con
   A1h, A1i, A5e y A5f, en la base y en la final.
+
+## R21-NEW-06 · alcance de la negación en los pasos de receta (P0, corrección incompleta propia de R21-AUD-05)
+
+**Cómo se encontró.** Al revisar el motor de lectura de pasos durante el cierre (no lo detectó ninguna prueba). En la versión
+`840442c9…` (la de 308b17c), una negación o una «forma» anteriores en la MISMA frase valían para todo lo que venía después. El
+segmento solo se cortaba en «. ; : ! ?», salto de línea o «pero / luego / después». Además, de cada palabra prohibida se miraba
+solo la PRIMERA vez que aparecía en el segmento.
+
+**Reproducción** (alergia a la leche; receta que declara solo zanahoria): `sondas/new06_neg1.js`, `new06_neg2.js` y
+`new06_neg3.js`. Lo esperado está escrito en la cabecera de cada sonda antes de correrla.
+
+| Paso | 3c5274c | 840442c9 (antes) | final |
+|---|---|---|---|
+| «Cocina sin tapa y agrega 100 ml de leche.» | compatible | **compatible** | sin confirmar |
+| «No agregues sal, agrega leche.» | compatible | **compatible** | sin confirmar |
+| «Sirve sin hielo, con queso rallado.» | compatible | **compatible** | sin confirmar |
+| «Forma 12 galletas y agrega queso.» | compatible | **compatible** | sin confirmar |
+| «No agregar leche.» (control) | compatible | compatible | compatible |
+| «Reemplaza la leche por agua.» (control) | compatible | compatible | compatible |
+| «Reemplaza el agua por leche.» | compatible | sin confirmar | sin confirmar |
+
+Salidas: `salidas/new06_neg{1,2,3}_final.json`, `salidas/new06_neg{1,2,3}_antes_correccion_840442c9.json` y
+`salidas/new06_neg2_base_3c5274c.json`. La base nunca leía los pasos, por eso todo sale compatible.
+
+**Causa raíz y corrección** (`app/Mi alimentacion v1.4.html`, junto a `pasoAgrega`):
+- `negacionAlcanza(antes)`: la negación vale solo hasta el fin de SU frase (coma, paréntesis, «y», «e», «con», «sino», «mientras»,
+  «cuando»). Toma la ÚLTIMA negación de esa frase y alcanza a lo que está a 3 palabras o menos (por eso «No es necesario agregar
+  leche» se respeta). No alcanza si en medio hay un gerundio que abre otra acción («Revuelve sin parar agregando la leche») ni más
+  allá de «por» («Reemplaza el agua por leche»).
+- `FORMA_OBJETO`: la «forma» cubre solo su objeto («Forma 12 galletas») y la lista de formas entre paréntesis que le sigue
+  («Forma 6 unidades (bolitas, barras, galletas o muffins)»). No cubre lo que viene después («… y agrega queso»).
+- `todasPalabraPaso`: se revisan TODAS las veces que aparece la palabra en el segmento, no solo la primera. Así lo exige «No uses
+  leche entera, usa leche descremada»: la primera leche está negada, la segunda se agrega. Este caso lo encontró la prueba nueva
+  A5g al agregarlo; antes de eso la versión intermedia lo dejaba compatible.
+- Lado seguro: ante la duda, el alimento cuenta como agregado. «No agregar leche y queso» deja el queso sin confirmar. Es un bloqueo
+  de más, documentado, y se elige a propósito. «No agregar leche ni queso» sí se respeta.
+
+**Prueba nueva AUD10.A5g** (grupo AUD10A): 16 frases que deben quedar sin confirmar, 13 controles que siguen aprobados y la receta
+guardada que no entra al plan (con agua sí entra).
+
+| HTML | AUD10A | A5g |
+|---|---|---|
+| 3c5274c (`13e8e3a2…`) | 3/30 | FAIL |
+| 840442c9 (antes de la corrección) | 29/30 | **FAIL** (solo A5g) |
+| final | 30/30 | PASS |
+
+Resultados: `resultado_aud10a_new06_base_3c5274c.json`, `resultado_aud10a_new06_antes_correccion_840442c9.json` y
+`resultado_aud10a_new06_final.json`.
+
+**Recetario** (`sondas/new06_recetario.js`; 1.560 recetas × 12 alergias + exclusión «queso» = 20.280 veredictos;
+resumen en `salidas/new06_recetario_resumen.json`):
+- La primera versión de la corrección (`FORMA_OBJETO` sin la lista entre paréntesis) cambió 5 veredictos a «sin confirmar» y el
+  motivo de un sexto. Son 5 recetas «fit2» con el paso «Forma 6 unidades (bolitas, barras, galletas o muffins); hornea…»: «galletas»
+  y «muffins» se leían como trigo agregado, aunque ahí son nombres de forma.
+- Se revisaron a mano: ninguna agrega harina en los pasos. Era un bloqueo de más, y se corrigió.
+- Versión final: **0 cambios** frente a la versión anterior a la corrección, en las 13 restricciones.

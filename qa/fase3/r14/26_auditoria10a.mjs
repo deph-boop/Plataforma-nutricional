@@ -300,6 +300,39 @@ export default h => {
         try{ return {trigo: mira(["trigo"]), ninguna: mira([])}; } finally { [EXP_BUSCA, EXP_MOM, EXP_RAPIDA, EXP_COMPAT] = b0; } }`,
       r=>r.trigo.conFiltro===false && r.trigo.sinFiltro===true && r.trigo.ok===false && /sin confirmar/i.test(r.trigo.tarjeta) && /pasos agregan trigo/.test(r.trigo.tarjeta)
         && r.ninguna.conFiltro===true && r.ninguna.ok===true && !/sin confirmar/i.test(r.ninguna.tarjeta));
+    /* R21-NEW-06 (corrección incompleta de R21-AUD-05, hallada en el cierre): una negación o una «forma» anteriores en la MISMA frase
+       tapaban lo que se agregaba después. ESPERADO escrito antes de correr: con alergia a la leche, «Cocina sin tapa y agrega 100 ml de
+       leche», «Sin dejar de revolver, agrega la leche», «No agregues sal, agrega leche», «Sirve sin hielo, con queso rallado», «Forma 12
+       galletas y agrega queso», «Haz bolitas y pásalas por queso rallado», «Forma 6 unidades (agrega queso)» y «No agregar leche y queso»
+       (lado seguro), «Revuelve sin parar agregando la leche», «No agregues sal sino leche», «Saca la olla del fuego agregando la leche»,
+       «No dejes que hierva al agregar la leche», «Quita la piel a la zanahoria antes de agregar la leche», «Cocina sin tapa hasta que
+       espese antes de agregar el queso» y «No uses leche entera, usa leche descremada» (la negación solo alcanza a lo que está cerca
+       y a su frase) quedan sin confirmar con «los pasos agregan leche»; con alergia al trigo, «Forma 12 galletas y pásalas por pan
+       rallado» también. Controles que siguen aprobados: «No agregar leche», «Agrega agua en vez de leche», «Reemplaza la leche por agua»,
+       «No agregar leche ni queso», «Sin leche, el plato queda más liviano», «Sirve sin queso», «Cocina la zanahoria (sin leche)», «Evita
+       la leche; usa agua», «No es necesario agregar leche», «No le agregues leche», «No uses leche» y, con trigo, «Forma 6 unidades (bolitas, barras, galletas o muffins)» y «Forma 12 galletas». «Reemplaza el agua
+       por leche» sigue sin confirmar. Y la receta guardada con «Cocina sin tapa y agrega 100 ml de leche» no entra al plan (con agua sí). */
+    await caso("AUD10.A5g (R21-NEW-06) una negación o una «forma» solo alcanzan a SU frase: «Cocina sin tapa y agrega 100 ml de leche», «No agregues sal, agrega leche», «Sirve sin hielo, con queso rallado», «Forma 12 galletas y agrega queso», «Revuelve sin parar agregando la leche», «Quita la piel a la zanahoria antes de agregar la leche» y 10 más no se aprueban; «No agregar leche», «en vez de leche», «ni queso», «(sin leche)», «No es necesario agregar leche», «Forma 6 unidades (bolitas, galletas o muffins)» y 9 controles más siguen aprobados; la receta guardada no entra al plan",
+      `async ()=>{ await new Promise(ok=>cargaCatalogo(()=>ok())); S.alimentos = S.alimentos.filter(a=>a.ref!=="fdc:170393"); const z = desdeCatalogo(catPorId("fdc:170393"));
+        __alim({id:"qa21-av", nombre:"Avena QA21", origen:"personal", ingredientes:"avena", cat:"Cereales", kcal:3800, prot:130, carb:660, gras:70, fib:100});
+        const R = (al, p, alim) => { __h21({al}); return __est(compatibilidad({nombre:"Preparación QA21", ing:[{alim: alim || z, g:100}], pasos:["Mezcla todo.", p]})); };
+        const L = {n1:"Cocina sin tapa y agrega 100 ml de leche.", n2:"Sin dejar de revolver, agrega la leche.", n3:"No agregues sal, agrega leche.", n4:"Sirve sin hielo, con queso rallado.",
+          f1:"Forma 12 galletas y agrega queso.", f2:"Haz bolitas y pásalas por queso rallado.", f4:"Forma 6 unidades (agrega queso).", s1:"No agregar leche y queso.", c4:"Reemplaza el agua por leche.",
+          n6:"Revuelve sin parar agregando la leche.", n7:"No agregues sal sino leche.", n8:"Saca la olla del fuego agregando la leche.", c11:"No es necesario agregar leche.", c12:"No le agregues leche.",
+          n9:"No dejes que hierva al agregar la leche.", n10:"Quita la piel a la zanahoria antes de agregar la leche.", n11:"Cocina sin tapa hasta que espese antes de agregar el queso.",
+          n12:"No uses leche entera, usa leche descremada.", c13:"No uses leche.",
+          c1:"No agregar leche.", c2:"Agrega agua en vez de leche.", c3:"Reemplaza la leche por agua.", c6:"No agregar leche ni queso.", c7:"Sin leche, el plato queda más liviano.",
+          c8:"Sirve sin queso.", c9:"Cocina la zanahoria (sin leche).", c10:"Evita la leche; usa agua."};
+        const r = {}; for(const [k, p] of Object.entries(L)) r[k] = R(["leche"], p);
+        r.t1 = R(["trigo"], "Forma 6 unidades (bolitas, barras, galletas o muffins); hornea 18 minutos.", "qa21-av"); r.t2 = R(["trigo"], "Forma 12 galletas.", "qa21-av");
+        r.t3 = R(["trigo"], "Forma 12 galletas y pásalas por pan rallado.", "qa21-av");
+        __h21({al:["leche"]}); const rec0 = S.recetas;
+        try{ for(const [k, p] of [["planContra", "Cocina sin tapa y agrega 100 ml de leche."], ["planControl", "Cocina sin tapa y agrega 100 ml de agua."]]){
+            __receta("qa21-ng", "Zanahoria QA21 sin tapa", [{alim:z, g:100}], "Almuerzo"); receta("qa21-ng").pasos = ["Cocina la zanahoria.", p]; r[k] = puedeEntrarAlPlan("qa21-ng").ok; }
+        } finally { S.recetas = rec0; }
+        return r; }`,
+      r=>["n1","n2","n3","n4","n6","n7","n8","n9","n10","n11","n12","f1","f2","f4","s1","c4"].every(k=>desc(r[k], "pasos agregan leche")) && desc(r.t3, "pasos agregan trigo")
+        && ["c1","c2","c3","c6","c7","c8","c9","c10","c11","c12","c13","t1","t2"].every(k=>comp(r[k])) && r.planContra===false && r.planControl===true);
     }catch(e){ cs.push({nombre:"error del grupo AUD10A", ok:false, clase:"FAIL", detalle:String(e && e.message || e).slice(0, 500)}); }
     const errores = E.errores.slice(); await cierra(E);
     cs.push({nombre:"AUD10A sin errores de página", ok: !errores.length, clase: errores.length ? "FAIL" : "PASS", detalle: errores.slice(0, 3)});

@@ -120,6 +120,18 @@ M = {
  "M94c_firmaSinCuentaNiVaciado": ("const seg = hashExp(JSON.stringify([due, SW_ESTADO", 'const seg = hashExp(JSON.stringify(["", SW_ESTADO', "AUD10I-R14", [("  vaciaMemoriasTexto();\n", "\n")]),
  # R21-NEW-03 (sinónimos): una restricción vuelve a alcanzar solo su propio nombre («maíz» no alcanza «choclo»)
  "M93_sinMismoAlimento": ("const mismoAlimento = v => MISMO_IDX[v] || [];", "const mismoAlimento = v => [];", "AUD10H-R14"),
+ # R21-NEW-06 (cierre): la negación vuelve a valer para TODO el segmento («Cocina sin tapa y agrega leche» → compatible)
+ "M96_negacionTodoElSegmento": ("const tramo = antes.slice(c); let fin = -1;", "const tramo = antes; let fin = -1;", "AUD10A-R14"),
+ # R21-NEW-06: la negación alcanza a cualquier distancia dentro de su frase («Saca la olla del fuego agregando la leche» → compatible)
+ "M96c_negacionSinDistancia": ("  return ws.length <= 3; };", "  return true; };", "AUD10A-R14"),
+ # R21-NEW-06: el gerundio ya no abre otra acción («Revuelve sin parar agregando la leche» → compatible)
+ # R21-NEW-06: solo la PRIMERA vez que aparece la palabra («No uses leche entera, usa leche descremada» → compatible)
+ "M96e_soloPrimeraVez": ("r.push({i: off + m.i, len: m.len}); off += m.i + m.len; } return r; };", "r.push({i: off + m.i, len: m.len}); break; } return r; };", "AUD10A-R14"),
+ "M96d_sinGerundio": ("  if(ws.slice(1).some(w=>/(?:ando|iendo|yendo)$/.test(w))) return false;", "", "AUD10A-R14"),
+ # R21-NEW-06: la «forma» vuelve a valer para todo lo que sigue («Forma 12 galletas y agrega queso» → compatible)
+ "M96a_formaTodoElSegmento": ('if(FORMA_PASO.test(seg0.trim() + " ") && FORMA_OBJETO.test(antes)) continue;', 'if(FORMA_PASO.test(seg0.trim() + " ") && !/\\s(?:con|de)\\s+(?:(?:la|el|los|las|un|una)\\s+)?$/.test(antes)) continue;', "AUD10A-R14"),
+ # R21-NEW-06: la forma sin su lista entre paréntesis («Forma 6 unidades (bolitas, galletas o muffins)» → «agrega trigo», sobre-bloqueo)
+ "M96b_formaSinLista": ("(?:\\S+\\s+\\(\\s+(?:[a-zñ]+\\s+(?:,|o|u|y|e)\\s+)*)?$/;", "$/;", "AUD10A-R14"),
 }
 hechos = {}
 for k, v in M.items():
