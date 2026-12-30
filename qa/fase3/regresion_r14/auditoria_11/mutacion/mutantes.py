@@ -49,6 +49,7 @@ M = {
  # ── históricos ──
  "M32a_soloUnaCapa": ('  if(!parentesisOk(x0) || /\\?/.test(x0)) return {txt: x0, clase:"desconocido"};', "", "AUD10H-R14,AUD9A-R20"),
  "M33a_reglaRedundante": ('  [/\\bchoclo cremoso\\b/g, "choclo estilo cremoso", true],', "", "AUD10H-R14,AUD9A-R20,AUD11A-R22"),
+ "M116_medianocheApagada": ('function vencioHoyModal(){ const m = $("#modal"), hoy = hoyISO(); if(!m || !MODAL_HOY || MODAL_HOY.dia===hoy) return null;', 'function vencioHoyModal(){ const m = $("#modal"), hoy = hoyISO(); if(true || !m || !MODAL_HOY || MODAL_HOY.dia===hoy) return null;', "AUD11E-R22,AUD10G-R14"),
  "M43_uneLoteSinBaseApagado": ('  if(g0 && o0 && typeof g0==="object" && typeof o0==="object" && (!!g0.base)!==(!!o0.base)', '  if(false && g0 && o0 && typeof g0==="object" && typeof o0==="object" && (!!g0.base)!==(!!o0.base)', "AUD9B-R20"),
  "M44v2_sinDisputa": ("function disputaLoteG(x){ return disputasLote(x).filter(d=>d.abierta).reduce((a, d)=>a + d.g, 0); }", "function disputaLoteG(x){ return 0; }", "AUD9B-R20,AUD11A-R22"),
  "M47a_tresViasCopiaInventario": ('        if(k==="despensa" && LOTE_INV.includes(f)) return;', "", "AUD10H-R14,AUD9B-R20"),

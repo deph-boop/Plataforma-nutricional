@@ -1,0 +1,299 @@
+diff --git a/qa/fase3/r14/06_textos.mjs b/qa/fase3/r14/06_textos.mjs
+index e5f7756..733f22c 100644
+--- a/qa/fase3/r14/06_textos.mjs
++++ b/qa/fase3/r14/06_textos.mjs
+@@ -10,7 +10,9 @@ export default h => {
+      antes iba con una semana VACÍA (S.plan = {}) y cifras que no eran las de esa semana; ahora la semana es real y coherente con
+      el resumen: 7 almuerzos de 140 g de «qa-k» a $20.000 el kg (__semana20) → 7 × 140 g × $20 el g = $19.600 en caja, calculado
+      a mano. En E.25.3 la receta lleva además dos ingredientes SIN precio. La referencia anotada es la misma semana (vigente). */
+-  const tarjeta = (p, u) => p.evaluate(u=>{ __semana20(); S.prefs.presupuesto = 40000; S.prefs.sinLimite = false;
++  /* auditoría 11 (R22-AUD-05): la tarjeta muestra el máximo ACTUAL (maxSemanaUI), no el guardado en el resumen. __presActual fija
++     el máximo de ahora para que el resumen y la configuración actual coincidan (E.26.2) o no (E.26.2b). */
++  const tarjeta = (p, u) => p.evaluate(u=>{ __semana20(); S.prefs.presupuesto = "__presActual" in u ? u.__presActual : 40000; S.prefs.sinLimite = false;
+     if(u.__dosSinPrecio){ __alim({id:"qa14-sp-a", ref:"fdc:qa14-sp-a", nombre:"Ingrediente QA14 a", cat:"Cereales", kcal:350, prot:10, carb:70, gras:2, fib:3});
+       __alim({id:"qa14-sp-b", ref:"fdc:qa14-sp-b", nombre:"Ingrediente QA14 b", cat:"Cereales", kcal:350, prot:10, carb:70, gras:2, fib:3});
+       S.precios = S.precios.filter(p=>!["qa14-sp-a","qa14-sp-b"].includes(p.alim)); __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:140}, {alim:"qa14-sp-a", g:20}, {alim:"qa14-sp-b", g:20}]); }
+@@ -19,7 +21,7 @@ export default h => {
+     const base = {modo:"equilibrado", fecha: hoyISO(), costo: 19600, caja: 19600, objetivo: 36000, maximo: 40000, sinLimite: false, maxEstado: "monto", porc: 1, distintas: 1, compatibles: 1, total: 1,
+       huella: F3.huellaPerfil(S.perfil, S.prefs), versionPlan: versionPlan(S.plan), kcalDia: 504, protDia: 17, metaKcal: 2200, metaProt: 90, porDia: [], diasSinPlan: 0,
+       referenciaLibre: {plan: refPlan, version: versionPlan(refPlan), huella: F3.huellaPerfil(S.perfil, S.prefs), usada: true, costos: typeof huellaCostos==="function" ? huellaCostos(refPlan, S.plan) : null}};
+-    const x = Object.assign(base, u); if(u.__sinMaxEstado) delete x.maxEstado; delete x.__sinMaxEstado; delete x.__dosSinPrecio;
++    const x = Object.assign(base, u); if(u.__sinMaxEstado) delete x.maxEstado; delete x.__sinMaxEstado; delete x.__dosSinPrecio; delete x.__presActual;
+     const d = document.createElement("div"); d.innerHTML = textoResumenPlan(x) || ""; return {texto: d.textContent.replace(/\s+/g, " "), noReg: !!d.querySelector("[data-maximo-no-registrado]"),
+       nv: !!d.querySelector('[data-comparacion-costo="no_verificable"]'), inc: !!d.querySelector('[data-comparacion-costo="inconclusa"]')}; }, u);
+   return {
+@@ -35,8 +37,12 @@ export default h => {
+       r=>/≥ \$19\.600/.test(r.texto) && /Falta el precio de 2 ingredientes/.test(r.texto));
+     await caso("E.26.1 · resumen de una versión ANTERIOR (sin maxEstado) con máximo 0 guardado: no muestra «máximo $0» (no se sabe si era $0 o sin configurar)",
+       ()=>tarjeta(pag, {maximo: 0, objetivo: 0, __sinMaxEstado: true}), r=>r.noReg && !/máximo \$0/.test(r.texto));
+-    await caso("E.26.2 · control: un resumen actual con máximo $0 anotado (maxEstado «cero») sí lo muestra", ()=>tarjeta(pag, {maximo: 0, objetivo: 0, maxEstado: "cero"}),
++    // auditoría 11 (R22-AUD-05, contrato del auditor: la tarjeta usa el máximo ACTUAL): el control pasa a tener el máximo actual en $0 también
++    // (antes la configuración actual quedaba en $40.000 y se esperaba ver el $0 GUARDADO). La condición antigua queda como negativa en E.26.2b.
++    await caso("E.26.2 · control: un resumen actual con máximo $0 anotado (maxEstado «cero») y el máximo de ahora en $0 sí lo muestra", ()=>tarjeta(pag, {maximo: 0, objetivo: 0, maxEstado: "cero", __presActual: 0}),
+       r=>!r.noReg && /máximo \$0/.test(r.texto));
++    await caso("E.26.2b · (negativa, auditoría 11) el resumen se guardó con máximo $0 y AHORA el máximo es $40.000: la tarjeta no muestra el $0 guardado como si fuera el máximo; muestra «máximo actual $40.000» y avisa que cambió",
++      ()=>tarjeta(pag, {maximo: 0, objetivo: 0, maxEstado: "cero"}), r=>!/máximo \$0\b/.test(r.texto) && /máximo actual \$40\.000/.test(r.texto) && /cambió desde que se armó/.test(r.texto));
+     await caso("E.28 · hogar con un integrante MENOR (10 años): el planificador arma sin porciones bajo las del hogar y el reparto alcanza para el menor, el menor no tiene metas personales y nada queda «apto»",
+       ()=>pag.evaluate(async ()=>{ __adulto(); S.prefs.franjas = ["Desayuno","Almuerzo","Once","Cena"]; S.prefs.alergias = []; S.prefs.estilo = ""; S.prefs.disgustos = [];
+         S.prefs.miembros = [{id:"qa14-m1", nombre:"Integrante QA14 menor", edad:10, sexo:"M", peso:32, alergias:[], excluye:[]}]; sincronizaHogar();
+diff --git a/qa/fase3/r14/12_auditoria6.mjs b/qa/fase3/r14/12_auditoria6.mjs
+index a17aa86..15f1634 100644
+--- a/qa/fase3/r14/12_auditoria6.mjs
++++ b/qa/fase3/r14/12_auditoria6.mjs
+@@ -159,6 +159,19 @@ export default h => {
+         const b = __prod6("qa6-c2b", {ref:"ean:7800000006103", nombre:"Galletas QA6 surtidas", variedad:"con avena"}); b.etiquetaOk = revisionEtiqueta(b, ["maní"], []); guardar("alimentos");
+         return {conMani: r, motivo: mot, control: __rutas6(b, {nombre: b.nombre, ean: "7800000006103", marca: "Marca QA6", tam:500, u:"g"})}; }`,   // auditoría 10 (R21-AUD-03): el control publica su envase
+       r=>enTodas(r.conMani, false) && /man[ií]/i.test(String(r.motivo)) && enTodas(r.control, true));
++    // auditoría 11 (R22-AUD-13): C2 se deja tal cual. Su oferta negativa NO publica envase y su control sí: desde R21-AUD-03 la
++    // negativa podría quedar bloqueada por el envase desconocido y no por el maní. C2d repite la negativa con TODO igual al control
++    // (500 g, unidad g, composición declarada, mismo precio y tienda) menos la variedad, y exige el motivo del maní en cada ruta
++    // que da motivo (receta, tarjeta/menú, filtro de la tienda y ficha) y «no» en las que solo dicen sí/no (compra, sustitución).
++    await caso("AUD6C.C2d (R22-AUD-13) la misma oferta «con maní» CON envase de 500 g (unidad g), composición declarada y el mismo precio y tienda que el control: bloqueada en las 6 rutas y CADA ruta con motivo nombra el maní; el control «con avena» con esos mismos datos se ofrece en las 6",
++      `()=>{ __h6({al:["maní"]}); const a = __prod6("qa6-c2d", {ref:"ean:7800000006104", nombre:"Galletas QA6 surtidas", variedad:"con maní"}); a.etiquetaOk = revisionEtiqueta(a, ["maní"], []); guardar("alimentos");
++        const x = {nombre: a.nombre, ean: "7800000006104", marca: "Marca QA6", tam:500, u:"g"}, r = __rutas6(a, x), it = {nombre: a.nombre, cat: a.cat}, m = s => sinTildes(String(s || ""));
++        const motivos = {directo: (compatibilidad({ing:[{alim:a.id, g:80}], pasos:[]}).motivosEstrictos || []).map(m).join(" | "), tarjeta: m(restriccionProductoMenu(it, x)),
++          filtro: (seguridadProducto(it, x).motivos || []).map(m).join(" | "), ficha: m(restriccionProducto({ref: a.ref, nombre: a.nombre, cat: a.cat}))};
++        const b = __prod6("qa6-c2e", {ref:"ean:7800000006105", nombre:"Galletas QA6 surtidas", variedad:"con avena"}); b.etiquetaOk = revisionEtiqueta(b, ["maní"], []); guardar("alimentos");
++        return {conMani: r, motivos, control: __rutas6(b, {nombre: b.nombre, ean: "7800000006105", marca: "Marca QA6", tam:500, u:"g"}), envaseA: a.envase, envaseB: b.envase, ingA: a.ingredientes, ingB: b.ingredientes}; }`,
++      r=>enTodas(r.conMani, false) && Object.values(r.motivos).every(t=>/mani/.test(t)) && enTodas(r.control, true)
++        && JSON.stringify(r.envaseA)===JSON.stringify(r.envaseB) && r.ingA===r.ingB && !!r.ingA);
+     await caso("AUD6C.C2b cambiar la VARIEDAD después de revisar («sabor vainilla» → «sabor frutos rojos») deja la revisión sin valor (otra composición); un cambio solo de formato («Sabor Vainilla») no",
+       `()=>{ __h6({al:["maní"]}); const a = __prod6("qa6-c2c", {ref:"ean:7800000006104", variedad:"sabor vainilla"}); a.etiquetaOk = revisionEtiqueta(a, ["maní"], []); guardar("alimentos");
+         const v0 = etiquetaVigente(a); a.variedad = "Sabor Vainilla"; const vFormato = etiquetaVigente(a); a.variedad = "sabor frutos rojos"; const vOtra = etiquetaVigente(a);
+diff --git a/qa/fase3/r14/19_auditoria7fg.mjs b/qa/fase3/r14/19_auditoria7fg.mjs
+index 93573a1..6aa0a6b 100644
+--- a/qa/fase3/r14/19_auditoria7fg.mjs
++++ b/qa/fase3/r14/19_auditoria7fg.mjs
+@@ -65,14 +65,15 @@ export default h => {
+     await caso("AUD7.F19 una confirmación de lo recibido ANTES del fallo no lo suelta; una de lo recibido DESPUÉS sí; un fallo de otra pestaña más nuevo tampoco se suelta con una confirmación antigua; almacenamiento lleno → el fallo queda en memoria; otra cuenta no ve el fallo. Control: formato antiguo (lista) se suelta con una confirmación nueva",
+       `()=>{ const marca = k => typeof marcaFallo==="function" ? marcaFallo(k) : (FALLO_SECCION.add(k), persisteFallo());
+         const claveT = () => typeof claveFalloT==="function" ? claveFalloT() : claveFallo() + "_t";
+-        const limpia = () => { try{ localStorage.removeItem(claveFallo()); localStorage.removeItem(claveT()); }catch(_){} cargaFallo(); };
++        // auditoría 11 (R22-AUD-09): la marca también vive en registros propios (claveFallo()+"/<sección>/<op>"): se limpian igual
++        const limpia = () => { try{ localStorage.removeItem(claveFallo()); localStorage.removeItem(claveT()); const p = claveFallo() + "/"; Object.keys(localStorage).filter(x=>x.indexOf(p)===0).forEach(x=>localStorage.removeItem(x)); }catch(_){} cargaFallo(); };
+         // auditoría 10 (R21-AUD-12): la confirmación es la FICHA de una copia pedida (fichaRecepcion) en el momento que el caso indica
+         const ficha = t => typeof fichaRecepcion==="function" ? fichaRecepcion() : t;
+         limpia(); const t0 = ficha(Date.now() - 5000); marca("recetas"); const vieja = sueltaFallo("recetas", t0), sigue1 = estadoSeccion("recetas")==="fallo";
+         sueltaFallo("recetas", ficha(Date.now() + 1000)); const suelta = estadoSeccion("recetas")!=="fallo";
+         limpia(); const fo = ficha(Date.now()); localStorage.setItem(claveFallo(), JSON.stringify(["recetas"])); localStorage.setItem(claveT(), JSON.stringify({recetas: Date.now() + 60000})); cargaFallo(); sueltaFallo("recetas", fo); const otraPest = estadoSeccion("recetas")==="fallo";
+         const lista = JSON.parse(localStorage.getItem(claveFallo()) || "null"); const formato = Array.isArray(lista);   // la lista sigue siendo una lista (versiones anteriores la leen)
+-        limpia(); const set0 = Storage.prototype.setItem; Storage.prototype.setItem = function(k, v){ if(String(k).endsWith("/fallo_sec")) throw new Error("QuotaExceededError"); return set0.call(this, k, v); };
++        limpia(); const set0 = Storage.prototype.setItem; Storage.prototype.setItem = function(k, v){ if(String(k).endsWith("/fallo_sec") || String(k).includes("/fallo_sec/")) throw new Error("QuotaExceededError"); return set0.call(this, k, v); };
+         let lleno; try{ marca("alimentos"); lleno = estadoSeccion("alimentos")==="fallo"; } finally { Storage.prototype.setItem = set0; }
+         limpia(); marca("plan"); const d0 = DUENO; let otraCuenta; try{ DUENO = d0 + "-qa7f-otra"; otraCuenta = leeFalloGuardado().includes("plan"); } finally { DUENO = d0; }
+         limpia(); localStorage.setItem(claveFallo(), JSON.stringify(["precios"])); cargaFallo(); const antiguo0 = estadoSeccion("precios")==="fallo"; sueltaFallo("precios", ficha(Date.now() + 1000)); const antiguo = antiguo0 && estadoSeccion("precios")!=="fallo";
+diff --git a/qa/fase3/r14/22_auditoria9b.mjs b/qa/fase3/r14/22_auditoria9b.mjs
+index 8c0c7c0..b8bc758 100644
+--- a/qa/fase3/r14/22_auditoria9b.mjs
++++ b/qa/fase3/r14/22_auditoria9b.mjs
+@@ -162,12 +162,16 @@ export default h => {
+     // ── R20-AUD-11 ──
+     // A cocina el almuerzo con TODO el lote (100 g: queda agotado, con su evento); B, sin conexión y con la copia antigua SIN base
+     // (100 g), solo cambia el lugar con el formulario; vuelve la conexión.
+-    await paso(cs, "AUD9B.11a (R20-AUD-11) lote antiguo SIN base (copia de B, 100 g, solo se cambió el lugar) unido por la sincronización con la versión CONSUMIDA de A (agotado, 1 evento para el almuerzo): en los dos equipos el evento se conserva, el lote NO vuelve como disponible (stock 0, agotado), el almuerzo sigue cubierto y la cena vuelve a pedir 1 envase ($500); el cambio de lugar de B se conserva",
+-      async ()=>{ const D = await h.dosEquipos(nav, base); try{ await prep(D.A.pag); await prep(D.B.pag);
++    const n11a = "AUD9B.11a (R20-AUD-11) lote antiguo SIN base (copia de B, 100 g, solo se cambió el lugar) unido por la sincronización con la versión CONSUMIDA de A (agotado, 1 evento para el almuerzo): en los dos equipos el evento se conserva, el lote NO vuelve como disponible (stock 0, agotado), el almuerzo sigue cubierto y la cena vuelve a pedir 1 envase ($500); el cambio de lugar de B se conserva";
++    // auditoría 11 (R22-AUD-13): el mismo cuerpo se corre tres veces: con los id de equipo que sortea la app (la prueba original, sin
++    // cambios) y con ids FIJOS en los dos órdenes (A antes que B y B antes que A), para que el desempate no decida si se detecta M43.
++    for(const [suf, devs, k] of [["", null, "a11"], [" · ids fijos A<B", ["e0000000000000a01", "e0000000000000b02"], "a11ab"], [" · ids fijos B<A", ["e0000000000000b02", "e0000000000000a01"], "a11ba"]])
++    await paso(cs, n11a + suf,
++      async ()=>{ const D = await h.dosEquipos(nav, base, undefined, devs); try{ await prep(D.A.pag); await prep(D.B.pag);
+           await D.A.pag.evaluate(()=>__b9({g:100})); await h.ronda([D.A.pag, D.B.pag], 2);
+           D.B.red.estado = "caida"; const a = await D.A.pag.evaluate(()=>__cocina9("qa9b-r")); await h.ronda([D.A.pag], 2);
+           const b = await D.B.pag.evaluate(()=>__forma9({lugar:"refri"})); D.B.red.estado = "ok"; await h.ronda([D.B.pag, D.A.pag, D.B.pag, D.A.pag], 2);
+-          const r = {a, b, A: await D.A.pag.evaluate(()=>__v9()), B: await D.B.pag.evaluate(()=>__v9())}; act.a11 = r;
++          const r = {a, b, A: await D.A.pag.evaluate(()=>__v9()), B: await D.B.pag.evaluate(()=>__v9()), devs}; act[k] = r;
+           return {ok: a.ok && b.ok && /de tu plan/.test(a.aviso) && [r.A, r.B].every(x=>igual(x, 500) && x.lote.eventos===1 && x.lote.planUsos.length===1 && x.lote.agotado && !x.stock.some(g=>g > 0) && x.lote.lugar==="refri"), det: r}; }
+         finally{ await cierra(D.A, D.B); } });
+     /* 11e (AUD9-N3, determinista): en 11a gana una copia u otra según el sello de Lamport y el desempate por equipo, así que la
+diff --git a/qa/fase3/r14/24_auditoria9d.mjs b/qa/fase3/r14/24_auditoria9d.mjs
+index 03bc6b3..47daf8e 100644
+--- a/qa/fase3/r14/24_auditoria9d.mjs
++++ b/qa/fase3/r14/24_auditoria9d.mjs
+@@ -35,9 +35,11 @@ export default h => {
+     if(o.vence) document.querySelector("#de-vence").value = o.vence;
+     document.querySelector("#de-guarda").click(); await new Promise(r=>setTimeout(r, 60)); return {ok:true}; };
+   // marca de fallo: limpia las dos claves guardadas y la memoria de ESTA pestaña
+-  window.__limpiaFallo9d = () => { try{ localStorage.removeItem(claveFallo()); localStorage.removeItem(claveFallo() + "_t"); }catch(_){} cargaFallo(); return Date.now(); };
++  // auditoría 11 (R22-AUD-09): también los registros propios de cada fallo (claveFallo()+"/<sección>/<op>")
++  window.__limpiaFallo9d = () => { try{ localStorage.removeItem(claveFallo()); localStorage.removeItem(claveFallo() + "_t"); const p = claveFallo() + "/"; Object.keys(localStorage).filter(x=>x.indexOf(p)===0).forEach(x=>localStorage.removeItem(x)); }catch(_){} cargaFallo(); return Date.now(); };
+   // falla al guardar en el teléfono lo que termina en «fin» (QuotaExceededError) mientras corre fn
+-  window.__lleno9d = (fin, fn) => { const s0 = Storage.prototype.setItem; Storage.prototype.setItem = function(k, v){ if(fin.some(f=>String(k).endsWith(f))) throw new DOMException("lleno QA9D", "QuotaExceededError"); return s0.call(this, k, v); };
++  // R22-AUD-09: «/fallo_sec» = la lista y los registros propios («…/fallo_sec/<sección>/<op>»)
++  window.__lleno9d = (fin, fn) => { const s0 = Storage.prototype.setItem; Storage.prototype.setItem = function(k, v){ if(fin.some(f=>String(k).endsWith(f) || (f==="/fallo_sec" && String(k).includes("/fallo_sec/")))) throw new DOMException("lleno QA9D", "QuotaExceededError"); return s0.call(this, k, v); };
+     try{ return fn(); } finally{ Storage.prototype.setItem = s0; } };
+   // la ruta REAL de lo recibido: aplicaSeccion con el momento en que se recibió (RECIBIDO_EN)
+   // auditoría 10 (R21-AUD-12): una confirmación es la FICHA de una copia pedida al servidor (fichaRecepcion), tomada en el momento
+diff --git a/qa/fase3/r14/27_auditoria10b.mjs b/qa/fase3/r14/27_auditoria10b.mjs
+index f7a4414..b716421 100644
+--- a/qa/fase3/r14/27_auditoria10b.mjs
++++ b/qa/fase3/r14/27_auditoria10b.mjs
+@@ -135,8 +135,10 @@ export default h => {
+         return {aviso: c.aviso, fuera, nueva, disputa: __v10()}; }`,
+       r=>/fuera de tu plan/.test(r.aviso) && monto(r.fuera, 500) && monto(r.nueva, 0) && igual(r.disputa, 0) && r.disputa.credito===100 && r.disputa.disputa===100);
+     // ── R21-AUD-06 por las rutas reales: dos equipos sin conexión, reconexión, cierre en A, recarga y respaldo en B ──
+-    await paso(cs, "AUD10.B6i (R21-AUD-06) DOS equipos reales: sin conexión A corrige a 100 g y cocina el almuerzo, B corrige a 150 g y cocina la cena; vuelve la conexión; A confirma con el formulario que quedan 0 g; tras sincronizar, en LOS DOS: 100 acreditados, 100 en disputa, $500; después de RECARGAR B y de exportar e importar su respaldo, lo mismo",
+-      async ()=>{ const D = await h.dosEquipos(nav, base); try{ await prep(D.A.pag); await prep(D.B.pag);
++    // auditoría 11 (R22-AUD-13): tres corridas del mismo cuerpo: ids que sortea la app (la original) e ids FIJOS en los dos órdenes (M83)
++    for(const [suf, devs] of [["", null], [" · ids fijos A<B", ["e0000000000000a01", "e0000000000000b02"]], [" · ids fijos B<A", ["e0000000000000b02", "e0000000000000a01"]]])
++    await paso(cs, "AUD10.B6i (R21-AUD-06) DOS equipos reales: sin conexión A corrige a 100 g y cocina el almuerzo, B corrige a 150 g y cocina la cena; vuelve la conexión; A confirma con el formulario que quedan 0 g; tras sincronizar, en LOS DOS: 100 acreditados, 100 en disputa, $500; después de RECARGAR B y de exportar e importar su respaldo, lo mismo" + suf,
++      async ()=>{ const D = await h.dosEquipos(nav, base, undefined, devs); try{ await prep(D.A.pag); await prep(D.B.pag);
+           await D.A.pag.evaluate(()=>__b10()); await h.ronda([D.A.pag, D.B.pag], 2);
+           D.A.red.estado = "caida"; D.B.red.estado = "caida";
+           const a1 = await D.A.pag.evaluate(()=>__forma10({cant:100})), a2 = await D.A.pag.evaluate(()=>__cocina10("qa21-rA"));
+@@ -146,7 +148,7 @@ export default h => {
+           const fc = await D.A.pag.evaluate(()=>__forma10({cant:0, confirma:true})); await h.ronda([D.A.pag, D.B.pag, D.A.pag, D.B.pag], 2);
+           const A = await D.A.pag.evaluate(()=>__v10()), B = await D.B.pag.evaluate(()=>__v10());
+           await h.recarga(D.B.pag); await prep(D.B.pag); const Br = await D.B.pag.evaluate(()=>__v10());
+-          const r = {pasos: [a1.ok, a2.ok, b1.ok, b2.ok, fc.ok], unidoA, A, B, Br};
++          const r = {pasos: [a1.ok, a2.ok, b1.ok, b2.ok, fc.ok], unidoA, A, B, Br, devs};
+           return {ok: r.pasos.every(Boolean) && igual(unidoA, 500) && unidoA.credito===100 && unidoA.versiones===2 && [A, B, Br].every(x=>igual(x, 500) && x.credito===100 && x.disputa===100 && x.cant===0 && x.registros===1), det: r};
+         } finally{ await cierra(D.A, D.B); } });
+     await paso(cs, "AUD10.B6j (R21-AUD-06) respaldo por la ruta REAL (Perfil → Exportar e Importar): el lote cerrado con su disputa vuelve igual (100 acreditados, 100 en disputa, $500, el registro se conserva)",
+diff --git a/qa/fase3/r14/31_auditoria10f.mjs b/qa/fase3/r14/31_auditoria10f.mjs
+index a6427b7..9934535 100644
+--- a/qa/fase3/r14/31_auditoria10f.mjs
++++ b/qa/fase3/r14/31_auditoria10f.mjs
+@@ -29,11 +29,14 @@ export default h => {
+   window.__agregaReceta10f = id => { S.recetas = S.recetas.concat({id, nombre:"Receta QA10F " + id.slice(-2), franja:"Almuerzo", porciones:1, ing:[{alim:"qa10f-ar", g:80}], pasos:["Servir."]}); guardar("recetas"); return S.recetas.length; };
+   window.__recetas10f = () => (S.recetas||[]).filter(r=>/^qa10f-/.test(r.id)).map(r=>r.id).sort();
+   window.__estado10f = k => estadoSeccion(k);
+-  window.__guardada10f = k => { try{ const v = JSON.parse(localStorage.getItem(ALM_PRE + DUENO + "/fallo_sec") || "[]"); const ks = Array.isArray(v) ? v : Object.keys(v||{});
++  // auditoría 11 (R22-AUD-09): con registros propios por fallo, «guardada» = hay al menos un registro de k (la lista es solo espejo)
++  window.__guardada10f = k => { try{ if(typeof leeRegistrosFallo==="function") return (leeRegistrosFallo()[k] || []).length ? 1 : 0;
++    const v = JSON.parse(localStorage.getItem(ALM_PRE + DUENO + "/fallo_sec") || "[]"); const ks = Array.isArray(v) ? v : Object.keys(v||{});
+     return ks.filter(x=>x===k).length; }catch(e){ return -1; } };
+   // almacenamiento lleno para las claves que terminan en alguno de los sufijos (QuotaExceededError), hasta __libre10f()
+   window.__lleno10f = suf => { if(!window.__s0_10f) window.__s0_10f = Storage.prototype.setItem; const s0 = window.__s0_10f;
+-    Storage.prototype.setItem = function(k, v){ if(suf.some(f=>String(k).endsWith(f))) throw new DOMException("lleno QA10F", "QuotaExceededError"); return s0.call(this, k, v); }; };
++    // R22-AUD-09/10: «/fallo_sec» y «/borrar_int» también cubren sus registros propios («…/fallo_sec/<sección>/<op>», «…/borrar_int/<sección>/<registro>/<op>»)
++    Storage.prototype.setItem = function(k, v){ if(suf.some(f=>String(k).endsWith(f) || ((f==="/fallo_sec" || f==="/borrar_int") && String(k).includes(f + "/")))) throw new DOMException("lleno QA10F", "QuotaExceededError"); return s0.call(this, k, v); }; };
+   window.__libre10f = () => { if(window.__s0_10f) Storage.prototype.setItem = window.__s0_10f; };
+   // BARRERA: la próxima bajada de la sección k se recibe y la página se detiene después de recibirla (antes de descifrarla y
+   // aplicarla) hasta __suelta10f(k). Envuelve funciones de red/cifrado de la página (instrumentación de prueba).
+@@ -63,7 +66,8 @@ export default h => {
+   const espBarrera = async (p, k, campo = "enEspera") => { for(let i = 0; i < 200; i++){ if(await p.evaluate(([k, c])=>!!(window.__bar10f[k] && window.__bar10f[k][c]), [k, campo])) return true; await espera(50); } return false; };
+   const fin10f = p => p.evaluate(()=>window.__res10f);
+   // dos equipos (A y B) con la misma cuenta; A con una segunda pestaña A2 en el MISMO navegador (mismo almacenamiento y reloj)
+-  const PREPARA = async (nav, base) => { const D = await h.dosEquipos(nav, base); await prep(D.A.pag); await prep(D.B.pag);
++  // devs: auditoría 11 (R22-AUD-13), ids de equipo fijos [A, B] (sin devs, los que sortea la app)
++  const PREPARA = async (nav, base, devs) => { const D = await h.dosEquipos(nav, base, undefined, devs); await prep(D.A.pag); await prep(D.B.pag);
+     await D.A.pag.evaluate(()=>__p10f()); await h.ronda([D.A.pag, D.B.pag], 2);
+     const t = await D.A.pag.evaluate(()=>Date.now()); D.A2 = await h.pestana(D.A.ctx, base, {reloj: t}); await prep(D.A2); await espera(400); return D; };
+   // recarga A2 SIN conexión: al abrir, la app sincroniza sola y una bajada real con espacio suelta la marca de forma legítima
+@@ -122,10 +126,13 @@ export default h => {
+     // 12e (corregida tras la primera corrida en la rama, ver LEEME «Bloque E»): en la versión inicial C, al terminar, volvía a pedir
+     // «recetas» DESPUÉS de ver el fallo (bajada forzada) y la guardaba: un éxito posterior VERDADERO que suelta la marca con razón
+     // (registro dbg12e). Para mirar solo la copia vieja, C pierde la conexión justo después de recibirla: nada posterior la confirma.
+-    await paso(cs, "AUD10F.12e (R21-AUD-12, reloj adelantado) equipo C que se conecta por primera vez: con el reloj 1 hora ADELANTADO recibe «recetas» y queda detenido; el reloj se corrige; la otra pestaña C2 falla al guardar «recetas» (fallo nuevo); C pierde la conexión y aplica su copia (recibida antes del fallo). Esperado: el fallo sigue en C, C2 y tras recargar C2. Control: con conexión, una sincronización real de C lo suelta y C tiene r1 y r2",
+-      async ()=>{ const D = await PREPARA(nav, base); let C = null;
++    // auditoría 11 (R22-AUD-13): el mismo cuerpo con los ids que sortea la app (la original) y con ids FIJOS: C con el menor y con el
++    // mayor de los tres equipos (M89: el resultado del mutante dependía de qué copia llegaba primero)
++    for(const [suf, devs, devC, k] of [["", null, null, "12e"], [" · ids fijos C<A<B", ["e0000000000000a01", "e0000000000000b02"], "e0000000000000001", "12e_c0"], [" · ids fijos A<B<C", ["e0000000000000a01", "e0000000000000b02"], "effffffffffffff0", "12e_cf"]])
++    await paso(cs, "AUD10F.12e (R21-AUD-12, reloj adelantado) equipo C que se conecta por primera vez: con el reloj 1 hora ADELANTADO recibe «recetas» y queda detenido; el reloj se corrige; la otra pestaña C2 falla al guardar «recetas» (fallo nuevo); C pierde la conexión y aplica su copia (recibida antes del fallo). Esperado: el fallo sigue en C, C2 y tras recargar C2. Control: con conexión, una sincronización real de C lo suelta y C tiene r1 y r2" + suf,
++      async ()=>{ const D = await PREPARA(nav, base, devs); let C = null;
+         try{ await D.B.pag.evaluate(()=>__agregaReceta10f("qa10f-r1")); await h.sync(D.B.pag);
+-          C = await h.equipoNuevo(nav, base, D.DB, D.codigo); await prep(C.pag); const t = await C.pag.evaluate(()=>Date.now());
++          C = await h.equipoNuevo(nav, base, D.DB, D.codigo, undefined, devC); await prep(C.pag); const t = await C.pag.evaluate(()=>Date.now());
+           await C.pag.clock.setSystemTime(new Date(t + 3600e3));
+           await C.pag.evaluate(()=>{ __barrera10f("recetas"); return __sync10f(); }); const det = await espBarrera(C.pag, "recetas");
+           await C.pag.clock.setSystemTime(new Date(t + 5e3)); const C2 = await h.pestana(C.ctx, base, {reloj: t + 6e3}); await prep(C2); await espera(300);
+@@ -136,9 +143,9 @@ export default h => {
+           const t2 = await C2.evaluate(()=>Date.now()); await C2.close(); const C3 = await h.pestana(C.ctx, base, {reloj: t2}); await prep(C3); const eR = await ev(C3, ()=>__estado10f("recetas"));
+           C.red.estado = "ok"; const s3 = await h.sync(C.pag); await espera(500);
+           const cC = {e: await ev(C.pag, ()=>__estado10f("recetas")), r: await ev(C.pag, ()=>__recetas10f())}, cC3 = await ev(C3, ()=>__estado10f("recetas"));
+-          act["12e"] = {det, s2, f, s1, eC, eC2, rC0, eR, s3, cC, cC3};
++          act[k] = {det, s2, f, s1, eC, eC2, rC0, eR, s3, cC, cC3, devs, devC};
+           return {ok: det && f==="fallo" && s1.ok===false && eC==="fallo" && eC2==="fallo" && eR==="fallo" && s3.ok===true && cC.e!=="fallo" && cC3!=="fallo"
+-            && cC.r.includes("qa10f-r1") && cC.r.includes("qa10f-r2"), det: act["12e"]}; }
++            && cC.r.includes("qa10f-r1") && cC.r.includes("qa10f-r2"), det: act[k]}; }
+         finally{ await cierra(D.A, D.B); if(C) await cierra(C); } });
+     await paso(cs, "AUD10F.12f (R21-AUD-12, control positivo) fallos en «recetas» y «despensa»; con espacio solo para «recetas», una sincronización real suelta SOLO «recetas»; «despensa» sigue fallida; la marca de otra cuenta del mismo teléfono no cambia",
+       async ()=>{ const D = await PREPARA(nav, base);
+@@ -262,9 +269,9 @@ export default h => {
+             modalSync(); await z(200); const i = document.querySelector("#sy-cod"); if(!i) return {ok:false, motivo:"sin campo de código"};
+             i.value = c; document.querySelector("#sy-usa").click(); for(let k = 0; k < 100 && SYNC.codigo!==c; k++) await z(100); await z(2000); return {ok: SYNC.codigo===c, dueno: DUENO}; }, codB);
+           const enB = await D.A.pag.evaluate(()=>{ const txt = JSON.stringify([S.prefs, S.despensa, S.recetas, S.compras, S.plan]);
+-            return {nombres: /Tomasa QA|Carla QA|Lucía QA/.test(txt), lotes: /qa10f-L|qa10f-M/.test(txt), receta: /qa10f-r0/.test(txt), intenciones: localStorage.getItem(ALM_PRE + DUENO + "/borrar_int"),
++            return {nombres: /Tomasa QA|Carla QA|Lucía QA/.test(txt), lotes: /qa10f-L|qa10f-M/.test(txt), receta: /qa10f-r0/.test(txt), intenciones: Object.keys(localStorage).filter(x=>x.indexOf(ALM_PRE + DUENO + "/borrar_int")===0).join(",") || null,   // R22-AUD-10: la lista y los registros
+               cola: (typeof BORR_PEND!=="undefined" ? BORR_PEND : []).filter(x=>x.dueno===DUENO && /qa10f/.test(JSON.stringify(x))).length, revisar: ((S.prefs||{}).borradosRevisar||[]).length,
+-              fallos: (localStorage.getItem(ALM_PRE + DUENO + "/fallo_sec") || "") }; });
++              fallos: Object.keys(localStorage).filter(x=>x.indexOf(ALM_PRE + DUENO + "/fallo_sec")===0).join(",") }; });   // R22-AUD-09: la lista y los registros
+           await h.sync(D.A.pag);
+           C = await h.equipoNuevo(nav, base, D.DB, codB); await prep(C.pag); await h.sync(C.pag); const enC = await C.pag.evaluate(()=>{ const txt = JSON.stringify([S.prefs, S.despensa, S.recetas, S.compras, S.plan]);
+             return {nombres: /Tomasa QA|Carla QA|Lucía QA/.test(txt), lotes: /qa10f-L|qa10f-M/.test(txt), receta: /qa10f-r0/.test(txt), embarazo: /"embarazo":true|"lactancia":true/.test(txt)}; });
+diff --git a/qa/fase3/r14/34_auditoria10i.mjs b/qa/fase3/r14/34_auditoria10i.mjs
+index a3e6547..a057127 100644
+--- a/qa/fase3/r14/34_auditoria10i.mjs
++++ b/qa/fase3/r14/34_auditoria10i.mjs
+@@ -64,8 +64,11 @@ export default h => {
+     await prep(pag);
+     await paso(cs, "AUD10I.18a (en frío) se calcula cada receta UNA vez y el resultado es igual a la referencia sin memoria; una segunda lectura no rehace nada", async ()=>{
+       const c = await pag.evaluate(async ()=>await __rec10i());
+-      const r1 = await ev(pag, ()=>__lista10i(true)), r2 = await ev(pag, ()=>__lista10i(false)); act.a = {c, r1, r2};
+-      return {ok: c.estado==="listo" && c.n >= 1500 && r1.difs===0 && r1.rehechas.seg <= r1.total && r1.rehechas.base <= r1.total && cero(r2) && acotado(r2), det: {c, r1, r2}}; });
++      // auditoría 11 (R22-AUD-13): «UNA vez» se comprueba EXACTO (antes «<= total», que aceptaba 0). La memoria se vacía antes, para
++      // que la pasada sea en frío pase lo que pase antes en la página, y cada parte (base, costo, seguridad) debe calcularse total veces.
++      const vacia = await ev(pag, ()=>{ for(const k of ["base","costo","seg"]){ EXP_MEM[k].clear(); EXP_MEM_K[k] = ""; } EXP_DEPS = {t: null}; return EXP_MEM.base.size + EXP_MEM.costo.size + EXP_MEM.seg.size; });
++      const r1 = await ev(pag, ()=>__lista10i(true)), r2 = await ev(pag, ()=>__lista10i(false)); act.a = {c, vacia, r1, r2};
++      return {ok: c.estado==="listo" && c.n >= 1500 && vacia===0 && r1.difs===0 && r1.n===r1.total && r1.rehechas.seg===r1.total && r1.rehechas.base===r1.total && r1.rehechas.costo===r1.total && cero(r2) && acotado(r2), det: {c, vacia, r1, r2}}; });
+     await paso(cs, "AUD10I.18b cambios que NO son dependencias (diario, plan, pago, compra, vencimiento, etiqueta de un alimento propio sin cambiar su nombre, precio y oferta propios): 0 recetas rehechas y resultado igual a la referencia", async ()=>{
+       const r = await pag.evaluate(()=>{ const out = {};
+         __alim({id:"qa10i-a1", nombre:"Galletas QA10I", cat:"Otros", kcal:450, prot:6, carb:70, gras:15, fib:2}); guardar("alimentos");
+diff --git a/qa/fase3/ronda14.mjs b/qa/fase3/ronda14.mjs
+index 762c127..9e3afba 100644
+--- a/qa/fase3/ronda14.mjs
++++ b/qa/fase3/ronda14.mjs
+@@ -191,14 +191,17 @@ const zonaCL = iso => new Intl.DateTimeFormat("en-CA", {timeZone:"America/Santia
+ const sumaDiasN = (f, d) => { const [y,m,x] = f.split("-").map(Number); return new Date(Date.UTC(y, m-1, x + d)).toISOString().slice(0,10); };
+ const lunesN = f => { const [y,m,x] = f.split("-").map(Number), w = new Date(Date.UTC(y, m-1, x)).getUTCDay(); return sumaDiasN(f, -((w+6)%7)); };
+ // dos (o tres) equipos conectados al MISMO código, con el servidor del repositorio sobre SQLite en memoria
+-async function dosEquipos(nav, base, prepara){
++// auditoría 11 (R22-AUD-13): «devs» opcional = [id de equipo de A, id de B] FIJOS (sin él, como antes: los sortea la app). El desempate
++// de la unión usa ese id; una prueba que depende del orden se corre con los dos órdenes en vez de con el que salga.
++async function dosEquipos(nav, base, prepara, devs){
+   const DB = d1Memoria(), codigo = nuevoCod();
+   const A = await abre(nav, base), B = await abre(nav, base);
+   A.red = await conServidorSync(A.ctx, DB); B.red = await conServidorSync(B.ctx, DB);
+-  await A.pag.evaluate(([c, f])=>{ __adulto(); S.prefs.gastos = []; S.registro = []; S.despensa = []; S.plan = {}; S.compras = {marcados:[], quitados:[]};
+-    if(f) (0, eval)("(" + f + ")")(); guardar("perfil","prefs","registro","despensa","plan","compras","alimentos","recetas","precios"); SYNC = {codigo:c}; SYNC_GEN++; guardaSync(); }, [codigo, prepara ? String(prepara) : null]);
++  const dA = devs && devs[0] || null, dB = devs && devs[1] || null;
++  await A.pag.evaluate(([c, f, d])=>{ __adulto(); S.prefs.gastos = []; S.registro = []; S.despensa = []; S.plan = {}; S.compras = {marcados:[], quitados:[]};
++    if(f) (0, eval)("(" + f + ")")(); guardar("perfil","prefs","registro","despensa","plan","compras","alimentos","recetas","precios"); SYNC = d ? {codigo:c, dev:d} : {codigo:c}; SYNC_GEN++; guardaSync(); }, [codigo, prepara ? String(prepara) : null, dA]);
+   await espera(400); const s0 = await sync(A.pag);
+-  await B.pag.evaluate(c=>{ SYNC = {codigo:c, inicial:true}; SYNC_GEN++; guardaSync(); }, codigo);
++  await B.pag.evaluate(([c, d])=>{ SYNC = d ? {codigo:c, inicial:true, dev:d} : {codigo:c, inicial:true}; SYNC_GEN++; guardaSync(); }, [codigo, dB]);
+   const s1 = await sync(B.pag); await espera(300); await sync(A.pag); await sync(B.pag);
+   return {A, B, DB, codigo, ok: s0.ok && s1.ok, s0, s1};
+ }
+@@ -214,9 +217,9 @@ window.__alergias = () => [...new Set((S.prefs.alergias||[]).map(x=>String(x).to
+ `;
+ const ayuda7 = p => p.addScriptTag({content: AYUDA7});
+ // un equipo NUEVO conectado a una cuenta que ya existe; prepara corre en la página ANTES de la primera sincronización
+-async function equipoNuevo(nav, base, DB, codigo, prepara){
++async function equipoNuevo(nav, base, DB, codigo, prepara, dev){   // dev opcional: id de equipo FIJO (auditoría 11, R22-AUD-13)
+   const C = await abre(nav, base); C.red = await conServidorSync(C.ctx, DB); await ayuda7(C.pag);
+-  await C.pag.evaluate(([c, f])=>{ __adulto(); S.plan = {}; S.despensa = []; guardar("perfil","prefs","plan","despensa"); if(f) (0, eval)("(" + f + ")")(); SYNC = {codigo:c, inicial:true}; SYNC_GEN++; guardaSync(); }, [codigo, prepara ? String(prepara) : null]);
++  await C.pag.evaluate(([c, f, d])=>{ __adulto(); S.plan = {}; S.despensa = []; guardar("perfil","prefs","plan","despensa"); if(f) (0, eval)("(" + f + ")")(); SYNC = d ? {codigo:c, inicial:true, dev:d} : {codigo:c, inicial:true}; SYNC_GEN++; guardaSync(); }, [codigo, prepara ? String(prepara) : null, dev || null]);
+   return C;
+ }
+ 
+diff --git a/tests/test_qa_fase2.py b/tests/test_qa_fase2.py
+index 8440913..89b62c6 100644
+--- a/tests/test_qa_fase2.py
++++ b/tests/test_qa_fase2.py
+@@ -102,7 +102,13 @@ def test_modo_seguro_no_deja_dias_muy_chicos_y_sin_presupuesto_no_es_exceso():
+     p = _bloque(html, "function planificaSemanaBase(modo, evita, opc = {}){", "function recetasDelDia(d)")
+     assert "REF_GENERAL" not in p and "const factorDia = kcal => seg ? 1 :" in p and "0.7*refFranja[f]" in p
+     t = _bloque(html, "function textoResumenPlan(u){", "/* §67 Vista")
+-    assert "const sinMax = u.maximo==null || u.sinLimite===true;" in t and "sin presupuesto" not in t
++    # auditoría 11 (R22-AUD-05): la tarjeta toma el estado del máximo de AHORA (maxSemanaUI), no el guardado en el resumen (un resumen
++    # sin «maximo», de una versión anterior, decía «sin límite» con el presupuesto sin configurar). La regla es la misma: «sin límite»
++    # solo si la persona lo eligió; 0 es un máximo real («cero»); sin configurar es otro estado («sin_dato»), ni $0 ni sin límite.
++    assert "const sinMax = u.maximo==null || u.sinLimite===true;" not in t
++    assert 'const muR = maxSemanaUI(), sinMax = muR.estado==="sin_limite";' in t and "sin presupuesto" not in t
++    ui = _bloque(html, "const maxSemanaUI = lunes =>", "const textoDeMaximo")
++    assert 'if(i.origen==="sin_limite") return {estado:"sin_limite"' in ui and 'i.monto===0 ? "cero" : "monto"' in ui
+     assert "quedan chicas para alguien en crecimiento" not in t and "avisoEstadoPlan(ef)" in t and "profesional de salud" in t
+ 
+ 
