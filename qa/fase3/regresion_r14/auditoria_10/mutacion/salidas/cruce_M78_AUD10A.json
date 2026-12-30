@@ -1,0 +1,955 @@
+{
+ "ronda": 14,
+ "auditoria": "auditoría independiente de la ronda 13 del PR #4 (1ca00aa + 5f4ea17), R13-AUD-01 … R13-AUD-10",
+ "app": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/r21/mut10/m/M78_etiquetaNoSeInvalida/app",
+ "app_es_repo": false,
+ "html_sha256": "a94055de4607826949d4a06ebaf42f1290f5b55a250d11cf3612ba0df3767132",
+ "html_bytes": 1275814,
+ "sw_sha256": "d1b701eb89070ceeac89e47e522af5704a5e48c59e2851bc543c73c6b212c407",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "a94055de4607826949d4a06ebaf42f1290f5b55a250d11cf3612ba0df3767132"
+  },
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "commit_repo": "d27a09cf2be01aacea5b71d71064964cdaa1ec52",
+ "html_igual_a_commit": true,
+ "worker": {
+  "archivo": "worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "copia externa (ver archivo)"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda14.mjs",
+   "sha256": "d65da3f6ba25c686e1ab66d29405ebc46a9baf13eed8cbacf351286a3f8644b9"
+  },
+  {
+   "archivo": "qa/fase3/r14/01_seguridad.mjs",
+   "sha256": "813e420f34fb1db97c2a2b4b57a91f068e76def45819e302dab5b58b9c40555e"
+  },
+  {
+   "archivo": "qa/fase3/r14/02_alcance.mjs",
+   "sha256": "afba8537cda9fb085a93c174a7f61a6ec4cf59fdfd71149d20a243369bd18afc"
+  },
+  {
+   "archivo": "qa/fase3/r14/03_inventario.mjs",
+   "sha256": "e8d519379c03a67cc51837fdbbdaeea22551be1032367be496f7b46d9b1b9e12"
+  },
+  {
+   "archivo": "qa/fase3/r14/04_planificador.mjs",
+   "sha256": "0c0741b5c0bb41f85c9af29d65e20e2d685e33403208054f85e87db3635cce08"
+  },
+  {
+   "archivo": "qa/fase3/r14/05_persistencia.mjs",
+   "sha256": "b8d4182b7e347bbb1b864777bd0696c3bc19e71c7aa983005dcbc6a60869f04f"
+  },
+  {
+   "archivo": "qa/fase3/r14/06_textos.mjs",
+   "sha256": "f5f707f403fa870de4435774c04f5be9e142ce1d7d6d9e1c3c4d53272f110562"
+  },
+  {
+   "archivo": "qa/fase3/r14/07_auditoria.mjs",
+   "sha256": "d5de44034eaf9c75e0080d47ed6cd2c5321d06d47bd86e22ef67bf07a2432484"
+  },
+  {
+   "archivo": "qa/fase3/r14/08_auditoria2.mjs",
+   "sha256": "36a1923467c79680c5c3b171060d27e0168bbc3e1917ad6d15ec4aef2ccd8e92"
+  },
+  {
+   "archivo": "qa/fase3/r14/09_auditoria3.mjs",
+   "sha256": "2a7a5e36e7842ff634615c57cf006815e0292e587a69caa55e3879bec658c940"
+  },
+  {
+   "archivo": "qa/fase3/r14/10_auditoria4.mjs",
+   "sha256": "ba147d0b85d6bf36aac9d65e307335100b716d1a3d49be67fc22a376ea1e5882"
+  },
+  {
+   "archivo": "qa/fase3/r14/11_auditoria5.mjs",
+   "sha256": "7c2f64becdd79a1809add0d244301bf0500ceb4e4f15bd3fb749bd9ac86cd400"
+  },
+  {
+   "archivo": "qa/fase3/r14/12_auditoria6.mjs",
+   "sha256": "331b9aad26cadd8b05f0f96ba2e875f0c9850a65bd3f999f7c747e2eda3eecc9"
+  },
+  {
+   "archivo": "qa/fase3/r14/13_auditoria6d.mjs",
+   "sha256": "92dd0283aa66a016c72b111e48e9ce07c581e99bee897d38ddbe4ca31522dcbb"
+  },
+  {
+   "archivo": "qa/fase3/r14/14_auditoria6f.mjs",
+   "sha256": "9e9ebe93976536134f3565b4f32f4165c75ef79b6345fa4ef92e5619824a19b1"
+  },
+  {
+   "archivo": "qa/fase3/r14/15_auditoria6g.mjs",
+   "sha256": "dadbabd799453fdbbb85db08043585c96de9aa3e318bb361127189bb0a728236"
+  },
+  {
+   "archivo": "qa/fase3/r14/16_auditoria6h.mjs",
+   "sha256": "c3c7be704459673cddf027ebc474ced1e7be01bc8f80e296321455a67098e236"
+  },
+  {
+   "archivo": "qa/fase3/r14/17_auditoria7a.mjs",
+   "sha256": "6094bdcae822dba0c8f48e8fdfde881f3e61734eeb47ee38a9e8f811182c5b53"
+  },
+  {
+   "archivo": "qa/fase3/r14/18_auditoria7bc.mjs",
+   "sha256": "a89e573cb7135580f302b252298e3990a031db6f8988b7ee1fc882ce7d52ae4f"
+  },
+  {
+   "archivo": "qa/fase3/r14/19_auditoria7fg.mjs",
+   "sha256": "bfc2122e024e0509cd58130140fb8009f6f34e468f26da487e815e7676c78d28"
+  },
+  {
+   "archivo": "qa/fase3/r14/20_auditoria7d.mjs",
+   "sha256": "38210f54516dcf34f091043c5a2bc967dd9e08662cf8c8552a459819ed03eda6"
+  },
+  {
+   "archivo": "qa/fase3/r14/21_auditoria9a.mjs",
+   "sha256": "d7620a1327f9655f573e6505aece7e368947f89572ab4f31d6729bbbba79a74f"
+  },
+  {
+   "archivo": "qa/fase3/r14/22_auditoria9b.mjs",
+   "sha256": "6d821e2637804e8af3afd218ea5d3b5fa1f6c77175b2a646c42cf27adcf58b1e"
+  },
+  {
+   "archivo": "qa/fase3/r14/23_auditoria9c.mjs",
+   "sha256": "e05f56b34c2d5fd9ac271f935fbf24cb0a87b05866ac66adde6d9523fbf1dea0"
+  },
+  {
+   "archivo": "qa/fase3/r14/24_auditoria9d.mjs",
+   "sha256": "4cd257b9e066475d5be0643cdf2a968537d046b5f21cce1546f318f0d54b1a5c"
+  },
+  {
+   "archivo": "qa/fase3/r14/25_auditoria9e.mjs",
+   "sha256": "02e49ac819425a04f7d74d1bc29199423c885c14bd9ca72b1644d6a69b743830"
+  },
+  {
+   "archivo": "qa/fase3/r14/26_auditoria10a.mjs",
+   "sha256": "6f3bcd9fc28c4d232205f1e9f566181fdbda44024c00bad4643b23e36b7621c5"
+  },
+  {
+   "archivo": "qa/fase3/r14/27_auditoria10b.mjs",
+   "sha256": "3ed305bb348f4abda344c8b7bba1c1597629c694087e70ce997dc2fff9a0a0e4"
+  },
+  {
+   "archivo": "qa/fase3/r14/28_auditoria10c.mjs",
+   "sha256": "6987ee2b71bfd66255d61a60f2b27fb583c5129218f6b18ba0edbaa73163f08a"
+  },
+  {
+   "archivo": "qa/fase3/r14/29_auditoria10d.mjs",
+   "sha256": "15eeab2e3082e447192c28b626f404a8a1a689be15241edaeab16e38d32a966c"
+  },
+  {
+   "archivo": "qa/fase3/r14/30_auditoria10e.mjs",
+   "sha256": "f08802225cab251cc59f81d1c0a3486aeb45396a8d923b8b9dfa105ee4432126"
+  },
+  {
+   "archivo": "qa/fase3/r14/31_auditoria10f.mjs",
+   "sha256": "1e3f9fc9613a584f77bf12362802bf175c051ea3c89aac5a43056d6fe6414895"
+  },
+  {
+   "archivo": "qa/fase3/r14/32_auditoria10g.mjs",
+   "sha256": "e171f92a6e065b9152270f4dc5cdb0840c630b43e7dbaa4ba32aacfc828c5a9a"
+  },
+  {
+   "archivo": "qa/fase3/r14/33_auditoria10h.mjs",
+   "sha256": "d91f37b67afdf11d16b1bad27b9a07a353713a6e342ab176b688aa164bddb289"
+  },
+  {
+   "archivo": "qa/fase3/r14/34_auditoria10i.mjs",
+   "sha256": "3d171a19198cd561204f82288c12f907366c78bea1b8515d3ee9dafb751b259b"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5796",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-29T22:59:57.432Z",
+  "fin": "2026-12-29T22:59:58.612Z"
+ },
+ "resumen": {
+  "FAIL": 1
+ },
+ "comprobaciones": {
+  "total": 25,
+  "PASS": 24,
+  "FAIL": 1
+ },
+ "grupos": [
+  {
+   "id": "AUD10A-R14",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "AUD10.A1a revisado «arroz, leche de coco»; la tienda publica hoy con el MISMO código «arroz, leche» y «contiene leche» (alergia a leche): ninguna de las 6 rutas lo ofrece. Control: la misma composición con otro formato («Ingredientes: ARROZ; Leche de coco.») se ofrece en las 6",
+     "ok": true,
+     "detalle": {
+      "neg": {
+       "directo": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false,
+       "sustituto": false
+      },
+      "pos": {
+       "directo": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true,
+       "sustituto": true
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10.A1b cada campo por separado: otras trazas, un ingrediente nuevo, uno menos, «sin soya» contra «puede contener soya», «sin X» y «puede contener X» a la vez, otra marca, otra variedad, otra procedencia y una declaración «sin» nueva: ninguna ruta reutiliza la revisión",
+     "ok": true,
+     "detalle": {
+      "trazas": {
+       "directo": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false,
+       "sustituto": false
+      },
+      "nuevo": {
+       "directo": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false,
+       "sustituto": false
+      },
+      "menos": {
+       "directo": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false,
+       "sustituto": false
+      },
+      "contra": {
+       "directo": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false,
+       "sustituto": false
+      },
+      "interna": {
+       "directo": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false,
+       "sustituto": false
+      },
+      "marca": {
+       "directo": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false,
+       "sustituto": false
+      },
+      "variedad": {
+       "directo": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false,
+       "sustituto": false
+      },
+      "procedencia": {
+       "directo": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false,
+       "sustituto": false
+      },
+      "sinNuevo": {
+       "directo": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false,
+       "sustituto": false
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10.A1c controles: otro orden de la lista, las trazas en mayúsculas con punto final, lo mismo publicado y una oferta que NO publica las trazas (ausencia ≠ «sin»): la revisión sigue valiendo en las 6 rutas",
+     "ok": true,
+     "detalle": {
+      "orden": {
+       "directo": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true,
+       "sustituto": true
+      },
+      "mayus": {
+       "directo": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true,
+       "sustituto": true
+      },
+      "igual": {
+       "directo": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true,
+       "sustituto": true
+      },
+      "ausencia": {
+       "directo": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true,
+       "sustituto": true
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10.A1d misma identificación con DOS ofertas incompatibles (una igual a la revisada y otra «arroz, leche»): ninguna de las dos hereda la revisión. Control: solo la oferta igual → sí",
+     "ok": true,
+     "detalle": {
+      "dos": {
+       "x1": {
+        "directo": false,
+        "tarjeta": false,
+        "filtro": false,
+        "compra": false,
+        "ficha": false,
+        "sustituto": false
+       },
+       "x2": {
+        "directo": false,
+        "tarjeta": false,
+        "filtro": false,
+        "compra": false,
+        "ficha": false,
+        "sustituto": false
+       }
+      },
+      "uno": {
+       "directo": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true,
+       "sustituto": true
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10.A1e registro de precio GUARDADO con la composición antigua y la tienda que publica hoy la nueva: la compra no se ofrece y la ficha no mezcla los dos textos (quedan como dos versiones en conflicto). Control: sin publicación de hoy, el registro guardado sigue valiendo",
+     "ok": true,
+     "detalle": {
+      "conHoy": {
+       "compra": false,
+       "ingUnido": "arroz, leche",
+       "conflicto": true,
+       "versiones": [
+        "arroz, leche",
+        "arroz, leche de coco"
+       ]
+      },
+      "sinHoy": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10.A1f restauración: el alimento revisado vuelve de un respaldo (copia JSON de S.alimentos) y la tienda publica la composición nueva: ninguna ruta reutiliza la revisión restaurada. Control: con la composición revisada, sí",
+     "ok": true,
+     "detalle": {
+      "neg": {
+       "directo": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false,
+       "sustituto": false
+      },
+      "pos": {
+       "directo": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true,
+       "sustituto": true
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10.A1g (M78) la ficha temporal de la oferta lleva la composición PUBLICADA hoy junto a la revisada (dos versiones en conflicto): alergia a leche y la tienda publica «arroz, leche» / «contiene leche» → la ficha trae esa versión, no es compatible y el motivo nombra la leche; alergia al sésamo y trazas nuevas «puede contener soya, sésamo» → la ficha trae esas trazas, no es compatible y el motivo nombra el sésamo. Control: la oferta igual a la revisada → ficha con la revisión, sin conflicto y compatible",
+     "ok": false,
+     "detalle": {
+      "leche": {
+       "etiquetaOk": false,
+       "conflicto": false,
+       "versiones": [],
+       "estado": "desconocida",
+       "motivos": [
+        "producto envasado sin revisar (Arroz preparado): revisa su etiqueta y las trazas y márcalo en Alimentos"
+       ]
+      },
+      "sesamo": {
+       "etiquetaOk": false,
+       "conflicto": false,
+       "versiones": [],
+       "estado": "desconocida",
+       "motivos": [
+        "producto envasado sin revisar (Arroz preparado): revisa su etiqueta y las trazas y márcalo en Alimentos"
+       ]
+      },
+      "control": {
+       "etiquetaOk": true,
+       "conflicto": false,
+       "versiones": [],
+       "estado": "compatible",
+       "motivos": []
+      }
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD10.A2a los tres casos del mandato no son «fresco sin etiqueta» (damascos enlazados a «deshidratado, sulfitado», tomate a «salsa con hierbas y queso», zanahoria con envasado:\"true\"). Control: zanahoria cruda, código 117, en su tienda",
+     "ok": true,
+     "detalle": {
+      "dam": false,
+      "tom": false,
+      "zan": false,
+      "ctl": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10.A2b «envasado» leído en un solo lugar: true, \"true\", \"Sí\", 1, un valor inválido («quizás») o un objeto impiden la excepción; false, \"false\", \"no\" y null no la impiden",
+     "ok": true,
+     "detalle": {
+      "neg": [
+       false,
+       false,
+       false,
+       false,
+       false,
+       false
+      ],
+      "pos": [
+       true,
+       true,
+       true,
+       true
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10.A2c nombres preparados con un enlace a zanahoria cruda (ensalada preparada, con aderezo, con aditivos, marinadas): no califican",
+     "ok": true,
+     "detalle": [
+      false,
+      false,
+      false,
+      false
+     ],
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10.A2d un código LOCAL identifica solo dentro de su tienda: el 117 de Jumbo y el de Lider son distintos, un código de fábrica es el mismo en las dos, y la revisión del 117 de Jumbo NO vale para el 117 de Lider (control: sí para el de Jumbo)",
+     "ok": true,
+     "detalle": {
+      "j": true,
+      "l": false,
+      "refJ": "ean:117@jumbo",
+      "refL": "ean:117@lider",
+      "gtin": [
+       "ean:7800000000017",
+       "ean:7800000000017"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10.A2e regresión de productos simples (entradas elegidas a mano): crudos (zanahoria, lechuga, manzana fuji con piel, kiwi pelado, nectarines, arvejas germinadas) siguen calificando; conservados o transformados (damascos sulfitados, piña en almíbar, ciruela seca, pasas, plátano frito, harina de papa, champiñones salteados) no",
+     "ok": true,
+     "detalle": {
+      "si": [
+       true,
+       true,
+       true,
+       true,
+       true,
+       true
+      ],
+      "no": [
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10.A3a mismo código: A 500 g revisada y B sin tamaño (tam:null). Elegir B: su ficha queda SIN envase y sin la revisión, y ninguna ruta de oferta la recomienda. Control: A sí, en las 4",
+     "ok": true,
+     "detalle": {
+      "A": {
+       "envase": {
+        "cant": 500,
+        "u": "g"
+       },
+       "etiquetaOk": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true
+      },
+      "B": {
+       "envase": null,
+       "etiquetaOk": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10.A3b B 1.500 g sin revisión, B en otra tienda sin tamaño, y una revisión importada sin procedencia: no se recomiendan. Control: el mismo código de fábrica de 500 g en otra tienda sí (mismo producto)",
+     "ok": true,
+     "detalle": {
+      "b15": {
+       "envase": {
+        "cant": 1500,
+        "u": "g"
+       },
+       "etiquetaOk": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false
+      },
+      "otraTienda": {
+       "envase": null,
+       "etiquetaOk": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false
+      },
+      "importada": {
+       "envase": {
+        "cant": 500,
+        "u": "g"
+       },
+       "etiquetaOk": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false
+      },
+      "mismaOtra": {
+       "envase": {
+        "cant": 500,
+        "u": "g"
+       },
+       "etiquetaOk": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10.A3c dos registros con el mismo código: el de 500 g y el de 1.500 g, cada uno con SU revisión. Se usa el registro de la oferta elegida (no el primero con ese código): A y B se recomiendan",
+     "ok": true,
+     "detalle": {
+      "A": {
+       "envase": {
+        "cant": 500,
+        "u": "g"
+       },
+       "etiquetaOk": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true
+      },
+      "B": {
+       "envase": {
+        "cant": 1500,
+        "u": "g"
+       },
+       "etiquetaOk": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10.A4a listas que NO son completas (con variantes de ortografía, espacios, puntuación y profundidad): aceite vegetal, aceite a secas, almidón, fécula, proteína vegetal, códigos que no existen, paréntesis cruzados o sin cerrar, grupos vacíos",
+     "ok": true,
+     "detalle": {
+      "arroz, aceite vegetal": false,
+      "arroz , aceite  vegetal.": false,
+      "ARROZ, ACEITE VEGETAL": false,
+      "arroz; aceite vegetal": false,
+      "arroz, aceites vegetales": false,
+      "arroz, aceite": false,
+      "arroz, almidón": false,
+      "arroz, fécula": false,
+      "arroz, proteína vegetal": false,
+      "arroz, E9999": false,
+      "arroz, e-9999": false,
+      "arroz, INS 9999": false,
+      "arroz, salsa (tomate]": false,
+      "arroz, salsa [tomate)": false,
+      "arroz, salsa (tomate": false,
+      "arroz, salsa (tomate) ()": false,
+      "arroz, salsa ( )": false,
+      "arroz, mezcla (avena, (pasas]))": false,
+      "arroz, mezcla (avena, ( ))": false
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10.A4b controles: lo explícito y bien anidado sí es una lista completa (aceite de oliva, «salsa (tomate, sal)» con (), [] o {}, E330, dos niveles, almidón de maíz)",
+     "ok": true,
+     "detalle": {
+      "arroz, aceite de oliva": true,
+      "salsa (tomate, sal)": true,
+      "arroz, salsa [tomate, sal]": true,
+      "arroz, salsa {tomate, sal}": true,
+      "mezcla (avena, pasas)": true,
+      "arroz, E330": true,
+      "arroz, mezcla (avena, (pasas))": true,
+      "arroz, salsa (tomate (natural), sal)": true,
+      "arroz, almidón de maíz": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10.A4c pasas DENTRO de un ingrediente («mezcla (avena, pasas)», con [], a dos niveles, sin espacios o en mayúsculas) son un ingrediente abierto como «avena, pasas»; una lista ilegible también. Control: «avena» no",
+     "ok": true,
+     "detalle": {
+      "si": [
+       true,
+       true,
+       true,
+       true,
+       true,
+       true,
+       true
+      ],
+      "no": false
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10.A4d producto REVISADO con lista ambigua para la restricción a la que importa: «aceite vegetal» (soya), «almidón» (gluten), «frutos secos» (nueces), «mariscos» (camarón), trazas «alérgenos» (maní), «cereales» (gluten) y «frutos secos» (almendra): desconocido. Controles: aceite de oliva (soya), almidón de maíz (gluten), «frutos secos» con alergia a frutos secos (contiene). Preparación PROPIA «avena, azúcar, aceite» (maní): desconocido; con «aceite de maravilla», o con alergia al trigo (el aceite no le importa), compatible",
+     "ok": true,
+     "detalle": {
+      "acV": {
+       "estado": "desconocido",
+       "motivos": [
+        "puede contener soya («aceite vegetal» no dice de que es; anota su tipo o revisa la etiqueta)"
+       ]
+      },
+      "alm": {
+       "estado": "desconocido",
+       "motivos": [
+        "puede contener gluten («almidon» no dice de que es; anota su tipo o revisa la etiqueta)"
+       ]
+      },
+      "fsN": {
+       "estado": "desconocido",
+       "motivos": [
+        "puede contener nueces («frutos secos» no dice de que es; anota su tipo o revisa la etiqueta)"
+       ]
+      },
+      "mar": {
+       "estado": "desconocido",
+       "motivos": [
+        "puede contener camaron («mariscos» no dice de que es; anota su tipo o revisa la etiqueta)"
+       ]
+      },
+      "trA": {
+       "estado": "desconocido",
+       "motivos": [
+        "puede contener mani (las trazas declaradas dicen «alergenos» sin decir cuales; revisa la etiqueta)"
+       ]
+      },
+      "trC": {
+       "estado": "desconocido",
+       "motivos": [
+        "puede contener gluten (las trazas declaradas dicen «cereales» sin decir cuales; revisa la etiqueta)"
+       ]
+      },
+      "trF": {
+       "estado": "desconocido",
+       "motivos": [
+        "puede contener almendra (las trazas declaradas dicen «frutos secos» sin decir cuales; revisa la etiqueta)"
+       ]
+      },
+      "casA": {
+       "estado": "desconocido",
+       "motivos": [
+        "puede contener mani («aceite» no dice de que es; anota su tipo o revisa la etiqueta)"
+       ]
+      },
+      "casM": {
+       "estado": "compatible",
+       "motivos": []
+      },
+      "casT": {
+       "estado": "compatible",
+       "motivos": []
+      },
+      "acO": {
+       "estado": "compatible",
+       "motivos": []
+      },
+      "almM": {
+       "estado": "compatible",
+       "motivos": []
+      },
+      "fsG": {
+       "estado": "incompatible",
+       "motivos": [
+        "contiene frutos secos"
+       ]
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10.A4e producto REVISADO con lista ilegible (corchetes cruzados, grupo vacío, «E9999» o «E-9999») y alergia a leche: desconocido (no es inocuo ni un alérgeno confirmado). Controles: E330 compatible; sulfitos: E220 y metabisulfito de sodio contienen sulfitos",
+     "ok": true,
+     "detalle": {
+      "cor": {
+       "estado": "desconocido",
+       "motivos": [
+        "lista de ingredientes que no se puede leer (producto qa21: parentesis sin cerrar o cruzados): no se puede confirmar que lleva; revisa la etiqueta"
+       ]
+      },
+      "vac": {
+       "estado": "desconocido",
+       "motivos": [
+        "lista de ingredientes que no se puede leer (producto qa21: un grupo vacio «()»): no se puede confirmar que lleva; revisa la etiqueta"
+       ]
+      },
+      "e9": {
+       "estado": "desconocido",
+       "motivos": [
+        "lista de ingredientes que no se puede leer (producto qa21: «e9999» no es un codigo de aditivo conocido): no se puede confirmar que lleva; revisa la etiqueta"
+       ]
+      },
+      "e9g": {
+       "estado": "desconocido",
+       "motivos": [
+        "lista de ingredientes que no se puede leer (producto qa21: «e9999» no es un codigo de aditivo conocido): no se puede confirmar que lleva; revisa la etiqueta"
+       ]
+      },
+      "e330": {
+       "estado": "compatible",
+       "motivos": []
+      },
+      "e220": {
+       "estado": "incompatible",
+       "motivos": [
+        "contiene sulfitos"
+       ]
+      },
+      "meta": {
+       "estado": "incompatible",
+       "motivos": [
+        "contiene sulfitos"
+       ]
+      },
+      "sal": {
+       "estado": "compatible",
+       "motivos": []
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10.A5a «Crema de zanahoria» (zanahoria) cuyos pasos dicen «Agrega 100 ml de leche.», y la misma sin ingredientes con «Agrega leche» (alergia a leche): ninguna se aprueba y el motivo dice que los pasos agregan leche; la sin ingredientes dice además que no tiene ingredientes",
+     "ok": true,
+     "detalle": {
+      "c1": {
+       "estado": "desconocido",
+       "motivos": [
+        "receta que se contradice: los pasos agregan leche («agrega 100 ml de leche.») y no esta en los ingredientes; corrige la receta"
+       ]
+      },
+      "c2": {
+       "estado": "desconocido",
+       "motivos": [
+        "receta que se contradice: los pasos agregan leche («agrega leche») y no esta en los ingredientes; corrige la receta",
+        "receta sin ingredientes: no se puede confirmar que lleva; anotalos"
+       ]
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10.A5b variantes de los pasos: «Añade leche al final», «Sirve con queso rallado» (leche) y «Agrega 1 huevo batido» (huevo) no se aprueban. Controles: «No agregar leche», «Cocina la zanahoria con agua» y «Cocina sin leche» se aprueban",
+     "ok": true,
+     "detalle": {
+      "anade": {
+       "estado": "desconocido",
+       "motivos": [
+        "receta que se contradice: los pasos agregan leche («anade leche al final.») y no esta en los ingredientes; corrige la receta"
+       ]
+      },
+      "queso": {
+       "estado": "desconocido",
+       "motivos": [
+        "receta que se contradice: los pasos agregan leche («sirve con queso rallado.») y no esta en los ingredientes; corrige la receta"
+       ]
+      },
+      "huevo": {
+       "estado": "desconocido",
+       "motivos": [
+        "receta que se contradice: los pasos agregan huevo («agrega 1 huevo batido.») y no esta en los ingredientes; corrige la receta"
+       ]
+      },
+      "noAgr": {
+       "estado": "compatible",
+       "motivos": []
+      },
+      "agua": {
+       "estado": "compatible",
+       "motivos": []
+      },
+      "sinL": {
+       "estado": "compatible",
+       "motivos": []
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10.A5c recetario (sin reescribirlo): «Crema de lentejas rojas y zanahoria» y «Crema de zanahoria y naranja» siguen aprobadas con alergia a leche; una receta post-entreno cuyos pasos ofrecen «fideos … o cuscús» no se aprueba con alergia al trigo; «Pastel de choclo» («Cocina esa pasta…» = el pino) no se bloquea por trigo",
+     "ok": true,
+     "detalle": {
+      "lent": {
+       "estado": "compatible",
+       "motivos": []
+      },
+      "nar": {
+       "estado": "compatible",
+       "motivos": []
+      },
+      "fit": {
+       "estado": "desconocido",
+       "motivos": [
+        "receta que se contradice: los pasos agregan trigo («cuece el carbohidrato (arroz, fideos, papas, camote, mote o cuscus) segun el paquete.») y no esta en los ingredientes; corrige la receta"
+       ]
+      },
+      "pastel": {
+       "estado": "compatible",
+       "motivos": []
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10.A5d receta PROPIA importada o modificada: al agregar el paso «Agrega queso» (alergia a leche) deja de aprobarse en el mismo momento y el planificador no la ofrece; el texto compartido no nombra al integrante ni su alergia",
+     "ok": true,
+     "detalle": {
+      "antes": {
+       "estado": "compatible",
+       "motivos": []
+      },
+      "despues": {
+       "estado": "desconocido",
+       "motivos": [
+        "receta que se contradice: los pasos agregan leche («agrega queso.») y no esta en los ingredientes; corrige la receta (integrante qa21)",
+        "receta que se contradice: los pasos agregan queso («agrega queso.») y no esta en los ingredientes (integrante qa21 no lo come)"
+       ]
+      },
+      "estricta": true,
+      "nombre": false,
+      "alergia": false
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10A sin errores de página",
+     "ok": true,
+     "clase": "PASS",
+     "detalle": []
+    }
+   ],
+   "ms": 1124
+  }
+ ]
+}

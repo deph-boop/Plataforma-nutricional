@@ -1,0 +1,18 @@
+# Cruces de mutantes sobrevivientes (R21-AUD-17)
+# Comienzo: 2026-12-29T22:59:54Z. Arnés: node qa/fase3/ronda14.mjs --solo=<grupo> --app=<copia mutada> --worker=<worker> --salida=<json>
+# HTML final: SHA-256 840442c9208f1965f2a4ebc56dc2f238f3c41cd0b80f0bd8325414d0d370c650 (las copias mutadas cambian solo el texto del mutante).
+# M54base: HTML de 3c5274c con el mutante M54 aplicado; 'pruebas_3c5274c' = 22_auditoria9b.mjs tal como estaba en 3c5274c (sha256 c8a4ff36…).
+# Resumen con: node cuenta.mjs salidas/<archivo>.json
+
+rama_AUD10A                          25/25   todas PASS
+rama_AUD10H                          10/10   todas PASS
+rama_AUD10I                          16/16   todas PASS
+M78_AUD10A                           24/25   FALLAN: AUD10.A1g
+M47a_AUD10H                          7/10    FALLAN: AUD10H.17g-AB, AUD10H.17g-BA, AUD10H.17h
+M95c_AUD10I                          13/16   FALLAN: AUD10I.18m, AUD10I.18n-AB, AUD10I.18n-BA
+M04_aud6_AUD10A                      24/25   FALLAN: AUD10.A1d
+M15_aud6_AUD10I                      15/16   FALLAN: AUD10I.18f
+M94c_AUD10I                          15/16   FALLAN: AUD10I.18m
+base3c5274c_AUD9B_pruebas_3c5274c    29/29   todas PASS
+M54(3c5274c)_AUD9B_pruebas_3c5274c   29/29   todas PASS
+M54(3c5274c)_AUD9B_pruebas_finales   27/29   FALLAN: AUD9B.10c, AUD9B.10f  (lo esperado de 10c/10f cambió en 82d2602 por R21-AUD-06: falla igual SIN el mutante; no es por M54)

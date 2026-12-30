@@ -1,0 +1,1061 @@
+{
+ "ronda": 14,
+ "auditoria": "auditoría independiente de la ronda 13 del PR #4 (1ca00aa + 5f4ea17), R13-AUD-01 … R13-AUD-10",
+ "app": "app",
+ "app_es_repo": true,
+ "html_sha256": "840442c9208f1965f2a4ebc56dc2f238f3c41cd0b80f0bd8325414d0d370c650",
+ "html_bytes": 1275848,
+ "sw_sha256": "d1b701eb89070ceeac89e47e522af5704a5e48c59e2851bc543c73c6b212c407",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "840442c9208f1965f2a4ebc56dc2f238f3c41cd0b80f0bd8325414d0d370c650"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "commit_repo": "d27a09cf2be01aacea5b71d71064964cdaa1ec52",
+ "html_igual_a_commit": true,
+ "worker": {
+  "archivo": "worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "copia externa (ver archivo)"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda14.mjs",
+   "sha256": "d65da3f6ba25c686e1ab66d29405ebc46a9baf13eed8cbacf351286a3f8644b9"
+  },
+  {
+   "archivo": "qa/fase3/r14/01_seguridad.mjs",
+   "sha256": "813e420f34fb1db97c2a2b4b57a91f068e76def45819e302dab5b58b9c40555e"
+  },
+  {
+   "archivo": "qa/fase3/r14/02_alcance.mjs",
+   "sha256": "afba8537cda9fb085a93c174a7f61a6ec4cf59fdfd71149d20a243369bd18afc"
+  },
+  {
+   "archivo": "qa/fase3/r14/03_inventario.mjs",
+   "sha256": "e8d519379c03a67cc51837fdbbdaeea22551be1032367be496f7b46d9b1b9e12"
+  },
+  {
+   "archivo": "qa/fase3/r14/04_planificador.mjs",
+   "sha256": "0c0741b5c0bb41f85c9af29d65e20e2d685e33403208054f85e87db3635cce08"
+  },
+  {
+   "archivo": "qa/fase3/r14/05_persistencia.mjs",
+   "sha256": "b8d4182b7e347bbb1b864777bd0696c3bc19e71c7aa983005dcbc6a60869f04f"
+  },
+  {
+   "archivo": "qa/fase3/r14/06_textos.mjs",
+   "sha256": "f5f707f403fa870de4435774c04f5be9e142ce1d7d6d9e1c3c4d53272f110562"
+  },
+  {
+   "archivo": "qa/fase3/r14/07_auditoria.mjs",
+   "sha256": "d5de44034eaf9c75e0080d47ed6cd2c5321d06d47bd86e22ef67bf07a2432484"
+  },
+  {
+   "archivo": "qa/fase3/r14/08_auditoria2.mjs",
+   "sha256": "36a1923467c79680c5c3b171060d27e0168bbc3e1917ad6d15ec4aef2ccd8e92"
+  },
+  {
+   "archivo": "qa/fase3/r14/09_auditoria3.mjs",
+   "sha256": "2a7a5e36e7842ff634615c57cf006815e0292e587a69caa55e3879bec658c940"
+  },
+  {
+   "archivo": "qa/fase3/r14/10_auditoria4.mjs",
+   "sha256": "ba147d0b85d6bf36aac9d65e307335100b716d1a3d49be67fc22a376ea1e5882"
+  },
+  {
+   "archivo": "qa/fase3/r14/11_auditoria5.mjs",
+   "sha256": "7c2f64becdd79a1809add0d244301bf0500ceb4e4f15bd3fb749bd9ac86cd400"
+  },
+  {
+   "archivo": "qa/fase3/r14/12_auditoria6.mjs",
+   "sha256": "331b9aad26cadd8b05f0f96ba2e875f0c9850a65bd3f999f7c747e2eda3eecc9"
+  },
+  {
+   "archivo": "qa/fase3/r14/13_auditoria6d.mjs",
+   "sha256": "92dd0283aa66a016c72b111e48e9ce07c581e99bee897d38ddbe4ca31522dcbb"
+  },
+  {
+   "archivo": "qa/fase3/r14/14_auditoria6f.mjs",
+   "sha256": "9e9ebe93976536134f3565b4f32f4165c75ef79b6345fa4ef92e5619824a19b1"
+  },
+  {
+   "archivo": "qa/fase3/r14/15_auditoria6g.mjs",
+   "sha256": "dadbabd799453fdbbb85db08043585c96de9aa3e318bb361127189bb0a728236"
+  },
+  {
+   "archivo": "qa/fase3/r14/16_auditoria6h.mjs",
+   "sha256": "c3c7be704459673cddf027ebc474ced1e7be01bc8f80e296321455a67098e236"
+  },
+  {
+   "archivo": "qa/fase3/r14/17_auditoria7a.mjs",
+   "sha256": "6094bdcae822dba0c8f48e8fdfde881f3e61734eeb47ee38a9e8f811182c5b53"
+  },
+  {
+   "archivo": "qa/fase3/r14/18_auditoria7bc.mjs",
+   "sha256": "a89e573cb7135580f302b252298e3990a031db6f8988b7ee1fc882ce7d52ae4f"
+  },
+  {
+   "archivo": "qa/fase3/r14/19_auditoria7fg.mjs",
+   "sha256": "bfc2122e024e0509cd58130140fb8009f6f34e468f26da487e815e7676c78d28"
+  },
+  {
+   "archivo": "qa/fase3/r14/20_auditoria7d.mjs",
+   "sha256": "38210f54516dcf34f091043c5a2bc967dd9e08662cf8c8552a459819ed03eda6"
+  },
+  {
+   "archivo": "qa/fase3/r14/21_auditoria9a.mjs",
+   "sha256": "d7620a1327f9655f573e6505aece7e368947f89572ab4f31d6729bbbba79a74f"
+  },
+  {
+   "archivo": "qa/fase3/r14/22_auditoria9b.mjs",
+   "sha256": "6d821e2637804e8af3afd218ea5d3b5fa1f6c77175b2a646c42cf27adcf58b1e"
+  },
+  {
+   "archivo": "qa/fase3/r14/23_auditoria9c.mjs",
+   "sha256": "e05f56b34c2d5fd9ac271f935fbf24cb0a87b05866ac66adde6d9523fbf1dea0"
+  },
+  {
+   "archivo": "qa/fase3/r14/24_auditoria9d.mjs",
+   "sha256": "4cd257b9e066475d5be0643cdf2a968537d046b5f21cce1546f318f0d54b1a5c"
+  },
+  {
+   "archivo": "qa/fase3/r14/25_auditoria9e.mjs",
+   "sha256": "02e49ac819425a04f7d74d1bc29199423c885c14bd9ca72b1644d6a69b743830"
+  },
+  {
+   "archivo": "qa/fase3/r14/26_auditoria10a.mjs",
+   "sha256": "6f3bcd9fc28c4d232205f1e9f566181fdbda44024c00bad4643b23e36b7621c5"
+  },
+  {
+   "archivo": "qa/fase3/r14/27_auditoria10b.mjs",
+   "sha256": "3ed305bb348f4abda344c8b7bba1c1597629c694087e70ce997dc2fff9a0a0e4"
+  },
+  {
+   "archivo": "qa/fase3/r14/28_auditoria10c.mjs",
+   "sha256": "6987ee2b71bfd66255d61a60f2b27fb583c5129218f6b18ba0edbaa73163f08a"
+  },
+  {
+   "archivo": "qa/fase3/r14/29_auditoria10d.mjs",
+   "sha256": "15eeab2e3082e447192c28b626f404a8a1a689be15241edaeab16e38d32a966c"
+  },
+  {
+   "archivo": "qa/fase3/r14/30_auditoria10e.mjs",
+   "sha256": "f08802225cab251cc59f81d1c0a3486aeb45396a8d923b8b9dfa105ee4432126"
+  },
+  {
+   "archivo": "qa/fase3/r14/31_auditoria10f.mjs",
+   "sha256": "1e3f9fc9613a584f77bf12362802bf175c051ea3c89aac5a43056d6fe6414895"
+  },
+  {
+   "archivo": "qa/fase3/r14/32_auditoria10g.mjs",
+   "sha256": "e171f92a6e065b9152270f4dc5cdb0840c630b43e7dbaa4ba32aacfc828c5a9a"
+  },
+  {
+   "archivo": "qa/fase3/r14/33_auditoria10h.mjs",
+   "sha256": "d91f37b67afdf11d16b1bad27b9a07a353713a6e342ab176b688aa164bddb289"
+  },
+  {
+   "archivo": "qa/fase3/r14/34_auditoria10i.mjs",
+   "sha256": "3d171a19198cd561204f82288c12f907366c78bea1b8515d3ee9dafb751b259b"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5796",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-29T22:59:55.626Z",
+  "fin": "2026-12-29T23:00:51.482Z"
+ },
+ "resumen": {
+  "PASS": 1
+ },
+ "comprobaciones": {
+  "total": 10,
+  "PASS": 10
+ },
+ "grupos": [
+  {
+   "id": "AUD10H-R14",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "AUD10H.17a (M32a) un «?» pegado a la cabeza de un ingrediente con lista: «arroz, salsa? (tomate)» y «arroz, arroz ? (cebolla)» con alergia al maní quedan DESCONOCIDOS (receta y alimento), nunca compatibles. Control: «arroz, salsa (tomate)» compatible",
+     "ok": true,
+     "detalle": {
+      "q1": {
+       "receta": "desconocido",
+       "alimento": "desconocida"
+      },
+      "q2": {
+       "receta": "desconocido",
+       "alimento": "desconocida"
+      },
+      "q3": {
+       "receta": "desconocido",
+       "alimento": "desconocida"
+      },
+      "ok": {
+       "receta": "compatible",
+       "alimento": "compatible"
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10H.17b (R21-NEW-03) el MISMO alimento con otro nombre (21 pares: maíz↔choclo, frutilla↔fresa, maní→cacahuate, cerdo→chancho, palta↔aguacate, huevo→egg, soya→soja…, con mayúsculas, tildes y plurales, y lo hecho de maíz: maicena, humitas) es INCOMPATIBLE como alergia, exclusión de un integrante y «no me gusta»",
+     "ok": true,
+     "detalle": {
+      "malos": [],
+      "total": 63
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10H.17c (R21-NEW-03, controles) alimentos DISTINTOS con nombres parecidos siguen COMPATIBLES en las tres formas: maíz/arroz, papa/papaya, camote/papa, papa/camote, frutilla/frambuesa, piña/pepino, maní/almendra, cerdo/pollo, poroto/lenteja",
+     "ok": true,
+     "detalle": {
+      "malos": [],
+      "total": 27
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10H.17d (M33a, frases y varias restricciones) «choclo cremoso», «CHOCLO CREMOSO», «choclos cremosos», «pastel de choclo cremoso» y «sin choclo cremoso» con exclusión de maíz + alergia a la leche: incompatibles (tienen choclo). Control: «arroz, zanahoria» con las mismas dos restricciones, compatible",
+     "ok": true,
+     "detalle": {
+      "choclo cremoso": "incompatible",
+      "CHOCLO CREMOSO": "incompatible",
+      "choclos cremosos": "incompatible",
+      "pastel de choclo cremoso": "incompatible",
+      "sin choclo cremoso": "incompatible",
+      "ok": "compatible"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10H.17e-AB (M47a) base 100 g; sin conexión A corrige a 80 g y B consume 20 g fuera del plan; se sincroniza primero A: 60 g guardados, almacenados y disponibles en los dos equipos, también después de recargar (ni 80 ni 100)",
+     "ok": true,
+     "detalle": {
+      "a": {
+       "ok": true,
+       "aviso": ""
+      },
+      "b": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 20 g de Arroz QA10H (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+      },
+      "ini": {
+       "A": {
+        "guardada": 100,
+        "almacenada": 100,
+        "disponible": 100,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 100,
+        "almacenada": 100,
+        "disponible": 100,
+        "revisar": false
+       }
+      },
+      "sinRed": {
+       "A": {
+        "guardada": 80,
+        "almacenada": 100,
+        "disponible": 80,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 80,
+        "almacenada": 100,
+        "disponible": 80,
+        "revisar": false
+       }
+      },
+      "unidos": {
+       "A": {
+        "guardada": 60,
+        "almacenada": 60,
+        "disponible": 60,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 60,
+        "almacenada": 60,
+        "disponible": 60,
+        "revisar": false
+       }
+      },
+      "recargados": {
+       "A": {
+        "guardada": 60,
+        "almacenada": 60,
+        "disponible": 60,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 60,
+        "almacenada": 60,
+        "disponible": 60,
+        "revisar": false
+       }
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10H.17e-BA (M47a) base 100 g; sin conexión A corrige a 80 g y B consume 20 g fuera del plan; se sincroniza primero B: 60 g guardados, almacenados y disponibles en los dos equipos, también después de recargar (ni 80 ni 100)",
+     "ok": true,
+     "detalle": {
+      "a": {
+       "ok": true,
+       "aviso": ""
+      },
+      "b": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 20 g de Arroz QA10H (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+      },
+      "ini": {
+       "A": {
+        "guardada": 100,
+        "almacenada": 100,
+        "disponible": 100,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 100,
+        "almacenada": 100,
+        "disponible": 100,
+        "revisar": false
+       }
+      },
+      "sinRed": {
+       "A": {
+        "guardada": 80,
+        "almacenada": 100,
+        "disponible": 80,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 80,
+        "almacenada": 100,
+        "disponible": 80,
+        "revisar": false
+       }
+      },
+      "unidos": {
+       "A": {
+        "guardada": 60,
+        "almacenada": 60,
+        "disponible": 60,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 60,
+        "almacenada": 60,
+        "disponible": 60,
+        "revisar": false
+       }
+      },
+      "recargados": {
+       "A": {
+        "guardada": 60,
+        "almacenada": 60,
+        "disponible": 60,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 60,
+        "almacenada": 60,
+        "disponible": 60,
+        "revisar": false
+       }
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10H.17f (M47a, unión directa en los dos órdenes) uneVersiones con la copia corregida (80 g) y la consumida (20 g): 60 g guardados y 60 g disponibles en cualquier orden; las copias de entrada no se modifican",
+     "ok": true,
+     "detalle": {
+      "out": {
+       "AB": {
+        "guardada": 60,
+        "almacenada": null,
+        "disponible": 60,
+        "revisar": false
+       },
+       "BA": {
+        "guardada": 60,
+        "almacenada": null,
+        "disponible": 60,
+        "revisar": false
+       }
+      },
+      "intactos": true,
+      "A": 80,
+      "B": 80
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10H.17g-AB (M47a con historial) lote de 100 g; B consume 20 g y se sincroniza (los dos ven 80 g); sin conexión A corrige a 60 g y B consume otros 20 g; se sincroniza primero A: 40 g guardados, almacenados y disponibles en los dos equipos, también después de recargar (ni 60 ni 80)",
+     "ok": true,
+     "detalle": {
+      "b0": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 20 g de Arroz QA10H (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+      },
+      "a": {
+       "ok": true,
+       "aviso": ""
+      },
+      "b": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 20 g de Arroz QA10H (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+      },
+      "ini": {
+       "A": {
+        "guardada": 80,
+        "almacenada": 80,
+        "disponible": 80,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 80,
+        "almacenada": 80,
+        "disponible": 80,
+        "revisar": false
+       }
+      },
+      "sinRed": {
+       "A": {
+        "guardada": 60,
+        "almacenada": 80,
+        "disponible": 60,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 60,
+        "almacenada": 80,
+        "disponible": 60,
+        "revisar": false
+       }
+      },
+      "unidos": {
+       "A": {
+        "guardada": 40,
+        "almacenada": 40,
+        "disponible": 40,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 40,
+        "almacenada": 40,
+        "disponible": 40,
+        "revisar": false
+       }
+      },
+      "recargados": {
+       "A": {
+        "guardada": 40,
+        "almacenada": 40,
+        "disponible": 40,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 40,
+        "almacenada": 40,
+        "disponible": 40,
+        "revisar": false
+       }
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10H.17g-BA (M47a con historial) lote de 100 g; B consume 20 g y se sincroniza (los dos ven 80 g); sin conexión A corrige a 60 g y B consume otros 20 g; se sincroniza primero B: 40 g guardados, almacenados y disponibles en los dos equipos, también después de recargar (ni 60 ni 80)",
+     "ok": true,
+     "detalle": {
+      "b0": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 20 g de Arroz QA10H (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+      },
+      "a": {
+       "ok": true,
+       "aviso": ""
+      },
+      "b": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 20 g de Arroz QA10H (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+      },
+      "ini": {
+       "A": {
+        "guardada": 80,
+        "almacenada": 80,
+        "disponible": 80,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 80,
+        "almacenada": 80,
+        "disponible": 80,
+        "revisar": false
+       }
+      },
+      "sinRed": {
+       "A": {
+        "guardada": 60,
+        "almacenada": 80,
+        "disponible": 60,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 60,
+        "almacenada": 80,
+        "disponible": 60,
+        "revisar": false
+       }
+      },
+      "unidos": {
+       "A": {
+        "guardada": 40,
+        "almacenada": 40,
+        "disponible": 40,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 40,
+        "almacenada": 40,
+        "disponible": 40,
+        "revisar": false
+       }
+      },
+      "recargados": {
+       "A": {
+        "guardada": 40,
+        "almacenada": 40,
+        "disponible": 40,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 40,
+        "almacenada": 40,
+        "disponible": 40,
+        "revisar": false
+       }
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10H.17h (M47a con historial, unión directa de tres vías) uneRegistro con la copia común (80 g, con el primer consumo), la corregida a 60 g y la del segundo consumo, en los dos órdenes: 40 g guardados y 40 g disponibles; las copias de entrada no se modifican",
+     "ok": true,
+     "detalle": {
+      "b0": true,
+      "L0": 80,
+      "out": {
+       "AB": {
+        "guardada": 40,
+        "almacenada": null,
+        "disponible": 40,
+        "revisar": false
+       },
+       "BA": {
+        "guardada": 40,
+        "almacenada": null,
+        "disponible": 40,
+        "revisar": false
+       }
+      },
+      "intactos": true,
+      "A": 60,
+      "B": 60
+     },
+     "clase": "PASS"
+    }
+   ],
+   "actual": {
+    "a": {
+     "q1": {
+      "receta": "desconocido",
+      "alimento": "desconocida"
+     },
+     "q2": {
+      "receta": "desconocido",
+      "alimento": "desconocida"
+     },
+     "q3": {
+      "receta": "desconocido",
+      "alimento": "desconocida"
+     },
+     "ok": {
+      "receta": "compatible",
+      "alimento": "compatible"
+     }
+    },
+    "b": {
+     "maíz→choclo, sal|al": "incompatible",
+     "maíz→choclo, sal|ex": "incompatible",
+     "maíz→choclo, sal|dis": "incompatible",
+     "choclo→maíz, sal|al": "incompatible",
+     "choclo→maíz, sal|ex": "incompatible",
+     "choclo→maíz, sal|dis": "incompatible",
+     "Maíz→Choclo, sal|al": "incompatible",
+     "Maíz→Choclo, sal|ex": "incompatible",
+     "Maíz→Choclo, sal|dis": "incompatible",
+     "MAÍZ→choclos, sal|al": "incompatible",
+     "MAÍZ→choclos, sal|ex": "incompatible",
+     "MAÍZ→choclos, sal|dis": "incompatible",
+     "maices→choclo, sal|al": "incompatible",
+     "maices→choclo, sal|ex": "incompatible",
+     "maices→choclo, sal|dis": "incompatible",
+     "maíz→maicena, sal|al": "incompatible",
+     "maíz→maicena, sal|ex": "incompatible",
+     "maíz→maicena, sal|dis": "incompatible",
+     "choclo→humitas, sal|al": "incompatible",
+     "choclo→humitas, sal|ex": "incompatible",
+     "choclo→humitas, sal|dis": "incompatible",
+     "frutilla→fresa, sal|al": "incompatible",
+     "frutilla→fresa, sal|ex": "incompatible",
+     "frutilla→fresa, sal|dis": "incompatible",
+     "fresa→frutillas, sal|al": "incompatible",
+     "fresa→frutillas, sal|ex": "incompatible",
+     "fresa→frutillas, sal|dis": "incompatible",
+     "maní→cacahuate, sal|al": "incompatible",
+     "maní→cacahuate, sal|ex": "incompatible",
+     "maní→cacahuate, sal|dis": "incompatible",
+     "maní→peanut, sal|al": "incompatible",
+     "maní→peanut, sal|ex": "incompatible",
+     "maní→peanut, sal|dis": "incompatible",
+     "cerdo→chancho, sal|al": "incompatible",
+     "cerdo→chancho, sal|ex": "incompatible",
+     "cerdo→chancho, sal|dis": "incompatible",
+     "palta→aguacate, sal|al": "incompatible",
+     "palta→aguacate, sal|ex": "incompatible",
+     "palta→aguacate, sal|dis": "incompatible",
+     "aguacate→palta, sal|al": "incompatible",
+     "aguacate→palta, sal|ex": "incompatible",
+     "aguacate→palta, sal|dis": "incompatible",
+     "durazno→melocotón, sal|al": "incompatible",
+     "durazno→melocotón, sal|ex": "incompatible",
+     "durazno→melocotón, sal|dis": "incompatible",
+     "betarraga→remolacha, sal|al": "incompatible",
+     "betarraga→remolacha, sal|ex": "incompatible",
+     "betarraga→remolacha, sal|dis": "incompatible",
+     "camote→batata, sal|al": "incompatible",
+     "camote→batata, sal|ex": "incompatible",
+     "camote→batata, sal|dis": "incompatible",
+     "plátano→banana, sal|al": "incompatible",
+     "plátano→banana, sal|ex": "incompatible",
+     "plátano→banana, sal|dis": "incompatible",
+     "huevo→egg, sal|al": "incompatible",
+     "huevo→egg, sal|ex": "incompatible",
+     "huevo→egg, sal|dis": "incompatible",
+     "soya→soja, sal|al": "incompatible",
+     "soya→soja, sal|ex": "incompatible",
+     "soya→soja, sal|dis": "incompatible",
+     "sésamo→ajonjolí, sal|al": "incompatible",
+     "sésamo→ajonjolí, sal|ex": "incompatible",
+     "sésamo→ajonjolí, sal|dis": "incompatible"
+    },
+    "c": {
+     "maíz→arroz, sal|al": "compatible",
+     "maíz→arroz, sal|ex": "compatible",
+     "maíz→arroz, sal|dis": "compatible",
+     "papa→papaya, sal|al": "compatible",
+     "papa→papaya, sal|ex": "compatible",
+     "papa→papaya, sal|dis": "compatible",
+     "camote→papa, sal|al": "compatible",
+     "camote→papa, sal|ex": "compatible",
+     "camote→papa, sal|dis": "compatible",
+     "papa→camote, sal|al": "compatible",
+     "papa→camote, sal|ex": "compatible",
+     "papa→camote, sal|dis": "compatible",
+     "frutilla→frambuesa, sal|al": "compatible",
+     "frutilla→frambuesa, sal|ex": "compatible",
+     "frutilla→frambuesa, sal|dis": "compatible",
+     "piña→pepino, sal|al": "compatible",
+     "piña→pepino, sal|ex": "compatible",
+     "piña→pepino, sal|dis": "compatible",
+     "maní→almendra, sal|al": "compatible",
+     "maní→almendra, sal|ex": "compatible",
+     "maní→almendra, sal|dis": "compatible",
+     "cerdo→pollo, sal|al": "compatible",
+     "cerdo→pollo, sal|ex": "compatible",
+     "cerdo→pollo, sal|dis": "compatible",
+     "poroto→lenteja, sal|al": "compatible",
+     "poroto→lenteja, sal|ex": "compatible",
+     "poroto→lenteja, sal|dis": "compatible"
+    },
+    "d": {
+     "choclo cremoso": "incompatible",
+     "CHOCLO CREMOSO": "incompatible",
+     "choclos cremosos": "incompatible",
+     "pastel de choclo cremoso": "incompatible",
+     "sin choclo cremoso": "incompatible",
+     "ok": "compatible"
+    },
+    "eAB": {
+     "a": {
+      "ok": true,
+      "aviso": ""
+     },
+     "b": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 20 g de Arroz QA10H (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+     },
+     "ini": {
+      "A": {
+       "guardada": 100,
+       "almacenada": 100,
+       "disponible": 100,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 100,
+       "almacenada": 100,
+       "disponible": 100,
+       "revisar": false
+      }
+     },
+     "sinRed": {
+      "A": {
+       "guardada": 80,
+       "almacenada": 100,
+       "disponible": 80,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 80,
+       "almacenada": 100,
+       "disponible": 80,
+       "revisar": false
+      }
+     },
+     "unidos": {
+      "A": {
+       "guardada": 60,
+       "almacenada": 60,
+       "disponible": 60,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 60,
+       "almacenada": 60,
+       "disponible": 60,
+       "revisar": false
+      }
+     },
+     "recargados": {
+      "A": {
+       "guardada": 60,
+       "almacenada": 60,
+       "disponible": 60,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 60,
+       "almacenada": 60,
+       "disponible": 60,
+       "revisar": false
+      }
+     },
+     "errores": []
+    },
+    "eBA": {
+     "a": {
+      "ok": true,
+      "aviso": ""
+     },
+     "b": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 20 g de Arroz QA10H (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+     },
+     "ini": {
+      "A": {
+       "guardada": 100,
+       "almacenada": 100,
+       "disponible": 100,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 100,
+       "almacenada": 100,
+       "disponible": 100,
+       "revisar": false
+      }
+     },
+     "sinRed": {
+      "A": {
+       "guardada": 80,
+       "almacenada": 100,
+       "disponible": 80,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 80,
+       "almacenada": 100,
+       "disponible": 80,
+       "revisar": false
+      }
+     },
+     "unidos": {
+      "A": {
+       "guardada": 60,
+       "almacenada": 60,
+       "disponible": 60,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 60,
+       "almacenada": 60,
+       "disponible": 60,
+       "revisar": false
+      }
+     },
+     "recargados": {
+      "A": {
+       "guardada": 60,
+       "almacenada": 60,
+       "disponible": 60,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 60,
+       "almacenada": 60,
+       "disponible": 60,
+       "revisar": false
+      }
+     },
+     "errores": []
+    },
+    "f": {
+     "out": {
+      "AB": {
+       "guardada": 60,
+       "almacenada": null,
+       "disponible": 60,
+       "revisar": false
+      },
+      "BA": {
+       "guardada": 60,
+       "almacenada": null,
+       "disponible": 60,
+       "revisar": false
+      }
+     },
+     "intactos": true,
+     "A": 80,
+     "B": 80
+    },
+    "gAB": {
+     "b0": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 20 g de Arroz QA10H (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+     },
+     "a": {
+      "ok": true,
+      "aviso": ""
+     },
+     "b": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 20 g de Arroz QA10H (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+     },
+     "ini": {
+      "A": {
+       "guardada": 80,
+       "almacenada": 80,
+       "disponible": 80,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 80,
+       "almacenada": 80,
+       "disponible": 80,
+       "revisar": false
+      }
+     },
+     "sinRed": {
+      "A": {
+       "guardada": 60,
+       "almacenada": 80,
+       "disponible": 60,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 60,
+       "almacenada": 80,
+       "disponible": 60,
+       "revisar": false
+      }
+     },
+     "unidos": {
+      "A": {
+       "guardada": 40,
+       "almacenada": 40,
+       "disponible": 40,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 40,
+       "almacenada": 40,
+       "disponible": 40,
+       "revisar": false
+      }
+     },
+     "recargados": {
+      "A": {
+       "guardada": 40,
+       "almacenada": 40,
+       "disponible": 40,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 40,
+       "almacenada": 40,
+       "disponible": 40,
+       "revisar": false
+      }
+     },
+     "errores": []
+    },
+    "gBA": {
+     "b0": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 20 g de Arroz QA10H (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+     },
+     "a": {
+      "ok": true,
+      "aviso": ""
+     },
+     "b": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 20 g de Arroz QA10H (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+     },
+     "ini": {
+      "A": {
+       "guardada": 80,
+       "almacenada": 80,
+       "disponible": 80,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 80,
+       "almacenada": 80,
+       "disponible": 80,
+       "revisar": false
+      }
+     },
+     "sinRed": {
+      "A": {
+       "guardada": 60,
+       "almacenada": 80,
+       "disponible": 60,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 60,
+       "almacenada": 80,
+       "disponible": 60,
+       "revisar": false
+      }
+     },
+     "unidos": {
+      "A": {
+       "guardada": 40,
+       "almacenada": 40,
+       "disponible": 40,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 40,
+       "almacenada": 40,
+       "disponible": 40,
+       "revisar": false
+      }
+     },
+     "recargados": {
+      "A": {
+       "guardada": 40,
+       "almacenada": 40,
+       "disponible": 40,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 40,
+       "almacenada": 40,
+       "disponible": 40,
+       "revisar": false
+      }
+     },
+     "errores": []
+    },
+    "h": {
+     "b0": true,
+     "L0": 80,
+     "out": {
+      "AB": {
+       "guardada": 40,
+       "almacenada": null,
+       "disponible": 40,
+       "revisar": false
+      },
+      "BA": {
+       "guardada": 40,
+       "almacenada": null,
+       "disponible": 40,
+       "revisar": false
+      }
+     },
+     "intactos": true,
+     "A": 60,
+     "B": 60
+    }
+   },
+   "ms": 55810
+  }
+ ]
+}

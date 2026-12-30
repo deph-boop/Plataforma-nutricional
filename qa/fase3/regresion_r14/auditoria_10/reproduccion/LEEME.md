@@ -73,3 +73,68 @@ Todo se ejecutó en un navegador Chromium sin conexión, con el arnés `qa/fase3
   titular de 15 años decía «de 0» (**reproducido**). El ajuste del titular se aplicaba al otro adulto (dos adultos con factor 0,75 →
   1,5 porciones) y también con un titular protegido (2 → 1,5; **reproducido**). El texto compartido no nombraba a la integrante
   embarazada (no reproducido; queda como control). En la rama 14/14.
+
+## Bloque E (R21-AUD-12, 13 y 14)
+
+Reproducción en **integración completa**: pestañas y equipos reales del arnés (`dosEquipos`, A, A2 = otra pestaña de A, B, C),
+el servidor del repositorio (`worker/index.js`) sobre SQLite en memoria (**no es D1**), barreras deterministas (la respuesta queda
+detenida con una promesa hasta que la prueba la suelta; ningún reloj artificial para ocultar la carrera) y fallos de almacenamiento
+selectivos (se hace fallar UNA clave de `localStorage`).
+- `resultado_aud10f_base_3c5274c.json`: AUD10F-R14 sobre 3c5274c, **7/19**.
+  - **Reproducidos** (FAIL en 3c5274c): 12a (una copia recibida ANTES del fallo lo soltaba), 12c (soltar sin decir qué copia se
+    recibió), 12d (reloj atrasado), 12e (reloj adelantado en la primera conexión), 13a (falla solo la escritura del momento: la marca
+    quedaba con el momento viejo y una confirmación de t=1500 la soltaba), 13b (ninguna escritura de la marca funciona), 13c (sin
+    marca previa y sin espacio), 14a–14e (intención de borrado solo en memoria: el lote, la receta, la boleta, el compromiso y la
+    comida del plan REVIVÍAN al reconectar).
+  - **No reproducidos** (PASS ya en 3c5274c; quedan como controles): 12b (dos fallos seguidos: la copia anterior al segundo ya no lo
+    soltaba), 12f (control positivo: solo se suelta la sección confirmada), 13d (migración del formato anterior), 13e (cuentas), 14f
+    (lo que solo falta por carga parcial vuelve), 14g (un respaldo antiguo no revive en silencio) y **14h (privacidad)**: con el mismo
+    menú para adulto, niño de 8 años, embarazada y lactancia, el texto compartido y lo que se sube a la cuenta B no mostraban nombres
+    ni condiciones ya en 3c5274c. No se marca como corregido: se informa como no reproducido.
+- `dbg12e_sonda.mjs` y `dbg12e_rama_primera_version.json`: la sonda con que se depuró 12e (reloj adelantado) y la primera corrida de
+  la rama, que todavía fallaba en 12e (corregido después en `dee362d`: la ficha causal de recepción, no el reloj de pared).
+- En la rama: 19/19 (`../regresion_final/`).
+
+## Bloque F (R21-AUD-15 y 16)
+
+Reloj controlado de forma determinista dentro de la página (America/Santiago; `Date` del navegador fijado por el arnés a la fecha de
+cada caso, sin saltos para ocultar carreras), datos sintéticos y las rutas reales (formulario, botón «Guardar», pantalla de Compras).
+- `resultado_aud10g_base_3c5274c.json`: AUD10G-R14 sobre 3c5274c, **9/15**.
+  - **R21-AUD-15**: el caso exacto del auditor por la ruta normal (15a: la pantalla «despierta» al volver a la pestaña) **no se
+    reproduce** en 3c5274c: al volver a la pestaña, 3c5274c ya alineaba el día (`alineaFechaHoy`, AUD9-N5) y volvía a dibujar, y la
+    cifra salía bien ($500). Tampoco 15b (cambio de mes), 15c
+    (cambio de hora de Chile), 15e (cambio remoto) ni los controles 15f/15g. **Sí se reproduce** sin ese evento (15h: la primera
+    consulta del lunes 11 llega sin que la pantalla se haya «despertado», por ejemplo desde un temporizador): la memoria devolvía $0
+    con un lote vencido el domingo 10. También 15d (el diario mira otro día que hoy). Causa: la clave de `COMPRA_MEMO` no tenía el día
+    civil; ahora lo tiene (y la asignación del diario también).
+  - Memorias revisadas por la misma causa: `SEG_MEMO`, `IR_MEMO` y `ENVASE_CACHE` no dependen de la fecha (se dejan igual);
+    `CAL_MEMO` nunca se declara con `let/const` (se usa con `typeof … !== "undefined"`), así que esa línea no hace nada: se dejó como
+    estaba y se anota como deuda menor (no es un defecto de resultado).
+  - **R21-AUD-16**: reproducidos 16a (formulario abierto el 4 a las 23:58 en «hoy» y guardado el 5 a las 00:05: se anotaba en el 5 sin
+    aviso), 16b (fin de año), 16e (gasto con la fecha a la vista) y 16g (pantalla del diario que quedó en «Hoy»). No reproducidos:
+    16c (la fecha ELEGIDA se conservaba), 16d (cambio de hora) y 16f (pago del 31/01 a las 22:30 de Chile = 01:30 UTC del 1/02 ya
+    quedaba en enero).
+- En la rama: 15/15.
+
+## Bloque G (R21-AUD-17) y H (R21-AUD-18)
+
+- `resultado_aud10h_base_3c5274c.json`: AUD10H-R14 sobre 3c5274c, **5/7**. 17a (M32a) y 17e/17f (M47a) pasan en 3c5274c porque allí
+  las guardias existen: son pruebas para DETECTAR su pérdida (ver `../mutacion/`). 17b y 17d fallan en 3c5274c: es el defecto propio
+  **R21-NEW-03** (anterior a esta ronda) que encontré al construir el grupo: con alergia o exclusión a «maíz», una receta con «choclo»
+  quedaba compatible (y «choclo cremoso» desconocido en vez de incompatible). `sondas/sinon2.js` (37 pares, esperado escrito antes):
+  3c5274c falla 25/37, la rama 0/37 (`salidas/sinon2_*`). `sondas/sinon3.js` (24 pares más): 3c5274c falla 18/21; la rama falla 3/24
+  y los 3 son errores del ESPERADO de la sonda, no de la app, con su motivo: «eggplant» con alergia al huevo y «soyuz» con alergia a
+  la soya quedan **desconocidos** (palabras que la app no conoce: no se aprueban, que es lo seguro; la sonda esperaba «compatible»), y
+  «harina de maíz» como exclusión o «no me gusta» no alcanza «maicena» (almidón, no harina; como ALERGIA sí la alcanza). La amplitud
+  de los derivados del maíz queda como decisión del propietario (§17 H).
+- M33a: `sondas/m33a.js` compara la versión final con el mutante M33a en 450 veredictos (frases con «choclo cremoso», mayúsculas,
+  tildes, plurales, sinónimos, negaciones y varias restricciones): **0 diferencias** (`salidas/m33a_rama.json` y
+  `salidas/m33a_mutante_M33a.json`). Ver la justificación de dominio en `../mutacion/` y en el registro.
+- **R21-AUD-18 en 3c5274c**: los contadores de recálculo no existen en 3c5274c, así que AUD10I no puede correr allí; la reproducción es
+  la medición de `../rendimiento/` (después de un guardado que no afecta Explorar, p50 1.589 ms en 3c5274c frente a 9 ms en la rama).
+  `resultado_aud10i_rama_R21-18.json` (11/11) y `resultado_aud10i_rama_R21-18_primera_corrida_18e.json` (10/11: la expectativa 18e
+  escrita antes decía solo «horno»; ver la cabecera de `qa/fase3/r14/34_auditoria10i.mjs`). `resultado_aud10i_rama_NEW-05.json`:
+  14/14 con las memorias de textos (18k–18m).
+- **R21-NEW-05** (`sondas/difpasos.js`): 5 hogares (de 1 a 7 integrantes, alergias, exclusiones, estilos) × 1.560 recetas: la huella
+  del veredicto completo (estado + todos los motivos) es la MISMA antes y después de las memorias de lectura de textos
+  (`salidas/difpasos_antes_NEW-05.json`, `salidas/difpasos_despues_NEW-05.json`).
