@@ -11,3 +11,10 @@
 == ronda8 salida=0 519 s {"PASS":289,"NO_APLICA":3,"BLOCKED":1,"AUSENTE":1}
 == ronda13 salida=0 192 s {"PASS":139,"NOT_RUN":1}
 == (12:04 UTC) el contenedor se reinició y cortó ronda12, ronda14, ronda14_antes y pytest (logs *_interrumpido_por_reinicio.log); se reanudan esas cuatro con el mismo commit y HTML
+== reanudación: HTML 46a49623180f77c38c87d7862f7d5d55c4a05825c324fad7c5bf677dfa17b7e4; commit ce3e0bd; app/ y worker/ iguales al commit: si; 2026-12-30T17:07:36Z
+== ronda12 salida=0 769 s {"PASS":159,"NO_APLICA":1}
+== ronda14_antes salida=0 923 s {"PASS":558,"FAIL":43,"NO_APLICA":1}
+== ronda14 salida=0 941 s {"PASS":601,"NO_APLICA":1}
+== pytest
+93 passed, 1 skipped in 327.14s (0:05:27)
+== fin 1270 s; HTML al final: 46a49623180f77c38c87d7862f7d5d55c4a05825c324fad7c5bf677dfa17b7e4 (igual al inicio: si); 2026-12-30T17:28:46Z

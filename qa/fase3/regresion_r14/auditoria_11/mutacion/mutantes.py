@@ -46,6 +46,8 @@ M = {
  # ── R22-AUD-11: memoria de Explorar ──
  "M111a_sinCongelar": ("function ponRecetario(j){ RECETARIO = j ? congelaRecetario(j) : j; VER_PUB++; return RECETARIO; }", "function ponRecetario(j){ RECETARIO = j; VER_PUB++; return RECETARIO; }", "AUD11D-R22,AUD10I-R14"),
  "M111b_sinVersionPub": ("function ponRecetario(j){ RECETARIO = j ? congelaRecetario(j) : j; VER_PUB++; return RECETARIO; }", "function ponRecetario(j){ RECETARIO = j ? congelaRecetario(j) : j; return RECETARIO; }", "AUD11D-R22,AUD10I-R14"),
+ "M111c_catalogoSinCongelar": ('l.forEach(x=>{ if(x && typeof x==="object") Object.freeze(x); }); Object.freeze(l);', "", "AUD11D-R22,AUD10I-R14"),
+ "M111d_catalogoSinVersionPub": ("if(typeof CAT_ID!==\"undefined\") CAT_ID = null; VER_PUB++; return l; }", "if(typeof CAT_ID!==\"undefined\") CAT_ID = null; return l; }", "AUD11D-R22,AUD10I-R14"),
  # ── históricos ──
  "M32a_soloUnaCapa": ('  if(!parentesisOk(x0) || /\\?/.test(x0)) return {txt: x0, clase:"desconocido"};', "", "AUD10H-R14,AUD9A-R20"),
  "M33a_reglaRedundante": ('  [/\\bchoclo cremoso\\b/g, "choclo estilo cremoso", true],', "", "AUD10H-R14,AUD9A-R20,AUD11A-R22"),

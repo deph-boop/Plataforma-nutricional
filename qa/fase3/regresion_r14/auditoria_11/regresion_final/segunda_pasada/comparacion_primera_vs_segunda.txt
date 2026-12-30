@@ -1,0 +1,51 @@
+matriz   A 34 · B 34 · iguales 34 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda3   A 102 · B 102 · iguales 102 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda4   A 87 · B 87 · iguales 87 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda5   A 55 · B 55 · iguales 54 · clase distinta 1 · solo en A 0 · solo en B 0
+   DISTINTA  MENU-R5 · R4-09 · la compra informada para Jumbo es la lista de compras de ese plan con sus precios (y la caja): A FAIL → B PASS
+ronda6   A 83 · B 83 · iguales 83 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda7   A 114 · B 114 · iguales 114 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda8   A 294 · B 294 · iguales 293 · clase distinta 1 · solo en A 0 · solo en B 0
+   DISTINTA  CUA-R8 · R7-07 · reemplazada: mientras B la tiene apartada, A pone OTRA comida en ese lugar → queda la de A en los tres equipos, sin pisarla, y B la anota como «reemplazada»: A FAIL → B PASS
+ronda9   A 56 · B 56 · iguales 55 · clase distinta 1 · solo en A 0 · solo en B 0
+   DISTINTA  TAB-R9 · R8-01 · caso 8 (pestaña 1 guarda primero): eliminar un integrante frente a agregarle una alergia nueva (maní) → las dos pestañas tras recargar y un tercer equipo cumplen la regla: A FAIL → B PASS
+ronda10  A 71 · B 71 · iguales 70 · clase distinta 1 · solo en A 0 · solo en B 0
+   DISTINTA  MEZ-R10 · R9-01 · caso 6 (pestaña 1 guarda primero): integrante eliminado en una pestaña frente a alergia al maní agregada a ese integrante en la otra → misma versión de partida, y la regla se cumple en las dos pestañas, tras sincronizar, tras recargar y en un
+ronda11  A 65 · B 65 · iguales 65 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda12  A 160 · B 160 · iguales 160 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda13  A 140 · B 140 · iguales 140 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda14  A 593 · B 602 · iguales 572 · clase distinta 18 · solo en A 3 · solo en B 12
+   DISTINTA  AUD10F-R14 · AUD10F.12a (R21-AUD-12) A recibe «recetas» (versión 1) y queda detenida antes de aplicarla; B cambia «recetas» otra vez; la pestaña A2 baja la versión 2 y NO la puede guardar (fallo nuevo); A aplica y guarda su versión 1 (anterior al fallo). Esper
+   DISTINTA  AUD10F-R14 · AUD10F.12b (R21-AUD-12) dos fallos seguidos de la misma sección en A2 (dos bajadas sin espacio); A aplica después una copia recibida ANTES del segundo fallo. Esperado: el fallo sigue (A, A2, recarga). Control: con espacio, la siguiente sincronizac
+   DISTINTA  AUD10F-R14 · AUD10F.12d (R21-AUD-12, reloj atrasado) después del fallo de A2, el reloj del teléfono retrocede 1 hora; A sincroniza de verdad (pide la copia DESPUÉS del fallo, la aplica y la guarda). Esperado: el fallo se suelta en A y A2, no vuelve al recargar
+   DISTINTA  AUD10F-R14 · AUD10F.12e (R21-AUD-12, reloj adelantado) equipo C que se conecta por primera vez: con el reloj 1 hora ADELANTADO recibe «recetas» y queda detenido; el reloj se corrige; la otra pestaña C2 falla al guardar «recetas» (fallo nuevo); C pierde la cone
+   DISTINTA  AUD10F-R14 · AUD10F.12e (R21-AUD-12, reloj adelantado) equipo C que se conecta por primera vez: con el reloj 1 hora ADELANTADO recibe «recetas» y queda detenido; el reloj se corrige; la otra pestaña C2 falla al guardar «recetas» (fallo nuevo); C pierde la cone
+   DISTINTA  AUD10F-R14 · AUD10F.12e (R21-AUD-12, reloj adelantado) equipo C que se conecta por primera vez: con el reloj 1 hora ADELANTADO recibe «recetas» y queda detenido; el reloj se corrige; la otra pestaña C2 falla al guardar «recetas» (fallo nuevo); C pierde la cone
+   DISTINTA  AUD10F-R14 · AUD10F.12f (R21-AUD-12, control positivo) fallos en «recetas» y «despensa»; con espacio solo para «recetas», una sincronización real suelta SOLO «recetas»; «despensa» sigue fallida; la marca de otra cuenta del mismo teléfono no cambia: A FAIL → B 
+   DISTINTA  AUD10F-R14 · AUD10F.13a (R21-AUD-13) ya hay un fallo de «recetas»; A recibe una copia y queda detenida; A2 marca un fallo NUEVO y la escritura que lo identifica (momento/sello) falla; A aplica su copia (anterior al fallo nuevo). Esperado: el fallo sigue en A, 
+   DISTINTA  AUD10F-R14 · AUD10F.13b (R21-AUD-13) lo mismo, pero NINGUNA escritura de la marca funciona (lista, momento y sello: solo se puede borrar). Esperado: el fallo sigue en A, A2 y tras recargar: A FAIL → B PASS
+   DISTINTA  AUD10F-R14 · AUD10F.13d (R21-AUD-13, migración) marca guardada en el formato anterior (lista + momentos aparte); recargar DOS veces sin conexión (al abrir, la app sincroniza sola). Esperado: «recetas» sigue «fallo» en cada recarga, guardada UNA vez; control: u
+   DISTINTA  AUD10F-R14 · AUD10F.14a (R21-AUD-14, lote) sin conexión, A quita el lote L (500 g, ya sincronizado) con el botón «Quitar»; la despensa se guarda pero la intención de borrado NO; la pestaña se cierra enseguida; otra pestaña reconecta con el servidor que aún tie
+   DISTINTA  AUD10F-R14 · AUD10F.14b (R21-AUD-14, receta) lo mismo con una receta: A FAIL → B PASS
+   DISTINTA  AUD10F-R14 · AUD10F.14c (R21-AUD-14, boleta/pago) lo mismo con una boleta registrada: A FAIL → B PASS
+   DISTINTA  AUD10F-R14 · AUD10F.14d (R21-AUD-14, compromiso de compra) lo mismo con un compromiso: A FAIL → B PASS
+   DISTINTA  AUD10F-R14 · AUD10F.14e (R21-AUD-14, plan) lo mismo con una comida del plan: A FAIL → B PASS
+   DISTINTA  AUD10F-R14 · AUD10F.14f (R21-AUD-14, control) el lote M solo FALTA en la copia local (carga parcial: nadie lo borró) y la intención no se puede guardar; al reconectar M vuelve en A y sigue en B (no es un borrado): A FAIL → B PASS
+   DISTINTA  AUD10F-R14 · AUD10F.14g (R21-AUD-14, control) borrado normal de L (con espacio) sincronizado; un respaldo antiguo que trae L no lo revive en silencio (queda «por revisar»); la persona lo RESTAURA a propósito: L vuelve en A y en B, una vez: A FAIL → B PASS
+   DISTINTA  AUD10F-R14 · AUD10F.14h (R21-AUD-14, privacidad) cuenta A con el MISMO menú para cuatro perfiles (adulto, niño de 8 años, embarazada, en lactancia) y un borrado pendiente sin conexión; la receta compartida no nombra a nadie ni condiciones; se cambia a la cuent
+   SOLO A    TXT-R14 · E.26.2 · control: un resumen actual con máximo $0 anotado (maxEstado «cero») sí lo muestra = FAIL
+   SOLO A    AUD11D-R22 · AUD11.D8a (R22-AUD-08, montaje del auditor en una pestaña) con la ventana abierta (contexto tomado) se agregan pagos 30.000 y compromisos 8.000 (límite 40.000): no se aplica (motivo «datos») y el rechazo no cambia nada; también si un precio pasa a
+   SOLO A    AUD11D-R22 · AUD11.D11a (R22-AUD-11) una receta REAL del recetario aprobada con alergia a leche («Crema de lentejas rojas y zanahoria»): si se intenta cambiar EN EL LUGAR (agregarle «Agrega leche.» a sus pasos) o meter una receta en la lista, o no se puede (er
+   SOLO B    TXT-R14 · E.26.2 · control: un resumen actual con máximo $0 anotado (maxEstado «cero») y el máximo de ahora en $0 sí lo muestra = PASS
+   SOLO B    TXT-R14 · E.26.2b · (negativa, auditoría 11) el resumen se guardó con máximo $0 y AHORA el máximo es $40.000: la tarjeta no muestra el $0 guardado como si fuera el máximo; muestra «máximo actual $40.000» y avisa que cambió = PASS
+   SOLO B    AUD11A-R22 · AUD11.A1j (R22-AUD-13, M33a) alergia a leche; «Choclo cremoso QA22» DECLARADO en los ingredientes con su composición (choclo, sal): el paso «Agrega choclo estilo crema.» nombra ese mismo producto y se aprueba; controles: con solo «choclo» declarad
+   SOLO B    AUD11B-R22 · AUD11.B10h (R22-AUD-10, unión que CONSERVA) la pestaña borra el integrante m1 (acto de borrado anotado) y otra le agrega una alergia nueva (maní): la unión lo conserva con «maní» y, SOLO al aplicarla, cancela ESE acto (identidad del acto); una uni
+   SOLO B    AUD11B-R22 · AUD11.B10i (R22-AUD-10, cuarentena) un lugar del plan que sale por la CUARENTENA (no cumple una restricción) no es un borrado de la persona: no deja acto de borrado (la cuarentena lleva su propio registro); control: borrar a mano otro lugar sí lo 
+   SOLO B    AUD11D-R22 · AUD11.D8a (R22-AUD-08, montaje del auditor en una pestaña) con la ventana abierta (contexto tomado) se agregan pagos 30.000 y compromisos 8.000 (límite 40.000): no se aplica (motivo «datos») y el rechazo no cambia nada; también si un precio pasa a
+   SOLO B    AUD11D-R22 · AUD11.D11a (R22-AUD-11) una receta REAL del recetario aprobada con alergia a leche («Cazuela de vacuno»; sin equipos especiales: la de lentejas que se usó antes pide licuadora y no salía «compatible» por eso, no por la leche): si se intenta cambia
+   SOLO B    AUD11E-R22 · AUD11.E16a (R21-AUD-16, clic REAL) «Agregar lo que comí» se abre y se llena con el ratón real el lunes 4 a las 23:58 en «hoy»; a las 00:05 del martes 5 se hace clic real en «Guardar». Esperado: nada queda en silencio en el lunes 4; la app pregunta
+   SOLO B    AUD11E-R22 · AUD11.E16b (R21-AUD-16, TECLADO) lo mismo, pero «Guardar» se activa con el teclado (foco en el botón y Enter) y la respuesta («el día en que lo abrí») también con el teclado (foco y Espacio). Esperado: pregunta antes de guardar y queda UN registro
+   SOLO B    AUD11E-R22 · AUD11.E16c (R21-AUD-16, la pantalla se vuelve a dibujar con la ventana abierta) se abre y se llena el lunes 4 a las 23:58; a las 00:05 la pestaña «despierta» (visibilitychange) y la pantalla se vuelve a dibujar; después clic real en «Guardar». Esp
+   SOLO B    AUD11E-R22 · AUD11.E16d (R21-AUD-16, RECARGAR con la ventana abierta) se abre y se llena el lunes 4 a las 23:58; a las 00:05 se RECARGA la página sin guardar. Esperado: no hay ningún registro (nada a medias); la ventana nueva, abierta ya el martes 5 con el rat
+   SOLO B    AUD11E-R22 · AUD11.E16e (R21-AUD-16, doble clic real) a las 00:05 se hace DOBLE clic real en «Guardar» y luego clic real en «hoy» dos veces seguidas si sigue a la vista. Esperado: UN solo registro del martes 5 (sin duplicar) = PASS
+TOTAL {"iguales":1829,"distintas":22,"soloA":3,"soloB":12,"ausentes":0}

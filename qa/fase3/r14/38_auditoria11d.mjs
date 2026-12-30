@@ -170,6 +170,26 @@ export default h => {
           ts.sort((a, b)=>a - b); return {total: RECETARIO.recetas.length, base: EXP_MEM_N.base - n0.base, costo: EXP_MEM_N.costo - n0.costo, mediana: +ts[20].toFixed(1), p90: +ts[36].toFixed(1)}; }
         finally { [EXP_BUSCA, EXP_MOM, EXP_RAPIDA, EXP_COMPAT, EXP_ORDEN] = b0; } }`,
       r=>r.total >= 1500 && r.base===0 && r.costo===0);
+    await caso("AUD11.D11c (R22-AUD-11, actualizaciones y otra cuenta) receta sintética del recetario con 100 g de arroz: (1) el catálogo se ACTUALIZA (se reemplaza por uno donde el arroz tiene 100 kcal más por 100 g) → Explorar da 100 kcal más en el acto, igual que el cálculo directo; cambiar el arroz EN EL LUGAR (sus kcal) no se puede o no queda viejo: Explorar coincide con el cálculo directo; (2) el precio del MISMO alimento cambia (tabla de precios reemplazada: $0,05/g → $0,08/g) → «$5» pasa a «$8» en el acto; (3) otra cuenta: con la cuenta A sin alergias, una receta cuyos pasos agregan leche es compatible; en la cuenta B con alergia a leche no lo es (la memoria de A no se reutiliza); de vuelta en A, compatible otra vez",
+      `async ()=>{ const ar = await __cat22(); const R0 = RECETARIO, C0 = CATALOGO, PA0 = PA, PE0 = PA_ESTADO, SE0 = SW_ESTADO, al0 = S.prefs.alergias, mi0 = S.prefs.miembros, du0 = DUENO; const o = {hay: !!ar};
+        const pon = x => typeof ponRecetario==="function" ? ponRecetario(x) : (RECETARIO = x), ponC = x => typeof ponCatalogo==="function" ? ponCatalogo(x) : (CATALOGO = x, CAT_ID = null);
+        try{ __adulto(); S.prefs.alergias = []; S.prefs.miembros = []; if(typeof sincronizaHogar==="function") sincronizaHogar();
+          pon(Object.assign({}, R0, {recetas: R0.recetas.concat({id:"qa22-x11c", nombre:"QA22 arroz x11c", porciones:1, ing:[{ref: ar.i, g:100}], pasos:["Cocer."]},
+            {id:"qa22-x11l", nombre:"QA22 arroz con leche x11c", porciones:1, ing:[{ref: ar.i, g:100}], pasos:["Cocer.", "Agrega leche."]})}));
+          const r = () => RECETARIO.recetas.find(x=>x.id==="qa22-x11c"), rl = () => RECETARIO.recetas.find(x=>x.id==="qa22-x11l");
+          SW_ESTADO = "sin cargar"; PA = {p: {[ar.i]: [0.05, null]}}; PA_ESTADO = "listo";
+          o.k0 = infoExp(r()).kcal; o.c0 = infoExp(r()).costo;
+          ponC(C0.map(c=>c.i===ar.i ? Object.assign({}, c, {k: (c.k||0) + 100}) : c));
+          o.k1 = infoExp(r()).kcal; o.k1d = infoExpDirecto(r()).kcal;
+          try{ const c = CATALOGO.find(c=>c.i===ar.i); c.k = 1; o.enLugar = c.k===1 ? "cambió" : "sin efecto"; }catch(e){ o.enLugar = String(e.name); }
+          o.k2 = infoExp(r()).kcal; o.k2d = infoExpDirecto(r()).kcal;
+          PA = {p: {[ar.i]: [0.08, null]}}; o.c1 = infoExp(r()).costo; o.c1d = infoExpDirecto(r()).costo;
+          DUENO = "qa22-cuentaA"; o.a = infoExp(rl()).compat.ok;
+          DUENO = "qa22-cuentaB"; S.prefs.alergias = ["leche"]; o.b = infoExp(rl()).compat.ok; o.bd = infoExpDirecto(rl()).compat.ok;
+          DUENO = "qa22-cuentaA"; S.prefs.alergias = []; o.a2 = infoExp(rl()).compat.ok; }
+        finally { DUENO = du0; PA = PA0; PA_ESTADO = PE0; SW_ESTADO = SE0; ponC(C0); pon(R0); S.prefs.alergias = al0; S.prefs.miembros = mi0; if(typeof sincronizaHogar==="function") sincronizaHogar(); }
+        const n = v => v==null ? null : Math.round(v*100)/100; ["k0","k1","k1d","k2","k2d","c0","c1","c1d"].forEach(k=>{ o[k] = n(o[k]); }); return o; }`,
+      r=>r.hay && r.k1===r.k0 + 100 && r.k1===r.k1d && r.k2===r.k2d && r.c0===5 && r.c1===8 && r.c1d===8 && r.a===true && r.b===false && r.bd===false && r.a2===true);
     } finally { }
     const errores = E.errores.slice(); await cierra(E);
     cs.push({nombre:"AUD11D sin errores de página (higiene: no cierra ningún hallazgo)", ok: !errores.length, clase: errores.length ? "FAIL" : "PASS", detalle: errores.slice(0, 3)});
