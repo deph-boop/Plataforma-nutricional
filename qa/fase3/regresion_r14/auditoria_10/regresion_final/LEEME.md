@@ -47,3 +47,11 @@ más pytest 93 + 1 omitida. La lista completa de lo que no es PASS está en `con
   históricos de ronda6, 7, 8, 9 y 12 corregidos en `308b17c` (ver 17.4.2 del registro: el control usaba una oferta sin tamaño o un
   dato que la corrección de R21-AUD-02/03 ya no acepta, y se le dio el dato que su nombre dice); 11 solo en la tercera (6 controles
   históricos nuevos y A1h, A1i, A5e, A5f, A5g); 0 solo en la primera (no se perdió ninguna comprobación).
+
+## ronda14 con las pruebas finales (cierre)
+
+Después de la tercera pasada se agregaron 3 comprobaciones a AUD10H por el mutante M47b (`a0c8165`; la app no cambió). `ronda14`
+se volvió a correr entera sobre la final y la base: `ronda14_pruebas_finales/` (su LEEME tiene comandos, horas y comparación). Final:
+536 comprobaciones, PASS 535 · NO_APLICA 1. Base: PASS 438 · FAIL 97 · NO_APLICA 1. Frente a la tercera pasada: 533 iguales, 0
+distintas, 3 nuevas que pasan en las dos. Totales de las suites del navegador sobre la final con las pruebas finales: PASS 1.768 ·
+FAIL 2 · NOT_RUN 12 · BLOCKED 9 · NO_APLICA 5 · AUSENTE 1.

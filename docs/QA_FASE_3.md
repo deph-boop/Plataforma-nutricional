@@ -3028,3 +3028,52 @@ No se fusionó, no se publicó y no se integró el PR #5. El protocolo y `PROTO_
 
 **No está lista para publicar.** Falta la auditoría independiente, la prueba en teléfonos reales y la validación externa. Que
 las pruebas automáticas pasen no basta.
+
+
+### 20.13 Auditoría 10: mandato de estabilización (R21-AUD-01 … 18)
+
+Base auditada por ChatGPT:
+- código `3c5274c`, documentos y evidencia `18579e2`;
+- HTML `13e8e3a2…` (1.178.996 bytes).
+
+Esta vez el mandato SÍ traía el texto de cada hallazgo. El registro usa exactamente sus IDs R21-AUD-01 … 18; los defectos propios
+van aparte como R21-NEW-01 … 06.
+
+Registro completo (ficha por hallazgo con las columnas del mandato, resultados crudos, regresión histórica, mutantes, regresiones
+propias, validaciones externas, conteos y decisiones): `RONDA14_REGISTRO.md` §17 y `qa/fase3/regresion_r14/auditoria_10/`.
+
+Versión entregada: el commit de documentos que agrega este apartado (rama `qa/fase-3-p0`), HTML `a0b37a5e…` (1.278.294 bytes), sin cambios en la app desde `aafe390`.
+
+**Estado por hallazgo** (pendiente de auditoría independiente):
+- 17 CERRADO CON EVIDENCIA y 1 **PARCIAL: R21-AUD-06** («anular consumo» no existe; crearla es funcionalidad nueva, D-R21-03).
+  Con un P0 PARCIAL, la ronda **no se considera cerrada** (§14 del mandato).
+- Partes PENDIENTE EXTERNO: R21-AUD-02 (revisión competente de la política de códigos de tienda), 12 y 14 (D1 real), 13 (Safari
+  y teléfonos) y 18 (rendimiento en teléfonos).
+- R21-AUD-11 se registra en sus dos partes: P0 y P1, las dos CERRADO CON EVIDENCIA.
+- Tabla con los títulos exactos del mandato: `RONDA14_REGISTRO.md` §17.1; una ficha por hallazgo en §17.2.
+
+**Defectos propios:** R21-NEW-01 … 06, todos corregidos con su prueba negativa. El más grave es R21-NEW-06 (P0): mi primera
+corrección de R21-AUD-05 dejaba que una negación anterior en la misma frase tapara un alérgeno agregado después («Cocina sin tapa y
+agrega 100 ml de leche»). Lo encontré al revisar el motor en el cierre, no lo detectó ninguna prueba; ahora lo cubre AUD10.A5g.
+
+**Regresión (tercera pasada, HTML final):**
+- Tercera pasada completa (2026-12-30 03:31 → 03:59 UTC, HTML igual al inicio y al final): PASS 1.765 · FAIL 2 · NOT_RUN 12 ·
+  BLOCKED 9 · NO_APLICA 5 · AUSENTE 1. Los 2 FAIL son C01 y C02 de la matriz (calendario 2027 del PR #5, a propósito).
+- `ronda14` otra vez completa con las pruebas finales (3 comprobaciones nuevas por el mutante M47b): 535 PASS + 1 NO_APLICA.
+  Totales con las pruebas finales: PASS 1.768 · FAIL 2 · NOT_RUN 12 · BLOCKED 9 · NO_APLICA 5 · AUSENTE 1.
+- `ronda14` sobre la base `3c5274c` con las mismas pruebas: 97 FAIL = 94 negativas de AUD10 + 3 pruebas históricas cuya expectativa
+  cambió por el mandato (justificadas en `CAMBIOS_PRUEBAS_HISTORICAS.md`).
+- Matriz 26/2/5/1 y pytest 93 + 1 omitida: iguales a la línea base. Ningún NO_APLICA ni AUSENTE nuevo.
+- Las mismas suites sin las 390 limpiezas manuales de memoria de las pruebas: 1.794 comprobaciones iguales, 0 diferencias.
+- Mutantes: 53 de esta ronda, 49 detectados, 4 sobreviven con justificación de equivalencia (M33a, M91a, M94b, M44v2). M47b, que
+  se detectaba al azar en su prueba original, ahora lo detectan siempre AUD10H.17i y 17j.
+- Rendimiento (Chromium del contenedor, 5 corridas alternadas): Explorar tras un guardado que no lo afecta 1.411 → 8 ms; en frío
+  1.592 → 1.344 ms; semana de 7 integrantes 6.111 → 5.159 ms; +5 MB de memoria. No medido en teléfonos.
+
+**Decisiones del propietario:** D-R21-01 … 07 (registro §17.11).
+
+No se fusionó, no se publicó, no se desplegó y no se integró el PR #5 ni el calendario 2027. El protocolo y `PROTO_MINIMO_GLOBAL`
+siguen apagados.
+
+**No está lista para publicar.** Falta la auditoría independiente y las validaciones externas (Safari, teléfonos, lectores de
+pantalla, D1 real, revisión competente de alérgenos). Que las pruebas automáticas pasen no basta.

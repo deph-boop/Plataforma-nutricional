@@ -1,6 +1,6 @@
 # Progreso
 
-## Estado actual (2026-12-29) — QA FASE 3 · 14.ª RONDA: ESTABILIZACIÓN DE RAÍZ (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+## Estado actual (2026-12-30) — QA FASE 3 · 14.ª RONDA: ESTABILIZACIÓN DE RAÍZ (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
 - Mandato del propietario sobre `1ca00aa` + `5f4ea17`. El texto de la auditoría R13-AUD-01..10 no venía; se mapeó por
   bloques (es un supuesto, ver docs/RONDA14_REGISTRO.md §0).
 - `qa/fase3/ronda14.mjs`, 6 grupos, 101 verificaciones:
@@ -139,10 +139,48 @@
     - aceite, almidón y lecitina;
     - teléfonos físicos (necesita autorización);
     - validación externa (MINSAL, RSA).
+- **Auditoría 10** (mandato de estabilización, 2026-12-30). Base `3c5274c` y evidencia `18579e2` (HTML `13e8e3a2…`). Hallazgos
+  R21-AUD-01 … 18, con el texto completo del mandato (registro §17). Grupos `AUD10A`…`AUD10I-R14` en `qa/fase3/r14/26_auditoria10a.mjs` … `34_auditoria10i.mjs`.
+  - Antes y después, con los mismos archivos de prueba (base `3c5274c` → final):
+    - AUD10A 3/30 → 30/30; AUD10B 5/18 → 18/18; AUD10C 3/6 → 6/6; AUD10D 2/11 → 11/11; AUD10E 5/14 → 14/14;
+    - AUD10F 8/19 → 19/19; AUD10G 9/15 → 15/15; AUD10H 8/10 → 10/10 (más 17i/17j del cierre: 11/13 → 13/13); AUD10I 2/16 → 16/16.
+  - Estado: 17 CERRADO CON EVIDENCIA y 1 **PARCIAL (R21-AUD-06**: «anular consumo» no existe y crearla es funcionalidad nueva,
+    D-R21-03). Partes PENDIENTE EXTERNO en 02 (revisión competente), 12 y 14 (D1 real), 13 (Safari y teléfonos) y 18 (teléfonos).
+    Por la regla del mandato (§14), **la ronda no se considera cerrada** mientras R21-AUD-06 siga PARCIAL.
+  - Seguridad alimentaria: una revisión de etiqueta ya no se reutiliza si la composición cambió (se compara campo por campo, no
+    por palabras en común); lo fresco sin etiqueta ya no confunde preparados ni códigos de tienda; una presentación desconocida no hereda un envase revisado;
+    listas ambiguas, aditivos y composición anidada quedan «sin confirmar»; los pasos de una receta que agregan un alérgeno que su
+    lista no tiene la dejan «sin confirmar».
+  - Inventario, consumo y dinero: un consumo discutido no se vuelve válido al resolver la cantidad del lote; el consumo usa la
+    versión de la receta y la cobertura parcial; los resúmenes y exportaciones muestran «≥ $X» o «parcial», nunca un total
+    definitivo; la cotización memorizada mira la fecha y el vencimiento; si el día cambia con un formulario abierto, se pregunta.
+  - Plan y nutrición: la huella del plan incluye ajuste e individualización; un nutriente desconocido no cuenta como cubierto; si el
+    perfil cambia con un diálogo abierto, se revalida antes de guardar y se rechaza sin escribir nada; el ajuste del titular no
+    pasa al hogar.
+  - Sincronización: una respuesta vieja ya no suelta una marca de fallo más nueva (solo la confirmación de la versión exacta la
+    suelta); marca de fallo y momento se guardan como una unidad; un borrado que no se pudo guardar no revive el registro (si no se
+    puede asegurar, queda en conflicto visible).
+  - **Defectos míos** (R21-NEW-01 … 06), todos corregidos con prueba negativa. El más grave, **R21-NEW-06 (P0)**: mi primera
+    corrección de R21-AUD-05 dejaba que una negación anterior tapara un alérgeno agregado después en la misma frase. R21-NEW-05: la
+    misma corrección hacía más lento Explorar; se corrigió con memorias de lectura de textos.
+  - Mutantes: 53 de esta ronda sobre el HTML final, 49 detectados; los 4 que sobreviven tienen justificación de equivalencia. Los 82
+    históricos: aud6 8/2, aud7 8/0, aud9 36/5 (el resto NO_APLICA). M47b se detectaba al azar (desempate por identificador
+    aleatorio); ahora lo detectan siempre AUD10H.17i y 17j.
+  - Regresión final (HTML `a0b37a5e…`, 1.278.294 bytes, 61,0 % de 2 MiB):
+    - tercera pasada completa: PASS 1.765 · FAIL 2 (C01, C02: calendario del PR #5) · NOT_RUN 12 · BLOCKED 9 · NO_APLICA 5 ·
+      AUSENTE 1; ronda14 con las pruebas finales 535 + 1 NO_APLICA (línea base 393 + 1);
+    - ronda3 … 13, matriz 26/2/5/1 y pytest (93 + 1 omitida) con los mismos conteos que la auditoría 9; ninguna prueba histórica
+      perdida; 3 cuyas expectativas cambió el mandato, justificadas una por una.
+  - Sin limpiezas artificiales de memoria (390 en 78 archivos de prueba): 1.794 comprobaciones iguales, 0 diferencias.
+  - Rendimiento, 5 corridas alternadas contra `3c5274c`: Explorar tras un guardado que no lo afecta 1.411 → 8 ms (p50); en frío
+    1.592 → 1.344 ms; semana de 7 integrantes 6.111 → 5.159 ms; unos 5 MB más de memoria. No medido en teléfonos.
+  - **Pendiente:** auditoría independiente; decisiones D-R21-01 … 07; validaciones externas (Safari, teléfonos, lectores de
+    pantalla, D1 real, revisión competente), todas NOT_RUN; subir `VERSION_APP` antes de cualquier publicación.
 - **Próxima acción:**
-  - auditoría independiente (auditoría 10) de la auditoría 9;
-  - decisiones D-AUD9-1 y aceite, almidón y lecitina, además de las pendientes de auditorías anteriores;
-  - versión de prueba para teléfonos (necesita autorización);
+  - auditoría independiente (auditoría 11) de la auditoría 10 (prompt en el informe de entrega);
+  - decisiones D-R21-01 … 07 (en especial D-R21-03, de la que depende cerrar R21-AUD-06), además de las pendientes anteriores;
+  - si el propietario lo autoriza después de la auditoría: pruebas en teléfonos reales con datos sintéticos
+    (`qa/fase3/regresion_r14/auditoria_10/GUION_VALIDACION_MANUAL.md`), subiendo antes `VERSION_APP`;
   - no fusionar, no publicar y no integrar el PR #5 sin autorización.
 
 ## Estado anterior (2026-12-24) — QA FASE 3 · 13.ª RONDA: ESTABILIZACIÓN DE RAÍZ (rama qa/fase-3-p0, PR #4 borrador, sin publicar)

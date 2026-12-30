@@ -2027,3 +2027,1050 @@ Propuesta:
 2. Aceite, almidón y lecitina: ¿se tratan como simples o se pide la etiqueta? (bloque A).
 3. Versión de prueba para teléfonos físicos (16.10): necesita autorización.
 4. El PR #4 sigue en borrador. Que las pruebas automáticas pasen **no** declara la aplicación lista para publicar.
+
+
+## 17. Auditoría 10: mandato de estabilización (hallazgos R21-AUD-01 … 18)
+
+Base auditada por ChatGPT:
+- código `3c5274c`, documentos y evidencia `18579e2`;
+- HTML `13e8e3a2…` (1.178.996 bytes).
+
+Versión entregada:
+- rama `qa/fase-3-p0` (PR #4, **en borrador**);
+- HTML final `a0b37a5e8dafec8dfd715236966376beb73e24aa55f9a838feb3bc286f445609` (1.278.294 bytes), sin cambios desde `aafe390`;
+- punto de restauración: rama `respaldo/antes-auditoria10` (= `3c5274c`).
+
+Reglas del mandato que se respetaron:
+- no se fusionó, no se publicó, no se desplegó, no se integró el PR #5 ni el calendario 2027 y no se tocó el PR #5;
+- `PROTOCOLO_NUTRICIONAL` sigue en `null` y `PROTO_MINIMO_GLOBAL` sigue sin definirse: ningún protocolo de adecuación activo;
+- sin funciones de producto nuevas ni rediseño: las funciones nuevas son internas (motor común) o pruebas;
+- `app/datos/incrustados.js` y `app/datos/catalogo.json` sin cambios (`node scripts/integridad.mjs --verificar` → `"ok": true`
+  antes de cada commit); recetario, imágenes y fuentes nutricionales intactos (D-R21-02: no se reescribió ninguna receta);
+- datos sintéticos en todas las pruebas; ninguna credencial ni dato real; servidor del repositorio sobre SQLite en memoria;
+- el registro usa **exactamente** los IDs R21-AUD-01 … 18 del mandato; los defectos propios llevan IDs R21-NEW-xx aparte;
+- ninguna prueba se borró, se rebajó ni pasó a NO_APLICA para conseguir un PASS. Cada prueba histórica modificada está justificada
+  una por una en `qa/fase3/regresion_r14/auditoria_10/CAMBIOS_PRUEBAS_HISTORICAS.md` (con su diff), y la condición antigua queda
+  siempre como prueba negativa explícita;
+- la primera pasada de la regresión final, con sus fallos, se conserva tal cual (17.4).
+
+Método, el mismo para cada hallazgo:
+1. reproducir en `3c5274c` con sondas propias en la app real (Chromium) y, cuando aplica, con dos equipos reales;
+2. escribir A MANO lo esperado, antes de correr, desde la regla del propietario (nunca la salida del motor);
+3. una prueba negativa y un control positivo independiente;
+4. corregir la causa en el motor común, para todas las rutas que lo usan;
+5. correr la misma prueba sobre la base (`ronda14 --app=<base>`) y sobre la rama;
+6. un mutante que deshace la corrección (17.5);
+7. regresión completa al final, con una segunda pasada solo para lo que cambió (17.4).
+
+Commits (todos en `qa/fase-3-p0`):
+
+| Commit | Contenido | Hallazgos |
+|---|---|---|
+| `ef6d539` | Listas ambiguas, aditivos y composición anidada; pasos que agregan un alérgeno | R21-AUD-04, 05 |
+| `ef51f86` | Comparación por campo semántico, fresco sin etiqueta, presentación por oferta | R21-AUD-01, 02, 03 (y R21-NEW-01) |
+| `11d3fe7` | Grupo AUD10A-R14 y controles históricos afectados | pruebas de 01–05 |
+| `e00c8ed` | Lote en disputa y versión de la receta | R21-AUD-06, 07 |
+| `82d2602` | Grupo AUD10B-R14, históricas más estrictas, R21-NEW-02 | pruebas de 06–07 |
+| `64604d2` | Totales parciales | R21-AUD-08 |
+| `c94e066` | Huella del plan | R21-AUD-09 |
+| `028606d` | Nutrientes desconocidos | R21-AUD-10 |
+| `7c73223` | Revalidación atómica del diálogo; meta y ajuste del titular | R21-AUD-11 (P0 y P1) |
+| `dee362d` | Ficha causal de recepción; marca de fallo como unidad | R21-AUD-12, 13 |
+| `1703227` | Intención de borrado antes que los datos | R21-AUD-14 |
+| `6ea3794` | Cotización con el día civil | R21-AUD-15 |
+| `2082cfd` | Formulario que recuerda su día | R21-AUD-16 |
+| `879fe71` | pytest vuelve a correr completo | R21-NEW-04 |
+| `a02e4ba` | Sinónimos del mismo alimento | R21-NEW-03 |
+| `badf0bd` | Dependencias explícitas de Explorar | R21-AUD-18 |
+| `d27a09c` | Memorias de lectura de textos (rendimiento) | R21-NEW-05 |
+| `5e10d13` | Pruebas A1g, 17g-AB/BA, 17h, 18n-AB/BA | R21-AUD-01, 17 |
+| `969a37c` | Mutación, herramientas, guion de validación manual | R21-AUD-17 |
+| `308b17c` | Rutas que faltaban (A1h, A1i, A5e, A5f), controles históricos, primera y segunda pasada | R21-AUD-01, 05, 17 |
+| `aafe390` | Alcance de la negación en los pasos de receta; prueba A5g; mutantes M96–M96e | R21-NEW-06 (corrige R21-AUD-05) |
+| `ea936c6` | Tercera pasada en curso (resultados parciales) | R21-AUD-17 |
+| `f8657b4` | Tercera pasada completa sobre el HTML final; matriz transversal | todos |
+| `8698228` | Comparación de pasadas comprobación por comprobación (`compara_pasadas.mjs`) | R21-AUD-17 |
+| `c443fbe` | Mutación definitiva (53 mutantes) y métricas por mutante | R21-AUD-17 |
+| `a0c8165` | M47b (detección al azar), pruebas AUD10H.17i/17j, corrida histórica definitiva, auditoría de limpiezas de memoria | R21-AUD-17 |
+| (este commit) | Este registro, rendimiento final, ronda14 completa con las pruebas finales, documentos de cierre | todos |
+
+La aplicación (`app/`, `worker/`) no cambia después de `aafe390`: lo posterior son pruebas, herramientas y documentos. Entre
+`d27a09c` y `aafe390` el HTML fue `840442c9…` (1.275.848 bytes); la primera y la segunda pasada se corrieron sobre ese HTML, y
+la tercera, sobre el final.
+
+### 17.1 Resumen por estado
+
+| ID | Prioridad | Título (exacto, del mandato) | Estado |
+|---|---|---|---|
+| R21-AUD-01 | P0 | REVISIÓN ANTIGUA QUE SOBREVIVE A CAMBIOS DE COMPOSICIÓN | CERRADO CON EVIDENCIA |
+| R21-AUD-02 | P0 | FRESCO SIN ETIQUETA CONFUNDE PROCESADOS Y CÓDIGOS DE TIENDA | CERRADO CON EVIDENCIA en el motor; revisión competente de la política: PENDIENTE EXTERNO |
+| R21-AUD-03 | P0 | PRESENTACIÓN DESCONOCIDA HEREDA ENVASE REVISADO | CERRADO CON EVIDENCIA |
+| R21-AUD-04 | P0 | LISTAS AMBIGUAS, ADITIVOS Y COMPOSICIÓN ANIDADA | CERRADO CON EVIDENCIA (+ D-R21-01) |
+| R21-AUD-05 | P0 | RECETA DECLARADA SIN ALÉRGENO PERO LAS INSTRUCCIONES LO AÑADEN | CERRADO CON EVIDENCIA, incluida la corrección propia R21-NEW-06; S-R21-02 abierta como sospecha |
+| R21-AUD-06 | P0 | RESOLVER CANTIDAD DE LOTE CONVIERTE CONSUMO DISCUTIDO EN VÁLIDO | **PARCIAL** («anular consumo» NOT_RUN: no existe y crearla es funcionalidad nueva, D-R21-03) |
+| R21-AUD-07 | P1 | EL CONSUMO NO RESPETA VERSIÓN DE RECETA NI COBERTURA PARCIAL | CERRADO CON EVIDENCIA |
+| R21-AUD-08 | P1 | RESÚMENES Y EXPORTACIONES MUESTRAN UN TOTAL PARCIAL COMO DEFINITIVO | CERRADO CON EVIDENCIA |
+| R21-AUD-09 | P0 | LA HUELLA DEL PLAN IGNORA AJUSTE E INDIVIDUALIZACIÓN | CERRADO CON EVIDENCIA |
+| R21-AUD-10 | P0 | NUTRIENTES DESCONOCIDOS SE CONVIERTEN EN COBERTURA APROBADA | CERRADO CON EVIDENCIA |
+| R21-AUD-11 | P0/P1 | CAMBIO DE PERFIL DURANTE DIÁLOGO Y AJUSTES DE HOGAR | P0: CERRADO CON EVIDENCIA · P1: CERRADO CON EVIDENCIA (+ D-R21-06) |
+| R21-AUD-12 | P0 | SINCRONIZACIÓN NORMAL NO CONSERVA MOMENTO DE RECEPCIÓN | CERRADO CON EVIDENCIA en el entorno de prueba; D1 real: PENDIENTE EXTERNO |
+| R21-AUD-13 | P0 | MARCA DE FALLO Y MOMENTO SE GUARDAN POR SEPARADO | CERRADO CON EVIDENCIA en Chromium; Safari y teléfonos: PENDIENTE EXTERNO |
+| R21-AUD-14 | P0 | INTENCIÓN DE BORRADO SOLO EN MEMORIA ANTE FALLO DE ESCRITURA | CERRADO CON EVIDENCIA en el entorno de prueba; D1 real: PENDIENTE EXTERNO |
+| R21-AUD-15 | P0 | COTIZACIÓN MEMORIZADA IGNORA CAMBIO DE FECHA Y VENCIMIENTO | CERRADO CON EVIDENCIA |
+| R21-AUD-16 | P1 | FORMULARIO ABIERTO ANTES DE MEDIANOCHE PUEDE GUARDAR EN FECHA INCORRECTA | CERRADO CON EVIDENCIA |
+| R21-AUD-17 | P1 | DOS MUTANTES SOBREVIVIENTES NO SON EQUIVALENTES | CERRADO CON EVIDENCIA (incluye M47b, detectado al azar en su grupo original y cubierto en el cierre) |
+| R21-AUD-18 | P2 | EXPLORAR SE RECALCULA TRAS CUALQUIER GUARDADO | CERRADO CON EVIDENCIA en el entorno de prueba; teléfonos: PENDIENTE EXTERNO |
+
+Ningún ID queda ABIERTO ni NO REPRODUCIDO como un todo. Los casos puntuales que no se reprodujeron en `3c5274c` están en cada ficha
+y en 17.6; quedan como controles y no se cuentan como corregidos. «CERRADO CON EVIDENCIA» quiere decir que hay prueba negativa
+(FAIL en la base, PASS en la final), control positivo y rutas listadas. No quiere decir que no queden errores, ni que la app esté
+lista para publicar.
+
+### 17.2 Ficha por hallazgo (Bloque A del mandato: tabla exacta de los 18)
+
+Cada ficha tiene las columnas que pide el mandato, en el mismo orden. Las abreviaturas son:
+- **«base»**: el código auditado `3c5274c`.
+- **«final»**: el HTML `a0b37a5e…` (commit `aafe390`).
+- **Nivel de reproducción.**
+  - «integración completa»: la app real cargada en Chromium, con sus funciones públicas y sus rutas de pantalla;
+  - «dos equipos reales»: el arnés `dosEquipos`, con el servidor del repositorio sobre SQLite en memoria (no es D1).
+- **Líneas.** Las «antes» son las del mandato sobre 3c5274c. Las «después» son las del HTML final.
+- **Negativa «antes → después»**: el resultado de la prueba nueva sobre 3c5274c (`resultado_ronda14_antes.json`) y sobre el final
+  (`resultado_ronda14.json`), los dos en `qa/fase3/regresion_r14/auditoria_10/regresion_final/`.
+
+#### R21-AUD-01 — P0 — REVISIÓN ANTIGUA QUE SOBREVIVE A CAMBIOS DE COMPOSICIÓN
+- **Causa original (auditor):** `publicaOtra` y `evidenciaRevision` comparaban la oferta nueva con la revisada por coincidencia de
+  palabras. La ficha temporal mezclaba la composición antigua con la nueva.
+- **Nivel de confirmación original:** auditoría aislada (ejecución del motor).
+- **Pasos / entrada:** la del mandato.
+  - Revisado: `qa21-arroz` «arroz, leche de coco», `ean:7800000000017`, 500 g.
+  - Hogar con alergia a la leche.
+  - Oferta posterior: «arroz, leche», «contiene leche», mismo EAN, 500 g.
+  - Además, los negativos y positivos del mandato: `reproduccion/sondas/p01x.js`, con lo esperado escrito en la cabecera.
+- **Observado en 3c5274c** (integración completa, `reproduccion/salidas/p01x_base_3c5274c.json`):
+  - leche de coco → leche: `valida=true` y las 6 rutas lo ofrecen (directo, tarjeta, filtro, compra, ficha, sustituto).
+    **Reproducido.**
+  - También reproducidos:
+    - un ingrediente menos;
+    - otra procedencia;
+    - dos ofertas incompatibles con la misma identificación: las dos heredan la revisión, en las 6 rutas;
+    - precio guardado con la composición antigua: la compra se ofrece y la ficha mezcla «arroz, leche arroz, leche de coco».
+  - No reproducidos (ya se rechazaban): otras trazas, un ingrediente nuevo, una contradicción explícita, otra marca, otra variante y
+    «sin gluten» nuevo.
+- **Esperado (escrito a mano):** ninguna ruta reutiliza la revisión. La leche declarada bloquea. La revisión queda solo como
+  evidencia de otra composición. Los cambios de formato (espacios, mayúsculas, orden) mantienen la revisión.
+- **Causa raíz comprobada:** no existía una comparación por campo semántico. Una palabra en común neutralizaba la diferencia, y
+  `fichaPublicada` unía los textos de la oferta guardada y la de hoy en una sola ficha.
+- **Corrección (motor común):**
+  - `diferenciasComposicion`: compara por campo; ingredientes como conjunto canónico, alérgenos, trazas, código, marca, variedad,
+    presentación y procedencia. Distingue «contiene», «puede contener», ausencia y «sin».
+  - `compPublicada` y `fichaPublicada`: la ficha lleva las versiones por separado (`versiones`, `conflicto`) y nunca un texto
+    mezclado.
+  - `publicaOtra`: invalida con cualquier diferencia.
+- **Archivos:líneas.**
+  - Antes: HTML 4719–4721, 4746–4749, 4758–4793 y 9998–10029.
+  - Después: `diferenciasComposicion` 5141, `fichaPublicada` 5095, `publicaOtra` 5159, `fichaSeguridad` 5170 y
+    `evidenciaRevision` 10568.
+- **Commit:** `ef51f86` (código). Pruebas: `11d3fe7` y `5e10d13` (A1g).
+- **Prueba negativa, antes → después:**
+  - AUD10.A1a, A1b, A1d, A1e y A1f: FAIL → PASS.
+  - A1g (ficha temporal, M78): FAIL → PASS.
+  - A1h (rutas de compra) y A1i (sincronización): FAIL → PASS (`reproduccion/resultado_aud10a_cierre_{base_3c5274c,final}.json`).
+- **Control positivo:** A1c (otro orden, mayúsculas, lo mismo publicado, oferta sin trazas publicadas: ausencia ≠ «sin»): PASS en
+  la base y en el final.
+- **Rutas cubiertas:**
+  - productoSeguro (filtro), tarjeta del menú, `precioProductoSeguro` (compra), ficha (detalle), sustitución y compatibilidad
+    directa;
+  - precio guardado (A1e), restauración desde un respaldo (A1f) y ficha temporal (A1g);
+  - A1h: lista de compra (`opcionesCompra`), menú por tienda (`TIENDA_SOLO`), mayorista (`granelDe`), receta en la lista
+    (`ingredientesSemana`), semana guardada (`filtraPlanSeguro`), plan manual (`puedeEntrarAlPlan`) y tarjeta del menú barato. Control:
+    Jumbo 500 g y Alvi 2.500 g (cada envase con su revisión) se ofrecen y el mayorista recomienda Alvi;
+  - A1i: sincronización entre dos equipos (la revisión hecha en A llega a B; B ve la composición nueva) × las 6 rutas;
+  - granel por kilo de ODEPA o feria: no aplica (no tiene etiqueta que revisar). En la base, A1h falla también en el control: el
+    envase de 2.500 g con su propia revisión no se ofrecía (el falso negativo de R21-AUD-03).
+- **Riesgos:**
+  - la composición se compara con el vocabulario de la app: una palabra que la app no conoce deja el producto «sin confirmar», que
+    es el lado seguro;
+  - la procedencia solo se compara cuando la oferta la publica.
+- **Estado:** **CERRADO CON EVIDENCIA** (todas las rutas de la lista del mandato: productoSeguro, precioProductoSeguro, menú por tienda, barato, lista de compra, mayorista, granel, sustitución, detalle, restauración y sincronización).
+
+#### R21-AUD-02 — P0 — FRESCO SIN ETIQUETA CONFUNDE PROCESADOS Y CÓDIGOS DE TIENDA
+- **Causa original:** `frescoSinEtiqueta` decidía por el nombre del producto. No leía la clasificación enlazada y aceptaba
+  «envasado» en texto.
+- **Nivel original:** aislado (función).
+- **Entrada:** los tres casos del mandato:
+  - Damascos granel, `fdc:173941` (sulfitados);
+  - Tomate granel, `fdc:170057` (salsa con queso);
+  - Zanahorias granel, `ean:117`, con `envasado:"true"`.
+  - Más los negativos y positivos del mandato: `sondas/p02x.js`.
+- **Observado en 3c5274c** (`p02x_base_3c5274c.json`):
+  - los tres dan `true`. **Reproducido.**
+  - `envasado` = "true", "Sí", 1, «quizás» o un objeto también dan `true`. **Reproducido.** Solo el booleano `true` bloqueaba.
+  - el código local 117 de Jumbo y el de Lider daban la MISMA referencia `ean:117`: la revisión de Jumbo valía en Lider.
+    **Reproducido.**
+  - No reproducidos (ya daban false): ensalada preparada, con aderezo, con aditivos y marinadas.
+- **Esperado:** ninguno de los tres califica. Un valor inválido no se convierte en false. Un código local identifica solo dentro de
+  su tienda.
+- **Causa raíz:**
+  - no había una lectura única de «envasado»;
+  - la clasificación del catálogo enlazada no se consultaba;
+  - los códigos locales no llevaban la tienda.
+- **Corrección:**
+  - `envasadoValor`: una sola lectura de «envasado»; lo inválido impide la excepción.
+  - `catalogoSoloAlimento`: la entrada enlazada debe ser el alimento simple.
+  - `codigoDeTienda` y `presentacionPublicada`: código local = tienda + código.
+  - Líneas finales: 4997–5063 (`frescoSinEtiqueta` 5026 y 5063, `envasadoValor` 5012, `catalogoSoloAlimento` 5021).
+- **Archivos:líneas.** Antes: 4670–4704, 9644–9653 y 9840–9850. Después: 4997–5063.
+- **Commit:** `ef51f86`.
+- **Negativa:** A2a, A2b y A2d: FAIL → PASS. A2c: PASS → PASS (ya correcto).
+- **Control:** A2e, regresión de productos simples elegidos a mano (crudos, pelados, germinados): siguen frescos.
+- **Rutas cubiertas:** `seguridadDe` → todas las rutas de producto; la revisión por tienda (A2d).
+- **Riesgos:** las fuentes GS1, MINSAL, RSA e ISP no se consultaron en línea (no hay acceso permitido). La política de códigos queda
+  documentada y pendiente de revisión competente (17.9).
+- **Estado:** **CERRADO CON EVIDENCIA** en el motor. La revisión competente de la política de códigos de tienda (GS1, MINSAL, RSA, ISP) queda **PENDIENTE EXTERNO** (17.9).
+
+#### R21-AUD-03 — P0 — PRESENTACIÓN DESCONOCIDA HEREDA ENVASE REVISADO
+- **Causa original:** la ficha de la oferta B (`tam:null`) tomaba los 500 g de la oferta A revisada.
+- **Nivel original:** aislado.
+- **Entrada:** mismo EAN, A de 500 g revisada y B con `tam:null,u:null`; se elige B. Negativos y positivos del mandato en
+  `sondas/p03x.js`.
+- **Observado en 3c5274c** (`p03x_base_3c5274c.json`):
+  - B hereda 500 g y `etiquetaOk:true`, y las 4 rutas de oferta lo recomiendan. **Reproducido.**
+  - Lo mismo con B en otra tienda sin tamaño y con la oferta retirada. **Reproducido.**
+  - No reproducidos: 1.500 g sin revisión (se rechazaba) y la importada sin procedencia (se rechazaba).
+  - El positivo «1.500 g con SU revisión» se rechazaba (falso negativo): la app usaba el primer registro con ese código.
+- **Esperado:** B queda con la presentación desconocida y sin la revisión. Se usa el registro de la oferta elegida.
+- **Causa raíz:** el completado de atributos desde otra oferta, y la búsqueda del registro por el primer código coincidente.
+- **Corrección:** `presentacionPublicada` (5007) y `alimentoDeOferta`: la revisión se asocia a la presentación concreta y el
+  registro es el de la oferta elegida.
+- **Archivos:líneas.** Antes: 4732–4743, 4765–4786 y 10010–10027. Después: 5007, y 5095–5170 (`fichaPublicada`,
+  `fichaSeguridad`).
+- **Commit:** `ef51f86`.
+- **Negativa:** A3a y A3b: FAIL → PASS.
+- **Control:** A3c (500 g y 1.500 g, cada una con su revisión): FAIL → PASS.
+- **Rutas:** tarjeta, filtro, compra y ficha.
+- **Riesgos:** una revisión importada sin procedencia queda «sin procedencia» (hay que revisar de nuevo).
+- **Estado:** **CERRADO CON EVIDENCIA**.
+
+#### R21-AUD-04 — P0 — LISTAS AMBIGUAS, ADITIVOS Y COMPOSICIÓN ANIDADA
+- **Causa original:** `listaIngredientes` daba `ok:true` a listas ambiguas o mal formadas, y `enIngredienteAbierto` no veía los
+  subingredientes.
+- **Nivel original:** aislado.
+- **Entrada:** las cinco listas del mandato, «mezcla (avena, pasas)» y las variantes de ortografía, espacios, puntuación y
+  profundidad de `sondas/p04x.js`.
+- **Observado en 3c5274c** (`p04x_base_3c5274c.json`):
+  - `ok:true` para:
+    - «arroz, aceite vegetal», con sus cuatro variantes, «aceite» a secas, «almidón», «fécula» y «proteína vegetal»;
+    - «E9999», «e-9999» e «INS 9999»;
+    - «salsa (tomate]», «salsa [tomate)» y «salsa (tomate) ()».
+
+    **Reproducido.**
+  - «mezcla (avena, pasas)», sus variantes con [], a dos niveles, sin espacios y en mayúsculas: `enIngredienteAbierto=false`, frente
+    a `true` para «avena, pasas». **Reproducido.**
+  - Positivo mal resuelto: «salsa {tomate, sal}» daba false.
+- **Esperado:** lo ambiguo o ilegible no aprueba compatibilidad. Lo anidado no oculta un ingrediente. «Salsa (tomate, sal)», «aceite
+  de oliva», E330 y «almidón de maíz» siguen siendo una lista completa.
+- **Causa raíz:**
+  - el parser no validaba el balance de paréntesis ni los grupos vacíos;
+  - los nombres genéricos (aceite, almidón, proteína vegetal) no se trataban como ambiguos para la restricción a la que importan;
+  - los códigos de aditivo no se comparaban con una tabla conocida.
+- **Corrección:**
+  - `parentesisOk` 10209;
+  - `ambiguoDe` 10256, con `ambiguoToca`;
+  - `hojasIng`;
+  - `codigoConocido`;
+  - `listaCompletaPara` 10362;
+  - `enIngredienteAbierto` 10920.
+  - No es una lista negra de las cadenas citadas: se probaron variantes.
+- **Archivos:líneas.**
+  - Antes: 9717–9736, 9740–9780, 9781–9821, 10349–10355 y 10377–10385.
+  - Después: 10209–10380 y 10920–11027.
+- **Commit:** `ef6d539`.
+- **Negativa:** A4a, A4c, A4d y A4e: FAIL → PASS.
+- **Control:** A4b. Lo explícito y bien anidado sigue siendo una lista completa.
+- **Rutas:** producto revisado (A4d, A4e), preparación propia y compatibilidad de receta.
+- **Riesgos:**
+  - D-R21-01 (decisión del propietario): «aceite» a secas queda ambiguo, como pide el mandato. Puede dejar «sin confirmar»
+    productos reales.
+  - La lista de códigos E/INS es la de la app; falta validarla contra la RSA y el ISP (17.9).
+  - Sulfitos: E220–E228 y metabisulfito se tratan como «contiene sulfitos».
+- **Estado:** **CERRADO CON EVIDENCIA**. D-R21-01 («aceite» a secas) queda para el propietario (17.11).
+
+#### R21-AUD-05 — P0 — RECETA DECLARADA SIN ALÉRGENO PERO LAS INSTRUCCIONES LO AÑADEN
+- **Causa original:** la compatibilidad solo leía la lista de ingredientes. Una lista vacía se aprobaba.
+- **Nivel original:** ejecución aislada del motor.
+- **Entrada:** «Crema de zanahoria» (zanahoria 100 g) con el paso «Agrega 100 ml de leche.», y la misma sin ingredientes con
+  «Agrega leche». Alergia a la leche. Más las variantes del mandato (`sondas/p05.js`, `p05rec.js`).
+- **Observado en 3c5274c** (`p05_base_3c5274c.json`):
+  - las dos, «compatible» sin motivos. **Reproducido.**
+  - «Añade leche» y «Sirve con queso»: compatibles. **Reproducido.**
+  - «No agregar leche»: compatible (control correcto).
+- **Esperado:** contradicción o falta de composición: no se aprueba. «No agregar leche» y agua explícita sí se aprueban. Las cremas
+  reales del recetario no se bloquean por la palabra «crema».
+- **Causa raíz:** no había una validación central de la coherencia entre la lista y los pasos.
+- **Corrección:**
+  - `pasoAgrega` 10986 y `lecturaPasos` 10975, con `buscaPalabraPaso` 10964 y el alcance de la negación
+    (`negacionAlcanza` 10945, R21-NEW-06).
+  - La lista vacía con restricciones no se aprueba.
+  - Las memorias de lectura de pasos de R21-NEW-05 (`d27a09c`) conservan el mismo veredicto (`sondas/difpasos.js`: 5 hogares ×
+    1.560 recetas, misma huella).
+- **Auditoría de las 1.560 recetas** (`p05rec_resumen_base_vs_rama.json`):
+  - con 12 alergias más la exclusión «queso», solo cambian 24 veredictos (receta × restricción), en 14 recetas distintas;
+  - los 24 pasan de compatible a desconocido, porque sus pasos agregan algo que su lista no tiene;
+  - no se reescribió ninguna receta (D-R21-02, decisión del propietario).
+- **Archivos:líneas.** Antes: 3539–3626, 10080–10083 y 10357–10441. Después: 10933–11032 (incluye R21-NEW-06: 10937–10973).
+- **Commits:** `ef6d539`, `d27a09c` y `aafe390` (R21-NEW-06).
+- **Negativa:** A5a, A5b, A5d, A5e, A5f y A5g: FAIL → PASS.
+- **Control:** A5c (las cremas reales y el pastel de choclo).
+- **Rutas:** `compatibilidad` (motor único), planificador (A5d no la ofrece), texto compartido (A5d no nombra a la integrante) y
+  Explorar (AUD10I.18k: pasos editados en el mismo objeto); A5e (plan manual, semana guardada, estado de la semana, Semana, Inicio, Diario, texto
+  para compartir, Recetas, planificador y planificador de una tienda; control con agua: sin marcas y el planificador de la tienda la
+  elige) y A5f (Explorar con una receta REAL del recetario: fuera del filtro «compatibles» y tarjeta «Sin confirmar»; control sin
+  alergias). Las dos: FAIL en la base → PASS en el final. Exportación: el texto para compartir es la exportación de la semana (A5e) y
+  el de la receta (A5d).
+- **Corrección incompleta hallada en el cierre (R21-NEW-06, P0):** en la primera versión, una negación o una «forma» anteriores en la
+  MISMA frase tapaban lo que se agregaba después. Con alergia a la leche quedaban compatibles «Cocina sin tapa y agrega 100 ml de
+  leche», «Sin dejar de revolver, agrega la leche», «No agregues sal, agrega leche», «Sirve sin hielo, con queso rallado», «Forma 12
+  galletas y agrega queso», «Revuelve sin parar agregando la leche» y «No uses leche entera, usa leche descremada» (de cada palabra
+  se miraba solo su primera aparición). Se corrigió en `pasoAgrega` con `negacionAlcanza`, `FORMA_OBJETO` y `todasPalabraPaso`
+  (17.6). Prueba nueva AUD10.A5g: FAIL en la base y en la versión anterior a la corrección (`840442c9…`), PASS en la
+  final. Las 1.560 recetas × 13 restricciones dan los mismos 20.280 veredictos antes y después de la corrección.
+- **Riesgos:** la lectura de pasos no depende de un verbo («agrega», «añade»): cualquier alimento nombrado en un paso cuenta como
+  agregado, salvo que lo cubra una negación cercana de su misma frase, una textura, una forma o algo ya formado. Quedan dos riesgos:
+  una palabra de alimento que el vocabulario de la app no conoce no se detecta (el mismo límite de la composición), y una negación
+  escrita de una forma que la app no conoce deja la receta sin confirmar (lado seguro). Anotado como S-R21-02.
+- **Estado:** **CERRADO CON EVIDENCIA** en todas las pantallas que muestran recetas. El menú de menor costo no muestra recetas (`armaMenuBarato` 4938 no lee el recetario y `pasaMenuASemana` 5307 escribe solo alimentos simples, `tipo:"ref"`): no hay receta que bloquear allí y no se cuenta como PASS. S-R21-02 queda abierta como sospecha (17.6).
+
+#### R21-AUD-06 — P0 — RESOLVER CANTIDAD DE LOTE CONVIERTE CONSUMO DISCUTIDO EN VÁLIDO
+- **Causa original:** confirmar el saldo actual borraba la disputa y acreditaba todos los consumos. Al unir tres equipos, se perdía
+  una base.
+- **Nivel original:** aislado.
+- **Entrada:** la del mandato:
+  - E1: A100 / B150, cada uno cocina 100 g; luego se confirma que quedan 0 g.
+  - E2: tres equipos A100 / B150 / C150.
+  - Sonda: `sondas/p06.js`.
+- **Observado en 3c5274c** (`p06_base_3c5274c.json`):
+  - E1: el crédito pasa de 100 a 200 g, la disputa a 0 y lo pendiente a $0. **Reproducido.**
+  - E2: se pierde una versión y un evento (2/3), y el crédito depende del orden (200 o 250 g). **Reproducido.**
+- **Esperado:** confirmar el saldo no confirma los consumos pasados. Las bases y los consumos se resuelven por separado. Ningún gramo
+  se acredita sin evidencia.
+- **Causa raíz:** el lote guardaba UNA base ganadora (`disputaLoteG`), y la confirmación de cantidad sobrescribía los hechos.
+- **Corrección:**
+  - modelo de bases con todas las versiones (`baseV`) y eventos con id estable: `disputasLote` 3042, `eventosConocidos` 3057;
+  - la unión es conmutativa, asociativa e idempotente;
+  - la confirmación de cantidad solo fija el saldo;
+  - elegir la base es una acción aparte;
+  - `disputaLoteG` quedó sin llamadas: deuda de limpieza (ver M44v2).
+- **Archivos:líneas.** Antes: 2839–2865, 2961–2970, 3030–3034 y 9112–9153. Después: 3000–3090 y el formulario de lote.
+- **Commits:** `e00c8ed`, y `82d2602` (pruebas y R21-NEW-02).
+- **Negativa:** B6a, B6b, B6d, B6e, B6f, B6h, B6i, B6j y B6k: FAIL → PASS.
+- **Controles:** B6c (idempotencia) y B6g (300 g, base común, tres cocciones, crédito 300): PASS → PASS.
+- **Rutas probadas:**
+  - las 6 permutaciones y las dos agrupaciones;
+  - reenvío;
+  - dos y tres equipos reales sin conexión y al reconectar;
+  - respaldo por la ruta real (Exportar/Importar);
+  - compra real con otro id;
+  - inventario, lista, costo y crédito.
+- **No probado: «anular consumo».** La app no tiene esa acción para un consumo de lote, y crearla sería una funcionalidad nueva.
+  Se buscó una ruta equivalente: el único consumo de lote es «Descontar de mi despensa» (`descuentaReceta` 3356, llamado en 12696),
+  sin deshacer. Borrar una comida del Diario (`data-borra-reg`, 12615) no toca el lote, porque anotar lo comido y descontar de la
+  despensa son acciones separadas. Queda **NOT_RUN** y como decisión del propietario (D-R21-03).
+- **Riesgos:** con dos bases elegidas distintas, gana la menor («menor gana», D-R21-04).
+- **Estado:** **PARCIAL**: todo lo pedido pasa salvo «anular consumo», que queda NOT_RUN. Por la condición de salida §14 del
+  mandato, este P0 parcial impide declarar cerrada la ronda completa hasta que el propietario decida D-R21-03.
+
+#### R21-AUD-07 — P1 — EL CONSUMO NO RESPETA VERSIÓN DE RECETA NI COBERTURA PARCIAL
+- **Causa original:** el consumo se acreditaba por el id de la receta, sin la versión, y un registro parcial contaba como porción
+  completa.
+- **Nivel original:** análisis.
+- **Entrada:**
+  - cocinar R1 en su versión A (100 g de arroz) y luego editar R1 a la versión B;
+  - arroz con pollo cocinado con SOLO el arroz;
+  - las variantes del mandato (`sondas/p07.js`).
+- **Observado en 3c5274c** (`p07_base_3c5274c.json`):
+  - Reproducidos:
+    - N1: editar la cantidad;
+    - N2: agregar un ingrediente;
+    - N3b: otro integrante;
+    - N5: cocción parcial;
+    - N8: vínculo sin evento;
+    - N9: uso sin versión.
+  - No reproducidos: N4 (receta recreada con otro id), N6 (otro día), N7 (dos cocciones sin conexión) y N3 (de 1 a 2 porciones, con
+    lo esperado revisado; ver abajo).
+- **Esperado:** un consumo histórico conserva su versión, fecha, ingredientes y cantidades. No cubre una versión nueva. Un registro
+  parcial no convierte la comida en cocinada.
+- **Causa raíz:** el uso (`usos`) no guardaba la versión (`rv`), y el crédito no comparaba los ingredientes efectivos.
+- **Corrección:**
+  - `versionReceta` 3336, `cocinadoPlanDe` 3076 y `usoCubre` 3083;
+  - un uso antiguo sin `rv` queda indeterminado y no se reasigna en silencio.
+- **Archivos:líneas.** Antes: 2846–2876 y 3041–3084. Después: 3065–3090 y 3336.
+- **Commit:** `e00c8ed`.
+- **Negativa:** B7a, B7b, B7d y B7f: FAIL → PASS.
+- **Controles:** B7c y B7e (no reproducidos; quedan como controles) y el control de dos cocciones con la misma versión.
+- **Revisión de un esperado:** N3 (de 1 a 2 porciones). Lo esperado escrito antes era $1.000. Se revisó a $500 porque lo cocinado
+  cuenta como ración (INV-R14 B.11). Está en la cabecera de `p07.js` y como D-R21-05.
+- **Estado:** **CERRADO CON EVIDENCIA**.
+
+#### R21-AUD-08 — P1 — RESÚMENES Y EXPORTACIONES MUESTRAN UN TOTAL PARCIAL COMO DEFINITIVO
+- **Causa original:** `textoDiarioSemanal` y `modalDiarioSemanal` sumaban los precios desconocidos como 0.
+- **Nivel original:** cálculo aislado del informe.
+- **Entrada:** arroz $500 más quínoa sin precio. Además, el ejemplo obligatorio $40.000 / $30.000 / $8.000 / $5.000, con y sin
+  reserva, máximo $0 y máximo sin configurar.
+- **Observado en 3c5274c** (`p08_base_3c5274c.json`):
+  - el texto dice «Total del día … $500», «Semana: $500 (≈ $71 al día) · Mes ≈ $2.150» y «Supermercado: $500», **sin ninguna
+    marca**: 7 cifras. **Reproducido.**
+  - Las cifras del ejemplo obligatorio ya eran correctas: no reproducido; quedan como controles.
+- **Esperado:** importe conocido $500, al menos un precio pendiente y total completo NULL. Se muestra «≥ $500 … falta al menos un
+  precio».
+- **Causa raíz:** el informe tenía su propia fórmula, con `||0` y `n()`, fuera del resultado financiero central.
+- **Corrección:** el resultado central `Monto` (373) con su completitud. `cajaSemanaM` 12374 y `totalesDS` 12396 alimentan el texto
+  compartido, el modal, Semana, Estadísticas y Presupuesto.
+- **Archivos:líneas.** Antes: 11603–11629, 11634–11650 y 11659–11697. Después: 373, 12374–12442.
+- **Commit:** `64604d2`.
+- **Negativa:** C8a y C8b: FAIL → PASS.
+- **Controles:**
+  - C8c ($0 explícito = total completo): FAIL → PASS. En la base fallaba porque el campo `monto` no existía; su dinero ya era
+    correcto.
+  - C8d (reserva del 10 %) y C8e ($0, sin configurar, precio desconocido): PASS → PASS.
+- **Estado:** **CERRADO CON EVIDENCIA**.
+
+#### R21-AUD-09 — P0 — LA HUELLA DEL PLAN IGNORA AJUSTE E INDIVIDUALIZACIÓN
+- **Causa original:** `versionPlan` no incluía el ajuste, las porciones individuales ni el integrante.
+- **Nivel original:** aislado.
+- **Entrada:** R1 sintética, de 1.000 kcal y 80 g de proteína por unidad (aritmética, no una recomendación). Plan A con ajuste 1 y
+  plan B con ajuste 0,25.
+- **Observado en 3c5274c** (`p09_base_3c5274c.json`):
+  - la misma versión (`vtgkhhd-7`) para A y B, y B frente a A da cobertura null y ok true. **Reproducido.**
+  - Tampoco cambiaba la versión con porciones 1 → 0, con la comida individual de un integrante o de otro, ni con individual sí/no.
+    **Reproducido.**
+  - Cambiar la receta con el mismo id sí cambiaba la versión: no reproducido.
+- **Esperado:** versiones distintas. Se detecta la baja del 75 %. B no se aprueba. Reordenar las claves no cambia la versión.
+- **Causa raíz:** la huella se armaba con una lista parcial de campos.
+- **Corrección:** `canonComida` y `canonPlanValor` 12082, que incluyen todos los campos semánticos en forma canónica, y copias
+  independientes. Las tolerancias de 2 pp y 1 pp no cambiaron.
+- **Archivos:líneas.** Antes: 10487–10499, 10593–10639, 11342–11351 y 11426–11436. Después: 12082–12092.
+- **Commit:** `c94e066`.
+- **Negativa:** D9a, D9b, D9d y D9e: FAIL → PASS.
+- **Control:** D9c: PASS → PASS.
+- **Estado:** **CERRADO CON EVIDENCIA**.
+
+#### R21-AUD-10 — P0 — NUTRIENTES DESCONOCIDOS SE CONVIERTEN EN COBERTURA APROBADA
+- **Causa original:** los nulos se sumaban como 0. La comparación 0 contra 0 daba igualdad.
+- **Nivel original:** aislado.
+- **Entrada:** dos semanas con kcal y proteína null, y las variantes del mandato (`sondas/p10.js`).
+- **Observado en 3c5274c** (`p10_base_3c5274c.json`): cobertura true y ok true en cuatro casos. **Reproducido en los cuatro:**
+  - todo desconocido;
+  - la referencia incompleta;
+  - el perfil protegido con todo en 0 conocido;
+  - la meta manual 0.
+  
+  Los casos parciales ya se rechazaban, pero por una razón equivocada.
+- **Esperado:** cobertura y coberturaTitular null. ok false. La adecuación clínica siempre queda «no_validada» con el protocolo
+  apagado.
+- **Causa raíz:** no había un dato numérico estricto por dimensión.
+- **Corrección:**
+  - `nutDato` 1872 (desconocido, cero conocido, NaN, negativo o inválido);
+  - `contraRef` 11318;
+  - `adecuacionClinica: "no_validada"` 11362;
+  - `datosNutricionales` 12190.
+- **Recetario real** (`p10cat_recetario_base_3c5274c.json`): las 1.560 recetas tienen kcal y proteína completas. No hizo falta
+  corregir datos.
+- **Archivos:líneas.** Antes: 10605–10630, 11362–11380 y 11419–11436. Después: 1872, 11318–11367 y 12190–12292.
+- **Commit:** `028606d`.
+- **Negativa:** D10a, D10b y D10d: FAIL → PASS.
+- **Controles:** D10c y D10e: FAIL → PASS. En la base fallaban porque exigían los estados nuevos separados; el comportamiento ya era
+  correcto.
+- **Estado:** **CERRADO CON EVIDENCIA**.
+
+#### R21-AUD-11 — P0/P1 — CAMBIO DE PERFIL DURANTE DIÁLOGO Y AJUSTES DE HOGAR
+- **Causa original:**
+  - **P0:** `pasaMenuASemana` no revalidaba el titular justo antes de guardar.
+  - **P1:** el Diario mostraba «de 0» como meta de un protegido, y `porcionesConAjuste` aplicaba el factor del titular a otros
+    adultos.
+- **Nivel original:**
+  - P0: riesgo, sin reproducción de punta a punta.
+  - P1: análisis estático.
+- **Entrada:** dos pestañas reales de la misma cuenta. Con el diálogo «Menú de menor costo» abierto en A, la pestaña B cambia el
+  titular, una exclusión, el presupuesto o la semana. Después, clic real en A y recarga.
+- **Observado en 3c5274c** (`resultado_aud10e_base_3c5274c.json`, 5/14):
+  - Con el titular cambiado a 15 años, embarazo, lactancia o edad sin dato, o con un cambio de exclusión, presupuesto o semana, el
+    clic real **reemplaza** la semana con el menú de adulto (7 de 8 variantes). **Reproducido en integración.**
+  - La alergia nueva ya se rechazaba, y el cambio de cuenta ya bloqueaba la pestaña: no reproducidos.
+  - P1: «Diario y semanal» de un titular de 15 años dice «de 0». **Reproducido.**
+  - P1: el ajuste del titular pasa al otro adulto. **Reproducido.**
+  - La privacidad (no nombrar a la embarazada) ya era correcta: no reproducido; queda como control.
+- **Esperado:** revalidación atómica antes de guardar. Si el contexto cambió, se rechaza sin escribir nada. «Sin meta automática» en
+  vez de 0. El ajuste es solo del titular.
+- **Causa raíz:** el candidato se validaba al abrir el diálogo, no al confirmar. El ajuste se leía del titular para todo el hogar.
+- **Corrección:**
+  - `contextoDecision` 5294 y `revalidaContexto` 5298 en `pasaMenuASemana` 5307, que lee lo guardado por otra pestaña
+    (`absorbeOtraPestana`);
+  - `metaTxt` 12414;
+  - `porcionesConAjuste` 11144, que aplica el ajuste solo al titular.
+  - No se activó ningún protocolo.
+- **Archivos:líneas.**
+  - Antes: 2574–2577, 2666–2675, 4828–4837, 4860–4903, 9232 y 11685–11686.
+  - Después: 5294–5330, 11144 y 12414.
+- **Commit:** `7c73223`.
+- **P0, antes → después:** E11a-menor, E11a-embarazo, E11a-lactancia, E11a-edadSinDato, E11a-exclusion, E11a-presupuesto y
+  E11a-semana: FAIL → PASS. E11a-alergia y E11c (cuenta): PASS → PASS.
+- **P1, antes → después:** E11d y E11e: FAIL → PASS.
+- **Controles:** E11b (sin cambios, el clic sí pasa el menú) y E11f (privacidad).
+- **Revisión de semana importada:** cubierta por E11a-semana (la otra pestaña cambia la semana) y por AUD10D.D9e (semana guardada
+  usada con «Usar»).
+- **Riesgo:** D-AUD9-1 se resolvió así: el ajuste ya **no** pasa al resto del hogar, como pide el mandato. Si el propietario quiere
+  otra cosa, es una decisión suya (D-R21-06).
+- **Estado:** P0: **CERRADO CON EVIDENCIA**. P1: **CERRADO CON EVIDENCIA**; el alcance del ajuste (solo el titular) queda como D-R21-06 para el propietario.
+
+#### R21-AUD-12 — P0 — SINCRONIZACIÓN NORMAL NO CONSERVA MOMENTO DE RECEPCIÓN
+- **Causa original:** `sueltaFallo(undefined)` limpiaba la marca de fallo.
+- **Nivel original:** aislado.
+- **Entrada:** la respuesta se recibe en t=1000; un fallo nuevo ocurre en t=2000; la respuesta vieja se aplica en t=3000. Con
+  pestañas y equipos reales, barreras deterministas y sin relojes artificiales para ocultar la carrera.
+- **Observado en 3c5274c** (`resultado_aud10f_base_3c5274c.json`): 12a, 12c, 12d y 12e FAIL. **Reproducido.** 12b y 12f PASS (no
+  reproducidos; quedan como controles).
+- **Esperado:** solo una confirmación causal de la versión exacta, aplicada y guardada, suelta la marca.
+- **Causa raíz:** la marca no tenía identidad causal. Se soltaba por el reloj de pared o sin datos de origen.
+- **Corrección:**
+  - `fichaRecepcion` 1344, `cubreFallo` 1392 y `sueltaFallo` 1397;
+  - `aplicaSeccion` 8140 pasa la ficha;
+  - sin ficha, la marca no se suelta.
+- **Archivos:líneas.** Antes: 7688–7710, 7760–7786 y 7808–7825. Después: 1344–1400 y 8140–8170.
+- **Commit:** `dee362d`. La primera versión de la rama fallaba 12e; se corrigió con la ficha causal (`reproduccion/dbg12e_*`).
+- **Negativa:** 12a, 12c, 12d y 12e: FAIL → PASS. **Control:** 12f.
+- **Estado:** **CERRADO CON EVIDENCIA** en el entorno de prueba (dos equipos reales, servidor del repositorio sobre SQLite). Con D1 real de Cloudflare: **PENDIENTE EXTERNO**.
+
+#### R21-AUD-13 — P0 — MARCA DE FALLO Y MOMENTO SE GUARDAN POR SEPARADO
+- **Causa original:** `persisteFallo` escribía la lista y el momento en dos claves.
+- **Nivel original:** reproducción aislada.
+- **Entrada:** la del mandato, con fallos selectivos de UNA clave de `localStorage`.
+- **Observado en 3c5274c:** 13a, 13b y 13c FAIL. **Reproducido.** 13d (migración) y 13e (cuentas) PASS (no reproducidos).
+- **Esperado:** la marca y su momento son una unidad por cuenta y sección. Si no se puede guardar, se avisa y no se pierde.
+- **Corrección:** `escribeFalloUnidad` 1363 (una sola clave), migración conservadora y `avisoFalloSinGuardar`.
+- **Archivos:líneas.** Antes: 1287–1314. Después: 1340–1400.
+- **Commit:** `dee362d`.
+- **Negativa:** 13a, 13b y 13c: FAIL → PASS. **Controles:** 13d y 13e.
+- **Estado:** **CERRADO CON EVIDENCIA** en el entorno de prueba (fallos inyectados de `localStorage` en Chromium). En Safari y teléfonos: **PENDIENTE EXTERNO**.
+
+#### R21-AUD-14 — P0 — INTENCIÓN DE BORRADO SOLO EN MEMORIA ANTE FALLO DE ESCRITURA
+- **Causa original:** el borrado se aplicaba a los datos antes de guardar la intención (lápida).
+- **Nivel original:** análisis estático, pendiente de reproducción de punta a punta.
+- **Entrada:** la del mandato (L de 500 g ya sincronizado; falla solo la clave de la intención; recarga y reconexión), repetida con
+  receta, boleta, compromiso y comida del plan.
+- **Observado en 3c5274c:**
+  - 14a–14e FAIL: el lote, la receta, la boleta, el compromiso y la comida del plan **reviven** al reconectar. **Reproducido de
+    punta a punta.**
+  - 14f, 14g y 14h PASS (no reproducidos; controles).
+- **Esperado:** el registro no revive. Si no se puede asegurar el borrado, queda en conflicto visible.
+- **Corrección:** `anotaBorrado` 7443 escribe la intención **antes** que los datos. Si no puede, `reponeBorrado` 1107 deshace el
+  borrado y avisa.
+- **Archivos:líneas.** Antes: 1078–1089, 1241–1251 y 7074–7096. Después: 1107 y 7443.
+- **Commit:** `1703227`.
+- **Negativa:** 14a–14e: FAIL → PASS. **Controles:** 14f, 14g y 14h.
+- **No se declara D1 probado:** el servidor es el del repositorio sobre SQLite.
+- **Estado:** **CERRADO CON EVIDENCIA** en el entorno de prueba. Con D1 real: **PENDIENTE EXTERNO**.
+
+#### R21-AUD-15 — P0 — COTIZACIÓN MEMORIZADA IGNORA CAMBIO DE FECHA Y VENCIMIENTO
+- **Causa original:** la clave de `COMPRA_MEMO` no tenía el día civil.
+- **Nivel original:** ejecución aislada.
+- **Entrada:** 4 de enero de 2027, 100 g de arroz, un lote que vence el 10 y reposición a $500. Se avanza al 11 sin editar el plan y
+  sin vaciar memorias.
+- **Observado en 3c5274c** (`resultado_aud10g_base_3c5274c.json`):
+  - por la ruta normal (15a: la pestaña «despierta») **no se reproduce**: `alineaFechaHoy` ya redibujaba;
+  - 15h (la primera consulta llega sin «despertar», p. ej. desde un temporizador): la memoria devuelve $0. **Reproducido.**
+  - 15d (el diario mira otro día): **reproducido.**
+  - No reproducidos: 15b, 15c, 15e y los controles 15f y 15g.
+- **Esperado:** el lote vencido no cubre la demanda posterior: $500.
+- **Corrección:**
+  - `compraEstimadaSemana` 2639: la clave lleva `hoyISO()` y el lunes de la semana mirada;
+  - `alineaFechaHoy` 2037 también alinea el día del diario.
+  - Se revisaron `SEG_MEMO`, `IR_MEMO` y `ENVASE_CACHE`: no dependen de la fecha. `CAL_MEMO` nunca se declara (deuda menor).
+- **Archivos:líneas.** Antes: 1871–1887, 2463–2474 y 2802–2810. Después: 2037 y 2639.
+- **Commit:** `6ea3794`.
+- **Negativa:** 15h y 15d: FAIL → PASS.
+- **Controles:** 15a, 15b, 15c, 15e, 15f y 15g: PASS → PASS.
+- **Mutante M91a** (quitar el día de la clave): equivalente. La compra solo depende del lunes de la semana y de la fecha de cada
+  comida (17.5).
+- **Estado:** **CERRADO CON EVIDENCIA** (15h y 15d; la ruta normal 15a no se reprodujo en la base).
+
+#### R21-AUD-16 — P1 — FORMULARIO ABIERTO ANTES DE MEDIANOCHE PUEDE GUARDAR EN FECHA INCORRECTA
+- **Causa original:** el formulario no fijaba la fecha que mostraba.
+- **Nivel original:** escenario de riesgo pendiente de reproducción integral.
+- **Entrada:** el formulario «Agregar lo que comí» se abre el 4 de enero a las 23:58 y se guarda el 5 a las 00:05, sin navegar. Más
+  fin de año, cambio de hora en Chile, fecha elegida, gasto y pago.
+- **Observado en 3c5274c:**
+  - 16a (se anotaba el 5 sin aviso), 16b (fin de año), 16e (gasto con la fecha a la vista) y 16g (diario en «Hoy») FAIL.
+    **Reproducido.**
+  - No reproducidos: 16c (la fecha elegida ya se conservaba), 16d y 16f (un pago del 31/01 a las 22:30 ya quedaba en enero).
+- **Esperado:** una fecha elegida se conserva. Si «hoy» cambia con el formulario abierto, se pregunta. El registro se guarda una sola
+  vez.
+- **Corrección:** `modalAnotaEnFecha` 2084 y `preguntaDiaModal` 2089. El formulario recuerda el día en que se abrió y pregunta si
+  cambió. No se agregó ningún calendario.
+- **Archivos:líneas.** Antes: 1910 y 2367–2373. Después: 2037–2100.
+- **Commit:** `2082cfd`.
+- **Negativa:** 16a, 16b, 16e y 16g: FAIL → PASS. **Controles:** 16c, 16d y 16f.
+- **Estado:** **CERRADO CON EVIDENCIA**.
+
+#### R21-AUD-17 — P1 — DOS MUTANTES SOBREVIVIENTES NO SON EQUIVALENTES
+- **Causa original:** M32a y M47a sobrevivían porque ninguna prueba los distinguía. M33a se declaró equivalente solo porque
+  sobrevivía.
+- **Nivel original:** resultado de la prueba de mutación de la auditoría 9.
+- **Observado en 3c5274c:**
+  - M32a y M47a sobreviven a AUD9A y AUD9B. **Reproducido.**
+  - Con la entrada del auditor para M47a (100 → 80, más 20 consumidos), el mutante ya da 60/60 en el código final: la cantidad se
+    recalcula desde los consumos (R21-AUD-06).
+  - El caso que distingue M47a es el lote con historial (17g/17h).
+- **Corrección (pruebas, no código):**
+  - AUD10H.17a (M32a);
+  - 17e/17f (entrada del auditor, conservada);
+  - 17g y 17h (M47a con historial);
+  - 17b, 17c y 17d (M33a ampliado, más R21-NEW-03);
+  - mutantes nuevos M78–M95c, uno por cada R21 crítico, y M96–M96e para R21-NEW-06.
+- **Commits:** `a02e4ba` (R21-NEW-03), `5e10d13`, `969a37c`, `aafe390` (M96–M96e), `c443fbe` (corrida definitiva) y `a0c8165` (M47b,
+  limpiezas).
+- **Resultado** (corrida definitiva sobre el HTML final `a0b37a5e…`, `mutacion/resultado_final_a0b37a5e.txt`): 49/53 detectados.
+  Los 4 sobrevivientes (M33a, M91a, M44v2 y M94b) son los mismos de la corrida anterior y son equivalentes, cada uno con su
+  justificación (17.5). Ninguno rompe el arranque (0 ERROR_EJECUCION).
+- **Corrida histórica definitiva y M47b** (cierre): los 82 mutantes de las auditorías 6, 7 y 9 sobre el HTML final dan los mismos
+  resultados que sobre `840442c9…` salvo **M47b**, que pasó de detectado a sobrevive. No es equivalente (pierde sin aviso el
+  vencimiento que puso el otro equipo). Su prueba original, AUD9B.11e, lo detecta solo cuando gana A el desempate de sellos, que
+  usa un identificador de equipo aleatorio: reproducido con el mismo HTML mutado (FAIL, PASS, PASS). Se agregaron AUD10H.17i-ganaA,
+  17i-ganaB y 17j, con lo esperado escrito antes de correr: con M47b fallan 17i-ganaA y 17j en 2 de 2 corridas; sin mutante, 13/13
+  en la final (2 corridas) y 11/13 en la base (solo las negativas de R21-NEW-03). AUD9B.11e no se cambió. Commit `a0c8165`.
+- **Auditoría de independencia de las pruebas** (17.4.3): las 13 suites con las 390 limpiezas manuales de memoria neutralizadas en
+  78 archivos de prueba dan las 1.794 comprobaciones iguales a la tercera pasada (0 distintas). Ninguna prueba pasa gracias a una
+  limpieza manual.
+- **Rutas cubiertas:** los dos mutantes del auditor (M32a, M47a) con entrada propia y con la del auditor; M33a ampliado a frases,
+  sinónimos y varias restricciones; un mutante por cada R21 crítico; los 82 históricos sin cambiarlos; M47b con los dos ganadores
+  del desempate; suites ronda3–ronda14, matriz y pytest completas en tres pasadas; las mismas suites sin limpiezas de memoria.
+- **Riesgos:** los 4 equivalentes dependen de la lectura del motor actual (si cambia, hay que volver a mirarlos); otras pruebas de
+  dos equipos que no fijan el desempate pueden detectar un mutante solo a veces (M43 por 11a, M83 por B6i, M89 por 12e: los tres se
+  detectan siempre por otras pruebas).
+- **Estado:** **CERRADO CON EVIDENCIA**. Los dos mutantes del mandato se detectan con pruebas de comportamiento; los que sobreviven
+  tienen una justificación que no es «sobrevive»; el único FAIL esporádico (M47b) está explicado, reproducido y cubierto.
+
+#### R21-AUD-18 — P2 — EXPLORAR SE RECALCULA TRAS CUALQUIER GUARDADO
+- **Causa original:** la memoria de Explorar se indexaba con la versión global de los datos.
+- **Nivel original:** medición en el entorno de prueba de la auditoría 9.
+- **Observado en 3c5274c** (`rendimiento/corrida1_*`): después de un guardado que no afecta Explorar, p50 1.589 ms (se rehace todo).
+  **Reproducido.**
+- **Esperado:** un cambio que no afecta no recalcula. Uno que sí, invalida de inmediato. La seguridad prima.
+- **Corrección:**
+  - dependencias explícitas: `depsExp` 4133, `hashExp` 4131, `memExp` 4145 e `infoExp` 4157;
+  - la seguridad va separada de los filtros y del costo;
+  - las memorias están acotadas y llevan la cuenta;
+  - R21-NEW-05: memorias de lectura de textos (`ingWDe` 10985, `lecturaPasos` 10975, `compuestoTabla`), que se vacían al cambiar
+    de cuenta (`vaciaMemoriasTexto` 1466).
+- **Commits:** `badf0bd` y `d27a09c`.
+- **Pruebas:** AUD10I.18a–18n (16 verificaciones). Cada resultado se compara con un oráculo sin memoria. Se conservan AUD9E.21a/b y
+  AUD9-N4.
+- **Rendimiento** (17.7, corrida alternada sobre el HTML final): Explorar tras un guardado que no lo afecta, p50 1.411 → 8 ms; tras
+  uno que sí, 1.566 → 987 ms (recalcula); en frío 1.592 → 1.344 ms; semana de 7 integrantes 6.111 → 5.159 ms. La regresión propia
+  R21-NEW-05 de la versión intermedia ya no aparece. Costo: unos 5 MB más de memoria (+12 %).
+- **Rutas cubiertas:** guardados que no afectan (diario, plan, pago, compra, vencimiento, etiqueta de un alimento propio sin cambiar su
+  nombre, precio y oferta propios); cambios relevantes con y sin guardar; filtros; importar respaldo; sincronización; cambio de cuenta; ediciones en el mismo
+  objeto.
+- **Riesgos:** medido solo en el Chromium del contenedor; los teléfonos (tiempo y memoria) quedan PENDIENTE EXTERNO. La memoria extra
+  puede pesar en teléfonos con poca memoria.
+- **Estado:** **CERRADO CON EVIDENCIA** en el entorno de prueba. Medición en teléfonos: PENDIENTE EXTERNO (no se ejecutó).
+
+
+### 17.3 Resultados crudos, comandos y entorno (Bloque B del mandato)
+
+Entorno de todas las corridas: este contenedor (Linux, 4 CPU), Node del contenedor, Chromium 158.0.8127.36 de Playwright, Python con
+pytest, servidor del repositorio (`worker/index.js`) sobre SQLite en memoria. No hay semillas aleatorias: las pruebas usan datos
+fijos y barreras deterministas (`h.ronda`, `dosEquipos`), sin relojes artificiales para ocultar carreras. **Nada se ejecutó en
+teléfonos, Safari, lectores de pantalla ni D1 real** (17.9).
+
+| Qué | Comando | Resultado crudo | HTML | Fecha (UTC) | Duración |
+|---|---|---|---|---|---|
+| Regresión completa, primera pasada (pruebas de `969a37c`) | `bash qa/fase3/regresion_r14/auditoria_10/herramientas/regresion_completa.sh qa/fase3/regresion_r14/auditoria_10/regresion_final <base>/app <base>/worker/index.js 3` | `regresion_final/` (`resultado_*.json`, `*.log`, `pytest.log`, `resumen.txt`, `conteos_primera_pasada.txt`) | `840442c9…` al inicio y al final | 2026-12-30 02:12:31 → 02:41:27 | 1.736 s |
+| Segunda pasada, final | `bash …/herramientas/segunda_pasada.sh …/regresion_final/segunda_pasada - - 3 ronda14 ronda12 ronda8 ronda9 ronda7 ronda6` | `regresion_final/segunda_pasada/` | `840442c9…` | 02:42:51 → 02:55:43 | 772 s |
+| Segunda pasada, base | `bash …/herramientas/segunda_pasada.sh …/segunda_pasada_base <base>/app <base>/worker/index.js 3 ronda12 ronda8 ronda9 ronda7 ronda6` | `regresion_final/segunda_pasada_base/` | `13e8e3a2…` | 02:55:43 → 03:08:00 | 737 s |
+| **Tercera pasada (definitiva)** | `bash …/herramientas/regresion_completa.sh …/regresion_final/tercera_pasada <base>/app <base>/worker/index.js 3` | `regresion_final/tercera_pasada/`, `conteos_tercera_pasada.txt` | `a0b37a5e…` al inicio y al final | 2026-12-30 03:31:04 → 03:59:11 | 1.687 s |
+| ronda14 completa con las pruebas finales (final y base, a la vez) | `node qa/fase3/ronda14.mjs --salida=…` y `… --app=<base>/app --worker=<base>/worker/index.js …` | `regresion_final/ronda14_pruebas_finales/` | `a0b37a5e…` y `13e8e3a2…` | 2026-12-30 04:47:00 → 04:59:54 | 757 s y 774 s |
+| Pruebas sin limpiezas de memoria | 17.4.3 | `limpiezas_memoria/` | `a0b37a5e…` | 2026-12-30 04:17:02 → 04:36:25 | 1.162 s |
+| Mutación, definitiva (53) | `bash qa/fase3/regresion_r14/auditoria_10/mutacion/corre.sh <tmp> 3` | `mutacion/resultado_final_a0b37a5e.txt`, `metricas_mutantes_a0b37a5e.txt` | mutantes de `a0b37a5e…` | 2026-12-30 03:59:11 → 04:07:36 | 505 s |
+| Mutación histórica, definitiva (82) | `bash qa/fase3/regresion_r14/auditoria_10/mutacion/historicas.sh <tmp> 3` | `mutacion/resultado_historicas_a0b37a5e.txt` | mutantes de `a0b37a5e…` | 2026-12-30 04:07:36 → 04:17:02 | 566 s |
+| M47b: reproducción y pruebas nuevas | `node qa/fase3/ronda14.mjs --solo=AUD9B-R20` (×3) y `--solo=AUD10H-R14` (×2) con el HTML mutado; `--solo=AUD10H-R14` en la final (×2) y la base | `reproduccion/salidas/m47b_*.json`, `aud10h_*.json` | mutante M47b de `a0b37a5e…`; final; base | 2026-12-30 04:22 → 04:37 | — |
+| Mutación, corridas anteriores (se conservan) | `corre.sh` / `historicas.sh` | `mutacion/resultado_final.txt` (47), `resultado_primera_corrida.txt` (46), `resultado_historicas.txt`, `resultado_new06.txt`, `salidas/` | `840442c9…` y versiones intermedias | ver `mutacion/LEEME.md` | — |
+| Rendimiento | `bash qa/fase3/regresion_r14/auditoria_10/rendimiento/corre.sh <base>/app <base>/worker/index.js app <salida> 5` | `rendimiento/corrida1_R21-18_antes_de_NEW-05/`, `rendimiento/corrida2_final/` | base y final alternados | corrida 2 (final): 2026-12-30 04:36:25 → 04:44:21; PF10/PM10: 04:44:21 → 04:45:34 | 476 s + 73 s |
+
+`<base>` es una copia de `app/` y `worker/` de `3c5274c` sacada con `git archive`, con el mismo HTML `13e8e3a2…` del mandato.
+
+Primera falla de cada prueba nueva: todas fallaron por primera vez sobre la base, en su commit (17.2, columna «negativa antes →
+después»). Las que fallaron primero en la RAMA están en 17.6 (regresiones propias) y en 17.4.2 (controles históricos).
+
+### 17.4 Regresión histórica (Bloque C del mandato)
+
+#### 17.4.1 Línea base declarada por el mandato, verificada en archivos
+
+| Suite | Mandato | Archivo verificado | Coincide |
+|---|---|---|---|
+| Auditoría 9, comprobaciones nuevas | 89/89 | `qa/fase3/regresion_r14/auditoria_9/` (AUD9A 26, AUD9B 29, AUD9C 16, AUD9D 11, AUD9E 7) | sí |
+| ronda14 | 393 PASS + 1 NO_APLICA | `qa/fase3/regresion_r14/auditoria_9/regresion_final/resultado_ronda14.json` | sí |
+| pytest | 93 PASS + 1 omitida | `qa/fase3/regresion_r14/auditoria_9/regresion_final/pytest.log` | sí |
+| matriz | 26 PASS, 2 FAIL (C01/C02), 5 NOT_RUN, 1 BLOCKED | `…/auditoria_9/regresion_final/resultado_matriz.json` | sí |
+| Mutación | 49/52 detectados | `docs/RONDA14_REGISTRO.md` §16.5 | sí (la auditoría 9 contó 52 con NO_APLICA aparte; ver 17.5) |
+
+Verificación: `node qa/fase3/regresion_r14/auditoria_10/herramientas/resume_regresion.mjs qa/fase3/regresion_r14/auditoria_9/regresion_final`
+(todas las suites con HTML `13e8e3a2…`) y el conteo de los grupos AUD9* dentro de su `resultado_ronda14.json` (26 + 29 + 16 + 11 + 7 = 89,
+todas PASS). Estos números son históricos: no se presentan como ejecuciones nuevas.
+
+#### 17.4.2 Ejecución nueva, por suite
+
+| Suite | Auditoría 9 (final) | Primera pasada (`840442c9…`) | Segunda pasada (`840442c9…`) | Segunda pasada (base 3c5274c) | **Tercera pasada (final `a0b37a5e…`)** |
+|---|---|---|---|---|---|
+| matriz | 26 / 2 FAIL / 5 NR / 1 B | 26 / 2 FAIL (C01, C02) / 5 NR / 1 B | — | — | 26 / 2 FAIL (C01, C02) / 5 NR / 1 B |
+| ronda3 | 100 / 1 NR / 1 B | 100 / 0 / 1 NR / 1 B | — | — | 100 / 0 / 1 NR / 1 B |
+| ronda4 | 82 / 4 NR / 1 B | 82 / 0 / 4 NR / 1 B | — | — | 82 / 0 / 4 NR / 1 B |
+| ronda5 | 53 / 1 NR / 1 B | 53 / 0 / 1 NR / 1 B | — | — | 53 / 0 / 1 NR / 1 B |
+| ronda6 | 78 / 3 B | 76 / **2 FAIL** / 3 B | **80** / 0 / 3 B | 78 / 2 FAIL (las 2 negativas nuevas) / 3 B | **80** / 0 / 3 B |
+| ronda7 | 111 / 1 B | 109 / **2 FAIL** / 1 B | **113** / 0 / 1 B | 111 / 2 FAIL (negativas nuevas) / 1 B | **113** / 0 / 1 B |
+| ronda8 | 288 / 1 B / 3 NA / 1 AUSENTE | 287 / **1 FAIL** / 1 B / 3 NA / 1 AUS | **289** / 0 / 1 B / 3 NA / 1 AUS | 288 / 1 FAIL (negativa nueva) / 1 B / 3 NA / 1 AUS | **289** / 0 / 1 B / 3 NA / 1 AUS |
+| ronda9 | 55 | 53 / **2 FAIL** | **56** / 0 | 55 / 1 FAIL (negativa nueva) | **56** / 0 |
+| ronda10 | 71 | 71 | — | — | 71 |
+| ronda11 | 65 | 65 | — | — | 65 |
+| ronda12 | 159 / 1 NA | 158 / **1 FAIL** / 1 NA | **159** / 0 / 1 NA | 158 / 1 FAIL (B.3 con la clave nueva `conserva`: la base da «compatible») / 1 NA | **159** / 0 / 1 NA |
+| ronda13 | 139 / 1 NR | 139 / 1 NR | — | — | 139 / 1 NR |
+| ronda14 | 393 / 1 NA | 527 / 0 / 1 NA | **531** / 0 / 1 NA | `ronda14_antes`: 435 / 92 FAIL / 1 NA (con AUD10A de 25) | **532** / 0 / 1 NA (con A5g); `ronda14_antes`: 435 / 97 FAIL / 1 NA |
+| pytest | 93 + 1 omitida | 93 + 1 omitida (331 s) | — | — | 93 + 1 omitida (281 s) |
+
+(PASS / FAIL / NOT_RUN / BLOCKED / NO_APLICA / AUSENTE; «—» = no se volvió a correr en esa pasada porque ni la suite ni la app
+cambiaron. La tercera pasada repite TODO sobre el HTML final, después de R21-NEW-06; es la que vale para el estado final.)
+
+**Los 8 FAIL de la primera pasada** (fuera de C01/C02) eran controles positivos cuyo dato de prueba era el defecto que el auditor
+marcó: una oferta sin tamaño que heredaba el envase revisado (R21-AUD-03: ETQ-R9 «control» y «caso 10b», ALE-R6 R5-05, ALE-R7
+R6-04, ALI-R8 R7-03 memoria) y la primera entrada «Tomate…» del catálogo, que es pasta en conserva (R21-AUD-02: ALE-R6 R5-05 tomate,
+ALE-R7 R6-03, ETQ-R12 B.3). Se reprodujeron en la base y en la final con sondas (`reproduccion/sondas/hist_*.js`, salidas
+`reproduccion/salidas/hist_*`). No son regresiones de la app: son la consecuencia buscada de R21-AUD-02 y 03. El cambio de cada
+prueba, uno por uno, y por qué no rebaja nada, está en `CAMBIOS_PRUEBAS_HISTORICAS.md` (sección «Regresión final») y en
+`cambios_pruebas_historicas_cierre.diff`. La columna de la base confirma la lectura: con las pruebas corregidas, los controles pasan
+también en `3c5274c` y solo fallan las negativas nuevas, que muestran el defecto original.
+
+**Ninguna prueba histórica se perdió**: cada suite tiene en la final al menos tantas comprobaciones PASS como en la auditoría 9, y
+las que cambiaron suman una negativa nueva cada una.
+
+#### 17.4.3 Pruebas sin limpiezas artificiales de memoria (R21-AUD-17)
+
+Qué se probó: si alguna prueba pasa SOLO porque vacía a mano las memorias de la app antes de mirar. Si fuera así, la memoria de la
+app guardaría un resultado viejo que la persona sí vería, y la prueba lo ocultaría. Eso lo prohíbe el mandato en R21-AUD-17: «limpiar
+memorias para evitar la condición».
+
+Método:
+1. Una copia aparte del repositorio (git worktree en el commit `aafe390`, HTML `a0b37a5e…` idéntico al final; `cmp` lo confirma).
+2. En las pruebas de esa copia, y solo ahí, cada limpieza manual de memoria se reemplazó por `void 0` (no hace nada):
+   249 `COMPRA_MEMO = null`, 134 `SEG_MEMO.clear()` y 7 `ASIG_MEMO = null`, en 78 archivos (lista en
+   `limpiezas_memoria/archivos.txt`, diff completo en `limpiezas_memoria/neutralizacion.diff`). La app no se tocó: sus propias
+   limpiezas (al guardar, al cambiar de cuenta) siguen funcionando.
+3. Se corrieron todas las suites del navegador (matriz y ronda3–ronda14) sobre esa copia. pytest no tiene limpiezas de memoria.
+4. Se compara, comprobación por comprobación, con la tercera pasada normal (`regresion_final/tercera_pasada/`).
+
+Resultado (2026-12-30 04:17:02 → 04:36:25, 1.162 s, 3 suites en paralelo; `limpiezas_memoria/resultados/`): las 1.794
+comprobaciones de las 13 suites dan **la misma clase** que en la tercera pasada normal, una por una: 0 distintas, 0 que falten, 0
+nuevas (`limpiezas_memoria/comparacion_normal_vs_sin_limpiezas.txt`, hecho con `herramientas/compara_pasadas.mjs`). Totales: PASS
+1.765 · FAIL 2 (C01, C02) · NOT_RUN 12 · BLOCKED 9 · NO_APLICA 5 · AUSENTE 1, iguales a la normal.
+
+Conclusión: ninguna prueba de la regresión pasa gracias a una limpieza manual de memoria. Las limpiezas que tienen las pruebas son
+redundantes con las que hace la app al guardar. Lo que esto NO prueba: no recorre combinaciones que ninguna prueba ejecuta; para
+eso están las comparaciones con un cálculo sin memoria de AUD10I (18a–18n).
+
+Quedan 46 apariciones de esas tres limpiezas en 21 archivos que las suites NO ejecutan (ningún ejecutor de suites los carga; se
+comprobó con `grep`): 7 diffs o parches de documentación, 2 herramientas en Python (`mutantes.py`, `sin_memorias.py` de la
+auditoría 9) y 12 sondas de evidencia que se corren aparte con `sonda.sh`. No se tocaron.
+
+La comprobación se corrió sobre las pruebas de `aafe390`. Las tres comprobaciones agregadas después en AUD10H (17i-ganaA, 17i-ganaB y
+17j, por M47b) no tienen ninguna limpieza manual de memoria.
+
+Archivos: `qa/fase3/regresion_r14/auditoria_10/limpiezas_memoria/` (LEEME, lista, diff, resultados crudos y comparación).
+
+
+### 17.5 Mutantes (Bloque D del mandato, primera parte)
+
+Detalle completo en `qa/fase3/regresion_r14/auditoria_10/mutacion/LEEME.md`; resultados crudos en `mutacion/resultado_*.txt` y
+`mutacion/salidas/`. Cada mutante es un cambio de texto del HTML final que deshace UNA corrección. Se corre el grupo de pruebas que
+la protege; «DETECTADO» = al menos una verificación de COMPORTAMIENTO falla (nunca una búsqueda de texto en el código).
+
+| Corrida | Mutantes | DETECTADO | SOBREVIVE | ERROR_EJECUCION | NO_APLICA |
+|---|---|---|---|---|---|
+| Esta ronda, primera corrida (antes de A1g, 17g/17h y 18n; HTML intermedio) | 46 | 39 | 7 | 0 | 0 |
+| Esta ronda, final sobre `840442c9…` (M94c y M95c en su grupo correcto) | 47 | 43 | 4 | 0 | 0 |
+| **Esta ronda, definitiva sobre `a0b37a5e…`** (incluye M96–M96e de R21-NEW-06) | **53** | **49** | **4** | 0 | 0 |
+| M47b (auditoría 9) agregado a esta ronda con el grupo AUD10H-R14, corrido aparte (2 corridas) | 1 | 1 | 0 | 0 | 0 |
+| Históricos de la auditoría 6 sobre `840442c9…` / sobre `a0b37a5e…` | 17 | 8 / 8 | 2 / 2 | 0 | 7 |
+| Históricos de la auditoría 7, ídem | 13 | 8 / 8 | 0 / 0 | 0 | 5 |
+| Históricos de la auditoría 9, ídem | 52 | 37 / **36** | 4 / **5** | 0 | 11 |
+
+Comparación con la línea base del mandato (auditoría 9: 49/52 detectados): los 52 mutantes de entonces, corridos de nuevo contra el
+HTML final `a0b37a5e…`, dan 36 DETECTADO, 5 SOBREVIVE y 11 NO_APLICA (el texto que mutaban ya no existe porque esta ronda
+reescribió esa función; se portaron como «v2» los que corresponde, ver `CAMBIOS_PRUEBAS_HISTORICAS.md`, bloque G). Sobre
+`840442c9…` dieron 37/4/11; la diferencia es M47b, explicada abajo. La corrida histórica usa solo el grupo ORIGINAL de cada mutante,
+sin cambiarlo: por eso M32a, M33a, M47a, M47b, M54 (auditoría 9) y M04, M15 (auditoría 6) siguen ahí como SOBREVIVE, aunque varios
+los detectan las pruebas nuevas de esta ronda (abajo).
+
+**Mutantes no detectados y su explicación** (ninguno sin explicar):
+
+| Mutante | Qué deshace | Por qué sobrevive | Clasificación |
+|---|---|---|---|
+| M33a `reglaRedundante` (aud. 9) | La regla «choclo cremoso» → «choclo estilo cremoso» | Una regla posterior de la misma lista ya separa «cremoso» del alimento en cualquier frase con «choclo». Diferencial de 450 veredictos (frases, mayúsculas, tildes, plurales, sinónimos, negaciones, varias restricciones): 0 diferencias (`reproduccion/sondas/m33a.js`) | Equivalente por dominio |
+| M91a `compraSinDia` | El día civil de hoy en la clave de la compra (queda el lunes de la semana mirada) | Los vencimientos se comparan con la fecha de CADA comida; el total no tiene precios por día. Si la semana mirada sigue a hoy, el lunes cambia igual (`mutacion/sondas/m91a_*`) | Equivalente con el motor actual |
+| M94b `firmaSinCuenta` | La cuenta en la firma de Explorar | `vaciaMemoriasTexto()` en `cambiaDueno` ya vacía Explorar al cambiar de cuenta. El mutante doble M94c (sin la cuenta y sin el vaciado) sí se detecta (AUD10I.18m) | Defensa redundante |
+| M44v2 `sinDisputa` (aud. 9, portado) | `disputaLoteG` | La función quedó sin llamadas desde R21-AUD-06 (código muerto) | Equivalente; deuda: borrarla en una limpieza |
+| M47b `nuloEsCambio` (aud. 9, histórico) | Un campo ausente y uno en `null` vuelven a ser «distintos» en la unión de tres vías | **No es equivalente**: pierde sin aviso el vencimiento que puso el otro equipo. AUD9B.11e lo detecta solo si gana A el desempate de sellos iguales, que usa el identificador de equipo, aleatorio (corridas: detectado, detectado, sobrevive; repetición controlada con el mismo HTML mutado: FAIL, PASS, PASS) | Se agregaron AUD10H.17i-ganaA/ganaB (desempate fijado en los dos sentidos) y 17j (unión directa en los dos órdenes): detectado en 2 de 2 corridas. AUD9B.11e no se cambió |
+| M54 `revalidaPierdeSinPrecio` (aud. 9, histórico) | El «sin precio» guardado al revalidar | `textoResumenPlan` recalcula «sin precio» en vivo desde R20-AUD-17; el dato guardado solo se usa si ese recálculo lanza un error. Ya sobrevivía con el HTML y las pruebas de 3c5274c | Equivalente en uso normal; riesgo S-R21-01 |
+
+Los que sobrevivían en la auditoría 9 y ahora se detectan: M32a (AUD10H.17a), M47a (AUD10H.17g y 17h, con un lote que ya trae
+historial; con la entrada del auditor, 100 → 80 y 20 consumidos, el mutante da el mismo 60/60 porque la cantidad se recalcula desde
+los consumos), M04 (AUD10A.A1d) y M15 (AUD10I.18f). M47b se detecta ahora siempre con AUD10H.17i/17j (arriba).
+
+También varió, sin cambiar su clasificación, M43: detectado en las dos corridas, antes por AUD9B.11a, 11b y 11d y ahora por 11b y
+11d. AUD9B.11a depende del mismo desempate al azar (lo dice su propio comentario); 11b y 11d unen en los dos órdenes.
+
+**Variación entre corridas, solo con el mutante puesto:** M83 hizo fallar AUD10.B6i en la primera corrida y no en la final; M89 hizo
+fallar AUD10F.12e en la primera y no en la final. Lo que esos mutantes rompen es justamente la independencia del orden (M83 pierde
+una base; M89 suelta la marca sin la ficha), así que con dos equipos reales el resultado del mutante depende de qué copia llega
+primero, y ese orden lo decide el arnés. Los dos se detectan en las dos corridas por otras pruebas (M83: B6b, B6c, B6k; M89: 12a,
+12b, 12c, 13a, 13b). Sin mutante, B6i y 12e pasan en todas las corridas registradas (primera y segunda pasada de la regresión, y
+las corridas de bloque).
+
+
+### 17.6 Regresiones propias, sospechas y casos no reproducidos (Bloque E del mandato)
+
+**Regresiones o defectos propios (IDs R21-NEW), todos con entrada, solución y prueba negativa:**
+
+| ID | Tipo | Entrada | Observado | Solución | Prueba negativa | Commit |
+|---|---|---|---|---|---|---|
+| R21-NEW-01 | Regresión propia (bloque A, antes del commit) | La ficha propia de un alimento (sin oferta) con su envase revisado | La primera versión de R21-AUD-03 también le quitaba la presentación a la ficha propia: AUD6C pasó a FAIL | El motor distingue la ficha propia (conserva su presentación) de una oferta que no publica tamaño | AUD6C.C1/C1c/C3b (históricas) y AUD10A.A3 | `ef51f86` |
+| R21-NEW-02 | Regresión propia (bloque B) | Lote con la disputa cerrada y el saldo confirmado | La despensa decía «cantidad por revisar; no se usa como disponible» | El texto lee el estado real de la disputa | AUD10B.10c y la despensa en AUD10B | `82d2602` |
+| R21-NEW-03 | Defecto ANTERIOR a esta ronda, encontrado al construir AUD10H | Alergia o exclusión a «maíz» y una receta con «choclo» (también frutilla/fresa, palta/aguacate, cerdo/chancho, maní/cacahuate, soya/soja, sésamo/ajonjolí…) | 3c5274c: la receta quedaba compatible | `MISMO_ALIMENTO` y `DERIVADO_ALIMENTO`; `palAlergia`, `palExcluye` y `conocidaR` usan los sinónimos | AUD10H.17b y 17d: FAIL en 3c5274c → PASS | `a02e4ba` |
+| R21-NEW-04 | Regresión propia de las pruebas (pytest no se corrió tras el bloque A) | `pytest tests/` | 5 pruebas dejaron de correr o de pasar: el bloque del motor superó el máximo de un argumento de Linux; dos recetas de prueba vacías ya no son compatibles (R21-AUD-05); `nutDato` fuera del bloque | Código por la entrada estándar; se exige el motivo «receta vacía»; se agrega la línea de la app | pytest 93 + 1 omitida (= línea base) | `879fe71` |
+| R21-NEW-06 | **P0.** Corrección incompleta propia de R21-AUD-05, hallada al revisar el motor en el cierre | Alergia a la leche; receta con solo zanahoria declarada y el paso «Cocina sin tapa y agrega 100 ml de leche» (también «No agregues sal, agrega leche», «Sirve sin hielo, con queso rallado», «Forma 12 galletas y agrega queso», «Revuelve sin parar agregando la leche», «No uses leche entera, usa leche descremada») | `840442c9…`: compatible, sin motivos. La negación (o la «forma») valía para todo lo que seguía en el segmento, que solo se cortaba en punto, punto y coma, dos puntos o «pero / luego / después»; y de cada palabra se miraba solo su primera aparición | `negacionAlcanza`: la negación alcanza solo hasta el fin de su frase (coma, paréntesis, «y», «e», «con», «sino», «mientras», «cuando»), solo hasta 3 palabras y no más allá de un gerundio que abre otra acción ni de «por»; `FORMA_OBJETO`: la forma solo cubre su objeto (y su lista de formas entre paréntesis); `todasPalabraPaso`: todas las apariciones. Mismos 20.280 veredictos en el recetario que antes de la corrección | AUD10.A5g (17 negativas, 13 controles, ruta al plan): 3c5274c FAIL, `840442c9…` FAIL, final PASS; mutantes M96, M96a–e detectados | `aafe390` |
+| R21-NEW-05 | Regresión propia de rendimiento (medida) | Explorar en frío y semana de 7 integrantes | Con R21-AUD-05, p50 1.799 → 2.925 ms y 7.401 → 10.891 ms | Memorias de lectura de textos acotadas, por texto exacto, vaciadas al cambiar de cuenta; misma huella del veredicto en 5 hogares × 1.560 recetas | AUD10I.18k, 18l, 18m, 18n-AB/BA (memoria) y la medición 17.7 | `d27a09c` |
+
+Historial de fallos que NO eran regresiones de la app: los 8 FAIL de la primera pasada de la regresión final (17.4.2), y la primera
+versión de AUD10F.12e en la rama (`reproduccion/dbg12e_*`), que llevó a la ficha causal de R21-AUD-12.
+
+**Sospechas aún no reproducidas** (no son defectos confirmados ni casos aprobados):
+
+| ID | Sospecha | Por qué no está confirmada | Plan de investigación |
+|---|---|---|---|
+| S-R21-01 | Si el recálculo en vivo de «sin precio» lanza un error, el resumen del plan usaría el dato guardado (M54) | No se encontró una entrada real que haga fallar el recálculo | Inyectar un error en `textoResumenPlan` y ver qué muestra el resumen; si muestra un total como definitivo, es P1 |
+| S-R21-02 | Lectura de los pasos: (a) un alimento nombrado con una palabra que el vocabulario de la app no conoce no se detecta; (b) una frase con una negación lejana o sin separadores («sin tapa agrega leche», sin «y» ni coma) depende del límite de 3 palabras | La lectura no depende de un verbo (cualquier alimento nombrado cuenta, salvo una negación cercana de su frase); R21-NEW-06 mostró que el alcance de la negación era la parte frágil. Se probaron 30 frases escritas a mano (A5g: 17 negativas y 13 controles) y las 1.560 recetas, no un corpus de recetas escritas por personas | Corpus de pasos escritos por personas (sintéticos) con alérgenos después de negaciones, formas y texturas; cada receta que quede compatible se revisa a mano |
+| S-R21-03 | Una prueba antigua cuyo NEGATIVO de tienda use una oferta sin tamaño puede pasar por la razón equivocada (tamaño desconocido) aunque la regla que dice probar se rompa | Se corrigieron las tocadas en 17.4.2; no se revisaron una por una todas las ofertas sin tamaño de ronda3–ronda14 | Listar las ofertas de prueba sin `tam` y correr cada negativo con la oferta del tamaño revisado |
+
+**Casos del mandato no reproducidos en 3c5274c** (quedan como controles; no se marcan como corregidos por eso): están en la fila
+«Observado en 3c5274c» de cada ficha (17.2). Los principales: R21-AUD-01 otras trazas, ingrediente nuevo, contradicción explícita,
+otra marca, otra variante y «sin gluten» nuevo; R21-AUD-02 ensalada preparada, con aderezo, con aditivos y marinadas; R21-AUD-03
+1.500 g sin revisión e importada sin procedencia; R21-AUD-11 alergia nueva y cambio de cuenta; R21-AUD-12 12b y 12f; R21-AUD-13 13d
+y 13e; R21-AUD-14 14f–14h; R21-AUD-15 la ruta normal 15a, 15b, 15c, 15e; R21-AUD-16 16c, 16d, 16f.
+
+### 17.7 Tamaño, SHA-256 y rendimiento (Bloque D del mandato, segunda parte)
+
+**Tamaño y SHA-256** (base `3c5274c` frente a la final; `sha256sum` y `stat`):
+
+| Archivo | Base: bytes · SHA-256 | Final: bytes · SHA-256 | ¿Cambia? |
+|---|---|---|---|
+| `app/Mi alimentacion v1.4.html` | 1.178.996 · `13e8e3a2be71…` | **1.278.294** · `a0b37a5e8daf…` | sí (+99.298 bytes; `git diff --stat 3c5274c` → 1.024 líneas agregadas, 251 quitadas) |
+| `app/datos/catalogo.json` | 4.516.202 · `9388094d3703…` | igual | no |
+| `app/datos/incrustados.js` | 1.336.030 · `52e9921b5646…` | igual | no |
+| `app/datos/supermercados.json` | 8.900.513 · `0b016e84e264…` | igual | no |
+| `app/datos/recetas_fotos.json` | 313.650 · `34a3d50d3694…` | igual | no |
+| `app/datos/precios_alimento.json`, `odepa.json`, `fotos_piloto.json` | 81.317 / 26.210 / 832 | iguales | no |
+| `app/sw.js` | 9.014 · `d1b701eb8907…` | igual | no (sin cambios del service worker) |
+| `app/integridad.json` | 478 · `361dca3b630a…` | igual | no |
+| `app/index.html`, `manifest.webmanifest`, `fotos-revisar.html`, `prueba-fotos.html`, iconos | — | iguales | no |
+| `worker/*.js` (8 archivos) | — | iguales | no |
+
+El HTML queda en el **61,0 %** del máximo de 2 MiB (818.858 bytes libres; antes 56,2 % y 918.156 libres). No se minificó, no se
+duplicó ningún motor y no se separaron módulos: todo el aumento es lógica del motor común y sus comentarios. `node
+scripts/integridad.mjs --verificar` → `"ok": true` en cada commit (catálogo, datos incrustados, recetario y fotos intactos). Como
+`sw.js` y los módulos no cambian, no hay migración nueva ni cambio de caché; la carga sin internet y las versiones antiguas se
+siguen probando en SW-R7, VER-R12 e INT-R8 (tercera pasada: PASS, con sus NO_APLICA de siempre).
+
+**Tamaño transferido estimado** (compresión local con `zlib` de Node: gzip nivel 9 y brotli por omisión; Cloudflare comprime con
+sus propios niveles, así que es una estimación, no una medición de red; salida en `rendimiento/tam_transferido.txt`):
+
+| Archivo o conjunto | Base: bytes · gzip · brotli | Final: bytes · gzip · brotli |
+|---|---|---|
+| HTML | 1.178.996 · 385.055 · 300.358 | 1.278.294 · 419.110 · 326.256 |
+| `datos/incrustados.js` | 1.336.030 · 118.251 · 85.523 | igual |
+| Arranque (index, HTML, incrustados.js, manifest, 2 iconos, sw.js) | 2.542.823 · 524.960 · 406.885 | 2.642.121 · 559.015 · 432.783 |
+
+Lo que la app pide al usarse (recetario, precios, supermercados, nutrientes) no cambia. Service worker: `sw.js` no cambia (caché
+`ma-2026-12-30-r12`) y el HTML conserva `VERSION_APP = "2026-12-30-r12"`. Con internet el HTML se pide primero a la red, así que
+el nuevo reemplaza al anterior en la misma caché. Esta ronda no hizo una prueba nueva de actualización: la cubren las suites de
+siempre (SW-R7, VER-R12, INT-R8), que pasan en la tercera pasada con sus NO_APLICA de siempre. Que el HTML cambie y la versión no,
+significa que una pestaña antigua y una nueva se ven como la misma versión. Ya pasaba desde la 12.ª ronda (`f39e2b0`); queda anotado
+como riesgo para cuando se publique (17.12).
+
+**Rendimiento** (R21-AUD-18 y R21-NEW-05). Sonda de medición PX10 (`rendimiento/sonda_r21.mjs`), Chromium sin pantalla del
+contenedor de pruebas, recetario de 1.560 recetas, hogar de 4 personas con restricciones para Explorar y de 1, 4 y 7 para la semana.
+Base `3c5274c` y final `a0b37a5e…` **alternadas** en el mismo contenedor (base_1, final_1, base_2 …), 5 corridas de cada una;
+2026-12-30 04:36:25 → 04:44:21; `rendimiento/corrida2_final/` (`resumen.txt` y los 10 resultados crudos). p50 = mediana; p95 por
+rango más cercano. Milisegundos.
+
+| Medida | Base p50 · p95 | Final p50 · p95 | Cambio del p50 |
+|---|---|---|---|
+| Abrir la app hasta que queda lista | 287 · 312 | 295 · 339 | +8 ms (+3 %) |
+| Explorar en frío | 1.592 · 1.617 | 1.344 · 1.382 | −16 % |
+| Explorar repetido sin cambios | 2 · 3 | 1 · 2 | = |
+| **Explorar tras un guardado que NO lo afecta** (R21-AUD-18) | **1.411 · 2.071** | **8 · 9** | **−99 %** (ya no recalcula) |
+| Explorar tras un guardado que SÍ lo afecta (alergias) | 1.566 · 2.220 | 987 · 1.589 | −37 % (recalcula, como debe) |
+| Vista completa de Explorar tras esos guardados | 1.423 · 2.049 | 11 · 18 | −99 % |
+| Semana, 1 integrante | 3.263 · 5.189 | 3.098 · 3.464 | −5 % |
+| Semana, 4 integrantes | 5.561 · 5.758 | 4.510 · 4.834 | −19 % |
+| Semana, 7 integrantes | 6.111 · 6.687 | 5.159 · 5.995 | −16 % |
+
+Perfil de CPU de `compatibilidad()` sobre todas las recetas del hogar con la memoria de seguridad vacía (PF10, 2 corridas de cada
+una, `rendimiento/perfil/corrida2_final/`): base 2.707 y 2.534 ms, final 2.217 y 2.507 ms. Memoria del montón de JavaScript (PM10,
+`rendimiento/memoria_corrida2_final/`): después de Explorar, base 42,7 y 42,6 MB, final 47,5 y 47,1 MB; al final, después de
+guardados y semanas, base 43,1 y 43,1 MB, final 48,4 y 48,4 MB. **La final usa unos 5 MB más (+12 %)**: son las memorias de lectura
+de textos de R21-NEW-05, acotadas y vaciadas al cambiar de cuenta. Es el precio de la mejora de tiempo; queda como riesgo para
+teléfonos con poca memoria (17.12).
+
+Cómo leer estas cifras, sin exagerarlas:
+- Son de un contenedor Linux sin pantalla, no de un teléfono. En teléfonos de gama media se espera que todo tarde varias veces más;
+  **no se midió en ningún teléfono** (NOT_RUN, Bloque F).
+- La comparación vale solo dentro de la misma corrida alternada. Entre corridas cambia la máquina: la base dio 1.799 ms en frío
+  en la corrida 1 (2026-12-29) y 1.592 ms en esta.
+- La corrida 1 (`rendimiento/corrida1_R21-18_antes_de_NEW-05/`, sobre una versión intermedia) mostró la regresión R21-NEW-05 (Explorar
+  en frío 1.799 → 2.925 ms, semana de 7 7.401 → 10.891 ms). En esta corrida, sobre el HTML final, ya no aparece: todo es igual o
+  más rápido que la base, salvo abrir la app (+8 ms, dentro del ruido: el p95 de la base es 312).
+- Un descuido mío en el orden: la primera corrida de la base (base_1, 04:36:25 → 04:37:20) coincidió 32 s con el final de una
+  corrida de AUD10H. Sus valores no se apartan de las otras cuatro, y sin ella los p50 de la base casi no cambian (Explorar en frío
+  1.474, tras guardado irrelevante 1.441, semana de 7 6.111). La conclusión es la misma.
+- `dcl_ms`, `load_ms` y la memoria de PX10 salen `null` en las dos versiones: el navegador del arnés no entrega esas entradas a la
+  sonda. La memoria se midió aparte con PM10. Las «tareas largas» que registra PX10 (máximo 53 s en la base y 34 s en la final) son
+  la propia sonda, que corre todas las mediciones en un único bloque; no son algo que la persona viva así. No se usan como medida.
+- Que Explorar sea correcto con la memoria, y no solo rápido, lo prueban AUD10I.18a–18n: cada resultado se compara con un cálculo
+  sin memoria, y un cambio que sí afecta (alergia del titular o de un integrante, equipamiento, vocabulario, respaldo importado,
+  sincronización, cambio de cuenta, pasos o nombres editados en el mismo objeto) cambia el resultado de inmediato.
+
+### 17.8 Matriz transversal (§12 del mandato)
+
+La matriz se generó con `herramientas/matriz_transversal.mjs` sobre los resultados FINALES (la tercera pasada, completa, sobre el
+HTML `a0b37a5e…`): `qa/fase3/regresion_r14/auditoria_10/MATRIZ_TRANSVERSAL.md`. Cada fila
+cuenta las comprobaciones ejecutadas cuyo NOMBRE trata esa dimensión. Es una búsqueda por texto: dice que existen pruebas del tema,
+no que cada combinación de la matriz cruzada esté probada. Lo que no se ejecutó en ningún lado queda NOT_RUN.
+
+Resultado (44 filas, 1.794 comprobaciones de 13 archivos de resultados):
+- las 44 dimensiones de §12 tienen al menos una comprobación ejecutada que pasa;
+- **ningún FAIL fuera de C01/C02**: la única fila con FAIL («7 Fechas: enero/febrero; semana que cruza diciembre/enero») lo toma de
+  la matriz, cuyos únicos FAIL son C01 y C02 (calendario 2027 del PR #5, que no se integra);
+- filas con un NOT_RUN entre sus comprobaciones: hogar mixto con menor, preparaciones y comidas guardadas, semana sin presión de
+  precio, menú barato y estado persistido. Esos NOT_RUN son de la matriz (C03, C04, T01–T03) y de HOG-R4 / INV-R4 / CAL-R4, y quedan
+  como NOT_RUN;
+- la columna «hueco» marca el Mes del calendario 2027 (C01/C02) y la instalación en Safari/teléfonos;
+- lo que ninguna fila puede cubrir (Safari, teléfonos, lectores de pantalla, D1 real, revisión competente) queda NOT_RUN (17.9).
+
+### 17.9 Validaciones externas (Bloque F del mandato)
+
+Ninguna se ejecutó: no hay en este entorno Safari/WebKit real, teléfonos físicos, lectores de pantalla, D1 real ni una persona
+competente en política nutricional y de alérgenos. Ninguna se cuenta como PASS. Chromium no sustituye Safari y SQLite no sustituye D1.
+
+| Validación | Estado | Qué falta | Guion |
+|---|---|---|---|
+| Safari / WebKit real (macOS e iPhone) | NOT_RUN | Un equipo Apple | `GUION_VALIDACION_MANUAL.md` |
+| iPhone físico | NOT_RUN | El teléfono | ídem |
+| Android físico de gama baja | NOT_RUN | El teléfono; también para medir rendimiento (17.7) | ídem |
+| VoiceOver | NOT_RUN | iPhone o Mac | ídem |
+| TalkBack | NOT_RUN | Android | ídem |
+| NVDA | NOT_RUN | Windows | ídem |
+| D1 real de Cloudflare (R21-AUD-12, 13, 14 y sincronización) | NOT_RUN | Un entorno de prueba aislado en Cloudflare: requiere autorización del propietario (servicio externo) | ídem |
+| Accesibilidad completa (zoom real, teclado físico, contraste en pantalla real) | BLOCKED en las suites (A11Y-R6, A11Y-R8, SIM-R7 K, matriz C06) | Navegador con ventana y personas usuarias | ídem |
+| Revisión competente de la política nutricional y de alérgenos (códigos de tienda, «aceite» a secas, trazas, frescos) | NOT_RUN | Nutricionista o persona competente | ídem |
+
+`qa/fase3/regresion_r14/auditoria_10/GUION_VALIDACION_MANUAL.md` tiene, para cada una, las entradas (datos sintéticos), las acciones
+y el resultado esperado.
+
+### 17.10 Conteo por estado (Bloque G del mandato)
+
+Suites del navegador sobre el HTML final (tercera pasada, `regresion_final/conteos_tercera_pasada.txt`; sin `ronda14_antes`):
+
+| Estado | Cantidad | Detalle |
+|---|---|---|
+| PASS | 1.765 | matriz 26, ronda3 100, ronda4 82, ronda5 53, ronda6 80, ronda7 113, ronda8 289, ronda9 56, ronda10 71, ronda11 65, ronda12 159, ronda13 139, ronda14 532 |
+| FAIL | 2 | C01 y C02 de la matriz (calendario 2027 del PR #5; no se integra, no se tocan) |
+| NOT_RUN | 12 | matriz C03, C04, T01–T03; ronda3 D1 real; ronda4 HOG-R4, SYNC-R4, INV-R4, CAL-R4; ronda5 SYNC-R5; ronda13 PRO-R13 (D1 real) |
+| BLOCKED | 9 | matriz C06; A11Y de ronda3, 4, 5 y 6 (3), SIM-R7 K, A11Y-R8 (lectores de pantalla, Safari, zoom real, teléfonos) |
+| NO_APLICA | 5 | ronda8 ESQ-R8 G, PROP-R8, REC-R8 recorrido 7; ronda12 VER-R12 H; ronda14 AUD2.4g (D14-02) |
+| AUSENTE | 1 | ronda8 REC-R8 recorrido 1 «registra ingresos»: la app no tiene registro de ingresos y no se agrega (sería funcionalidad nueva) |
+
+pytest: 93 passed + 1 skipped (281 s). Todos los NO_APLICA y AUSENTE ya existían en la auditoría 9; ninguno se creó en esta ronda.
+
+**Con las pruebas finales** (las 3 comprobaciones de M47b agregadas en `a0c8165`; la app no cambió), `ronda14` se volvió a correr
+entera sobre la final y sobre la base (`regresion_final/ronda14_pruebas_finales/`, 2026-12-30 04:47:00 → 04:59:54): final 536
+comprobaciones, **PASS 535 · NO_APLICA 1**; base 536, PASS 438 · FAIL 97 · NO_APLICA 1. Frente a la tercera pasada: 533 iguales, 0
+distintas, 3 nuevas (pasan en las dos). **Totales de las suites del navegador sobre el HTML final con las pruebas finales: PASS 1.768 ·
+FAIL 2 · NOT_RUN 12 · BLOCKED 9 · NO_APLICA 5 · AUSENTE 1** (1.797 comprobaciones; la matriz transversal de 17.8 se generó sobre la
+tercera pasada y no incluye esas 3).
+
+Por hallazgo (17.1), de R21-AUD-01 a 16: 15 CERRADO CON EVIDENCIA (con partes PENDIENTE EXTERNO en 02, 12, 13 y 14) y 1 PARCIAL
+(06); R21-AUD-17 y 18: 2 CERRADO CON EVIDENCIA (18 con la medición en teléfonos PENDIENTE EXTERNO). En total: **17 CERRADO CON EVIDENCIA
+y 1 PARCIAL (R21-AUD-06)**; 0 ABIERTO; 0 NO REPRODUCIDO como un todo (los casos puntuales no reproducidos están en cada ficha).
+
+Pruebas finales sobre la base `3c5274c` (`ronda14_antes`): 435 PASS, 97 FAIL, 1 NO_APLICA. De las 97 FAIL, 94 son comprobaciones
+de los grupos AUD10 (en la base pasan 45 de 139: AUD10A 3/30, B 5/18, C 3/6, D 2/11, E 5/14, F 8/19, G 9/15, H 8/10, I 2/16; en la
+final 139/139) y 3 son pruebas históricas cuya expectativa cambió por una regla del mandato (INV-R14 B.12 por R21-AUD-07; AUD9B.10c
+y 10f por R21-AUD-06; cada cambio justificado en `CAMBIOS_PRUEBAS_HISTORICAS.md`). Las 45 de AUD10 que pasan en la base son los
+controles positivos y los casos del mandato no reproducidos.
+
+Ningún ID se declara cerrado si su prueba solo cubre una parte: R21-AUD-06 queda PARCIAL por «anular consumo» (NOT_RUN), y las
+partes que dependen de D1 real, Safari o teléfonos quedan PENDIENTE EXTERNO dentro de la ficha.
+
+### 17.11 Decisiones pendientes del propietario (Bloque H del mandato)
+
+No se tomó ninguna decisión clínica, no se activó ningún protocolo y no se cambió ninguna política para conseguir más menús baratos.
+
+| ID | Decisión | Qué hace hoy la app (lo más seguro) | Hallazgo |
+|---|---|---|---|
+| D-R21-01 | ¿«aceite» a secas, sin tipo, debe dejar sin confirmar una receta propia para alergias al maní o a la soya? | Sí: queda «sin confirmar» con el motivo ««aceite» no dice de qué es» | R21-AUD-04 |
+| D-R21-02 | ¿Corregir las 14 recetas del recetario (24 veredictos receta × restricción) cuyos pasos agregan algo que su lista no tiene? | No se reescribió ninguna (el mandato prohíbe tocar el recetario sin justificación validada); quedan «sin confirmar» para las alergias afectadas | R21-AUD-05 |
+| D-R21-03 | ¿Agregar una acción «anular consumo» para un consumo de lote? | No existe; crearla es funcionalidad nueva | R21-AUD-06 |
+| D-R21-04 | Con dos bases elegidas distintas para el mismo lote, ¿gana la menor? | Gana la menor («menor gana»): nunca se acredita más de lo que una base respalda | R21-AUD-06 |
+| D-R21-05 | ¿Una porción N3 cuenta como ración consumida? | Se mantiene la regla vigente (INV-R14 B.11) | R21-AUD-07 |
+| D-R21-06 | ¿El ajuste del titular debe pasar al resto del hogar? | No pasa, como pide el mandato (D-AUD9-1 resuelta así) | R21-AUD-11 |
+| D-R21-07 | Probar en D1 real de Cloudflare y en teléfonos | Pendiente: requiere autorización (servicio externo, equipos) | 17.9 |
+
+Siguen vigentes las decisiones anteriores registradas en `docs/DECISIONS.md` (por ejemplo D14-02, exclusión «leche» con «Queso», que
+mantiene el NO_APLICA de AUD2.4g).
+
+### 17.12 Riesgos pendientes
+
+- **No se declara la aplicación lista para publicar.** Faltan la auditoría independiente y todas las validaciones de 17.9.
+- La seguridad alimentaria depende del vocabulario de la app. Lo desconocido queda «sin confirmar» (lado seguro), pero un alimento
+  nombrado en un paso con una palabra que la app no conoce no se detecta, y el alcance de una negación en los pasos se decide con
+  reglas de frase (R21-NEW-06), probadas con 30 frases escritas a mano y el recetario, no con recetas escritas por personas
+  (S-R21-02).
+- La procedencia de un producto solo se compara cuando la oferta la publica (R21-AUD-01).
+- Los códigos de tienda (GS1, PLU, internos) siguen una política propia documentada, sin revisión competente (R21-AUD-02).
+- Las 14 recetas del recetario (24 veredictos) con pasos que agregan algo que su lista no tiene quedan «sin confirmar» para las alergias afectadas
+  hasta que el propietario decida (D-R21-02).
+- `disputaLoteG` es código muerto (M44v2); borrarlo es una limpieza pendiente.
+- La sincronización y las intenciones de borrado se probaron con el servidor del repositorio sobre SQLite, no con D1.
+- El rendimiento se midió en un contenedor Linux con Chromium, no en teléfonos (17.7). La final usa unos 5 MB más de memoria
+  (+12 %, memorias de lectura de textos); en un teléfono con poca memoria podría notarse.
+- Algunas pruebas antiguas de dos equipos no fijan quién gana el desempate de sellos iguales (decide un identificador aleatorio).
+  Para los mutantes conocidos hay siempre otra prueba que los detecta (M47b con AUD10H.17i/17j; M43, M83 y M89 con otras); un
+  mutante nuevo de ese tipo podría detectarse solo a veces. No se cambiaron las pruebas antiguas.
+- El HTML cambió y su `VERSION_APP` («2026-12-30-r12») y la caché del service worker no: una pestaña abierta con el HTML anterior y
+  otra con el nuevo se ven como la misma versión. Ya pasaba desde la 12.ª ronda: la versión se cambió por última vez en `f39e2b0` y
+  ni la 13.ª, ni la 14.ª, ni las auditorías la cambiaron. Antes de cualquier publicación hay que subirla y repetir SW-R7 y VER-R12.
+- C01 y C02 de la matriz (calendario 2027) siguen FAIL a propósito: pertenecen al PR #5, que no se integra.
+
+### 17.13 Cierre de la ronda y siguiente paso controlado
+
+- **La ronda no se considera cerrada** según §14 del mandato: R21-AUD-06 (P0) queda PARCIAL hasta la decisión D-R21-03 («anular
+  consumo» no existe y crearla es funcionalidad nueva). Los otros 17 hallazgos tienen evidencia de cierre en el entorno de prueba,
+  con las partes PENDIENTE EXTERNO de 17.1.
+- Comprobaciones de §14: no queda un P0/P1 confirmado sin investigar; no se perdió ninguna prueba histórica (17.4); no se mezclan
+  cuentas (AUD10I.18i/18m y las suites de aislamiento); ningún costo desconocido se muestra como definitivo (R21-AUD-08); ninguna
+  composición desconocida se da por compatible (R21-AUD-01 … 05); no se duplica ni desaparece inventario ni pago (R21-AUD-06, 07,
+  14 y el caso 40.000); no se cambiaron las protecciones del perfil para ajustar precios (R21-AUD-11).
+- **No se declara el producto listo para publicar.** PR #4 sigue en borrador; no se fusionó, no se publicó, no se desplegó, no se
+  integró el PR #5 ni el calendario 2027; el protocolo y `PROTO_MINIMO_GLOBAL` siguen apagados.
+- **Siguiente paso controlado** (solo si el propietario lo autoriza después de la auditoría independiente): pruebas en teléfonos
+  reales con datos sintéticos, siguiendo `qa/fase3/regresion_r14/auditoria_10/GUION_VALIDACION_MANUAL.md`, en un entorno de prueba
+  aislado y sin datos reales de personas. Antes, subir `VERSION_APP` y repetir SW-R7 y VER-R12, para que los teléfonos carguen la
+  versión probada.
