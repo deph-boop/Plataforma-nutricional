@@ -33,7 +33,7 @@ M = {
  "M110f_unionNoCancela": ("if(uc && uc.v===v && uc.k===nm && uc.dueno===DUENO", "if(false && uc && uc.v===v && uc.k===nm && uc.dueno===DUENO", "AUD11B-R22,r9:TAB-R9,r10:MEZ-R10"),
  "M110g_cuarentenaEsBorrado": ('\n    && !(k==="plan" && c.indexOf("p:")===0 && cuar[c.slice(2)]));', ");", "AUD11B-R22,r8:CUA-R8"),
  # ── R22-AUD-12: versión y service worker ──
- "M112_versionSinRotar": ('const VERSION_APP = "2026-12-30-r13"', 'const VERSION_APP = "2026-12-30-r12"', "SWR-R22"),
+ "M112_versionSinRotar": ('const VERSION_APP = "2026-12-30-r14"', 'const VERSION_APP = "2026-12-30-r12"', "SWR-R22"),
  # ── R22-AUD-04..08 ──
  "M104a_desconocidoCero": ("return {costo: sinPrecio.length ? null : costo, costoMin: costo, sinPrecio}; }", "return {costo: costo, costoMin: costo, sinPrecio}; }", "AUD11D-R22,AUD10I-R14"),
  "M104b_minimoSinSigno": ('return x.costoMin > 0 ? `≥ ${clp(x.costoMin)} /porción` : "precio desconocido";', "return `${clp(x.costoMin)} /porción`;", "AUD11D-R22"),
@@ -46,6 +46,13 @@ M = {
  # ── R22-AUD-11: memoria de Explorar ──
  "M111a_sinCongelar": ("function ponRecetario(j){ RECETARIO = j ? congelaRecetario(j) : j; VER_PUB++; return RECETARIO; }", "function ponRecetario(j){ RECETARIO = j; VER_PUB++; return RECETARIO; }", "AUD11D-R22,AUD10I-R14"),
  "M111b_sinVersionPub": ("function ponRecetario(j){ RECETARIO = j ? congelaRecetario(j) : j; VER_PUB++; return RECETARIO; }", "function ponRecetario(j){ RECETARIO = j ? congelaRecetario(j) : j; return RECETARIO; }", "AUD11D-R22,AUD10I-R14"),
+ # ── etapa 3: los dos mecanismos juntos (doble defensa de los sobrevivientes M109d, M111b y M111d) y la corrección de B10m ──
+ "M109e_sueltaSinSelloNiLimpieza": (' try{ localStorage.removeItem(x.clave + "/s"); }catch(e){}', "", "AUD11B-R22,AUD10F-R14", [('const hu = []; leeRegistrosFallo(hu); hu.forEach(c=>{ try{ localStorage.removeItem(c); }catch(e){} });', 'const hu = [];')]),
+ "M110h_restauraSinSellar": ("SYNC.L = Math.max(n(SYNC.L), t ? n(t[0]) : 0) + 1; est[x.c] = [hashTxt(JSON.stringify(v)), SYNC.L, equipoSync()]; delete tum[x.c]; guardaSync();", "", "AUD11B-R22,AUD10F-R14"),
+ "M110i_restauraQuedaVigente": ('    else if(!tum[c] && RESTAURA.has(k + "|" + c)) RESTAURA.delete(k + "|" + c); });', " });", "AUD11B-R22,AUD10F-R14"),
+ "M110j_revisarIdFijo": ('  while(t["l:borradosRevisar:i:" + r]) r = id + "~" + (++i); return r; }', "  return r; }", "AUD11B-R22,AUD10F-R14"),
+ "M111e_recetarioSinVersionNiIdentidad": ("function ponRecetario(j){ RECETARIO = j ? congelaRecetario(j) : j; VER_PUB++; return RECETARIO; }", "function ponRecetario(j){ RECETARIO = j ? congelaRecetario(j) : j; return RECETARIO; }", "AUD11D-R22,AUD10I-R14", [('id(S.recetas) + "|" + id(RECETARIO) + "|" + id(ct)', 'id(S.recetas) + "|" + 0 + "|" + id(ct)'), ('VER_PUB : 0) + "|" + id(RECETARIO) + "|" + CAT_ESTADO', 'VER_PUB : 0) + "|" + 0 + "|" + CAT_ESTADO')]),
+ "M111f_catalogoSinVersionNiIdentidad": ("if(typeof CAT_ID!==\"undefined\") CAT_ID = null; VER_PUB++; return l; }", "if(typeof CAT_ID!==\"undefined\") CAT_ID = null; return l; }", "AUD11D-R22,AUD10I-R14", [('id(RECETARIO) + "|" + id(ct) + "|" + id(sw)', 'id(RECETARIO) + "|" + 0 + "|" + id(sw)'), ('CAT_ESTADO + "|" + id(ct) + ":" + (ct && ct.length)', 'CAT_ESTADO + "|" + 0 + ":" + (ct && ct.length)')]),
  "M111c_catalogoSinCongelar": ('l.forEach(x=>{ if(x && typeof x==="object") Object.freeze(x); }); Object.freeze(l);', "", "AUD11D-R22,AUD10I-R14"),
  "M111d_catalogoSinVersionPub": ("if(typeof CAT_ID!==\"undefined\") CAT_ID = null; VER_PUB++; return l; }", "if(typeof CAT_ID!==\"undefined\") CAT_ID = null; return l; }", "AUD11D-R22,AUD10I-R14"),
  # ── históricos ──
@@ -53,7 +60,9 @@ M = {
  "M33a_reglaRedundante": ('  [/\\bchoclo cremoso\\b/g, "choclo estilo cremoso", true],', "", "AUD10H-R14,AUD9A-R20,AUD11A-R22"),
  "M116_medianocheApagada": ('function vencioHoyModal(){ const m = $("#modal"), hoy = hoyISO(); if(!m || !MODAL_HOY || MODAL_HOY.dia===hoy) return null;', 'function vencioHoyModal(){ const m = $("#modal"), hoy = hoyISO(); if(true || !m || !MODAL_HOY || MODAL_HOY.dia===hoy) return null;', "AUD11E-R22,AUD10G-R14"),
  "M43_uneLoteSinBaseApagado": ('  if(g0 && o0 && typeof g0==="object" && typeof o0==="object" && (!!g0.base)!==(!!o0.base)', '  if(false && g0 && o0 && typeof g0==="object" && typeof o0==="object" && (!!g0.base)!==(!!o0.base)', "AUD9B-R20"),
- "M44v2_sinDisputa": ("function disputaLoteG(x){ return disputasLote(x).filter(d=>d.abierta).reduce((a, d)=>a + d.g, 0); }", "function disputaLoteG(x){ return 0; }", "AUD9B-R20,AUD11A-R22"),
+ # M44v2 (disputaLoteG) se RETIRA en la corrida definitiva: la función se quitó de la app (sin llamadas desde R21-AUD-06; limpieza
+ # pedida por el mandato tras revisar referencias dinámicas, pruebas y documentos). La primera corrida (con la función) la detectó solo
+ # porque las pruebas la llamaban directamente como ayuda de medición.
  "M47a_tresViasCopiaInventario": ('        if(k==="despensa" && LOTE_INV.includes(f)) return;', "", "AUD10H-R14,AUD9B-R20"),
  "M47b_nuloEsCambio": (" && !(x[f]==null && base[f]==null))), cM = cambia(m), cO = cambia(o);", ")), cM = cambia(m), cO = cambia(o);", "AUD9B-R20,AUD10H-R14"),
  "M54_revalidaPierdeSinPrecio": ("...(sp0 => ({nSinPrecio: sp0.length, sinPrecio: sp0.slice(0, 8)}))(sinPrecioPlan()),", "", "AUD9B-R20,AUD11D-R22"),

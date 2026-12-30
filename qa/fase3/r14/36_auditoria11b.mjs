@@ -237,6 +237,132 @@ export default h => {
           act.B10i = r;
           return {ok: !r.i1.includes("p:2|Almuerzo") && !r.i2.includes("p:2|Almuerzo") && r.i2.includes("p:3|Almuerzo"), det: r}; }
         finally{ await cierra(E); } });
+    // ───────── auditoría 11, etapa 3: mutantes que sobrevivieron a la primera corrida de mutación (M109d, M110a, M110b, M110c, M110d) ─────────
+    await paso(cs, "AUD11.B9f (R22-AUD-09, M109d) marcar un fallo guarda su registro y su sello; soltarlo con una copia recibida y guardada quita LOS DOS: no queda en el teléfono ningún sello sin su registro. Se repite 5 veces y el almacenamiento de la marca vuelve a quedar vacío",
+      async ()=>{ const E = await abre(nav, base); await prep(E.pag);
+        try{ const r = await E.pag.evaluate(()=>{ __limpia22(); const p = claveFallo() + "/", ver = () => Object.keys(localStorage).filter(x=>x.indexOf(p)===0).sort(), vueltas = [];
+            for(let i = 0; i < 5; i++){ marcaFallo("precios"); const m = ver(); const f = fichaRecepcion(); const s = sueltaFallo("precios", f); vueltas.push({marcado: m.length, sellos: m.filter(x=>/\/s$/.test(x)).length, suelta: s, despues: ver()}); }
+            const est = estadoSeccion("precios"); __limpia22(); return {vueltas, est}; });
+          act.B9f = r; return {ok: r.vueltas.length===5 && r.vueltas.every(v=>v.marcado >= 2 && v.sellos >= 1 && v.suelta===true && v.despues.length===0) && r.est!=="fallo", det: r}; }
+        finally{ await cierra(E); } });
+    const sin1 = x => Array.isArray(x) && !x.includes("qa22-r1") && x.includes("qa22-r2") && x.includes("qa22-r3");
+    const una1 = x => Array.isArray(x) && x.filter(y=>y==="qa22-r1").length===1;
+    const respaldo = p => p.evaluate(()=>{ const datos = {}; CLAVES.forEach(k=>{ datos[k] = JSON.parse(JSON.stringify(S[k])); }); return JSON.stringify({version:"0.1", fecha: hoyISO(), datos}); });
+    const importa = async (p, texto) => { await p.evaluate(()=>{ SUBVISTA = null; ir("perfil"); render(); return true; });
+      await p.setInputFiles("#archivo-import", {name:"respaldo_qa22.json", mimeType:"application/json", buffer: Buffer.from(texto)});
+      await p.waitForSelector("#cf-si", {timeout: 10000}); await p.click("#cf-si"); await espera(1000); };
+    // los actos de borrar r1 (una versión sin identidad de acto da su valor como texto: la prueba igual corre en la base)
+    const ops22 = () => { const x = intencionesBorrado("recetas")["i:qa22-r1"]; return x && Array.isArray(x.ops) ? x.ops.slice() : (x!=null ? [String(x)] : []); };
+    const idRevisar = p => p.evaluate(()=>{ const x = (S.prefs.borradosRevisar||[]).find(y=>/qa22-r1/.test(JSON.stringify(y))); return x ? x.id : null; });
+    await paso(cs, "AUD11.B10j (R22-AUD-10, M110b, escritura de datos que no llega) la subida de A empezó antes del borrado (su copia tiene r1) y su respuesta queda detenida; A2 borra r1: la intención se guarda, pero la escritura de la receta NO llega al teléfono (la pestaña se corta antes). Al soltar la respuesta, A todavía tiene r1 en su copia. Esperado: esa presencia no cierra la intención; al abrir de nuevo y sincronizar, r1 no vuelve (ni en A ni en B) y la intención se cierra",
+      async ()=>{ const D = await PREPARA(nav, base);
+        try{ await D.A.pag.evaluate(()=>{ S.recetas = S.recetas.map(r=>r.id==="qa22-r3" ? Object.assign({}, r, {nombre: r.nombre + " (cambio)"}) : r); guardar("recetas"); return true; }); await espera(500);
+          await D.A.pag.evaluate(()=>__barPut22("recetas")); await D.A.pag.evaluate(()=>__sync22()); const det = await espPut(D.A.pag);
+          await D.A2.evaluate(()=>__difiere22(claveLocal("recetas"))); await D.A2.evaluate(()=>__borra22("qa22-r1")); await espera(700);
+          const int0 = await D.A2.evaluate(()=>__int22("recetas")), enA = await D.A.pag.evaluate(()=>__r22()), enDisco = await D.A.pag.evaluate(()=>{ try{ return JSON.parse(ALM.raw("recetas")).some(r=>r.id==="qa22-r1"); }catch(e){ return null; } });
+          D.A.red.estado = "caida"; await D.A.pag.evaluate(()=>__sueltaPut22()); const s1 = await espRes(D.A.pag); await espera(300);
+          const int1 = await D.A.pag.evaluate(()=>__int22("recetas"));
+          const t = await D.A.pag.evaluate(()=>Date.now()); await D.A2.close(); D.A2 = null; await D.A.pag.close();
+          D.A.pag = await pestana(D.A.ctx, base, {reloj: t}); await prep(D.A.pag); const a0 = await D.A.pag.evaluate(()=>__r22());
+          D.A.red.estado = "ok"; await ronda([D.A.pag, D.B.pag, D.A.pag, D.B.pag], 1);
+          const fA = await D.A.pag.evaluate(()=>__r22()), fB = await D.B.pag.evaluate(()=>__r22()), intF = await D.A.pag.evaluate(()=>__int22("recetas"));
+          const r = {det, int0, enA, enDisco, s1, int1, a0, fA, fB, intF}; act.B10j = r;
+          return {ok: det && int0.some(c=>/qa22-r1/.test(c)) && enA.includes("qa22-r1") && enDisco===true && int1.some(c=>/qa22-r1/.test(c)) && sin1(fA) && sin1(fB) && !intF.some(c=>/qa22-r1/.test(c)), det: r}; }
+        finally{ await cierra(D.A, D.B); } });
+    await paso(cs, "AUD11.B10k (R22-AUD-10, M110a, el ACK de un acto anterior no confirma uno NUEVO del mismo registro) A borra r1 (acto 1) y su subida, con la lápida de ese acto, queda con la respuesta detenida; en A2 se importa un respaldo que trae r1, se sincroniza (r1 queda «por revisar»), la persona lo RESTAURA a propósito (vuelve a la cuenta) y lo borra OTRA VEZ (acto 2, sin subir). Se corta la red, se suelta la respuesta de A y se cierran las pestañas. Esperado: el ACK del acto 1 no cierra el acto 2; al abrir de nuevo y sincronizar, r1 no vuelve (ni en A ni en B)",
+      async ()=>{ const D = await PREPARA(nav, base);
+        try{ const texto = await respaldo(D.A2);
+          await D.A.pag.evaluate(()=>__borra22("qa22-r1")); await espera(600); const op1 = await D.A.pag.evaluate(ops22);
+          await D.A.pag.evaluate(()=>__barPut22("recetas")); await D.A.pag.evaluate(()=>__sync22()); const det = await espPut(D.A.pag);
+          await importa(D.A2, texto); const sA2 = await sync(D.A2); const id = await idRevisar(D.A2);
+          const rest = id ? await D.A2.evaluate(i=>restauraBorrado(i), id) : null; await espera(500); const sA2b = await sync(D.A2); const conR1 = await D.A2.evaluate(()=>__r22());
+          await D.A2.evaluate(()=>__borra22("qa22-r1")); await espera(700); const op2 = await D.A2.evaluate(ops22);
+          D.A.red.estado = "caida"; await D.A.pag.evaluate(()=>__sueltaPut22()); const s1 = await espRes(D.A.pag); await espera(300);
+          const int1 = await D.A.pag.evaluate(()=>__int22("recetas"));
+          const t = await D.A.pag.evaluate(()=>Date.now()); await D.A2.close(); D.A2 = null; await D.A.pag.close();
+          D.A.pag = await pestana(D.A.ctx, base, {reloj: t}); await prep(D.A.pag);
+          D.A.red.estado = "ok"; await ronda([D.A.pag, D.B.pag, D.A.pag, D.B.pag], 1);
+          const fA = await D.A.pag.evaluate(()=>__r22()), fB = await D.B.pag.evaluate(()=>__r22()), intF = await D.A.pag.evaluate(()=>__int22("recetas"));
+          const r = {op1, det, sA2, id, rest, sA2b, conR1, op2, s1, int1, fA, fB, intF}; act.B10k = r;
+          return {ok: det && op1.length===1 && !!id && rest===true && sA2b.ok===true && conR1.includes("qa22-r1") && op2.length===1 && op2[0]!==op1[0] && int1.some(c=>/qa22-r1/.test(c)) && sin1(fA) && sin1(fB), det: r}; }
+        finally{ await cierra(D.A, D.B); } });
+    await paso(cs, "AUD11.B10l (R22-AUD-10, M110c, restauración con el borrado aún abierto) r1 se borra sin conexión; se importa un respaldo que lo trae; al sincronizar, el servidor responde 500 a la subida de las recetas (r1 queda «por revisar» y el acto de borrarlo sigue abierto); la persona RESTAURA r1. Esperado: la restauración cancela ESE acto: tras dos sincronizaciones y una recarga, r1 está una sola vez en A y en B y no queda intención de borrarlo",
+      async ()=>{ const D = await PREPARA(nav, base);
+        try{ await D.A2.close(); D.A2 = null; const texto = await respaldo(D.A.pag);
+          D.A.red.estado = "caida"; await D.A.pag.evaluate(()=>__borra22("qa22-r1")); await espera(700); const int0 = await D.A.pag.evaluate(()=>__int22("recetas"));
+          await importa(D.A.pag, texto);
+          let n500 = 0; await D.A.ctx.route(/\/api\/sync/, async (route)=>{ if(route.request().method()==="PUT" && /\/recetas(?:[?#]|$)/.test(route.request().url()) && n500 < 1){ n500++; return route.fulfill({status:500, headers:{"content-type":"application/json"}, body: JSON.stringify({error:"error QA22"})}); } return route.fallback(); });
+          D.A.red.estado = "ok"; const s500 = await sync(D.A.pag); const int500 = await D.A.pag.evaluate(()=>__int22("recetas")); const id = await idRevisar(D.A.pag);
+          const rest = id ? await D.A.pag.evaluate(i=>restauraBorrado(i), id) : null; await espera(500); await ronda([D.A.pag, D.B.pag, D.A.pag, D.B.pag], 1);
+          const gA = await D.A.pag.evaluate(()=>__r22()), gB = await D.B.pag.evaluate(()=>__r22());
+          await h.recarga(D.A.pag); await prep(D.A.pag); await ronda([D.A.pag, D.B.pag], 1);
+          const hA = await D.A.pag.evaluate(()=>__r22()), hB = await D.B.pag.evaluate(()=>__r22()), intF = await D.A.pag.evaluate(()=>__int22("recetas"));
+          const r = {int0, n500, s500, int500, id, rest, gA, gB, hA, hB, intF}; act.B10l = r;
+          return {ok: int0.some(c=>/qa22-r1/.test(c)) && n500===1 && s500.ok===false && int500.some(c=>/qa22-r1/.test(c)) && !!id && rest===true && [gA, gB, hA, hB].every(una1) && !intF.some(c=>/qa22-r1/.test(c)), det: r}; }
+        finally{ await cierra(D.A, D.B); } });
+    await paso(cs, "AUD11.B10m (R22-AUD-10, restauración con otra pestaña abierta) como B10f, pero con la segunda pestaña A2 ABIERTA: r1 se borra sin conexión, se importa un respaldo que lo trae, se sincroniza (r1 queda «por revisar») y la persona lo RESTAURA en A; la PRIMERA en sincronizar después es A2. Esperado: la restauración expresa no se confunde con revivir: r1 queda una sola vez en A, A2 y B, también tras recargar A2",
+      async ()=>{ const D = await PREPARA(nav, base);
+        try{ const texto = await respaldo(D.A.pag);
+          D.A.red.estado = "caida"; await D.A.pag.evaluate(()=>__borra22("qa22-r1")); await espera(700); await importa(D.A.pag, texto);
+          D.A.red.estado = "ok"; await ronda([D.A.pag, D.B.pag, D.A.pag, D.B.pag], 1);
+          const fA = await D.A.pag.evaluate(()=>__r22()), fA2 = await D.A2.evaluate(()=>__r22()), fB = await D.B.pag.evaluate(()=>__r22()); const id = await idRevisar(D.A.pag);
+          const rest = id ? await D.A.pag.evaluate(i=>restauraBorrado(i), id) : null; await espera(600);
+          await ronda([D.A2, D.B.pag, D.A.pag, D.B.pag, D.A2], 1);
+          const gA = await D.A.pag.evaluate(()=>__r22()), gA2 = await D.A2.evaluate(()=>__r22()), gB = await D.B.pag.evaluate(()=>__r22());
+          await h.recarga(D.A2); await prep(D.A2); await ronda([D.A2, D.B.pag], 1);
+          const hA2 = await D.A2.evaluate(()=>__r22()), hB = await D.B.pag.evaluate(()=>__r22()), revA = await D.A.pag.evaluate(()=>(S.prefs.borradosRevisar||[]).filter(y=>/qa22-r1/.test(JSON.stringify(y))).length);
+          const r = {fA, fA2, fB, id, rest, gA, gA2, gB, hA2, hB, revA}; act.B10m = r;
+          return {ok: !fA.includes("qa22-r1") && !fB.includes("qa22-r1") && !!id && rest===true && [gA, gA2, gB, hA2, hB].every(una1), det: r}; }
+        finally{ await cierra(D.A, D.B); } });
+    await paso(cs, "AUD11.B10n (R22-AUD-10, M110d, sin copia para reponer) la receta r1 está solo en la memoria de la pestaña (ninguna copia guardada, leída ni reciente la trae) y el teléfono no deja guardar la intención de borrarla: al borrarla, la app avisa que no pudo anotar el borrado, el acto queda en la memoria de la pestaña y el navegador PREGUNTA antes de cerrar (estado bloqueado: no se da el borrado por anotado). Control: con espacio, el mismo borrado se anota, no avisa y no pregunta",
+      async ()=>{ const E = await abre(nav, base); await prep(E.pag);
+        try{ const corre1 = falla => E.pag.evaluate(async falla=>{ __limpia22(); __ponRecetas22(["qa22-r2"]);
+            const cod0 = SYNC.codigo, est0 = JSON.stringify(SYNC.est || {}), tum0 = JSON.stringify(SYNC.tum || {}), vis0 = VISTO_LOCAL.recetas, s0 = Storage.prototype.setItem, av0 = avisa, avisos = [];
+            S.recetas = S.recetas.concat([{id:"qa22-r1", nombre:"Receta QA22 r1", franja:"Almuerzo", porciones:1, ing:[], pasos:["Servir."]}]);
+            BASE_PESTANA.recetas = ALM.raw("recetas"); HIST_PESTANA.recetas = new Map();
+            const recs = descompone("recetas", S.recetas), c = Object.keys(recs).find(k=>/qa22-r1/.test(k)), copia = [BASE_PESTANA.recetas, ALM.raw("recetas")].some(x=>x && x.indexOf("qa22-r1") >= 0);
+            try{ SYNC.codigo = "qa22-codigo-sintetico"; SYNC.est = SYNC.est || {}; SYNC.est.recetas = {}; Object.keys(recs).forEach(k=>{ SYNC.est.recetas[k] = [hashTxt(JSON.stringify(recs[k])), 1, "qa22"]; });
+              SYNC.tum = SYNC.tum || {}; SYNC.tum.recetas = {}; VISTO_LOCAL.recetas = new Set(Object.keys(recs));
+              if(falla) Storage.prototype.setItem = function(k, v){ if(String(k).indexOf(claveIntBorra())===0) throw new DOMException("QA22 sin espacio", "QuotaExceededError"); return s0.call(this, k, v); };
+              avisa = m => { avisos.push(String(m)); };
+              S.recetas = S.recetas.filter(x=>x.id!=="qa22-r1"); const ok = escribeLocal("recetas"); await new Promise(r=>setTimeout(r, 80));
+              const mem = JSON.parse(JSON.stringify((INT_BORRA_MEM[DUENO] || {}).recetas || {})), guardada = __int22("recetas");
+              const ev = new Event("beforeunload", {cancelable: true}); dispatchEvent(ev);
+              return {c, copia, ok, enS: S.recetas.some(x=>x.id==="qa22-r1"), mem: Object.keys(mem), guardada, pregunta: ev.defaultPrevented, avisos: avisos.map(x=>x.slice(0, 160)), soloMem: memoriaSinCopia(), fallos: Object.keys(FALLO_SOLO_MEM)}; }
+            finally { Storage.prototype.setItem = s0; avisa = av0; SYNC.codigo = cod0; SYNC.est = JSON.parse(est0); SYNC.tum = JSON.parse(tum0); VISTO_LOCAL.recetas = vis0; if(INT_BORRA_MEM[DUENO]) delete INT_BORRA_MEM[DUENO].recetas; __limpia22(); } }, falla);
+          const sinEsp = await corre1(true), conEsp = await corre1(false);
+          const r = {sinEsp, conEsp}; act.B10n = r;
+          return {ok: !!sinEsp.c && sinEsp.copia===false && !sinEsp.enS && sinEsp.mem.includes(sinEsp.c) && sinEsp.guardada.length===0 && sinEsp.pregunta===true && sinEsp.avisos.some(x=>/No pude anotar/.test(x)) && sinEsp.soloMem.length===0 && sinEsp.fallos.length===0
+            && conEsp.guardada.some(x=>/qa22-r1/.test(x)) && conEsp.mem.length===0 && conEsp.pregunta===false && conEsp.avisos.length===0, det: r}; }
+        finally{ await cierra(E); } });
+    await paso(cs, "AUD11.B10o (R22-AUD-10, M110a, montaje en la página) el registro r está borrado con el acto 1, que quedó SELLADO en la lápida que se subió; aparece un acto 2 del MISMO registro; llega el ACK de esa subida. Esperado: se confirma SOLO el acto 1 y el acto 2 sigue. (Hoy ninguna ruta de la app crea un segundo acto mientras hay uno: anotaIntencionBorrado no anota un registro que ya tiene intención; B10k recorre la ruta real con un acto nuevo después de restaurar. Este montaje prueba la regla de identidad por si eso cambia)",
+      async ()=>{ const E = await abre(nav, base); await prep(E.pag);
+        try{ const r = await E.pag.evaluate(()=>{ __limpia22(); __ponRecetas22(["qa22-r10"]); const recs = JSON.parse(JSON.stringify(descompone("recetas", S.recetas))), c = Object.keys(recs).find(k=>/qa22-r10/.test(k));
+            const cod0 = SYNC.codigo, est0 = JSON.stringify(SYNC.est || {}), tum0 = JSON.stringify(SYNC.tum || {});
+            try{ SYNC.codigo = "qa22-codigo-sintetico"; SYNC.est = SYNC.est || {}; SYNC.est.recetas = {}; Object.keys(recs).forEach(k=>{ if(k!==c) SYNC.est.recetas[k] = [hashTxt(JSON.stringify(recs[k])), 1, "qa22"]; });
+              SYNC.tum = SYNC.tum || {}; SYNC.tum.recetas = {[c]: [2, "qa22"]}; S.recetas = S.recetas.filter(x=>x.id!=="qa22-r10");
+              guardaIntR("recetas", c, "qa22-acto1"); selloInt().recetas = {[c]: ["qa22-acto1"]}; guardaIntR("recetas", c, "qa22-acto2");
+              const antes = (intencionesBorrado("recetas")[c] || {ops: []}).ops.slice().sort();
+              cierraIntenciones("recetas", recs); const despues = (intencionesBorrado("recetas")[c] || {ops: []}).ops.slice().sort();
+              return {c, antes, despues}; }
+            finally { SYNC.codigo = cod0; SYNC.est = JSON.parse(est0); SYNC.tum = JSON.parse(tum0); delete selloInt().recetas; __limpia22(); } });
+          act.B10o = r; return {ok: r.antes.length===2 && r.despues.length===1 && r.despues[0]==="qa22-acto2", det: r}; }
+        finally{ await cierra(E); } });
+    await paso(cs, "AUD11.B10p (R22-AUD-10, la restauración no queda vigente) r1 se restaura a propósito (como B10f) y se sincroniza; DESPUÉS la persona lo borra otra vez y se sincroniza; luego se importa el respaldo antiguo que trae r1. Esperado: la restauración anterior no sirve para revivir esta copia: r1 no vuelve en silencio (queda «por revisar») y no está en A ni en B",
+      async ()=>{ const D = await PREPARA(nav, base);
+        try{ await D.A2.close(); D.A2 = null; const texto = await respaldo(D.A.pag);
+          const nRev = () => D.A.pag.evaluate(()=>(S.prefs.borradosRevisar||[]).filter(y=>/qa22-r1/.test(JSON.stringify(y))).length);
+          D.A.red.estado = "caida"; await D.A.pag.evaluate(()=>__borra22("qa22-r1")); await espera(700); await importa(D.A.pag, texto);
+          D.A.red.estado = "ok"; await ronda([D.A.pag, D.B.pag, D.A.pag, D.B.pag], 1); const id = await idRevisar(D.A.pag);
+          const rest = id ? await D.A.pag.evaluate(i=>restauraBorrado(i), id) : null; await espera(500); await ronda([D.A.pag, D.B.pag, D.A.pag, D.B.pag], 1);
+          const gA = await D.A.pag.evaluate(()=>__r22()), gB = await D.B.pag.evaluate(()=>__r22());
+          await D.A.pag.evaluate(()=>__borra22("qa22-r1")); await espera(600); await ronda([D.A.pag, D.B.pag, D.A.pag, D.B.pag], 1);
+          const bA = await D.A.pag.evaluate(()=>__r22()), bB = await D.B.pag.evaluate(()=>__r22()), n0 = await nRev();
+          await importa(D.A.pag, texto); await ronda([D.A.pag, D.B.pag, D.A.pag, D.B.pag], 1);
+          const fA = await D.A.pag.evaluate(()=>__r22()), fB = await D.B.pag.evaluate(()=>__r22()), n1 = await nRev();
+          const r = {id, rest, gA, gB, bA, bB, n0, n1, fA, fB}; act.B10p = r;
+          return {ok: !!id && rest===true && una1(gA) && una1(gB) && !bA.includes("qa22-r1") && !bB.includes("qa22-r1") && !fA.includes("qa22-r1") && !fB.includes("qa22-r1") && n1 > n0, det: r}; }
+        finally{ await cierra(D.A, D.B); } });
     return {checks: cs, actual: act};
   }};
 };

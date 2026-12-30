@@ -325,7 +325,7 @@ if(window.__ARRANQUE_BLOQUEADO) throw new Error("arranque bloqueado: " + window.
    abierta (ma_pestanas: versión + latido cada 5 s). Si hay otra pestaña viva con una versión MÁS NUEVA, esta queda solo
    para mirar: no guarda en el teléfono ni sincroniza, y pide recargar. Abrir una versión anterior cuando no hay otra
    más nueva abierta (volver atrás tras un problema) sí está permitido. */
-const VERSION_APP = "2026-12-30-r13", PESTANA = Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const VERSION_APP = "2026-12-30-r14", PESTANA = Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 let SOLO_LECTURA = null;
 (()=>{ const set0 = Storage.prototype.setItem, K = "ma_pestanas";
   Storage.prototype.setItem = function(k, v){ if(SOLO_LECTURA && this===window.localStorage && String(k).startsWith("ma_") && k!==K) return; return set0.call(this, k, v); };
@@ -3156,7 +3156,8 @@ function disputasLote(x){ const out = [], u0 = (x && x.unidad) || "";
     const e = otra ? Infinity : R6D(Object.values(r.ev || {}).reduce((a, c)=>a + n(c), 0) - Math.max(0, R6D(tope(r.id, cs) - n(r.q))));
     out.push({id: r.id, abierta: false, ev: r.ev || {}, bases: [...new Set(cs)].sort((a, b)=>a - b), q: n(r.q), unidad: u, g: aG(u, e)}); });
   return out; }
-function disputaLoteG(x){ return disputasLote(x).filter(d=>d.abierta).reduce((a, d)=>a + d.g, 0); }
+/* auditoría 11 (R22-AUD-13, M44v2): se quitó disputaLoteG, sin llamadas en la app desde R21-AUD-06 (revisadas referencias dinámicas,
+   pruebas y documentos; las pruebas suman disputasLote directamente). */
 /* auditoría 10 (R21-AUD-07): los eventos de consumo que el lote conoce (los de hoy, los de cada versión y los ya incorporados en
    alguna base). Un vínculo con el plan cuyo evento NO está en ninguna parte no prueba que se cocinó: no se acredita. */
 function eventosConocidos(x){ const s = new Set(Object.keys((x && x.consumos) || {}));
@@ -7601,9 +7602,16 @@ const BORR_K = "borr_pend", BORR_FUERA = new Set();   // ids que ESTA pestaña y
 /* 11.ª ronda (R10-04): devuelve si quedó GUARDADA (false: almacenamiento lleno o bloqueado). BORR_FUERA va por propietario
    (antes un id volcado en la cuenta A hacía desaparecer de la cola guardada la operación de B con el mismo id). */
 const fueraId = x => x.dueno + "|" + x.id;
+/* auditoría 11 (R22-AUD-10, prueba AUD11.B10p): el id de «por revisar» sale de la versión del registro (repetir no duplica). Si la
+   persona ya RESTAURÓ esa entrada, la lista sincronizada guarda su lápida, y una nueva aparición de la MISMA versión (la borró otra
+   vez y volvió con un respaldo) tomaba ese id: la lápida la quitaba en silencio y no quedaba «por revisar». Ahora esa nueva entrada
+   lleva un sufijo «~n» libre, y se reconoce como la misma entrada (sin duplicar) por su id de origen. */
+const enRevisar = (ids, id) => ids.some(y=>y===id || String(y).startsWith(id + "~"));
+function idRevisarLibre(id){ const t = (typeof SYNC!=="undefined" && SYNC.tum && SYNC.tum.prefs) || {}; let r = id, i = 0;
+  while(t["l:borradosRevisar:i:" + r]) r = id + "~" + (++i); return r; }
 function guardaColaBorrados(){ try{ const mios = BORR_PEND.filter(x=>x.dueno===DUENO), ids = new Set(mios.map(x=>x.id)),
-    hechos = new Set(((S.prefs||{}).borradosRevisar||[]).map(x=>x.id)), g = ALM.get(BORR_K);
-  const otros = (Array.isArray(g) ? g : []).filter(x=>x && x.dueno===DUENO && !ids.has(x.id) && !BORR_FUERA.has(fueraId(x)) && !hechos.has(x.id));
+    hechos = ((S.prefs||{}).borradosRevisar||[]).map(x=>x && x.id), g = ALM.get(BORR_K);
+  const otros = (Array.isArray(g) ? g : []).filter(x=>x && x.dueno===DUENO && !ids.has(x.id) && !BORR_FUERA.has(fueraId(x)) && !enRevisar(hechos, x.id));
   const l = mios.concat(otros); if(l.length) return ALM.set(BORR_K, l); ALM.del(BORR_K); return true; }catch(e){ return false; } }
 /* ¿están guardadas en el teléfono todas las copias de esta vuelta para la sección k? Si no, NO se aplica ni se sube la
    combinación (subirla borraría del servidor la única otra copia): se avisa y se reintenta en la próxima vuelta. */
@@ -7633,10 +7641,11 @@ function vuelcaBorrados(){
   const mios = BORR_PEND.filter(x=>x.dueno===DUENO && x.estado==="aplicado");
   if(!mios.length){ guardaColaBorrados(); return 0; }
   const l = S.prefs.borradosRevisar = S.prefs.borradosRevisar || []; let nuevos = 0;
-  mios.forEach(x=>{ if(!l.some(y=>y.id===x.id)){ l.push({id: x.id, k: x.k, c: x.c, valor: x.valor, motivo: x.motivo, fecha: new Date().toISOString()}); nuevos++; } });
+  const ids = l.map(y=>y && y.id);
+  mios.forEach(x=>{ if(!enRevisar(ids, x.id)){ const id = idRevisarLibre(x.id); l.push({id, k: x.k, c: x.c, valor: x.valor, motivo: x.motivo, fecha: new Date().toISOString()}); ids.push(id); nuevos++; } });
   /* 11.ª ronda (R10-04): sale de la cola SOLO si «Eliminados por revisar» quedó escrito en el teléfono; si la escritura
      falla, la operación sigue en la cola (y en la sección, marcada pendiente) y se reintenta: nunca desaparece */
-  const guardadas = () => { const pv = ALM.get("prefs"), s = new Set(((pv && pv.borradosRevisar) || []).map(y=>y && y.id)); return mios.every(x=>s.has(x.id)); };
+  const guardadas = () => { const pv = ALM.get("prefs"), s = ((pv && pv.borradosRevisar) || []).map(y=>y && y.id); return mios.every(x=>enRevisar(s, x.id)); };
   if(nuevos || !guardadas()){ guardar("prefs"); if(escribeLocal("prefs") && guardadas()) delete sucio.prefs; else { guardaColaBorrados(); return 0; } }
   BORR_PEND = BORR_PEND.filter(x=>!(x.dueno===DUENO && x.estado==="aplicado"));   // de otra cuenta: no se tocan aquí; pendientes: siguen en la cola
   mios.forEach(x=>BORR_FUERA.add(fueraId(x)));
@@ -7657,6 +7666,13 @@ function restauraBorrado(id){
   const l = S.prefs.borradosRevisar || [], x = l.find(y=>y.id===id); if(!x) return false;
   const recs = descompone(x.k, S[x.k]); recs[x.c] = x.valor; S[x.k] = recompone(x.k, recs, S[x.k]);
   RESTAURA.add(x.k + "|" + x.c); quitaIntencionBorrado(x.k, [x.c]);   // R22-AUD-10: restauración expresa = cancela el borrado de ESE registro
+  /* auditoría 11 (R22-AUD-10, encontrado al revisar el mutante M110c, prueba AUD11.B10m): la restauración es un cambio de la persona
+     y se SELLA en el momento (sello nuevo, mayor que el de la lápida) en el estado de sincronización que comparten las pestañas. Antes
+     solo quedaba RESTAURA, que vive en el estado de ESTA pestaña: si otra pestaña abierta del mismo teléfono sincronizaba primero, veía
+     el registro con su lápida y sin restauración, lo tomaba por «una copia anterior que reaparece» y lo quitaba otra vez. */
+  try{ if(SYNC.codigo && SYNC.est && SYNC.est[x.k] && SYNC.tum){ const v = descompone(x.k, S[x.k])[x.c];
+    if(v!==undefined){ const est = SYNC.est[x.k], tum = SYNC.tum[x.k] = SYNC.tum[x.k] || {}, t = tum[x.c];
+      SYNC.L = Math.max(n(SYNC.L), t ? n(t[0]) : 0) + 1; est[x.c] = [hashTxt(JSON.stringify(v)), SYNC.L, equipoSync()]; delete tum[x.c]; guardaSync(); } } }catch(e){}
   S.prefs.borradosRevisar = l.filter(y=>y.id!==id); guardar(x.k, "prefs"); return true;
 }
 let SYNC_GEN = 0;
@@ -7714,7 +7730,8 @@ function sellaLocal(k){
     /* 8.ª ronda (R7-06): un registro que este equipo YA SABE eliminado (lápida) y reaparece sin que la persona lo restaure
        (copia vieja, respaldo importado, otra versión) NO se revive: no se sella; la lápida gana y queda «por revisar» */
     if(!est[c] && tum[c] && !RESTAURA.has(k + "|" + c)){ anotaBorrado(k, c, v, "estaba eliminado y volvió a aparecer (copia anterior o respaldo): no se revivió"); revividos.push(c); return; }
-    if(!est[c] || est[c][0]!==h){ SYNC.L = n(SYNC.L) + 1; est[c] = [h, SYNC.L, dev]; delete tum[c]; RESTAURA.delete(k + "|" + c); } });
+    if(!est[c] || est[c][0]!==h){ SYNC.L = n(SYNC.L) + 1; est[c] = [h, SYNC.L, dev]; delete tum[c]; RESTAURA.delete(k + "|" + c); }
+    else if(!tum[c] && RESTAURA.has(k + "|" + c)) RESTAURA.delete(k + "|" + c); });   // R22-AUD-10: ya sellado vivo al restaurar (misma vida que antes: hasta este sellado)
   reaparecen.forEach(c=>{ delete recs[c]; });
   const vistos = VISTO_LOCAL[k] = VISTO_LOCAL[k] || new Set();
   /* auditoría 7 (R19-AUD-18): lápida SOLO si el registro estuvo en la memoria de esta pestaña y ya no está (borrado explícito

@@ -32,9 +32,11 @@ export default h => {
   // corrección como el formulario de la despensa: corrigeCantidadLote y quita las marcas de revisión
   window.__corrige22 = (x, c) => { const d = Object.assign(__cp(x), {cantidad: c}); corrigeCantidadLote(x, d); delete d.revisarCantidad; delete d.versionesCantidad; delete d.revisarHistorial; if(n(d.cantidad) > 0) delete d.agotado; return d; };
   window.__k22 = (ref, rec) => { const r = receta(rec || "qa22-r"); return __F0 + "|" + ref + "|" + (rec || "qa22-r") + "|" + versionReceta(r) + "|" + versionComida({rec: rec || "qa22-r", porciones:1}); };
+  // gramos en disputa ABIERTA del lote (lo que sumaba disputaLoteG, que se quitó de la app por no tener llamadas: M44v2)
+  window.__disG22 = x => disputasLote(x).filter(d=>d.abierta).reduce((a, d)=>a + d.g, 0);
   window.__mira22 = (lotes, refs) => { S.despensa = lotes.map(__cp); COMPRA_MEMO = null; const pc = porcionesCocinadas(), o = {};
     (refs || ["0|Almuerzo","0|Cena","1|Almuerzo"]).forEach(rf=>{ o[rf] = pc[__k22(rf)] ?? null; });
-    o.usos = S.despensa.flatMap(x=>usosPlanLote(x).map(u=>({lote: x.id, ref: u.ref, g: u.g}))); o.saldos = S.despensa.map(x=>x.cantidad); o.disputa = S.despensa.map(x=>disputaLoteG(x)); return o; };
+    o.usos = S.despensa.flatMap(x=>usosPlanLote(x).map(u=>({lote: x.id, ref: u.ref, g: u.g}))); o.saldos = S.despensa.map(x=>x.cantidad); o.disputa = S.despensa.map(x=>__disG22(x)); return o; };
   `;
   const corre = (pag, fn) => pag.evaluate(async ([P, f])=>{ (0,eval)(P); return await (0,eval)("(" + f + ")")(); }, [PREP, String(fn)]);
   const sinT = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -63,6 +65,17 @@ export default h => {
           noRem:"No remuevas; añade la leche.", sinRev:"Sin revolver, incorpora la crema.", noHierv:"No hiervas y vierte leche."};
         const r = {}; for(const [k, p] of Object.entries(L)) r[k] = R(p); return r; }`,
       r=>Object.keys(r).length===9 && Object.values(r).every(x=>noComp(x, "pasos agregan leche")));
+    // M101c (R22-AUD-13, mutante que sobrevivió a la primera corrida de mutación de esta auditoría): sin los verbos de AGREGA_TOK
+    // («cubre con», «rellena con», «vierte», «mezcla», «espolvorea»), la regla «X de Y» tomaba «pasta de choclo» por la preparación ya
+    // hecha con el choclo de la receta y la aprobaba. Las frases de A1c no lo distinguían (la app ya las marca por otra regla: el nombre
+    // «Crema de zanahoria» se desambigua). Sonda: auditoria_11/reproduccion/sondas/m101c_verbos_agrega.js (18 frases; 5 cambian con el mutante).
+    await caso("AUD11.A1k (R22-AUD-01/13, M101c) alergia a trigo; receta con choclo declarado: «Cubre con pasta de choclo.», «Rellena con masa de choclo.», «Vierte masa de choclo.», «Mezcla harina de choclo.» y «Espolvorea harina de choclo.» ponen un producto NUEVO (no declarado ni formado antes) y NO se aprueban; controles: «Cubre con la pasta de choclo.» (la preparación ya hecha, con artículo) y «Muele el choclo hasta formar una pasta de choclo.» se aprueban",
+      `async ()=>{ __h22(["trigo"]); S.alimentos = S.alimentos.filter(a=>a.id!=="qa22-chk").concat({id:"qa22-chk", nombre:"Choclo QA22", cat:"Verduras", kcal:86, prot:3.3, carb:19, gras:1.4, fib:2.7}); guardar("alimentos"); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
+        const R = p => __est(compatibilidad({nombre:"Pastel QA22", ing:[{alim:"qa22-chk", g:100}], pasos:["Cocina el choclo.", p]}));
+        const L = {cubre:"Cubre con pasta de choclo.", rellena:"Rellena con masa de choclo.", vierte:"Vierte masa de choclo.", mezcla:"Mezcla harina de choclo.", espolvorea:"Espolvorea harina de choclo."};
+        const r = {}; for(const [k, p] of Object.entries(L)) r[k] = R(p); r.conArticulo = R("Cubre con la pasta de choclo."); r.resultado = R("Muele el choclo hasta formar una pasta de choclo.");
+        S.alimentos = S.alimentos.filter(a=>a.id!=="qa22-chk"); guardar("alimentos"); return r; }`,
+      r=>["cubre","rellena","vierte","mezcla","espolvorea"].every(k=>noComp(r[k], "pasos agregan trigo")) && comp(r.conArticulo) && comp(r.resultado));
     // M33a (R22-AUD-13): la regla «choclo cremoso» de desambigua NO es redundante: sin ella, un paso que nombra el producto DECLARADO de otra
     // forma («choclo estilo crema») se leía como «agrega crema» (contradicción falsa). Diferencial 463 combinaciones en
     // auditoria_11/reproduccion/sondas/m33a_v2.js: 1 cambia de estado (esta) y 18 de motivo o de texto normalizado.
@@ -215,7 +228,7 @@ export default h => {
           S.despensa = [AB, L3]; guardar("despensa"); COMPRA_MEMO = null; const pc = porcionesCocinadas(); return {al: pc[__k22("0|Almuerzo")] ?? null, ce: pc[__k22("0|Cena")] ?? null, ma: pc[__k22("1|Almuerzo")] ?? null}; }`);
         await espera(700); await recarga(pag);
         const despues = await corre(pag, `()=>{ COMPRA_MEMO = null; const pc = porcionesCocinadas(), L = S.despensa.find(x=>x.id==="L"), L3 = S.despensa.find(x=>x.id==="L3");
-          return {al: pc[__k22("0|Almuerzo")] ?? null, ce: pc[__k22("0|Cena")] ?? null, ma: pc[__k22("1|Almuerzo")] ?? null, disputa: L ? disputaLoteG(L) : null, saldo3: L3 ? L3.cantidad : null}; }`);
+          return {al: pc[__k22("0|Almuerzo")] ?? null, ce: pc[__k22("0|Cena")] ?? null, ma: pc[__k22("1|Almuerzo")] ?? null, disputa: L ? __disG22(L) : null, saldo3: L3 ? L3.cantidad : null}; }`);
         const r = {antes, despues};
         return {ok: [antes, despues].every(x=>x.al===1 && (x.ce===0 || x.ce===null) && cerca(x.ma, 0.1)) && despues.disputa===100 && despues.saldo3===90, det: r}; });
     await paso(cs, "AUD11.A3d (R22-AUD-03, importar) un respaldo cuyo lote dice que se descontaron 10 g pero cuyo vínculo con el almuerzo dice 100 g se IMPORTA con el botón real: tras importar se acredita como máximo 0,1 porción y el saldo es 90",
