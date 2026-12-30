@@ -64,13 +64,13 @@ R22-AUD-01 — P0 — INSTRUCCIONES CON ALÉRGENO SIGUEN COMPATIBLES
     de choclo.» no se aprueban; en la base salían compatibles. Controles: «Cubre con la pasta de choclo.» y «Muele el choclo hasta
     formar una pasta de choclo.».
   - Las rutas cubiertas son:
-  - compatibilidad directa;
-  - tarjeta y detalle de Recetas;
-  - filtro «compatibles» de Explorar;
-  - plan manual y semana guardada;
-  - sugerencias para cambiar una comida;
-  - planificador general y por tienda;
-  - Diario y texto para compartir.
+    - compatibilidad directa;
+    - tarjeta y detalle de Recetas;
+    - filtro «compatibles» de Explorar;
+    - plan manual y semana guardada;
+    - sugerencias para cambiar una comida;
+    - planificador general y por tienda;
+    - Diario y texto para compartir.
 - Mutantes: M101a–e (M101c lo detecta A1k).
 - Estado: CERRADO CON EVIDENCIA.
 - Límite observado, del lado seguro: «Sirve la crema.» en «Crema de choclo» sale «sin confirmar».
