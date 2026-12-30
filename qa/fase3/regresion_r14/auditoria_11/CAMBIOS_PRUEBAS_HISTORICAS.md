@@ -18,3 +18,13 @@ Regla del mandato (R22-AUD-13): no se quita ninguna prueba negativa antigua. Una
 | `tests/test_qa_fase2.py` · `test_modo_seguro_no_deja_dias_muy_chicos_y_sin_presupuesto_no_es_exceso` | Comprobaba el texto `const sinMax = u.maximo==null || u.sinLimite===true;`. Ahora exige que ese texto NO esté y que esté `sinMax = muR.estado==="sin_limite"`, con `maxSemanaUI` devolviendo «sin_limite» solo si se eligió y «cero» para $0. | R22-AUD-05 (la misma regla, leída del estado actual). Falló en la primera pasada (1 failed). | Misma regla; cambia el texto que la representa. |
 
 Pruebas que la primera pasada mostró con el contrato antiguo y que **no** se tocaron, porque eran regresiones del código: MENU-R5 R4-09, TAB-R9 caso 8, MEZ-R10 caso 6 y CUA-R8 «reemplazada». Se corrigió la app (`84bb440`).
+
+## Etapa 3: pruebas de esta ronda cambiadas después de la segunda pasada
+
+Diff completo contra `5022e40` (el commit de la segunda pasada) en `CAMBIOS_PRUEBAS_ETAPA3.diff`.
+
+| Archivo / prueba | Qué cambió | Por qué | ¿Cambia lo esperado? |
+|---|---|---|---|
+| `r14/35_auditoria11a.mjs` · ayudas `__mira22` y la medición de A2 | Usan `__disG22` (ayuda de la prueba, misma cuenta: gramos en disputa abierta del lote) en lugar de `disputaLoteG` de la app. | R22-AUD-13 (M44v2): `disputaLoteG` no tenía llamadas en la app y se quitó. Solo estas dos ayudas de medición la usaban. | No. Misma cuenta, ahora dentro de la prueba. |
+| `r14/35_auditoria11a.mjs` · AUD11.A1k | Prueba nueva (verbos que agregan con objeto). | M101c sobrevivió a la primera corrida de mutación. | Prueba nueva, más estricta. |
+| `r14/36_auditoria11b.mjs` · AUD11.B9f, B10j–B10p | Pruebas nuevas, al final del grupo AUD11B-R22. Ninguna prueba anterior del grupo cambió. | Mutantes sobrevivientes M109d, M110a–d y las fallas R22-NEW-08 y 09. | Pruebas nuevas. |
