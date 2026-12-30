@@ -30,6 +30,28 @@ export default h => {
   window.__revisa01 = () => { const a = __prod21("qa21-arroz", JSON.parse(JSON.stringify(__base01))); a.etiquetaOk = revisionEtiqueta(a, ["leche"], []); guardar("alimentos"); return alimento("qa21-arroz"); };
   window.__of01 = o => normalizaProductoSW(Object.assign({tienda:"Jumbo", url:"https://qa21.invalid/a", nombre:"Arroz preparado", marca:"Marca QA21", ingredientes:"arroz, leche de coco", trazas:"puede contener soya", ean:"7800000000017", tam:500, u:"g", precio:1990, disp:1}, o));
   window.__caso01 = o => { __h21({al:["leche"]}); __revisa01(); const x = __of01(o); return __conSW([x], ()=>__rutas21(alimento("qa21-arroz"), x)); };
+  /* auditoría 10 (R21-AUD-01, regla e: rutas equivalentes): el producto revisado con DOS registros de precio guardados (500 g en Jumbo y
+     2.500 g en Alvi, cada envase con SU revisión legítima, R21-AUD-03 positivo) y la tienda que publica HOY cada oferta con la
+     composición que pone la prueba. Rutas: lista de compra (opciones), menú por tienda (TIENDA_SOLO), mayorista (granelDe), receta en la
+     lista, semana guardada, plan manual y tarjeta del menú barato. Sin limpiar memorias: cada ruta se llama tal como la usa la app */
+  window.__compra01 = hoy => { __h21({al:["leche"]}); __revisa01();
+    const g = Object.assign(JSON.parse(JSON.stringify(__base01)), {id:"qa21-arroz-g", cat:"Abarrotes", kcal:150, prot:3, carb:30, gras:2, fib:1, envase:{cant:2500, u:"g"}});
+    S.alimentos = S.alimentos.filter(z=>z.id!=="qa21-arroz-g").concat(g); { const ag = alimento("qa21-arroz-g"); ag.etiquetaOk = revisionEtiqueta(ag, ["leche"], []); }
+    S.recetas = S.recetas.filter(r=>r.id!=="qa21-rec").concat({id:"qa21-rec", nombre:"Arroz QA21 del día", porciones:1, ing:[{alim:"qa21-arroz", g:120}], pasos:["Calentar."], franja:["Almuerzo"]});
+    const GR = {url:"https://qa21.invalid/a-grande", tam:2500, precio:7990, tienda:"Alvi"}, x1 = __of01({}), x2 = __of01(GR);
+    const reg = (id, x) => Object.assign({id, alim:"qa21-arroz", tienda:x.tienda, tipo:"ref", precio:x.precio, cant:x.tam/1000, unidad:"kg", merma:0, mermaTipo:"pct", fecha: hoyISO(), oferta:false, origen:"super-web", nota:x.nombre, url:x.url}, fichaPrecio(x));
+    S.precios = (S.precios||[]).filter(p=>!/^qa21-p/.test(p.id||"")).concat(reg("qa21-p1", x1), reg("qa21-p2", x2)); guardar("alimentos","recetas","precios");
+    const sw = [__of01(hoy), __of01(Object.assign({}, GR, hoy))], plan0 = S.plan;
+    try{ return __conSW(sw, ()=>{ const r = {}, pr = (k, f) => { try{ r[k] = f(); }catch(e){ r[k] = "error " + String(e && e.message || e).slice(0, 80); } };
+      pr("opciones", ()=>opcionesCompra("qa21-arroz", 500).map(o=>o.tienda + ":" + (o.precio && o.precio.id)).sort());
+      pr("porTienda", ()=>{ TIENDA_SOLO = "Jumbo"; try{ return opcionesCompra("qa21-arroz", 500).map(o=>o.tienda); } finally { TIENDA_SOLO = null; } });
+      pr("mayorista", ()=>{ const gr = granelDe("qa21-arroz", 500); return gr && gr.grande ? gr.grande.store : null; });
+      pr("lista", ()=>{ S.plan = {"0|Almuerzo": {rec:"qa21-rec", porciones:1}}; guardar("plan"); return "qa21-arroz" in ingredientesSemana(); });
+      pr("semanaGuardada", ()=>filtraPlanSeguro({"1|Almuerzo": {rec:"qa21-rec", porciones:1}}, "semana guardada").bloqueadas.length===0);
+      pr("planManual", ()=>puedeEntrarAlPlan("qa21-rec").ok);
+      pr("barato", ()=>restriccionProductoMenu({k:"qa21", nombre:"Arroz preparado", cat:"Abarrotes"}, sw[0])===null);
+      return r; }); }
+    finally { S.plan = plan0; S.precios = S.precios.filter(p=>!/^qa21-p/.test(p.id||"")); guardar("plan","precios"); } };
   // R21-AUD-03: mismo código, ofertas con distinta presentación
   window.__mk03 = (id, cant) => { const a = __prod21(id, {nombre:"Galletas QA21 de avena", marca:"Marca QA21", ref:"ean:7800000000024", envase:{cant, u:"g"}, ingredientes:"avena, azúcar, harina de trigo"});
     a.etiquetaOk = revisionEtiqueta(a, ["maní"], []); guardar("alimentos"); return alimento(id); };
@@ -102,6 +124,30 @@ export default h => {
           && !Z.etiquetaOk && Z.conflicto && Z.versiones.some(v=>/sesamo/.test(st(v.trazas))) && Z.versiones.some(v=>st(v.trazas)==="puede contener soya")
           && Z.estado!=="compatible" && Z.motivos.some(m=>/sesamo/.test(st(m)))
           && C.etiquetaOk && !C.conflicto && C.estado==="compatible"; });
+    /* auditoría 10 (R21-AUD-01, regla e): las rutas de COMPRA que faltaban. Esperado a mano, escrito antes de correr: con la publicación
+       de hoy «arroz, leche» / «contiene leche» (alergia a leche) ninguna ofrece el producto: sin opciones de compra, sin opción en el menú
+       de Jumbo, sin recomendación de mayorista, la receta fuera de la lista, bloqueada en la semana guardada y en el plan manual, y la
+       tarjeta del menú barato con motivo. Control: la publicación igual a la revisada → Jumbo 500 g y Alvi 2.500 g ofrecidos, Jumbo en
+       su menú, mayorista = Alvi, y las otras rutas lo usan */
+    await caso("AUD10.A1h rutas de compra con la composición publicada hoy distinta de la revisada (alergia a leche): lista de compra, menú por tienda, mayorista, receta en la lista, semana guardada, plan manual y menú barato no ofrecen el producto. Control: la misma composición → Jumbo 500 g y Alvi 2.500 g (cada envase con su revisión) se ofrecen y el mayorista recomienda Alvi",
+      `()=>({neg: __compra01({ingredientes:"arroz, leche", alerg:"contiene leche"}), pos: __compra01({})})`,
+      r=>{ const N = r.neg, P = r.pos;
+        return Array.isArray(N.opciones) && N.opciones.length===0 && Array.isArray(N.porTienda) && N.porTienda.length===0 && N.mayorista===null
+          && N.lista===false && N.semanaGuardada===false && N.planManual===false && N.barato===false
+          && J(P.opciones)===J(["Alvi:qa21-p2","Jumbo:qa21-p1"]) && J(P.porTienda)===J(["Jumbo"]) && P.mayorista==="Alvi"
+          && P.lista===true && P.semanaGuardada===true && P.planManual===true && P.barato===true; });
+    /* auditoría 10 (R21-AUD-01, regla e): SINCRONIZACIÓN. La revisión se hace en el equipo A y llega al B por la cuenta compartida; el B
+       ve en la tienda la composición nueva. Esperado a mano: en B la revisión llegó, pero ninguna de las 6 rutas la reutiliza; control: con
+       la composición revisada, las 6 rutas la usan en B */
+    await paso(cs, "AUD10.A1i sincronización: el equipo A revisa «arroz, leche de coco» y la revisión llega al B; en el B la tienda publica hoy «arroz, leche» / «contiene leche»: ninguna de las 6 rutas del B la reutiliza. Control: con la composición revisada, las 6 rutas del B la usan", async ()=>{
+      const D = await h.dosEquipos(nav, base); try{
+        const a = await corre(D.A.pag, `()=>{ __h21({al:["leche"]}); __revisa01(); return {revisada: !!alimento("qa21-arroz").etiquetaOk}; }`);
+        await h.ronda([D.A.pag, D.B.pag, D.A.pag, D.B.pag]);
+        const b = await corre(D.B.pag, `()=>{ const al = alimento("qa21-arroz"), xn = __of01({ingredientes:"arroz, leche", alerg:"contiene leche"}), xi = __of01({});
+          return {llego: !!(al && al.etiquetaOk), alergias: (S.prefs.alergias||[]).slice(), neg: __conSW([xn], ()=>__rutas21(alimento("qa21-arroz"), xn)), pos: __conSW([xi], ()=>__rutas21(alimento("qa21-arroz"), xi))}; }`);
+        const err = D.A.errores.concat(D.B.errores);
+        return {ok: a.revisada && b.llego && b.alergias.includes("leche") && enTodas(b.neg, false) && enTodas(b.pos, true) && !err.length, det: {a, b, errores: err.slice(0, 3)}};
+      } finally { await cierra(D.A, D.B); } });
     // ── R21-AUD-02 · fresco sin etiqueta ──
     await caso("AUD10.A2a los tres casos del mandato no son «fresco sin etiqueta» (damascos enlazados a «deshidratado, sulfitado», tomate a «salsa con hierbas y queso», zanahoria con envasado:\"true\"). Control: zanahoria cruda, código 117, en su tienda",
       `async ()=>{ await new Promise(ok=>cargaCatalogo(()=>ok())); const F = o => frescoSinEtiqueta(Object.assign({tienda:"Jumbo"}, o));
@@ -197,6 +243,63 @@ export default h => {
         r.pasos = ["Cocina la zanahoria.", "Agrega queso."]; guardar("recetas"); const despues = __est(compatibilidad(receta("qa21-rp"))), txt = textoReceta(receta("qa21-rp"));
         return {antes, despues, estricta: compatibilidad(receta("qa21-rp")).estricta, nombre: txt.includes("Integrante QA21"), alergia: /alergia a (?:la )?leche/i.test(txt)}; }`,
       r=>comp(r.antes) && r.despues.estado!=="compatible" && r.despues.motivos.some(m=>m.includes("pasos agregan")) && r.estricta===true && r.nombre===false && r.alergia===false);
+    /* auditoría 10 (R21-AUD-05, regla e: Semana, Inicio, Diario, Recetas, compartir, planificador, menú por tienda y semana guardada).
+       Esperado a mano, escrito antes de correr: con alergia a leche, la «Crema de zanahoria QA21» cuyos pasos agregan leche, puesta HOY
+       en la semana armada: no entra al plan, la semana guardada la bloquea, el estado de la semana es «incompatible» y no se aprueba
+       nombrando la receta, Semana e Inicio muestran ese aviso, el Diario y el texto para compartir la marcan «sin confirmar», Recetas la
+       marca «Sin confirmar» y ni el planificador ni el de una tienda la eligen. Control: la misma receta con «Agrega 100 ml de agua.» →
+       entra, no se bloquea, la semana no queda «incompatible», sin marcas, y el planificador de la tienda SÍ la puede elegir */
+    await caso("AUD10.A5e receta contradictoria («Agrega 100 ml de leche.», alergia a leche) puesta hoy en la semana: no entra al plan, la semana guardada la bloquea, la semana queda «incompatible» y no aprobada nombrando la receta en Semana e Inicio, el Diario, el texto para compartir y Recetas la marcan sin confirmar, y ni el planificador ni el de una tienda la eligen. Control: con agua, ninguna marca y el planificador de la tienda la elige",
+      `async ()=>{ await new Promise(ok=>cargaCatalogo(()=>ok()));
+        __adulto(); S.prefs.franjas = ["Almuerzo"]; S.prefs.alergias = ["leche"]; S.prefs.miembros = []; S.prefs.presupuesto = null; S.prefs.sinLimite = true; S.prefs.presMeses = {}; S.prefs.colProt = false;
+        if(typeof sincronizaHogar==="function") sincronizaHogar();
+        S.alimentos = S.alimentos.filter(a=>a.ref!=="fdc:170393"); const z = desdeCatalogo(catPorId("fdc:170393"));
+        __alim({id:"qa21-k9", nombre:"Preparación QA21 de arroz", origen:"personal", ingredientes:"arroz, agua", cat:"Otros", kcal:1000, prot:80, carb:10, gras:10, fib:1}); __precio("qa21-k9", 500, 1);
+        __receta("qa21-r9", "Receta QA21 nueve", [{alim:"qa21-k9", g:100}], "Almuerzo");
+        const txt = sel => { const e = document.querySelector(sel); return e ? e.textContent.replace(/\\s+/g, " ") : ""; }, R = {}, rec0 = S.recetas;
+        for(const [k, paso] of [["contra", "Agrega 100 ml de leche."], ["control", "Agrega 100 ml de agua."]]){
+          __receta("qa21-crema", "Crema de zanahoria QA21", [{alim:z, g:100}, {alim:"qa21-k9", g:50}], "Almuerzo"); const rc = receta("qa21-crema"); rc.pasos = ["Cocina la zanahoria.", paso];
+          S.recetas = S.recetas.filter(r=>r.id==="qa21-r9" || r.id==="qa21-crema"); guardar("perfil","prefs","alimentos","precios","recetas");
+          const entra = puedeEntrarAlPlan("qa21-crema").ok, semGuard = filtraPlanSeguro({"1|Almuerzo": {rec:"qa21-crema", porciones:1}}, "semana guardada").bloqueadas.length;
+          S.recetas = S.recetas.filter(r=>r.id==="qa21-r9"); guardar("recetas");
+          SUBVISTA = null; ir("semana"); render(); document.querySelector("#armar-semana").click();
+          for(let i=0; i<40 && !document.querySelector("#pl-si"); i++) await new Promise(r=>setTimeout(r, 25));
+          document.querySelector("#pl-si").click(); for(let i=0; i<200 && document.querySelector("#pl-si"); i++) await new Promise(r=>setTimeout(r, 25)); await new Promise(r=>setTimeout(r, 50));
+          S.recetas = S.recetas.concat(rc); guardar("recetas"); const kh = indiceHoy() + "|Almuerzo"; S.plan[kh] = {rec:"qa21-crema", porciones:1}; guardar("plan");
+          const e = estadoPlanActual() || {};
+          SUBVISTA = null; ir("semana"); render(); const tSem = txt("#vista");
+          SUBVISTA = null; ir("hoy"); render(); const tIni = txt("#vista");
+          SUBVISTA = null; ir("semana"); render(); const bd = document.querySelector("#ver-diario"); if(bd) bd.click(); await new Promise(r=>setTimeout(r, 120));
+          const tDia = txt("#modal"); let tComp = null; const ct0 = window.compartirTexto; window.compartirTexto = (t, x) => { tComp = String(x); };
+          try{ const bc = document.querySelector("#ds-copia"); if(bc) bc.click(); } finally { window.compartirTexto = ct0; } cierraModal();
+          SUBVISTA = null; ir("recetas"); render(); const tRec = txt("#vista");
+          const usa = Object.values(planificaSemana("equilibrado").plan||{}).some(s=>s && s.rec==="qa21-crema");
+          TIENDA_SOLO = "Jumbo"; let usaT; try{ usaT = Object.values(planificaSemana("equilibrado").plan||{}).some(s=>s && s.rec==="qa21-crema"); } finally { TIENDA_SOLO = null; }
+          const tras = (t, n) => { const i = t.indexOf("Crema de zanahoria QA21"); return i < 0 ? null : t.slice(i + "Crema de zanahoria QA21".length, i + "Crema de zanahoria QA21".length + n); };
+          const lin = tComp ? (tComp.split("\\n").find(l=>l.includes("Crema de zanahoria QA21")) || null) : null;
+          R[k] = {entra, semGuard, estado: e.estado || null, aprobado: !!e.aprobado, texto: String(e.texto||"").slice(0, 220),
+            semAviso: /ya no cumple[^.]*Crema de zanahoria QA21/.test(tSem), iniAviso: /ya no cumple[^.]*Crema de zanahoria QA21/.test(tIni),
+            diario: tras(tDia, 160), compartir: lin, recetas: tras(tRec, 120), planUsa: usa, tiendaUsa: usaT};
+        }
+        S.recetas = rec0.filter(r=>!/^qa21-(crema|r9)$/.test(r.id)); S.plan = {}; guardar("recetas","plan"); return R; }`,
+      r=>{ const N = r.contra, P = r.control, sc = t => /sin confirmar/i.test(String(t||""));
+        return N.entra===false && N.semGuard===1 && N.estado==="incompatible" && N.aprobado===false && N.texto.includes("Crema de zanahoria QA21")
+          && N.semAviso && N.iniAviso && sc(N.diario) && /pasos agregan leche/.test(N.diario) && sc(N.compartir) && sc(N.recetas) && N.planUsa===false && N.tiendaUsa===false
+          && P.entra===true && P.semGuard===0 && P.estado!=="incompatible" && !P.semAviso && !P.iniAviso && P.diario!==null && !sc(P.diario) && P.compartir!==null && !sc(P.compartir)
+          && P.recetas!==null && !sc(P.recetas) && P.tiendaUsa===true; });
+    /* auditoría 10 (R21-AUD-05, Explorar): Explorar muestra solo el recetario. Esperado a mano: con alergia al trigo, la receta REAL
+       «casa:fit-arroz-con-pollo-y-huevo-post-entreno» (sus pasos ofrecen fideos o cuscús) no aparece con el filtro «compatibles» y su
+       tarjeta dice «Sin confirmar»; control: sin alergias aparece con el filtro y sin esa marca */
+    await caso("AUD10.A5f Explorar: con alergia al trigo, la receta real cuyos pasos agregan trigo no aparece con el filtro «compatibles» y su tarjeta dice «Sin confirmar». Control: sin alergias aparece con el filtro y sin la marca",
+      `async ()=>{ await new Promise(ok=>cargaCatalogo(()=>ok()));
+        if(REC_ESTADO!=="listo"){ await new Promise(ok=>{ cargaRecetario(); const t = setInterval(()=>{ if(REC_ESTADO==="listo"||REC_ESTADO==="error"){ clearInterval(t); ok(); } }, 50); }); }
+        const ID = "casa:fit-arroz-con-pollo-y-huevo-post-entreno", b0 = [EXP_BUSCA, EXP_MOM, EXP_RAPIDA, EXP_COMPAT];
+        const mira = al => { __h21({al}); EXP_BUSCA = ""; EXP_MOM = ""; EXP_RAPIDA = false; EXP_COMPAT = true; const con = listaExplorar().lista; EXP_COMPAT = false; const sin = listaExplorar().lista;
+          const f = sin.find(z=>z.r.id===ID), d = document.createElement("div"); if(f) d.innerHTML = tarjetaExp(f);
+          return {conFiltro: con.some(z=>z.r.id===ID), sinFiltro: !!f, ok: f ? f.x.compat.ok : null, tarjeta: f ? d.textContent.replace(/\\s+/g, " ").slice(0, 260) : null}; };
+        try{ return {trigo: mira(["trigo"]), ninguna: mira([])}; } finally { [EXP_BUSCA, EXP_MOM, EXP_RAPIDA, EXP_COMPAT] = b0; } }`,
+      r=>r.trigo.conFiltro===false && r.trigo.sinFiltro===true && r.trigo.ok===false && /sin confirmar/i.test(r.trigo.tarjeta) && /pasos agregan trigo/.test(r.trigo.tarjeta)
+        && r.ninguna.conFiltro===true && r.ninguna.ok===true && !/sin confirmar/i.test(r.ninguna.tarjeta));
     }catch(e){ cs.push({nombre:"error del grupo AUD10A", ok:false, clase:"FAIL", detalle:String(e && e.message || e).slice(0, 500)}); }
     const errores = E.errores.slice(); await cierra(E);
     cs.push({nombre:"AUD10A sin errores de página", ok: !errores.length, clase: errores.length ? "FAIL" : "PASS", detalle: errores.slice(0, 3)});

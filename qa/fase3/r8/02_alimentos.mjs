@@ -156,9 +156,16 @@ export default h => {
       const m = Object.fromEntries(r); return {ok: !m["Lechuga bolsa 250 g"] && !m["Lechuga en bandeja"] && !m["Mezcla de lechugas preparada"] && !m["Lechuga lavada lista"] && m["Lechuga granel kg"]===true && m["Lechuga malla 1 un"]===true, det: r}; });
     // la memoria de seguridad no devuelve un resultado viejo: el mismo producto, primero sin leche y después con el nombre original con leche
     await paso(cs, "R7-03 · memoria (SEG_MEMO): cambiar SOLO el nombre original del alimento enlazado cambia el resultado del producto concreto sin limpiar la memoria", async ()=>{
-      const r = await P.pag.evaluate(()=>{ __rutas({nombreOriginal:"Bebida de arroz"}, ["leche"]); const a = alimento("qa-beb"), x = {tienda:"Jumbo", url:"https://www.jumbo.cl/7800000000999/p", nombre:"Bebida QA Clásica 1 L", ean:"7800000000999", al:"qa-cat-beb"};
+      /* auditoría 10 (R21-AUD-03): la oferta publica SU envase (1 L en ml, el revisado, como la oferta de las rutas de arriba). Antes no
+         publicaba tamaño y heredaba el de la revisión (el defecto que corrige R21-AUD-03): con la corrección «antes» daba false por el
+         tamaño y la prueba ya no probaba la memoria. «Sin tamaño» queda como negativo aparte */
+      const r = await P.pag.evaluate(()=>{ __rutas({nombreOriginal:"Bebida de arroz"}, ["leche"]); const a = alimento("qa-beb"), x = {tienda:"Jumbo", url:"https://www.jumbo.cl/7800000000999/p", nombre:"Bebida QA Clásica 1 L", ean:"7800000000999", al:"qa-cat-beb", tam:1000, u:"ml"};
         const antes = productoSeguro(a, x); a.nombreOriginal = "Leche entera"; const despues = productoSeguro(a, x); return {antes, despues}; });
       act.memo = r; return {ok: r.antes===true && r.despues===false, det: r}; });
+    await paso(cs, "auditoría 10 (R21-AUD-03) · la misma bebida revisada (1 L) con una oferta que NO publica tamaño: el producto concreto no vale (no hereda el envase revisado)", async ()=>{
+      const r = await P.pag.evaluate(()=>{ __rutas({nombreOriginal:"Bebida de arroz"}, ["leche"]); const a = alimento("qa-beb"), x = {tienda:"Jumbo", url:"https://www.jumbo.cl/7800000000999/p", nombre:"Bebida QA Clásica 1 L", ean:"7800000000999", al:"qa-cat-beb"};
+        return {sinTam: productoSeguro(a, x), conTam: productoSeguro(a, Object.assign({}, x, {tam:1000, u:"ml"}))}; });
+      act.memoSinTam = r; return {ok: r.sinTam===false && r.conTam===true, det: r}; });
     if(P.errores.length) cs.push(chk("sin errores de página (rutas)", false, P.errores.slice(0,3)));
     await P.ctx.close();
     return {checks: cs, actual: act};

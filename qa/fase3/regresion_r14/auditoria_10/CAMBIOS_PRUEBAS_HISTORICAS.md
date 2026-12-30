@@ -134,3 +134,61 @@ sobrevivieran en la primera corrida. Cada una pasa con el HTML final y falla con
   - «Agregar la leche de espelta» con la bebida de espelta entre los ingredientes es compatible;
   - sin ella, dice «los pasos agregan leche»;
   - en los dos órdenes de evaluación y en una página nueva.
+
+## Regresión final (primera pasada, 2026-12-30 02:12–02:41 UTC): 8 FAIL en ronda6, 7, 8, 9 y 12, y por qué se cambiaron esas pruebas
+
+La regresión completa sobre el HTML final (840442c9…) dio 8 FAIL fuera de la matriz, en suites que en la auditoría 9 pasaban enteras
+(`regresion_final/conteos_primera_pasada.txt`). Las ocho se reprodujeron una por una en la base 3c5274c y en la final con sondas propias
+(esperado escrito antes de correr), y las ocho son **controles positivos cuyo dato de prueba era justo el caso que el auditor marcó como
+defecto**: no son regresiones de la app.
+
+| Suite · caso | Dato de prueba antiguo | Base 3c5274c | Final | Hallazgo que lo cambia |
+|---|---|---|---|---|
+| ronda9 ETQ-R9 «control» y «caso 10b» | oferta de tienda `__x9` SIN tamaño; revisión de 200 g | compatible (hereda los 200 g) | desconocida | R21-AUD-03: «B conserva presentación desconocida y no puede presentarse como la oferta revisada» |
+| ronda6 ALE-R6 «R5-05 (control, sin sobre-bloqueo)» | oferta «Galletas QA de avena 300 g» SIN tamaño; revisión de 300 g | vale | «puede contener maní…» | R21-AUD-03 |
+| ronda7 ALE-R7 «R6-04 (control)» | la misma oferta sin tamaño | vale | no vale | R21-AUD-03 |
+| ronda8 ALI-R8 «R7-03 · memoria (SEG_MEMO)» | oferta de 1 L SIN tamaño; revisión de 1.000 ml | antes = true | antes = false (por el tamaño: la prueba ya no probaba la memoria) | R21-AUD-03 |
+| ronda6 «R5-05 (control) verdura fresca», ronda7 «R6-03 (control) Tomate granel kg», ronda12 ETQ-R12 «B.3 frescos» | la PRIMERA entrada `/^Tomate/` de Verduras del catálogo = «Tomate, pasta, en conserva, sin sal añadida» (fdc:2685580) | no pide etiqueta | pide revisar la etiqueta | R21-AUD-02: un granel enlazado a una entrada procesada no es «fresco sin etiqueta» |
+
+Reproducción (sondas en el área de trabajo, resultados copiados a `reproduccion/`): con la oferta que publica el MISMO tamaño revisado,
+las cuatro galletas/bebida dan «compatible» en la base y en la final; con 500 g (otro tamaño) dan «desconocida» en las dos. Con la
+entrada fresca «Tomates, rojo, maduro, crudo, promedio anual» (fdc:170457) el tomate no pide etiqueta en las dos versiones; con la pasta
+en conserva solo la final la pide.
+
+**Cambio en cada prueba (ninguna se borra, ninguna pasa a NO_APLICA, ningún esperado se afloja):**
+
+1. La oferta del control publica SU envase (el revisado): `tam:200,u:"g"` (ronda9 `__x9`), `tam:300,u:"g"` (ronda6 `evalua`, ronda7
+   `compat`), `tam:1000,u:"ml"` (ronda8, igual que la oferta de las 12 rutas de ese mismo grupo). Es el mismo cambio que AUD6C.C1/C2/C3
+   (arriba).
+2. El caso ANTIGUO queda como **negativo nuevo** con el esperado contrario: «la misma oferta SIN tamaño publicado no hereda el envase
+   revisado» (ronda9: receta compatible y producto de la tienda no, en A y B; ronda6 y ronda7: el producto concreto no vale y la receta sí;
+   ronda8: `sinTam=false` y `conTam=true`). En la base estos negativos FALLAN (es el defecto); en la final pasan.
+3. En ronda9 el tamaño se puso en la oferta por defecto (`__x9`), así que los negativos de composición (casos 1, 2a, 2b, 3a, 3b…)
+   también se evalúan ahora con la oferta del tamaño revisado: siguen teniendo que fallar por la COMPOSICIÓN y no solo porque falta el
+   tamaño (antes, tras R21-AUD-03, podían pasar por la razón equivocada). Es más estricto, no menos.
+4. Tomate: el control se enlaza a la entrada FRESCA (lo que el control dice probar). En ronda7 y ronda12 los negativos por NOMBRE
+   («Tomate cherry con albahaca y aceite», mezcla, marinado, condimentado, pebre, con ingredientes) también se enlazan a la entrada
+   fresca, para que sigan probando la regla del nombre sin que el enlace procesado los tape. La pasta en conserva queda como **negativo
+   nuevo** («Tomate granel kg enlazado a Tomate, pasta, en conserva SÍ pide revisar la etiqueta»; en ronda12, la clave `conserva`).
+
+La segunda pasada (`regresion_final/segunda_pasada/` en la final y `segunda_pasada_base/` en la base) corre de nuevo ronda6, 7, 8, 9, 12
+y 14 con estas pruebas.
+
+### Riesgo que esto deja a la vista (R21-AUD-17)
+
+Después de R21-AUD-03, cualquier prueba antigua cuyo NEGATIVO de tienda use una oferta sin tamaño puede pasar por la razón equivocada (el
+tamaño desconocido) aunque la regla que dice probar (composición, trazas, alérgenos) se rompa. Se corrigieron los casos de las pruebas
+tocadas arriba; no se revisaron una por una todas las ofertas sin tamaño de ronda3–ronda14. La protección de esas reglas con una oferta
+del tamaño correcto queda en AUD10A (A1a–A1i, ofertas de 500 g) y en ETQ-R12 (ofertas de 300 g). Queda anotado como sospecha S-R21-03.
+
+### Pruebas nuevas de rutas (regla e) en AUD10A (26_auditoria10a.mjs)
+
+| Prueba | Hallazgo | Rutas | Base 3c5274c | Final |
+|---|---|---|---|---|
+| AUD10.A1h | R21-AUD-01 | lista de compra (opciones), menú por tienda (TIENDA_SOLO), mayorista (granelDe), receta en la lista, semana guardada, plan manual, menú barato | FAIL (el negativo se ofrece en todas; el control no ofrece el envase de 2.500 g con su revisión: falso negativo R21-AUD-03) | PASS |
+| AUD10.A1i | R21-AUD-01 | sincronización entre dos equipos (la revisión llega a B; B ve la composición nueva) × 6 rutas | FAIL (B reutiliza la revisión en las 6) | PASS |
+| AUD10.A5e | R21-AUD-05 | plan manual, semana guardada, estado de la semana, Semana, Inicio, Diario, texto para compartir, Recetas, planificador, planificador de una tienda | FAIL (la receta entra, no se marca y el planificador de Jumbo la elige) | PASS |
+| AUD10.A5f | R21-AUD-05 | Explorar (filtro «compatibles» y tarjeta) con una receta REAL del recetario | FAIL (aparece como compatible) | PASS |
+
+Los esperados se escribieron antes de correr (comentario sobre cada caso) y cada uno tiene su control positivo independiente. Estas
+pruebas no limpian memorias por su cuenta.

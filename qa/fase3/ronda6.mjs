@@ -331,13 +331,15 @@ const PRUEBAS = {
     await pag.evaluate(()=>{ __adulto(); S.prefs.alergias = []; S.prefs.miembros = [{id:"m-yo", titular:true}, {id:"m-ana", nombre:"Ana", edad:8, etapa:"", alergias:["maní"], estilo:"", excluye:[]}];
       sincronizaHogar(); guardar("prefs"); });
     // producto de supermercado con etiqueta (ficha), nombre sin «maní»; y su alimento enlazado
-    const evalua = trazas => pag.evaluate(tz=>{ const x = {nombre:"Galletas QA de avena 300 g", url:"https://www.jumbo.cl/qa-galletas/p", ean:"7800000000017", et:[450,6,70,15,2,0.5], alerg:"", trazas: tz, precio:1500, tienda:"Jumbo"};
+    /* auditoría 10 (R21-AUD-03): la oferta publica SU envase (300 g, el revisado). Antes no publicaba tamaño y heredaba el de la revisión
+       (el defecto que corrige R21-AUD-03); «sin tamaño» queda como negativo aparte (segundo argumento) */
+    const evalua = (trazas, sinTam) => pag.evaluate(([tz, st])=>{ const x = Object.assign({nombre:"Galletas QA de avena 300 g", url:"https://www.jumbo.cl/qa-galletas/p", ean:"7800000000017", et:[450,6,70,15,2,0.5], alerg:"", trazas: tz, precio:1500, tienda:"Jumbo"}, st ? {} : {tam:300, u:"g"});
       const it = {k:"qa", nombre:"Galletas", cat:"Cereales"}, ref = "ean:7800000000017";
       if(!S.alimentos.some(a=>a.id==="qa-gal")) __alim({id:"qa-gal", nombre:"Galletas QA de avena", cat:"Cereales", kcal:450, prot:6, carb:70, gras:15, fib:2, ref, nombreOriginal: tz});
       const a = S.alimentos.find(a=>a.id==="qa-gal"); a.nombreOriginal = tz;
       __receta("qa-r-gal", "Once QA con galletas", [{alim:"qa-gal", g:40}], "Once");
       return {menu: restriccionMenu({nombre:x.nombre, alerg:"", trazas:tz, ref, etiquetaOk: a.etiquetaOk || null}), producto: restriccionProductoMenu(it, x),
-        receta: compatibilidad(receta("qa-r-gal")).estricta, planificador: puedeEntrarAlPlan("qa-r-gal").ok }; }, trazas);
+        receta: compatibilidad(receta("qa-r-gal")).estricta, planificador: puedeEntrarAlPlan("qa-r-gal").ok }; }, [trazas, !!sinTam]);
     await paso(cs, "R5-05 · etiqueta SIN REVISAR con alergia de un integrante: el producto se bloquea igual en menú barato, producto por tienda, receta y planificador", async ()=>{
       act.sin = await evalua(""); return {ok: !!act.sin.menu && !!act.sin.producto && act.sin.receta===true && act.sin.planificador===false, det: act.sin}; });
     await paso(cs, "R5-05 · «puede contener maní» en las trazas del producto: bloqueado en las cuatro rutas", async ()=>{
@@ -359,10 +361,20 @@ const PRUEBAS = {
         if(typeof revisionEtiqueta==="function" && typeof presentacionDe==="function"){ if(!presentacionDe(g)) g.envase = {cant: 300, u: "g"}; g.etiquetaOk = revisionEtiqueta(g, ["maní"]); }
         guardar("alimentos"); });   // 8.ª ronda (R7-02): atada a la composición · 11.ª (R10-02): con su procedencia
       act.ok = await evalua(""); return {ok: !act.ok.menu && !act.ok.producto && act.ok.receta===false && act.ok.planificador===true, det: act.ok}; });
+    await paso(cs, "auditoría 10 (R21-AUD-03) · la misma oferta SIN tamaño publicado no hereda el envase revisado (300 g): el producto concreto NO vale; la receta y el planificador (alimento revisado) sí", async ()=>{
+      act.sinTam = await evalua("", true); return {ok: !!act.sinTam.producto && act.sinTam.receta===false && act.sinTam.planificador===true, det: act.sinTam}; });
+    /* auditoría 10 (R21-AUD-02): el control elegía la PRIMERA entrada «Tomate…» de Verduras del catálogo, que es «Tomate, pasta, en
+       conserva, sin sal añadida» (fdc:2685580): no es una verdura fresca. Ahora elige la entrada fresca «Tomates, rojo, maduro, crudo»
+       (lo que el control dice probar) y la pasta en conserva queda como negativo: R21-AUD-02 pide que un granel enlazado a un
+       procesado no pase como fresco sin etiqueta */
+    const tomate = rx => pag.evaluate(async rx=>{ if(!CATALOGO) await new Promise(ok=>cargaCatalogo(ok)); const c = (CATALOGO||[]).find(z=>z.c==="Verduras" && new RegExp(rx, "i").test(z.n));
+        return c ? {cat: c.n, id: c.i, r: restriccionProductoMenu({k:"qa", nombre:"Tomate"}, {nombre:"Tomate granel kg", url:"https://www.jumbo.cl/qa-tomate/p", ean:"2000000000011", al:c.i})} : null; }, rx);
     await paso(cs, "R5-05 (control) · verdura fresca de un solo ingrediente del supermercado no necesita etiqueta (su alérgeno estaría en el nombre)", async ()=>{
-      act.fresco = await pag.evaluate(async ()=>{ if(!CATALOGO) await new Promise(ok=>cargaCatalogo(ok)); const c = (CATALOGO||[]).find(z=>z.c==="Verduras" && /^Tomate/i.test(z.n)) || (CATALOGO||[]).find(z=>z.c==="Verduras");
-        return c ? {cat: c.n, r: restriccionProductoMenu({k:"qa", nombre:"Tomate"}, {nombre:"Tomate granel kg", url:"https://www.jumbo.cl/qa-tomate/p", ean:"2000000000011", al:c.i})} : null; });
+      act.fresco = await tomate("^Tomates?, rojo, maduro, crudo");
       return {ok: !!act.fresco && act.fresco.r===null, det: act.fresco}; });
+    await paso(cs, "auditoría 10 (R21-AUD-02) · «Tomate granel kg» enlazado a «Tomate, pasta, en conserva» (procesado) SÍ pide revisar la etiqueta", async ()=>{
+      act.conserva = await tomate("^Tomate, pasta, en conserva");
+      return {ok: !!act.conserva && act.conserva.r!==null && /etiqueta|revis/i.test(String(act.conserva.r)), det: act.conserva}; });
     if(errores.length) cs.push(chk("sin errores de página", false, errores.slice(0,3)));
     await ctx.close(); return {checks: cs, actual: act};
   },

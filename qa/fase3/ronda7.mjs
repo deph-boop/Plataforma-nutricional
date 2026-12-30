@@ -330,12 +330,21 @@ const PRUEBAS = {
       await paso(cs, `R6-03 · «${nom}» sin etiqueta revisada (alergia: soya) NO es compatible: falta evidencia positiva de su composición`, async ()=>{
         const r = await prod(nom, "Carnes", "pollo"); act[nom] = r; return {ok: r.cat!==null && r.r!==null && /etiqueta|revis/i.test(JSON.stringify(r.r)), det: r}; });
     }
+    /* auditoría 10 (R21-AUD-02): «^Tomate» elegía la PRIMERA entrada de Verduras, «Tomate, pasta, en conserva, sin sal añadida»
+       (fdc:2685580), que no es fresca. Ahora los dos casos se enlazan a la entrada FRESCA «Tomates, rojo, maduro, crudo»: el negativo
+       sigue probando la regla del NOMBRE (sin que el enlace procesado lo tape) y el control es de verdad una verdura fresca. La pasta en
+       conserva queda como negativo aparte (R21-AUD-02: granel enlazado a un procesado no es fresco sin etiqueta) */
+    const FRESCO_TOM = "^Tomates?, rojo, maduro, crudo";
     await paso(cs, "R6-03 · «Tomate cherry con albahaca y aceite» (más que el alimento) NO se da por fresco sin etiqueta", async ()=>{
-      const r = await prod("Tomate cherry con albahaca y aceite 250 g", "Verduras", "^Tomate"); act.tomateMix = r; return {ok: r.cat!==null && r.r!==null, det: r}; });
+      const r = await prod("Tomate cherry con albahaca y aceite 250 g", "Verduras", FRESCO_TOM); act.tomateMix = r; return {ok: r.cat!==null && r.r!==null, det: r}; });
     await paso(cs, "R6-03 (control) · «Tomate granel kg» (solo el alimento y su cantidad) sigue sin pedir etiqueta", async ()=>{
-      const r = await prod("Tomate granel kg", "Verduras", "^Tomate"); act.tomate = r; return {ok: r.cat!==null && r.r===null, det: r}; });
+      const r = await prod("Tomate granel kg", "Verduras", FRESCO_TOM); act.tomate = r; return {ok: r.cat!==null && r.r===null, det: r}; });
+    await paso(cs, "auditoría 10 (R21-AUD-02) · «Tomate granel kg» enlazado a «Tomate, pasta, en conserva» (procesado) SÍ pide revisar la etiqueta", async ()=>{
+      const r = await prod("Tomate granel kg", "Verduras", "^Tomate, pasta, en conserva"); act.tomateConserva = r; return {ok: r.cat!==null && r.r!==null && /etiqueta|revis/i.test(String(r.r)), det: r}; });
     // R6-04: etiqueta revisada, nombre original VACÍO, trazas de maní / alérgeno declarado
-    const compat = (al, campos) => pag.evaluate(([al, campos])=>{ S.prefs.alergias = al; guardar("prefs");
+    /* auditoría 10 (R21-AUD-03): la oferta publica SU envase (300 g, el revisado). Antes no publicaba tamaño y heredaba el de la revisión
+       (el defecto que corrige R21-AUD-03); «sin tamaño» queda como negativo aparte (tercer argumento) */
+    const compat = (al, campos, sinTam) => pag.evaluate(([al, campos, st])=>{ S.prefs.alergias = al; guardar("prefs");
       __alim(Object.assign({id:"qa-gal7", nombre:"Galletas QA de avena", nombreOriginal:"", cat:"Cereales", kcal:450, prot:7, carb:70, gras:15, fib:4, ref:"ean:7800000000555"}, campos));
       /* 8.ª ronda (R7-02): la revisión se ata a la composición, como lo hace el botón «Revisé el envase» */
       { const g = alimento("qa-gal7"); if(g.etiquetaOk && typeof versionComposicion==="function") g.etiquetaOk.version = versionComposicion(g);
@@ -344,8 +353,8 @@ const PRUEBAS = {
         if(g.etiquetaOk && typeof revisionEtiqueta==="function" && typeof presentacionDe==="function"){ if(!presentacionDe(g)) g.envase = {cant: 300, u: "g"}; const f = g.etiquetaOk.fecha; g.etiquetaOk = Object.assign(revisionEtiqueta(g, g.etiquetaOk.alergias), {fecha: f}); } }   // 11.ª ronda (R10-02/R10-03): con su procedencia (equipo y producto) y el envase revisado, como la deja el botón «Revisé el envase»
       __receta("qa-r-gal7", "Colación QA de galletas", [{alim:"qa-gal7", g:40}], "Colación");
       const c = compatibilidad(receta("qa-r-gal7")), e = puedeEntrarAlPlan("qa-r-gal7");
-      const p = restriccionProductoMenu({k:"qa", nombre:"Galletas"}, {nombre:"Galletas QA de avena 300 g", url:"https://www.jumbo.cl/qa-gal7/p", ean:"7800000000555"});
-      return {ok: c.ok, motivos: c.motivos, entra: e.ok, producto: p}; }, [al, campos]);
+      const p = restriccionProductoMenu({k:"qa", nombre:"Galletas"}, Object.assign({nombre:"Galletas QA de avena 300 g", url:"https://www.jumbo.cl/qa-gal7/p", ean:"7800000000555"}, st ? {} : {tam:300, u:"g"}));
+      return {ok: c.ok, motivos: c.motivos, entra: e.ok, producto: p}; }, [al, campos, !!sinTam]);
     await paso(cs, "R6-04 · etiqueta revisada para maní, nombre original vacío y TRAZAS de maní anotadas: la receta y el producto son incompatibles y no entran al plan", async ()=>{
       const r = await compat(["maní"], {trazas:"maní", etiquetaOk:{alergias:["maní"], fecha:"2027-01-02"}}); act.trazas = r;
       return {ok: r.ok===false && r.entra===false && r.producto!==null && r.motivos.some(m=>/man[ií]/i.test(m)), det: r}; });
@@ -357,6 +366,8 @@ const PRUEBAS = {
       return {ok: r.ok===false && r.entra===false, det: r}; });
     await paso(cs, "R6-04 (control) · misma galleta con etiqueta revisada para maní, SIN trazas ni alérgenos: compatible", async ()=>{
       const r = await compat(["maní"], {etiquetaOk:{alergias:["maní"], fecha:"2027-01-02"}}); act.limpia = r; return {ok: r.ok===true && r.entra===true && r.producto===null, det: r}; });
+    await paso(cs, "auditoría 10 (R21-AUD-03) · la misma galleta revisada, pero la oferta NO publica tamaño: la receta es compatible y el producto concreto NO (no hereda los 300 g revisados)", async ()=>{
+      const r = await compat(["maní"], {etiquetaOk:{alergias:["maní"], fecha:"2027-01-02"}}, true); act.sinTam = r; return {ok: r.ok===true && r.entra===true && r.producto!==null, det: r}; });
     // R6-05: la tienda tiene un producto barato que NO cumple y uno más caro que sí; el más barato no puede elegirse
     const compra = (alergias, soloMalo) => pag.evaluate(([al, soloMalo])=>{ S.prefs.alergias = al; guardar("prefs");
       __alim({id:"qa-av5", nombre:"Avena QA", cat:"Cereales", kcal:380, prot:13, ref:"fdc:qa-avena-r7"});

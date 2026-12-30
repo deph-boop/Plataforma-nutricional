@@ -11,7 +11,11 @@ S0=$(sha); git diff --quiet HEAD -- app worker && IG=si || IG=no
 echo "== HTML al inicio: $S0 $(stat -c %s "$H") bytes; app/ y worker/ iguales al commit $(git rev-parse --short HEAD): $IG; $(date -u +%FT%TZ)" > "$O/resumen.txt"
 T0=$(date +%s)
 cuenta(){ node -e 'try{ const r=require(process.argv[1]); const c={}; const add=k=>{c[k]=(c[k]||0)+1};
-  if(Array.isArray(r.casos)) r.casos.forEach(x=>add(x.status||x.estado)); else (r.grupos||[]).forEach(g=>(g.checks||[]).forEach(x=>add(x.clase||(x.ok?"PASS":"FAIL"))));
+  /* ronda3–7 guardan {pruebas:[{status, checks:[{ok}]}]} y no tienen grupos (antes salían «{}»): cada comprobación cuenta con la
+     clase de su prueba cuando no pasó (BLOCKED / NOT_RUN) o FAIL. Lo mismo que herramientas/resume_regresion.mjs */
+  if(Array.isArray(r.casos)) r.casos.forEach(x=>add(x.status||x.estado));
+  else if(Array.isArray(r.grupos)) r.grupos.forEach(g=>(g.checks||[]).forEach(x=>add(x.clase||(x.ok?"PASS":"FAIL"))));
+  else (r.pruebas||[]).forEach(p=>(p.checks||[]).forEach(x=>add(x.ok===true ? "PASS" : (p.status && p.status!=="PASS" && p.status!=="FAIL" ? p.status : "FAIL"))));
   console.log(JSON.stringify(c)); }catch(e){ console.log("sin resultado: "+e.message); }' "$(realpath "$1")"; }
 corre(){ local n=$1; shift; local t=$(date +%s); timeout 3600 "$@" > "$O/$n.log" 2>&1; local s=$?; echo "== $n salida=$s $(( $(date +%s) - t )) s $(cuenta "$O/resultado_$n.json")" >> "$O/resumen.txt"; }
 export -f corre cuenta; export O

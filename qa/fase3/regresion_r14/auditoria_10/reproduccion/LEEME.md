@@ -138,3 +138,13 @@ cada caso, sin saltos para ocultar carreras), datos sintéticos y las rutas real
 - **R21-NEW-05** (`sondas/difpasos.js`): 5 hogares (de 1 a 7 integrantes, alergias, exclusiones, estilos) × 1.560 recetas: la huella
   del veredicto completo (estado + todos los motivos) es la MISMA antes y después de las memorias de lectura de textos
   (`salidas/difpasos_antes_NEW-05.json`, `salidas/difpasos_despues_NEW-05.json`).
+
+## Cierre (2026-12-30): fallos de la regresión final y rutas que faltaban
+
+- `sondas/hist_galletas_tomate.js`, `hist_tomate_alergias.js`, `hist_memoria_bebida.js` (salidas `salidas/hist_*_{base_3c5274c,final}.json`):
+  reproducen en la base y en la final los 8 FAIL de ronda6/7/8/9/12 de la primera pasada (oferta sin tamaño → R21-AUD-03; primera entrada
+  «Tomate…» del catálogo = pasta en conserva → R21-AUD-02). Detalle en `../CAMBIOS_PRUEBAS_HISTORICAS.md`.
+- `sondas/rutas_compra_01.js`, `rutas_plan_05.js`, `rutas_explorar_05.js`: sondas de diseño de AUD10.A1h, A5e y A5f (con su esperado
+  escrito arriba). Las pruebas definitivas están en `qa/fase3/r14/26_auditoria10a.mjs`.
+- `resultado_aud10a_cierre_base_3c5274c.json` (3 PASS / 26 FAIL) y `resultado_aud10a_cierre_final.json` (29 PASS): el grupo AUD10A con
+  A1h, A1i, A5e y A5f, en la base y en la final.

@@ -1,0 +1,30 @@
+# Conteo por estado de la PRIMERA pasada (resume_regresion.mjs; corrige el «{}» de ronda3–7 en resumen.txt, cuyo contador no leía el formato pruebas[].checks[])
+# Pruebas del commit 969a37c; HTML 840442c9…; 2026-12-30 02:12:31Z → 02:41:27Z
+matriz         PASS 26 · FAIL 2 · NOT_RUN 5 · BLOCKED 1 · NO_APLICA 0 · html 840442c9208f
+    FAIL C01 
+    FAIL C02 
+ronda3         PASS 100 · FAIL 0 · NOT_RUN 1 · BLOCKED 1 · NO_APLICA 0 · html 840442c9208f
+ronda4         PASS 82 · FAIL 0 · NOT_RUN 4 · BLOCKED 1 · NO_APLICA 0 · html 840442c9208f
+ronda5         PASS 53 · FAIL 0 · NOT_RUN 1 · BLOCKED 1 · NO_APLICA 0 · html 840442c9208f
+ronda6         PASS 76 · FAIL 2 · NOT_RUN 0 · BLOCKED 3 · NO_APLICA 0 · html 840442c9208f
+    FAIL ALE-R6 · R5-05 (control, sin sobre-bloqueo) · etiqueta revisada que cubre «maní» y sin trazas: el producto vale en las 
+    FAIL ALE-R6 · R5-05 (control) · verdura fresca de un solo ingrediente del supermercado no necesita etiqueta (su alérgeno est
+ronda7         PASS 109 · FAIL 2 · NOT_RUN 0 · BLOCKED 1 · NO_APLICA 0 · html 840442c9208f
+    FAIL ALE-R7 · R6-03 (control) · «Tomate granel kg» (solo el alimento y su cantidad) sigue sin pedir etiqueta
+    FAIL ALE-R7 · R6-04 (control) · misma galleta con etiqueta revisada para maní, SIN trazas ni alérgenos: compatible
+ronda8         PASS 287 · FAIL 1 · NOT_RUN 0 · BLOCKED 1 · NO_APLICA 3 · AUSENTE 1 · html 840442c9208f
+    FAIL ALI-R8 · R7-03 · memoria (SEG_MEMO): cambiar SOLO el nombre original del alimento enlazado cambia el resultado del prod
+ronda9         PASS 53 · FAIL 2 · NOT_RUN 0 · BLOCKED 0 · NO_APLICA 0 · html 840442c9208f
+    FAIL ETQ-R9 · control · galleta revisada para leche y maní, composición igual a la revisada: compatible en la receta, el pla
+    FAIL ETQ-R9 · caso 10b · revisar después (clic real): compatible en A y B; la revisión guarda producto (ref), versión exacta
+ronda10        PASS 71 · FAIL 0 · NOT_RUN 0 · BLOCKED 0 · NO_APLICA 0 · html 840442c9208f
+ronda11        PASS 65 · FAIL 0 · NOT_RUN 0 · BLOCKED 0 · NO_APLICA 0 · html 840442c9208f
+ronda12        PASS 158 · FAIL 1 · NOT_RUN 0 · BLOCKED 0 · NO_APLICA 1 · html 840442c9208f
+    FAIL ETQ-R12 · B.3 · frescos: «Tomate granel kg» (verdura simple del catálogo) compatible; mezcla, marinado, condimentado, el
+ronda13        PASS 139 · FAIL 0 · NOT_RUN 1 · BLOCKED 0 · NO_APLICA 0 · html 840442c9208f
+ronda14        PASS 527 · FAIL 0 · NOT_RUN 0 · BLOCKED 0 · NO_APLICA 1 · html 840442c9208f
+ronda14_antes  PASS 435 · FAIL 92 · NOT_RUN 0 · BLOCKED 0 · NO_APLICA 1 · html 13e8e3a2be71
+TOTAL (con ronda14_antes, que es la BASE)        PASS 2181 · FAIL 102 · NOT_RUN 12 · BLOCKED 9 · NO_APLICA 6 · AUSENTE 1
+# ronda14_antes = las pruebas de 969a37c sobre la app base 3c5274c (los FAIL de la base no se listan uno por uno: ver resultado_ronda14_antes.json)
+TOTAL solo versión final (sin ronda14_antes)          PASS 1746 · FAIL 10 · NOT_RUN 12 · BLOCKED 9 · NO_APLICA 5 · AUSENTE 1
+pytest: 93 passed, 1 skipped (331 s)

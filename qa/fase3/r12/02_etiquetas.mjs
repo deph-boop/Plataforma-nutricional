@@ -139,12 +139,16 @@ export default h => {
         return {receta: __rec12()}; }, r=>r.receta==="no");
 
     // ── B.3 productos frescos: la excepción solo para lo fresco SIMPLE ──
+    /* auditoría 10 (R21-AUD-02): /^tomate\b/ elegía la PRIMERA entrada «Tomate…» de Verduras, «Tomate, pasta, en conserva, sin sal
+       añadida» (fdc:2685580), que no es una verdura simple. Ahora el caso se enlaza a la entrada FRESCA «Tomates, rojo, maduro, crudo»
+       (lo que dice probar: así los negativos siguen probando la regla del NOMBRE sin que el enlace procesado los tape) y la pasta en
+       conserva queda como negativo nuevo («conserva»): un granel enlazado a un procesado no es fresco sin etiqueta */
     await caso("B.3 · frescos: «Tomate granel kg» (verdura simple del catálogo) compatible; mezcla, marinado, condimentado, elaborado a granel y fresco con ingredientes declarados → no",
-      async ()=>{ __prep12(); await new Promise(ok=>cargaCatalogo(ok)); const c = (CATALOGO||[]).find(x=>x.c==="Verduras" && /^tomate\b/i.test(x.n||"")); if(!c) return {sinCatalogo:true};
-        const ev = nombre => { if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear(); const s = seguridadDe(productoComoAlimento({nombre:"Tomate", cat:"Verduras"}, {tienda:"Feria", nombre, al:c.i, precio:1000, tam:1000, u:"g"})); return s.estado==="compatible" ? "compatible" : "no"; };
-        return {simple: ev("Tomate granel kg"), mezcla: ev("Mezcla de tomate y pepino"), marinado: ev("Tomate marinado"), condimentado: ev("Tomate condimentado"), granelElaborado: ev("Tomate pebre granel"),
+      async ()=>{ __prep12(); await new Promise(ok=>cargaCatalogo(ok)); const c = (CATALOGO||[]).find(x=>x.c==="Verduras" && /^tomates?, rojo, maduro, crudo/i.test(x.n||"")), cc = (CATALOGO||[]).find(x=>x.c==="Verduras" && /^tomate, pasta, en conserva/i.test(x.n||"")); if(!c || !cc) return {sinCatalogo:true};
+        const ev = (nombre, e) => { if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear(); const s = seguridadDe(productoComoAlimento({nombre:"Tomate", cat:"Verduras"}, {tienda:"Feria", nombre, al:(e||c).i, precio:1000, tam:1000, u:"g"})); return s.estado==="compatible" ? "compatible" : "no"; };
+        return {simple: ev("Tomate granel kg"), conserva: ev("Tomate granel kg", cc), mezcla: ev("Mezcla de tomate y pepino"), marinado: ev("Tomate marinado"), condimentado: ev("Tomate condimentado"), granelElaborado: ev("Tomate pebre granel"),
           conIngredientes: (()=>{ if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear(); const s = seguridadDe(productoComoAlimento({nombre:"Tomate", cat:"Verduras"}, {tienda:"Feria", nombre:"Tomate", al:c.i, ingredientes:"tomate, sal, suero", precio:1000, tam:1000, u:"g"})); return s.estado==="compatible" ? "compatible" : "no"; })()}; },
-      r=>!r.sinCatalogo && r.simple==="compatible" && ["mezcla","marinado","condimentado","granelElaborado","conIngredientes"].every(k=>r[k]==="no"));
+      r=>!r.sinCatalogo && r.simple==="compatible" && ["conserva","mezcla","marinado","condimentado","granelElaborado","conIngredientes"].every(k=>r[k]==="no"));
 
     // ── B.5 las seis rutas (+ recetario, semana guardada y plan manual) con el MISMO producto ──
     const RUTAS = ["menuBarato","menuSupermercado","sustituciones","listaCompras","mayorista","granel","recetario","semanaGuardada","planManual"];

@@ -15,7 +15,10 @@ export default h => {
   // versión probada la tiene; un objeto armado a mano sin procedencia es justo lo que la 11.ª ronda ya no acepta
   window.__revisa = (al) => { const a = alimento("qa-gal9"); a.etiquetaOk = typeof revisionEtiqueta==="function" ? revisionEtiqueta(a, al) : {alergias: al, fecha: hoyISO(), version: versionComposicion(a)}; guardar("alimentos"); };
   // producto de tienda con el MISMO código de barras (lo que la tienda publica)
-  window.__x9 = (c) => Object.assign({tienda:"Jumbo", url:"https://qa.invalid/galletas-qa9", ean:"${EAN}", nombre:"Galletas QA9", alerg:"", trazas:"", precio:1290, pk:1}, c||{});
+  /* auditoría 10 (R21-AUD-03): la oferta publica SU envase (200 g, el revisado). Antes no publicaba tamaño y heredaba el envase de la
+     revisión: es justo el defecto que corrige R21-AUD-03 (una oferta con tamaño desconocido no se presenta como la revisada). Con el
+     tamaño, los casos negativos siguen fallando por la COMPOSICIÓN y no solo porque falta el tamaño; «sin tamaño» queda como negativo aparte */
+  window.__x9 = (c) => Object.assign({tienda:"Jumbo", url:"https://qa.invalid/galletas-qa9", ean:"${EAN}", nombre:"Galletas QA9", alerg:"", trazas:"", precio:1290, pk:1, tam:200, u:"g"}, c||{});
   window.__est = (alergias, x) => { S.prefs.alergias = alergias; S.prefs.miembros = []; if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
     const a = alimento("qa-gal9") || {}, c = compatibilidad(receta("qa-r-gal9")), sp = seguridadProducto({nombre: a.nombre, cat: a.cat}, __x9(x));
     return {receta: c.estricta ? "no" : "compatible", motivos: c.motivosEstrictos, entra: puedeEntrarAlPlan("qa-r-gal9").ok, tienda: sp.estado, motivosTienda: sp.motivos,
@@ -32,6 +35,11 @@ export default h => {
     const lee = async (al, x) => ({A: await A.pag.evaluate(([a, y])=>__est(a, y), [al, x||null]), B: await B.pag.evaluate(([a, y])=>__est(a, y), [al, x||null])});
     // control: revisada para maní, composición sin cambios → compatible en receta y en tienda (los dos equipos)
     await base0(); act.control = await lee(["maní"]);
+    /* auditoría 10 (R21-AUD-03), negativo nuevo: la MISMA oferta sin tamaño publicado (tam y u nulos) no hereda los 200 g revisados:
+       la receta (el alimento revisado) sigue compatible, el producto de la tienda no (A y B) */
+    act.sinTam = await lee(["maní"], {tam:null, u:null});
+    cs.push(chk("auditoría 10 · la misma oferta SIN tamaño publicado no hereda el envase revisado: receta compatible, producto de la tienda NO compatible (A y B)",
+      [act.sinTam.A, act.sinTam.B].every(x=>x.receta==="compatible" && x.tienda!=="compatible"), act.sinTam));
     cs.push(chk("control · galleta revisada para leche y maní, composición igual a la revisada: compatible en la receta, el plan y la tienda (A y B)",
       [act.control.A, act.control.B].every(x=>x.receta==="compatible" && x.entra && x.tienda==="compatible" && x.vigente), act.control));
     // 1 · mismo código de barras con ingredientes nuevos
