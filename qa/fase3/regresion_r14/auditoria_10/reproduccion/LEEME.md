@@ -185,8 +185,8 @@ Salidas: `salidas/new06_neg{1,2,3}_final.json`, `salidas/new06_neg{1,2,3}_antes_
 - Lado seguro: ante la duda, el alimento cuenta como agregado. «No agregar leche y queso» deja el queso sin confirmar. Es un bloqueo
   de más, documentado, y se elige a propósito. «No agregar leche ni queso» sí se respeta.
 
-**Prueba nueva AUD10.A5g** (grupo AUD10A): 16 frases que deben quedar sin confirmar, 13 controles que siguen aprobados y la receta
-guardada que no entra al plan (con agua sí entra).
+**Prueba nueva AUD10.A5g** (grupo AUD10A): 17 frases que deben quedar sin confirmar (16 con leche y 1 con trigo), 13 controles que
+siguen aprobados y la receta guardada que no entra al plan (con agua sí entra).
 
 | HTML | AUD10A | A5g |
 |---|---|---|
