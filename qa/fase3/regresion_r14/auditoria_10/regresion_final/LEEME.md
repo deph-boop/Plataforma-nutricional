@@ -1,4 +1,4 @@
-# Regresión final de la auditoría 10 (HTML 840442c9…, 1.275.848 bytes)
+# Regresión final de la auditoría 10 (primera y segunda pasada: HTML 840442c9…, 1.275.848 bytes; tercera pasada: HTML final a0b37a5e…, 1.278.294 bytes)
 
 Todo se corrió en este contenedor (Linux, 4 CPU, Node, Chromium 158.0.8127.36 de Playwright), con datos sintéticos y el servidor del
 repositorio sobre SQLite en memoria (no es D1). Nada de esto es una ejecución externa ni nocturna.
@@ -9,6 +9,8 @@ repositorio sobre SQLite en memoria (no es D1). Nada de esto es una ejecución e
 | `conteos_primera_pasada.txt` | Conteo por estado de la primera pasada con `herramientas/resume_regresion.mjs` (el `resumen.txt` mostraba «{}» en ronda3–7 porque su contador no leía ese formato; ya está corregido en `regresion_completa.sh`) | — | — | — |
 | `segunda_pasada/` | **Segunda pasada**, versión final: ronda6, 7, 8, 9, 12 y 14 con las pruebas corregidas (`CAMBIOS_PRUEBAS_HISTORICAS.md`, sección «Regresión final») y AUD10A con A1h, A1i, A5e y A5f | `969a37c` + cambios sin commit (los del commit siguiente) | 02:42:51 → 02:55:43 | 772 s |
 | `segunda_pasada_base/` | Las mismas suites (menos ronda14, que ya está en `ronda14_antes`) sobre la base 3c5274c | ídem | ver su `resumen.txt` | — |
+| `tercera_pasada/` | **Tercera pasada, la definitiva**: TODAS las suites, pytest y `ronda14_antes`, sobre el HTML final `a0b37a5e…` (1.278.294 bytes), después de R21-NEW-06 | commit `aafe390` (app) con las pruebas de ese commit | 2026-12-30 03:31:04 → 03:59:11 | 1.687 s |
+| `conteos_tercera_pasada.txt` | Conteo por estado de la tercera pasada (`herramientas/resume_regresion.mjs`) | — | — | — |
 
 La primera pasada queda tal cual, con sus 10 FAIL (2 de la matriz, C01/C02 del PR #5, y 8 de controles históricos): no se reemplaza por
 la segunda.
@@ -17,3 +19,22 @@ Comandos:
 - `bash qa/fase3/regresion_r14/auditoria_10/herramientas/regresion_completa.sh <salida> <app-base> <worker-base> 3`
 - `bash qa/fase3/regresion_r14/auditoria_10/herramientas/segunda_pasada.sh <salida> <app|-> <worker|-> 3 ronda14 ronda12 ronda8 ronda9 ronda7 ronda6`
 - `node qa/fase3/regresion_r14/auditoria_10/herramientas/resume_regresion.mjs <carpeta> [suite …]`
+
+## Tercera pasada (HTML final `a0b37a5e…`)
+
+Se corrió porque R21-NEW-06 cambió el HTML después de la segunda pasada. Es la que vale para el estado final; la primera y la segunda
+se conservan tal cual.
+
+| Suite | Tercera pasada | Comparación |
+|---|---|---|
+| matriz | 26 / 2 FAIL (C01, C02) / 5 NR / 1 B | igual a la auditoría 9 (C01/C02: calendario del PR #5) |
+| ronda3 / 4 / 5 | 100 / 82 / 53 (+ sus NR y B) | iguales |
+| ronda6 / 7 / 8 / 9 | 80 / 113 / 289 / 56, 0 FAIL | iguales a la segunda pasada |
+| ronda10 / 11 / 13 | 71 / 65 / 139 + 1 NR | iguales |
+| ronda12 | 159 + 1 NA | igual a la segunda pasada |
+| ronda14 | **532** + 1 NA, 0 FAIL | 531 de la segunda pasada + AUD10.A5g |
+| `ronda14_antes` (pruebas finales sobre 3c5274c) | 435 / **97 FAIL** / 1 NA | 92 de la primera pasada + las 5 negativas agregadas después (A1h, A1i, A5e, A5f, A5g) |
+| pytest | 93 passed + 1 skipped (281 s) | igual a la línea base |
+
+Total de las suites finales (sin `ronda14_antes`): PASS 1.765 · FAIL 2 (C01, C02) · NOT_RUN 12 · BLOCKED 9 · NO_APLICA 5 · AUSENTE 1;
+más pytest 93 + 1 omitida. La lista completa de lo que no es PASS está en `conteos_tercera_pasada.txt`.
