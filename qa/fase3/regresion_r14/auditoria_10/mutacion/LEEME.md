@@ -22,7 +22,9 @@ Clases de `clasifica.mjs`:
 
 | Archivo | Contenido |
 |---|---|
-| `resultado_final.txt` | Corrida de los 47 mutantes de esta ronda sobre el HTML final, con las pruebas finales. |
+| `resultado_final_a0b37a5e.txt` | **Corrida definitiva**: los 53 mutantes (47 + M96–M96e de R21-NEW-06) sobre el HTML final `a0b37a5e…`, con las pruebas finales (incluye A5g). |
+| `metricas_mutantes_a0b37a5e.txt` | Por mutante: grupo, bytes, SHA-256 y líneas distintas del HTML final (cada mutante cambia de 1 a 4 líneas; ningún mutante es igual al final ni a otro). |
+| `resultado_final.txt` | Corrida de los 47 mutantes sobre el HTML `840442c9…` (antes de R21-NEW-06). Se conserva tal cual. |
 | `resultado_primera_corrida.txt` | Primera corrida (46 mutantes, antes de las pruebas nuevas A1g, 17g/17h y 18n). Se conserva tal cual. |
 | `resultado_historicas.txt` | Auditorías 6, 7 y 9 sobre el HTML final. |
 | `cruces.txt` | Mutantes que sobreviven en su grupo original, corridos contra el grupo nuevo que debería detectarlos. |
@@ -33,12 +35,13 @@ Clases de `clasifica.mjs`:
 | Corrida | Mutantes | DETECTADO | SOBREVIVE | ERROR_EJECUCION | NO_APLICA |
 |---|---|---|---|---|---|
 | Primera (antes de A1g, 17g/17h y 18n) | 46 | 39 | 7 | 0 | 0 |
-| **Final**, con M94c y M95c en su grupo correcto | **47** | **43** | **4** | 0 | 0 |
+| Final sobre `840442c9…`, con M94c y M95c en su grupo correcto | 47 | 43 | 4 | 0 | 0 |
+| **Definitiva sobre `a0b37a5e…`** (2026-12-30 03:59:11 → 04:07:36, 3 en paralelo) | **53** | **49** | **4** | 0 | 0 |
 | Históricas: auditoría 6 | 17 | 8 | 2 | 0 | 7 |
 | Históricas: auditoría 7 | 13 | 8 | 0 | 0 | 5 |
 | Históricas: auditoría 9 | 52 | 37 | 4 | 0 | 11 |
 
-Los 4 que sobreviven en la corrida final son **M33a, M91a, M44v2 y M94b**. Los cuatro se clasifican como equivalentes, con la
+Los 4 que sobreviven en la corrida final, y otra vez en la definitiva, son **M33a, M91a, M44v2 y M94b** (los seis M96 se detectan). Los cuatro se clasifican como equivalentes, con la
 justificación de abajo. No hay ningún sobreviviente sin explicar.
 
 En las históricas sobreviven seis: M04, M15, M32a, M33a, M47a y M54.

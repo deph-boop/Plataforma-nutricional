@@ -33,7 +33,7 @@ se conservan tal cual.
 | ronda10 / 11 / 13 | 71 / 65 / 139 + 1 NR | iguales |
 | ronda12 | 159 + 1 NA | igual a la segunda pasada |
 | ronda14 | **532** + 1 NA, 0 FAIL | 531 de la segunda pasada + AUD10.A5g |
-| `ronda14_antes` (pruebas finales sobre 3c5274c) | 435 / **97 FAIL** / 1 NA | 92 de la primera pasada + las 5 negativas agregadas después (A1h, A1i, A5e, A5f, A5g) |
+| `ronda14_antes` (pruebas finales sobre 3c5274c) | 435 / **97 FAIL** / 1 NA | 92 de la primera pasada + las 5 negativas agregadas después (A1h, A1i, A5e, A5f, A5g). De las 97: 94 son comprobaciones de los grupos AUD10 (AUD10A 3/30, B 5/18, C 3/6, D 2/11, E 5/14, F 8/19, G 9/15, H 8/10, I 2/16 en la base: 45/139; en la final 139/139) y 3 son pruebas históricas cuya expectativa cambió por una regla del mandato (INV-R14 B.12, AUD9B.10c y 10f; `CAMBIOS_PRUEBAS_HISTORICAS.md`). El mensaje del commit `f8657b4` dice «las 97 son las negativas nuevas»: es impreciso, el desglose correcto es este. |
 | pytest | 93 passed + 1 skipped (281 s) | igual a la línea base |
 
 Total de las suites finales (sin `ronda14_antes`): PASS 1.765 · FAIL 2 (C01, C02) · NOT_RUN 12 · BLOCKED 9 · NO_APLICA 5 · AUSENTE 1;
