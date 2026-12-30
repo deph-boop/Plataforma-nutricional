@@ -6,6 +6,11 @@
 //   · M47a: lote con base 100 g; sin conexión, el equipo A corrige a 80 g y el B consume 20 g fuera del plan. Al unirse quedan 60 g
 //     guardados (cantidad del lote) y 60 g calculados (lo disponible), en los dos equipos, en los dos órdenes de sincronización y
 //     después de recargar. Nada de 80 ni de 100.
+//   · M47a (2.ª parte, agregada tras la corrida de mutación: el caso de arriba pasa también con la guardia quitada, porque la
+//     unión vuelve a calcular la cantidad desde los consumos). Lote de 100 g del que B ya consumió 20 g y eso ya se sincronizó (los
+//     dos equipos ven 80 g, con su historial). Sin conexión, A cuenta lo que hay y lo corrige a 60 g; B, sin saberlo, consume otros
+//     20 g. Al unirse quedan 40 g guardados, almacenados y disponibles (la corrección de A no conocía el segundo consumo), en los
+//     dos equipos, en los dos órdenes y después de recargar; la unión directa de tres vías con la copia común da lo mismo. Nada de 60.
 //   · R21-NEW-03 (sinónimos): una alergia, una exclusión o un «no me gusta» a «maíz» alcanza al «choclo» (y al revés), «frutilla» a
 //     «fresa», «maní» a «cacahuate», «cerdo» a «chancho» (también como alergia), «palta» a «aguacate»… en las tres formas. Lo
 //     HECHO de maíz sin nombrarlo (maicena, humitas) también. Mayúsculas, tildes y plurales no cambian nada. Controles: alimentos
@@ -115,6 +120,39 @@ export default h => {
             for(const [k, u] of [["AB", uneVersiones("despensa", "l:qa10h-L", A, B)], ["BA", uneVersiones("despensa", "l:qa10h-L", B, A)]]){ S.despensa = [u]; guardar("despensa"); out[k] = __lote10h(); }
             return {out, intactos: JSON.stringify(A)===a0 && JSON.stringify(B)===b0, A: A.cantidad, B: B.cantidad}; }); act.f = r;
           return {ok: r.intactos && r.A===80 && r.B===80 && ["AB","BA"].every(k=>r.out[k] && r.out[k].guardada===60 && r.out[k].disponible===60 && !r.out[k].revisar), det: r}; }
+        finally{ await cierra(E2); } });
+    // ── M47a, 2.ª parte: el lote ya traía historial (un consumo sincronizado) cuando se corrigió ──
+    const cuarenta = x => !!x && x.guardada===40 && x.almacenada===40 && x.disponible===40 && !x.revisar;
+    const caso47g = async (orden) => { const D = await h.dosEquipos(nav, base); try{ await prep(D.A.pag); await prep(D.B.pag);
+        await ev(D.A.pag, ()=>__p10h()); await h.ronda([D.A.pag, D.B.pag, D.A.pag, D.B.pag], 2);
+        const b0 = await ev(D.B.pag, ()=>__consume10h()); await h.ronda([D.B.pag, D.A.pag, D.B.pag, D.A.pag], 2);
+        const ini = {A: await ev(D.A.pag, ()=>__lote10h()), B: await ev(D.B.pag, ()=>__lote10h())};
+        D.A.red.estado = "caida"; D.B.red.estado = "caida";
+        const a = await D.A.pag.evaluate(()=>__corrige10h(60)), b = await ev(D.B.pag, ()=>__consume10h());
+        const sinRed = {A: await ev(D.A.pag, ()=>__lote10h()), B: await ev(D.B.pag, ()=>__lote10h())};
+        D.A.red.estado = "ok"; D.B.red.estado = "ok";
+        const pp = orden==="AB" ? [D.A.pag, D.B.pag] : [D.B.pag, D.A.pag];
+        await h.ronda([pp[0], pp[1], pp[0], pp[1], pp[0]], 2);
+        const unidos = {A: await ev(D.A.pag, ()=>__lote10h()), B: await ev(D.B.pag, ()=>__lote10h())};
+        D.A.red.estado = "caida"; D.B.red.estado = "caida";
+        await h.recarga(D.A.pag); await prep(D.A.pag); await h.recarga(D.B.pag); await prep(D.B.pag); await espera(300);
+        const recargados = {A: await ev(D.A.pag, ()=>__lote10h()), B: await ev(D.B.pag, ()=>__lote10h())};
+        return {b0, a, b, ini, sinRed, unidos, recargados, errores: [...(D.A.errores||[]), ...(D.B.errores||[])]}; }
+      finally{ await cierra(D.A, D.B); } };
+    for(const orden of ["AB","BA"]){
+      await paso(cs, `AUD10H.17g-${orden} (M47a con historial) lote de 100 g; B consume 20 g y se sincroniza (los dos ven 80 g); sin conexión A corrige a 60 g y B consume otros 20 g; se sincroniza primero ${orden[0]}: 40 g guardados, almacenados y disponibles en los dos equipos, también después de recargar (ni 60 ni 80)`,
+        async ()=>{ const r = await caso47g(orden); act["g" + orden] = r;
+          return {ok: r.b0.ok && r.a.ok && r.b.ok && r.ini.A.guardada===80 && r.ini.B.guardada===80 && r.sinRed.A.guardada===60 && r.sinRed.B.guardada===60
+            && cuarenta(r.unidos.A) && cuarenta(r.unidos.B) && cuarenta(r.recargados.A) && cuarenta(r.recargados.B), det: r}; });
+    }
+    await paso(cs, "AUD10H.17h (M47a con historial, unión directa de tres vías) uneRegistro con la copia común (80 g, con el primer consumo), la corregida a 60 g y la del segundo consumo, en los dos órdenes: 40 g guardados y 40 g disponibles; las copias de entrada no se modifican",
+      async ()=>{ const E2 = await abre(nav, base); try{ await prep(E2.pag);
+          const r = await ev(E2.pag, async ()=>{ __p10h(); const b0 = __consume10h(); const L0 = JSON.parse(JSON.stringify(S.despensa.find(x=>x.id==="qa10h-L")));
+            const ver = async f => { S.despensa = [JSON.parse(JSON.stringify(L0))]; guardar("despensa"); await f(); return JSON.parse(JSON.stringify(S.despensa.find(x=>x.id==="qa10h-L"))); };
+            const A = await ver(()=>__corrige10h(60)), B = await ver(async ()=>__consume10h()), a0 = JSON.stringify(A), b1 = JSON.stringify(B), l0 = JSON.stringify(L0), out = {};
+            for(const [k, u] of [["AB", uneRegistro("despensa", "l:qa10h-L", L0, A, B)], ["BA", uneRegistro("despensa", "l:qa10h-L", L0, B, A)]]){ S.despensa = [u]; guardar("despensa"); out[k] = __lote10h(); }
+            return {b0: b0.ok, L0: L0.cantidad, out, intactos: JSON.stringify(A)===a0 && JSON.stringify(B)===b1 && JSON.stringify(L0)===l0, A: A.cantidad, B: B.cantidad}; }); act.h = r;
+          return {ok: r.b0 && r.L0===80 && r.intactos && r.A===60 && r.B===60 && ["AB","BA"].every(k=>r.out[k] && r.out[k].guardada===40 && r.out[k].disponible===40 && !r.out[k].revisar), det: r}; }
         finally{ await cierra(E2); } });
     return {checks: cs, actual: act};
   }};

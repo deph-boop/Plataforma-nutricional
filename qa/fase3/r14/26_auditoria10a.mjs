@@ -85,6 +85,23 @@ export default h => {
         const xn = __of01({ingredientes:"arroz, leche", alerg:"contiene leche"}), xi = __of01({});
         return {neg: __conSW([xn], ()=>__rutas21(alimento("qa21-arroz"), xn)), pos: __conSW([xi], ()=>__rutas21(alimento("qa21-arroz"), xi))}; }`,
       r=>enTodas(r.neg, false) && enTodas(r.pos, true));
+    /* auditoría 10 · R21-AUD-17 (mutante M78 sobreviviente): A1a–A1f miran si las rutas OFRECEN el producto, y eso sale «no» también
+       cuando la ficha temporal olvida la composición nueva (la revisión deja de valer por otra razón). Lo esperado, escrito a mano
+       antes de correr: la ficha temporal de la oferta (lo que ve la persona y lo que evalúa la seguridad) lleva la composición
+       PUBLICADA hoy junto a la revisada, como dos versiones en conflicto; no es compatible y el motivo nombra el alérgeno publicado. */
+    await caso("AUD10.A1g (M78) la ficha temporal de la oferta lleva la composición PUBLICADA hoy junto a la revisada (dos versiones en conflicto): alergia a leche y la tienda publica «arroz, leche» / «contiene leche» → la ficha trae esa versión, no es compatible y el motivo nombra la leche; alergia al sésamo y trazas nuevas «puede contener soya, sésamo» → la ficha trae esas trazas, no es compatible y el motivo nombra el sésamo. Control: la oferta igual a la revisada → ficha con la revisión, sin conflicto y compatible",
+      `()=>{ const ficha = (al, o) => { __h21({al}); __revisa01(); const x = __of01(o), it = {nombre:"Arroz preparado", cat:"Abarrotes"};
+          return __conSW([x], ()=>{ const p = productoComoAlimento(it, x), s = seguridadDe(p), cc = p.composicionConflicto;
+            return {etiquetaOk: !!p.etiquetaOk, conflicto: !!cc, versiones: (cc && cc.valores || []).map(v=>({ing: v.v ? v.v.ingredientes : null, alerg: v.v ? v.v.alerg : null, trazas: v.v ? v.v.trazas : null})),
+              estado: s.estado, motivos: s.motivos}; }); };
+        return {leche: ficha(["leche"], {ingredientes:"arroz, leche", alerg:"contiene leche"}), sesamo: ficha(["sésamo"], {trazas:"puede contener soya, sésamo"}), control: ficha(["leche"], {})}; }`,
+      r=>{ const st = t => String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        const L = r.leche, Z = r.sesamo, C = r.control;
+        return !L.etiquetaOk && L.conflicto && L.versiones.some(v=>v.ing==="arroz, leche" && v.alerg==="contiene leche") && L.versiones.some(v=>v.ing==="arroz, leche de coco")
+          && L.estado!=="compatible" && L.motivos.some(m=>/\bleche\b(?! de coco)/.test(st(m)))
+          && !Z.etiquetaOk && Z.conflicto && Z.versiones.some(v=>/sesamo/.test(st(v.trazas))) && Z.versiones.some(v=>st(v.trazas)==="puede contener soya")
+          && Z.estado!=="compatible" && Z.motivos.some(m=>/sesamo/.test(st(m)))
+          && C.etiquetaOk && !C.conflicto && C.estado==="compatible"; });
     // ── R21-AUD-02 · fresco sin etiqueta ──
     await caso("AUD10.A2a los tres casos del mandato no son «fresco sin etiqueta» (damascos enlazados a «deshidratado, sulfitado», tomate a «salsa con hierbas y queso», zanahoria con envasado:\"true\"). Control: zanahoria cruda, código 117, en su tienda",
       `async ()=>{ await new Promise(ok=>cargaCatalogo(()=>ok())); const F = o => frescoSinEtiqueta(Object.assign({tienda:"Jumbo"}, o));

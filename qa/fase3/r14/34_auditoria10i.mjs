@@ -21,6 +21,10 @@
 //     que se lee: «Tomate QA10I» (Verduras) no es elaborado; «Salsa de tomate QA10I» sí; de vuelta a «Tomate QA10I», no; con
 //     variedad «en salsa», sí. Al cambiar de cuenta, ninguna memoria de textos guarda el nombre de una receta privada de la cuenta
 //     anterior (y antes del cambio sí lo guardaba: la prueba no es vacía).
+//   · (agregado tras la corrida de mutación, M95c) la memoria de las PALABRAS DE LOS INGREDIENTES es de cada receta: con alergia a la
+//     leche, una receta que tiene «Bebida de espelta QA10I» (espelta y agua) y cuyos pasos dicen «Agregar la leche de espelta» no se
+//     contradice (esa «leche» es la bebida que ya está en los ingredientes): compatible. Otra receta con los mismos pasos pero SIN
+//     esa bebida sí se contradice («los pasos agregan leche»): no compatible. En los dos órdenes de evaluación.
 // Sin vaciar memorias desde la prueba: los cambios van por las rutas normales (guardar, importar con el archivo, sincronizar,
 // cambiar de cuenta). Datos SINTÉTICOS. Servidor del repositorio sobre SQLite en memoria (no es D1).
 export default h => {
@@ -148,6 +152,20 @@ export default h => {
       return {ok: r.antes.pasos > 0 && r.antes.ing > 0 && r.antes.exp > 0 && r.justo.pasos===0 && r.justo.ing===0 && r.justo.tabla===0 && r.justo.exp===0
         && r.despues.pasos===0 && r.despues.ing===0 && r.despues.tabla===0 && r.despues.dueno==="qa10i-cuenta-c" && r.despues.difs===0, det: r}; });
     }finally{ await cierra(E); }
+    for(const orden of ["AB","BA"]){
+      await paso(cs, `AUD10I.18n-${orden} (NEW-05, M95c) palabras de los ingredientes por receta (alergia a leche), evaluando primero ${orden[0]}: «A» lleva «Bebida de espelta QA10I» y sus pasos dicen «Agregar la leche de espelta» → compatible; «B», con los mismos pasos y sin la bebida, se contradice («los pasos agregan leche») → no compatible`, async ()=>{
+        const E2 = await abre(nav, base); try{ await prep(E2.pag);
+          const r = await ev(E2.pag, o=>{ S.prefs.alergias = ["leche"]; S.prefs.miembros = []; sincronizaHogar(); guardar("prefs");
+            S.alimentos = S.alimentos.filter(a=>!/^qa10i-n/.test(a.id)).concat([{id:"qa10i-n-be", nombre:"Bebida de espelta QA10I", cat:"Bebidas", origen:"personal", ingredientes:"espelta, agua", kcal:40, prot:1, carb:7, gras:1, fib:0},
+              {id:"qa10i-n-ar", nombre:"Arroz QA10I", cat:"Cereales", kcal:360, prot:7, carb:78, gras:1}]); guardar("alimentos");
+            const pasos = ["Cocer el arroz.", "Agregar la leche de espelta y revolver."];
+            S.recetas = S.recetas.filter(x=>!/^qa10i-n/.test(x.id)).concat([{id:"qa10i-nA", nombre:"Postre A QA10I", porciones:1, ing:[{alim:"qa10i-n-be", g:200}, {alim:"qa10i-n-ar", g:60}], pasos: pasos.slice(), franja:["Almuerzo"]},
+              {id:"qa10i-nB", nombre:"Postre B QA10I", porciones:1, ing:[{alim:"qa10i-n-ar", g:60}], pasos: pasos.slice(), franja:["Almuerzo"]}]); guardar("recetas");
+            const out = {}; for(const k of o.split("")){ const c = compatibilidad(receta("qa10i-n" + k)); out[k] = {estado: c.estado, pasos: (c.motivos||[]).filter(m=>/pasos agregan/.test(m))}; }
+            return out; }, orden); act["n" + orden] = r;
+          return {ok: r.A.estado==="compatible" && r.A.pasos.length===0 && r.B.estado!=="compatible" && r.B.pasos.length===1 && /pasos agregan leche/.test(r.B.pasos[0]) && !(E2.errores||[]).length, det: {r, errores: E2.errores}}; }
+        finally{ await cierra(E2); } });
+    }
     await paso(cs, "AUD10I.18j sincronización entre dos equipos: A anota alergia al huevo; B, que ya tenía Explorar calculado, la recibe: se rehace, ninguna receta con «huevo» queda compatible en B; igual a la referencia", async ()=>{
       const D = await h.dosEquipos(nav, base); try{ await prep(D.A.pag); await prep(D.B.pag);
         await D.A.pag.evaluate(async ()=>await __rec10i()); await D.B.pag.evaluate(async ()=>await __rec10i());
