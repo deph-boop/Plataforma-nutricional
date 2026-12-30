@@ -176,11 +176,57 @@
     1.592 → 1.344 ms; semana de 7 integrantes 6.111 → 5.159 ms; unos 5 MB más de memoria. No medido en teléfonos.
   - **Pendiente:** auditoría independiente; decisiones D-R21-01 … 07; validaciones externas (Safari, teléfonos, lectores de
     pantalla, D1 real, revisión competente), todas NOT_RUN; subir `VERSION_APP` antes de cualquier publicación.
+- **Auditoría 11** (mandato de estabilización, 2026-12-30). Base `aafe390`, evidencia `dec25d2` (HTML `a0b37a5e…`). Hallazgos
+  R22-AUD-01 … 13 con el texto completo del mandato (registro §18). Grupos `AUD11A`, `AUD11B`, `SWR`, `AUD11D` y `AUD11E-R22`, en
+  `qa/fase3/r14/35_auditoria11a.mjs` … `39_auditoria11e.mjs`.
+  - HTML final `0bb3de5f…` (commit `6b12c20`, versión r14). Antes y después, con los mismos archivos de prueba (base `aafe390` →
+    candidato): AUD11A 4/21 → 21/21 · AUD11B 5/22 → 22/22 · SWR 1/7 → 7/7 · AUD11D 2/13 → 13/13 · AUD11E 5/5 → 5/5 (control de
+    R21-AUD-16). Las cuentas incluyen las comprobaciones de higiene.
+  - Estado: los 13 CERRADO CON EVIDENCIA en el entorno de prueba. Partes PENDIENTE EXTERNO:
+    - 09 (Safari y teléfonos);
+    - 10 (D1 real);
+    - 11 (teléfono físico);
+    - 12 (despliegue real, prohibido).
+    R22-AUD-13: falta la lista por ID del auditor para la diferencia 12/9 frente a 13/8.
+  - **Seguridad alimentaria:** los pasos de receta se leen por acción, objeto y alcance. «Agrega leche espesa», «No remuevas agrega
+    leche», «Cocina sin sal agrega leche» y «Cubre con pasta de choclo» (con alergia al trigo) dejan la receta «sin confirmar».
+    «Tritura hasta formar una crema espesa» y «No agregar leche» no.
+  - **Lotes:** lo cocinado para el plan sale de lo acreditado. Un consumo en disputa no cuenta como cocinado, y un evento de 10 g no
+    acredita 100 g: el saldo de 90 se ve.
+  - **Dinero y nutrientes:**
+    - Explorar ya no muestra $0 por un precio desconocido: muestra «≥ $X» o «precio desconocido»;
+    - «sin configurar» no se muestra como «sin límite»;
+    - un recálculo fallido no muestra montos guardados como actuales;
+    - los nutrientes parciales se exportan con «≥» por dimensión;
+    - la ventana de un plan se revalida por dinero, stock y día antes de aplicarse.
+  - **Sincronización:**
+    - la marca de fallo es un registro por acto, así que dos pestañas ya no se pisan;
+    - un borrado se confirma por la identidad del acto sellada en la lápida que el servidor aceptó, no porque el registro esté en una
+      copia vieja;
+    - una restauración se sella en el momento: otra pestaña abierta no la deshace (R22-NEW-08, ya estaba en `aafe390`);
+    - una copia que vuelve después de restaurar y borrar otra vez queda «por revisar» (R22-NEW-09).
+  - **Explorar y versión:**
+    - el recetario y el catálogo son inmutables y llevan una versión;
+    - `VERSION_APP` y el service worker pasan a «r14» (r13 en la etapa 1); se probó con el `aafe390` real servido aislado.
+  - Se quitó `disputaLoteG`, sin llamadas en la app (M44v2).
+  - **Defectos míos** (R22-NEW-01 … 11), todos corregidos. Tres eran regresiones reales de esta ronda que la primera pasada encontró
+    al compararla por ID (precios con ids nuevos, una alergia que la unión conservaba y se perdía, la cuarentena tomada por un
+    borrado). Dos eran fallas de la app que salieron al escribir pruebas para los mutantes sobrevivientes (08 y 09).
+  - R21-AUD-16 (formulario a medianoche): pruebas nuevas en el navegador real (clic, teclado, nuevo dibujo de la pantalla, recarga);
+    pasan; el mutante M116 las hace fallar.
+  - Regresión: tercera pasada sobre el HTML final:
+    - PASS 1.844 · FAIL 2 (C01 y C02: calendario 2027) · NOT_RUN 12 · BLOCKED 9 · NO_APLICA 5 · AUSENTE 1;
+    - pytest 93 + 1 omitida (aparte);
+    - por ID contra la segunda pasada: 1.859 iguales, 0 distintas, 0 de PASS a FAIL y 10 pruebas nuevas.
+  - Mutantes: corrida final sobre el HTML final, 52 mutantes: 47 detectados y 5 sobreviven (M109d, M111b y M111d son defensas dobles y sus versiones con las dos defensas quitadas, M109e, M111e y M111f, se detectan; M91a es equivalente en lo observable; M94b es la defensa doble esperada, con M94c detectado). La primera corrida (47 mutantes) dejó 37/10; M101c, M110b, M110c y M110d se detectan ahora con pruebas nuevas, y M110a con el montaje B10o.
+  - HTML 1.316.193 bytes (62,8 % de 2 MiB; +37.899 frente a `aafe390`). El módulo de datos no cambió.
+  - **Pendiente:**
+    - auditoría independiente (auditoría 12);
+    - decisiones D-R22-01 … 03, S-R22-01 y D-R21-01 … 07;
+    - validaciones externas NOT_RUN: Safari, teléfonos, lectores de pantalla, D1 real y revisión competente.
 - **Próxima acción:**
-  - auditoría independiente (auditoría 11) de la auditoría 10 (prompt en el informe de entrega);
-  - decisiones D-R21-01 … 07 (en especial D-R21-03, de la que depende cerrar R21-AUD-06), además de las pendientes anteriores;
-  - si el propietario lo autoriza después de la auditoría: pruebas en teléfonos reales con datos sintéticos
-    (`qa/fase3/regresion_r14/auditoria_10/GUION_VALIDACION_MANUAL.md`), subiendo antes `VERSION_APP`;
+  - auditoría independiente de la auditoría 11 (prompt en `qa/fase3/regresion_r14/auditoria_11/PROMPT_AUDITORIA_INDEPENDIENTE.md`);
+  - si el propietario lo autoriza después: pruebas en teléfonos reales con datos sintéticos;
   - no fusionar, no publicar y no integrar el PR #5 sin autorización.
 
 ## Estado anterior (2026-12-24) — QA FASE 3 · 13.ª RONDA: ESTABILIZACIÓN DE RAÍZ (rama qa/fase-3-p0, PR #4 borrador, sin publicar)

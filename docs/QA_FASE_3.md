@@ -3077,3 +3077,68 @@ siguen apagados.
 
 **No está lista para publicar.** Falta la auditoría independiente y las validaciones externas (Safari, teléfonos, lectores de
 pantalla, D1 real, revisión competente de alérgenos). Que las pruebas automáticas pasen no basta.
+
+### 20.14 Auditoría 11: mandato de estabilización (R22-AUD-01 … 13)
+
+Base auditada por ChatGPT:
+- código `aafe390` y evidencia `dec25d2`;
+- HTML `a0b37a5e…` (1.278.294 bytes);
+- comparación anterior: `3c5274c` y `18579e2`.
+
+El mandato traía el texto de cada hallazgo y el veredicto del auditor sobre los 18 de la auditoría 10. El registro usa exactamente sus
+IDs R22-AUD-01 … 13; los defectos propios van aparte como R22-NEW-01 … 11.
+
+Registro completo en `RONDA14_REGISTRO.md` §18 y `qa/fase3/regresion_r14/auditoria_11/`:
+- ficha por hallazgo;
+- matriz R21 → R22;
+- reconciliación por ID;
+- mutantes, errores propios, riesgos y decisiones;
+- validaciones externas y tamaños.
+
+HTML candidato final: `0bb3de5f…` (1.316.193 bytes, 62,8 % de 2 MiB), commit `6b12c20`. La app no cambia después de ese commit.
+Punto de restauración: rama `respaldo/antes-auditoria11`.
+
+**Estado por hallazgo** (pendiente de auditoría independiente):
+- Los 13 quedan CERRADO CON EVIDENCIA en el entorno de prueba. Eso quiere decir que hay:
+  - una prueba negativa que falla en `aafe390` y pasa en el candidato;
+  - un control positivo;
+  - las rutas listadas;
+  - un mutante que se detecta.
+- Partes PENDIENTE EXTERNO: 09 (Safari y teléfonos), 10 (D1 real), 11 (teléfono físico) y 12 (despliegue real, prohibido por el
+  mandato).
+- R22-AUD-13 queda cerrado salvo la reconciliación 12/9 frente a 13/8: con ninguna forma de contar salen 13/8 y falta la lista por ID
+  del auditor (registro §18.4).
+- R21-AUD-16 (formulario a medianoche), que el auditor dejó PARCIAL sin un R22 vinculado, se cierra en Chromium con las pruebas nuevas
+  AUD11.E16a–e: clic real, teclado, nuevo dibujo de la pantalla, recarga y doble clic.
+
+**Defectos propios:** R22-NEW-01 … 11. Tres eran regresiones reales de mis correcciones de R22-AUD-08 y 10; las encontró la primera
+pasada al compararla por ID, no por totales:
+- precios de referencia con ids nuevos rechazaban siempre el menú por tienda;
+- una unión que conserva una alergia nueva la perdía después de recargar;
+- la cuarentena del plan se tomaba como un borrado.
+
+Las tres están corregidas en `84bb440`, con su prueba y su mutante.
+
+En la etapa 3, al escribir pruebas para los mutantes que sobrevivían, aparecieron dos fallas más de la app (corregidas en `6b12c20`):
+- R22-NEW-08, que **ya estaba en `aafe390`**: restaurar en una pestaña mientras otra pestaña del mismo teléfono sincroniza primero
+  perdía la restauración;
+- R22-NEW-09: tras restaurar y volver a borrar, una copia que volvía con un respaldo se quitaba sin quedar «por revisar».
+R22-NEW-10 es una nota de análisis equivocada (M109d) y R22-NEW-11 son errores al escribir pruebas, vistos antes de usarlas.
+
+**Regresión:** tercera pasada completa sobre el HTML final (registro §18.5).
+- Totales: PASS 1.844 · FAIL 2 (C01 y C02 de la matriz: calendario 2027, a propósito) · NOT_RUN 12 · BLOCKED 9 · NO_APLICA 5 ·
+  AUSENTE 1.
+- pytest, aparte: 93 passed y 1 skipped.
+- Comparada por ID con la segunda pasada: 1.859 iguales, 0 distintas, 0 comprobaciones de PASS a FAIL y 10 pruebas nuevas.
+- ronda14 sobre `aafe390` con las mismas pruebas: 52 FAIL, todas negativas de R22 (más E.26.2b).
+- NOT_RUN, BLOCKED, NO_APLICA y AUSENTE: los mismos 27 IDs que en la auditoría 10.
+- La primera y la segunda pasada se conservan tal cual.
+
+**Mutantes:** Corrida final sobre el HTML final, 52 mutantes: 47 detectados y 5 sobreviven (M109d, M111b y M111d son defensas dobles y sus versiones con las dos defensas quitadas, M109e, M111e y M111f, se detectan; M91a es equivalente en lo observable; M94b es la defensa doble esperada, con M94c detectado). La primera corrida (47 mutantes) dejó 37/10; M101c, M110b, M110c y M110d se detectan ahora con pruebas nuevas, y M110a con el montaje B10o (registro §18.6).
+
+**Decisiones del propietario:** D-R22-01 … 03 y la sospecha S-R22-01 (registro §18.9), además de D-R21-01 … 07.
+
+No se fusionó, no se publicó, no se desplegó y no se tocó el PR #5. El protocolo y `PROTO_MINIMO_GLOBAL` siguen apagados.
+
+**No está lista para publicar.** Faltan la auditoría independiente y las validaciones externas (Safari, teléfonos, lectores de
+pantalla, D1 real, revisión competente). Que las pruebas automáticas pasen no basta, y no se da fecha.

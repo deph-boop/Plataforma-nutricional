@@ -1,0 +1,4635 @@
+{
+ "ronda": 14,
+ "auditoria": "auditoría independiente de la ronda 13 del PR #4 (1ca00aa + 5f4ea17), R13-AUD-01 … R13-AUD-10",
+ "app": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/r22/mutF/m/M47b_nuloEsCambio/app",
+ "app_es_repo": false,
+ "html_sha256": "8dd70cc4b76aa5712963a63c64cbe6f8de11b5d2ba809b3a2ec044f6e2dc0a0f",
+ "html_bytes": 1316159,
+ "sw_sha256": "9ad377e0c08be7d5092a01854ae51cfc2889d2d950f91203cdaeaf89bf3d2198",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "8dd70cc4b76aa5712963a63c64cbe6f8de11b5d2ba809b3a2ec044f6e2dc0a0f"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  }
+ ],
+ "commit_repo": "7d606727a40ca681dfd3b1f2bd2bcde60097bd84",
+ "html_igual_a_commit": true,
+ "worker": {
+  "archivo": "worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "3f97bcfa27cf5ea37f4ca6b25fe8a12424d301fa"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda14.mjs",
+   "sha256": "85efb28656184ef5656df9f73ba8eee719ac2e9b54f5774a8d545a2d8d46b289"
+  },
+  {
+   "archivo": "qa/fase3/r14/01_seguridad.mjs",
+   "sha256": "813e420f34fb1db97c2a2b4b57a91f068e76def45819e302dab5b58b9c40555e"
+  },
+  {
+   "archivo": "qa/fase3/r14/02_alcance.mjs",
+   "sha256": "afba8537cda9fb085a93c174a7f61a6ec4cf59fdfd71149d20a243369bd18afc"
+  },
+  {
+   "archivo": "qa/fase3/r14/03_inventario.mjs",
+   "sha256": "e8d519379c03a67cc51837fdbbdaeea22551be1032367be496f7b46d9b1b9e12"
+  },
+  {
+   "archivo": "qa/fase3/r14/04_planificador.mjs",
+   "sha256": "0c0741b5c0bb41f85c9af29d65e20e2d685e33403208054f85e87db3635cce08"
+  },
+  {
+   "archivo": "qa/fase3/r14/05_persistencia.mjs",
+   "sha256": "b8d4182b7e347bbb1b864777bd0696c3bc19e71c7aa983005dcbc6a60869f04f"
+  },
+  {
+   "archivo": "qa/fase3/r14/06_textos.mjs",
+   "sha256": "12435e30bb5542b9a3f75dc35d6b9755bdabbb49de5fb5a3c266656e5e3f5952"
+  },
+  {
+   "archivo": "qa/fase3/r14/07_auditoria.mjs",
+   "sha256": "d5de44034eaf9c75e0080d47ed6cd2c5321d06d47bd86e22ef67bf07a2432484"
+  },
+  {
+   "archivo": "qa/fase3/r14/08_auditoria2.mjs",
+   "sha256": "36a1923467c79680c5c3b171060d27e0168bbc3e1917ad6d15ec4aef2ccd8e92"
+  },
+  {
+   "archivo": "qa/fase3/r14/09_auditoria3.mjs",
+   "sha256": "2a7a5e36e7842ff634615c57cf006815e0292e587a69caa55e3879bec658c940"
+  },
+  {
+   "archivo": "qa/fase3/r14/10_auditoria4.mjs",
+   "sha256": "ba147d0b85d6bf36aac9d65e307335100b716d1a3d49be67fc22a376ea1e5882"
+  },
+  {
+   "archivo": "qa/fase3/r14/11_auditoria5.mjs",
+   "sha256": "7c2f64becdd79a1809add0d244301bf0500ceb4e4f15bd3fb749bd9ac86cd400"
+  },
+  {
+   "archivo": "qa/fase3/r14/12_auditoria6.mjs",
+   "sha256": "e6b8936ef024f5b59f8230c4aabcc61c69f5c4c748c985f2c8df6ddad2c9c35d"
+  },
+  {
+   "archivo": "qa/fase3/r14/13_auditoria6d.mjs",
+   "sha256": "92dd0283aa66a016c72b111e48e9ce07c581e99bee897d38ddbe4ca31522dcbb"
+  },
+  {
+   "archivo": "qa/fase3/r14/14_auditoria6f.mjs",
+   "sha256": "9e9ebe93976536134f3565b4f32f4165c75ef79b6345fa4ef92e5619824a19b1"
+  },
+  {
+   "archivo": "qa/fase3/r14/15_auditoria6g.mjs",
+   "sha256": "dadbabd799453fdbbb85db08043585c96de9aa3e318bb361127189bb0a728236"
+  },
+  {
+   "archivo": "qa/fase3/r14/16_auditoria6h.mjs",
+   "sha256": "c3c7be704459673cddf027ebc474ced1e7be01bc8f80e296321455a67098e236"
+  },
+  {
+   "archivo": "qa/fase3/r14/17_auditoria7a.mjs",
+   "sha256": "6094bdcae822dba0c8f48e8fdfde881f3e61734eeb47ee38a9e8f811182c5b53"
+  },
+  {
+   "archivo": "qa/fase3/r14/18_auditoria7bc.mjs",
+   "sha256": "a89e573cb7135580f302b252298e3990a031db6f8988b7ee1fc882ce7d52ae4f"
+  },
+  {
+   "archivo": "qa/fase3/r14/19_auditoria7fg.mjs",
+   "sha256": "4c9c41b3af3f3f338d7ea61949ee95dce65482207d3c5940c7e46792618cceb8"
+  },
+  {
+   "archivo": "qa/fase3/r14/20_auditoria7d.mjs",
+   "sha256": "38210f54516dcf34f091043c5a2bc967dd9e08662cf8c8552a459819ed03eda6"
+  },
+  {
+   "archivo": "qa/fase3/r14/21_auditoria9a.mjs",
+   "sha256": "d7620a1327f9655f573e6505aece7e368947f89572ab4f31d6729bbbba79a74f"
+  },
+  {
+   "archivo": "qa/fase3/r14/22_auditoria9b.mjs",
+   "sha256": "daec94c86e3ca26442adb6f90deef97a54375ac9f53475b3699f9b9a5d1f3031"
+  },
+  {
+   "archivo": "qa/fase3/r14/23_auditoria9c.mjs",
+   "sha256": "e05f56b34c2d5fd9ac271f935fbf24cb0a87b05866ac66adde6d9523fbf1dea0"
+  },
+  {
+   "archivo": "qa/fase3/r14/24_auditoria9d.mjs",
+   "sha256": "56c9384935324b82f3d87701ae374c35923d51162409549994051ef72648d123"
+  },
+  {
+   "archivo": "qa/fase3/r14/25_auditoria9e.mjs",
+   "sha256": "02e49ac819425a04f7d74d1bc29199423c885c14bd9ca72b1644d6a69b743830"
+  },
+  {
+   "archivo": "qa/fase3/r14/26_auditoria10a.mjs",
+   "sha256": "e4ab4da13e19822f6e20c6c0e83d2c5ed4e5e38ff61cb6f89e6437dea019db6f"
+  },
+  {
+   "archivo": "qa/fase3/r14/27_auditoria10b.mjs",
+   "sha256": "892de54ccfc2c5be51d000a617ea5f5ec5729c5fb64afa79b4fb6af042e0ff7e"
+  },
+  {
+   "archivo": "qa/fase3/r14/28_auditoria10c.mjs",
+   "sha256": "6987ee2b71bfd66255d61a60f2b27fb583c5129218f6b18ba0edbaa73163f08a"
+  },
+  {
+   "archivo": "qa/fase3/r14/29_auditoria10d.mjs",
+   "sha256": "15eeab2e3082e447192c28b626f404a8a1a689be15241edaeab16e38d32a966c"
+  },
+  {
+   "archivo": "qa/fase3/r14/30_auditoria10e.mjs",
+   "sha256": "f08802225cab251cc59f81d1c0a3486aeb45396a8d923b8b9dfa105ee4432126"
+  },
+  {
+   "archivo": "qa/fase3/r14/31_auditoria10f.mjs",
+   "sha256": "e85f2a409ea94b77e084068e48d5e702d23a24c6f077de205835cf8161c64110"
+  },
+  {
+   "archivo": "qa/fase3/r14/32_auditoria10g.mjs",
+   "sha256": "e171f92a6e065b9152270f4dc5cdb0840c630b43e7dbaa4ba32aacfc828c5a9a"
+  },
+  {
+   "archivo": "qa/fase3/r14/33_auditoria10h.mjs",
+   "sha256": "7964d4faf6bb228dbb0f936870959b0169432272d238299b4abf6e5a79a6171e"
+  },
+  {
+   "archivo": "qa/fase3/r14/34_auditoria10i.mjs",
+   "sha256": "5663e93eacfd46c96c60289482f58372d2fb0b6808227e44aa3451040585eaeb"
+  },
+  {
+   "archivo": "qa/fase3/r14/35_auditoria11a.mjs",
+   "sha256": "1855f86174c571fbaa2ba2e44f149b33427402b07bdbe7aebd26bf0a4e28c92b"
+  },
+  {
+   "archivo": "qa/fase3/r14/36_auditoria11b.mjs",
+   "sha256": "4f740e33cd6ccb18af4ae97f0ab268e6a30c44292cef4e7b6a4a752a3b863df8"
+  },
+  {
+   "archivo": "qa/fase3/r14/37_auditoria11c.mjs",
+   "sha256": "bb549d2504a9f4fd9cf037786ddaac782189ebc8be6c446c72e0b78cab131ad5"
+  },
+  {
+   "archivo": "qa/fase3/r14/38_auditoria11d.mjs",
+   "sha256": "83838ee81abe90f1ae6860702d26a9afc3aee283e85c2e316ff24275ab8de846"
+  },
+  {
+   "archivo": "qa/fase3/r14/39_auditoria11e.mjs",
+   "sha256": "07b5c6d4cc12fff74cecb1455270f2d7da6b2ae7d645cbb904eebb9d0bce4ae0"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5796",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-30T19:16:59.137Z",
+  "fin": "2026-12-30T19:20:04.411Z"
+ },
+ "resumen": {
+  "PASS": 1,
+  "FAIL": 1
+ },
+ "comprobaciones": {
+  "total": 44,
+  "PASS": 42,
+  "FAIL": 2
+ },
+ "grupos": [
+  {
+   "id": "AUD9B-R20",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "AUD9B.10a (R20-AUD-10) dos correcciones DIVERGENTES del mismo lote (A: 100 g, B: 120 g, sin conexión) y cada equipo cocina 100 g para una comida distinta del plan: al sincronizar NO se acreditan los 200 g (con la corrección menor el lote solo pudo dar 100 g: 100 g quedan EN DISPUTA y vuelve a pedirse 1 envase, $500 en lista, cotización y finanzas, en los DOS equipos), se conservan las dos versiones y los dos eventos, el lote queda por revisar, no se usa como stock y su fila dice «en disputa»",
+     "ok": true,
+     "detalle": {
+      "pasos": [
+       true,
+       true,
+       true,
+       true
+      ],
+      "aA": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan).",
+      "aB": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para cena del lunes de tu plan).",
+      "A": {
+       "pendiente": 500,
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lote": {
+        "cant": 20,
+        "agotado": false,
+        "revisar": true,
+        "versiones": 2,
+        "eventos": 2,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         },
+         {
+          "f": "2027-01-04",
+          "ref": "0|Cena",
+          "rec": "qa9b-r3",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "despensa",
+        "vence": null
+       },
+       "stock": [
+        null
+       ],
+       "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible20 g cocinado para el plan: 100 g · en disputa: 100 g (no cubre el plan: confirma cuánto queda y elige con cuánto empezó el lote)"
+      },
+      "B": {
+       "pendiente": 500,
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lote": {
+        "cant": 20,
+        "agotado": false,
+        "revisar": true,
+        "versiones": 2,
+        "eventos": 2,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         },
+         {
+          "f": "2027-01-04",
+          "ref": "0|Cena",
+          "rec": "qa9b-r3",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "despensa",
+        "vence": null
+       },
+       "stock": [
+        null
+       ],
+       "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible20 g cocinado para el plan: 100 g · en disputa: 100 g (no cubre el plan: confirma cuánto queda y elige con cuánto empezó el lote)"
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.10b control (correcciones divergentes que SÍ alcanzan): A corrige a 300 g, B a 250 g, cada uno cocina 100 g: los 200 g caben en la corrección menor → las dos comidas quedan cubiertas ($0), el lote sigue por revisar (no se usa como stock) y nada queda en disputa",
+     "ok": true,
+     "detalle": {
+      "pasos": [
+       true,
+       true,
+       true,
+       true
+      ],
+      "aA": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan).",
+      "aB": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para cena del lunes de tu plan).",
+      "A": {
+       "pendiente": 0,
+       "cotiza": 0,
+       "finPendiente": 0,
+       "lote": {
+        "cant": 200,
+        "agotado": false,
+        "revisar": true,
+        "versiones": 2,
+        "eventos": 2,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         },
+         {
+          "f": "2027-01-04",
+          "ref": "0|Cena",
+          "rec": "qa9b-r3",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "despensa",
+        "vence": null
+       },
+       "stock": [
+        null
+       ],
+       "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible200 g cocinado para el plan: 200 g"
+      },
+      "B": {
+       "pendiente": 0,
+       "cotiza": 0,
+       "finPendiente": 0,
+       "lote": {
+        "cant": 200,
+        "agotado": false,
+        "revisar": true,
+        "versiones": 2,
+        "eventos": 2,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         },
+         {
+          "f": "2027-01-04",
+          "ref": "0|Cena",
+          "rec": "qa9b-r3",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "despensa",
+        "vence": null
+       },
+       "stock": [
+        null
+       ],
+       "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible200 g cocinado para el plan: 200 g"
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.10c control (resolución de la persona): tras 10a, la persona revisa en el formulario y CONFIRMA que quedan 20 g → el saldo queda confirmado en los dos equipos (no por revisar la cantidad, stock 20 g) pero lo cocinado solo acredita 80 g (120 g en disputa): falta 1 envase ($500); una copia ANTIGUA de la versión de B que llega después no reabre la cantidad",
+     "ok": true,
+     "detalle": {
+      "pasos": [
+       true,
+       true,
+       true,
+       true
+      ],
+      "aA": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan).",
+      "aB": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para cena del lunes de tu plan).",
+      "A": {
+       "pendiente": 500,
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lote": {
+        "cant": 20,
+        "agotado": false,
+        "revisar": true,
+        "versiones": 2,
+        "eventos": 2,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         },
+         {
+          "f": "2027-01-04",
+          "ref": "0|Cena",
+          "rec": "qa9b-r3",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "despensa",
+        "vence": null
+       },
+       "stock": [
+        null
+       ],
+       "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible20 g cocinado para el plan: 100 g · en disputa: 100 g (no cubre el plan: confirma cuánto queda y elige con cuánto empezó el lote)"
+      },
+      "B": {
+       "pendiente": 500,
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lote": {
+        "cant": 20,
+        "agotado": false,
+        "revisar": true,
+        "versiones": 2,
+        "eventos": 2,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         },
+         {
+          "f": "2027-01-04",
+          "ref": "0|Cena",
+          "rec": "qa9b-r3",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "despensa",
+        "vence": null
+       },
+       "stock": [
+        null
+       ],
+       "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible20 g cocinado para el plan: 100 g · en disputa: 100 g (no cubre el plan: confirma cuánto queda y elige con cuánto empezó el lote)"
+      },
+      "despues": {
+       "f": {
+        "ok": true,
+        "aviso": ""
+       },
+       "A": {
+        "pendiente": 500,
+        "cotiza": 500,
+        "finPendiente": 500,
+        "lote": {
+         "cant": 20,
+         "agotado": false,
+         "revisar": false,
+         "versiones": 0,
+         "eventos": 0,
+         "planUsos": [
+          {
+           "f": "2027-01-04",
+           "ref": "0|Almuerzo",
+           "rec": "qa9b-r",
+           "g": 100,
+           "por": 1,
+           "coc": 1
+          },
+          {
+           "f": "2027-01-04",
+           "ref": "0|Cena",
+           "rec": "qa9b-r3",
+           "g": 100,
+           "por": 1,
+           "coc": 1
+          }
+         ],
+         "lugar": "despensa",
+         "vence": null
+        },
+        "stock": [
+         20
+        ],
+        "fila": "Arroz QA9B inventario por revisar: lo cocinado no cubre todo el plan (el saldo de hoy sí está confirmado) 20 g cocinado para el plan: 80 g · en disputa: 120 g (no cubre el plan: elige con cuánto empezó el lote)"
+       },
+       "B": {
+        "pendiente": 500,
+        "cotiza": 500,
+        "finPendiente": 500,
+        "lote": {
+         "cant": 20,
+         "agotado": false,
+         "revisar": false,
+         "versiones": 0,
+         "eventos": 0,
+         "planUsos": [
+          {
+           "f": "2027-01-04",
+           "ref": "0|Almuerzo",
+           "rec": "qa9b-r",
+           "g": 100,
+           "por": 1,
+           "coc": 1
+          },
+          {
+           "f": "2027-01-04",
+           "ref": "0|Cena",
+           "rec": "qa9b-r3",
+           "g": 100,
+           "por": 1,
+           "coc": 1
+          }
+         ],
+         "lugar": "despensa",
+         "vence": null
+        },
+        "stock": [
+         20
+        ],
+        "fila": "Arroz QA9B inventario por revisar: lo cocinado no cubre todo el plan (el saldo de hoy sí está confirmado) 20 g cocinado para el plan: 80 g · en disputa: 120 g (no cubre el plan: elige con cuánto empezó el lote)"
+       },
+       "vieja": {
+        "pendiente": 500,
+        "cotiza": 500,
+        "finPendiente": 500,
+        "lote": {
+         "cant": 20,
+         "agotado": false,
+         "revisar": false,
+         "versiones": 0,
+         "eventos": 0,
+         "planUsos": [
+          {
+           "f": "2027-01-04",
+           "ref": "0|Almuerzo",
+           "rec": "qa9b-r",
+           "g": 100,
+           "por": 1,
+           "coc": 1
+          },
+          {
+           "f": "2027-01-04",
+           "ref": "0|Cena",
+           "rec": "qa9b-r3",
+           "g": 100,
+           "por": 1,
+           "coc": 1
+          }
+         ],
+         "lugar": "despensa",
+         "vence": null
+        },
+        "stock": [
+         20
+        ],
+        "fila": "Arroz QA9B inventario por revisar: lo cocinado no cubre todo el plan (el saldo de hoy sí está confirmado) 20 g cocinado para el plan: 80 g · en disputa: 120 g (no cubre el plan: elige con cuánto empezó el lote)"
+       }
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.10f (AUD9-N2) tras 10a, la persona abre el formulario y confirma con la casilla la cifra que YA muestra (sin escribir otra): la cantidad queda confirmada en los dos equipos (no por revisar, sin versiones, stock = lo confirmado) y lo cocinado no se acredita entero: $500 pendiente",
+     "ok": true,
+     "detalle": {
+      "pasos": [
+       true,
+       true,
+       true,
+       true
+      ],
+      "aA": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan).",
+      "aB": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para cena del lunes de tu plan).",
+      "A": {
+       "pendiente": 500,
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lote": {
+        "cant": 20,
+        "agotado": false,
+        "revisar": true,
+        "versiones": 2,
+        "eventos": 2,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         },
+         {
+          "f": "2027-01-04",
+          "ref": "0|Cena",
+          "rec": "qa9b-r3",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "despensa",
+        "vence": null
+       },
+       "stock": [
+        null
+       ],
+       "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible20 g cocinado para el plan: 100 g · en disputa: 100 g (no cubre el plan: confirma cuánto queda y elige con cuánto empezó el lote)"
+      },
+      "B": {
+       "pendiente": 500,
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lote": {
+        "cant": 20,
+        "agotado": false,
+        "revisar": true,
+        "versiones": 2,
+        "eventos": 2,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         },
+         {
+          "f": "2027-01-04",
+          "ref": "0|Cena",
+          "rec": "qa9b-r3",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "despensa",
+        "vence": null
+       },
+       "stock": [
+        null
+       ],
+       "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible20 g cocinado para el plan: 100 g · en disputa: 100 g (no cubre el plan: confirma cuánto queda y elige con cuánto empezó el lote)"
+      },
+      "despues": {
+       "vis": "20",
+       "f": {
+        "ok": true,
+        "aviso": ""
+       },
+       "A": {
+        "pendiente": 500,
+        "cotiza": 500,
+        "finPendiente": 500,
+        "lote": {
+         "cant": 20,
+         "agotado": false,
+         "revisar": false,
+         "versiones": 0,
+         "eventos": 0,
+         "planUsos": [
+          {
+           "f": "2027-01-04",
+           "ref": "0|Almuerzo",
+           "rec": "qa9b-r",
+           "g": 100,
+           "por": 1,
+           "coc": 1
+          },
+          {
+           "f": "2027-01-04",
+           "ref": "0|Cena",
+           "rec": "qa9b-r3",
+           "g": 100,
+           "por": 1,
+           "coc": 1
+          }
+         ],
+         "lugar": "despensa",
+         "vence": null
+        },
+        "stock": [
+         20
+        ],
+        "fila": "Arroz QA9B inventario por revisar: lo cocinado no cubre todo el plan (el saldo de hoy sí está confirmado) 20 g cocinado para el plan: 80 g · en disputa: 120 g (no cubre el plan: elige con cuánto empezó el lote)"
+       },
+       "B": {
+        "pendiente": 500,
+        "cotiza": 500,
+        "finPendiente": 500,
+        "lote": {
+         "cant": 20,
+         "agotado": false,
+         "revisar": false,
+         "versiones": 0,
+         "eventos": 0,
+         "planUsos": [
+          {
+           "f": "2027-01-04",
+           "ref": "0|Almuerzo",
+           "rec": "qa9b-r",
+           "g": 100,
+           "por": 1,
+           "coc": 1
+          },
+          {
+           "f": "2027-01-04",
+           "ref": "0|Cena",
+           "rec": "qa9b-r3",
+           "g": 100,
+           "por": 1,
+           "coc": 1
+          }
+         ],
+         "lugar": "despensa",
+         "vence": null
+        },
+        "stock": [
+         20
+        ],
+        "fila": "Arroz QA9B inventario por revisar: lo cocinado no cubre todo el plan (el saldo de hoy sí está confirmado) 20 g cocinado para el plan: 80 g · en disputa: 120 g (no cubre el plan: elige con cuánto empezó el lote)"
+       }
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.10e control: tras 10a, guardar el formulario solo para cambiar el LUGAR (sin confirmar la cantidad) NO resuelve la disputa: sigue por revisar y con $500 pendiente en los dos equipos",
+     "ok": true,
+     "detalle": {
+      "pasos": [
+       true,
+       true,
+       true,
+       true
+      ],
+      "aA": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan).",
+      "aB": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para cena del lunes de tu plan).",
+      "A": {
+       "pendiente": 500,
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lote": {
+        "cant": 20,
+        "agotado": false,
+        "revisar": true,
+        "versiones": 2,
+        "eventos": 2,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         },
+         {
+          "f": "2027-01-04",
+          "ref": "0|Cena",
+          "rec": "qa9b-r3",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "despensa",
+        "vence": null
+       },
+       "stock": [
+        null
+       ],
+       "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible20 g cocinado para el plan: 100 g · en disputa: 100 g (no cubre el plan: confirma cuánto queda y elige con cuánto empezó el lote)"
+      },
+      "B": {
+       "pendiente": 500,
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lote": {
+        "cant": 20,
+        "agotado": false,
+        "revisar": true,
+        "versiones": 2,
+        "eventos": 2,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         },
+         {
+          "f": "2027-01-04",
+          "ref": "0|Cena",
+          "rec": "qa9b-r3",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "despensa",
+        "vence": null
+       },
+       "stock": [
+        null
+       ],
+       "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible20 g cocinado para el plan: 100 g · en disputa: 100 g (no cubre el plan: confirma cuánto queda y elige con cuánto empezó el lote)"
+      },
+      "despues": {
+       "f": {
+        "ok": true,
+        "aviso": ""
+       },
+       "A": {
+        "pendiente": 500,
+        "cotiza": 500,
+        "finPendiente": 500,
+        "lote": {
+         "cant": 20,
+         "agotado": false,
+         "revisar": true,
+         "versiones": 2,
+         "eventos": 2,
+         "planUsos": [
+          {
+           "f": "2027-01-04",
+           "ref": "0|Almuerzo",
+           "rec": "qa9b-r",
+           "g": 100,
+           "por": 1,
+           "coc": 1
+          },
+          {
+           "f": "2027-01-04",
+           "ref": "0|Cena",
+           "rec": "qa9b-r3",
+           "g": 100,
+           "por": 1,
+           "coc": 1
+          }
+         ],
+         "lugar": "refri",
+         "vence": null
+        },
+        "stock": [
+         null
+        ],
+        "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible20 g cocinado para el plan: 100 g · en disputa: 100 g (no cubre el plan: confirma cuánto queda y elige con cuánto empezó el lote)"
+       },
+       "B": {
+        "pendiente": 500,
+        "cotiza": 500,
+        "finPendiente": 500,
+        "lote": {
+         "cant": 20,
+         "agotado": false,
+         "revisar": true,
+         "versiones": 2,
+         "eventos": 2,
+         "planUsos": [
+          {
+           "f": "2027-01-04",
+           "ref": "0|Almuerzo",
+           "rec": "qa9b-r",
+           "g": 100,
+           "por": 1,
+           "coc": 1
+          },
+          {
+           "f": "2027-01-04",
+           "ref": "0|Cena",
+           "rec": "qa9b-r3",
+           "g": 100,
+           "por": 1,
+           "coc": 1
+          }
+         ],
+         "lugar": "refri",
+         "vence": null
+        },
+        "stock": [
+         null
+        ],
+        "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible20 g cocinado para el plan: 100 g · en disputa: 100 g (no cubre el plan: confirma cuánto queda y elige con cuánto empezó el lote)"
+       }
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.10d (R20-AUD-10, unión directa en los dos órdenes) la MISMA regla de uneVersiones con las dos versiones de 10a: en cualquier orden, dos eventos, por revisar, 100 g en disputa ($500 pendiente)",
+     "ok": true,
+     "detalle": {
+      "AB": {
+       "pendiente": 500,
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lote": {
+        "cant": 20,
+        "agotado": false,
+        "revisar": true,
+        "versiones": 2,
+        "eventos": 2,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         },
+         {
+          "f": "2027-01-04",
+          "ref": "0|Cena",
+          "rec": "qa9b-r3",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "despensa",
+        "vence": null
+       },
+       "stock": [
+        null
+       ],
+       "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible20 g cocinado para el plan: 100 g · en disputa: 100 g (no cubre el plan: confirma cuánto queda y elige con cuánto empezó el lote)"
+      },
+      "BA": {
+       "pendiente": 500,
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lote": {
+        "cant": 20,
+        "agotado": false,
+        "revisar": true,
+        "versiones": 2,
+        "eventos": 2,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         },
+         {
+          "f": "2027-01-04",
+          "ref": "0|Cena",
+          "rec": "qa9b-r3",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "despensa",
+        "vence": null
+       },
+       "stock": [
+        null
+       ],
+       "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible20 g cocinado para el plan: 100 g · en disputa: 100 g (no cubre el plan: confirma cuánto queda y elige con cuánto empezó el lote)"
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.11a (R20-AUD-11) lote antiguo SIN base (copia de B, 100 g, solo se cambió el lugar) unido por la sincronización con la versión CONSUMIDA de A (agotado, 1 evento para el almuerzo): en los dos equipos el evento se conserva, el lote NO vuelve como disponible (stock 0, agotado), el almuerzo sigue cubierto y la cena vuelve a pedir 1 envase ($500); el cambio de lugar de B se conserva",
+     "ok": true,
+     "detalle": {
+      "a": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan)."
+      },
+      "b": {
+       "ok": true,
+       "aviso": ""
+      },
+      "A": {
+       "pendiente": 500,
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lote": {
+        "cant": 0,
+        "agotado": true,
+        "revisar": false,
+        "versiones": 0,
+        "eventos": 1,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "refri",
+        "vence": null
+       },
+       "stock": [],
+       "fila": ""
+      },
+      "B": {
+       "pendiente": 500,
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lote": {
+        "cant": 0,
+        "agotado": true,
+        "revisar": false,
+        "versiones": 0,
+        "eventos": 1,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "refri",
+        "vence": null
+       },
+       "stock": [],
+       "fila": ""
+      },
+      "devs": null
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.11a (R20-AUD-11) lote antiguo SIN base (copia de B, 100 g, solo se cambió el lugar) unido por la sincronización con la versión CONSUMIDA de A (agotado, 1 evento para el almuerzo): en los dos equipos el evento se conserva, el lote NO vuelve como disponible (stock 0, agotado), el almuerzo sigue cubierto y la cena vuelve a pedir 1 envase ($500); el cambio de lugar de B se conserva · ids fijos A<B",
+     "ok": true,
+     "detalle": {
+      "a": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan)."
+      },
+      "b": {
+       "ok": true,
+       "aviso": ""
+      },
+      "A": {
+       "pendiente": 500,
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lote": {
+        "cant": 0,
+        "agotado": true,
+        "revisar": false,
+        "versiones": 0,
+        "eventos": 1,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "refri",
+        "vence": null
+       },
+       "stock": [],
+       "fila": ""
+      },
+      "B": {
+       "pendiente": 500,
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lote": {
+        "cant": 0,
+        "agotado": true,
+        "revisar": false,
+        "versiones": 0,
+        "eventos": 1,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "refri",
+        "vence": null
+       },
+       "stock": [],
+       "fila": ""
+      },
+      "devs": [
+       "e0000000000000a01",
+       "e0000000000000b02"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.11a (R20-AUD-11) lote antiguo SIN base (copia de B, 100 g, solo se cambió el lugar) unido por la sincronización con la versión CONSUMIDA de A (agotado, 1 evento para el almuerzo): en los dos equipos el evento se conserva, el lote NO vuelve como disponible (stock 0, agotado), el almuerzo sigue cubierto y la cena vuelve a pedir 1 envase ($500); el cambio de lugar de B se conserva · ids fijos B<A",
+     "ok": true,
+     "detalle": {
+      "a": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan)."
+      },
+      "b": {
+       "ok": true,
+       "aviso": ""
+      },
+      "A": {
+       "pendiente": 500,
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lote": {
+        "cant": 0,
+        "agotado": true,
+        "revisar": false,
+        "versiones": 0,
+        "eventos": 1,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "refri",
+        "vence": null
+       },
+       "stock": [],
+       "fila": ""
+      },
+      "B": {
+       "pendiente": 500,
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lote": {
+        "cant": 0,
+        "agotado": true,
+        "revisar": false,
+        "versiones": 0,
+        "eventos": 1,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "refri",
+        "vence": null
+       },
+       "stock": [],
+       "fila": ""
+      },
+      "devs": [
+       "e0000000000000b02",
+       "e0000000000000a01"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.11e (AUD9-N3) sin conexión, A cambia el LUGAR del lote (refri) y B su VENCIMIENTO (2027-02-01) con el formulario: al sincronizar los DOS cambios quedan en los dos equipos (ninguno se pierde en silencio) y el inventario no cambia (500 g, sin eventos)",
+     "ok": true,
+     "detalle": {
+      "a": {
+       "ok": true,
+       "aviso": ""
+      },
+      "b": {
+       "ok": true,
+       "aviso": ""
+      },
+      "A": {
+       "pendiente": 0,
+       "cotiza": 0,
+       "finPendiente": 0,
+       "lote": {
+        "cant": 500,
+        "agotado": false,
+        "revisar": false,
+        "versiones": 0,
+        "eventos": 0,
+        "planUsos": [],
+        "lugar": "refri",
+        "vence": "2027-02-01"
+       },
+       "stock": [
+        500
+       ],
+       "fila": "Arroz QA9B inventario 500 g vence 01/02"
+      },
+      "B": {
+       "pendiente": 0,
+       "cotiza": 0,
+       "finPendiente": 0,
+       "lote": {
+        "cant": 500,
+        "agotado": false,
+        "revisar": false,
+        "versiones": 0,
+        "eventos": 0,
+        "planUsos": [],
+        "lugar": "refri",
+        "vence": "2027-02-01"
+       },
+       "stock": [
+        500
+       ],
+       "fila": "Arroz QA9B inventario 500 g vence 01/02"
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.11b (R20-AUD-11, unión directa en los dos órdenes) uneVersiones con la copia SIN base y la consumida, en cualquier orden: el evento y el vínculo con el plan se conservan, el lote sigue agotado (no vuelve) y ninguna de las dos copias de entrada se modifica",
+     "ok": true,
+     "detalle": {
+      "out": {
+       "viejo+usado": {
+        "ok": true,
+        "eventos": 1,
+        "planUsos": 1,
+        "agotado": true,
+        "cant": 0
+       },
+       "usado+viejo": {
+        "ok": true,
+        "eventos": 1,
+        "planUsos": 1,
+        "agotado": true,
+        "cant": 0
+       }
+      },
+      "intactos": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.11c control (importar un respaldo con la copia antigua SIN base): el lote consumido de este equipo conserva su evento y sigue agotado (ruta real de importación)",
+     "ok": true,
+     "detalle": {
+      "cocina": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan).",
+      "eventos": 1,
+      "agotado": true,
+      "cant": 0,
+      "stock": [],
+      "v": {
+       "pendiente": 500,
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lote": {
+        "cant": 0,
+        "agotado": true,
+        "revisar": false,
+        "versiones": 0,
+        "eventos": 1,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "despensa",
+        "vence": null
+       },
+       "stock": [],
+       "fila": ""
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.11d control (dos pestañas: una con la copia antigua cambia el lugar, otra cocina): la unión de tres vías conserva el evento, el agotado y el lugar",
+     "ok": true,
+     "detalle": {
+      "eventos": 1,
+      "agotado": true,
+      "lugar": "refri"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.12a (R20-AUD-12) el almuerzo del plan pide 2 porciones (200 g) y la cena 1 (100 g); se cocina el almuerzo en DOS veces de 1 porción y después la cena: las dos cocciones parciales quedan en el almuerzo (avisos «almuerzo del lunes», cada una con su cocción y 1 porción), la tercera en la cena; nada queda pendiente ($0)",
+     "ok": true,
+     "detalle": {
+      "c1": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan: van 1 de 2 porciones).",
+      "c2": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan: van 2 de 2 porciones).",
+      "c3": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para cena del lunes de tu plan).",
+      "v": {
+       "pendiente": 0,
+       "cotiza": 0,
+       "finPendiente": 0,
+       "lote": {
+        "cant": 0,
+        "agotado": true,
+        "revisar": false,
+        "versiones": 0,
+        "eventos": 3,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         },
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         },
+         {
+          "f": "2027-01-04",
+          "ref": "0|Cena",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "despensa",
+        "vence": null
+       },
+       "stock": [],
+       "fila": ""
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.12b control: una comida COMPLETA no recibe más: con el almuerzo de 1 porción ya cocinado entero, una segunda cocción va a la cena (no al almuerzo) y una tercera queda fuera del plan; pendiente $0",
+     "ok": true,
+     "detalle": {
+      "c1": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan).",
+      "c2": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para cena del lunes de tu plan).",
+      "c3": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (fuera de tu plan de esta semana: no cubre lo que el plan pide).",
+      "v": {
+       "pendiente": 0,
+       "cotiza": 0,
+       "finPendiente": 0,
+       "lote": {
+        "cant": 0,
+        "agotado": true,
+        "revisar": false,
+        "versiones": 0,
+        "eventos": 3,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         },
+         {
+          "f": "2027-01-04",
+          "ref": "0|Cena",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "despensa",
+        "vence": null
+       },
+       "stock": [],
+       "fila": ""
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.12c (R20-AUD-12, dos equipos) cada equipo, sin conexión, cocina 1 de las 2 porciones del almuerzo: al sincronizar el almuerzo queda completo con las DOS cocciones (dos vínculos, 1 porción cada uno), pendiente $0 en los dos equipos",
+     "ok": true,
+     "detalle": {
+      "a": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan: van 1 de 2 porciones).",
+      "b": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan: van 1 de 2 porciones).",
+      "A": {
+       "pendiente": 0,
+       "cotiza": 0,
+       "finPendiente": 0,
+       "lote": {
+        "cant": 100,
+        "agotado": false,
+        "revisar": false,
+        "versiones": 0,
+        "eventos": 2,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         },
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "despensa",
+        "vence": null
+       },
+       "stock": [
+        100
+       ],
+       "fila": "Arroz QA9B inventario 100 g cocinado para el plan: 200 g"
+      },
+      "B": {
+       "pendiente": 0,
+       "cotiza": 0,
+       "finPendiente": 0,
+       "lote": {
+        "cant": 100,
+        "agotado": false,
+        "revisar": false,
+        "versiones": 0,
+        "eventos": 2,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         },
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "despensa",
+        "vence": null
+       },
+       "stock": [
+        100
+       ],
+       "fila": "Arroz QA9B inventario 100 g cocinado para el plan: 200 g"
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.13a (R20-AUD-13) vista Semana: el lunes tiene una comida con un ingrediente SIN precio ($500 conocidos + quínoa sin precio) y otra de $500: la tarjeta del día dice «≥ $1.000», no «$1.000» como si fuera exacto",
+     "ok": true,
+     "detalle": {
+      "dia": "Lunes 250 / 2295 kcal · ≥ $1.000 ↻ 🍲 Almuerzo Guiso QA9C con quinoa 1 porción(es) · 0 min · 150 kcal · ≥ $500 Cambiar 🍲 Cena Lentejas QA9C 1 porción(es) · 0 min · 100 kcal · $500 Cambiar"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.13b (R20-AUD-13) vista Quincena: cada semana y la quincena dicen «≥» (el subtotal no se presenta como total)",
+     "ok": true,
+     "detalle": {
+      "t": "Quincena: ≥ $2.000 Costo estimado de las 2 semana",
+      "sem": [
+       "Semana del 04/01 ≥ $1.000",
+       "Semana del 11/01 ≥ $1.000"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.13c (R20-AUD-13) diario: anoto 100 g de un alimento SIN precio con el modal real: ni el modal, ni la comida, ni «Costo del día», ni «Gastado hoy» dicen $0; no se muestra «te quedan $10.000» (no se sabe cuánto se gastó)",
+     "ok": true,
+     "detalle": {
+      "modal": "Agregar lo que comí Comida Desayuno Colación Entrada Almuerzo Ensalada Postre Once Snack Cena Quinoa QA9C sin precio 100 g · 100 kcal · 5 g prot · precio desconocido Quitar Esta comida: 100 kcal · precio desconocido Tipo Alimento Receta Alimento Elige un alimento… Arroz QA9B inventario Lentejas QA9C con precio Quinoa QA9C sin precio Zapallo QA9C regalado Cantidad En gramos + Sumar a esta comida Cancelar Guardar comida",
+      "hoy": "Buenos días 👋 🔥 100 de 2295 kcal te quedan 2195 kcal 💪 5/94 Proteína 🍚 10/337 Carbohidratos 🏃 0 Movimiento Toca un círculo chico para verlo en grande. Proteína en cada comida ayuda a cuidar el músculo mientras bajas de peso. Gastado hoy en comida precio desconocido de $10.000 al día Lun Mar Mié Jue Vie Sáb Dom tope diario Del plan $0 Extra precio desconocido Plan de hoy $0 hay comidas sin precio: no se sabe cuánto te queda Se calcula con lo que anotas que comiste, a los precios de tu lista. Lo que no está en tu plan de hoy cuenta como extra. Hoy en tu plan · Lunes Ver semana Todavía no hay recetas para hoy. ✨ Armar mi semana automáticamente Compra de la semana $0 de $70.000 Despensa 0 productos Nada por vencer 🔥 1 día seguido registrando 0 de 7 ✨ Primera semana armada 📝 7 días registrados 🔥 Racha de 3 días ❤️ 5 recetas favoritas 👩‍🍳 3 recetas revisadas 🥫 Despensa al día 📚 Primer libro de recetas LO QUE COMISTE ‹ Anterior Hoy Siguiente › Calorías 100 / 2295 kcal Proteínas 5 / 94 g Carbohidratos 10 / 337 g Grasas 2 / 64 g Fibra 1 g · Sodio sin dato Costo del día: precio desconocido ≥ = falta el dato de algún alimento: el total real puede ser mayor. Qué te está faltando proteínas: faltan 89 g fibra: faltan 24 g calorías: faltan 2195 kcal Para subir proteínas sin gastar muchas calorías: Lentejas QA9C con precio, Quinoa QA9C sin precio, Zapallo QA9C regalado. + Agregar lo que comí 🎤 Dictar o escribir Registro del día Quinoa QA9C sin precio Almuerzo · 100 g · 100 kcal · 5 g prot · precio desconocido Quitar"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.13d (R20-AUD-13) diario: 100 g con precio ($500) + 100 g SIN precio: «Costo del día: ≥ $500» y «Gastado hoy ≥ $500»; no «te quedan $9.500»",
+     "ok": true,
+     "detalle": {
+      "modal": "Agregar lo que comí Comida Desayuno Colación Entrada Almuerzo Ensalada Postre Once Snack Cena Lentejas QA9C con precio 100 g · 100 kcal · 5 g prot · $500 Quitar Quinoa QA9C sin precio 100 g · 100 kcal · 5 g prot · precio desconocido Quitar Esta comida: 200 kcal · ≥ $500 Tipo Alimento Receta Alimento Elige un alimento… Arroz QA9B inventario Lentejas QA9C con precio Quinoa QA9C sin precio Zapallo QA9C regalado Cantidad En gramos + Sumar a esta comida Cancelar Guardar comida",
+      "hoy": "Buenos días 👋 🔥 200 de 2295 kcal te quedan 2095 kcal 💪 10/94 Proteína 🍚 20/337 Carbohidratos 🏃 0 Movimiento Toca un círculo chico para verlo en grande. Proteína en cada comida ayuda a cuidar el músculo mientras bajas de peso. Gastado hoy en comida ≥ $500 de $10.000 al día Lun Mar Mié Jue Vie Sáb Dom tope diario Del plan $0 Extra ≥ $500 Plan de hoy $0 hay comidas sin precio: no se sabe cuánto te queda Se calcula con lo que anotas que comiste, a los precios de tu lista. Lo que no está en tu plan de hoy cuenta como extra. Hoy en tu plan · Lunes Ver semana Todavía no hay recetas para hoy. ✨ Armar mi semana automáticamente Compra de la semana $0 de $70.000 Despensa 0 productos Nada por vencer 🔥 1 día seguido registrando 0 de 7 ✨ Primera semana armada 📝 7 días registrados 🔥 Racha de 3 días ❤️ 5 recetas favoritas 👩‍🍳 3 recetas revisadas 🥫 Despensa al día 📚 Primer libro de recetas LO QUE COMISTE ‹ Anterior Hoy Siguiente › Calorías 200 / 2295 kcal Proteínas 10 / 94 g Carbohidratos 20 / 337 g Grasas 4 / 64 g Fibra 2 g · Sodio sin dato Costo del día: ≥ $500 ≥ = falta el dato de algún alimento: el total real puede ser mayor. Qué te está faltando proteínas: faltan 84 g fibra: faltan 23 g calorías: faltan 2095 kcal Para subir proteínas sin gastar muchas calorías: Lentejas QA9C con precio, Quinoa QA9C sin precio, Zapallo QA9C regalado. + Agregar lo que comí 🎤 Dictar o escribir Registro del día Lentejas QA9C con precio Almuerzo · 100 g · 100 kcal · 5 g prot · $500 Quitar Quinoa QA9C sin precio Almuerzo · 100 g · 100 kcal · 5 g prot · precio desconocido Quitar"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.13e control: 100 g con precio ($500) + 100 g GRATIS (marcado): el gratis es $0 conocido → «Costo del día: $500» exacto, «Gastado hoy $500» y «te quedan $9.500»",
+     "ok": true,
+     "detalle": {
+      "modal": "Agregar lo que comí Comida Desayuno Colación Entrada Almuerzo Ensalada Postre Once Snack Cena Lentejas QA9C con precio 100 g · 100 kcal · 5 g prot · $500 Quitar Zapallo QA9C regalado 100 g · 100 kcal · 5 g prot · $0 Quitar Esta comida: 200 kcal · $500 Tipo Alimento Receta Alimento Elige un alimento… Arroz QA9B inventario Lentejas QA9C con precio Quinoa QA9C sin precio Zapallo QA9C regalado Cantidad En gramos + Sumar a esta comida Cancelar Guardar comida",
+      "hoy": "Buenos días 👋 🔥 200 de 2295 kcal te quedan 2095 kcal 💪 10/94 Proteína 🍚 20/337 Carbohidratos 🏃 0 Movimiento Toca un círculo chico para verlo en grande. Proteína en cada comida ayuda a cuidar el músculo mientras bajas de peso. Gastado hoy en comida $500 de $10.000 al día Lun Mar Mié Jue Vie Sáb Dom tope diario Del plan $0 Extra $500 Plan de hoy $0 te quedan $9.500 Se calcula con lo que anotas que comiste, a los precios de tu lista. Lo que no está en tu plan de hoy cuenta como extra. Hoy en tu plan · Lunes Ver semana Todavía no hay recetas para hoy. ✨ Armar mi semana automáticamente Compra de la semana $0 de $70.000 Despensa 0 productos Nada por vencer 🔥 1 día seguido registrando 0 de 7 ✨ Primera semana armada 📝 7 días registrados 🔥 Racha de 3 días ❤️ 5 recetas favoritas 👩‍🍳 3 recetas revisadas 🥫 Despensa al día 📚 Primer libro de recetas LO QUE COMISTE ‹ Anterior Hoy Siguiente › Calorías 200 / 2295 kcal Proteínas 10 / 94 g Carbohidratos 20 / 337 g Grasas 4 / 64 g Fibra 2 g · Sodio sin dato Costo del día: $500 ≥ = falta el dato de algún alimento: el total real puede ser mayor. Qué te está faltando proteínas: faltan 84 g fibra: faltan 23 g calorías: faltan 2095 kcal Para subir proteínas sin gastar muchas calorías: Lentejas QA9C con precio, Quinoa QA9C sin precio, Zapallo QA9C regalado. + Agregar lo que comí 🎤 Dictar o escribir Registro del día Lentejas QA9C con precio Almuerzo · 100 g · 100 kcal · 5 g prot · $500 Quitar Zapallo QA9C regalado Almuerzo · 100 g · 100 kcal · 5 g prot · $0 Quitar"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.13f (R20-AUD-13) Estadísticas y Presupuesto con el plan de 13a: «Semana completa» y «Costo del plan» dicen «≥ $1.000», no «$1.000»",
+     "ok": true,
+     "detalle": {
+      "est": "Semana completa (todo el hogar) ≥ $1.000 ",
+      "pres": "Costo del plan ≥ $1.000 "
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.13g control: un plan con TODOS los precios conocidos (lentejas $500 + zapallo gratis) se muestra exacto en el día, Estadísticas y Presupuesto ($500, sin «≥»)",
+     "ok": true,
+     "detalle": {
+      "dia": "Lunes 200 / 2295 kcal · $500 ↻ 🍲 Almuerzo Lentejas QA9C 1 porción(es) · 0 min · 100 kcal · $500 Cambiar 🍲 Cena Zapallo QA9C 1 porción(es) · 0 min · 100 kcal · $0 Cambiar",
+      "est": "Semana completa (todo el hogar) $500 ",
+      "pres": "Costo del plan $500 "
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.14a (R20-AUD-14) caso obligatorio: máximo $40.000, pagado $30.000, compromiso $8.000 y $5.000 por comprar (o una alternativa de $5.000) → $43.000 y exceso $3.000 en Semana, Compras, Presupuesto, resumen y alternativas; Inicio NO dice «$5.000 de $40.000» como si sobrara (dice $43.000 y que supera) y el diario no dice «te quedan $»",
+     "ok": true,
+     "detalle": {
+      "semana": {
+       "estado": "excede",
+       "exceso": 3000,
+       "total": 43000,
+       "sub": "Presupuesto $40.000 a la semana",
+       "txt": "💰 Menú simple de menor costo para tus metas estimadas 📋 Diario y semanal: qué como, proteína y costo Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Además, la compra supera tu máximo en al menos $3.000: no encontré un plan adecuado dentro de tu presupuesto con esta búsqueda (no es prueba de que no exista). Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína Tu semana Lun 4 ● 22% Mar 5 ● 22% Mié 6 ● 22% Jue 7 ● 22% Vie 8 ● 22% Sáb 9 ● 22% Dom 10 ● 22% ● comidas · % de tu meta de calorías · 🏃 hiciste deporte · ◌ te toca Día elegido Semana Quincena Mes ↻ Varios días Lunes 504 / 2295 kcal · $700 ↻ 🍲 Almuerzo Plato QA 1 porción(es) · 0 min · 504 kcal · $700 Cambiar Actividad de la semana Anotar Lun · Mar · Mié · Jue · Vie · Sáb · Dom · Sin sesiones anotadas esta semana · arma tu rutina en Deporte. Íconos suaves = lo que toca según tu rutina. Presupuesto semanal Cambiar $43.000 de $40.000 Lo pagado esta semana más lo que falta comprar (envases completos, sin lo que ya tienes en la Despensa). Máximo de la semana $40.000 Pagado (confirmado) $30.000 Marcado como comp"
+      },
+      "compras": {
+       "estado": "excede",
+       "exceso": 3000,
+       "total": 43000,
+       "sub": "",
+       "txt": "Lista de compras Mi semana 1 productos por comprar · comprando cada cosa donde sale más barato: $5.000 de $40.000 Lo pagado más lo pendiente supera tu máximo en $3.000 Máximo de la semana $40.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $8.000 Por comprar (pendiente) $5.000 Total comprometido $43.000 Exceso $3.000 Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Además, la compra supera tu máximo en al menos $3.000: no encontré un plan adecuado dentro de tu presupuesto con esta búsqueda (no es prueba de que no exista). Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína Comprado: 0 de 1. Lo que marques pasa a tu Despensa. 💳 Ya pagué lo pendiente: anotar cuánto pagué 📤 Compartir lista 🖨 Imprimir 🍞 PANADERÍA Y CEREALES Arroz blanco QA 980 g por comprar · 1 envase(s) en Feria (prom. Temuco) · sobran 20 g $5.000 Comprado ✕ 📝 OTROS PRODUCTOS + Agregar Lo que necesites fuera del plan (detergente, pan para la once…). No suma al presupuesto porque no tiene precio. 🛍 Buscar productos de supermercado online"
+      },
+      "presupuesto": {
+       "estado": "excede",
+       "exceso": 3000,
+       "total": 43000,
+       "sub": "",
+       "txt": "‹ Mi semana 💰 Esta semana Máximo semanal $40.000 Reserva (0%) $0 Presupuesto operativo (sin la reserva) $40.000 Costo del plan $4.900 Gastado (desde el lunes 04/01) $30.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $8.000 Se cuenta como gasto comprometido hasta que anotes su pago. Si ya lo anotaste como gasto (sin boleta), indícalo aquí para no contarlo dos veces. Por comprar (pendiente, estimado) $5.000 Saldo disponible $-3.000 Lo pagado más lo pendiente supera tu máximo en $3.000. Marca en la lista lo que ya compraste para no contarlo dos veces. + Anotar gasto Cambiar máximo Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Además, la compra supera tu máximo en al menos $3.000: no encontré un plan adecuado dentro de tu presupuesto con esta búsqueda (no es prueba de que no exista). Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína ‹ 🗓 Presupuesto de enero 2027 › Monto del mes $ Reserva % Sin presupuesto para enero 2027. Escribe cuánto tienes para ese mes: lo repartimos por día y por semana con las fechas reales. 🧾 Panel de la semana C"
+      },
+      "estad": "Presupuesto semanal: $40",
+      "inicio": "Compra de la semana $5.000 con lo ya pagado y comprometido: $43.000 de $40.000 · supera en $3.000",
+      "diario": "Gastado hoy en comida $0 de $5.714 al día Lun Mar Mié Jue Vie Sáb Dom tope diario Del plan $0 Extra $0 Plan de hoy $700 la semana ya supera tu máximo en $3.000 (lo pagado, comprometido y por comprar) Se calcula con lo que anotas que comiste, a los precios de tu lista. Lo que no está en tu plan de hoy cuenta como extra.",
+      "resumen": {
+       "exceso": 3000,
+       "semana": "Esta semana: $4.900 "
+      },
+      "menuBarato": {
+       "estado": "no_confirmado",
+       "exceso": 3000,
+       "total": 43000
+      },
+      "menuTienda": {
+       "estado": "no_confirmado",
+       "exceso": 3000,
+       "total": 43000
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.14b (R20-AUD-14) presupuesto $0 (un máximo real): todo excede en $43.000 en todas las rutas; Inicio dice $43.000 y que supera; el diario no dice «te quedan $»",
+     "ok": true,
+     "detalle": {
+      "semana": {
+       "estado": "excede",
+       "exceso": 43000,
+       "total": 43000,
+       "sub": "Presupuesto $0 a la semana",
+       "txt": "💰 Menú simple de menor costo para tus metas estimadas 📋 Diario y semanal: qué como, proteína y costo Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Además, la compra supera tu máximo en al menos $43.000: no encontré un plan adecuado dentro de tu presupuesto con esta búsqueda (no es prueba de que no exista). Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína Tu semana Lun 4 ● 22% Mar 5 ● 22% Mié 6 ● 22% Jue 7 ● 22% Vie 8 ● 22% Sáb 9 ● 22% Dom 10 ● 22% ● comidas · % de tu meta de calorías · 🏃 hiciste deporte · ◌ te toca Día elegido Semana Quincena Mes ↻ Varios días Lunes 504 / 2295 kcal · $700 ↻ 🍲 Almuerzo Plato QA 1 porción(es) · 0 min · 504 kcal · $700 Cambiar Actividad de la semana Anotar Lun · Mar · Mié · Jue · Vie · Sáb · Dom · Sin sesiones anotadas esta semana · arma tu rutina en Deporte. Íconos suaves = lo que toca según tu rutina. Presupuesto semanal Cambiar $43.000 de $0 Lo pagado esta semana más lo que falta comprar (envases completos, sin lo que ya tienes en la Despensa). Máximo de la semana $0 Pagado (confirmado) $30.000 Marcado como comprado sin "
+      },
+      "compras": {
+       "estado": "excede",
+       "exceso": 43000,
+       "total": 43000,
+       "sub": "",
+       "txt": "Lista de compras Mi semana 1 productos por comprar · comprando cada cosa donde sale más barato: $5.000 de $0 Lo pagado más lo pendiente supera tu máximo en $43.000 Máximo de la semana $0 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $8.000 Por comprar (pendiente) $5.000 Total comprometido $43.000 Exceso $43.000 Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Además, la compra supera tu máximo en al menos $43.000: no encontré un plan adecuado dentro de tu presupuesto con esta búsqueda (no es prueba de que no exista). Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína Comprado: 0 de 1. Lo que marques pasa a tu Despensa. 💳 Ya pagué lo pendiente: anotar cuánto pagué 📤 Compartir lista 🖨 Imprimir 🍞 PANADERÍA Y CEREALES Arroz blanco QA 980 g por comprar · 1 envase(s) en Feria (prom. Temuco) · sobran 20 g $5.000 Comprado ✕ 📝 OTROS PRODUCTOS + Agregar Lo que necesites fuera del plan (detergente, pan para la once…). No suma al presupuesto porque no tiene precio. 🛍 Buscar productos de supermercado online"
+      },
+      "presupuesto": {
+       "estado": "excede",
+       "exceso": 43000,
+       "total": 43000,
+       "sub": "",
+       "txt": "‹ Mi semana 💰 Esta semana Máximo semanal $0 Reserva (0%) $0 Presupuesto operativo (sin la reserva) $0 Costo del plan $4.900 Gastado (desde el lunes 04/01) $30.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $8.000 Se cuenta como gasto comprometido hasta que anotes su pago. Si ya lo anotaste como gasto (sin boleta), indícalo aquí para no contarlo dos veces. Por comprar (pendiente, estimado) $5.000 Saldo disponible $-43.000 Lo pagado más lo pendiente supera tu máximo en $43.000. Marca en la lista lo que ya compraste para no contarlo dos veces. + Anotar gasto Cambiar máximo Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Además, la compra supera tu máximo en al menos $43.000: no encontré un plan adecuado dentro de tu presupuesto con esta búsqueda (no es prueba de que no exista). Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína ‹ 🗓 Presupuesto de enero 2027 › Monto del mes $ Reserva % Sin presupuesto para enero 2027. Escribe cuánto tienes para ese mes: lo repartimos por día y por semana con las fechas reales. 🧾 Panel de la semana Compra e"
+      },
+      "estad": "Presupuesto semanal: $0",
+      "inicio": "Compra de la semana $5.000 con lo ya pagado y comprometido: $43.000 de $0 · supera en $43.000",
+      "diario": "Gastado hoy en comida $0 Lun Mar Mié Jue Vie Sáb Dom Del plan $0 Extra $0 Plan de hoy $700 la semana ya supera tu máximo en $43.000 (lo pagado, comprometido y por comprar) Se calcula con lo que anotas que comiste, a los precios de tu lista. Lo que no está en tu plan de hoy cuenta como extra.",
+      "resumen": {
+       "exceso": 43000,
+       "semana": "Esta semana: $4.900 "
+      },
+      "menuBarato": {
+       "estado": "no_confirmado",
+       "exceso": 43000,
+       "total": 43000
+      },
+      "menuTienda": {
+       "estado": "no_confirmado",
+       "exceso": 43000,
+       "total": 43000
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.14c (R20-AUD-14) «sin límite» con un presupuesto antiguo de $40.000 guardado: ninguna ruta usa ese $40.000 como máximo (subtítulo de Mi semana, Estadísticas, tope diario del diario) y Presupuesto no muestra un «presupuesto operativo $0»; las alternativas suman $43.000 sin exceso",
+     "ok": true,
+     "detalle": {
+      "semana": {
+       "sinTarjeta": true,
+       "sub": "Sin límite de presupuesto",
+       "txt": "💰 Menú simple de menor costo para tus metas estimadas 📋 Diario y semanal: qué como, proteína y costo Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Tu semana Lun 4 ● 22% Mar 5 ● 22% Mié 6 ● 22% Jue 7 ● 22% Vie 8 ● 22% Sáb 9 ● 22% Dom 10 ● 22% ● comidas · % de tu meta de calorías · 🏃 hiciste deporte · ◌ te toca Día elegido Semana Quincena Mes ↻ Varios días Lunes 504 / 2295 kcal · $700 ↻ 🍲 Almuerzo Plato QA 1 porción(es) · 0 min · 504 kcal · $700 Cambiar Actividad de la semana Anotar Lun · Mar · Mié · Jue · Vie · Sáb · Dom · Sin sesiones anotadas esta semana · arma tu rutina en Deporte. Íconos suaves = lo que toca según tu rutina. Presupuesto semanal Cambiar $43.000 · sin límite Lo pagado esta semana más lo que falta comprar (envases completos, sin lo que ya tienes en la Despensa). Sin límite de presupuesto · 1 persona(s) · 1 comidas al día 🍽 Lo que se come esta semana vale ≈ $4.900 (costo consumido). Lo que sobra de los envases queda en tu Despensa. Ver lista de compras 📊 Estadísticas 💰 Presupuesto y gastos 🛟 Alimentos baratos con pro"
+      },
+      "compras": {
+       "sinTarjeta": true,
+       "sub": "",
+       "txt": "Lista de compras Mi semana 1 productos por comprar · comprando cada cosa donde sale más barato: $5.000 · sin límite Sin límite de presupuesto Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Comprado: 0 de 1. Lo que marques pasa a tu Despensa. 💳 Ya pagué lo pendiente: anotar cuánto pagué 📤 Compartir lista 🖨 Imprimir 🍞 PANADERÍA Y CEREALES Arroz blanco QA 980 g por comprar · 1 envase(s) en Feria (prom. Temuco) · sobran 20 g $5.000 Comprado ✕ 📝 OTROS PRODUCTOS + Agregar Lo que necesites fuera del plan (detergente, pan para la once…). No suma al presupuesto porque no tiene precio. 🛍 Buscar productos de supermercado online"
+      },
+      "presupuesto": {
+       "sinTarjeta": true,
+       "sub": "",
+       "txt": "‹ Mi semana 💰 Esta semana Máximo semanal sin límite Reserva (0%) no aplica (sin límite) Presupuesto operativo (sin la reserva) sin límite Costo del plan $4.900 Gastado (desde el lunes 04/01) $30.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $8.000 Se cuenta como gasto comprometido hasta que anotes su pago. Si ya lo anotaste como gasto (sin boleta), indícalo aquí para no contarlo dos veces. Por comprar (pendiente, estimado) $5.000 Sin límite: no hay saldo que calcular. + Anotar gasto Cambiar máximo Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo ‹ 🗓 Presupuesto de enero 2027 › Monto del mes $ Reserva % Sin presupuesto para enero 2027. Escribe cuánto tienes para ese mes: lo repartimos por día y por semana con las fechas reales. 🧾 Panel de la semana Compra estimada (pagas hoy) $5.000 Compra confirmada (marcada en la lista) $0 Gasto real (boletas y anotados) $30.000 Costo de consumo parte de los envases que se come esta semana (ya está dentro de la compra) $4.900 Sobrantes que quedan en casa $100 Inventario (despensa) "
+      },
+      "estad": "Presupuesto semanal: sin límite",
+      "inicio": "Compra de la semana $5.000 sin límite",
+      "diario": "Gastado hoy en comida $0 Lun Mar Mié Jue Vie Sáb Dom Del plan $0 Extra $0 Plan de hoy $700 Se calcula con lo que anotas que comiste, a los precios de tu lista. Lo que no está en tu plan de hoy cuenta como extra.",
+      "resumen": {
+       "exceso": 0,
+       "semana": "Esta semana: $4.900 "
+      },
+      "menuBarato": {
+       "estado": "no_confirmado",
+       "exceso": 0,
+       "total": 43000
+      },
+      "menuTienda": {
+       "estado": "no_confirmado",
+       "exceso": 0,
+       "total": 43000
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.14d (R20-AUD-14) el producto del plan SIN precio: Semana, Compras y Presupuesto quedan «incompleta» (nunca «dentro»); Inicio y el resumen no dicen «≥ $0» ni «$0» como si la compra fuera gratis; el diario no dice «te quedan $5.714» (la semana tiene como mucho $2.000)",
+     "ok": true,
+     "detalle": {
+      "semana": {
+       "estado": "incompleta",
+       "exceso": 0,
+       "total": 38000,
+       "sub": "Presupuesto $40.000 a la semana",
+       "txt": "💰 Menú simple de menor costo para tus metas estimadas 📋 Diario y semanal: qué como, proteína y costo Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Tampoco podemos confirmar el presupuesto: faltan precios o la compra no se pudo calcular. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Tu semana Lun 4 ● 22% Mar 5 ● 22% Mié 6 ● 22% Jue 7 ● 22% Vie 8 ● 22% Sáb 9 ● 22% Dom 10 ● 22% ● comidas · % de tu meta de calorías · 🏃 hiciste deporte · ◌ te toca Día elegido Semana Quincena Mes ↻ Varios días Lunes 504 / 2295 kcal · precio desconocido ↻ 🍲 Almuerzo Plato QA 1 porción(es) · 0 min · 504 kcal · sin precio Cambiar Actividad de la semana Anotar Lun · Mar · Mié · Jue · Vie · Sáb · Dom · Sin sesiones anotadas esta semana · arma tu rutina en Deporte. Íconos suaves = lo que toca según tu rutina. Presupuesto semanal Cambiar ≥ $38.000 de $40.000 Lo pagado esta semana más lo que falta comprar (envases completos, sin lo que ya tienes en la Despensa). Máximo de la semana $40.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $8.000 Por comprar (pendiente) ≥ $0 Total comprometido ≥ "
+      },
+      "compras": {
+       "estado": "incompleta",
+       "exceso": 0,
+       "total": 38000,
+       "sub": "",
+       "txt": "Lista de compras Mi semana 1 productos por comprar · comprando cada cosa donde sale más barato: precio desconocido de $40.000 Estimación incompleta: falta el precio de 1 producto (te quedarían como mucho $2.000) Máximo de la semana $40.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $8.000 Por comprar (pendiente) ≥ $0 Total comprometido ≥ $38.000 Saldo ≤ $2.000 Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Tampoco podemos confirmar el presupuesto: faltan precios o la compra no se pudo calcular. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Comprado: 0 de 1. Lo que marques pasa a tu Despensa. 💳 Ya pagué lo pendiente: anotar cuánto pagué 1 producto(s) sin precio registrado. El total todavía está incompleto. 📤 Compartir lista 🖨 Imprimir 🍞 PANADERÍA Y CEREALES Arroz blanco QA 980 g por comprar · sin precio registrado — Comprado ✕ 📝 OTROS PRODUCTOS + Agregar Lo que necesites fuera del plan (detergente, pan para la once…). No suma al presupuesto porque no tiene precio. 🛍 Buscar productos de supermercado online"
+      },
+      "presupuesto": {
+       "estado": "incompleta",
+       "exceso": 0,
+       "total": 38000,
+       "sub": "",
+       "txt": "‹ Mi semana 💰 Esta semana Máximo semanal $40.000 Reserva (0%) $0 Presupuesto operativo (sin la reserva) $40.000 Costo del plan precio desconocido Gastado (desde el lunes 04/01) $30.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $8.000 Se cuenta como gasto comprometido hasta que anotes su pago. Si ya lo anotaste como gasto (sin boleta), indícalo aquí para no contarlo dos veces. Por comprar (pendiente, estimado) ≥ $0 Saldo disponible ≤ $2.000 Faltan precios en lo pendiente: el saldo real puede ser menor. Marca en la lista lo que ya compraste para no contarlo dos veces. + Anotar gasto Cambiar máximo Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Tampoco podemos confirmar el presupuesto: faltan precios o la compra no se pudo calcular. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo ‹ 🗓 Presupuesto de enero 2027 › Monto del mes $ Reserva % Sin presupuesto para enero 2027. Escribe cuánto tienes para ese mes: lo repartimos por día y por semana con las fechas reales. 🧾 Panel de la semana Compra estimada (pagas hoy) 1 producto(s) sin precio ≥ $0 Compra confirmada (marcad"
+      },
+      "estad": "Presupuesto semanal: $40",
+      "inicio": "Compra de la semana precio desconocido con lo ya pagado y comprometido: ≥ $38.000 de $40.000 · estimación incompleta",
+      "diario": "Gastado hoy en comida $0 de $5.714 al día Lun Mar Mié Jue Vie Sáb Dom tope diario Del plan $0 Extra $0 Plan de hoy precio desconocido te quedan como mucho $2.000 en la semana Se calcula con lo que anotas que comiste, a los precios de tu lista. Lo que no está en tu plan de hoy cuenta como extra.",
+      "resumen": {
+       "exceso": 0,
+       "semana": "Esta semana: precio desconocido "
+      },
+      "menuBarato": {
+       "estado": "no_confirmado",
+       "exceso": 3000,
+       "total": 43000
+      },
+      "menuTienda": {
+       "estado": "no_confirmado",
+       "exceso": 3000,
+       "total": 43000
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.14e control: el producto del plan marcado GRATIS ($0 conocido): $38.000 dentro del máximo en todas las rutas, Inicio dice «$0» (no «precio desconocido») y $38.000 de $40.000; el diario dice lo que de verdad queda en la semana ($2.000), no $5.714",
+     "ok": true,
+     "detalle": {
+      "semana": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 38000,
+       "sub": "Presupuesto $40.000 a la semana",
+       "txt": "💰 Menú simple de menor costo para tus metas estimadas 📋 Diario y semanal: qué como, proteína y costo Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Tu semana Lun 4 ● 22% Mar 5 ● 22% Mié 6 ● 22% Jue 7 ● 22% Vie 8 ● 22% Sáb 9 ● 22% Dom 10 ● 22% ● comidas · % de tu meta de calorías · 🏃 hiciste deporte · ◌ te toca Día elegido Semana Quincena Mes ↻ Varios días Lunes 504 / 2295 kcal · $0 ↻ 🍲 Almuerzo Plato QA 1 porción(es) · 0 min · 504 kcal · $0 Cambiar Actividad de la semana Anotar Lun · Mar · Mié · Jue · Vie · Sáb · Dom · Sin sesiones anotadas esta semana · arma tu rutina en Deporte. Íconos suaves = lo que toca según tu rutina. Presupuesto semanal Cambiar $38.000 de $40.000 Lo pagado esta semana más lo que falta comprar (envases completos, sin lo que ya tienes en la Despensa). Máximo de la semana $40.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $8.000 Por comprar (pendiente) $0 Total comprometido $38.000 Saldo $2.000 Pagado más pendiente dentro de tu máximo · te quedan $2.000 · 1 persona(s) · 1 comidas al día 🍽 Lo"
+      },
+      "compras": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 38000,
+       "sub": "",
+       "txt": "Lista de compras Mi semana 1 productos por comprar · comprando cada cosa donde sale más barato: $0 de $40.000 Pagado más pendiente dentro de tu máximo · te quedan $2.000 Máximo de la semana $40.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $8.000 Por comprar (pendiente) $0 Total comprometido $38.000 Saldo $2.000 Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Comprado: 0 de 1. Lo que marques pasa a tu Despensa. 📤 Compartir lista 🖨 Imprimir 🍞 PANADERÍA Y CEREALES Arroz blanco QA 980 g por comprar · 1 envase(s) en Feria (prom. Temuco) · sobran 20 g $0 Comprado ✕ 📝 OTROS PRODUCTOS + Agregar Lo que necesites fuera del plan (detergente, pan para la once…). No suma al presupuesto porque no tiene precio. 🛍 Buscar productos de supermercado online"
+      },
+      "presupuesto": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 38000,
+       "sub": "",
+       "txt": "‹ Mi semana 💰 Esta semana Máximo semanal $40.000 Reserva (0%) $0 Presupuesto operativo (sin la reserva) $40.000 Costo del plan $0 Gastado (desde el lunes 04/01) $30.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $8.000 Se cuenta como gasto comprometido hasta que anotes su pago. Si ya lo anotaste como gasto (sin boleta), indícalo aquí para no contarlo dos veces. Por comprar (pendiente, estimado) $0 Saldo disponible $2.000 Saldo = máximo − pagado − pendiente. Marca en la lista lo que ya compraste para no contarlo dos veces. + Anotar gasto Cambiar máximo Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo ‹ 🗓 Presupuesto de enero 2027 › Monto del mes $ Reserva % Sin presupuesto para enero 2027. Escribe cuánto tienes para ese mes: lo repartimos por día y por semana con las fechas reales. 🧾 Panel de la semana Compra estimada (pagas hoy) $0 Compra confirmada (marcada en la lista) $0 Gasto real (boletas y anotados) $30.000 Costo de consumo parte de los envases que se come esta semana (ya está dentro de la compra) $0 Sobrantes "
+      },
+      "estad": "Presupuesto semanal: $40",
+      "inicio": "Compra de la semana $0 con lo ya pagado y comprometido: $38.000 de $40.000",
+      "diario": "Gastado hoy en comida $0 de $5.714 al día Lun Mar Mié Jue Vie Sáb Dom tope diario Del plan $0 Extra $0 Plan de hoy $0 te quedan $2.000 en la semana Se calcula con lo que anotas que comiste, a los precios de tu lista. Lo que no está en tu plan de hoy cuenta como extra.",
+      "resumen": {
+       "exceso": 0,
+       "semana": "Esta semana: $0 "
+      },
+      "menuBarato": {
+       "estado": "no_confirmado",
+       "exceso": 3000,
+       "total": 43000
+      },
+      "menuTienda": {
+       "estado": "no_confirmado",
+       "exceso": 3000,
+       "total": 43000
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.14f (R20-AUD-14) cantidades EN DISPUTA (dos correcciones divergentes, como 10a) con máximo $40.000, pagado $30.000 y compromiso $9.800: lo disputado no cubre el plan → $40.300 y exceso $300 en todas las rutas (nunca «dentro»); Inicio dice que supera; el diario no dice «te quedan $»",
+     "ok": true,
+     "detalle": {
+      "semana": {
+       "estado": "excede",
+       "exceso": 300,
+       "total": 40300,
+       "sub": "Presupuesto $40.000 a la semana",
+       "txt": "💰 Menú simple de menor costo para tus metas estimadas 📋 Diario y semanal: qué como, proteína y costo Plan incompleto 🩺 Plan incompleto: 6 días sin plan. No lo apruebo como semana completa; completa los espacios vacíos o vuelve a armar. Además, la compra supera tu máximo en al menos $300. 6 días de la semana sin plan: los promedios los cuentan (no se ocultan). 12 comidas de la semana sin plan. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína Tu semana Lun 4 ●● 31% Mar 5 · — Mié 6 · — Jue 7 · — Vie 8 · — Sáb 9 · — Dom 10 · — ● comidas · % de tu meta de calorías · 🏃 hiciste deporte · ◌ te toca Día elegido Semana Quincena Mes ↻ Varios días Lunes 720 / 2295 kcal · $1.000 ↻ 🍲 Almuerzo Arroz QA9B del almuerzo 1 porción(es) · 0 min · 360 kcal · $500 Cambiar 🍲 Cena Arroz QA9B de la cena 1 porción(es) · 0 min · 360 kcal · $500 Cambiar Actividad de la semana Anotar Lun · Mar · Mié · Jue · Vie · Sáb · Dom · Sin sesiones anotadas esta semana · arma tu rutina en Deporte. Íconos suaves = lo que toca según tu rutina. Presupuesto semanal Cambiar $40.300 de $40.000 Lo pagado esta semana más lo que falta comprar (envases completos, sin lo q"
+      },
+      "compras": {
+       "estado": "excede",
+       "exceso": 300,
+       "total": 40300,
+       "sub": "",
+       "txt": "Lista de compras Mi semana 1 productos por comprar · comprando cada cosa donde sale más barato: $500 de $40.000 Lo pagado más lo pendiente supera tu máximo en $300 Máximo de la semana $40.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $9.800 Por comprar (pendiente) $500 Total comprometido $40.300 Exceso $300 Tienes Arroz QA9B inventario en la despensa sin cantidad: no lo descuento (podría no alcanzar). Anota cuánto tienes en Despensa o quítalo de la lista si ya te alcanza. Plan incompleto 🩺 Plan incompleto: 6 días sin plan. No lo apruebo como semana completa; completa los espacios vacíos o vuelve a armar. Además, la compra supera tu máximo en al menos $300. 6 días de la semana sin plan: los promedios los cuentan (no se ocultan). 12 comidas de la semana sin plan. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína Comprado: 0 de 1. Lo que marques pasa a tu Despensa. 💳 Ya pagué lo pendiente: anotar cuánto pagué 📤 Compartir lista 🖨 Imprimir 🍞 PANADERÍA Y CEREALES Arroz QA9B inventario tienes algo en casa (sin cantidad) · 100 g por comprar · 1 envase(s) en Jumbo $500 Comprado ✕ 📝 OTROS PRODUCTOS + Agregar"
+      },
+      "presupuesto": {
+       "estado": "excede",
+       "exceso": 300,
+       "total": 40300,
+       "sub": "",
+       "txt": "‹ Mi semana 💰 Esta semana Máximo semanal $40.000 Reserva (0%) $0 Presupuesto operativo (sin la reserva) $40.000 Costo del plan $1.000 Gastado (desde el lunes 04/01) $30.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $9.800 Se cuenta como gasto comprometido hasta que anotes su pago. Si ya lo anotaste como gasto (sin boleta), indícalo aquí para no contarlo dos veces. Por comprar (pendiente, estimado) $500 Saldo disponible $-300 Lo pagado más lo pendiente supera tu máximo en $300. Marca en la lista lo que ya compraste para no contarlo dos veces. + Anotar gasto Cambiar máximo Plan incompleto 🩺 Plan incompleto: 6 días sin plan. No lo apruebo como semana completa; completa los espacios vacíos o vuelve a armar. Además, la compra supera tu máximo en al menos $300. 6 días de la semana sin plan: los promedios los cuentan (no se ocultan). 12 comidas de la semana sin plan. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína ‹ 🗓 Presupuesto de enero 2027 › Monto del mes $ Reserva % Sin presupuesto para enero 2027. Escribe cuánto tienes para ese mes: lo repartimos por día y por semana con las fechas reales. 🧾 Panel d"
+      },
+      "estad": "Presupuesto semanal: $40",
+      "inicio": "Compra de la semana $500 con lo ya pagado y comprometido: $40.300 de $40.000 · supera en $300",
+      "diario": "Gastado hoy en comida $0 de $5.714 al día Lun Mar Mié Jue Vie Sáb Dom tope diario Del plan $0 Extra $0 Plan de hoy $1.000 la semana ya supera tu máximo en $300 (lo pagado, comprometido y por comprar) Se calcula con lo que anotas que comiste, a los precios de tu lista. Lo que no está en tu plan de hoy cuenta como extra.",
+      "resumen": {
+       "exceso": 300,
+       "semana": "Esta semana: $500 "
+      },
+      "menuBarato": {
+       "estado": "no_confirmado",
+       "exceso": 300,
+       "total": 40300
+      },
+      "menuTienda": {
+       "estado": "no_confirmado",
+       "exceso": 300,
+       "total": 40300
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B.14g control (correcciones divergentes que SÍ alcanzan, como 10b): nada queda en disputa → $39.800 dentro del máximo en todas las rutas",
+     "ok": true,
+     "detalle": {
+      "semana": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 39800,
+       "sub": "Presupuesto $40.000 a la semana",
+       "txt": "💰 Menú simple de menor costo para tus metas estimadas 📋 Diario y semanal: qué como, proteína y costo Plan incompleto 🩺 Plan incompleto: 6 días sin plan. No lo apruebo como semana completa; completa los espacios vacíos o vuelve a armar. 6 días de la semana sin plan: los promedios los cuentan (no se ocultan). 12 comidas de la semana sin plan. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Tu semana Lun 4 ●● 31% Mar 5 · — Mié 6 · — Jue 7 · — Vie 8 · — Sáb 9 · — Dom 10 · — ● comidas · % de tu meta de calorías · 🏃 hiciste deporte · ◌ te toca Día elegido Semana Quincena Mes ↻ Varios días Lunes 720 / 2295 kcal · $1.000 ↻ 🍲 Almuerzo Arroz QA9B del almuerzo 1 porción(es) · 0 min · 360 kcal · $500 Cambiar 🍲 Cena Arroz QA9B de la cena 1 porción(es) · 0 min · 360 kcal · $500 Cambiar Actividad de la semana Anotar Lun · Mar · Mié · Jue · Vie · Sáb · Dom · Sin sesiones anotadas esta semana · arma tu rutina en Deporte. Íconos suaves = lo que toca según tu rutina. Presupuesto semanal Cambiar $39.800 de $40.000 Lo pagado esta semana más lo que falta comprar (envases completos, sin lo que ya tienes en la Despensa). Máximo de la semana $40.000 Pagado (confirmado) $30.00"
+      },
+      "compras": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 39800,
+       "sub": "",
+       "txt": "Lista de compras Mi semana 0 productos por comprar · 1 ya en casa · comprando cada cosa donde sale más barato: $0 de $40.000 Pagado más pendiente dentro de tu máximo · te quedan $200 Máximo de la semana $40.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $9.800 Por comprar (pendiente) $0 Total comprometido $39.800 Saldo $200 Tienes Arroz QA9B inventario en la despensa sin cantidad: no lo descuento (podría no alcanzar). Anota cuánto tienes en Despensa o quítalo de la lista si ya te alcanza. Plan incompleto 🩺 Plan incompleto: 6 días sin plan. No lo apruebo como semana completa; completa los espacios vacíos o vuelve a armar. 6 días de la semana sin plan: los promedios los cuentan (no se ocultan). 12 comidas de la semana sin plan. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Comprado: 0 de 0. Lo que marques pasa a tu Despensa. 📤 Compartir lista 🖨 Imprimir 🏠 YA LO TIENES EN CASA Arroz QA9B inventario necesitas 200 g · tienes 0 g no comprar 📝 OTROS PRODUCTOS + Agregar Lo que necesites fuera del plan (detergente, pan para la once…). No suma al presupuesto porque no tiene precio. 🛍 Buscar productos de supermercado online"
+      },
+      "presupuesto": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 39800,
+       "sub": "",
+       "txt": "‹ Mi semana 💰 Esta semana Máximo semanal $40.000 Reserva (0%) $0 Presupuesto operativo (sin la reserva) $40.000 Costo del plan $1.000 Gastado (desde el lunes 04/01) $30.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $9.800 Se cuenta como gasto comprometido hasta que anotes su pago. Si ya lo anotaste como gasto (sin boleta), indícalo aquí para no contarlo dos veces. Por comprar (pendiente, estimado) $0 Saldo disponible $200 Saldo = máximo − pagado − pendiente. Marca en la lista lo que ya compraste para no contarlo dos veces. + Anotar gasto Cambiar máximo Plan incompleto 🩺 Plan incompleto: 6 días sin plan. No lo apruebo como semana completa; completa los espacios vacíos o vuelve a armar. 6 días de la semana sin plan: los promedios los cuentan (no se ocultan). 12 comidas de la semana sin plan. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo ‹ 🗓 Presupuesto de enero 2027 › Monto del mes $ Reserva % Sin presupuesto para enero 2027. Escribe cuánto tienes para ese mes: lo repartimos por día y por semana con las fechas reales. 🧾 Panel de la semana Compra estimada (pagas hoy) $0 Compra confirmada (marcada en la lista) $0 Gasto real (bolet"
+      },
+      "estad": "Presupuesto semanal: $40",
+      "inicio": "Compra de la semana $0 con lo ya pagado y comprometido: $39.800 de $40.000",
+      "diario": "Gastado hoy en comida $0 de $5.714 al día Lun Mar Mié Jue Vie Sáb Dom tope diario Del plan $0 Extra $0 Plan de hoy $1.000 te quedan $200 en la semana Se calcula con lo que anotas que comiste, a los precios de tu lista. Lo que no está en tu plan de hoy cuenta como extra.",
+      "resumen": {
+       "exceso": 0,
+       "semana": "Esta semana: $0 en caja (≈ $0 al día; con lo que ya tienes, la comida vale $1.000) "
+      },
+      "menuBarato": {
+       "estado": "no_confirmado",
+       "exceso": 300,
+       "total": 40300
+      },
+      "menuTienda": {
+       "estado": "no_confirmado",
+       "exceso": 300,
+       "total": 40300
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9B sin errores de JavaScript en la página",
+     "ok": true,
+     "detalle": [],
+     "clase": "PASS"
+    }
+   ],
+   "actual": {
+    "a10": {
+     "pasos": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "aA": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan).",
+     "aB": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para cena del lunes de tu plan).",
+     "A": {
+      "pendiente": 500,
+      "cotiza": 500,
+      "finPendiente": 500,
+      "lote": {
+       "cant": 20,
+       "agotado": false,
+       "revisar": true,
+       "versiones": 2,
+       "eventos": 2,
+       "planUsos": [
+        {
+         "f": "2027-01-04",
+         "ref": "0|Almuerzo",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        },
+        {
+         "f": "2027-01-04",
+         "ref": "0|Cena",
+         "rec": "qa9b-r3",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        }
+       ],
+       "lugar": "despensa",
+       "vence": null
+      },
+      "stock": [
+       null
+      ],
+      "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible20 g cocinado para el plan: 100 g · en disputa: 100 g (no cubre el plan: confirma cuánto queda y elige con cuánto empezó el lote)"
+     },
+     "B": {
+      "pendiente": 500,
+      "cotiza": 500,
+      "finPendiente": 500,
+      "lote": {
+       "cant": 20,
+       "agotado": false,
+       "revisar": true,
+       "versiones": 2,
+       "eventos": 2,
+       "planUsos": [
+        {
+         "f": "2027-01-04",
+         "ref": "0|Almuerzo",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        },
+        {
+         "f": "2027-01-04",
+         "ref": "0|Cena",
+         "rec": "qa9b-r3",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        }
+       ],
+       "lugar": "despensa",
+       "vence": null
+      },
+      "stock": [
+       null
+      ],
+      "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible20 g cocinado para el plan: 100 g · en disputa: 100 g (no cubre el plan: confirma cuánto queda y elige con cuánto empezó el lote)"
+     }
+    },
+    "b10": {
+     "pasos": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "aA": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan).",
+     "aB": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para cena del lunes de tu plan).",
+     "A": {
+      "pendiente": 0,
+      "cotiza": 0,
+      "finPendiente": 0,
+      "lote": {
+       "cant": 200,
+       "agotado": false,
+       "revisar": true,
+       "versiones": 2,
+       "eventos": 2,
+       "planUsos": [
+        {
+         "f": "2027-01-04",
+         "ref": "0|Almuerzo",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        },
+        {
+         "f": "2027-01-04",
+         "ref": "0|Cena",
+         "rec": "qa9b-r3",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        }
+       ],
+       "lugar": "despensa",
+       "vence": null
+      },
+      "stock": [
+       null
+      ],
+      "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible200 g cocinado para el plan: 200 g"
+     },
+     "B": {
+      "pendiente": 0,
+      "cotiza": 0,
+      "finPendiente": 0,
+      "lote": {
+       "cant": 200,
+       "agotado": false,
+       "revisar": true,
+       "versiones": 2,
+       "eventos": 2,
+       "planUsos": [
+        {
+         "f": "2027-01-04",
+         "ref": "0|Almuerzo",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        },
+        {
+         "f": "2027-01-04",
+         "ref": "0|Cena",
+         "rec": "qa9b-r3",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        }
+       ],
+       "lugar": "despensa",
+       "vence": null
+      },
+      "stock": [
+       null
+      ],
+      "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible200 g cocinado para el plan: 200 g"
+     }
+    },
+    "c10": {
+     "pasos": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "aA": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan).",
+     "aB": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para cena del lunes de tu plan).",
+     "A": {
+      "pendiente": 500,
+      "cotiza": 500,
+      "finPendiente": 500,
+      "lote": {
+       "cant": 20,
+       "agotado": false,
+       "revisar": true,
+       "versiones": 2,
+       "eventos": 2,
+       "planUsos": [
+        {
+         "f": "2027-01-04",
+         "ref": "0|Almuerzo",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        },
+        {
+         "f": "2027-01-04",
+         "ref": "0|Cena",
+         "rec": "qa9b-r3",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        }
+       ],
+       "lugar": "despensa",
+       "vence": null
+      },
+      "stock": [
+       null
+      ],
+      "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible20 g cocinado para el plan: 100 g · en disputa: 100 g (no cubre el plan: confirma cuánto queda y elige con cuánto empezó el lote)"
+     },
+     "B": {
+      "pendiente": 500,
+      "cotiza": 500,
+      "finPendiente": 500,
+      "lote": {
+       "cant": 20,
+       "agotado": false,
+       "revisar": true,
+       "versiones": 2,
+       "eventos": 2,
+       "planUsos": [
+        {
+         "f": "2027-01-04",
+         "ref": "0|Almuerzo",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        },
+        {
+         "f": "2027-01-04",
+         "ref": "0|Cena",
+         "rec": "qa9b-r3",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        }
+       ],
+       "lugar": "despensa",
+       "vence": null
+      },
+      "stock": [
+       null
+      ],
+      "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible20 g cocinado para el plan: 100 g · en disputa: 100 g (no cubre el plan: confirma cuánto queda y elige con cuánto empezó el lote)"
+     },
+     "despues": {
+      "f": {
+       "ok": true,
+       "aviso": ""
+      },
+      "A": {
+       "pendiente": 500,
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lote": {
+        "cant": 20,
+        "agotado": false,
+        "revisar": false,
+        "versiones": 0,
+        "eventos": 0,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         },
+         {
+          "f": "2027-01-04",
+          "ref": "0|Cena",
+          "rec": "qa9b-r3",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "despensa",
+        "vence": null
+       },
+       "stock": [
+        20
+       ],
+       "fila": "Arroz QA9B inventario por revisar: lo cocinado no cubre todo el plan (el saldo de hoy sí está confirmado) 20 g cocinado para el plan: 80 g · en disputa: 120 g (no cubre el plan: elige con cuánto empezó el lote)"
+      },
+      "B": {
+       "pendiente": 500,
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lote": {
+        "cant": 20,
+        "agotado": false,
+        "revisar": false,
+        "versiones": 0,
+        "eventos": 0,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         },
+         {
+          "f": "2027-01-04",
+          "ref": "0|Cena",
+          "rec": "qa9b-r3",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "despensa",
+        "vence": null
+       },
+       "stock": [
+        20
+       ],
+       "fila": "Arroz QA9B inventario por revisar: lo cocinado no cubre todo el plan (el saldo de hoy sí está confirmado) 20 g cocinado para el plan: 80 g · en disputa: 120 g (no cubre el plan: elige con cuánto empezó el lote)"
+      },
+      "vieja": {
+       "pendiente": 500,
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lote": {
+        "cant": 20,
+        "agotado": false,
+        "revisar": false,
+        "versiones": 0,
+        "eventos": 0,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         },
+         {
+          "f": "2027-01-04",
+          "ref": "0|Cena",
+          "rec": "qa9b-r3",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "despensa",
+        "vence": null
+       },
+       "stock": [
+        20
+       ],
+       "fila": "Arroz QA9B inventario por revisar: lo cocinado no cubre todo el plan (el saldo de hoy sí está confirmado) 20 g cocinado para el plan: 80 g · en disputa: 120 g (no cubre el plan: elige con cuánto empezó el lote)"
+      }
+     }
+    },
+    "f10": {
+     "pasos": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "aA": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan).",
+     "aB": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para cena del lunes de tu plan).",
+     "A": {
+      "pendiente": 500,
+      "cotiza": 500,
+      "finPendiente": 500,
+      "lote": {
+       "cant": 20,
+       "agotado": false,
+       "revisar": true,
+       "versiones": 2,
+       "eventos": 2,
+       "planUsos": [
+        {
+         "f": "2027-01-04",
+         "ref": "0|Almuerzo",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        },
+        {
+         "f": "2027-01-04",
+         "ref": "0|Cena",
+         "rec": "qa9b-r3",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        }
+       ],
+       "lugar": "despensa",
+       "vence": null
+      },
+      "stock": [
+       null
+      ],
+      "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible20 g cocinado para el plan: 100 g · en disputa: 100 g (no cubre el plan: confirma cuánto queda y elige con cuánto empezó el lote)"
+     },
+     "B": {
+      "pendiente": 500,
+      "cotiza": 500,
+      "finPendiente": 500,
+      "lote": {
+       "cant": 20,
+       "agotado": false,
+       "revisar": true,
+       "versiones": 2,
+       "eventos": 2,
+       "planUsos": [
+        {
+         "f": "2027-01-04",
+         "ref": "0|Almuerzo",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        },
+        {
+         "f": "2027-01-04",
+         "ref": "0|Cena",
+         "rec": "qa9b-r3",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        }
+       ],
+       "lugar": "despensa",
+       "vence": null
+      },
+      "stock": [
+       null
+      ],
+      "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible20 g cocinado para el plan: 100 g · en disputa: 100 g (no cubre el plan: confirma cuánto queda y elige con cuánto empezó el lote)"
+     },
+     "despues": {
+      "vis": "20",
+      "f": {
+       "ok": true,
+       "aviso": ""
+      },
+      "A": {
+       "pendiente": 500,
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lote": {
+        "cant": 20,
+        "agotado": false,
+        "revisar": false,
+        "versiones": 0,
+        "eventos": 0,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         },
+         {
+          "f": "2027-01-04",
+          "ref": "0|Cena",
+          "rec": "qa9b-r3",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "despensa",
+        "vence": null
+       },
+       "stock": [
+        20
+       ],
+       "fila": "Arroz QA9B inventario por revisar: lo cocinado no cubre todo el plan (el saldo de hoy sí está confirmado) 20 g cocinado para el plan: 80 g · en disputa: 120 g (no cubre el plan: elige con cuánto empezó el lote)"
+      },
+      "B": {
+       "pendiente": 500,
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lote": {
+        "cant": 20,
+        "agotado": false,
+        "revisar": false,
+        "versiones": 0,
+        "eventos": 0,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         },
+         {
+          "f": "2027-01-04",
+          "ref": "0|Cena",
+          "rec": "qa9b-r3",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "despensa",
+        "vence": null
+       },
+       "stock": [
+        20
+       ],
+       "fila": "Arroz QA9B inventario por revisar: lo cocinado no cubre todo el plan (el saldo de hoy sí está confirmado) 20 g cocinado para el plan: 80 g · en disputa: 120 g (no cubre el plan: elige con cuánto empezó el lote)"
+      }
+     }
+    },
+    "e10": {
+     "pasos": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "aA": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan).",
+     "aB": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para cena del lunes de tu plan).",
+     "A": {
+      "pendiente": 500,
+      "cotiza": 500,
+      "finPendiente": 500,
+      "lote": {
+       "cant": 20,
+       "agotado": false,
+       "revisar": true,
+       "versiones": 2,
+       "eventos": 2,
+       "planUsos": [
+        {
+         "f": "2027-01-04",
+         "ref": "0|Almuerzo",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        },
+        {
+         "f": "2027-01-04",
+         "ref": "0|Cena",
+         "rec": "qa9b-r3",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        }
+       ],
+       "lugar": "despensa",
+       "vence": null
+      },
+      "stock": [
+       null
+      ],
+      "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible20 g cocinado para el plan: 100 g · en disputa: 100 g (no cubre el plan: confirma cuánto queda y elige con cuánto empezó el lote)"
+     },
+     "B": {
+      "pendiente": 500,
+      "cotiza": 500,
+      "finPendiente": 500,
+      "lote": {
+       "cant": 20,
+       "agotado": false,
+       "revisar": true,
+       "versiones": 2,
+       "eventos": 2,
+       "planUsos": [
+        {
+         "f": "2027-01-04",
+         "ref": "0|Almuerzo",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        },
+        {
+         "f": "2027-01-04",
+         "ref": "0|Cena",
+         "rec": "qa9b-r3",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        }
+       ],
+       "lugar": "despensa",
+       "vence": null
+      },
+      "stock": [
+       null
+      ],
+      "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible20 g cocinado para el plan: 100 g · en disputa: 100 g (no cubre el plan: confirma cuánto queda y elige con cuánto empezó el lote)"
+     },
+     "despues": {
+      "f": {
+       "ok": true,
+       "aviso": ""
+      },
+      "A": {
+       "pendiente": 500,
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lote": {
+        "cant": 20,
+        "agotado": false,
+        "revisar": true,
+        "versiones": 2,
+        "eventos": 2,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         },
+         {
+          "f": "2027-01-04",
+          "ref": "0|Cena",
+          "rec": "qa9b-r3",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "refri",
+        "vence": null
+       },
+       "stock": [
+        null
+       ],
+       "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible20 g cocinado para el plan: 100 g · en disputa: 100 g (no cubre el plan: confirma cuánto queda y elige con cuánto empezó el lote)"
+      },
+      "B": {
+       "pendiente": 500,
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lote": {
+        "cant": 20,
+        "agotado": false,
+        "revisar": true,
+        "versiones": 2,
+        "eventos": 2,
+        "planUsos": [
+         {
+          "f": "2027-01-04",
+          "ref": "0|Almuerzo",
+          "rec": "qa9b-r",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         },
+         {
+          "f": "2027-01-04",
+          "ref": "0|Cena",
+          "rec": "qa9b-r3",
+          "g": 100,
+          "por": 1,
+          "coc": 1
+         }
+        ],
+        "lugar": "refri",
+        "vence": null
+       },
+       "stock": [
+        null
+       ],
+       "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible20 g cocinado para el plan: 100 g · en disputa: 100 g (no cubre el plan: confirma cuánto queda y elige con cuánto empezó el lote)"
+      }
+     }
+    },
+    "d10": {
+     "AB": {
+      "pendiente": 500,
+      "cotiza": 500,
+      "finPendiente": 500,
+      "lote": {
+       "cant": 20,
+       "agotado": false,
+       "revisar": true,
+       "versiones": 2,
+       "eventos": 2,
+       "planUsos": [
+        {
+         "f": "2027-01-04",
+         "ref": "0|Almuerzo",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        },
+        {
+         "f": "2027-01-04",
+         "ref": "0|Cena",
+         "rec": "qa9b-r3",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        }
+       ],
+       "lugar": "despensa",
+       "vence": null
+      },
+      "stock": [
+       null
+      ],
+      "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible20 g cocinado para el plan: 100 g · en disputa: 100 g (no cubre el plan: confirma cuánto queda y elige con cuánto empezó el lote)"
+     },
+     "BA": {
+      "pendiente": 500,
+      "cotiza": 500,
+      "finPendiente": 500,
+      "lote": {
+       "cant": 20,
+       "agotado": false,
+       "revisar": true,
+       "versiones": 2,
+       "eventos": 2,
+       "planUsos": [
+        {
+         "f": "2027-01-04",
+         "ref": "0|Almuerzo",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        },
+        {
+         "f": "2027-01-04",
+         "ref": "0|Cena",
+         "rec": "qa9b-r3",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        }
+       ],
+       "lugar": "despensa",
+       "vence": null
+      },
+      "stock": [
+       null
+      ],
+      "fila": "Arroz QA9B inventario cantidad por revisar; no se usa como disponible20 g cocinado para el plan: 100 g · en disputa: 100 g (no cubre el plan: confirma cuánto queda y elige con cuánto empezó el lote)"
+     }
+    },
+    "a11": {
+     "a": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan)."
+     },
+     "b": {
+      "ok": true,
+      "aviso": ""
+     },
+     "A": {
+      "pendiente": 500,
+      "cotiza": 500,
+      "finPendiente": 500,
+      "lote": {
+       "cant": 0,
+       "agotado": true,
+       "revisar": false,
+       "versiones": 0,
+       "eventos": 1,
+       "planUsos": [
+        {
+         "f": "2027-01-04",
+         "ref": "0|Almuerzo",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        }
+       ],
+       "lugar": "refri",
+       "vence": null
+      },
+      "stock": [],
+      "fila": ""
+     },
+     "B": {
+      "pendiente": 500,
+      "cotiza": 500,
+      "finPendiente": 500,
+      "lote": {
+       "cant": 0,
+       "agotado": true,
+       "revisar": false,
+       "versiones": 0,
+       "eventos": 1,
+       "planUsos": [
+        {
+         "f": "2027-01-04",
+         "ref": "0|Almuerzo",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        }
+       ],
+       "lugar": "refri",
+       "vence": null
+      },
+      "stock": [],
+      "fila": ""
+     },
+     "devs": null
+    },
+    "a11ab": {
+     "a": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan)."
+     },
+     "b": {
+      "ok": true,
+      "aviso": ""
+     },
+     "A": {
+      "pendiente": 500,
+      "cotiza": 500,
+      "finPendiente": 500,
+      "lote": {
+       "cant": 0,
+       "agotado": true,
+       "revisar": false,
+       "versiones": 0,
+       "eventos": 1,
+       "planUsos": [
+        {
+         "f": "2027-01-04",
+         "ref": "0|Almuerzo",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        }
+       ],
+       "lugar": "refri",
+       "vence": null
+      },
+      "stock": [],
+      "fila": ""
+     },
+     "B": {
+      "pendiente": 500,
+      "cotiza": 500,
+      "finPendiente": 500,
+      "lote": {
+       "cant": 0,
+       "agotado": true,
+       "revisar": false,
+       "versiones": 0,
+       "eventos": 1,
+       "planUsos": [
+        {
+         "f": "2027-01-04",
+         "ref": "0|Almuerzo",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        }
+       ],
+       "lugar": "refri",
+       "vence": null
+      },
+      "stock": [],
+      "fila": ""
+     },
+     "devs": [
+      "e0000000000000a01",
+      "e0000000000000b02"
+     ]
+    },
+    "a11ba": {
+     "a": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan)."
+     },
+     "b": {
+      "ok": true,
+      "aviso": ""
+     },
+     "A": {
+      "pendiente": 500,
+      "cotiza": 500,
+      "finPendiente": 500,
+      "lote": {
+       "cant": 0,
+       "agotado": true,
+       "revisar": false,
+       "versiones": 0,
+       "eventos": 1,
+       "planUsos": [
+        {
+         "f": "2027-01-04",
+         "ref": "0|Almuerzo",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        }
+       ],
+       "lugar": "refri",
+       "vence": null
+      },
+      "stock": [],
+      "fila": ""
+     },
+     "B": {
+      "pendiente": 500,
+      "cotiza": 500,
+      "finPendiente": 500,
+      "lote": {
+       "cant": 0,
+       "agotado": true,
+       "revisar": false,
+       "versiones": 0,
+       "eventos": 1,
+       "planUsos": [
+        {
+         "f": "2027-01-04",
+         "ref": "0|Almuerzo",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        }
+       ],
+       "lugar": "refri",
+       "vence": null
+      },
+      "stock": [],
+      "fila": ""
+     },
+     "devs": [
+      "e0000000000000b02",
+      "e0000000000000a01"
+     ]
+    },
+    "e11": {
+     "a": {
+      "ok": true,
+      "aviso": ""
+     },
+     "b": {
+      "ok": true,
+      "aviso": ""
+     },
+     "A": {
+      "pendiente": 0,
+      "cotiza": 0,
+      "finPendiente": 0,
+      "lote": {
+       "cant": 500,
+       "agotado": false,
+       "revisar": false,
+       "versiones": 0,
+       "eventos": 0,
+       "planUsos": [],
+       "lugar": "refri",
+       "vence": "2027-02-01"
+      },
+      "stock": [
+       500
+      ],
+      "fila": "Arroz QA9B inventario 500 g vence 01/02"
+     },
+     "B": {
+      "pendiente": 0,
+      "cotiza": 0,
+      "finPendiente": 0,
+      "lote": {
+       "cant": 500,
+       "agotado": false,
+       "revisar": false,
+       "versiones": 0,
+       "eventos": 0,
+       "planUsos": [],
+       "lugar": "refri",
+       "vence": "2027-02-01"
+      },
+      "stock": [
+       500
+      ],
+      "fila": "Arroz QA9B inventario 500 g vence 01/02"
+     }
+    },
+    "b11": {
+     "out": {
+      "viejo+usado": {
+       "ok": true,
+       "eventos": 1,
+       "planUsos": 1,
+       "agotado": true,
+       "cant": 0
+      },
+      "usado+viejo": {
+       "ok": true,
+       "eventos": 1,
+       "planUsos": 1,
+       "agotado": true,
+       "cant": 0
+      }
+     },
+     "intactos": true
+    },
+    "c11": {
+     "cocina": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan).",
+     "eventos": 1,
+     "agotado": true,
+     "cant": 0,
+     "stock": [],
+     "v": {
+      "pendiente": 500,
+      "cotiza": 500,
+      "finPendiente": 500,
+      "lote": {
+       "cant": 0,
+       "agotado": true,
+       "revisar": false,
+       "versiones": 0,
+       "eventos": 1,
+       "planUsos": [
+        {
+         "f": "2027-01-04",
+         "ref": "0|Almuerzo",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        }
+       ],
+       "lugar": "despensa",
+       "vence": null
+      },
+      "stock": [],
+      "fila": ""
+     }
+    },
+    "d11": {
+     "eventos": 1,
+     "agotado": true,
+     "lugar": "refri"
+    },
+    "a12": {
+     "c1": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan: van 1 de 2 porciones).",
+     "c2": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan: van 2 de 2 porciones).",
+     "c3": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para cena del lunes de tu plan).",
+     "v": {
+      "pendiente": 0,
+      "cotiza": 0,
+      "finPendiente": 0,
+      "lote": {
+       "cant": 0,
+       "agotado": true,
+       "revisar": false,
+       "versiones": 0,
+       "eventos": 3,
+       "planUsos": [
+        {
+         "f": "2027-01-04",
+         "ref": "0|Almuerzo",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        },
+        {
+         "f": "2027-01-04",
+         "ref": "0|Almuerzo",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        },
+        {
+         "f": "2027-01-04",
+         "ref": "0|Cena",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        }
+       ],
+       "lugar": "despensa",
+       "vence": null
+      },
+      "stock": [],
+      "fila": ""
+     }
+    },
+    "b12": {
+     "c1": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan).",
+     "c2": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para cena del lunes de tu plan).",
+     "c3": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (fuera de tu plan de esta semana: no cubre lo que el plan pide).",
+     "v": {
+      "pendiente": 0,
+      "cotiza": 0,
+      "finPendiente": 0,
+      "lote": {
+       "cant": 0,
+       "agotado": true,
+       "revisar": false,
+       "versiones": 0,
+       "eventos": 3,
+       "planUsos": [
+        {
+         "f": "2027-01-04",
+         "ref": "0|Almuerzo",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        },
+        {
+         "f": "2027-01-04",
+         "ref": "0|Cena",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        }
+       ],
+       "lugar": "despensa",
+       "vence": null
+      },
+      "stock": [],
+      "fila": ""
+     }
+    },
+    "c12": {
+     "a": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan: van 1 de 2 porciones).",
+     "b": "Descontado de tu despensa: 100 g de Arroz QA9B inventario (para almuerzo del lunes de tu plan: van 1 de 2 porciones).",
+     "A": {
+      "pendiente": 0,
+      "cotiza": 0,
+      "finPendiente": 0,
+      "lote": {
+       "cant": 100,
+       "agotado": false,
+       "revisar": false,
+       "versiones": 0,
+       "eventos": 2,
+       "planUsos": [
+        {
+         "f": "2027-01-04",
+         "ref": "0|Almuerzo",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        },
+        {
+         "f": "2027-01-04",
+         "ref": "0|Almuerzo",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        }
+       ],
+       "lugar": "despensa",
+       "vence": null
+      },
+      "stock": [
+       100
+      ],
+      "fila": "Arroz QA9B inventario 100 g cocinado para el plan: 200 g"
+     },
+     "B": {
+      "pendiente": 0,
+      "cotiza": 0,
+      "finPendiente": 0,
+      "lote": {
+       "cant": 100,
+       "agotado": false,
+       "revisar": false,
+       "versiones": 0,
+       "eventos": 2,
+       "planUsos": [
+        {
+         "f": "2027-01-04",
+         "ref": "0|Almuerzo",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        },
+        {
+         "f": "2027-01-04",
+         "ref": "0|Almuerzo",
+         "rec": "qa9b-r",
+         "g": 100,
+         "por": 1,
+         "coc": 1
+        }
+       ],
+       "lugar": "despensa",
+       "vence": null
+      },
+      "stock": [
+       100
+      ],
+      "fila": "Arroz QA9B inventario 100 g cocinado para el plan: 200 g"
+     }
+    },
+    "a13": {
+     "dia": "Lunes 250 / 2295 kcal · ≥ $1.000 ↻ 🍲 Almuerzo Guiso QA9C con quinoa 1 porción(es) · 0 min · 150 kcal · ≥ $500 Cambiar 🍲 Cena Lentejas QA9C 1 porción(es) · 0 min · 100 kcal · $500 Cambiar"
+    },
+    "b13": {
+     "t": "Quincena: ≥ $2.000 Costo estimado de las 2 semana",
+     "sem": [
+      "Semana del 04/01 ≥ $1.000",
+      "Semana del 11/01 ≥ $1.000"
+     ]
+    },
+    "c13": {
+     "modal": "Agregar lo que comí Comida Desayuno Colación Entrada Almuerzo Ensalada Postre Once Snack Cena Quinoa QA9C sin precio 100 g · 100 kcal · 5 g prot · precio desconocido Quitar Esta comida: 100 kcal · precio desconocido Tipo Alimento Receta Alimento Elige un alimento… Arroz QA9B inventario Lentejas QA9C con precio Quinoa QA9C sin precio Zapallo QA9C regalado Cantidad En gramos + Sumar a esta comida Cancelar Guardar comida",
+     "hoy": "Buenos días 👋 🔥 100 de 2295 kcal te quedan 2195 kcal 💪 5/94 Proteína 🍚 10/337 Carbohidratos 🏃 0 Movimiento Toca un círculo chico para verlo en grande. Proteína en cada comida ayuda a cuidar el músculo mientras bajas de peso. Gastado hoy en comida precio desconocido de $10.000 al día Lun Mar Mié Jue Vie Sáb Dom tope diario Del plan $0 Extra precio desconocido Plan de hoy $0 hay comidas sin precio: no se sabe cuánto te queda Se calcula con lo que anotas que comiste, a los precios de tu lista. Lo que no está en tu plan de hoy cuenta como extra. Hoy en tu plan · Lunes Ver semana Todavía no hay recetas para hoy. ✨ Armar mi semana automáticamente Compra de la semana $0 de $70.000 Despensa 0 productos Nada por vencer 🔥 1 día seguido registrando 0 de 7 ✨ Primera semana armada 📝 7 días registrados 🔥 Racha de 3 días ❤️ 5 recetas favoritas 👩‍🍳 3 recetas revisadas 🥫 Despensa al día 📚 Primer libro de recetas LO QUE COMISTE ‹ Anterior Hoy Siguiente › Calorías 100 / 2295 kcal Proteínas 5 / 94 g Carbohidratos 10 / 337 g Grasas 2 / 64 g Fibra 1 g · Sodio sin dato Costo del día: precio desconocido ≥ = falta el dato de algún alimento: el total real puede ser mayor. Qué te está faltando proteínas: faltan 89 g fibra: faltan 24 g calorías: faltan 2195 kcal Para subir proteínas sin gastar muchas calorías: Lentejas QA9C con precio, Quinoa QA9C sin precio, Zapallo QA9C regalado. + Agregar lo que comí 🎤 Dictar o escribir Registro del día Quinoa QA9C sin precio Almuerzo · 100 g · 100 kcal · 5 g prot · precio desconocido Quitar"
+    },
+    "d13": {
+     "modal": "Agregar lo que comí Comida Desayuno Colación Entrada Almuerzo Ensalada Postre Once Snack Cena Lentejas QA9C con precio 100 g · 100 kcal · 5 g prot · $500 Quitar Quinoa QA9C sin precio 100 g · 100 kcal · 5 g prot · precio desconocido Quitar Esta comida: 200 kcal · ≥ $500 Tipo Alimento Receta Alimento Elige un alimento… Arroz QA9B inventario Lentejas QA9C con precio Quinoa QA9C sin precio Zapallo QA9C regalado Cantidad En gramos + Sumar a esta comida Cancelar Guardar comida",
+     "hoy": "Buenos días 👋 🔥 200 de 2295 kcal te quedan 2095 kcal 💪 10/94 Proteína 🍚 20/337 Carbohidratos 🏃 0 Movimiento Toca un círculo chico para verlo en grande. Proteína en cada comida ayuda a cuidar el músculo mientras bajas de peso. Gastado hoy en comida ≥ $500 de $10.000 al día Lun Mar Mié Jue Vie Sáb Dom tope diario Del plan $0 Extra ≥ $500 Plan de hoy $0 hay comidas sin precio: no se sabe cuánto te queda Se calcula con lo que anotas que comiste, a los precios de tu lista. Lo que no está en tu plan de hoy cuenta como extra. Hoy en tu plan · Lunes Ver semana Todavía no hay recetas para hoy. ✨ Armar mi semana automáticamente Compra de la semana $0 de $70.000 Despensa 0 productos Nada por vencer 🔥 1 día seguido registrando 0 de 7 ✨ Primera semana armada 📝 7 días registrados 🔥 Racha de 3 días ❤️ 5 recetas favoritas 👩‍🍳 3 recetas revisadas 🥫 Despensa al día 📚 Primer libro de recetas LO QUE COMISTE ‹ Anterior Hoy Siguiente › Calorías 200 / 2295 kcal Proteínas 10 / 94 g Carbohidratos 20 / 337 g Grasas 4 / 64 g Fibra 2 g · Sodio sin dato Costo del día: ≥ $500 ≥ = falta el dato de algún alimento: el total real puede ser mayor. Qué te está faltando proteínas: faltan 84 g fibra: faltan 23 g calorías: faltan 2095 kcal Para subir proteínas sin gastar muchas calorías: Lentejas QA9C con precio, Quinoa QA9C sin precio, Zapallo QA9C regalado. + Agregar lo que comí 🎤 Dictar o escribir Registro del día Lentejas QA9C con precio Almuerzo · 100 g · 100 kcal · 5 g prot · $500 Quitar Quinoa QA9C sin precio Almuerzo · 100 g · 100 kcal · 5 g prot · precio desconocido Quitar"
+    },
+    "e13": {
+     "modal": "Agregar lo que comí Comida Desayuno Colación Entrada Almuerzo Ensalada Postre Once Snack Cena Lentejas QA9C con precio 100 g · 100 kcal · 5 g prot · $500 Quitar Zapallo QA9C regalado 100 g · 100 kcal · 5 g prot · $0 Quitar Esta comida: 200 kcal · $500 Tipo Alimento Receta Alimento Elige un alimento… Arroz QA9B inventario Lentejas QA9C con precio Quinoa QA9C sin precio Zapallo QA9C regalado Cantidad En gramos + Sumar a esta comida Cancelar Guardar comida",
+     "hoy": "Buenos días 👋 🔥 200 de 2295 kcal te quedan 2095 kcal 💪 10/94 Proteína 🍚 20/337 Carbohidratos 🏃 0 Movimiento Toca un círculo chico para verlo en grande. Proteína en cada comida ayuda a cuidar el músculo mientras bajas de peso. Gastado hoy en comida $500 de $10.000 al día Lun Mar Mié Jue Vie Sáb Dom tope diario Del plan $0 Extra $500 Plan de hoy $0 te quedan $9.500 Se calcula con lo que anotas que comiste, a los precios de tu lista. Lo que no está en tu plan de hoy cuenta como extra. Hoy en tu plan · Lunes Ver semana Todavía no hay recetas para hoy. ✨ Armar mi semana automáticamente Compra de la semana $0 de $70.000 Despensa 0 productos Nada por vencer 🔥 1 día seguido registrando 0 de 7 ✨ Primera semana armada 📝 7 días registrados 🔥 Racha de 3 días ❤️ 5 recetas favoritas 👩‍🍳 3 recetas revisadas 🥫 Despensa al día 📚 Primer libro de recetas LO QUE COMISTE ‹ Anterior Hoy Siguiente › Calorías 200 / 2295 kcal Proteínas 10 / 94 g Carbohidratos 20 / 337 g Grasas 4 / 64 g Fibra 2 g · Sodio sin dato Costo del día: $500 ≥ = falta el dato de algún alimento: el total real puede ser mayor. Qué te está faltando proteínas: faltan 84 g fibra: faltan 23 g calorías: faltan 2095 kcal Para subir proteínas sin gastar muchas calorías: Lentejas QA9C con precio, Quinoa QA9C sin precio, Zapallo QA9C regalado. + Agregar lo que comí 🎤 Dictar o escribir Registro del día Lentejas QA9C con precio Almuerzo · 100 g · 100 kcal · 5 g prot · $500 Quitar Zapallo QA9C regalado Almuerzo · 100 g · 100 kcal · 5 g prot · $0 Quitar"
+    },
+    "f13": {
+     "est": "Semana completa (todo el hogar) ≥ $1.000 ",
+     "pres": "Costo del plan ≥ $1.000 "
+    },
+    "g13": {
+     "dia": "Lunes 200 / 2295 kcal · $500 ↻ 🍲 Almuerzo Lentejas QA9C 1 porción(es) · 0 min · 100 kcal · $500 Cambiar 🍲 Cena Zapallo QA9C 1 porción(es) · 0 min · 100 kcal · $0 Cambiar",
+     "est": "Semana completa (todo el hogar) $500 ",
+     "pres": "Costo del plan $500 "
+    },
+    "a14": {
+     "semana": {
+      "estado": "excede",
+      "exceso": 3000,
+      "total": 43000,
+      "sub": "Presupuesto $40.000 a la semana",
+      "txt": "💰 Menú simple de menor costo para tus metas estimadas 📋 Diario y semanal: qué como, proteína y costo Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Además, la compra supera tu máximo en al menos $3.000: no encontré un plan adecuado dentro de tu presupuesto con esta búsqueda (no es prueba de que no exista). Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína Tu semana Lun 4 ● 22% Mar 5 ● 22% Mié 6 ● 22% Jue 7 ● 22% Vie 8 ● 22% Sáb 9 ● 22% Dom 10 ● 22% ● comidas · % de tu meta de calorías · 🏃 hiciste deporte · ◌ te toca Día elegido Semana Quincena Mes ↻ Varios días Lunes 504 / 2295 kcal · $700 ↻ 🍲 Almuerzo Plato QA 1 porción(es) · 0 min · 504 kcal · $700 Cambiar Actividad de la semana Anotar Lun · Mar · Mié · Jue · Vie · Sáb · Dom · Sin sesiones anotadas esta semana · arma tu rutina en Deporte. Íconos suaves = lo que toca según tu rutina. Presupuesto semanal Cambiar $43.000 de $40.000 Lo pagado esta semana más lo que falta comprar (envases completos, sin lo que ya tienes en la Despensa). Máximo de la semana $40.000 Pagado (confirmado) $30.000 Marcado como comp"
+     },
+     "compras": {
+      "estado": "excede",
+      "exceso": 3000,
+      "total": 43000,
+      "sub": "",
+      "txt": "Lista de compras Mi semana 1 productos por comprar · comprando cada cosa donde sale más barato: $5.000 de $40.000 Lo pagado más lo pendiente supera tu máximo en $3.000 Máximo de la semana $40.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $8.000 Por comprar (pendiente) $5.000 Total comprometido $43.000 Exceso $3.000 Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Además, la compra supera tu máximo en al menos $3.000: no encontré un plan adecuado dentro de tu presupuesto con esta búsqueda (no es prueba de que no exista). Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína Comprado: 0 de 1. Lo que marques pasa a tu Despensa. 💳 Ya pagué lo pendiente: anotar cuánto pagué 📤 Compartir lista 🖨 Imprimir 🍞 PANADERÍA Y CEREALES Arroz blanco QA 980 g por comprar · 1 envase(s) en Feria (prom. Temuco) · sobran 20 g $5.000 Comprado ✕ 📝 OTROS PRODUCTOS + Agregar Lo que necesites fuera del plan (detergente, pan para la once…). No suma al presupuesto porque no tiene precio. 🛍 Buscar productos de supermercado online"
+     },
+     "presupuesto": {
+      "estado": "excede",
+      "exceso": 3000,
+      "total": 43000,
+      "sub": "",
+      "txt": "‹ Mi semana 💰 Esta semana Máximo semanal $40.000 Reserva (0%) $0 Presupuesto operativo (sin la reserva) $40.000 Costo del plan $4.900 Gastado (desde el lunes 04/01) $30.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $8.000 Se cuenta como gasto comprometido hasta que anotes su pago. Si ya lo anotaste como gasto (sin boleta), indícalo aquí para no contarlo dos veces. Por comprar (pendiente, estimado) $5.000 Saldo disponible $-3.000 Lo pagado más lo pendiente supera tu máximo en $3.000. Marca en la lista lo que ya compraste para no contarlo dos veces. + Anotar gasto Cambiar máximo Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Además, la compra supera tu máximo en al menos $3.000: no encontré un plan adecuado dentro de tu presupuesto con esta búsqueda (no es prueba de que no exista). Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína ‹ 🗓 Presupuesto de enero 2027 › Monto del mes $ Reserva % Sin presupuesto para enero 2027. Escribe cuánto tienes para ese mes: lo repartimos por día y por semana con las fechas reales. 🧾 Panel de la semana C"
+     },
+     "estad": "Presupuesto semanal: $40",
+     "inicio": "Compra de la semana $5.000 con lo ya pagado y comprometido: $43.000 de $40.000 · supera en $3.000",
+     "diario": "Gastado hoy en comida $0 de $5.714 al día Lun Mar Mié Jue Vie Sáb Dom tope diario Del plan $0 Extra $0 Plan de hoy $700 la semana ya supera tu máximo en $3.000 (lo pagado, comprometido y por comprar) Se calcula con lo que anotas que comiste, a los precios de tu lista. Lo que no está en tu plan de hoy cuenta como extra.",
+     "resumen": {
+      "exceso": 3000,
+      "semana": "Esta semana: $4.900 "
+     },
+     "menuBarato": {
+      "estado": "no_confirmado",
+      "exceso": 3000,
+      "total": 43000
+     },
+     "menuTienda": {
+      "estado": "no_confirmado",
+      "exceso": 3000,
+      "total": 43000
+     }
+    },
+    "b14": {
+     "semana": {
+      "estado": "excede",
+      "exceso": 43000,
+      "total": 43000,
+      "sub": "Presupuesto $0 a la semana",
+      "txt": "💰 Menú simple de menor costo para tus metas estimadas 📋 Diario y semanal: qué como, proteína y costo Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Además, la compra supera tu máximo en al menos $43.000: no encontré un plan adecuado dentro de tu presupuesto con esta búsqueda (no es prueba de que no exista). Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína Tu semana Lun 4 ● 22% Mar 5 ● 22% Mié 6 ● 22% Jue 7 ● 22% Vie 8 ● 22% Sáb 9 ● 22% Dom 10 ● 22% ● comidas · % de tu meta de calorías · 🏃 hiciste deporte · ◌ te toca Día elegido Semana Quincena Mes ↻ Varios días Lunes 504 / 2295 kcal · $700 ↻ 🍲 Almuerzo Plato QA 1 porción(es) · 0 min · 504 kcal · $700 Cambiar Actividad de la semana Anotar Lun · Mar · Mié · Jue · Vie · Sáb · Dom · Sin sesiones anotadas esta semana · arma tu rutina en Deporte. Íconos suaves = lo que toca según tu rutina. Presupuesto semanal Cambiar $43.000 de $0 Lo pagado esta semana más lo que falta comprar (envases completos, sin lo que ya tienes en la Despensa). Máximo de la semana $0 Pagado (confirmado) $30.000 Marcado como comprado sin "
+     },
+     "compras": {
+      "estado": "excede",
+      "exceso": 43000,
+      "total": 43000,
+      "sub": "",
+      "txt": "Lista de compras Mi semana 1 productos por comprar · comprando cada cosa donde sale más barato: $5.000 de $0 Lo pagado más lo pendiente supera tu máximo en $43.000 Máximo de la semana $0 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $8.000 Por comprar (pendiente) $5.000 Total comprometido $43.000 Exceso $43.000 Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Además, la compra supera tu máximo en al menos $43.000: no encontré un plan adecuado dentro de tu presupuesto con esta búsqueda (no es prueba de que no exista). Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína Comprado: 0 de 1. Lo que marques pasa a tu Despensa. 💳 Ya pagué lo pendiente: anotar cuánto pagué 📤 Compartir lista 🖨 Imprimir 🍞 PANADERÍA Y CEREALES Arroz blanco QA 980 g por comprar · 1 envase(s) en Feria (prom. Temuco) · sobran 20 g $5.000 Comprado ✕ 📝 OTROS PRODUCTOS + Agregar Lo que necesites fuera del plan (detergente, pan para la once…). No suma al presupuesto porque no tiene precio. 🛍 Buscar productos de supermercado online"
+     },
+     "presupuesto": {
+      "estado": "excede",
+      "exceso": 43000,
+      "total": 43000,
+      "sub": "",
+      "txt": "‹ Mi semana 💰 Esta semana Máximo semanal $0 Reserva (0%) $0 Presupuesto operativo (sin la reserva) $0 Costo del plan $4.900 Gastado (desde el lunes 04/01) $30.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $8.000 Se cuenta como gasto comprometido hasta que anotes su pago. Si ya lo anotaste como gasto (sin boleta), indícalo aquí para no contarlo dos veces. Por comprar (pendiente, estimado) $5.000 Saldo disponible $-43.000 Lo pagado más lo pendiente supera tu máximo en $43.000. Marca en la lista lo que ya compraste para no contarlo dos veces. + Anotar gasto Cambiar máximo Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Además, la compra supera tu máximo en al menos $43.000: no encontré un plan adecuado dentro de tu presupuesto con esta búsqueda (no es prueba de que no exista). Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína ‹ 🗓 Presupuesto de enero 2027 › Monto del mes $ Reserva % Sin presupuesto para enero 2027. Escribe cuánto tienes para ese mes: lo repartimos por día y por semana con las fechas reales. 🧾 Panel de la semana Compra e"
+     },
+     "estad": "Presupuesto semanal: $0",
+     "inicio": "Compra de la semana $5.000 con lo ya pagado y comprometido: $43.000 de $0 · supera en $43.000",
+     "diario": "Gastado hoy en comida $0 Lun Mar Mié Jue Vie Sáb Dom Del plan $0 Extra $0 Plan de hoy $700 la semana ya supera tu máximo en $43.000 (lo pagado, comprometido y por comprar) Se calcula con lo que anotas que comiste, a los precios de tu lista. Lo que no está en tu plan de hoy cuenta como extra.",
+     "resumen": {
+      "exceso": 43000,
+      "semana": "Esta semana: $4.900 "
+     },
+     "menuBarato": {
+      "estado": "no_confirmado",
+      "exceso": 43000,
+      "total": 43000
+     },
+     "menuTienda": {
+      "estado": "no_confirmado",
+      "exceso": 43000,
+      "total": 43000
+     }
+    },
+    "c14": {
+     "semana": {
+      "sinTarjeta": true,
+      "sub": "Sin límite de presupuesto",
+      "txt": "💰 Menú simple de menor costo para tus metas estimadas 📋 Diario y semanal: qué como, proteína y costo Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Tu semana Lun 4 ● 22% Mar 5 ● 22% Mié 6 ● 22% Jue 7 ● 22% Vie 8 ● 22% Sáb 9 ● 22% Dom 10 ● 22% ● comidas · % de tu meta de calorías · 🏃 hiciste deporte · ◌ te toca Día elegido Semana Quincena Mes ↻ Varios días Lunes 504 / 2295 kcal · $700 ↻ 🍲 Almuerzo Plato QA 1 porción(es) · 0 min · 504 kcal · $700 Cambiar Actividad de la semana Anotar Lun · Mar · Mié · Jue · Vie · Sáb · Dom · Sin sesiones anotadas esta semana · arma tu rutina en Deporte. Íconos suaves = lo que toca según tu rutina. Presupuesto semanal Cambiar $43.000 · sin límite Lo pagado esta semana más lo que falta comprar (envases completos, sin lo que ya tienes en la Despensa). Sin límite de presupuesto · 1 persona(s) · 1 comidas al día 🍽 Lo que se come esta semana vale ≈ $4.900 (costo consumido). Lo que sobra de los envases queda en tu Despensa. Ver lista de compras 📊 Estadísticas 💰 Presupuesto y gastos 🛟 Alimentos baratos con pro"
+     },
+     "compras": {
+      "sinTarjeta": true,
+      "sub": "",
+      "txt": "Lista de compras Mi semana 1 productos por comprar · comprando cada cosa donde sale más barato: $5.000 · sin límite Sin límite de presupuesto Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Comprado: 0 de 1. Lo que marques pasa a tu Despensa. 💳 Ya pagué lo pendiente: anotar cuánto pagué 📤 Compartir lista 🖨 Imprimir 🍞 PANADERÍA Y CEREALES Arroz blanco QA 980 g por comprar · 1 envase(s) en Feria (prom. Temuco) · sobran 20 g $5.000 Comprado ✕ 📝 OTROS PRODUCTOS + Agregar Lo que necesites fuera del plan (detergente, pan para la once…). No suma al presupuesto porque no tiene precio. 🛍 Buscar productos de supermercado online"
+     },
+     "presupuesto": {
+      "sinTarjeta": true,
+      "sub": "",
+      "txt": "‹ Mi semana 💰 Esta semana Máximo semanal sin límite Reserva (0%) no aplica (sin límite) Presupuesto operativo (sin la reserva) sin límite Costo del plan $4.900 Gastado (desde el lunes 04/01) $30.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $8.000 Se cuenta como gasto comprometido hasta que anotes su pago. Si ya lo anotaste como gasto (sin boleta), indícalo aquí para no contarlo dos veces. Por comprar (pendiente, estimado) $5.000 Sin límite: no hay saldo que calcular. + Anotar gasto Cambiar máximo Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo ‹ 🗓 Presupuesto de enero 2027 › Monto del mes $ Reserva % Sin presupuesto para enero 2027. Escribe cuánto tienes para ese mes: lo repartimos por día y por semana con las fechas reales. 🧾 Panel de la semana Compra estimada (pagas hoy) $5.000 Compra confirmada (marcada en la lista) $0 Gasto real (boletas y anotados) $30.000 Costo de consumo parte de los envases que se come esta semana (ya está dentro de la compra) $4.900 Sobrantes que quedan en casa $100 Inventario (despensa) "
+     },
+     "estad": "Presupuesto semanal: sin límite",
+     "inicio": "Compra de la semana $5.000 sin límite",
+     "diario": "Gastado hoy en comida $0 Lun Mar Mié Jue Vie Sáb Dom Del plan $0 Extra $0 Plan de hoy $700 Se calcula con lo que anotas que comiste, a los precios de tu lista. Lo que no está en tu plan de hoy cuenta como extra.",
+     "resumen": {
+      "exceso": 0,
+      "semana": "Esta semana: $4.900 "
+     },
+     "menuBarato": {
+      "estado": "no_confirmado",
+      "exceso": 0,
+      "total": 43000
+     },
+     "menuTienda": {
+      "estado": "no_confirmado",
+      "exceso": 0,
+      "total": 43000
+     }
+    },
+    "d14": {
+     "semana": {
+      "estado": "incompleta",
+      "exceso": 0,
+      "total": 38000,
+      "sub": "Presupuesto $40.000 a la semana",
+      "txt": "💰 Menú simple de menor costo para tus metas estimadas 📋 Diario y semanal: qué como, proteína y costo Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Tampoco podemos confirmar el presupuesto: faltan precios o la compra no se pudo calcular. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Tu semana Lun 4 ● 22% Mar 5 ● 22% Mié 6 ● 22% Jue 7 ● 22% Vie 8 ● 22% Sáb 9 ● 22% Dom 10 ● 22% ● comidas · % de tu meta de calorías · 🏃 hiciste deporte · ◌ te toca Día elegido Semana Quincena Mes ↻ Varios días Lunes 504 / 2295 kcal · precio desconocido ↻ 🍲 Almuerzo Plato QA 1 porción(es) · 0 min · 504 kcal · sin precio Cambiar Actividad de la semana Anotar Lun · Mar · Mié · Jue · Vie · Sáb · Dom · Sin sesiones anotadas esta semana · arma tu rutina en Deporte. Íconos suaves = lo que toca según tu rutina. Presupuesto semanal Cambiar ≥ $38.000 de $40.000 Lo pagado esta semana más lo que falta comprar (envases completos, sin lo que ya tienes en la Despensa). Máximo de la semana $40.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $8.000 Por comprar (pendiente) ≥ $0 Total comprometido ≥ "
+     },
+     "compras": {
+      "estado": "incompleta",
+      "exceso": 0,
+      "total": 38000,
+      "sub": "",
+      "txt": "Lista de compras Mi semana 1 productos por comprar · comprando cada cosa donde sale más barato: precio desconocido de $40.000 Estimación incompleta: falta el precio de 1 producto (te quedarían como mucho $2.000) Máximo de la semana $40.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $8.000 Por comprar (pendiente) ≥ $0 Total comprometido ≥ $38.000 Saldo ≤ $2.000 Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Tampoco podemos confirmar el presupuesto: faltan precios o la compra no se pudo calcular. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Comprado: 0 de 1. Lo que marques pasa a tu Despensa. 💳 Ya pagué lo pendiente: anotar cuánto pagué 1 producto(s) sin precio registrado. El total todavía está incompleto. 📤 Compartir lista 🖨 Imprimir 🍞 PANADERÍA Y CEREALES Arroz blanco QA 980 g por comprar · sin precio registrado — Comprado ✕ 📝 OTROS PRODUCTOS + Agregar Lo que necesites fuera del plan (detergente, pan para la once…). No suma al presupuesto porque no tiene precio. 🛍 Buscar productos de supermercado online"
+     },
+     "presupuesto": {
+      "estado": "incompleta",
+      "exceso": 0,
+      "total": 38000,
+      "sub": "",
+      "txt": "‹ Mi semana 💰 Esta semana Máximo semanal $40.000 Reserva (0%) $0 Presupuesto operativo (sin la reserva) $40.000 Costo del plan precio desconocido Gastado (desde el lunes 04/01) $30.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $8.000 Se cuenta como gasto comprometido hasta que anotes su pago. Si ya lo anotaste como gasto (sin boleta), indícalo aquí para no contarlo dos veces. Por comprar (pendiente, estimado) ≥ $0 Saldo disponible ≤ $2.000 Faltan precios en lo pendiente: el saldo real puede ser menor. Marca en la lista lo que ya compraste para no contarlo dos veces. + Anotar gasto Cambiar máximo Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Tampoco podemos confirmar el presupuesto: faltan precios o la compra no se pudo calcular. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo ‹ 🗓 Presupuesto de enero 2027 › Monto del mes $ Reserva % Sin presupuesto para enero 2027. Escribe cuánto tienes para ese mes: lo repartimos por día y por semana con las fechas reales. 🧾 Panel de la semana Compra estimada (pagas hoy) 1 producto(s) sin precio ≥ $0 Compra confirmada (marcad"
+     },
+     "estad": "Presupuesto semanal: $40",
+     "inicio": "Compra de la semana precio desconocido con lo ya pagado y comprometido: ≥ $38.000 de $40.000 · estimación incompleta",
+     "diario": "Gastado hoy en comida $0 de $5.714 al día Lun Mar Mié Jue Vie Sáb Dom tope diario Del plan $0 Extra $0 Plan de hoy precio desconocido te quedan como mucho $2.000 en la semana Se calcula con lo que anotas que comiste, a los precios de tu lista. Lo que no está en tu plan de hoy cuenta como extra.",
+     "resumen": {
+      "exceso": 0,
+      "semana": "Esta semana: precio desconocido "
+     },
+     "menuBarato": {
+      "estado": "no_confirmado",
+      "exceso": 3000,
+      "total": 43000
+     },
+     "menuTienda": {
+      "estado": "no_confirmado",
+      "exceso": 3000,
+      "total": 43000
+     }
+    },
+    "e14": {
+     "semana": {
+      "estado": "dentro",
+      "exceso": 0,
+      "total": 38000,
+      "sub": "Presupuesto $40.000 a la semana",
+      "txt": "💰 Menú simple de menor costo para tus metas estimadas 📋 Diario y semanal: qué como, proteína y costo Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Tu semana Lun 4 ● 22% Mar 5 ● 22% Mié 6 ● 22% Jue 7 ● 22% Vie 8 ● 22% Sáb 9 ● 22% Dom 10 ● 22% ● comidas · % de tu meta de calorías · 🏃 hiciste deporte · ◌ te toca Día elegido Semana Quincena Mes ↻ Varios días Lunes 504 / 2295 kcal · $0 ↻ 🍲 Almuerzo Plato QA 1 porción(es) · 0 min · 504 kcal · $0 Cambiar Actividad de la semana Anotar Lun · Mar · Mié · Jue · Vie · Sáb · Dom · Sin sesiones anotadas esta semana · arma tu rutina en Deporte. Íconos suaves = lo que toca según tu rutina. Presupuesto semanal Cambiar $38.000 de $40.000 Lo pagado esta semana más lo que falta comprar (envases completos, sin lo que ya tienes en la Despensa). Máximo de la semana $40.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $8.000 Por comprar (pendiente) $0 Total comprometido $38.000 Saldo $2.000 Pagado más pendiente dentro de tu máximo · te quedan $2.000 · 1 persona(s) · 1 comidas al día 🍽 Lo"
+     },
+     "compras": {
+      "estado": "dentro",
+      "exceso": 0,
+      "total": 38000,
+      "sub": "",
+      "txt": "Lista de compras Mi semana 1 productos por comprar · comprando cada cosa donde sale más barato: $0 de $40.000 Pagado más pendiente dentro de tu máximo · te quedan $2.000 Máximo de la semana $40.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $8.000 Por comprar (pendiente) $0 Total comprometido $38.000 Saldo $2.000 Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Comprado: 0 de 1. Lo que marques pasa a tu Despensa. 📤 Compartir lista 🖨 Imprimir 🍞 PANADERÍA Y CEREALES Arroz blanco QA 980 g por comprar · 1 envase(s) en Feria (prom. Temuco) · sobran 20 g $0 Comprado ✕ 📝 OTROS PRODUCTOS + Agregar Lo que necesites fuera del plan (detergente, pan para la once…). No suma al presupuesto porque no tiene precio. 🛍 Buscar productos de supermercado online"
+     },
+     "presupuesto": {
+      "estado": "dentro",
+      "exceso": 0,
+      "total": 38000,
+      "sub": "",
+      "txt": "‹ Mi semana 💰 Esta semana Máximo semanal $40.000 Reserva (0%) $0 Presupuesto operativo (sin la reserva) $40.000 Costo del plan $0 Gastado (desde el lunes 04/01) $30.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $8.000 Se cuenta como gasto comprometido hasta que anotes su pago. Si ya lo anotaste como gasto (sin boleta), indícalo aquí para no contarlo dos veces. Por comprar (pendiente, estimado) $0 Saldo disponible $2.000 Saldo = máximo − pagado − pendiente. Marca en la lista lo que ya compraste para no contarlo dos veces. + Anotar gasto Cambiar máximo Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo ‹ 🗓 Presupuesto de enero 2027 › Monto del mes $ Reserva % Sin presupuesto para enero 2027. Escribe cuánto tienes para ese mes: lo repartimos por día y por semana con las fechas reales. 🧾 Panel de la semana Compra estimada (pagas hoy) $0 Compra confirmada (marcada en la lista) $0 Gasto real (boletas y anotados) $30.000 Costo de consumo parte de los envases que se come esta semana (ya está dentro de la compra) $0 Sobrantes "
+     },
+     "estad": "Presupuesto semanal: $40",
+     "inicio": "Compra de la semana $0 con lo ya pagado y comprometido: $38.000 de $40.000",
+     "diario": "Gastado hoy en comida $0 de $5.714 al día Lun Mar Mié Jue Vie Sáb Dom tope diario Del plan $0 Extra $0 Plan de hoy $0 te quedan $2.000 en la semana Se calcula con lo que anotas que comiste, a los precios de tu lista. Lo que no está en tu plan de hoy cuenta como extra.",
+     "resumen": {
+      "exceso": 0,
+      "semana": "Esta semana: $0 "
+     },
+     "menuBarato": {
+      "estado": "no_confirmado",
+      "exceso": 3000,
+      "total": 43000
+     },
+     "menuTienda": {
+      "estado": "no_confirmado",
+      "exceso": 3000,
+      "total": 43000
+     }
+    },
+    "f14": {
+     "semana": {
+      "estado": "excede",
+      "exceso": 300,
+      "total": 40300,
+      "sub": "Presupuesto $40.000 a la semana",
+      "txt": "💰 Menú simple de menor costo para tus metas estimadas 📋 Diario y semanal: qué como, proteína y costo Plan incompleto 🩺 Plan incompleto: 6 días sin plan. No lo apruebo como semana completa; completa los espacios vacíos o vuelve a armar. Además, la compra supera tu máximo en al menos $300. 6 días de la semana sin plan: los promedios los cuentan (no se ocultan). 12 comidas de la semana sin plan. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína Tu semana Lun 4 ●● 31% Mar 5 · — Mié 6 · — Jue 7 · — Vie 8 · — Sáb 9 · — Dom 10 · — ● comidas · % de tu meta de calorías · 🏃 hiciste deporte · ◌ te toca Día elegido Semana Quincena Mes ↻ Varios días Lunes 720 / 2295 kcal · $1.000 ↻ 🍲 Almuerzo Arroz QA9B del almuerzo 1 porción(es) · 0 min · 360 kcal · $500 Cambiar 🍲 Cena Arroz QA9B de la cena 1 porción(es) · 0 min · 360 kcal · $500 Cambiar Actividad de la semana Anotar Lun · Mar · Mié · Jue · Vie · Sáb · Dom · Sin sesiones anotadas esta semana · arma tu rutina en Deporte. Íconos suaves = lo que toca según tu rutina. Presupuesto semanal Cambiar $40.300 de $40.000 Lo pagado esta semana más lo que falta comprar (envases completos, sin lo q"
+     },
+     "compras": {
+      "estado": "excede",
+      "exceso": 300,
+      "total": 40300,
+      "sub": "",
+      "txt": "Lista de compras Mi semana 1 productos por comprar · comprando cada cosa donde sale más barato: $500 de $40.000 Lo pagado más lo pendiente supera tu máximo en $300 Máximo de la semana $40.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $9.800 Por comprar (pendiente) $500 Total comprometido $40.300 Exceso $300 Tienes Arroz QA9B inventario en la despensa sin cantidad: no lo descuento (podría no alcanzar). Anota cuánto tienes en Despensa o quítalo de la lista si ya te alcanza. Plan incompleto 🩺 Plan incompleto: 6 días sin plan. No lo apruebo como semana completa; completa los espacios vacíos o vuelve a armar. Además, la compra supera tu máximo en al menos $300. 6 días de la semana sin plan: los promedios los cuentan (no se ocultan). 12 comidas de la semana sin plan. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína Comprado: 0 de 1. Lo que marques pasa a tu Despensa. 💳 Ya pagué lo pendiente: anotar cuánto pagué 📤 Compartir lista 🖨 Imprimir 🍞 PANADERÍA Y CEREALES Arroz QA9B inventario tienes algo en casa (sin cantidad) · 100 g por comprar · 1 envase(s) en Jumbo $500 Comprado ✕ 📝 OTROS PRODUCTOS + Agregar"
+     },
+     "presupuesto": {
+      "estado": "excede",
+      "exceso": 300,
+      "total": 40300,
+      "sub": "",
+      "txt": "‹ Mi semana 💰 Esta semana Máximo semanal $40.000 Reserva (0%) $0 Presupuesto operativo (sin la reserva) $40.000 Costo del plan $1.000 Gastado (desde el lunes 04/01) $30.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $9.800 Se cuenta como gasto comprometido hasta que anotes su pago. Si ya lo anotaste como gasto (sin boleta), indícalo aquí para no contarlo dos veces. Por comprar (pendiente, estimado) $500 Saldo disponible $-300 Lo pagado más lo pendiente supera tu máximo en $300. Marca en la lista lo que ya compraste para no contarlo dos veces. + Anotar gasto Cambiar máximo Plan incompleto 🩺 Plan incompleto: 6 días sin plan. No lo apruebo como semana completa; completa los espacios vacíos o vuelve a armar. Además, la compra supera tu máximo en al menos $300. 6 días de la semana sin plan: los promedios los cuentan (no se ocultan). 12 comidas de la semana sin plan. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína ‹ 🗓 Presupuesto de enero 2027 › Monto del mes $ Reserva % Sin presupuesto para enero 2027. Escribe cuánto tienes para ese mes: lo repartimos por día y por semana con las fechas reales. 🧾 Panel d"
+     },
+     "estad": "Presupuesto semanal: $40",
+     "inicio": "Compra de la semana $500 con lo ya pagado y comprometido: $40.300 de $40.000 · supera en $300",
+     "diario": "Gastado hoy en comida $0 de $5.714 al día Lun Mar Mié Jue Vie Sáb Dom tope diario Del plan $0 Extra $0 Plan de hoy $1.000 la semana ya supera tu máximo en $300 (lo pagado, comprometido y por comprar) Se calcula con lo que anotas que comiste, a los precios de tu lista. Lo que no está en tu plan de hoy cuenta como extra.",
+     "resumen": {
+      "exceso": 300,
+      "semana": "Esta semana: $500 "
+     },
+     "menuBarato": {
+      "estado": "no_confirmado",
+      "exceso": 300,
+      "total": 40300
+     },
+     "menuTienda": {
+      "estado": "no_confirmado",
+      "exceso": 300,
+      "total": 40300
+     }
+    },
+    "g14": {
+     "semana": {
+      "estado": "dentro",
+      "exceso": 0,
+      "total": 39800,
+      "sub": "Presupuesto $40.000 a la semana",
+      "txt": "💰 Menú simple de menor costo para tus metas estimadas 📋 Diario y semanal: qué como, proteína y costo Plan incompleto 🩺 Plan incompleto: 6 días sin plan. No lo apruebo como semana completa; completa los espacios vacíos o vuelve a armar. 6 días de la semana sin plan: los promedios los cuentan (no se ocultan). 12 comidas de la semana sin plan. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Tu semana Lun 4 ●● 31% Mar 5 · — Mié 6 · — Jue 7 · — Vie 8 · — Sáb 9 · — Dom 10 · — ● comidas · % de tu meta de calorías · 🏃 hiciste deporte · ◌ te toca Día elegido Semana Quincena Mes ↻ Varios días Lunes 720 / 2295 kcal · $1.000 ↻ 🍲 Almuerzo Arroz QA9B del almuerzo 1 porción(es) · 0 min · 360 kcal · $500 Cambiar 🍲 Cena Arroz QA9B de la cena 1 porción(es) · 0 min · 360 kcal · $500 Cambiar Actividad de la semana Anotar Lun · Mar · Mié · Jue · Vie · Sáb · Dom · Sin sesiones anotadas esta semana · arma tu rutina en Deporte. Íconos suaves = lo que toca según tu rutina. Presupuesto semanal Cambiar $39.800 de $40.000 Lo pagado esta semana más lo que falta comprar (envases completos, sin lo que ya tienes en la Despensa). Máximo de la semana $40.000 Pagado (confirmado) $30.00"
+     },
+     "compras": {
+      "estado": "dentro",
+      "exceso": 0,
+      "total": 39800,
+      "sub": "",
+      "txt": "Lista de compras Mi semana 0 productos por comprar · 1 ya en casa · comprando cada cosa donde sale más barato: $0 de $40.000 Pagado más pendiente dentro de tu máximo · te quedan $200 Máximo de la semana $40.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $9.800 Por comprar (pendiente) $0 Total comprometido $39.800 Saldo $200 Tienes Arroz QA9B inventario en la despensa sin cantidad: no lo descuento (podría no alcanzar). Anota cuánto tienes en Despensa o quítalo de la lista si ya te alcanza. Plan incompleto 🩺 Plan incompleto: 6 días sin plan. No lo apruebo como semana completa; completa los espacios vacíos o vuelve a armar. 6 días de la semana sin plan: los promedios los cuentan (no se ocultan). 12 comidas de la semana sin plan. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Comprado: 0 de 0. Lo que marques pasa a tu Despensa. 📤 Compartir lista 🖨 Imprimir 🏠 YA LO TIENES EN CASA Arroz QA9B inventario necesitas 200 g · tienes 0 g no comprar 📝 OTROS PRODUCTOS + Agregar Lo que necesites fuera del plan (detergente, pan para la once…). No suma al presupuesto porque no tiene precio. 🛍 Buscar productos de supermercado online"
+     },
+     "presupuesto": {
+      "estado": "dentro",
+      "exceso": 0,
+      "total": 39800,
+      "sub": "",
+      "txt": "‹ Mi semana 💰 Esta semana Máximo semanal $40.000 Reserva (0%) $0 Presupuesto operativo (sin la reserva) $40.000 Costo del plan $1.000 Gastado (desde el lunes 04/01) $30.000 Pagado (confirmado) $30.000 Marcado como comprado sin pago anotado $9.800 Se cuenta como gasto comprometido hasta que anotes su pago. Si ya lo anotaste como gasto (sin boleta), indícalo aquí para no contarlo dos veces. Por comprar (pendiente, estimado) $0 Saldo disponible $200 Saldo = máximo − pagado − pendiente. Marca en la lista lo que ya compraste para no contarlo dos veces. + Anotar gasto Cambiar máximo Plan incompleto 🩺 Plan incompleto: 6 días sin plan. No lo apruebo como semana completa; completa los espacios vacíos o vuelve a armar. 6 días de la semana sin plan: los promedios los cuentan (no se ocultan). 12 comidas de la semana sin plan. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo ‹ 🗓 Presupuesto de enero 2027 › Monto del mes $ Reserva % Sin presupuesto para enero 2027. Escribe cuánto tienes para ese mes: lo repartimos por día y por semana con las fechas reales. 🧾 Panel de la semana Compra estimada (pagas hoy) $0 Compra confirmada (marcada en la lista) $0 Gasto real (bolet"
+     },
+     "estad": "Presupuesto semanal: $40",
+     "inicio": "Compra de la semana $0 con lo ya pagado y comprometido: $39.800 de $40.000",
+     "diario": "Gastado hoy en comida $0 de $5.714 al día Lun Mar Mié Jue Vie Sáb Dom tope diario Del plan $0 Extra $0 Plan de hoy $1.000 te quedan $200 en la semana Se calcula con lo que anotas que comiste, a los precios de tu lista. Lo que no está en tu plan de hoy cuenta como extra.",
+     "resumen": {
+      "exceso": 0,
+      "semana": "Esta semana: $0 en caja (≈ $0 al día; con lo que ya tienes, la comida vale $1.000) "
+     },
+     "menuBarato": {
+      "estado": "no_confirmado",
+      "exceso": 300,
+      "total": 40300
+     },
+     "menuTienda": {
+      "estado": "no_confirmado",
+      "exceso": 300,
+      "total": 40300
+     }
+    }
+   },
+   "ms": 106430
+  },
+  {
+   "id": "AUD10H-R14",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "AUD10H.17a (M32a) un «?» pegado a la cabeza de un ingrediente con lista: «arroz, salsa? (tomate)» y «arroz, arroz ? (cebolla)» con alergia al maní quedan DESCONOCIDOS (receta y alimento), nunca compatibles. Control: «arroz, salsa (tomate)» compatible",
+     "ok": true,
+     "detalle": {
+      "q1": {
+       "receta": "desconocido",
+       "alimento": "desconocida"
+      },
+      "q2": {
+       "receta": "desconocido",
+       "alimento": "desconocida"
+      },
+      "q3": {
+       "receta": "desconocido",
+       "alimento": "desconocida"
+      },
+      "ok": {
+       "receta": "compatible",
+       "alimento": "compatible"
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10H.17b (R21-NEW-03) el MISMO alimento con otro nombre (21 pares: maíz↔choclo, frutilla↔fresa, maní→cacahuate, cerdo→chancho, palta↔aguacate, huevo→egg, soya→soja…, con mayúsculas, tildes y plurales, y lo hecho de maíz: maicena, humitas) es INCOMPATIBLE como alergia, exclusión de un integrante y «no me gusta»",
+     "ok": true,
+     "detalle": {
+      "malos": [],
+      "total": 63
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10H.17c (R21-NEW-03, controles) alimentos DISTINTOS con nombres parecidos siguen COMPATIBLES en las tres formas: maíz/arroz, papa/papaya, camote/papa, papa/camote, frutilla/frambuesa, piña/pepino, maní/almendra, cerdo/pollo, poroto/lenteja",
+     "ok": true,
+     "detalle": {
+      "malos": [],
+      "total": 27
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10H.17d (M33a, frases y varias restricciones) «choclo cremoso», «CHOCLO CREMOSO», «choclos cremosos», «pastel de choclo cremoso» y «sin choclo cremoso» con exclusión de maíz + alergia a la leche: incompatibles (tienen choclo). Control: «arroz, zanahoria» con las mismas dos restricciones, compatible",
+     "ok": true,
+     "detalle": {
+      "choclo cremoso": "incompatible",
+      "CHOCLO CREMOSO": "incompatible",
+      "choclos cremosos": "incompatible",
+      "pastel de choclo cremoso": "incompatible",
+      "sin choclo cremoso": "incompatible",
+      "ok": "compatible"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10H.17e-AB (M47a) base 100 g; sin conexión A corrige a 80 g y B consume 20 g fuera del plan; se sincroniza primero A: 60 g guardados, almacenados y disponibles en los dos equipos, también después de recargar (ni 80 ni 100)",
+     "ok": true,
+     "detalle": {
+      "a": {
+       "ok": true,
+       "aviso": ""
+      },
+      "b": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 20 g de Arroz QA10H (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+      },
+      "ini": {
+       "A": {
+        "guardada": 100,
+        "almacenada": 100,
+        "disponible": 100,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 100,
+        "almacenada": 100,
+        "disponible": 100,
+        "revisar": false
+       }
+      },
+      "sinRed": {
+       "A": {
+        "guardada": 80,
+        "almacenada": 100,
+        "disponible": 80,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 80,
+        "almacenada": 100,
+        "disponible": 80,
+        "revisar": false
+       }
+      },
+      "unidos": {
+       "A": {
+        "guardada": 60,
+        "almacenada": 60,
+        "disponible": 60,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 60,
+        "almacenada": 60,
+        "disponible": 60,
+        "revisar": false
+       }
+      },
+      "recargados": {
+       "A": {
+        "guardada": 60,
+        "almacenada": 60,
+        "disponible": 60,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 60,
+        "almacenada": 60,
+        "disponible": 60,
+        "revisar": false
+       }
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10H.17e-BA (M47a) base 100 g; sin conexión A corrige a 80 g y B consume 20 g fuera del plan; se sincroniza primero B: 60 g guardados, almacenados y disponibles en los dos equipos, también después de recargar (ni 80 ni 100)",
+     "ok": true,
+     "detalle": {
+      "a": {
+       "ok": true,
+       "aviso": ""
+      },
+      "b": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 20 g de Arroz QA10H (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+      },
+      "ini": {
+       "A": {
+        "guardada": 100,
+        "almacenada": 100,
+        "disponible": 100,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 100,
+        "almacenada": 100,
+        "disponible": 100,
+        "revisar": false
+       }
+      },
+      "sinRed": {
+       "A": {
+        "guardada": 80,
+        "almacenada": 100,
+        "disponible": 80,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 80,
+        "almacenada": 100,
+        "disponible": 80,
+        "revisar": false
+       }
+      },
+      "unidos": {
+       "A": {
+        "guardada": 60,
+        "almacenada": 60,
+        "disponible": 60,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 60,
+        "almacenada": 60,
+        "disponible": 60,
+        "revisar": false
+       }
+      },
+      "recargados": {
+       "A": {
+        "guardada": 60,
+        "almacenada": 60,
+        "disponible": 60,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 60,
+        "almacenada": 60,
+        "disponible": 60,
+        "revisar": false
+       }
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10H.17f (M47a, unión directa en los dos órdenes) uneVersiones con la copia corregida (80 g) y la consumida (20 g): 60 g guardados y 60 g disponibles en cualquier orden; las copias de entrada no se modifican",
+     "ok": true,
+     "detalle": {
+      "out": {
+       "AB": {
+        "guardada": 60,
+        "almacenada": null,
+        "disponible": 60,
+        "revisar": false
+       },
+       "BA": {
+        "guardada": 60,
+        "almacenada": null,
+        "disponible": 60,
+        "revisar": false
+       }
+      },
+      "intactos": true,
+      "A": 80,
+      "B": 80
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10H.17g-AB (M47a con historial) lote de 100 g; B consume 20 g y se sincroniza (los dos ven 80 g); sin conexión A corrige a 60 g y B consume otros 20 g; se sincroniza primero A: 40 g guardados, almacenados y disponibles en los dos equipos, también después de recargar (ni 60 ni 80)",
+     "ok": true,
+     "detalle": {
+      "b0": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 20 g de Arroz QA10H (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+      },
+      "a": {
+       "ok": true,
+       "aviso": ""
+      },
+      "b": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 20 g de Arroz QA10H (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+      },
+      "ini": {
+       "A": {
+        "guardada": 80,
+        "almacenada": 80,
+        "disponible": 80,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 80,
+        "almacenada": 80,
+        "disponible": 80,
+        "revisar": false
+       }
+      },
+      "sinRed": {
+       "A": {
+        "guardada": 60,
+        "almacenada": 80,
+        "disponible": 60,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 60,
+        "almacenada": 80,
+        "disponible": 60,
+        "revisar": false
+       }
+      },
+      "unidos": {
+       "A": {
+        "guardada": 40,
+        "almacenada": 40,
+        "disponible": 40,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 40,
+        "almacenada": 40,
+        "disponible": 40,
+        "revisar": false
+       }
+      },
+      "recargados": {
+       "A": {
+        "guardada": 40,
+        "almacenada": 40,
+        "disponible": 40,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 40,
+        "almacenada": 40,
+        "disponible": 40,
+        "revisar": false
+       }
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10H.17g-BA (M47a con historial) lote de 100 g; B consume 20 g y se sincroniza (los dos ven 80 g); sin conexión A corrige a 60 g y B consume otros 20 g; se sincroniza primero B: 40 g guardados, almacenados y disponibles en los dos equipos, también después de recargar (ni 60 ni 80)",
+     "ok": true,
+     "detalle": {
+      "b0": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 20 g de Arroz QA10H (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+      },
+      "a": {
+       "ok": true,
+       "aviso": ""
+      },
+      "b": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 20 g de Arroz QA10H (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+      },
+      "ini": {
+       "A": {
+        "guardada": 80,
+        "almacenada": 80,
+        "disponible": 80,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 80,
+        "almacenada": 80,
+        "disponible": 80,
+        "revisar": false
+       }
+      },
+      "sinRed": {
+       "A": {
+        "guardada": 60,
+        "almacenada": 80,
+        "disponible": 60,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 60,
+        "almacenada": 80,
+        "disponible": 60,
+        "revisar": false
+       }
+      },
+      "unidos": {
+       "A": {
+        "guardada": 40,
+        "almacenada": 40,
+        "disponible": 40,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 40,
+        "almacenada": 40,
+        "disponible": 40,
+        "revisar": false
+       }
+      },
+      "recargados": {
+       "A": {
+        "guardada": 40,
+        "almacenada": 40,
+        "disponible": 40,
+        "revisar": false
+       },
+       "B": {
+        "guardada": 40,
+        "almacenada": 40,
+        "disponible": 40,
+        "revisar": false
+       }
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10H.17h (M47a con historial, unión directa de tres vías) uneRegistro con la copia común (80 g, con el primer consumo), la corregida a 60 g y la del segundo consumo, en los dos órdenes: 40 g guardados y 40 g disponibles; las copias de entrada no se modifican",
+     "ok": true,
+     "detalle": {
+      "b0": true,
+      "L0": 80,
+      "out": {
+       "AB": {
+        "guardada": 40,
+        "almacenada": null,
+        "disponible": 40,
+        "revisar": false
+       },
+       "BA": {
+        "guardada": 40,
+        "almacenada": null,
+        "disponible": 40,
+        "revisar": false
+       }
+      },
+      "intactos": true,
+      "A": 60,
+      "B": 60
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10H.17i-ganaA (M47b) lote de 100 g sin vencimiento; sin conexión A cambia el lugar a «refri» con el formulario (el vencimiento queda vacío) y B el vencimiento a 2027-02-01; el desempate lo gana A: en los dos equipos lugar «refri», vence 2027-02-01 y 100 g, también después de recargar",
+     "ok": false,
+     "detalle": {
+      "dev": {
+       "A": "ezzzzzzzz-qa10h-A",
+       "B": "e00000000-qa10h-B"
+      },
+      "a": {
+       "ok": true,
+       "aviso": ""
+      },
+      "b": {
+       "ok": true,
+       "aviso": ""
+      },
+      "ini": {
+       "A": {
+        "lugar": "despensa",
+        "vence": "AUSENTE",
+        "cant": 100,
+        "revisar": false
+       },
+       "B": {
+        "lugar": "despensa",
+        "vence": "AUSENTE",
+        "cant": 100,
+        "revisar": false
+       }
+      },
+      "sinRed": {
+       "A": {
+        "lugar": "refri",
+        "vence": null,
+        "cant": 100,
+        "revisar": false
+       },
+       "B": {
+        "lugar": "despensa",
+        "vence": "2027-02-01",
+        "cant": 100,
+        "revisar": false
+       }
+      },
+      "unidos": {
+       "A": {
+        "lugar": "refri",
+        "vence": null,
+        "cant": 100,
+        "revisar": false
+       },
+       "B": {
+        "lugar": "refri",
+        "vence": null,
+        "cant": 100,
+        "revisar": false
+       }
+      },
+      "recargados": {
+       "A": {
+        "lugar": "refri",
+        "vence": null,
+        "cant": 100,
+        "revisar": false
+       },
+       "B": {
+        "lugar": "refri",
+        "vence": null,
+        "cant": 100,
+        "revisar": false
+       }
+      },
+      "errores": []
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD10H.17i-ganaB (M47b) lote de 100 g sin vencimiento; sin conexión A cambia el lugar a «refri» con el formulario (el vencimiento queda vacío) y B el vencimiento a 2027-02-01; el desempate lo gana B: en los dos equipos lugar «refri», vence 2027-02-01 y 100 g, también después de recargar",
+     "ok": true,
+     "detalle": {
+      "dev": {
+       "A": "e00000000-qa10h-A",
+       "B": "ezzzzzzzz-qa10h-B"
+      },
+      "a": {
+       "ok": true,
+       "aviso": ""
+      },
+      "b": {
+       "ok": true,
+       "aviso": ""
+      },
+      "ini": {
+       "A": {
+        "lugar": "despensa",
+        "vence": "AUSENTE",
+        "cant": 100,
+        "revisar": false
+       },
+       "B": {
+        "lugar": "despensa",
+        "vence": "AUSENTE",
+        "cant": 100,
+        "revisar": false
+       }
+      },
+      "sinRed": {
+       "A": {
+        "lugar": "refri",
+        "vence": null,
+        "cant": 100,
+        "revisar": false
+       },
+       "B": {
+        "lugar": "despensa",
+        "vence": "2027-02-01",
+        "cant": 100,
+        "revisar": false
+       }
+      },
+      "unidos": {
+       "A": {
+        "lugar": "refri",
+        "vence": "2027-02-01",
+        "cant": 100,
+        "revisar": false
+       },
+       "B": {
+        "lugar": "refri",
+        "vence": "2027-02-01",
+        "cant": 100,
+        "revisar": false
+       }
+      },
+      "recargados": {
+       "A": {
+        "lugar": "refri",
+        "vence": "2027-02-01",
+        "cant": 100,
+        "revisar": false
+       },
+       "B": {
+        "lugar": "refri",
+        "vence": "2027-02-01",
+        "cant": 100,
+        "revisar": false
+       }
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10H.17j (M47b, unión directa de tres vías) uneRegistro con la copia común SIN vencimiento, la de A (lugar «refri», vencimiento vacío = null) y la de B (vence 2027-02-01), en los dos órdenes: lugar «refri», vence 2027-02-01 y 100 g; las copias de entrada no se modifican",
+     "ok": false,
+     "detalle": {
+      "formas": true,
+      "L0vence": "AUSENTE",
+      "Avence": null,
+      "out": {
+       "AB": {
+        "lugar": "refri",
+        "vence": null,
+        "cant": 100,
+        "revisar": false
+       },
+       "BA": {
+        "lugar": "refri",
+        "vence": "2027-02-01",
+        "cant": 100,
+        "revisar": false
+       }
+      },
+      "intactos": true
+     },
+     "clase": "FAIL"
+    }
+   ],
+   "actual": {
+    "a": {
+     "q1": {
+      "receta": "desconocido",
+      "alimento": "desconocida"
+     },
+     "q2": {
+      "receta": "desconocido",
+      "alimento": "desconocida"
+     },
+     "q3": {
+      "receta": "desconocido",
+      "alimento": "desconocida"
+     },
+     "ok": {
+      "receta": "compatible",
+      "alimento": "compatible"
+     }
+    },
+    "b": {
+     "maíz→choclo, sal|al": "incompatible",
+     "maíz→choclo, sal|ex": "incompatible",
+     "maíz→choclo, sal|dis": "incompatible",
+     "choclo→maíz, sal|al": "incompatible",
+     "choclo→maíz, sal|ex": "incompatible",
+     "choclo→maíz, sal|dis": "incompatible",
+     "Maíz→Choclo, sal|al": "incompatible",
+     "Maíz→Choclo, sal|ex": "incompatible",
+     "Maíz→Choclo, sal|dis": "incompatible",
+     "MAÍZ→choclos, sal|al": "incompatible",
+     "MAÍZ→choclos, sal|ex": "incompatible",
+     "MAÍZ→choclos, sal|dis": "incompatible",
+     "maices→choclo, sal|al": "incompatible",
+     "maices→choclo, sal|ex": "incompatible",
+     "maices→choclo, sal|dis": "incompatible",
+     "maíz→maicena, sal|al": "incompatible",
+     "maíz→maicena, sal|ex": "incompatible",
+     "maíz→maicena, sal|dis": "incompatible",
+     "choclo→humitas, sal|al": "incompatible",
+     "choclo→humitas, sal|ex": "incompatible",
+     "choclo→humitas, sal|dis": "incompatible",
+     "frutilla→fresa, sal|al": "incompatible",
+     "frutilla→fresa, sal|ex": "incompatible",
+     "frutilla→fresa, sal|dis": "incompatible",
+     "fresa→frutillas, sal|al": "incompatible",
+     "fresa→frutillas, sal|ex": "incompatible",
+     "fresa→frutillas, sal|dis": "incompatible",
+     "maní→cacahuate, sal|al": "incompatible",
+     "maní→cacahuate, sal|ex": "incompatible",
+     "maní→cacahuate, sal|dis": "incompatible",
+     "maní→peanut, sal|al": "incompatible",
+     "maní→peanut, sal|ex": "incompatible",
+     "maní→peanut, sal|dis": "incompatible",
+     "cerdo→chancho, sal|al": "incompatible",
+     "cerdo→chancho, sal|ex": "incompatible",
+     "cerdo→chancho, sal|dis": "incompatible",
+     "palta→aguacate, sal|al": "incompatible",
+     "palta→aguacate, sal|ex": "incompatible",
+     "palta→aguacate, sal|dis": "incompatible",
+     "aguacate→palta, sal|al": "incompatible",
+     "aguacate→palta, sal|ex": "incompatible",
+     "aguacate→palta, sal|dis": "incompatible",
+     "durazno→melocotón, sal|al": "incompatible",
+     "durazno→melocotón, sal|ex": "incompatible",
+     "durazno→melocotón, sal|dis": "incompatible",
+     "betarraga→remolacha, sal|al": "incompatible",
+     "betarraga→remolacha, sal|ex": "incompatible",
+     "betarraga→remolacha, sal|dis": "incompatible",
+     "camote→batata, sal|al": "incompatible",
+     "camote→batata, sal|ex": "incompatible",
+     "camote→batata, sal|dis": "incompatible",
+     "plátano→banana, sal|al": "incompatible",
+     "plátano→banana, sal|ex": "incompatible",
+     "plátano→banana, sal|dis": "incompatible",
+     "huevo→egg, sal|al": "incompatible",
+     "huevo→egg, sal|ex": "incompatible",
+     "huevo→egg, sal|dis": "incompatible",
+     "soya→soja, sal|al": "incompatible",
+     "soya→soja, sal|ex": "incompatible",
+     "soya→soja, sal|dis": "incompatible",
+     "sésamo→ajonjolí, sal|al": "incompatible",
+     "sésamo→ajonjolí, sal|ex": "incompatible",
+     "sésamo→ajonjolí, sal|dis": "incompatible"
+    },
+    "c": {
+     "maíz→arroz, sal|al": "compatible",
+     "maíz→arroz, sal|ex": "compatible",
+     "maíz→arroz, sal|dis": "compatible",
+     "papa→papaya, sal|al": "compatible",
+     "papa→papaya, sal|ex": "compatible",
+     "papa→papaya, sal|dis": "compatible",
+     "camote→papa, sal|al": "compatible",
+     "camote→papa, sal|ex": "compatible",
+     "camote→papa, sal|dis": "compatible",
+     "papa→camote, sal|al": "compatible",
+     "papa→camote, sal|ex": "compatible",
+     "papa→camote, sal|dis": "compatible",
+     "frutilla→frambuesa, sal|al": "compatible",
+     "frutilla→frambuesa, sal|ex": "compatible",
+     "frutilla→frambuesa, sal|dis": "compatible",
+     "piña→pepino, sal|al": "compatible",
+     "piña→pepino, sal|ex": "compatible",
+     "piña→pepino, sal|dis": "compatible",
+     "maní→almendra, sal|al": "compatible",
+     "maní→almendra, sal|ex": "compatible",
+     "maní→almendra, sal|dis": "compatible",
+     "cerdo→pollo, sal|al": "compatible",
+     "cerdo→pollo, sal|ex": "compatible",
+     "cerdo→pollo, sal|dis": "compatible",
+     "poroto→lenteja, sal|al": "compatible",
+     "poroto→lenteja, sal|ex": "compatible",
+     "poroto→lenteja, sal|dis": "compatible"
+    },
+    "d": {
+     "choclo cremoso": "incompatible",
+     "CHOCLO CREMOSO": "incompatible",
+     "choclos cremosos": "incompatible",
+     "pastel de choclo cremoso": "incompatible",
+     "sin choclo cremoso": "incompatible",
+     "ok": "compatible"
+    },
+    "eAB": {
+     "a": {
+      "ok": true,
+      "aviso": ""
+     },
+     "b": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 20 g de Arroz QA10H (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+     },
+     "ini": {
+      "A": {
+       "guardada": 100,
+       "almacenada": 100,
+       "disponible": 100,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 100,
+       "almacenada": 100,
+       "disponible": 100,
+       "revisar": false
+      }
+     },
+     "sinRed": {
+      "A": {
+       "guardada": 80,
+       "almacenada": 100,
+       "disponible": 80,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 80,
+       "almacenada": 100,
+       "disponible": 80,
+       "revisar": false
+      }
+     },
+     "unidos": {
+      "A": {
+       "guardada": 60,
+       "almacenada": 60,
+       "disponible": 60,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 60,
+       "almacenada": 60,
+       "disponible": 60,
+       "revisar": false
+      }
+     },
+     "recargados": {
+      "A": {
+       "guardada": 60,
+       "almacenada": 60,
+       "disponible": 60,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 60,
+       "almacenada": 60,
+       "disponible": 60,
+       "revisar": false
+      }
+     },
+     "errores": []
+    },
+    "eBA": {
+     "a": {
+      "ok": true,
+      "aviso": ""
+     },
+     "b": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 20 g de Arroz QA10H (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+     },
+     "ini": {
+      "A": {
+       "guardada": 100,
+       "almacenada": 100,
+       "disponible": 100,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 100,
+       "almacenada": 100,
+       "disponible": 100,
+       "revisar": false
+      }
+     },
+     "sinRed": {
+      "A": {
+       "guardada": 80,
+       "almacenada": 100,
+       "disponible": 80,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 80,
+       "almacenada": 100,
+       "disponible": 80,
+       "revisar": false
+      }
+     },
+     "unidos": {
+      "A": {
+       "guardada": 60,
+       "almacenada": 60,
+       "disponible": 60,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 60,
+       "almacenada": 60,
+       "disponible": 60,
+       "revisar": false
+      }
+     },
+     "recargados": {
+      "A": {
+       "guardada": 60,
+       "almacenada": 60,
+       "disponible": 60,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 60,
+       "almacenada": 60,
+       "disponible": 60,
+       "revisar": false
+      }
+     },
+     "errores": []
+    },
+    "f": {
+     "out": {
+      "AB": {
+       "guardada": 60,
+       "almacenada": null,
+       "disponible": 60,
+       "revisar": false
+      },
+      "BA": {
+       "guardada": 60,
+       "almacenada": null,
+       "disponible": 60,
+       "revisar": false
+      }
+     },
+     "intactos": true,
+     "A": 80,
+     "B": 80
+    },
+    "gAB": {
+     "b0": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 20 g de Arroz QA10H (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+     },
+     "a": {
+      "ok": true,
+      "aviso": ""
+     },
+     "b": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 20 g de Arroz QA10H (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+     },
+     "ini": {
+      "A": {
+       "guardada": 80,
+       "almacenada": 80,
+       "disponible": 80,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 80,
+       "almacenada": 80,
+       "disponible": 80,
+       "revisar": false
+      }
+     },
+     "sinRed": {
+      "A": {
+       "guardada": 60,
+       "almacenada": 80,
+       "disponible": 60,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 60,
+       "almacenada": 80,
+       "disponible": 60,
+       "revisar": false
+      }
+     },
+     "unidos": {
+      "A": {
+       "guardada": 40,
+       "almacenada": 40,
+       "disponible": 40,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 40,
+       "almacenada": 40,
+       "disponible": 40,
+       "revisar": false
+      }
+     },
+     "recargados": {
+      "A": {
+       "guardada": 40,
+       "almacenada": 40,
+       "disponible": 40,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 40,
+       "almacenada": 40,
+       "disponible": 40,
+       "revisar": false
+      }
+     },
+     "errores": []
+    },
+    "gBA": {
+     "b0": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 20 g de Arroz QA10H (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+     },
+     "a": {
+      "ok": true,
+      "aviso": ""
+     },
+     "b": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 20 g de Arroz QA10H (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+     },
+     "ini": {
+      "A": {
+       "guardada": 80,
+       "almacenada": 80,
+       "disponible": 80,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 80,
+       "almacenada": 80,
+       "disponible": 80,
+       "revisar": false
+      }
+     },
+     "sinRed": {
+      "A": {
+       "guardada": 60,
+       "almacenada": 80,
+       "disponible": 60,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 60,
+       "almacenada": 80,
+       "disponible": 60,
+       "revisar": false
+      }
+     },
+     "unidos": {
+      "A": {
+       "guardada": 40,
+       "almacenada": 40,
+       "disponible": 40,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 40,
+       "almacenada": 40,
+       "disponible": 40,
+       "revisar": false
+      }
+     },
+     "recargados": {
+      "A": {
+       "guardada": 40,
+       "almacenada": 40,
+       "disponible": 40,
+       "revisar": false
+      },
+      "B": {
+       "guardada": 40,
+       "almacenada": 40,
+       "disponible": 40,
+       "revisar": false
+      }
+     },
+     "errores": []
+    },
+    "h": {
+     "b0": true,
+     "L0": 80,
+     "out": {
+      "AB": {
+       "guardada": 40,
+       "almacenada": null,
+       "disponible": 40,
+       "revisar": false
+      },
+      "BA": {
+       "guardada": 40,
+       "almacenada": null,
+       "disponible": 40,
+       "revisar": false
+      }
+     },
+     "intactos": true,
+     "A": 60,
+     "B": 60
+    },
+    "iA": {
+     "dev": {
+      "A": "ezzzzzzzz-qa10h-A",
+      "B": "e00000000-qa10h-B"
+     },
+     "a": {
+      "ok": true,
+      "aviso": ""
+     },
+     "b": {
+      "ok": true,
+      "aviso": ""
+     },
+     "ini": {
+      "A": {
+       "lugar": "despensa",
+       "vence": "AUSENTE",
+       "cant": 100,
+       "revisar": false
+      },
+      "B": {
+       "lugar": "despensa",
+       "vence": "AUSENTE",
+       "cant": 100,
+       "revisar": false
+      }
+     },
+     "sinRed": {
+      "A": {
+       "lugar": "refri",
+       "vence": null,
+       "cant": 100,
+       "revisar": false
+      },
+      "B": {
+       "lugar": "despensa",
+       "vence": "2027-02-01",
+       "cant": 100,
+       "revisar": false
+      }
+     },
+     "unidos": {
+      "A": {
+       "lugar": "refri",
+       "vence": null,
+       "cant": 100,
+       "revisar": false
+      },
+      "B": {
+       "lugar": "refri",
+       "vence": null,
+       "cant": 100,
+       "revisar": false
+      }
+     },
+     "recargados": {
+      "A": {
+       "lugar": "refri",
+       "vence": null,
+       "cant": 100,
+       "revisar": false
+      },
+      "B": {
+       "lugar": "refri",
+       "vence": null,
+       "cant": 100,
+       "revisar": false
+      }
+     },
+     "errores": []
+    },
+    "iB": {
+     "dev": {
+      "A": "e00000000-qa10h-A",
+      "B": "ezzzzzzzz-qa10h-B"
+     },
+     "a": {
+      "ok": true,
+      "aviso": ""
+     },
+     "b": {
+      "ok": true,
+      "aviso": ""
+     },
+     "ini": {
+      "A": {
+       "lugar": "despensa",
+       "vence": "AUSENTE",
+       "cant": 100,
+       "revisar": false
+      },
+      "B": {
+       "lugar": "despensa",
+       "vence": "AUSENTE",
+       "cant": 100,
+       "revisar": false
+      }
+     },
+     "sinRed": {
+      "A": {
+       "lugar": "refri",
+       "vence": null,
+       "cant": 100,
+       "revisar": false
+      },
+      "B": {
+       "lugar": "despensa",
+       "vence": "2027-02-01",
+       "cant": 100,
+       "revisar": false
+      }
+     },
+     "unidos": {
+      "A": {
+       "lugar": "refri",
+       "vence": "2027-02-01",
+       "cant": 100,
+       "revisar": false
+      },
+      "B": {
+       "lugar": "refri",
+       "vence": "2027-02-01",
+       "cant": 100,
+       "revisar": false
+      }
+     },
+     "recargados": {
+      "A": {
+       "lugar": "refri",
+       "vence": "2027-02-01",
+       "cant": 100,
+       "revisar": false
+      },
+      "B": {
+       "lugar": "refri",
+       "vence": "2027-02-01",
+       "cant": 100,
+       "revisar": false
+      }
+     },
+     "errores": []
+    },
+    "j": {
+     "formas": true,
+     "L0vence": "AUSENTE",
+     "Avence": null,
+     "out": {
+      "AB": {
+       "lugar": "refri",
+       "vence": null,
+       "cant": 100,
+       "revisar": false
+      },
+      "BA": {
+       "lugar": "refri",
+       "vence": "2027-02-01",
+       "cant": 100,
+       "revisar": false
+      }
+     },
+     "intactos": true
+    }
+   },
+   "ms": 78768
+  }
+ ]
+}

@@ -3074,3 +3074,709 @@ mantiene el NO_APLICA de AUD2.4g).
   reales con datos sintéticos, siguiendo `qa/fase3/regresion_r14/auditoria_10/GUION_VALIDACION_MANUAL.md`, en un entorno de prueba
   aislado y sin datos reales de personas. Antes, subir `VERSION_APP` y repetir SW-R7 y VER-R12, para que los teléfonos carguen la
   versión probada.
+
+
+## 18. Auditoría 11: mandato de estabilización (hallazgos R22-AUD-01 … 13)
+
+Base auditada por ChatGPT:
+- código `aafe390` y evidencia `dec25d2`;
+- HTML `a0b37a5e8dafec8dfd715236966376beb73e24aa55f9a838feb3bc286f445609` (1.278.294 bytes);
+- comparación anterior: `3c5274c`, evidencia `18579e2`, HTML `13e8e3a2…`.
+
+Versión entregada:
+- rama `qa/fase-3-p0` (PR #4, **en borrador**);
+- HTML candidato final `0bb3de5f3de97aa7da9580ba9ecef21df0fcc396bb2b4938199c1f35dacd51f6` (1.316.193 bytes), commit `6b12c20`.
+  El HTML anterior de esta ronda (`46a49623…`, 1.314.112 bytes, commit `84bb440`) es el de la segunda pasada;
+- punto de restauración: rama `respaldo/antes-auditoria11` (= `19cc874`, código `aafe390`).
+
+Reglas del mandato que se respetaron:
+- no se fusionó, no se publicó, no se desplegó y no se tocó el PR #5. La autorización permanente de publicación (2026-12-14) **no** se
+  usó, porque este mandato lo prohíbe;
+- `PROTOCOLO_NUTRICIONAL` sigue en `null` y `PROTO_MINIMO_GLOBAL` sigue sin definirse;
+- no se cambiaron tolerancias; no se rebajó la suficiencia por precio; no hay metas ni déficit para perfiles protegidos;
+- sin funciones de producto nuevas. Lo nuevo es interno (motor común) o pruebas. D-R21-03 se mantiene: no existe «anular consumo»;
+- `app/datos/incrustados.js` y `app/datos/catalogo.json` sin cambios: `node scripts/integridad.mjs --verificar` → `"ok": true` antes
+  de cada commit;
+- solo datos sintéticos; ninguna credencial; servidor del repositorio sobre SQLite en memoria (no es D1);
+- se usan **exactamente** los IDs R22-AUD-01 … 13 del mandato. Los errores propios llevan IDs R22-NEW-xx;
+- ninguna prueba negativa antigua se quitó. Cada prueba histórica modificada está en
+  `qa/fase3/regresion_r14/auditoria_11/CAMBIOS_PRUEBAS_HISTORICAS.md`, con su diff;
+- la primera pasada de la regresión, con sus fallos, se conserva tal cual (`regresion_final/primera_pasada`).
+
+Método, el mismo para cada hallazgo:
+1. reproducir en `aafe390` antes de tocar código, con una sonda por hallazgo y lo esperado escrito a mano en su encabezado
+   (`auditoria_11/reproduccion/`);
+2. corregir la causa en el motor común, para todas las rutas que lo usan;
+3. prueba negativa (FAIL en `aafe390`, PASS en el candidato), control positivo y rutas;
+4. un mutante que deshace la corrección;
+5. regresión completa, comparada **comprobación por comprobación** (por ID), no solo por totales.
+
+Commits (todos en `qa/fase-3-p0`):
+
+| Commit | Contenido | Hallazgos |
+|---|---|---|
+| `fad9d4c` | Etapa 0: sondas y reproducción sobre `aafe390`; rama de restauración | todos |
+| `fd00530` | Etapa 1: pasos de receta, lote en disputa, gramos por evento, marca de fallo por acto, intención de borrado causal, versión rotada | 01, 02, 03, 09, 10, 12 |
+| `601964e` | Etapas 2 y 3: sello de la marca de fallo, P1, memoria de Explorar, pruebas 35–38, históricas más estrictas | 04–08, 09, 11, 13 |
+| `84bb440` | Tres regresiones propias encontradas por la primera pasada, corregidas (R22-NEW-01…03); pruebas B10h, B10i, D8a, A1j, E.26.2b | 08, 10, 13 |
+| `ce3e0bd` | Pruebas AUD11E (R21-AUD-16 en navegador real), mutante M116, CAMBIOS_PRUEBAS_HISTORICAS y segunda pasada parcial (cortada por el reinicio del contenedor) | 13, R21-16 |
+| `5022e40` | Segunda pasada completa, prueba D11c, mutantes M111c y M111d | 11, 13 |
+| `6b12c20` | Etapa 3: dos fallas nuevas de restauración corregidas (R22-NEW-08 y 09), versión r14, se quita `disputaLoteG` (M44v2), pruebas A1k, B9f y B10j–B10p, mutantes M109e, M110h–j, M111e y M111f, primera corrida de mutación | 01, 09, 10, 11, 12, 13 |
+| `b7ce742` | Sonda M91a sobre el mutante y registro de las pruebas cambiadas en la etapa 3 | 13 |
+| `7d60672` | Tercera pasada de la regresión completa sobre el HTML final | 13 |
+| (cierre) | Mutación final, registro §18, documentos y prompt de la auditoría siguiente | 13 |
+
+El HTML cambió por última vez en `6b12c20`. La tercera pasada y la mutación final son sobre ese HTML.
+
+### 18.1 Resumen por estado
+
+| ID | Prioridad | Título | Estado |
+|---|---|---|---|
+| R22-AUD-01 | P0 | Pasos de receta que agregan el alérgeno salen compatibles | CERRADO CON EVIDENCIA (motor y 7 rutas) |
+| R22-AUD-02 | P0 | Consumo en disputa contado como cocinado | CERRADO CON EVIDENCIA |
+| R22-AUD-03 | P0 | Un evento de 10 g acredita 100 g | CERRADO CON EVIDENCIA |
+| R22-AUD-04 | P1 | Explorar muestra un precio desconocido como $0 | CERRADO CON EVIDENCIA (+ D-R22-01 sobre cantidades menores a 3 g) |
+| R22-AUD-05 | P1 | Presupuesto sin configurar mostrado como «sin límite» | CERRADO CON EVIDENCIA |
+| R22-AUD-06 | P1 | Un recálculo fallido muestra montos guardados | CERRADO CON EVIDENCIA (mata M54) |
+| R22-AUD-07 | P1 | Nutrientes parciales exportados como totales | CERRADO CON EVIDENCIA |
+| R22-AUD-08 | P1 (P0 si factible por error) | Ventana vieja por dinero o stock | CERRADO CON EVIDENCIA (incluye la regresión propia R22-NEW-01) |
+| R22-AUD-09 | P0 | Marcas de fallo de dos pestañas se pisan | CERRADO CON EVIDENCIA en Chromium; Safari y teléfonos: PENDIENTE EXTERNO |
+| R22-AUD-10 | P0 | Intención de borrado confirmada por presencia en copia antigua | CERRADO CON EVIDENCIA en el entorno de prueba (incluye R22-NEW-02, 03, 08 y 09); D1 real: PENDIENTE EXTERNO |
+| R22-AUD-11 | P2 | Memoria de Explorar por identidad + largo | CERRADO CON EVIDENCIA en Chromium; teléfono físico: PENDIENTE EXTERNO |
+| R22-AUD-12 | P0 BLOQUEO | VERSION_APP y service worker sin rotar | CERRADO CON EVIDENCIA servido aislado (`aafe390` real frente al candidato; marca final r14); despliegue real: no hecho (prohibido) |
+| R22-AUD-13 | P2 | Calidad de la evidencia | CERRADO CON EVIDENCIA, salvo la reconciliación 12/9 frente a 13/8: falta la lista por ID del auditor (18.4) |
+
+«CERRADO CON EVIDENCIA» quiere decir que hay:
+- una prueba negativa que falla en `aafe390` y pasa en el candidato;
+- un control positivo;
+- las rutas listadas;
+- un mutante que se detecta.
+
+No quiere decir que la app esté terminada ni que se pueda publicar.
+
+### 18.2 Ficha por hallazgo
+
+Abreviaturas:
+- «base» = `aafe390`;
+- «candidato» = `6b12c20` (HTML `0bb3de5f…`, el final; 18.1);
+- «sonda» = `auditoria_11/reproduccion/sondas/<archivo>`, con su salida sobre la base en `reproduccion/salidas/*_aafe390.json`.
+
+Para cada prueba, «antes → después» es el resultado de la **tercera pasada** (la del HTML final):
+- `resultado_ronda14_antes.json` (base) frente a `resultado_ronda14.json` (candidato);
+- los dos en `auditoria_11/regresion_final/tercera_pasada/`. La primera y la segunda pasada se conservan (18.5).
+
+#### R22-AUD-01 — P0 — PASOS DE RECETA CON EL ALÉRGENO SALEN COMPATIBLES
+- **Reproducido en la base** (sonda `r22_01.js`, integración completa): adulto con alergia a leche, «Crema de zanahoria».
+  - Las 4 frases del auditor salen «compatible» en el motor y en Explorar: «Agrega leche espesa.», «Agrega crema espesa.», «No remuevas
+    agrega leche.» y «Cocina sin sal agrega leche.».
+  - Lo mismo con añade, vierte, incorpora y mezcla, y con el diminutivo «lechita».
+- **Causa raíz comprobada:**
+  - la negación tapaba las 3 palabras siguientes, fuera cual fuera la acción negada («No remuevas agrega leche»);
+  - una palabra de textura («espesa», «crema») se leía siempre como resultado de la preparación, también cuando era el objeto de «agrega»;
+  - las reglas de desambiguación de productos («choclo cremoso») se aplicaban a los pasos aunque el producto no estuviera declarado.
+- **Corrección (motor común, `compatibilidad` y lo que usa):**
+  - **alcance local de la negación:** solo niega la acción que la sigue, hasta una coma o un verbo nuevo;
+  - **acción que rige la palabra:** `rigePaso` toma la acción más cercana en su frase («agrega», «resultado», otra);
+  - **textura** solo como resultado («hasta formar una crema espesa»), nunca como objeto de agregar;
+  - **diminutivos:** el diminutivo de la misma palabra cuenta como ella;
+  - **«quita» y «saca»** ya no son negaciones;
+  - **productos en los pasos:** se leen como producto solo si están declarados en los ingredientes (`desambiguaPaso`, marca «§nd»);
+  - **pasos ilegibles:** un paso que no es texto, o una lista que no es lista, deja la receta «sin confirmar».
+  - No es una lista de frases: es la regla de acción, objeto y alcance.
+- **Diferencial sobre los datos reales:** 1.560 recetas × 9 hogares: 0 cambios de estado (commit `fd00530`).
+- **Pruebas:** AUD11.A1a–A1g y A1j (35_auditoria11a.mjs). FAIL → PASS: A1a–A1g, las siete. A1b también fallaba en la base, porque
+  aprobaba «Agrega leche de coco.» sin declararla.
+  - A1b (controles): «No agregar leche.», «Agrega agua.» y «Tritura hasta formar una crema espesa.» se aprueban. «Agrega leche de coco.»
+    sin declarar no se aprueba; con «Leche de coco QA22» declarada (coco, agua), sí.
+  - A1j (M33a): el producto declarado nombrado de otra forma («choclo estilo crema») se aprueba, y sin declararlo no.
+  - A1k (escrita en la etapa 3 porque el mutante M101c **sobrevivió** a la primera corrida de mutación; 18.6): con alergia al trigo y
+    un alimento «Choclo QA22» declarado, los verbos que agregan con su objeto detrás («Cubre con pasta de choclo.», «Rellena con masa
+    de choclo.», «Vierte masa de choclo.», «Mezcla harina de choclo.», «Espolvorea harina de choclo.») no se aprueban, con el motivo
+    «pasos agregan trigo». Controles: «Cubre con la pasta de choclo.» y «Muele el choclo hasta formar una pasta de choclo.» se
+    aprueban. FAIL en la base (las cinco salían compatibles: es R22-AUD-01 otra vez), PASS en el candidato, FAIL con M101c.
+    La sonda `m101c_verbos_agrega.js` (18 frases) muestra por qué la primera prueba no lo detectaba: con «crema de zanahoria» el
+    mutante y el candidato daban lo mismo.
+- **Rutas** (A1f y A1g):
+  - compatibilidad directa;
+  - tarjeta y detalle de Recetas;
+  - filtro «compatibles» de Explorar y su tarjeta;
+  - plan manual y semana guardada;
+  - sugerencias para cambiar una comida (sustituto);
+  - planificador general y por tienda (menú);
+  - Diario y texto para compartir (exportación).
+- **Mutantes:** M101a (negación sin alcance), M101b (textura sin «resultado»), M101c (agregar sin objeto; sobrevivió a la primera
+  corrida, lo detecta A1k), M101d (pasos ilegibles aceptados) y M101e (producto sin declarar), en 18.6.
+- **Riesgos:**
+  - el vocabulario de verbos y palabras es el de la app. Una palabra regional que no conoce no se aprueba ni se rechaza por intuición:
+    sigue la regla general;
+  - **sospecha S-R22-01** (no corregida: sería ampliar el vocabulario por intuición, §5 del mandato). «Agrega choclo cremoso.» con el
+    choclo cremoso sin declarar se aprueba con alergia a leche, porque «cremoso» se lee como adjetivo del choclo. Decide el propietario
+    o el auditor (18.9);
+  - **límite observado** (lado seguro): «Sirve la crema.» en la receta «Crema de choclo» sale «sin confirmar» (desconocido) y no
+    «compatible». Es más estricto de lo necesario; no aprueba nada inseguro. No se cambió (sería ampliar el vocabulario).
+- **Estado:** **CERRADO CON EVIDENCIA.**
+
+#### R22-AUD-02 — P0 — CONSUMO EN DISPUTA CONTADO COMO COCINADO
+- **Reproducido** (sonda `r22_02_03.js`), con el montaje del auditor:
+  - `usosPlanLote` daba almuerzo 100 / cena 0 (disputa 100);
+  - pero `porcionesCocinadas` daba almuerzo 1 y cena 1, en los dos órdenes y también después de confirmar 0.
+- **Causa:** `porcionesCocinadas` leía `planUsos.g` crudo y no lo acreditado.
+- **Corrección:** lo cocinado para el plan sale de una sola cuenta, `usosPlanLote`. Esa cuenta usa lo acreditado y los gramos que el
+  registro del lote confirma (`gramosEventos`). La usan la lista de compras, la caja, la despensa y las porciones.
+- **Pruebas:**
+  - FAIL → PASS: A2a (montaje del auditor, los dos órdenes), A2d (2 ingredientes en 2 lotes), A2e (idempotencia), A2f (guardar y
+    recargar) y A3c (propiedades con 40 semillas).
+  - A2b (tres equipos, 6 órdenes) y A2c (bases 100/120 con saldo 20, sin reasignar) ya pasaban en la base: son controles. Lo que fallaba
+    era el conteo de porciones, no la unión.
+  - Históricas que siguen: INV-R14 B.12 (A3e), AUD9B.10c (80 g máximo, disputa 120, saldo 20) y AUD9B.10f (casilla q0/q20), sin
+    cambios.
+- **Mutante:** M102a (porciones sin la cuenta común).
+- **Estado:** **CERRADO CON EVIDENCIA.** D-R21-03 se mantiene: no hay «anular consumo».
+
+#### R22-AUD-03 — P0 — UN EVENTO DE 10 g ACREDITA 100 g
+- **Reproducido:** un evento de 10 g con un vínculo de 100 g acreditaba 100 g y 1 porción (saldo 90).
+- **Causa:** el vínculo con el plan guardaba la cantidad pedida, no la consumida, y nada la acotaba.
+- **Corrección:**
+  - lo acreditado es como máximo lo que el evento consumió de verdad (`gramosEventos`);
+  - la base de cada versión guarda los gramos de cada evento que incorporó (`base.incG`);
+  - la unión de copias los conserva (`uneIncG`);
+  - la despensa muestra «vínculo con el plan mayor que su consumo: … de más».
+- **Pruebas:**
+  - FAIL → PASS: A3a (10 g: como máximo 0,1 porción, saldo 90 visible), A3b (unidades sin gramos: 0), A3d (importar con el botón real)
+    y A3c (propiedades: lo acreditado nunca supera los eventos; asociativa, conmutativa e idempotente).
+  - Controles 10 → 10 y 100 → 100 en A3c.
+- **Mutantes:** M103a (sin tope) y M103b (saldo invisible).
+- **Estado:** **CERRADO CON EVIDENCIA.**
+
+#### R22-AUD-04 — P1 — EXPLORAR MUESTRA UN PRECIO DESCONOCIDO COMO $0
+- **Reproducido:** una referencia inexistente daba «$0 /porción»; un ingrediente conocido de $500 más uno inexistente daba «$500»
+  (sin «≥»).
+- **Corrección:** `costoExp` cuenta un ingrediente fuera del catálogo como precio que falta.
+  - `costo` es el total solo si se conocen todos los precios; si no, `null`, y no se ordena ni se compara como total.
+  - `costoMin` es lo conocido.
+  - La tarjeta dice «$500 /porción», «≥ $500 /porción» o «precio desconocido».
+- **Prueba:** AUD11.D4a, FAIL → PASS. Cubre tarjeta, ficha, orden por precio y filtros, con los controles del auditor.
+- **Mutantes:** M104a (desconocido = 0) y M104b (mínimo sin «≥»).
+- **Decisión pendiente D-R22-01:** `costoExp` (código de antes, sin cambios) sigue sin contar como faltantes, sin precio:
+  - los ingredientes de la lista `NO_COSTEA` (sal, agua, especias…);
+  - los de **menos de 3 g**.
+  - En el recetario real son 112 recetas. Si deben mostrarse con «≥», lo decide el propietario (18.9).
+- **Estado:** **CERRADO CON EVIDENCIA** para lo que pidió el auditor; D-R22-01 abierta.
+
+#### R22-AUD-05 — P1 — PRESUPUESTO SIN CONFIGURAR MOSTRADO COMO «SIN LÍMITE»
+- **Reproducido:** un resumen sin `maximo` (de una versión anterior), o guardado con «sin límite», hacía decir a la tarjeta «elegiste
+  «Sin límite»» aunque el estado actual fuera «sin configurar».
+- **Corrección:**
+  - la tarjeta (`textoResumenPlan`) usa el estado **actual** del máximo (`maxSemanaUI`): «sin límite» solo si se eligió, «sin
+    configurar», «$0» o el monto;
+  - si el máximo cambió desde que se armó la semana, lo dice («máximo actual $30.000 … revalídala»).
+- **Pruebas:**
+  - D5a (sin configurar en Semana, Inicio, presupuesto, informe y alternativas) y D5b (elegido, $0, real, cambio de $40.000 a $30.000,
+    mes que falta).
+  - El caso 40.000/30.000/8.000/5.000 sigue en AUD9B.14a y 14b sin cambios: 43.000, excede por 3.000; con 10 % de reserva el operativo
+    es 36.000 y excede por 7.000.
+  - Histórica adaptada por contrato del auditor: E.26.2, más la negativa nueva E.26.2b, y la prueba de pytest correspondiente
+    (CAMBIOS_PRUEBAS_HISTORICAS.md).
+- **Mutante:** M105a.
+- **Estado:** **CERRADO CON EVIDENCIA.**
+
+#### R22-AUD-06 — P1 — UN RECÁLCULO FALLIDO MUESTRA MONTOS GUARDADOS
+- **Reproducido:** con una excepción en `sinPrecioPlan()`, la tarjeta mostraba «Esta semana: $500» y «Pagas hoy: $500» del resumen
+  guardado, sin aviso.
+- **Corrección:**
+  - si el recálculo falla, la tarjeta dice «no se pudieron recalcular», sin ningún monto actual;
+  - lo guardado aparece solo como «Historial» con su fecha, y con «≥» si al guardarlo faltaba un precio.
+- **Prueba:** D6a, FAIL → PASS, con dos casos: completo, y faltando un precio revalidado. Mata **M54**, que el auditor dijo que no era
+  equivalente.
+- **Mutante:** M106a.
+- **Estado:** **CERRADO CON EVIDENCIA.**
+
+#### R22-AUD-07 — P1 — NUTRIENTES PARCIALES EXPORTADOS COMO TOTALES
+- **Reproducido:** con la proteína y las kcal de la zanahoria desconocidas, el texto exportado decía «80 g proteína · 1.000 kcal» sin
+  «≥».
+- **Corrección:** `nutDS` marca cada dimensión por separado: «≥ 80 g proteína», «≥ 1.000 kcal» o «sin dato de …».
+  - Aplica a la comida, el total del día y la semana, en la pantalla y en el texto exportado, con la nota «≥ = falta el dato…».
+  - Para perfiles protegidos, ni metas ni porcentajes.
+- **Pruebas:** D7a (adulto) y D7b (embarazo), FAIL → PASS.
+- **Mutante:** M107a.
+- **Estado:** **CERRADO CON EVIDENCIA.**
+
+#### R22-AUD-08 — P1 (P0 si factible por error) — VENTANA VIEJA POR DINERO O STOCK
+- **Reproducido:** con pagos 30.000 + compromiso 8.000, un precio quitado o el stock cambiado, `revalidaContexto` daba `ok:true`. El
+  contexto guardaba solo dueño, huella, seguro, presupuesto y plan, sin la fecha.
+- **Corrección:** el contexto de la ventana guarda además una huella de los datos que deciden la factibilidad, más el día civil. Al
+  aplicar se vuelve a validar; un rechazo no cambia nada.
+  - Datos de la huella: pagos y compromisos de la semana, despensa, precios (por contenido, sin id y en cualquier orden: R22-NEW-01)
+    y lista marcada.
+  - Motivos de rechazo: «datos» y «día».
+- **Pruebas:** FAIL → PASS:
+  - D8a: montaje del auditor; precio que pasa a desconocido; stock; precios rehechos con ids nuevos, que no rechazan, y con otro
+    valor, que sí;
+  - D8b: dos pestañas reales;
+  - D8c: 23:59 → 00:00 con un lote que vence ese día.
+- **Mutantes:** M108a (sin datos), M108b (sin día) y M108c (precios por id, R22-NEW-01).
+- **Estado:** **CERRADO CON EVIDENCIA.**
+
+#### R22-AUD-09 — P0 — MARCAS DE FALLO DE DOS PESTAÑAS SE PISAN
+- **Reproducido:** leer A, leer B, escribir A, escribir B → quedaba solo «despensa»; «recetas» se perdía.
+- **Corrección:** la marca deja de ser una lista que cada pestaña lee, modifica y reescribe entera.
+  - Cada fallo es un **registro indivisible por sección y por acto**: `…/fallo_sec/<sección>/<op>`, con un sello `…/s`. Marcar es crear
+    un registro; soltar es quitar los registros que la ficha de recepción cubre.
+  - No hay marcas de tiempo que comparar.
+  - Una pestaña que no puede escribir su registro quita los sellos de la sección (solo borra). Un registro sin sello queda «roto» y
+    necesita una ficha posterior.
+  - La lista anterior queda como espejo (v:4), para volver a una versión antigua; la migración es idempotente.
+  - Sin espacio, el fallo queda en la memoria de la pestaña y el navegador pregunta antes de cerrar.
+- **Pruebas:**
+  - FAIL → PASS: B9a y B9b (barrera en los dos órdenes) y B9c (marcar contra soltar).
+  - PASS en la base y en el candidato:
+    - B9d, dos pestañas reales: el navegador no reprodujo la carrera sin barrera. Queda como control, no como prueba de la corrección;
+    - B9e, almacenamiento lleno y cambio de cuenta: control.
+  - B9f (etapa 3, por el mutante M109d): marcar y soltar 5 veces seguidas no deja ningún registro ni sello bajo la clave de fallos.
+    FAIL en la base (formato anterior, sin sellos), PASS en el candidato.
+  - AUD10F.12a–f y 13a–d (históricas) siguen.
+- **Mutantes:** M109a–e. M109d (soltar sin quitar el sello) **sobrevive y es equivalente**: `sueltaFallo` termina en `refrescaFallo`,
+  que lee los registros con `leeRegistrosFallo(hu)` y quita los sellos sin registro (la nota de la etapa 2 que decía que `huerfanos`
+  nunca se pasaba era **errónea**; 18.8). Es una defensa doble; el mutante M109e quita las dos y lo detecta B9f.
+- **Estado:** **CERRADO CON EVIDENCIA** en Chromium. Safari y teléfonos: PENDIENTE EXTERNO.
+
+#### R22-AUD-10 — P0 — INTENCIÓN DE BORRADO CONFIRMADA POR PRESENCIA EN UNA COPIA ANTIGUA
+- **Reproducido:** `cierraIntenciones` con una copia antigua que tenía r quitaba la intención nueva de borrar r.
+- **Corrección:** cada intención de borrado es un **acto con identidad propia** (`op`), guardado como registro indivisible
+  (`…/borrar_int/<sección>/<registro>/<op>`).
+  - `sellaLocal` sella en la lápida los actos que esa lápida representa.
+  - `cierraIntenciones` confirma solo los actos sellados en una lápida que el servidor aceptó. Un ACK de una subida anterior no confirma
+    un acto nuevo.
+  - La presencia de r en una copia ya no cierra nada.
+  - Una restauración expresa (`restauraBorrado`) cancela el acto de ESE registro.
+  - Si un registro reaparece con un acto sin sellar y sin restauración, es una copia antigua: se quita y el borrado sigue.
+  - Si no se pudo escribir la intención y no hay copia para reponer, no se persiste la ausencia y se muestra el estado bloqueado.
+  - Dos regresiones propias corregidas en `84bb440` (R22-NEW-02 y 03):
+    - una unión que **conserva** un registro de seguridad (integrante con alergia nueva) cancela ese mismo acto al aplicarla;
+    - la cuarentena del plan no es un borrado de la persona.
+  - Dos fallas más, encontradas en la etapa 3 al revisar los mutantes que sobrevivían, corregidas en `6b12c20`:
+    - **R22-NEW-08** (ya estaba en la base): restaurar en una pestaña mientras OTRA pestaña abierta del mismo teléfono sincroniza
+      primero perdía la restauración. La marca de restauración (`RESTAURA`) vive solo en el estado de la pestaña que restauró; la
+      otra veía el registro con su lápida y sin restauración y lo quitaba como «copia anterior». Ahora `restauraBorrado` **sella** el
+      registro vivo en el estado de sincronización que comparten las pestañas (sello mayor que el de la lápida), y `sellaLocal` suelta
+      la marca cuando el registro ya quedó sellado vivo (la restauración no queda vigente para siempre);
+    - **R22-NEW-09**: después de restaurar y volver a borrar, una copia de la misma versión que vuelve con un respaldo se quitaba
+      (bien), pero **no quedaba «por revisar»**: su id (que sale de la versión) era el de la entrada ya restaurada, y la lápida de
+      esa entrada en la lista sincronizada la ocultaba en silencio. Ahora la entrada nueva lleva un id libre (`~n`) y se reconoce sin
+      duplicar por su id de origen.
+- **Pruebas:**
+  - FAIL → PASS:
+    - B10a (montaje del auditor);
+    - B10b (dos borrados intercalados);
+    - B10c (ACK antiguo de verdad);
+    - B10d (reloj que retrocede 2 días);
+    - B10f (importar y reaparición de la copia anterior; la restauración expresa no se confunde con revivir).
+  - B10e (500 y luego 409) y B10g (otra cuenta; control positivo: el borrado confirmado permanece tras recargar) pasan también en la
+    base: controles.
+  - B10h (unión que conserva) y B10i (cuarentena): regresiones propias; PASS en el candidato.
+  - Etapa 3 (una por mutante sobreviviente o por falla nueva; resultados por ID en 18.5):
+    - **B10j** (M110b): la subida de A queda retenida; una segunda pestaña difiere la escritura de los datos y borra r1; se cae la
+      red, se suelta la respuesta, se cierra la pestaña y se abre otra. r1 no vuelve y la intención de r1 sigue hasta que una lápida
+      la confirme;
+    - **B10k** (M110a, ruta real): borrar (acto 1) con la subida retenida; en otra pestaña importar un respaldo, restaurar y borrar
+      otra vez (acto 2); soltar y recargar: r1 no vuelve. Pasa también en la base: control;
+    - **B10l** (M110c): borrar sin red, importar, error 500 solo en la subida de «recetas», restaurar, dos rondas y recargar: r1 está
+      una vez en A y en B y no queda intención;
+    - **B10m** (R22-NEW-08): restaurar en A con A2 abierta, y A2 sincroniza primero; recargar A2: r1 está una vez en A, A2 y B;
+    - **B10n** (M110d, montaje en la página): r1 solo en memoria y la escritura de la intención falla (`QuotaExceededError`): la
+      intención queda en la memoria, nada guardado, el navegador pregunta antes de cerrar y se avisa «No pude anotar…». Control con
+      espacio: el acto se guarda, sin pregunta ni aviso;
+    - **B10o** (M110a, montaje en la página): r sellado con el acto 1 y un acto 2 del mismo registro; al llegar el ACK se confirma solo
+      el acto 1 y el acto 2 sigue. **Es una prueba de contrato** de una defensa en profundidad: hoy ninguna ruta crea un segundo acto
+      mientras hay uno (`anotaIntencionBorrado` no anota un registro que ya tiene intención). En la base no corre (la función no
+      existe);
+    - **B10p** (R22-NEW-09 y M110i): restaurar a propósito, sincronizar, borrar otra vez, sincronizar e importar el respaldo antiguo:
+      r1 no vuelve en A ni en B y la copia queda «por revisar». En la base falla porque ya el primer paso revivía en silencio.
+  - AUD10F.14a–h (intención que no se pudo escribir) siguen.
+- **Mutantes:** M110a–j (18.6). M110a sobrevive como **equivalente** en las rutas reales (invariante de un acto por registro); lo
+  detecta el montaje B10o. M110h (restaurar sin sellar), M110i (la restauración queda vigente) y M110j (id fijo de «por revisar») son
+  los de las dos correcciones nuevas.
+- **Estado:** **CERRADO CON EVIDENCIA** en el entorno de prueba. D1 real, Safari y teléfonos: PENDIENTE EXTERNO.
+
+#### R22-AUD-11 — P2 — MEMORIA DE EXPLORAR POR IDENTIDAD + LARGO
+- **Reproducido:** tras cambiar los pasos de «rec:caldillo-congrio» en su lugar, `infoExp` seguía «compatible» e `infoExpDirecto` daba
+  «desconocido».
+- **Corrección:** se eligió inmutabilidad + reemplazo entero + versión, sin pasar un hash por las 1.560 recetas en cada guardado.
+  - El recetario y el catálogo son **inmutables**: `congelaRecetario`, y el catálogo se congela después de agregarle `_n`, `_o` y
+    `_crudo`.
+  - Solo se reemplazan enteros: `ponRecetario` y `ponCatalogo`.
+  - Cada reemplazo sube `VER_PUB`, que va en la clave de la memoria.
+- **Pruebas:**
+  - D11a, FAIL → PASS: cambiar una receta real en su lugar da error (`TypeError`); reemplazar el recetario la saca de «compatibles» en
+    el acto.
+  - D11b (costo: 40 guardados sin tocar el recetario no recalculan ninguna receta; mediana 2 ms y p90 4 ms en este Chromium): PASS en
+    la base y en el candidato.
+  - D11c (escrita después de la segunda pasada; 18.5): FAIL en la base, PASS en el candidato. Cubre:
+    - catálogo **actualizado** (reemplazado, con 100 kcal más en el arroz): +100 kcal en el acto;
+    - el mismo alimento **cambiado en su lugar**: en la base Explorar queda en 483 y el cálculo directo da 1; en el candidato no tiene
+      efecto;
+    - **precio del mismo alimento** reemplazado: $5 → $8 en el acto;
+    - **otra cuenta**: A sin alergias / B con alergia a leche no comparten la memoria de seguridad.
+  - AUD10I.18a ahora exige exactamente una pasada en frío (R22-AUD-13).
+  - Rutas que podrían cambiar los datos públicos en su lugar, revisadas con `grep` en el HTML:
+    - `RECETARIO`, `CATALOGO`, `PA` y `SW` solo se asignan enteros;
+    - en `SW` solo se escriben índices derivados (`_pa`, `_porAl`, `_porEan`, `_porUrl`).
+    - No se encontró ninguna ruta de la interfaz que cambie una receta, un alimento o un precio público en su lugar.
+- **Mutantes:** M111a (recetario sin congelar), M111b (recetario sin `VER_PUB`), M111c (catálogo sin congelar) y M111d (catálogo sin
+  `VER_PUB`). M111b y M111d sobreviven: **defensa doble**, porque la clave de la memoria también lleva la identidad del arreglo nuevo
+  (`id(RECETARIO)`, `id(ct)`). M111e y M111f quitan las dos defensas a la vez (versión e identidad) y se detectan (18.6).
+- **Estado:** **CERRADO CON EVIDENCIA** en Chromium. Medición en un teléfono físico: PENDIENTE EXTERNO.
+
+#### R22-AUD-12 — P0 BLOQUEO — VERSIÓN DE LA APP Y DEL SERVICE WORKER SIN ROTAR
+- **Reproducido:** `VERSION_APP` «2026-12-30-r12» (HTML l. 328) y `sw.js` «ma-2026-12-30-r12» (l. 20), sin rotar desde `f39e2b0`;
+  52 commits cambiaron el HTML después.
+- **Corrección:** `VERSION_APP` y service worker rotados juntos; integridad regenerada.
+  - Etapa 1: «2026-12-30-r13» / «ma-2026-12-30-r13».
+  - Etapa 3: el HTML volvió a cambiar (B10m, B10p, limpieza de `disputaLoteG`), así que se rotó otra vez: **«2026-12-30-r14» /
+    «ma-2026-12-30-r14»** (commit `6b12c20`). Así un teléfono que ya tuviera r13 de una prueba también recibe el HTML nuevo.
+- **Prueba:** SWR-R22 (37_auditoria11c.mjs), con el commit anterior REAL (`aafe390`) y el candidato servidos aislados (sin desplegar):
+  - SWR.0: marcas distintas;
+  - SWR.1: instala `aafe390` con datos sintéticos;
+  - SWR.2: publicar el candidato con `aafe390` abierta;
+  - SWR.3: recargar y abrir sin internet;
+  - SWR.4: módulo alterado o ausente;
+  - SWR.5: volver atrás;
+  - SWR.6: reproducción del defecto sin rotar.
+  - FAIL → PASS en todas menos SWR.1, que es el montaje.
+  - VER-R12 (histórica) sigue.
+- **Mutante:** M112 (vuelve a la marca «r12»; ajustado a r14).
+- **Estado:** **CERRADO CON EVIDENCIA** servido aislado. No se desplegó (prohibido).
+
+#### R22-AUD-13 — P2 — CALIDAD DE LA EVIDENCIA
+- **Reconciliación 12/9 frente a 13/8:** 18.4.
+- **Pytest:** fuera de la cuenta de comprobaciones de navegador, como pide el mandato. Se informa aparte.
+- **AUD10I.18a:** ahora exige **exactamente** una pasada en frío (`===`, antes `<=`), con la memoria vaciada antes.
+- **AUD6C.C2:** se deja tal cual y se agrega **C2d**: 500 g, unidad válida, composición declarada, mismo precio y tienda que el control,
+  y el motivo del maní en **cada** ruta que da motivo.
+- **Ids de equipo fijos en los dos órdenes:** AUD9B.11a (M43), AUD10.B6i (M83) y AUD10F.12e (M89), con la corrida original
+  (ids sorteados) conservada. La corrida final de mutación y dos repeticiones muestran que, frente a M89a, las variantes con ids
+  fijos de 12e todavía varían entre corridas: depende también del momento de las respuestas. M89a sigue detectado siempre por
+  12a, 12b, 13a y 13b (18.6). Lo mismo con AUD9B.11e frente a M47b (3 de 4 corridas); 17i-ganaA y 17j lo detectan siempre.
+- **Consistencia de costos:** se informa como consistencia, no como corrección.
+- **Higiene:** «sin errores de página» se cuenta como higiene; `clasifica.mjs` no cuenta un mutante como detectado solo por ella.
+- **Primeras corridas:** se conservan las primeras corridas y sus fallos (primera pasada, `corridas/`, `h2_…_contaminado`, primera
+  corrida de mutación en `mutacion/resultado_primera_corrida.txt` con sus salidas).
+- **M44v2 (`disputaLoteG`):** el `grep` del HTML daba una sola aparición (la definición). Se revisaron referencias dinámicas (ninguna
+  llamada por nombre armado, `window[…]` ni texto), pruebas y documentos: solo la usaban dos ayudas de medición de
+  `35_auditoria11a.mjs`. Se **quitó** de la app y esas pruebas usan ahora una ayuda local `__disG22` con la misma cuenta (cambio
+  histórico anotado en `CAMBIOS_PRUEBAS_HISTORICAS.md`). La sonda `r22_02_03.js` la usa y se conserva como evidencia de la base,
+  donde la función existe. El mutante M44v2 se retira de la corrida final (en la primera lo detectaron justamente esas ayudas).
+- **M91a:** la sonda `m91a_misma_semana.js` (10 escenarios: oferta hasta hoy, granel, 60 días, lotes que vencen, sobras) da el mismo
+  resultado, carácter por carácter, en el candidato y en el mutante (`reproduccion/salidas/m91a_*.json`). Es equivalente en lo que
+  se puede observar hoy; se documenta como tal y no se inventa una prueba que lo «mate».
+- **M54** no es equivalente (lo detecta AUD11D; R22-AUD-06). **M47b**: AUD9B.11e no se suavizó. **M94b/c**: M94c (las dos defensas
+  juntas) se detecta; M94b sobrevive como defensa doble esperada.
+- **Estado:** **CERRADO CON EVIDENCIA**, salvo la reconciliación, que necesita la lista por ID del auditor.
+
+### 18.3 Matriz R21 → R22 (los 18 hallazgos de la auditoría 10, con el veredicto del auditor)
+
+| R21 | Título corto | Veredicto del auditor (R22 §3) | R22 vinculado | Qué faltaba | Qué se hizo en esta ronda | Pruebas | Estado ahora |
+|---|---|---|---|---|---|---|---|
+| R21-AUD-01 | Revisión antigua y cambios de composición | CERRADO (motor) | — | — | Nada; sigue en la regresión | AUD10A-R14 | CERRADO |
+| R21-AUD-02 | Fresco sin etiqueta | PENDIENTE EXTERNO | — | Revisión profesional de la política de frescos | Nada: la política la decide un profesional | AUD10A-R14 | PENDIENTE EXTERNO |
+| R21-AUD-03 | Presentación desconocida | CERRADO | — | — | Nada | AUD10A-R14 | CERRADO |
+| R21-AUD-04 | Listas ambiguas, aditivos | CERRADO (casos probados) | — | — | Nada; M33a revisado (18.6) | AUD10A-R14, A1j | CERRADO (casos probados) |
+| R21-AUD-05 | Pasos que añaden el alérgeno | ABIERTO | R22-AUD-01 | Acción, objeto, alcance de la negación y textura | R22-AUD-01 | A1a–A1g, A1j, A1k | CERRADO CON EVIDENCIA |
+| R21-AUD-06 | Lote en disputa | PARCIAL | R22-02, 03 | Porciones desde lo acreditado; gramos por evento | R22-AUD-02 y 03 | A2a–A3e | CERRADO CON EVIDENCIA («anular consumo» sigue AUSENTE, D-R21-03) |
+| R21-AUD-07 | Versión de receta y cobertura parcial | PARCIAL | R22-02, 03 | Lo mismo | R22-AUD-02 y 03 | A2d, A3a, A3e | CERRADO CON EVIDENCIA |
+| R21-AUD-08 | Totales parciales | PARCIAL | R22-04, 05, 06, 07 | Explorar, presupuesto, recálculo y nutrientes | R22-AUD-04 a 07 | D4a–D7b | CERRADO CON EVIDENCIA |
+| R21-AUD-09 | Huella del plan | CERRADO | — | — | Nada | AUD10C | CERRADO |
+| R21-AUD-10 | Nutrientes desconocidos | PARCIAL | R22-07 | Exportación por dimensión | R22-AUD-07 | D7a, D7b | CERRADO CON EVIDENCIA |
+| R21-AUD-11 | Perfil durante el diálogo | PARCIAL | R22-08 | Dinero, stock y día de la ventana | R22-AUD-08 | D8a–D8c | CERRADO CON EVIDENCIA |
+| R21-AUD-12 | Momento de recepción | PENDIENTE EXTERNO | — | D1 real | Nada (necesita autorización) | AUD10F.12 | PENDIENTE EXTERNO |
+| R21-AUD-13 | Marca de fallo y momento | PARCIAL | R22-09 | Carrera entre pestañas | R22-AUD-09 | B9a–B9f, AUD10F.13 | CERRADO CON EVIDENCIA en Chromium; Safari y teléfonos PENDIENTE EXTERNO |
+| R21-AUD-14 | Intención de borrado | ABIERTO | R22-10 | Identidad causal del acto | R22-AUD-10 | B10a–B10p, AUD10F.14 | CERRADO CON EVIDENCIA en el entorno de prueba; D1 real PENDIENTE EXTERNO |
+| R21-AUD-15 | Cotización y fecha | CERRADO | — | — | Nada | AUD10G.15 | CERRADO |
+| R21-AUD-16 | Formulario a medianoche | PARCIAL (sin R22) | — | Clic real, teclado, nuevo dibujo y recarga | Pruebas nuevas AUD11.E16a–e en el navegador real; sin cambio de código | E16a–e: PASS en la base y en el candidato; el mutante M116 las hace fallar (4 de 5) | CERRADO CON EVIDENCIA en Chromium; teléfono físico PENDIENTE EXTERNO |
+| R21-AUD-17 | Mutantes sobrevivientes | PARCIAL | R22-06 | M54 no es equivalente si el recálculo falla | D6a mata M54 | D6a | CERRADO CON EVIDENCIA (18.6) |
+| R21-AUD-18 | Explorar se recalcula | PARCIAL | R22-04, 11 | $0 y memoria por identidad | R22-AUD-04 y 11 | D4a, D11a–D11c, AUD10I.18a | CERRADO CON EVIDENCIA en Chromium; teléfono PENDIENTE EXTERNO |
+
+### 18.4 Reconciliación 12 NOT_RUN / 9 BLOCKED frente a 13 / 8 (R22-AUD-13)
+
+Herramienta: `auditoria_11/herramientas/conteo_por_id.mjs <carpeta>`. Lista **por ID** cada comprobación que no es PASS ni FAIL, con:
+- el estado de su prueba;
+- los campos literales del JSON (`ok` / `clase`);
+- la clase con que la cuenta `resume_regresion.mjs`.
+
+Se corrió sobre:
+- la tercera pasada de la auditoría 10: `auditoria_11/conteo_por_id_r21_tercera_pasada.txt`;
+- las dos pasadas de esta ronda: `regresion_final/*/conteos_por_id.txt`.
+
+Resultado, idéntico en las tres:
+
+| Forma de contar | NOT_RUN | BLOCKED | NO_APLICA | AUSENTE |
+|---|---|---|---|---|
+| Por comprobación, con la clase contada (lo que informamos) | 12 | 9 | 5 | 1 |
+| Por comprobación, con la clase literal de cada una | 12 | 9 | 5 | 1 |
+| Una vez por PRUEBA (no por comprobación) | 12 | 7 | 4 | 1 |
+
+Los 12 NOT_RUN:
+- matriz C03, C04, T01, T02 y T03;
+- PRO-R13 n.º 7 (D1 real);
+- r3_c4_d1_real;
+- HOG-R4 n.º 5, SYNC-R4 n.º 15, INV-R4 n.º 9 y CAL-R4 n.º 8;
+- SYNC-R5 n.º 9.
+
+Los 9 BLOCKED:
+- matriz C06;
+- r3_c8_accesibilidad n.º 6;
+- A11Y-R4 n.º 9 y A11Y-R5 n.º 4;
+- A11Y-R6 n.º 2, 7 y 8;
+- SIM-R7 n.º 15;
+- A11Y-R8 n.º 8.
+
+Con ninguna de las tres formas de contar salen 13 / 8. La diferencia es una sola comprobación que el auditor contó como NOT_RUN y
+nosotros como BLOCKED. Sin la lista por ID del auditor no se puede saber cuál es. Se le pide en el prompt de devolución.
+
+Candidatas razonables, porque son pruebas que no se pueden ejecutar aquí:
+- matriz C06;
+- A11Y-R6 n.º 2 (zoom con Ctrl +).
+
+pytest no está dentro de las comprobaciones de navegador (R22-AUD-13): se informa aparte (18.5).
+
+### 18.5 Regresión completa
+
+#### Tercera pasada (HTML final `0bb3de5f…`, commit `6b12c20`)
+
+Comando: `bash qa/fase3/regresion_r14/auditoria_10/herramientas/regresion_completa.sh <salida> <base aafe390> <worker base> 3`.
+
+Salida: `auditoria_11/regresion_final/tercera_pasada/`. 2026-12-30 18:16:00 → 18:49:10 UTC (1.990 s). El HTML es el mismo al inicio y
+al final, y `app/` y `worker/` son iguales al commit (`resumen.txt`).
+
+| Suite | PASS | FAIL | NOT_RUN | BLOCKED | NO_APLICA | AUSENTE |
+|---|---|---|---|---|---|---|
+| matriz | 26 | 2 (C01, C02: calendario 2027 del PR #5, a propósito) | 5 | 1 | 0 | 0 |
+| ronda3 | 100 | 0 | 1 | 1 | 0 | 0 |
+| ronda4 | 82 | 0 | 4 | 1 | 0 | 0 |
+| ronda5 | 53 | 0 | 1 | 1 | 0 | 0 |
+| ronda6 | 80 | 0 | 0 | 3 | 0 | 0 |
+| ronda7 | 113 | 0 | 0 | 1 | 0 | 0 |
+| ronda8 | 289 | 0 | 0 | 1 | 3 | 1 |
+| ronda9 | 56 | 0 | 0 | 0 | 0 | 0 |
+| ronda10 | 71 | 0 | 0 | 0 | 0 | 0 |
+| ronda11 | 65 | 0 | 0 | 0 | 0 | 0 |
+| ronda12 | 159 | 0 | 0 | 0 | 1 | 0 |
+| ronda13 | 139 | 0 | 1 | 0 | 0 | 0 |
+| ronda14 (incluye AUD11A, B, D, E y SWR) | 611 | 0 | 0 | 0 | 1 | 0 |
+| **Candidato, total** | **1.844** | **2** | **12** | **9** | **5** | **1** |
+| ronda14 sobre `aafe390` (mismas pruebas) | 559 | 52 | 0 | 0 | 1 | 0 |
+
+- **pytest:** 93 passed y 1 skipped. Se informa aparte y **no** está dentro de las 1.873 comprobaciones de navegador (R22-AUD-13).
+- **Grupos de esta ronda, base → candidato** (PASS / total, con las comprobaciones de higiene): AUD11A 4/21 → 21/21 · AUD11B 5/22 →
+  22/22 · SWR 1/7 → 7/7 · AUD11D 2/13 → 13/13 · AUD11E 5/5 → 5/5 (control de R21-AUD-16).
+- **ronda14 sobre la base:** las 52 FAIL son las negativas de R22 y E.26.2b. Ninguna prueba histórica falla en la base. B10k pasa en la
+  base (control).
+- **Comparación por ID con la segunda pasada** (`tercera_pasada/comparacion_segunda_vs_tercera.txt`):
+  - 1.859 iguales, **0 distintas**, 4 solo en la segunda y 14 solo en la tercera;
+  - **0** comprobaciones de PASS a FAIL;
+  - «solo en una»: SWR.2–5 cambiaron de nombre porque el nombre lleva la versión (r13 → r14); las otras 10 son nuevas: A1k, B9f,
+    B10j–B10p y D11c (que en la segunda pasada se corrió aparte).
+- **Base, segunda → tercera** (`tercera_pasada/comparacion_base_segunda_vs_tercera.txt`): 602 iguales, 0 distintas y 10 nuevas (9 FAIL
+  y B10k PASS).
+- **Conteos por ID** (`tercera_pasada/conteos_por_id.txt`): los mismos 27 IDs que en la segunda pasada y en la tercera de la auditoría 10
+  (18.4).
+
+#### Pasadas anteriores, conservadas tal cual
+
+- **Primera pasada** (`regresion_final/primera_pasada`, commit `601964e`): con sus fallos; ahí aparecieron R22-NEW-01 … 04 (18.7).
+- **Segunda pasada** (`regresion_final/segunda_pasada`, HTML `46a49623…`, commit `84bb440`):
+  - PASS 1.834 · FAIL 2 · NOT_RUN 12 · BLOCKED 9 · NO_APLICA 5 · AUSENTE 1; base 558 / 43;
+  - el contenedor se reinició a mitad y cortó ronda12, ronda14, ronda14 sobre la base y pytest; se corrieron otra vez con el mismo
+    commit y el mismo HTML (17:07:36 → 17:28:46 UTC), y los logs cortados quedan como `*_interrumpido_por_reinicio.log`;
+  - comparada por ID con la primera: 1.829 iguales, 22 distintas (todas FAIL → PASS: MENU-R5 R4-09, TAB-R9 caso 8, MEZ-R10 caso 6,
+    CUA-R8 «reemplazada» y 18 de AUD10F), 3 solo en la primera y 12 solo en la segunda; 0 de PASS a FAIL;
+  - comparada con la tercera pasada de la auditoría 10: 1.793 iguales, 0 distintas y 70 nuevas.
+- Por qué hubo una tercera: después de la segunda, la mutación dejó 10 sobrevivientes; al escribir pruebas para ellos aparecieron
+  R22-NEW-08 y 09, y el HTML cambió (`6b12c20`).
+
+### 18.6 Mutantes
+
+Herramientas: `auditoria_11/mutacion/mutantes.py` (cada mutante: el texto exacto que cambia, que debe aparecer una sola vez, y los grupos
+que deben detectarlo), `corre.sh` (corre TODOS los grupos de cada mutante, también los de otros arneses: `r5:MENU-R5`, `r8:CUA-R8`,
+`r9:TAB-R9`, `r10:MEZ-R10`) y `clasifica.mjs` (DETECTADO solo si falla una comprobación de comportamiento; «sin errores de página» es
+higiene y no cuenta).
+
+Dos corridas, las dos conservadas:
+- **primera corrida**, sobre el HTML `46a49623…` (después de la segunda pasada): 47 mutantes, **37 detectados y 10 sobreviven**
+  (`mutacion/resultado_primera_corrida.txt`, salidas de los sobrevivientes en `mutacion/salidas/primera_corrida/`);
+- **corrida final**, sobre el HTML final `0bb3de5f…`: 52 mutantes, **47 detectados y 5 sobreviven**, 0 errores de ejecución
+  (`mutacion/resultado_mutacion.txt`, salidas en `mutacion/salidas/final/`).
+
+Qué se hizo con cada sobreviviente de la primera corrida:
+- **M101c, M110b, M110c y M110d**: no eran equivalentes; faltaban pruebas. Se escribieron A1k, B10j, B10l y B10n. Al escribir la de
+  M110c apareció la falla real R22-NEW-08 (B10m), y al revisar la restauración, R22-NEW-09 (B10p). Las dos se corrigieron en
+  `6b12c20`, con sus mutantes M110h, M110i y M110j.
+- **M110a**: en las rutas reales es equivalente, porque hoy hay a lo más un acto de borrado por registro (`anotaIntencionBorrado`
+  solo anota si no hay intención). B10k recorre la ruta real con un acto nuevo después de restaurar y pasa también con el mutante.
+  Para no dejar la regla sin vigilar, B10o la prueba con un montaje en la página. Queda DETECTADO por un montaje, no por una ruta.
+- **M109d, M111b y M111d**: defensas dobles. El mutante quita una y la otra sigue: `refrescaFallo` quita los sellos sin registro;
+  la clave de la memoria de Explorar lleva la identidad del recetario o del catálogo además de la versión. Los mutantes M109e,
+  M111e y M111f quitan las dos defensas juntas y se detectan.
+- **M91a**: la sonda `m91a_misma_semana.js` (10 escenarios de la misma semana) da el mismo resultado, carácter por carácter, en el
+  candidato y en el mutante. Equivalente en lo observable; no se escribió una prueba artificial.
+- **M94b**: defensa doble esperada desde la auditoría 10; M94c (las dos juntas) se detecta.
+- **M44v2**: se retiró de la corrida final porque la función que cambiaba (`disputaLoteG`) se quitó de la app (R22-AUD-13).
+
+Diferencias de detección entre las dos corridas, en mutantes que siguen DETECTADOS (no se cambió ninguna de esas pruebas):
+- **M47b**: en la primera corrida también fallaba AUD9B.11e, y en la final no. M47b solo se ve cuando gana la copia de A, y en 11e
+  eso depende de los ids de equipo sorteados. AUD10H.17i-ganaA (FAIL) y 17i-ganaB (PASS) fijan los dos órdenes y dan lo mismo en las
+  dos corridas. AUD9B.11e **no se suavizó**. Se repitió AUD9B-R20 dos veces más con el mutante final (`salidas/final/repeticiones/M47b_*.json`):
+  11e falló en las dos. Resultado: 11e detecta M47b en 3 de 4 corridas; las que lo detectan siempre son 17i-ganaA y 17j.
+- **M89a**: AUD10F.12e fallaba en sus 3 variantes en la primera corrida y en la final solo en «ids fijos A<B<C». Se repitió AUD10F-R14 dos veces más con el mutante final
+  (`salidas/final/repeticiones/M89a_*.json`): «C<A<B» falló en las dos y «A<B<C» en una. O sea, frente a M89a la variante de 12e
+  depende también del **momento** en que llegan las respuestas, no solo de los ids: fijar los ids (R22-AUD-13) redujo la variación
+  pero no la quitó. En el candidato, 12e pasa en sus 3 variantes en las tres pasadas de la regresión. M89a sigue
+  detectado por AUD10F.12a, 12b, 13a y 13b.
+
+| Mutante | Grupos | Primera corrida (`46a49623…`) | Corrida final (`0bb3de5f…`) | Detectado por (final) | Nota |
+|---|---|---|---|---|---|
+| M101a_negacionSinAlcance | AUD11A-R22, AUD10A-R14 | DETECTADO | DETECTADO | AUD11.A1a, AUD11.A1f, AUD10.A5g |  |
+| M101b_texturaSinResultado | AUD11A-R22, AUD10A-R14 | DETECTADO | DETECTADO | AUD11.A1a, AUD11.A1c, AUD11.A1j, AUD11.A1e, AUD11.A1f |  |
+| M101c_agregarSinObjeto | AUD11A-R22, AUD10A-R14 | SOBREVIVE | DETECTADO | AUD11.A1k | Sobrevivió a la primera corrida; prueba nueva A1k |
+| M101d_pasosIlegiblesOk | AUD11A-R22 | DETECTADO | DETECTADO | AUD11.A1d |  |
+| M101e_productoSinDeclarar | AUD11A-R22, AUD10A-R14 | DETECTADO | DETECTADO | AUD11.A1b, AUD11.A1j |  |
+| M102a_porcionesSinUnion | AUD11A-R22, AUD9B-R20, AUD10B-R14 | DETECTADO | DETECTADO | AUD11.A2a, AUD11.A2d, AUD11.A2e, AUD11.A3a, AUD11.A3b, AUD11.A2f, AUD11.A3d |  |
+| M103a_vinculoSinTope | AUD11A-R22, AUD9B-R20, AUD10B-R14 | DETECTADO | DETECTADO | AUD11.A2d, AUD11.A3a, AUD11.A3b, AUD11.A3c, AUD11.A2f, AUD11.A3d |  |
+| M103b_saldoInvisible | AUD11A-R22 | DETECTADO | DETECTADO | AUD11.A3a |  |
+| M109a_sinSello | AUD11B-R22, AUD10F-R14 | DETECTADO | DETECTADO | AUD11.B9f, AUD10F.13b |  |
+| M109b_noRompeSellos | AUD11B-R22, AUD10F-R14 | DETECTADO | DETECTADO | AUD10F.13b |  |
+| M109c_firmaSinRoto | AUD11B-R22, AUD10F-R14 | DETECTADO | DETECTADO | AUD10F.13b |  |
+| M109d_sueltaDejaSello | AUD11B-R22, AUD10F-R14 | SOBREVIVE | SOBREVIVE | ninguna falla | Equivalente: refrescaFallo quita los sellos sin registro (defensa doble); ver M109e |
+| M110a_ackViejoConfirmaNuevo | AUD11B-R22, AUD10F-R14 | SOBREVIVE | DETECTADO | AUD11.B10o | Rutas reales: equivalente (un acto por registro); lo detecta el montaje B10o |
+| M110b_presenciaCierra | AUD11B-R22, AUD10F-R14 | SOBREVIVE | DETECTADO | AUD11.B10j | Sobrevivió a la primera corrida; prueba nueva B10j |
+| M110c_restauraSinCancelar | AUD11B-R22, AUD10F-R14 | SOBREVIVE | DETECTADO | AUD11.B10l | Sobrevivió a la primera corrida; prueba nueva B10l (y al escribirla apareció R22-NEW-08) |
+| M110d_sinCopiaSinMemoria | AUD11B-R22, AUD10F-R14 | SOBREVIVE | DETECTADO | AUD11.B10n | Sobrevivió a la primera corrida; prueba nueva B10n |
+| M110e_reapareceRevive | AUD11B-R22, AUD10F-R14 | DETECTADO | DETECTADO | AUD11.B10f, AUD11.B10j, AUD11.B10l, AUD11.B10m, AUD11.B10p |  |
+| M110f_unionNoCancela | AUD11B-R22, r9:TAB-R9, r10:MEZ-R10 | DETECTADO | DETECTADO | AUD11.B10h, R8-01(TAB-R9), R9-01(MEZ-R10) |  |
+| M110g_cuarentenaEsBorrado | AUD11B-R22, r8:CUA-R8 | DETECTADO | DETECTADO | AUD11.B10i, R7-07(CUA-R8) |  |
+| M112_versionSinRotar | SWR-R22 | DETECTADO | DETECTADO | ejecución | Ajustado a r14 |
+| M104a_desconocidoCero | AUD11D-R22, AUD10I-R14 | DETECTADO | DETECTADO | AUD11.D4a |  |
+| M104b_minimoSinSigno | AUD11D-R22 | DETECTADO | DETECTADO | AUD11.D4a |  |
+| M105a_sinDatoEsSinLimite | AUD11D-R22, AUD9B-R20 | DETECTADO | DETECTADO | AUD11.D5a, AUD11.D5b |  |
+| M106a_fallaOculta | AUD11D-R22 | DETECTADO | DETECTADO | AUD11.D6a |  |
+| M107a_parcialComoTotal | AUD11D-R22 | DETECTADO | DETECTADO | AUD11.D7a, AUD11.D7b |  |
+| M108a_sinDatos | AUD11D-R22 | DETECTADO | DETECTADO | AUD11.D8a, AUD11.D8b |  |
+| M108b_sinDia | AUD11D-R22 | DETECTADO | DETECTADO | AUD11.D8c |  |
+| M108c_preciosPorId | AUD11D-R22, r5:MENU-R5 | DETECTADO | DETECTADO | AUD11.D8a, R4-09(MENU-R5) |  |
+| M111a_sinCongelar | AUD11D-R22, AUD10I-R14 | DETECTADO | DETECTADO | AUD11.D11a |  |
+| M111b_sinVersionPub | AUD11D-R22, AUD10I-R14 | SOBREVIVE | SOBREVIVE | ninguna falla | Defensa doble: la clave lleva id(RECETARIO); ver M111e |
+| M111c_catalogoSinCongelar | AUD11D-R22, AUD10I-R14 | DETECTADO | DETECTADO | AUD11.D11c |  |
+| M111d_catalogoSinVersionPub | AUD11D-R22, AUD10I-R14 | SOBREVIVE | SOBREVIVE | ninguna falla | Defensa doble: la clave lleva id(ct); ver M111f |
+| M32a_soloUnaCapa | AUD10H-R14, AUD9A-R20 | DETECTADO | DETECTADO | AUD10H.17a |  |
+| M33a_reglaRedundante | AUD10H-R14, AUD9A-R20, AUD11A-R22 | DETECTADO | DETECTADO | AUD11.A1j |  |
+| M116_medianocheApagada | AUD11E-R22, AUD10G-R14 | DETECTADO | DETECTADO | AUD11.E16a, AUD11.E16b, AUD11.E16c, AUD11.E16e, AUD10G.16a, AUD10G.16b, AUD10G.16e |  |
+| M43_uneLoteSinBaseApagado | AUD9B-R20 | DETECTADO | DETECTADO | AUD9B.11a, AUD9B.11b, AUD9B.11d |  |
+| M44v2_sinDisputa | AUD9B-R20, AUD11A-R22 | DETECTADO | (retirado) | — | Retirado: se quitó disputaLoteG (sin llamadas). En la primera corrida lo detectaban solo ayudas de medición |
+| M47a_tresViasCopiaInventario | AUD10H-R14, AUD9B-R20 | DETECTADO | DETECTADO | AUD10H.17g-AB, AUD10H.17g-BA, AUD10H.17h |  |
+| M47b_nuloEsCambio | AUD9B-R20, AUD10H-R14 | DETECTADO | DETECTADO | AUD10H.17i-ganaA, AUD10H.17j |  |
+| M54_revalidaPierdeSinPrecio | AUD9B-R20, AUD11D-R22 | DETECTADO | DETECTADO | AUD11.D6a | No es equivalente (R22-AUD-06) |
+| M83_terceraBasePerdida | AUD10B-R14 | DETECTADO | DETECTADO | AUD10.B6b, AUD10.B6c, AUD10.B6i, AUD10.B6i, AUD10.B6k |  |
+| M89_sueltaSinFicha | AUD10F-R14 | DETECTADO | DETECTADO | AUD10F.12c |  |
+| M89a_sueltaSinCubrir | AUD10F-R14, AUD11B-R22 | DETECTADO | DETECTADO | AUD10F.12a, AUD10F.12b, AUD10F.12e, AUD10F.13a, AUD10F.13b |  |
+| M91a_compraSinDia | AUD10G-R14, AUD11D-R22 | SOBREVIVE | SOBREVIVE | ninguna falla | Equivalente observable: sonda de 10 escenarios igual carácter por carácter |
+| M94b_firmaSinCuenta | AUD10I-R14 | SOBREVIVE | SOBREVIVE | ninguna falla | Defensa doble esperada; M94c (las dos juntas) se detecta |
+| M94c_firmaSinCuentaNiVaciado | AUD10I-R14 | DETECTADO | DETECTADO | AUD10I.18m | Las dos defensas de M94b juntas |
+| M94d_sinVaciadoConFirma | AUD10I-R14 | DETECTADO | DETECTADO | AUD10I.18m |  |
+| M109e_sueltaSinSelloNiLimpieza | AUD11B-R22, AUD10F-R14 | (nuevo) | DETECTADO | AUD11.B9f | Las dos defensas de M109d juntas |
+| M110h_restauraSinSellar | AUD11B-R22, AUD10F-R14 | (nuevo) | DETECTADO | AUD11.B10m | Corrección R22-NEW-08 |
+| M110i_restauraQuedaVigente | AUD11B-R22, AUD10F-R14 | (nuevo) | DETECTADO | AUD11.B10p | Corrección R22-NEW-08 (la restauración deja de valer al sellarse) |
+| M110j_revisarIdFijo | AUD11B-R22, AUD10F-R14 | (nuevo) | DETECTADO | AUD11.B10p | Corrección R22-NEW-09 |
+| M111e_recetarioSinVersionNiIdentidad | AUD11D-R22, AUD10I-R14 | (nuevo) | DETECTADO | AUD11.D11a | Las dos defensas de M111b juntas |
+| M111f_catalogoSinVersionNiIdentidad | AUD11D-R22, AUD10I-R14 | (nuevo) | DETECTADO | AUD11.D11c | Las dos defensas de M111d juntas |
+
+Primera corrida: {"DETECTADO":37,"SOBREVIVE":10} · Final: {"DETECTADO":47,"SOBREVIVE":5}
+
+### 18.7 Errores propios de esta ronda (R22-NEW)
+
+| ID | Qué pasó | Cómo se encontró | Corrección |
+|---|---|---|---|
+| R22-NEW-01 | La huella de R22-AUD-08 incluía los **ids** de `S.precios`. Los precios de referencia online se rehacen con ids nuevos cada vez que se prepara el planificador, así que el menú por tienda se rechazaba **siempre** («cambiaron tus pagos…») | Primera pasada: MENU-R5 R4-09 PASS → FAIL, comparado por ID | Huella por contenido sin id y en cualquier orden. Prueba nueva: control de D8a. Mutante M108c |
+| R22-NEW-02 | Un integrante borrado en una pestaña y con alergia nueva («maní») en la otra se **conservaba** en la unión (regla de seguridad), pero el acto de borrado seguía anotado. `sellaLocal` lo tomaba por una copia antigua que reaparece y lo quitaba: la alergia se perdía tras recargar y en el tercer equipo | Primera pasada: TAB-R9 caso 8 y MEZ-R10 caso 6 PASS → FAIL | Al **aplicar** una unión que conserva un registro de seguridad, se cancela ESE acto (identidad del acto, no presencia). Prueba nueva: B10h. Mutante M110f |
+| R22-NEW-03 | El lugar del plan que sale por **cuarentena** quedaba anotado como acto de borrado de la persona y terminaba borrando, en los tres equipos, la comida que otro equipo había puesto en ese lugar | Primera pasada: CUA-R8 «reemplazada» PASS → FAIL | La cuarentena lleva su propio registro y no anota un borrado. Prueba nueva: B10i. Mutante M110g |
+| R22-NEW-04 | Un comentario `//` puesto a mitad de línea en la prueba 31 tapó `await prep(D.A.pag); await prep(D.B.pag);`. Es el mismo tipo de error que en la ronda anterior | Primera pasada: AUD10F 18 FAIL con `__p10f is not defined` | Corregido. Se revisaron todas las líneas agregadas desde `19cc874`: ningún otro código después de `//` |
+| R22-NEW-05 | D11a usaba «Crema de lentejas rojas y zanahoria», que pide licuadora, así que no salía «compatible» por eso y no por la leche: la prueba no probaba lo que decía | Primera pasada: D11a FAIL | Usa «Cazuela de vacuno», sin equipos especiales |
+| R22-NEW-07 | Primera versión de D11c: en la base, el reemplazo del catálogo se hacía con `CATALOGO = x` sin vaciar el índice `CAT_ID`. Por eso la base fallaba por un error de la prueba (Explorar y el cálculo directo daban 383) y no por el defecto. El JSON de esa primera corrida se sobrescribió y no se conserva; los valores quedan anotados aquí | Al leer el detalle: `k1 = k1d = 383` | La prueba vacía `CAT_ID` en la base, igual que `ponCatalogo` en el candidato. Ahora la base falla por la razón correcta (483 frente a 1) |
+| R22-NEW-06 | La prueba antigua E.26.2 y una de pytest esperaban el contrato anterior (máximo guardado); se vieron recién en la regresión completa | Primera pasada | Adaptadas por el contrato R22-AUD-05, con la condición antigua como negativa (E.26.2b) |
+| R22-NEW-08 | **Falla de la app que ya estaba en `aafe390`**: restaurar un eliminado en una pestaña mientras otra pestaña abierta del mismo teléfono sincroniza primero perdía la restauración (la marca de restauración vivía solo en la pestaña que restauró) | Etapa 3, al escribir la prueba que mata el mutante M110c (B10m) | `restauraBorrado` sella el registro vivo en el estado compartido; `sellaLocal` suelta la marca cuando ya está sellado. Prueba B10m. Mutantes M110h y M110i |
+| R22-NEW-09 | Restaurar, volver a borrar e importar un respaldo con la misma versión: la copia se quitaba bien, pero no quedaba «por revisar», porque la lápida de la entrada ya restaurada la ocultaba | Etapa 3, prueba nueva B10p (fallaba en el candidato `84bb440`: `n1 = n0 = 0`; diagnóstico en `corridas/etapa3_sobrevivientes/b10p_diagnostico_*`) | Id libre `~n` para la entrada nueva, reconocida sin duplicar por su id de origen. Mutante M110j |
+| R22-NEW-10 | En el análisis de la etapa 2 escribí que `refrescaFallo` nunca recibía los sellos huérfanos. Era **falso**: `refrescaFallo` llama a `leeRegistrosFallo(hu)` y los quita. Por eso M109d sobrevivía | Sonda `m109d_sello_huerfano.js` sobre el mutante | Se corrigió la nota: M109d es una defensa doble; M109e quita las dos y lo detecta B9f |
+| R22-NEW-11 | Errores al escribir pruebas de la etapa 3, encontrados antes de usarlas como evidencia: (a) la primera versión de B10l ponía el error 500 en la primera subida, que era de «prefs», y la de «recetas» nunca corría (id nulo); (b) la primera versión de A1k usaba «crema de zanahoria» y no distinguía M101c; (c) las pruebas nuevas quedaron primero dentro del cuerpo de la función `dosPestanas` (`node --check` no lo detecta) | Al leer el detalle de cada corrida exploratoria | (a) el 500 va solo a la subida de «recetas»; (b) frases con «Choclo QA22» (sonda de 18 frases); (c) insertadas al final del grupo. Las corridas exploratorias se conservan |
+
+Lección:
+- las correcciones de R22-AUD-08 y R22-AUD-10 pasaban sus pruebas propias y rompían comportamientos ya validados;
+- por eso la regresión completa se compara por ID y no solo por totales: los totales de la primera pasada (PASS 2.336) escondían
+  4 regresiones reales.
+
+### 18.8 Riesgos
+
+- **Vocabulario de los pasos (R22-01):** la regla es acción + objeto + alcance, pero las palabras que reconoce son las de la app. Una
+  forma regional desconocida sigue la regla general y no se amplía por intuición. Sospecha abierta: S-R22-01.
+- **Intenciones de borrado (R22-10):**
+  - probado con el servidor del repositorio sobre SQLite en memoria, no con D1;
+  - la restauración ahora se sella en el momento (R22-NEW-08). Si otro EQUIPO borra el mismo registro después, gana el sello mayor,
+    como cualquier otro cambio; no se probó con relojes de equipos muy distintos más allá de B10d;
+  - los ids «~n» de «por revisar» (R22-NEW-09) dependen de las lápidas que este equipo conoce de esa lista; dos equipos que todavía no
+    se han sincronizado pueden ver la misma copia como entradas separadas hasta la próxima sincronización (se ve dos veces, no se pierde);
+  - B10o prueba una defensa que hoy ninguna ruta usa (dos actos del mismo registro a la vez);
+  - el orden real de las respuestas de Cloudflare y las reconexiones de un teléfono pueden no coincidir.
+- **Marcas de fallo (R22-09):** probadas en Chromium. Safari en iPhone limpia el almacenamiento con otras reglas: no se probó.
+- **Inmutabilidad (R22-11):** un código futuro que intente cambiar una receta en su lugar recibe un `TypeError` en modo estricto, o un
+  cambio que no se aplica en modo no estricto. Es intencional, pero puede ocultar un error de programación. Las pruebas D11a lo vigilan.
+- **Versión (R22-12):**
+  - la rotación se probó sirviendo `aafe390` y el candidato aislados;
+  - el comportamiento real de Cloudflare (caché del borde, encabezados) no se probó, porque está prohibido desplegar.
+- **Pruebas que dependen del momento:** frente a M89a y M47b, AUD10F.12e y AUD9B.11e detectan el mutante en unas corridas y en
+  otras no (18.6). En el candidato pasan siempre, pero eso no prueba que el candidato sea correcto en todos los órdenes: lo cubren
+  las pruebas que fijan el orden (12a, 12b, 13a, 13b, 17i-ganaA/ganaB, 17j). Un teléfono real puede dar otros órdenes.
+- **Rendimiento:** medido en el Chromium del contenedor (D11b: mediana 2 ms, p90 4 ms); falta un teléfono físico.
+
+### 18.9 Decisiones que necesitan al propietario (o al auditor)
+
+| ID | Pregunta | Qué hace hoy la app | Opción segura si no se decide |
+|---|---|---|---|
+| D-R22-01 | En Explorar, un ingrediente sin precio de **menos de 3 g**, o de la lista «no se cobra» (sal, agua, especias…), ¿cuenta como «precio que falta» («≥ $X»)? | No cuenta: el costo sale exacto (código anterior, sin cambios). 112 recetas del recetario | Mostrar «≥» también en esos casos. Cambia la tarjeta de esas 112 recetas |
+| D-R22-02 | Un registro de seguridad (integrante, alergia) que vuelve en una copia antigua después de un borrado confirmado, ¿se conserva para revisar o se borra? | Queda «por revisar» (no se borra en silencio ni revive) | Igual que hoy |
+| D-R22-03 | Sin espacio de almacenamiento, la marca de fallo queda solo en la memoria de la pestaña (el navegador pregunta antes de cerrar). ¿Es suficiente? | Así | Igual que hoy, más un aviso permanente |
+| S-R22-01 | «Agrega choclo cremoso.» sin el choclo cremoso declarado, con alergia a leche: ¿«sin confirmar»? | Se aprueba («cremoso» como adjetivo del choclo) | «Sin confirmar» (habría que ampliar el vocabulario: el mandato pide no hacerlo por intuición) |
+| (vigentes) | D-R21-02 a 06, política de frescos (necesita un profesional), D1 real, protocolo nutricional | Sin cambios | — |
+
+Nota sobre intenciones de cuarentena «espurias»:
+- el código intermedio de esta ronda (`fd00530` y `601964e`) anotaba la cuarentena como borrado;
+- esos commits nunca se publicaron, así que no hay datos reales con esas intenciones;
+- no hace falta una migración.
+
+### 18.10 Validaciones externas o físicas que siguen pendientes (Etapa 4)
+
+No se desplegó nada. No se puede afirmar que la app se pueda publicar ni dar una fecha. Pendientes:
+1. sincronización con el **D1 real** de Cloudflare, en un entorno de prueba separado (necesita autorización: NOT_RUN);
+2. **teléfonos físicos** (Android e iPhone): marcas de fallo, intenciones de borrado, formulario a medianoche, rendimiento de Explorar,
+   actualización del service worker con una pestaña vieja abierta;
+3. **Safari / WebKit** y lectores de pantalla reales (VoiceOver, TalkBack, NVDA): BLOCKED;
+4. revisión **profesional** de la política de frescos sin etiqueta (R21-AUD-02) y de cualquier protocolo nutricional;
+5. actualización real en Cloudflare (`aafe390` → candidato), con usuarios reales: la autorización es del propietario;
+6. respuesta del auditor sobre 18.4 (ID de la diferencia 12/9 frente a 13/8) y sobre D-R22-01 y S-R22-01.
+
+### 18.11 Tamaños
+
+Medido con `node scripts/tamano_html.mjs`; límite de 2 MiB = 2.097.152 bytes, exigido por `tests/test_db.py`.
+
+| Archivo | Bytes | % de 2 MiB | Cambio en esta ronda |
+|---|---|---|---|
+| `app/Mi alimentacion v1.4.html` | 1.316.193 | 62,76 % (quedan 780.959) | +37.899 (aafe390: 1.278.294; 60,95 %) |
+| `app/datos/incrustados.js` | 1.336.030 | 63,71 % | sin cambio (huella `86f0cfb184c7`) |
+| `app/sw.js` | 9.014 | 0,43 % | solo la versión |
+| `app/integridad.json` | 478 | 0,02 % | regenerado |
+| `app/index.html` · `manifest.webmanifest` | 513 · 614 | 0,02 % · 0,03 % | sin cambio |
+| `app/datos/catalogo.json` | 4.516.202 | (se descarga aparte) | sin cambio |
+| `app/datos/supermercados.json` | 8.900.513 | (se descarga aparte) | sin cambio |
+| `app/datos/recetas_fotos.json` · `precios_alimento.json` · `odepa.json` · `fotos_piloto.json` | 313.650 · 81.317 · 26.210 · 832 | — | sin cambio |
+| **HTML + módulo que se carga con él** | 2.652.223 | — | +37.899 |
+
+- De lo que creció el HTML, la mayor parte son comentarios que explican cada corrección: los comentarios de bloque suman hoy 286.719
+  bytes (aproximado).
+- No se volvió al HTML único: los datos siguen en los módulos.
