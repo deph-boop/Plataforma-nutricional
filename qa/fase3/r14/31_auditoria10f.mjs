@@ -29,11 +29,14 @@ export default h => {
   window.__agregaReceta10f = id => { S.recetas = S.recetas.concat({id, nombre:"Receta QA10F " + id.slice(-2), franja:"Almuerzo", porciones:1, ing:[{alim:"qa10f-ar", g:80}], pasos:["Servir."]}); guardar("recetas"); return S.recetas.length; };
   window.__recetas10f = () => (S.recetas||[]).filter(r=>/^qa10f-/.test(r.id)).map(r=>r.id).sort();
   window.__estado10f = k => estadoSeccion(k);
-  window.__guardada10f = k => { try{ const v = JSON.parse(localStorage.getItem(ALM_PRE + DUENO + "/fallo_sec") || "[]"); const ks = Array.isArray(v) ? v : Object.keys(v||{});
+  // auditoría 11 (R22-AUD-09): con registros propios por fallo, «guardada» = hay al menos un registro de k (la lista es solo espejo)
+  window.__guardada10f = k => { try{ if(typeof leeRegistrosFallo==="function") return (leeRegistrosFallo()[k] || []).length ? 1 : 0;
+    const v = JSON.parse(localStorage.getItem(ALM_PRE + DUENO + "/fallo_sec") || "[]"); const ks = Array.isArray(v) ? v : Object.keys(v||{});
     return ks.filter(x=>x===k).length; }catch(e){ return -1; } };
   // almacenamiento lleno para las claves que terminan en alguno de los sufijos (QuotaExceededError), hasta __libre10f()
   window.__lleno10f = suf => { if(!window.__s0_10f) window.__s0_10f = Storage.prototype.setItem; const s0 = window.__s0_10f;
-    Storage.prototype.setItem = function(k, v){ if(suf.some(f=>String(k).endsWith(f))) throw new DOMException("lleno QA10F", "QuotaExceededError"); return s0.call(this, k, v); }; };
+    // R22-AUD-09/10: «/fallo_sec» y «/borrar_int» también cubren sus registros propios («…/fallo_sec/<sección>/<op>», «…/borrar_int/<sección>/<registro>/<op>»)
+    Storage.prototype.setItem = function(k, v){ if(suf.some(f=>String(k).endsWith(f) || ((f==="/fallo_sec" || f==="/borrar_int") && String(k).includes(f + "/")))) throw new DOMException("lleno QA10F", "QuotaExceededError"); return s0.call(this, k, v); }; };
   window.__libre10f = () => { if(window.__s0_10f) Storage.prototype.setItem = window.__s0_10f; };
   // BARRERA: la próxima bajada de la sección k se recibe y la página se detiene después de recibirla (antes de descifrarla y
   // aplicarla) hasta __suelta10f(k). Envuelve funciones de red/cifrado de la página (instrumentación de prueba).
@@ -262,9 +265,9 @@ export default h => {
             modalSync(); await z(200); const i = document.querySelector("#sy-cod"); if(!i) return {ok:false, motivo:"sin campo de código"};
             i.value = c; document.querySelector("#sy-usa").click(); for(let k = 0; k < 100 && SYNC.codigo!==c; k++) await z(100); await z(2000); return {ok: SYNC.codigo===c, dueno: DUENO}; }, codB);
           const enB = await D.A.pag.evaluate(()=>{ const txt = JSON.stringify([S.prefs, S.despensa, S.recetas, S.compras, S.plan]);
-            return {nombres: /Tomasa QA|Carla QA|Lucía QA/.test(txt), lotes: /qa10f-L|qa10f-M/.test(txt), receta: /qa10f-r0/.test(txt), intenciones: localStorage.getItem(ALM_PRE + DUENO + "/borrar_int"),
+            return {nombres: /Tomasa QA|Carla QA|Lucía QA/.test(txt), lotes: /qa10f-L|qa10f-M/.test(txt), receta: /qa10f-r0/.test(txt), intenciones: Object.keys(localStorage).filter(x=>x.indexOf(ALM_PRE + DUENO + "/borrar_int")===0).join(",") || null,   // R22-AUD-10: la lista y los registros
               cola: (typeof BORR_PEND!=="undefined" ? BORR_PEND : []).filter(x=>x.dueno===DUENO && /qa10f/.test(JSON.stringify(x))).length, revisar: ((S.prefs||{}).borradosRevisar||[]).length,
-              fallos: (localStorage.getItem(ALM_PRE + DUENO + "/fallo_sec") || "") }; });
+              fallos: Object.keys(localStorage).filter(x=>x.indexOf(ALM_PRE + DUENO + "/fallo_sec")===0).join(",") }; });   // R22-AUD-09: la lista y los registros
           await h.sync(D.A.pag);
           C = await h.equipoNuevo(nav, base, D.DB, codB); await prep(C.pag); await h.sync(C.pag); const enC = await C.pag.evaluate(()=>{ const txt = JSON.stringify([S.prefs, S.despensa, S.recetas, S.compras, S.plan]);
             return {nombres: /Tomasa QA|Carla QA|Lucía QA/.test(txt), lotes: /qa10f-L|qa10f-M/.test(txt), receta: /qa10f-r0/.test(txt), embarazo: /"embarazo":true|"lactancia":true/.test(txt)}; });

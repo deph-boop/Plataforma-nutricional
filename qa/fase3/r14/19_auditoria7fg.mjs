@@ -65,14 +65,15 @@ export default h => {
     await caso("AUD7.F19 una confirmación de lo recibido ANTES del fallo no lo suelta; una de lo recibido DESPUÉS sí; un fallo de otra pestaña más nuevo tampoco se suelta con una confirmación antigua; almacenamiento lleno → el fallo queda en memoria; otra cuenta no ve el fallo. Control: formato antiguo (lista) se suelta con una confirmación nueva",
       `()=>{ const marca = k => typeof marcaFallo==="function" ? marcaFallo(k) : (FALLO_SECCION.add(k), persisteFallo());
         const claveT = () => typeof claveFalloT==="function" ? claveFalloT() : claveFallo() + "_t";
-        const limpia = () => { try{ localStorage.removeItem(claveFallo()); localStorage.removeItem(claveT()); }catch(_){} cargaFallo(); };
+        // auditoría 11 (R22-AUD-09): la marca también vive en registros propios (claveFallo()+"/<sección>/<op>"): se limpian igual
+        const limpia = () => { try{ localStorage.removeItem(claveFallo()); localStorage.removeItem(claveT()); const p = claveFallo() + "/"; Object.keys(localStorage).filter(x=>x.indexOf(p)===0).forEach(x=>localStorage.removeItem(x)); }catch(_){} cargaFallo(); };
         // auditoría 10 (R21-AUD-12): la confirmación es la FICHA de una copia pedida (fichaRecepcion) en el momento que el caso indica
         const ficha = t => typeof fichaRecepcion==="function" ? fichaRecepcion() : t;
         limpia(); const t0 = ficha(Date.now() - 5000); marca("recetas"); const vieja = sueltaFallo("recetas", t0), sigue1 = estadoSeccion("recetas")==="fallo";
         sueltaFallo("recetas", ficha(Date.now() + 1000)); const suelta = estadoSeccion("recetas")!=="fallo";
         limpia(); const fo = ficha(Date.now()); localStorage.setItem(claveFallo(), JSON.stringify(["recetas"])); localStorage.setItem(claveT(), JSON.stringify({recetas: Date.now() + 60000})); cargaFallo(); sueltaFallo("recetas", fo); const otraPest = estadoSeccion("recetas")==="fallo";
         const lista = JSON.parse(localStorage.getItem(claveFallo()) || "null"); const formato = Array.isArray(lista);   // la lista sigue siendo una lista (versiones anteriores la leen)
-        limpia(); const set0 = Storage.prototype.setItem; Storage.prototype.setItem = function(k, v){ if(String(k).endsWith("/fallo_sec")) throw new Error("QuotaExceededError"); return set0.call(this, k, v); };
+        limpia(); const set0 = Storage.prototype.setItem; Storage.prototype.setItem = function(k, v){ if(String(k).endsWith("/fallo_sec") || String(k).includes("/fallo_sec/")) throw new Error("QuotaExceededError"); return set0.call(this, k, v); };
         let lleno; try{ marca("alimentos"); lleno = estadoSeccion("alimentos")==="fallo"; } finally { Storage.prototype.setItem = set0; }
         limpia(); marca("plan"); const d0 = DUENO; let otraCuenta; try{ DUENO = d0 + "-qa7f-otra"; otraCuenta = leeFalloGuardado().includes("plan"); } finally { DUENO = d0; }
         limpia(); localStorage.setItem(claveFallo(), JSON.stringify(["precios"])); cargaFallo(); const antiguo0 = estadoSeccion("precios")==="fallo"; sueltaFallo("precios", ficha(Date.now() + 1000)); const antiguo = antiguo0 && estadoSeccion("precios")!=="fallo";

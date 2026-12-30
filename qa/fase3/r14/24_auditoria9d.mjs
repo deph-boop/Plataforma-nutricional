@@ -35,9 +35,10 @@ export default h => {
     if(o.vence) document.querySelector("#de-vence").value = o.vence;
     document.querySelector("#de-guarda").click(); await new Promise(r=>setTimeout(r, 60)); return {ok:true}; };
   // marca de fallo: limpia las dos claves guardadas y la memoria de ESTA pestaña
-  window.__limpiaFallo9d = () => { try{ localStorage.removeItem(claveFallo()); localStorage.removeItem(claveFallo() + "_t"); }catch(_){} cargaFallo(); return Date.now(); };
+  // auditoría 11 (R22-AUD-09): también los registros propios de cada fallo (claveFallo()+"/<sección>/<op>")
+  window.__limpiaFallo9d = () => { try{ localStorage.removeItem(claveFallo()); localStorage.removeItem(claveFallo() + "_t"); const p = claveFallo() + "/"; Object.keys(localStorage).filter(x=>x.indexOf(p)===0).forEach(x=>localStorage.removeItem(x)); }catch(_){} cargaFallo(); return Date.now(); };
   // falla al guardar en el teléfono lo que termina en «fin» (QuotaExceededError) mientras corre fn
-  window.__lleno9d = (fin, fn) => { const s0 = Storage.prototype.setItem; Storage.prototype.setItem = function(k, v){ if(fin.some(f=>String(k).endsWith(f))) throw new DOMException("lleno QA9D", "QuotaExceededError"); return s0.call(this, k, v); };
+  window.__lleno9d = (fin, fn) => { const s0 = Storage.prototype.setItem; Storage.prototype.setItem = function(k, v){ if(fin.some(f=>String(k).endsWith(f) || (f==="/fallo_sec" && String(k).includes("/fallo_sec/")))) throw new DOMException("lleno QA9D", "QuotaExceededError");   // R22-AUD-09: «/fallo_sec» = la lista y los registros return s0.call(this, k, v); };
     try{ return fn(); } finally{ Storage.prototype.setItem = s0; } };
   // la ruta REAL de lo recibido: aplicaSeccion con el momento en que se recibió (RECIBIDO_EN)
   // auditoría 10 (R21-AUD-12): una confirmación es la FICHA de una copia pedida al servidor (fichaRecepcion), tomada en el momento

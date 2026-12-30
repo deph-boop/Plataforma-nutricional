@@ -325,7 +325,7 @@ if(window.__ARRANQUE_BLOQUEADO) throw new Error("arranque bloqueado: " + window.
    abierta (ma_pestanas: versión + latido cada 5 s). Si hay otra pestaña viva con una versión MÁS NUEVA, esta queda solo
    para mirar: no guarda en el teléfono ni sincroniza, y pide recargar. Abrir una versión anterior cuando no hay otra
    más nueva abierta (volver atrás tras un problema) sí está permitido. */
-const VERSION_APP = "2026-12-30-r12", PESTANA = Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const VERSION_APP = "2026-12-30-r13", PESTANA = Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 let SOLO_LECTURA = null;
 (()=>{ const set0 = Storage.prototype.setItem, K = "ma_pestanas";
   Storage.prototype.setItem = function(k, v){ if(SOLO_LECTURA && this===window.localStorage && String(k).startsWith("ma_") && k!==K) return; return set0.call(this, k, v); };
@@ -1088,34 +1088,91 @@ let VISTO_LOCAL = {};
    ausencia temporal). Cada pestaña suma o quita UN registro sobre lo guardado (como la marca de fallo); se quita cuando la
    sincronización de la sección terminó bien (la lápida ya está en la cuenta) o el registro volvió a estar. Si el teléfono está
    lleno, queda en la memoria de esta pestaña. */
+/* auditoría 11 (R22-AUD-10): cada intención de borrado es un ACTO con identidad propia (op) y un REGISTRO indivisible
+   (ma_8/<dueño>/borrar_int/<sección>/<registro>/<op>). Antes era un objeto {sección: {registro: hora}} que cada pestaña leía y
+   reescribía entero (dos borrados a la vez en dos pestañas: uno se perdía) y se cerraba si el registro figuraba en lo SUBIDO: una
+   sincronización que empezó ANTES del borrado (copia que aún tenía el registro) cerraba la intención nueva; al recargar sin esa
+   evidencia, el registro volvía desde la cuenta. Ahora:
+   · preparar = escribir el registro del acto (nadie más lo escribe);
+   · confirmar = SOLO cuando la lápida que ESTA pestaña selló para ESE acto (sellaLocal anota la op en SELLO_INT) fue aceptada por el
+     servidor (fin de una sincronización bien terminada de la sección). Un acto posterior (otra op) no queda confirmado por eso;
+   · cancelar = restauración expresa del registro (restauraBorrado o reposición pedida: RESTAURA), del mismo registro.
+   · la presencia del registro en una copia (antigua o no) ya no cierra nada; un registro con intención sin sellar que vuelve a
+     aparecer (copia anterior, respaldo importado) no revive en silencio: queda «por revisar» (como con una lápida).
+   · no se usa la hora para decidir (un reloj que retrocede no cambia nada).
+   La lista anterior (borrar_int) se lee como fuente si la escribió una versión anterior (valores numéricos; se pasa a registros) y
+   se sigue escribiendo como ESPEJO (valores «op:…») para que una versión anterior (volver atrás) siga viendo los borrados pendientes. */
 const claveIntBorra = () => ALM_PRE + DUENO + "/borrar_int";
-let INT_BORRA_MEM = {};
+const prefijoIntR = () => claveIntBorra() + "/";
+const claveIntR = (k, c, op) => prefijoIntR() + k + "/" + encodeURIComponent(c) + "/" + op;
+let INT_BORRA_MEM = {}, SELLO_INT = {}, SEQ_INT = 0;   // por PROPIETARIO: {dueño: {sección: {registro: …}}} (no se mezclan cuentas)
+const memInt = () => (INT_BORRA_MEM[DUENO] = INT_BORRA_MEM[DUENO] || {});
+const selloInt = () => (SELLO_INT[DUENO] = SELLO_INT[DUENO] || {});
+const idIntencion = () => "b" + uid() + "-" + (++SEQ_INT).toString(36);
 function leeIntBorra(){ try{ const v = JSON.parse(localStorage.getItem(claveIntBorra()) || "{}"); return v && typeof v==="object" && !Array.isArray(v) ? v : {}; }catch(e){ return {}; } }
-const intencionesBorrado = k => Object.assign({}, leeIntBorra()[k] || {}, INT_BORRA_MEM[k] || {});
-/* auditoría 10 (R21-AUD-14): la intención se guarda ANTES que los datos y es inseparable del borrado. Antes se anotaba DESPUÉS de
-   guardar la sección y, si esa escritura fallaba, quedaba solo en la memoria de la pestaña: al cerrarla sin conexión, el registro
-   volvía desde la cuenta (lote, receta, boleta, compromiso, comida del plan). Ahora devuelve {cs, ok}: si no se pudo guardar, la
-   sección NO se escribe sin esos registros (escribeLocal los repone y avisa): un borrado que puede perderse no se da por hecho.
-   Que otra pestaña vea la intención antes que los datos no hace daño: con el registro aún presente no hay lápida (sellaLocal), y al
-   terminar bien la sincronización la intención de un registro presente se quita (cierraIntenciones). */
+const opLegado = (k, c, t) => "leg-" + hashTxt(k + "|" + c + "|" + String(t));
+/* registros: {sección: {registro: [{op, clave}]}} */
+function leeIntRegistros(){ const p = prefijoIntR(), r = {}; let tot = 0; try{ tot = localStorage.length; }catch(e){ return r; }
+  const cl = []; for(let i = 0; i < tot; i++){ let x = null; try{ x = localStorage.key(i); }catch(e){} if(x && x.indexOf(p)===0) cl.push(x); }
+  cl.sort().forEach(x=>{ const resto = x.slice(p.length), j = resto.indexOf("/"), u = resto.lastIndexOf("/"); if(j < 1 || u <= j) return;
+    const k = resto.slice(0, j), op = resto.slice(u + 1); let c; try{ c = decodeURIComponent(resto.slice(j + 1, u)); }catch(e){ return; }
+    if(!CLAVES.includes(k) || !c || !op) return; ((r[k] = r[k] || {})[c] = r[k][c] || []).push({op, clave: x}); });
+  return r; }
+/* intenciones de la sección k: {registro: {ops: [...]}} (registros + lista de una versión anterior + memoria de esta pestaña) */
+function intencionesBorrado(k){ const o = {}, add = (c, op) => { const e = o[c] = o[c] || {ops: []}; if(!e.ops.includes(op)) e.ops.push(op); };
+  const reg = leeIntRegistros()[k] || {}; Object.keys(reg).forEach(c=>reg[c].forEach(x=>add(c, x.op)));
+  const leg = leeIntBorra()[k] || {}; Object.keys(leg).forEach(c=>{ const v = leg[c]; if(v==null || (typeof v==="string" && v.indexOf("op:")===0)) return; add(c, opLegado(k, c, v)); });
+  const m = memInt()[k] || {}; Object.keys(m).forEach(c=>(m[c] || []).forEach(op=>add(c, op)));
+  return o; }
+const guardaIntR = (k, c, op) => { try{ localStorage.setItem(claveIntR(k, c, op), "1"); return true; }catch(e){ return false; } };
+/* ESPEJO para una versión anterior: {sección: {registro: "op:…"}}; lo de una versión anterior que no se pudo pasar a registro se conserva */
+function espejoInt(){ if(SOLO_LECTURA) return; const reg = leeIntRegistros(), leg = leeIntBorra(), o = {};
+  Object.keys(leg).forEach(k=>{ if(!CLAVES.includes(k) || !leg[k] || typeof leg[k]!=="object") return; Object.keys(leg[k]).forEach(c=>{ const v = leg[k][c]; if(v==null || typeof v==="string") return; if(!(reg[k] && reg[k][c] && reg[k][c].some(x=>x.op===opLegado(k, c, v)))) (o[k] = o[k] || {})[c] = v; }); });
+  Object.keys(reg).forEach(k=>Object.keys(reg[k]).forEach(c=>{ if((o[k] || {})[c]==null) (o[k] = o[k] || {})[c] = "op:" + reg[k][c].map(x=>x.op).sort().join(","); }));
+  const txt = JSON.stringify(o); let ahora = null; try{ ahora = localStorage.getItem(claveIntBorra()); }catch(e){}
+  if(!Object.keys(o).length){ if(ahora!=null) try{ localStorage.removeItem(claveIntBorra()); }catch(e){} return; }
+  if(ahora!==txt) try{ localStorage.setItem(claveIntBorra(), txt); }catch(e){} }
+/* al abrir y al cambiar de cuenta: lo de una versión anterior pasa a registros (identidad fija: dos pestañas escriben el mismo) */
+function cargaIntenciones(){ if(SOLO_LECTURA) return; const leg = leeIntBorra();
+  Object.keys(leg).forEach(k=>{ if(!CLAVES.includes(k) || !leg[k] || typeof leg[k]!=="object") return; Object.keys(leg[k]).forEach(c=>{ const v = leg[k][c]; if(v==null || typeof v==="string") return; guardaIntR(k, c, opLegado(k, c, v)); }); });
+  espejoInt(); }
+/* auditoría 10 (R21-AUD-14): la intención se guarda ANTES que los datos y es inseparable del borrado. Devuelve {cs, ok}: cs = los
+   registros cuyo acto NO se pudo guardar (la sección no se escribe sin ellos: escribeLocal los repone y avisa). */
 function anotaIntencionBorrado(k){ try{
   if(SOLO_LECTURA || typeof SYNC==="undefined" || !SYNC || !SYNC.codigo || !SYNC.est || !SYNC.est[k] || !VISTO_LOCAL[k]) return {cs: [], ok: true};
-  const est = SYNC.est[k], vis = VISTO_LOCAL[k], cur = descompone(k, S[k]), g = leeIntBorra(), ya = g[k] || {}, cs = Object.keys(est).filter(c=>!(c in cur) && vis.has(c) && ya[c]==null);
-  if(!cs.length) return {cs: [], ok: true}; const t = Date.now(); cs.forEach(c=>{ (g[k] = g[k] || {})[c] = t; });
-  try{ localStorage.setItem(claveIntBorra(), JSON.stringify(g)); cs.forEach(c=>{ if(INT_BORRA_MEM[k]) delete INT_BORRA_MEM[k][c]; }); return {cs, ok: true}; }catch(e){ return {cs, ok: false}; } }catch(e){ return {cs: [], ok: true}; } }
-/* R21-AUD-14: repone en la sección los registros cuyo borrado no se pudo anotar (desde lo último que esta pestaña leyó o escribió) */
-function reponeBorrado(k, cs){ try{ const base = BASE_PESTANA[k]!=null ? descompone(k, JSON.parse(BASE_PESTANA[k])) : {}, cur = descompone(k, S[k]), sin = [];
-  cs.forEach(c=>{ if(c in base) cur[c] = JSON.parse(JSON.stringify(base[c])); else sin.push(c); });
+  const est = SYNC.est[k], vis = VISTO_LOCAL[k], cur = descompone(k, S[k]), ya = intencionesBorrado(k), cs = Object.keys(est).filter(c=>!(c in cur) && vis.has(c) && !ya[c]);
+  if(!cs.length) return {cs: [], ok: true};
+  const fallan = cs.filter(c=>!guardaIntR(k, c, idIntencion()));
+  if(fallan.length < cs.length) espejoInt();
+  return fallan.length ? {cs: fallan, ok: false} : {cs, ok: true}; }catch(e){ return {cs: [], ok: true}; } }
+/* R21-AUD-14: repone en la sección los registros cuyo borrado no se pudo anotar. R22-AUD-10: la copia sale de lo último que esta
+   pestaña leyó o escribió, o de lo guardado ahora en el teléfono, o de las copias recientes de esta pestaña. Sin ninguna copia, el
+   registro ya no está guardado en el teléfono (escribir la sección no agrega ninguna ausencia): el acto queda en la memoria de esta
+   pestaña con el aviso y el estado «sin guardar» (no se da el borrado por anotado). */
+function reponeBorrado(k, cs){ try{ const fuentes = [];
+  if(BASE_PESTANA[k]!=null) fuentes.push(BASE_PESTANA[k]); try{ const a = ALM.raw(k); if(a!=null) fuentes.push(a); }catch(e){}
+  const hp = HIST_PESTANA[k]; if(hp) [...hp.values()].reverse().forEach(r=>fuentes.push(r));
+  const copias = fuentes.map(r=>{ try{ return descompone(k, JSON.parse(r)); }catch(e){ return {}; } }), cur = descompone(k, S[k]), sin = [];
+  cs.forEach(c=>{ const q = copias.find(x=>c in x); if(q) cur[c] = JSON.parse(JSON.stringify(q[c])); else sin.push(c); });
   S[k] = recompone(k, cur, S[k]); VER_DATOS++; if(typeof COMPRA_MEMO!=="undefined") COMPRA_MEMO = null;
-  sin.forEach(c=>{ (INT_BORRA_MEM[k] = INT_BORRA_MEM[k] || {})[c] = Date.now(); });   // sin copia para reponer: queda en memoria (aviso de abajo)
+  const m = memInt(); sin.forEach(c=>{ ((m[k] = m[k] || {})[c] = m[k][c] || []).push(idIntencion()); });
   return {repuestos: cs.length - sin.length, sin: sin.length}; }catch(e){ return {repuestos: 0, sin: cs.length}; } }
-function quitaIntencionBorrado(k, cs){ if(!cs.length) return; const g = leeIntBorra(); let cambio = false;
-  cs.forEach(c=>{ if(g[k] && g[k][c]!=null){ delete g[k][c]; cambio = true; } if(INT_BORRA_MEM[k]) delete INT_BORRA_MEM[k][c]; }); if(g[k] && !Object.keys(g[k]).length) delete g[k];
-  if(cambio) try{ if(Object.keys(g).length) localStorage.setItem(claveIntBorra(), JSON.stringify(g)); else localStorage.removeItem(claveIntBorra()); }catch(e){} }
-/* al terminar bien la sincronización de una sección: la intención ya no hace falta si su lápida está en la cuenta, si el registro
-   volvió a estar aquí o si la cuenta no lo conoce */
-function cierraIntenciones(k, recs){ const it = intencionesBorrado(k), tum = (SYNC.tum||{})[k] || {}, est = (SYNC.est||{})[k] || {};
-  quitaIntencionBorrado(k, Object.keys(it).filter(c=>(recs && c in recs) || tum[c] || !est[c])); }
+/* quita los actos ops del registro c (si ops falta: todos los de c — cancelación expresa del borrado de ese registro) */
+function quitaIntencionBorrado(k, cs, ops){ if(!cs || !cs.length) return; const reg = leeIntRegistros()[k] || {}, leg = leeIntBorra(), m = memInt()[k] || {}; let cambio = false, legCambio = false;
+  cs.forEach(c=>{ const quita = op => !ops || ops.includes(op);
+    (reg[c] || []).forEach(x=>{ if(quita(x.op)) try{ localStorage.removeItem(x.clave); cambio = true; }catch(e){} });
+    if(m[c]){ m[c] = m[c].filter(op=>!quita(op)); if(!m[c].length) delete m[c]; }
+    const v = leg[k] && leg[k][c]; if(v!=null && typeof v!=="string" && quita(opLegado(k, c, v))){ delete leg[k][c]; if(!Object.keys(leg[k]).length) delete leg[k]; legCambio = true; } });
+  if(legCambio && !SOLO_LECTURA) try{ if(Object.keys(leg).length) localStorage.setItem(claveIntBorra(), JSON.stringify(leg)); else localStorage.removeItem(claveIntBorra()); }catch(e){}
+  if(cambio || legCambio) espejoInt(); }
+/* al terminar bien la sincronización de una sección (el servidor aceptó lo subido o ya lo tenía): se confirman SOLO los actos que
+   esta pestaña selló como lápida; uno posterior sigue. «recs» (lo subido) ya no decide nada: se conserva el parámetro por
+   compatibilidad. Un acto sobre un registro que la cuenta no conoce (ni sello ni lápida) y que no está aquí no sirve: se quita. */
+function cierraIntenciones(k, recs){ const it = intencionesBorrado(k), sel = selloInt()[k] || {}, est = (SYNC.est||{})[k] || {}, tum = (SYNC.tum||{})[k] || {};
+  let cur = {}; try{ cur = descompone(k, S[k]); }catch(e){}
+  Object.keys(it).forEach(c=>{ const s = sel[c];
+    if(s){ const ops = it[c].ops.filter(op=>s.includes(op)); if(ops.length) quitaIntencionBorrado(k, [c], ops); delete sel[c]; }
+    else if(!est[c] && !tum[c] && !(c in cur)) quitaIntencionBorrado(k, [c]); }); }
 function anotaVistos(k, v){ try{ const st = VISTO_LOCAL[k] = VISTO_LOCAL[k] || new Set(); Object.keys(descompone(k, v)).forEach(c=>st.add(c)); }catch(_){} }
 function vioPestana(nm, raw){ BASE_PESTANA[nm] = raw; if(raw==null) return; try{ anotaVistos(nm, JSON.parse(raw)); }catch(_){} const h = HIST_PESTANA[nm] = HIST_PESTANA[nm] || new Map();
   h.set(hashTxt(raw), raw); while(h.size > 8) h.delete(h.keys().next().value); }
@@ -1264,7 +1321,7 @@ function modalEmergencia(){ const ep = estadoPersistencia(); if(!ep.pendientes.l
 /* 14.ª ronda (R13-AUD D.21): también lo que OTRA cuenta de este equipo dejó solo en memoria (antes solo se miraba la activa: al
    cambiar de cuenta, cerrar perdía esos cambios sin aviso). El aviso del navegador no muestra datos de nadie. */
 const memoriaSinCopia = () => Object.keys(RETENIDOS).filter(d=>estadoPersistencia(d).copia==="memoria");
-addEventListener("beforeunload", e=>{ try{ if(!SOLO_LECTURA && (memoriaSinCopia().length || Object.keys(FALLO_SOLO_MEM).length)){ e.preventDefault(); e.returnValue = ""; } }catch(_){} });   // R21-AUD-13: o una marca de fallo que no se pudo guardar
+addEventListener("beforeunload", e=>{ try{ if(!SOLO_LECTURA && (memoriaSinCopia().length || Object.keys(FALLO_SOLO_MEM).length || Object.keys(INT_BORRA_MEM[DUENO] || {}).some(k=>Object.keys(INT_BORRA_MEM[DUENO][k]).length))){ e.preventDefault(); e.returnValue = ""; } }catch(_){} });   // R21-AUD-13: o una marca de fallo que no se pudo guardar
 /* 9.ª ronda (R8-01): si OTRA pestaña del mismo propietario guardó esta sección después de lo último que esta leyó (el aviso
    «storage» todavía no llegó), se une con la MISMA política (uneTresVias) antes de escribir: nunca se pisa lo suyo */
 function escribeLocal(clave, union){
@@ -1333,77 +1390,103 @@ auditoría 9 (R20-AUD-20): una sección de la lista SIN momento ya no vale 0. Pa
    · si ni la marca se puede guardar, queda en la memoria de esta pestaña, la persona ve un aviso y el navegador pregunta antes de
      cerrar o recargar.
    · el formato anterior (lista sola o con momentos aparte) se migra como «sin identidad» (lado seguro); migrar dos veces da lo mismo. */
-let FALLO_SOLO_MEM = {};
+/* auditoría 11 (R22-AUD-09): la marca de fallo ya no es UNA lista que cada pestaña lee, modifica y vuelve a escribir entera. Dos
+   pestañas que marcaban a la vez («recetas» en una, «despensa» en otra) leían la misma lista vacía y la segunda escritura borraba la
+   primera (actualización perdida); lo mismo con «marcar» en una y «soltar» en otra. Ahora CADA fallo es un REGISTRO PROPIO e
+   indivisible en el espacio de la cuenta (ma_8/<dueño>/fallo_sec/<sección>/<op>, op único): marcar es escribir SU registro (nadie
+   más lo escribe) y soltar es borrar SOLO los registros que esta pestaña vio y que la confirmación cubre (uno nuevo de otra pestaña,
+   que no vio, queda). Una escritura de un registro es completa o no existe: no hace falta sello. No se usa la hora para decidir:
+   la confirmación es la ficha causal de siempre (R21-AUD-12). Si el registro no se puede escribir (espacio lleno), queda en la
+   memoria de esta pestaña con el aviso de siempre.
+   · la lista anterior (fallo_sec, con su identidad «§{…}» y su sello) se sigue escribiendo como ESPEJO (v:4) para una versión
+     anterior de la app (volver atrás); esta versión NO la lee como fuente (manda el registro) y la rehace si no calza.
+   · una lista escrita por una versión anterior (sin v:4) SÍ es fuente: cada sección se pasa a un registro (con su identidad, o una
+     identidad fija derivada de la lista si no la tenía, para que dos pestañas que migran a la vez escriban el MISMO registro). */
+let FALLO_SOLO_MEM = {};   // sección → [fallos que no se pudieron guardar]
 const claveFallo = () => ALM_PRE + DUENO + "/fallo_sec";
 const claveFalloT = () => claveFallo() + "_t";            // formato anterior: solo se quita
 const claveFalloSello = () => claveFallo() + "_sello";
+const prefijoFalloR = () => claveFallo() + "/";
+const claveFalloR = (k, op) => prefijoFalloR() + k + "/" + op;
 let SEQ_FALLO = 0, VISTO_FALLO = {}, AVISO_FALLO_T = 0;
 const fichaSeq = () => ++SEQ_FALLO;
-const idFallo = () => Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10) + "-" + (++SEQ_FALLO).toString(36);
+const idFallo = () => uid() + "-" + (++SEQ_FALLO).toString(36);
 /* ficha de una copia que se PIDE al servidor (se toma antes de pedirla); la revisión se completa al recibirla */
 function fichaRecepcion(rev){ return {ficha: true, seq: fichaSeq(), gen: DUENO, rev: rev==null ? null : n(rev)}; }
 const esFicha = f => !!f && typeof f==="object" && f.ficha===true && f.seq > 0;
-function leeFalloUnidad(){
+/* la lista (formato de las versiones anteriores, o el espejo v:4 de esta) */
+function leeListaFallo(){
   let crudo = null, sello = null, v = [], tViejo = false;
   try{ crudo = localStorage.getItem(claveFallo()); sello = localStorage.getItem(claveFalloSello()); tViejo = localStorage.getItem(claveFalloT())!=null; }catch(e){}
   try{ v = JSON.parse(crudo || "[]"); }catch(e){ v = []; }
-  const ks = Array.isArray(v) ? v : v && typeof v==="object" ? Object.keys(v) : [];
+  const ks = [...new Set(Array.isArray(v) ? v : v && typeof v==="object" ? Object.keys(v) : [])].filter(k=>CLAVES.includes(k)).sort();
   let meta = null; if(Array.isArray(v)){ const m = v.find(x=>typeof x==="string" && x.charAt(0)==="§"); if(m) try{ meta = JSON.parse(m.slice(1)); }catch(e){ meta = null; } }
   const valida = !!(meta && meta.sello && sello && meta.sello===sello && meta.s && typeof meta.s==="object");
-  const secs = {}; [...new Set(ks)].filter(k=>CLAVES.includes(k)).forEach(k=>{ const x = valida ? meta.s[k] : null;
-    secs[k] = x && typeof x.op==="string" ? {op: x.op, rev: x.rev==null ? null : n(x.rev), gen: x.gen || null, t: n(x.t) || null} : null; });
-  return {secs, crudo, sello, migrar: (ks.length > 0 && (!meta || !Array.isArray(v))) || tViejo}; }
-const firmaFallo = (k, x, u) => x ? "op:" + x.op : "sin:" + k + ":" + hashTxt(String(u.crudo) + "|" + String(u.sello));
-/* lo que esta pestaña VE de cada fallo: una identidad (o un estado «sin identidad») nueva se anota con el contador de ahora */
+  return {ks, crudo, sello, tViejo, meta, valida, espejo: !!(meta && meta.v===4)}; }
+/* los registros de fallo de esta cuenta */
+function leeRegistrosFallo(){ const p = prefijoFalloR(), r = {}; let tot = 0; try{ tot = localStorage.length; }catch(e){ return r; }
+  const claves = []; for(let i = 0; i < tot; i++){ let c = null; try{ c = localStorage.key(i); }catch(e){} if(c && c.indexOf(p)===0) claves.push(c); }
+  claves.sort().forEach(c=>{ const resto = c.slice(p.length), j = resto.indexOf("/"); if(j < 1) return; const k = resto.slice(0, j), op = resto.slice(j + 1); if(!CLAVES.includes(k) || !op) return;
+    let x = null; try{ x = JSON.parse(localStorage.getItem(c)); }catch(e){ x = null; }   // un registro ilegible sigue siendo un fallo (sin revisión conocida)
+    (r[k] = r[k] || []).push({op, rev: x && x.rev!=null ? n(x.rev) : null, gen: x && typeof x.gen==="string" ? x.gen : null, clave: c}); });
+  return r; }
+/* lo guardado: los registros y, si la lista es de una versión anterior, lo que ella dice y aún no tiene registro (soloLista) */
+function leeFalloUnidad(){ const L = leeListaFallo(), reg = leeRegistrosFallo(), secs = {}, soloLista = [];
+  Object.keys(reg).forEach(k=>{ secs[k] = reg[k].slice(); });
+  if(!L.espejo) L.ks.forEach(k=>{ const x = L.valida ? L.meta.s[k] : null;
+    const id = x && typeof x.op==="string" ? {op: x.op, rev: x.rev==null ? null : n(x.rev), gen: x.gen || null} : {op: "lista-" + hashTxt(k + "|" + String(L.crudo) + "|" + String(L.sello)), rev: null, gen: null};
+    if((secs[k] || []).some(e=>e.op===id.op)) return; soloLista.push([k, id]); (secs[k] = secs[k] || []).push(id); });
+  return {secs, lista: L, soloLista}; }
+const guardaRegistroFallo = (k, x) => { try{ localStorage.setItem(claveFalloR(k, x.op), JSON.stringify({rev: x.rev==null ? null : n(x.rev), gen: x.gen || null})); return true; }catch(e){ return false; } };
+/* lo que esta pestaña VE de cada fallo: una identidad nueva se anota con el contador de ahora */
 function observaFallo(u){ const act = new Set();
-  Object.keys(u.secs).forEach(k=>act.add(firmaFallo(k, u.secs[k], u))); Object.keys(FALLO_SOLO_MEM).forEach(k=>act.add("op:" + FALLO_SOLO_MEM[k].op));
+  Object.keys(u.secs).forEach(k=>u.secs[k].forEach(x=>act.add("op:" + x.op))); Object.keys(FALLO_SOLO_MEM).forEach(k=>(FALLO_SOLO_MEM[k] || []).forEach(x=>act.add("op:" + x.op)));
   act.forEach(f=>{ if(VISTO_FALLO[f]==null) VISTO_FALLO[f] = fichaSeq(); }); Object.keys(VISTO_FALLO).forEach(f=>{ if(!act.has(f)) delete VISTO_FALLO[f]; }); }
-function refrescaFallo(){ const u = leeFalloUnidad(); observaFallo(u); FALLO_SECCION = new Set([...Object.keys(u.secs), ...Object.keys(FALLO_SOLO_MEM)]); return u; }
-/* escribe la unidad: quitar sello → unidad → sello. true solo si quedó completa */
-function escribeFalloUnidad(secs){
-  const ks = Object.keys(secs).filter(k=>CLAVES.includes(k)).sort();
-  try{ localStorage.removeItem(claveFalloSello()); }catch(e){}
+/* el ESPEJO para las versiones anteriores: la lista de secciones con registro (identidad si hay una sola). Se escribe solo si no
+   calza; nunca se lee como fuente. Si no se puede escribir, queda la anterior: la fuente sigue siendo el registro */
+function espejoFallo(u){ const ks = Object.keys(u.secs).filter(k=>u.secs[k].length).sort(), s = {};
+  ks.forEach(k=>{ const es = u.secs[k]; s[k] = es.length===1 ? {op: es[0].op, rev: es[0].rev, gen: es[0].gen} : es.map(x=>x.op).sort(); });
+  const L = u.lista; if(L.espejo && L.valida && JSON.stringify(L.ks)===JSON.stringify(ks) && JSON.stringify(L.meta.s)===JSON.stringify(s) && !L.tViejo) return true;
+  if(!ks.length){ try{ localStorage.removeItem(claveFallo()); localStorage.removeItem(claveFalloSello()); localStorage.removeItem(claveFalloT()); return true; }catch(e){ return false; } }
+  const sello = idFallo();
+  try{ localStorage.setItem(claveFallo(), JSON.stringify(ks.concat("§" + JSON.stringify({v: 4, sello, s})))); }catch(e){ return false; }
+  try{ localStorage.setItem(claveFalloSello(), sello); }catch(e){}
   try{ localStorage.removeItem(claveFalloT()); }catch(e){}
-  if(!ks.length){ try{ localStorage.removeItem(claveFallo()); return true; }catch(e){ return false; } }
-  const sello = idFallo(), s = {}; ks.forEach(k=>{ if(secs[k]) s[k] = secs[k]; });
-  try{ localStorage.setItem(claveFallo(), JSON.stringify(ks.concat("§" + JSON.stringify({v: 3, sello, s})))); }catch(e){ return false; }
-  try{ localStorage.setItem(claveFalloSello(), sello); }catch(e){ return false; }
   return true; }
-/* dos fallos de la misma sección (de pestañas distintas o uno que solo quedó en memoria): una identidad NUEVA, con la revisión mayor
-   conocida (desconocida si alguna lo es); así toda pestaña debe volver a verla */
-function uneIdFallo(a, b, habiaA){ if(!habiaA) return b; if(a && b && a.op===b.op) return a;
-  const revs = [a, b].map(x=>x ? x.rev : null); return {op: idFallo(), rev: revs.some(r=>r==null) ? null : Math.max(...revs), gen: DUENO, t: Date.now()}; }
-function conMemoria(g, salvo){ Object.keys(FALLO_SOLO_MEM).forEach(j=>{ if(j!==salvo) g[j] = uneIdFallo(g[j], FALLO_SOLO_MEM[j], j in g); }); return g; }
+function refrescaFallo(){ let u = leeFalloUnidad();
+  if(u.soloLista.length){ u.soloLista.forEach(([k, x])=>guardaRegistroFallo(k, x)); u = leeFalloUnidad(); }   // migración (idempotente)
+  observaFallo(u); FALLO_SECCION = new Set([...Object.keys(u.secs).filter(k=>u.secs[k].length), ...Object.keys(FALLO_SOLO_MEM).filter(k=>(FALLO_SOLO_MEM[k] || []).length)]);
+  if(!SOLO_LECTURA && !u.soloLista.length) espejoFallo(u);   // lo de una versión anterior que aún no tiene registro no se pisa
+  return u; }
 function avisoFalloSinGuardar(k){ const t = Date.now(); if(AVISO_FALLO_T && t - AVISO_FALLO_T < 60000) return; AVISO_FALLO_T = t;
   if(typeof avisa==="function") setTimeout(()=>{ try{ avisa("No pude guardar en este teléfono que lo recibido de «" + k + "» quedó sin aplicar (espacio lleno o el navegador no lo permite). No cierres ni recargues esta pestaña: mientras tanto esa sección no se toma como confirmada y se vuelve a bajar. Libera espacio y sincroniza de nuevo."); }catch(_){} }, 0); }
-function persisteFallo(){ const g = conMemoria(Object.assign({}, leeFalloUnidad().secs));
-  if(escribeFalloUnidad(g)) FALLO_SOLO_MEM = {}; else if(Object.keys(FALLO_SOLO_MEM).length) avisoFalloSinGuardar(Object.keys(FALLO_SOLO_MEM)[0]);
+/* reintenta guardar los fallos que quedaron solo en memoria */
+function persisteFallo(){ Object.keys(FALLO_SOLO_MEM).forEach(k=>{ FALLO_SOLO_MEM[k] = (FALLO_SOLO_MEM[k] || []).filter(x=>!guardaRegistroFallo(k, x)); if(!FALLO_SOLO_MEM[k].length) delete FALLO_SOLO_MEM[k]; });
+  if(Object.keys(FALLO_SOLO_MEM).length) avisoFalloSinGuardar(Object.keys(FALLO_SOLO_MEM)[0]);
   refrescaFallo(); }
-function leeFalloGuardado(){ return Object.keys(leeFalloUnidad().secs); }
-function cargaFallo(){ FALLO_SOLO_MEM = {}; VISTO_FALLO = {}; const u = leeFalloUnidad(); if(u.migrar) escribeFalloUnidad(u.secs); refrescaFallo(); }
+function leeFalloGuardado(){ const u = leeFalloUnidad(); return Object.keys(u.secs).filter(k=>u.secs[k].length); }
+function cargaFallo(){ FALLO_SOLO_MEM = {}; VISTO_FALLO = {}; refrescaFallo(); }
 /* marca un fallo de la sección k; ficha = la de la copia que no se pudo aplicar (da la revisión), si la hay */
-function marcaFallo(k, ficha){ const f = esFicha(ficha) ? ficha : null, x = {op: idFallo(), rev: f && f.rev!=null ? n(f.rev) : null, gen: DUENO, t: Date.now()};
-  const u = leeFalloUnidad(), g = conMemoria(Object.assign({}, u.secs), k);
-  let e = x; if(FALLO_SOLO_MEM[k]) e = uneIdFallo(FALLO_SOLO_MEM[k], e, true); if(k in g) e = uneIdFallo(g[k], e, true);
-  g[k] = e; VISTO_FALLO["op:" + e.op] = fichaSeq();
-  if(escribeFalloUnidad(g)) FALLO_SOLO_MEM = {}; else { FALLO_SOLO_MEM[k] = e; avisoFalloSinGuardar(k); }
+function marcaFallo(k, ficha){ const f = esFicha(ficha) ? ficha : null, x = {op: idFallo(), rev: f && f.rev!=null ? n(f.rev) : null, gen: DUENO};
+  VISTO_FALLO["op:" + x.op] = fichaSeq();
+  if(!guardaRegistroFallo(k, x)){ (FALLO_SOLO_MEM[k] = FALLO_SOLO_MEM[k] || []).push(x); avisoFalloSinGuardar(k); }
   refrescaFallo(); }
 /* ¿la ficha cubre este fallo? */
 function cubreFallo(f, k, x, firma){ const vis = VISTO_FALLO[firma]; if(vis==null || !(f.seq > vis)) return false;
   if(x && x.gen && x.gen!==f.gen) return false;
   if(x && x.rev!=null && !(f.rev!=null && f.rev >= x.rev)) return false;
   return true; }
-/* suelta la sección k si la ficha (copia pedida, recibida y GUARDADA) cubre todos sus fallos conocidos; si no, la deja */
+/* suelta la sección k si la ficha (copia pedida, recibida y GUARDADA) cubre todos sus fallos conocidos; borra SOLO esos registros */
 const sueltaFallo = (k, ficha) => {
   if(!esFicha(ficha) || ficha.gen!==DUENO) return false;
-  const u = refrescaFallo(), es = [];
-  if(k in u.secs) es.push([u.secs[k], firmaFallo(k, u.secs[k], u)]); if(FALLO_SOLO_MEM[k]) es.push([FALLO_SOLO_MEM[k], "op:" + FALLO_SOLO_MEM[k].op]);
+  const u = refrescaFallo(), es = (u.secs[k] || []).concat(FALLO_SOLO_MEM[k] || []);
   if(!es.length) return true;
-  if(!es.every(([x, fi])=>cubreFallo(ficha, k, x, fi))) return false;
-  const g = conMemoria(Object.assign({}, u.secs), k); delete g[k];
-  const ok = escribeFalloUnidad(g); if(ok){ FALLO_SOLO_MEM = {}; } refrescaFallo(); return ok; };
-cargaFallo();
-addEventListener("storage", e=>{ try{ if(e.key===null || e.key===claveFallo() || e.key===claveFalloT() || e.key===claveFalloSello()) refrescaFallo(); }catch(_){} });
+  if(!es.every(x=>cubreFallo(ficha, k, x, "op:" + x.op))) return false;
+  if(u.soloLista.some(([j])=>j===k)) return false;   // lo de una versión anterior sin registro (espacio lleno): no se puede soltar sin pisar la lista
+  let ok = true; (u.secs[k] || []).forEach(x=>{ if(!x.clave) return; try{ localStorage.removeItem(x.clave); }catch(e){ ok = false; } });
+  delete FALLO_SOLO_MEM[k]; refrescaFallo(); return ok && !FALLO_SECCION.has(k); };
+cargaFallo(); cargaIntenciones();
+addEventListener("storage", e=>{ try{ if(e.key===null || String(e.key).indexOf(claveFallo())===0) refrescaFallo(); }catch(_){} });
 function estadoSeccion(k){
   if(FALLO_SECCION.has(k)) return "fallo";
   if(SIN_DATOS_PROPIOS && SIN_DATOS_PROPIOS.has(k)) return "pendiente";
@@ -1476,7 +1559,7 @@ function cambiaDueno(nuevo){
   if(typeof SYNC_PROG!=="undefined") clearTimeout(SYNC_PROG);
   DUENO = nuevo; try{ localStorage.setItem(ALM_PRE + "dueno", nuevo); }catch(e){}
   VISTO_LOCAL = {};   // R19-AUD-18: lo visto en memoria es de la cuenta anterior
-  SIN_DATOS_PROPIOS.clear(); cargaFallo();   // 14.ª ronda (D.19): la marca de fallo es la de ESTA cuenta (guardada en su espacio)
+  SIN_DATOS_PROPIOS.clear(); cargaFallo(); cargaIntenciones();   // 14.ª ronda (D.19): la marca de fallo es la de ESTA cuenta (guardada en su espacio)
   CLAVES.forEach(k=>{ const v = ALM.get(k), f = JSON.parse(JSON.stringify(S_FABRICA[k])); vioPestana(k, ALM.raw(k));
     if(v==null){ S[k] = f; SIN_DATOS_PROPIOS.add(k); } else S[k] = Array.isArray(f) || typeof f!=="object" ? v : Object.assign(f, v); });
   if(!S.tiendas || !S.tiendas.length) S.tiendas = TIENDAS_BASE;
@@ -3058,12 +3141,29 @@ function eventosConocidos(x){ const s = new Set(Object.keys((x && x.consumos) ||
   const deB = b => { if(!b) return; todosDe(b).forEach(k=>s.add(k)); Object.keys(b.inc || {}).forEach(k=>s.add(k)); (b.hist || []).forEach(r=>Object.keys((r && r.ev) || {}).forEach(k=>s.add(k))); };
   deB(x && x.base); ((x && x.versionesCantidad) || []).forEach(v=>{ if(!v) return; Object.keys(v.consumos || {}).forEach(k=>s.add(k)); deB(v.base); });
   return s; }
+/* auditoría 11 (R22-AUD-03): CUÁNTO consumió de verdad cada evento (gramos), según el REGISTRO del lote: los consumos de hoy y de cada
+   versión (en su unidad), los montos que cada base incorporó (incG; inc en la unidad de la base para datos de antes) y los eventos de
+   cada disputa (en su unidad). Si dos registros dicen montos distintos del mismo evento, vale el mayor (lo consumido no se achica).
+   Un evento conocido solo por su id, o en unidades sin peso conocido: null (no prueba ninguna cantidad). */
+function gramosEventos(x){ const m = new Map(), u0 = (x && x.unidad) || "";
+  const pon = (src, u) => Object.entries(src || {}).forEach(([k, c])=>{ const g = gramosLote(Object.assign({}, x, {unidad: u}), n(c)); const v = g==null || !isFinite(g) || !(g > 0) ? null : R6D(g); m.set(k, maxG(m.has(k) ? m.get(k) : null, v)); });
+  const ponG = src => Object.entries(src || {}).forEach(([k, g])=>{ m.set(k, maxG(m.has(k) ? m.get(k) : null, g==null || !(n(g) > 0) ? null : R6D(n(g)))); });
+  const deB = (b, u) => { if(!b) return; if(b.incG) ponG(b.incG); else if(b.inc) pon(b.inc, u); (b.hist || []).forEach(r=>{ if(r && r.ev) pon(r.ev, r.u || u); }); };
+  if(!x) return m; pon(x.consumos, u0); deB(x.base, u0);
+  (x.versionesCantidad || []).forEach(v=>{ if(!v) return; const u = v.unidad || u0; pon(v.consumos, u); deB(v.base, u); });
+  return m; }
 /* usos del plan de UN lote: cuánto de cada uno se acredita (g) y cuánto queda en disputa (disputa). Lo que no se acredita sale del
-   último uso (fecha, comida, evento) DE LOS EVENTOS DE ESA DISPUTA: el mismo resultado en cualquier orden de sincronización. */
+   último uso (fecha, comida, evento) DE LOS EVENTOS DE ESA DISPUTA: el mismo resultado en cualquier orden de sincronización.
+   auditoría 11 (R22-AUD-02/03): esta es la ÚNICA cuenta de lo cocinado para el plan (la lista de compras, la caja, la despensa Y las
+   porciones cocinadas salen de aquí). Un vínculo acredita a lo más lo que su EVENTO consumió según el registro del lote (antes bastaba
+   que el evento existiera: un consumo de 10 g con un vínculo que decía 100 g acreditaba 100 g y la porción entera). Lo que el vínculo
+   dice de más (sobreEvento) o un evento cuyo monto no se conoce (sinCantidad) no se acredita y queda a la vista en la despensa. */
 function usosPlanLote(x){
-  const conoce = eventosConocidos(x);
-  const us = Object.entries(x.planUsos||{}).filter(([, u])=>u && u.f && u.ref!=null && n(u.g) > 0).map(([ev, u])=>({ev, f: u.f, ref: u.ref, rec: u.rec || null, rv: u.rv || null, sv: u.sv || null,
-      g: conoce.has(ev) ? n(u.g) : 0, disputa: 0, sinEvento: conoce.has(ev) ? 0 : n(u.g)}))
+  const conoce = eventosConocidos(x), ge = gramosEventos(x);
+  const us = Object.entries(x.planUsos||{}).filter(([, u])=>u && u.f && u.ref!=null && n(u.g) > 0).map(([ev, u])=>{ const pide = n(u.g), sabe = conoce.has(ev), g0 = sabe && ge.has(ev) ? ge.get(ev) : null;
+      const g = sabe && g0!=null ? R6D(Math.min(pide, g0)) : 0;
+      return {ev, f: u.f, ref: u.ref, rec: u.rec || null, rv: u.rv || null, sv: u.sv || null, g, disputa: 0, sinEvento: sabe ? 0 : pide,
+        sinCantidad: sabe && g0==null ? pide : 0, sobreEvento: sabe && g0!=null && pide > g0 + 1e-6 ? R6D(pide - g0) : 0}; })
     .sort((p, q)=>{ const a = p.f + "|" + p.ref + "|" + p.ev, b = q.f + "|" + q.ref + "|" + q.ev; return a < b ? -1 : a > b ? 1 : 0; });
   const quita = (ids, g) => { for(let i = us.length - 1; i >= 0 && g > 1e-9; i--){ if(ids && !Object.prototype.hasOwnProperty.call(ids, us[i].ev)) continue;
     const q = Math.min(us[i].g, g); if(q > 0){ us[i].g = R6D(us[i].g - q); us[i].disputa = R6D(us[i].disputa + q); g -= q; } } };
@@ -3099,6 +3199,7 @@ function cuentasLote(x){
   const vig = us.filter(u=>u.g > 0 && usoVigente(u)), sinV = us.filter(u=>u.g > 0 && sem(u) && (!u.rv || !u.sv || !u.rec)), otra = us.filter(u=>u.g > 0 && sem(u) && u.rv && u.sv && u.rec && !usoVigente(u));
   return {disponibleG: agotadoLote(x) ? 0 : disp ? disp.g : null, apartadoG: Math.max(0, n(x.reservadoG) || 0), planG: R6D(vig.reduce((a, u)=>a + u.g, 0)),
     otraVersionG: R6D(otra.reduce((a, u)=>a + u.g, 0)), sinVersionG: R6D(sinV.reduce((a, u)=>a + u.g, 0)), sinEventoG: R6D(us.filter(sem).reduce((a, u)=>a + u.sinEvento, 0)),
+    sobreEventoG: R6D(us.filter(sem).reduce((a, u)=>a + u.sobreEvento, 0)), sinCantidadG: R6D(us.filter(sem).reduce((a, u)=>a + u.sinCantidad, 0)),   // auditoría 11 (R22-AUD-03)
     disputaG: R6D(us.reduce((a, u)=>a + u.disputa, 0)), fueraG: fuera==null ? null : R6D(fuera), agotado: agotadoLote(x),
     baseC: vs.length >= 2 ? null : x.base && x.base.c!=null ? n(x.base.c) : null, basesC: vs.length >= 2 ? [...new Set(vs.map(v=>n(v.c)))].sort((a, b)=>a - b) : null,
     disputas: ds.filter(d=>d.g > 0).map(d=>({id: d.id, abierta: d.abierta, bases: d.bases, q: d.q, unidad: d.unidad, g: d.g, elegidas: elegidasDe(x, d.id)}))}; }
@@ -3189,11 +3290,18 @@ const baseImplicita = x => "l"+hashTxt(JSON.stringify([x.id, n(x.cantidad), x.un
    o, en datos antiguos, solo su id. */
 const ancDe = b => b ? (Array.isArray(b.anc) ? b.anc : b.prev ? [b.prev] : []) : [];
 const todosDe = b => b ? (Array.isArray(b.todos) ? b.todos : Array.isArray(b.vistos) ? b.vistos : []) : [];
-function nuevaBase(x, prev, vistos, inc){ const pb = prev && typeof prev==="object" ? prev : null, pep = pb ? pb.ep : prev || null;
+/* auditoría 11 (R22-AUD-03): cada base guarda también CUÁNTO consumió (en gramos) cada evento que incorporó, de esta generación y de
+   las anteriores (incG). Antes solo la última generación guardaba los montos (inc); tras dos correcciones de la cantidad, de un evento
+   quedaba solo su id (todos) y no se podía saber cuánto consumió. Un monto en unidades sin peso conocido queda null (no prueba nada). */
+const maxG = (a, b) => a==null ? b : b==null ? a : Math.max(a, b);
+function gramosDeInc(x, inc, unidad){ const o = {}; Object.keys(inc || {}).sort().forEach(k=>{ const g = gramosLote(Object.assign({}, x, {unidad: unidad===undefined ? x.unidad : unidad}), n(inc[k])); o[k] = g==null || !isFinite(g) ? null : R6D(g); }); return o; }
+function uneIncG(a, b){ const o = {}; [...new Set(Object.keys(a || {}).concat(Object.keys(b || {})))].sort().forEach(k=>{ o[k] = maxG(a && a[k]!=null ? n(a[k]) : null, b && b[k]!=null ? n(b[k]) : null); }); return o; }
+function nuevaBase(x, prev, vistos, inc, incU){ const pb = prev && typeof prev==="object" ? prev : null, pep = pb ? pb.ep : prev || null;
   const anc = pb ? [...ancDe(pb), pb.ep] : pep ? [pep] : [], todos = [...new Set([...(pb ? todosDe(pb) : []), ...(vistos||[])])].sort();
   const b = {ep: "e"+hashTxt(JSON.stringify([x.id, n(x.cantidad), x.unidad||"", pep, vistos])), c: n(x.cantidad), prev: pep, vistos, anc, todos};
   if(inc && Object.keys(inc).length) b.inc = inc;
   if(pb && Array.isArray(pb.hist) && pb.hist.length) b.hist = JSON.parse(JSON.stringify(pb.hist));   // auditoría 10 (R21-AUD-06): ninguna base nueva borra una disputa
+  { const ig = uneIncG(pb ? (pb.incG || (pb.inc ? gramosDeInc(x, pb.inc) : {})) : {}, gramosDeInc(x, inc, incU)); if(Object.keys(ig).length) b.incG = ig; }   // R22-AUD-03
   return b; }
 function normLote(x){ if(!x || !x.base || x.base.c==null || Math.abs(calcLote(x) - n(x.cantidad)) <= 1e-6) return x;
   const vistos = Object.keys(x.consumos||{}).sort(); x.base = nuevaBase(x, x.base, vistos, Object.assign({}, x.consumos||{})); x.consumos = {}; return x; }
@@ -3212,7 +3320,7 @@ function corrigeCantidadLote(it, d){
   const conflicto = vers.length >= 2 || n(it.excesoConsumo) > 0, cand = vers.length >= 2 ? vers.map(v=>({ep: v.ep, c: n(v.c), u: v.unidad || it.unidad || null}))
     : it.base && it.base.ep ? [{ep: it.base.ep, c: n(it.base.c), u: it.unidad || null}] : [];
   const hist = new Map(); [it.base].concat(vers.map(v=>v.base)).forEach(b=>((b && b.hist) || []).forEach(r=>{ if(r && r.id) hist.set(r.id + "|" + n(r.q) + "|" + (r.u || ""), r); }));
-  d.base = nuevaBase(d, d.unidad===it.unidad ? prev : null, Object.keys(cv).sort(), cv); d.consumos = {};
+  d.base = nuevaBase(d, d.unidad===it.unidad ? prev : null, Object.keys(cv).sort(), cv, it.unidad); d.consumos = {};   // R22-AUD-03: los montos de cv están en la unidad de ANTES
   if(vers.length && d.unidad===it.unidad){ d.base.anc = [...new Set([...d.base.anc, ...vers.map(v=>v.ep)])]; d.base.todos = [...new Set([...d.base.todos, ...Object.keys(cv)])].sort(); }
   if(conflicto && cand.length && Object.keys(cv).length){ const r = {id: idDisputa(cand.map(c=>c.ep)), cand, ev: Object.assign({}, cv), q: n(d.cantidad), u: d.unidad || null}; hist.set(r.id + "|" + r.q + "|" + (r.u || ""), r); }
   if(hist.size) d.base.hist = [...hist.entries()].sort((a, b)=>a[0] < b[0] ? -1 : 1).map(e=>e[1]); else delete d.base.hist;
@@ -3293,9 +3401,12 @@ function uneLote0(g0, o0){
    ya incorporó (su antepasada; sus consumos no vistos pasan a la más nueva) y, si queda más de una, el lote queda por revisar con
    todas. El lote visible es la versión de huella menor (el mismo en cualquier orden); lo demás (lugar, vence…) es de la primera copia. */
 /* dos copias de la MISMA base pueden traer registros de disputa distintos (cierres hechos en equipos distintos): se unen */
-function uneBaseHist(a, b){ if(!a || !b || !(Array.isArray(b.hist) && b.hist.length)) return a; const m = new Map();
-  (a.hist || []).concat(b.hist).forEach(r=>{ if(r && r.id) m.set(r.id + "|" + n(r.q) + "|" + (r.u || ""), r); });
-  return Object.assign({}, a, {hist: [...m.entries()].sort((x, y)=>x[0] < y[0] ? -1 : 1).map(e=>e[1])}); }
+function uneBaseHist(a, b){ if(!a || !b) return a; const hb = Array.isArray(b.hist) && b.hist.length, gb = !!(b.incG && Object.keys(b.incG).length);
+  if(!hb && !gb) return a; const r = Object.assign({}, a);
+  if(hb){ const m = new Map(); (a.hist || []).concat(b.hist).forEach(x=>{ if(x && x.id) m.set(x.id + "|" + n(x.q) + "|" + (x.u || ""), x); });
+    r.hist = [...m.entries()].sort((x, y)=>x[0] < y[0] ? -1 : 1).map(e=>e[1]); }
+  if(gb) r.incG = uneIncG(a.incG, b.incG);   // auditoría 11 (R22-AUD-03): los montos conocidos de cada evento, de las dos copias
+  return r; }
 function uneVersionesCantidad(g, o){
   const m = new Map(); [g, o].forEach(x=>versionesLote(x).concat(x.versionesCantidad && x.versionesCantidad.some(v=>v && v.ep) ? [] : [{ep: x.base.ep, c: n(x.base.c), unidad: x.unidad || null, cantidad: n(x.cantidad), consumos: x.consumos || {}, base: x.base}])
     .forEach(v=>{ const p = m.get(v.ep); if(!p) m.set(v.ep, Object.assign(JSON.parse(JSON.stringify(v)), {consumos: maxEv({}, v.consumos)})); else { maxEv(p.consumos, v.consumos); if(!p.base && v.base) p.base = JSON.parse(JSON.stringify(v.base)); else if(p.base && v.base) p.base = uneBaseHist(p.base, v.base); } }));
@@ -3325,9 +3436,12 @@ function uneVersionesCantidad(g, o){
    solo pudo descontar el arroz de un arroz con pollo no deja la porción «cocinada» (antes bastaba con anotar por: 1); dos
    cocciones que se completan (el arroz en una, el pollo en otra) sí. Un uso sin versión o sin su evento de consumo (datos de
    antes o incompletos) no completa la comida: queda indeterminado (antes valía por una comida completa). */
+/* auditoría 11 (R22-AUD-02): lo descontado para cada comida sale de la MISMA cuenta que la lista de compras (usosPlanLote: lo acreditado,
+   sin lo que está en disputa ni lo que el evento no consumió). Antes se sumaba lo que decía cada vínculo (u.g): con un lote en disputa
+   la cena quedaba «cocinada» (1 porción) aunque la lista ya no le acreditaba nada. */
 function porcionesCocinadas(){ const gr = {}, m = {};
-  (S.despensa||[]).forEach(x=>{ const conoce = eventosConocidos(x); Object.entries(x.planUsos||{}).forEach(([ev, u])=>{ if(!u || !u.f || u.ref==null || !u.rec || !u.rv || !u.sv || !conoce.has(ev) || !(n(u.g) > 0) || !x.alim) return;
-    const k = u.f + "|" + u.ref + "|" + u.rec + "|" + u.rv + "|" + u.sv, q = gr[k] = gr[k] || {rec: u.rec, rv: u.rv, g: {}}; q.g[x.alim] = n(q.g[x.alim]) + n(u.g); }); });
+  (S.despensa||[]).forEach(x=>{ if(!x || !x.alim) return; usosPlanLote(x).forEach(u=>{ if(!u.rec || !u.rv || !u.sv || !(u.g > 1e-9)) return;
+    const k = u.f + "|" + u.ref + "|" + u.rec + "|" + u.rv + "|" + u.sv, q = gr[k] = gr[k] || {rec: u.rec, rv: u.rv, g: {}}; q.g[x.alim] = R6D(n(q.g[x.alim]) + u.g); }); });
   Object.entries(gr).forEach(([k, q])=>{ const r = receta(q.rec); if(!r || versionReceta(r)!==q.rv){ m[k] = 0; return; } const pide = {};
     (r.ing || []).forEach(i=>{ if(n(i.g) > 0) pide[i.alim] = n(pide[i.alim]) + n(i.g) / (r.porciones || 1); });
     const as = Object.keys(pide); m[k] = as.length ? R6D(Math.min(...as.map(a=>n(q.g[a]) / pide[a]))) : 0; });
@@ -7483,7 +7597,8 @@ function recuperaBorrados(){
 function restauraBorrado(id){
   const l = S.prefs.borradosRevisar || [], x = l.find(y=>y.id===id); if(!x) return false;
   const recs = descompone(x.k, S[x.k]); recs[x.c] = x.valor; S[x.k] = recompone(x.k, recs, S[x.k]);
-  RESTAURA.add(x.k + "|" + x.c); S.prefs.borradosRevisar = l.filter(y=>y.id!==id); guardar(x.k, "prefs"); return true;
+  RESTAURA.add(x.k + "|" + x.c); quitaIntencionBorrado(x.k, [x.c]);   // R22-AUD-10: restauración expresa = cancela el borrado de ESE registro
+  S.prefs.borradosRevisar = l.filter(y=>y.id!==id); guardar(x.k, "prefs"); return true;
 }
 let SYNC_GEN = 0;
 function hashTxt(t){ let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
@@ -7528,24 +7643,33 @@ function sellaLocal(k){
   /* 6.ª ronda (R5-01): copia INDEPENDIENTE (antes eran los mismos objetos de S: un cambio dentro de un registro existente
      durante la bajada o la subida cambiaba también «lo sellado» y no se notaba) */
   const recs = JSON.parse(JSON.stringify(descompone(k, S[k]))), est = (SYNC.est = SYNC.est||{})[k] = SYNC.est[k] || {}, tum = (SYNC.tum = SYNC.tum||{})[k] = SYNC.tum[k] || {};
-  const dev = equipoSync(), revividos = [];
+  const dev = equipoSync(), revividos = [], reaparecen = [], intB = intencionesBorrado(k), sel = (selloInt()[k] = selloInt()[k] || {});
   Object.entries(recs).forEach(([c,v])=>{ const h = hashTxt(JSON.stringify(v));
+    /* auditoría 11 (R22-AUD-10): el registro está, con un borrado de aquí aún sin sellar: si la persona lo repuso a propósito
+       (RESTAURA), el borrado se cancela; si no (copia anterior, respaldo importado), no revive en silencio: se quita, queda «por
+       revisar» si la copia guardada en el teléfono lo trae, y el borrado sigue */
+    if(intB[c] && !sel[c]){ if(RESTAURA.has(k + "|" + c)){ quitaIntencionBorrado(k, [c]); delete intB[c]; }
+      else if(est[c]){ let enDisco = false; try{ const a = ALM.raw(k); enDisco = a!=null && (c in descompone(k, JSON.parse(a))); }catch(e){}
+        if(enDisco) anotaBorrado(k, c, v, "lo borraste en este equipo (aún sin subir) y volvió a aparecer (copia anterior o respaldo): no se revivió");
+        reaparecen.push(c); return; } }
     /* 8.ª ronda (R7-06): un registro que este equipo YA SABE eliminado (lápida) y reaparece sin que la persona lo restaure
        (copia vieja, respaldo importado, otra versión) NO se revive: no se sella; la lápida gana y queda «por revisar» */
     if(!est[c] && tum[c] && !RESTAURA.has(k + "|" + c)){ anotaBorrado(k, c, v, "estaba eliminado y volvió a aparecer (copia anterior o respaldo): no se revivió"); revividos.push(c); return; }
     if(!est[c] || est[c][0]!==h){ SYNC.L = n(SYNC.L) + 1; est[c] = [h, SYNC.L, dev]; delete tum[c]; RESTAURA.delete(k + "|" + c); } });
+  reaparecen.forEach(c=>{ delete recs[c]; });
   const vistos = VISTO_LOCAL[k] = VISTO_LOCAL[k] || new Set();
   /* auditoría 7 (R19-AUD-18): lápida SOLO si el registro estuvo en la memoria de esta pestaña y ya no está (borrado explícito
      de aquí, atribuido a este equipo y a esta cuenta). Un sello sin su registro en memoria puede ser de otra pestaña cuyos datos
      aún no llegan: se deja como está (no se sube ni registro ni lápida; cuando lleguen los datos, se sella normal). */
   /* auditoría 9 (R20-AUD-18): o si la persona lo borró aquí y quedó anotado en el teléfono (sobrevive a recargar y a cerrar la pestaña) */
-  const intB = intencionesBorrado(k);
   Object.keys(est).forEach(c=>{ if(!(c in recs) && (vistos.has(c) || intB[c]!=null)){ SYNC.L = n(SYNC.L) + 1; tum[c] = [SYNC.L, dev]; delete est[c]; vistos.delete(c); } });
+  /* R22-AUD-10: qué actos de borrado quedan sellados en una lápida (solo esos se confirman cuando el servidor la acepte) */
+  Object.keys(intB).forEach(c=>{ if(!(c in recs) && tum[c]) sel[c] = intB[c].ops.slice(); else delete sel[c]; });
   Object.keys(recs).forEach(c=>vistos.add(c));
   /* 8.ª ronda (R7-06): las lápidas ya NO caducan por la hora del teléfono (antes: 400 días por Date.now(); un equipo
      desconectado más tiempo, o con la hora adelantada, revivía lo eliminado). Se guardan compactas: [sello, equipo]. */
   Object.keys(tum).forEach(c=>{ if(tum[c].length > 2) tum[c] = [tum[c][0], tum[c][1]]; });
-  if(revividos.length){ revividos.forEach(c=>{ delete recs[c]; }); aplicaSeccion(k, recompone(k, recs, S[k])); return JSON.parse(JSON.stringify(descompone(k, S[k]))); }
+  if(revividos.length || reaparecen.length){ revividos.forEach(c=>{ delete recs[c]; }); aplicaSeccion(k, recompone(k, recs, S[k])); return JSON.parse(JSON.stringify(descompone(k, S[k]))); }
   return recs;
 }
 const firmaSync = k => hashTxt(JSON.stringify([SYNC.est && SYNC.est[k], SYNC.tum && SYNC.tum[k]]));
@@ -9436,7 +9560,7 @@ function vistaDespensa(){
      disponible); lo que queda por revisar es cuánto de lo cocinado cubre el plan. Antes decía «no se usa como disponible». */
   const cantidadPorRevisar = x => !!x && (n(x.excesoConsumo) > 0 || !!x.revisarCantidad || !!x.revisarId);
   const porRevisarLote = x => { if(!x) return false; if(cantidadPorRevisar(x)) return true; if(!x.alim || x.tipo==="sobra") return false;
-    const c = cuentasLote(x); return c.disputas.length > 0 || c.sinEventoG > 0 || c.sinVersionG > 0; };
+    const c = cuentasLote(x); return c.disputas.length > 0 || c.sinEventoG > 0 || c.sinVersionG > 0 || c.sobreEventoG > 0 || c.sinCantidadG > 0; };
   /* auditoría 9 (R20-AUD-10/12): lo cocinado para el plan, lo que está EN DISPUTA y lo consumido fuera del plan, por separado */
   const lineaCuentas = x => { if(!x || x.tipo==="sobra" || !x.alim) return ""; const c = cuentasLote(x), f = g => Math.round(g) + " g", p = [];
     if(c.planG > 0) p.push("cocinado para el plan: " + f(c.planG));
@@ -9445,6 +9569,8 @@ function vistaDespensa(){
     if(c.otraVersionG > 0) p.push("cocinado para otra versión de la comida: " + f(c.otraVersionG) + " (no cubre la de ahora)");
     if(c.sinVersionG > 0) p.push("cocinado sin versión anotada (dato antiguo): " + f(c.sinVersionG) + " (no se sabe para qué versión de la comida: no cubre)");
     if(c.sinEventoG > 0) p.push("vínculo con el plan sin su consumo: " + f(c.sinEventoG) + " (no cubre)");
+    if(c.sobreEventoG > 0) p.push("vínculo con el plan mayor que su consumo: " + f(c.sobreEventoG) + " de más (no cubre; vale lo consumido)");   // auditoría 11 (R22-AUD-03)
+    if(c.sinCantidadG > 0) p.push("cocinado para el plan sin la cantidad del consumo: " + f(c.sinCantidadG) + " (no se sabe cuánto se usó: no cubre)");
     if(c.fueraG > 0) p.push("fuera del plan: " + f(c.fueraG));
     return p.length ? `<div class="chico" data-cuentas-lote="${esc(x.id)}">${p.join(" · ")}</div>` : ""; };
   const lista = (S.despensa||[]).filter(x=>(!agotadoLote(x) || porRevisarLote(x)) && (!DESP_LUGAR || (x.lugar||"despensa")===DESP_LUGAR)).slice().sort((a,b)=>{
@@ -10618,28 +10744,37 @@ const textoTrazas = a => a ? [a, ...valoresComp(a)].map(z=>txtCampo(z.trazas)).f
    quita nada más: un envasado sigue pidiendo su etiqueta y las trazas declaradas siguen contando. */
 const PLANTA_AMB = "almendras?|coco|soya|soja|avena|arroz|mani|nuez|nueces|castanas? de caju|caju|anacardos?|avellanas?|cacahuate|cacahuete|quinoa|chia|linaza|sesamo|maravilla|pistachos?|macadamias?|canamo|arvejas?|guisantes?";
 const AMBIGUO_RE = [
-  [new RegExp("\\b(?:leche|bebida|yogur|yoghurt)\\s+(?:vegetal\\s+)?de\\s+(" + PLANTA_AMB + ")\\b", "g"), "bebida de $1"],
-  [new RegExp("\\b(?:mantequilla|crema|queso|manjar)\\s+(?:vegetal\\s+)?de\\s+(" + PLANTA_AMB + ")\\b", "g"), "untable de $1"],
+  [new RegExp("\\b(?:leche|bebida|yogur|yoghurt)\\s+(?:vegetal\\s+)?de\\s+(" + PLANTA_AMB + ")\\b", "g"), "bebida de $1", true],
+  [new RegExp("\\b(?:mantequilla|crema|queso|manjar)\\s+(?:vegetal\\s+)?de\\s+(" + PLANTA_AMB + ")\\b", "g"), "untable de $1", true],
   [/\b(?:mantequilla|manteca)\s+de\s+cacao\b/g, "grasa de cacao"],
-  [/\b(?:leche|bebida|yogur|yoghurt)\s+vegetal\b/g, "bebida vegetal"],
-  [/\b(almond|coconut|soy|soya|oat|rice|peanut|cashew|hazelnut|hemp|pea)\s+milk\b/g, "$1 drink"],
-  [/\b(almond|coconut|soy|soya|peanut|cashew|hazelnut)\s+(?:butter|cream|cheese|yogurt)\b/g, "$1 spread"],
+  [/\b(?:leche|bebida|yogur|yoghurt)\s+vegetal\b/g, "bebida vegetal", true],
+  [/\b(almond|coconut|soy|soya|oat|rice|peanut|cashew|hazelnut|hemp|pea)\s+milk\b/g, "$1 drink", true],
+  [/\b(almond|coconut|soy|soya|peanut|cashew|hazelnut)\s+(?:butter|cream|cheese|yogurt)\b/g, "$1 spread", true],
   [/\bcocoa\s+butter\b/g, "cocoa fat"],
   [/\bnuez\s+moscada\b/g, "moscada"],
-  [/\b(?:estilo crema|cream[\s-]+style)\b/g, "estilo cremoso"],   // R19-AUD-08: «maíz estilo crema» no declara leche (queda por revisar: es formulado)
+  [/\b(?:estilo crema|cream[\s-]+style)\b/g, "estilo cremoso", true],   // R19-AUD-08: «maíz estilo crema» no declara leche (queda por revisar: es formulado)
   /* auditoría 9 (R20-AUD-03): la regla quitaba la palabra engañosa Y el alimento: «choclo cremoso» quedaba «estilo cremoso» y quien
      excluye el choclo (o el maíz) ya no estaba protegido. Se quita solo «cremoso» como leche; el choclo se CONSERVA */
-  [/\bchoclo cremoso\b/g, "choclo estilo cremoso"],
+  [/\bchoclo cremoso\b/g, "choclo estilo cremoso", true],
   /* auditoría 9 (R20-AUD-05): «crema de zapallo» (de espárragos, de choclo…) es una SOPA: suele llevar leche, pero no la declara.
      Se lee como «sopa cremosa de …» (un plato que suele llevar leche: queda por confirmar, no «contiene leche»). «Crema de leche»,
      «crema de nata» o «crema de queso» siguen siendo leche */
-  [/\bcrema\s+de\s+(?!(?:leche|nata|queso|batir|vaca|cabra)\b)(?=[a-zñ])/g, "sopa cremosa de "],
+  [/\bcrema\s+de\s+(?!(?:leche|nata|queso|batir|vaca|cabra)\b)(?=[a-zñ])/g, "sopa cremosa de ", true],
   [/\bpan[\s-]+(fried|broiled|browned|seared|roasted|frying|cooked)\b/g, "sarten $1"],
   [/\bqueso\s+de\s+(?:cabeza|chancho|cerdo)\b/g, "fiambre de cerdo"],
   [/\bleche\s+de\s+tigre\b/g, "jugo de ceviche de pescado"]];
 /* Rendimiento (auditoría 7): cada regla de AMBIGUO_RE exige una de estas palabras completas. Un texto sin ninguna sale IGUAL
    (ninguna regla puede calzar, ni sobre el resultado de otra), así que no se recorre 13 veces. El resultado depende solo del
    texto: se recuerda en una memoria acotada (se vacía al pasar de 20.000 textos). Mismo resultado, menos trabajo. */
+/* auditoría 11 (R22-AUD-01): en los PASOS de una receta, las reglas marcadas (true) —las que leen la palabra como un PRODUCTO cuya
+   composición hay que conocer: «leche de coco», «crema de zapallo», «leche vegetal», «mantequilla de maní»…— se aplican solo si ese
+   producto está DECLARADO en los ingredientes o es el plato mismo (su nombre). Antes «Agrega leche de coco» se leía «bebida de coco»
+   aunque la receta no la tuviera: un producto sin declarar ni revisar quedaba «compatible». Sin declarar, la frase queda como está
+   (la palabra «leche» sigue a la vista) y se le pone la marca §nd para que ninguna excepción («la X de Y») la tome por otra cosa. */
+const desambiguaPaso = (t, decl) => { const s = normaCodigos(String(t||"")); if(!AMBIGUO_PISTA.test(s)) return s;
+  return AMBIGUO_RE.reduce((x, [re, r, prod])=>x.replace(re, (m0, ...g)=>{ const src = g[g.length - 1], off = g[g.length - 2], rr = r.replace(/\$(\d)/g, (_, i)=>g[i - 1] || "");
+    if(!prod) return rr; const sig = (rr + (/ $/.test(rr) ? (/^[a-zñ]+/.exec(src.slice(off + m0.length)) || [""])[0] : "")).trim();
+    return decl.includes(" " + sig + " ") || decl.includes(" " + sig + "s ") ? rr : m0.replace(/\s/, " §nd "); }), s); };
 const AMBIGUO_PISTA = /\b(?:leche|bebida|yogur|yoghurt|mantequilla|manteca|crema|queso|manjar|milk|butter|cream|cheese|yogurt|cocoa|nuez|estilo|choclo|pan)\b/;
 const DESAMB_MEMO = new Map();
 /* auditoría 9 (R20-AUD-04): antes de las reglas, los códigos de aditivos se escriben de una sola forma («INS 223» → «e223») */
@@ -10930,7 +11065,9 @@ const enIngredienteAbierto = (a, pp) => { const t = normaCodigos(sinTildes(txtCa
    harina»; con «reemplaza … por leche» sí se agrega), una TEXTURA («hasta dejar una pasta gruesa», «como harina gruesa»), lo que se
    hace con un alimento de la receta («la pasta de choclo»), la FORMA que se da («forma 12 galletas») y la preparación que un paso
    anterior ya formó («la masa» de lo que se molió «hasta formar una pasta»). No se corrige ni se inventa nada en la receta. */
-const NEG_PASO = /(?:^|\s)(?:no|sin|ni|nunca|jamas|evita(?:r|ndo)?|omite|omitir|omitiendo|en vez de|en lugar de|reemplaza(?:r|ndo)?|sustituye|sustituir|cambia|cambiar|quita|quitar|saca|sacar)\s/;
+/* auditoría 11 (R22-AUD-01): «quita» y «saca» ya no son negaciones: «Quita la leche del fuego» o «Saca la leche del refrigerador» dicen
+   que la leche ESTÁ en la receta (quitar algo supone que estaba). Lado seguro: ahora cuentan como que el alimento está. */
+const NEG_PASO = /(?:^|\s)(?:no|sin|ni|nunca|jamas|evita(?:r|ndo)?|omite|omitir|omitiendo|en vez de|en lugar de|reemplaza(?:r|ndo)?|sustituye|sustituir|cambia|cambiar)\s/;
 const TEXTURA_ANTES = /(?:hasta (?:formar|dejar(?:la|lo|las|los)?|obtener|lograr|tener|que (?:quede|se forme|tenga|parezca))|formar|dejar(?:la|lo|las|los)?|como|textura de|consistencia de|punto de|aspecto de|en forma de|tipo)\s+(?:(?:un|una|unos|unas|el|la|los|las)\s+)?$/;
 const TEXTURA_DESPUES = /^(?:s|es)?\s+(?:gruesa|grueso|gruesas|espesa|espeso|espesas|homogenea|homogeneo|suave|lisa|liso|fina|fino|uniforme|cremosa|cremoso|firme|blanda|compacta|humeda|pegajosa|manejable)(?=\s|$)/;
 const FORMA_PASO = /^(?:forma|formar|moldea|moldear|haz|hacer|corta en forma de)\s/;
@@ -10941,18 +11078,46 @@ const FORMA_PASO = /^(?:forma|formar|moldea|moldear|haz|hacer|corta en forma de)
    lo que está CERCA (hasta 3 palabras después de la negación: «no es necesario agregar leche»; un gerundio que no sigue a la negación
    abre otra acción: «revuelve sin parar agregando la leche» SÍ agrega); la forma, solo a la palabra que la sigue («forma 12 galletas»). Lo dudoso se corta antes: ante la duda, el alimento
    cuenta como agregado (lado seguro: «no agregar leche y queso» deja sin confirmar el queso). */
+/* auditoría 11 (R22-AUD-01): la negación alcanzaba «hasta 3 palabras» después de ella, fuera cual fuera la ACCIÓN negada: «No remuevas
+   agrega leche», «Cocina sin sal agrega leche», «No calientes la leche» o «Nunca hiervas la leche» quedaban «compatibles» (lo negado es
+   OTRA acción: remover, la sal, calentar, hervir; la leche está). Ahora se lee QUÉ se niega: entre la negación y el alimento solo puede
+   haber una acción de PONERLO (agregar, añadir, incorporar, echar, poner, usar, utilizar, emplear, sumar, incluir, llevar), con sus
+   pronombres y artículos y un «es necesario / hace falta / hay que / debes / puedes» («No es necesario agregar leche», «No le agregues
+   leche», «Sin agregar leche», «Evita la leche», «en vez de leche»). Cualquier otra palabra (otra acción, otro alimento, una palabra
+   que no se reconoce) corta el alcance: el alimento cuenta como que está (lado seguro). Lo que sigue al alimento también se mira: solo
+   el fin de la frase o un «ni / o / y / por / porque / para / sino» deja la negación entera; «No uses leche entera», «No agregues la
+   leche todavía» o «No agregues más leche» dicen que la leche SÍ va. «Reemplaza / sustituye / cambia la leche» niega solo si sigue «por»
+   («Reemplaza la leche por agua»; «Reemplaza el agua por leche» la agrega). Una negación precedida de «puedes / si quieres / opcional»
+   es optativa: no garantiza nada. */
 const FIN_NEG = /\s(?:,|\(|\)|y|e|con|sino|mientras|cuando)(?=\s)/g, NEG_PASO_G = new RegExp(NEG_PASO.source, "g");
-const negacionAlcanza = antes => { let c = 0, m; FIN_NEG.lastIndex = 0; while((m = FIN_NEG.exec(antes))) c = m.index + m[0].length;
-  const tramo = antes.slice(c); let fin = -1; NEG_PASO_G.lastIndex = 0;
-  while((m = NEG_PASO_G.exec(tramo))){ fin = m.index + m[0].length; NEG_PASO_G.lastIndex = m.index + 1; }   // la ÚLTIMA negación de la frase
-  if(fin < 0) return false; const resto = tramo.slice(fin).trim();
-  if(/(?:^|\s)por(?:\s|$)/.test(resto)) return false;   // «reemplaza el agua por leche»: la leche se agrega
-  const ws = resto ? resto.split(/\s+/) : [];
-  if(ws.slice(1).some(w=>/(?:ando|iendo|yendo)$/.test(w))) return false;   // «sin parar agregando la leche»: el gerundio es otra acción
-  return ws.length <= 3; };
+const PON_TOK = /^(?:agreg[a-z]*|anad[a-z]*|incorpor[a-z]*|ech(?:a|ar|e|es|en|ale|arle|ales|ando|alo|ala|arlo|arla)|pon(?:|er|e|en|ga|gas|gan|le|les|erle|iendo|lo|la)|pong[a-z]*|us(?:a|ar|e|es|en|ando|alo|ala|arlo|arla|arle)|utiliz[a-z]*|emple[a-z]*|sum(?:a|ar|e|es|en|ale|arle|ando)|inclu(?:ir|ye|yas|yes|ya|yan|yendo|irle|irla|irlo)|llev(?:a|ar|e|es|an|en))$/;
+const ENTRE_NEG = new Set("le les se te me lo la los las el un una unos unas nada de ningun ninguna tipo es necesario hace falta hay que debes debe deben debera deberas puedes puede necesitas necesita tienes tiene conviene recomendable recomienda".split(" "));
+const TRAS_NEG = new Set(", ( ) ni o u y e porque pues ya para por sino nunca jamas".split(" "));
+const OPTATIVA = /\s(?:puedes|puede|podras|podes|opcional|opcionalmente|si (?:quieres|deseas|prefieres|gustas))\s/;
+const SUSTITUYE = /^(?:reemplaza(?:r|ndo)?|sustituye|sustituir|cambia|cambiar)$/;
+const negacionAlcanza = (antes, despues) => { let c = 0, m; FIN_NEG.lastIndex = 0; while((m = FIN_NEG.exec(antes))) c = m.index + m[0].length;
+  const tramo = antes.slice(c); let fin = -1, ini = -1; NEG_PASO_G.lastIndex = 0;
+  while((m = NEG_PASO_G.exec(tramo))){ ini = m.index; fin = m.index + m[0].length; NEG_PASO_G.lastIndex = m.index + 1; }   // la ÚLTIMA negación de la frase
+  if(fin < 0) return false;
+  if(OPTATIVA.test(antes.slice(0, c + ini) + " ")) return false;   // «puedes no agregar leche»: optativo
+  const neg = tramo.slice(ini, fin).trim(), ws = tramo.slice(fin).trim().split(/\s+/).filter(Boolean);
+  if(!ws.every(w=>ENTRE_NEG.has(w) || PON_TOK.test(w))) return false;   // lo negado es OTRA acción u otro alimento
+  let ds = String(despues || "").trim().split(/\s+/).filter(Boolean); if(ds[0]==="§nd") ds = ds.slice(ds[1]==="de" ? 3 : 1);
+  const f = ds[0] || ""; if(SUSTITUYE.test(neg)) return f==="por";
+  return f==="" || TRAS_NEG.has(f); };
+/* auditoría 11 (R22-AUD-01): QUÉ acción rige la palabra (la más cercana antes de ella, en su frase: hasta una coma o un paréntesis).
+   «agrega»: una acción que pone el alimento en la preparación (o «con»: «sirve con crema»). «resultado»: una que dice lo que la
+   preparación LLEGA A SER («hasta formar», «queda», «obtendrás», «haz»). null: ninguna de las dos. */
+const AGREGA_TOK = /^(?:vert[a-z]*|viert[a-z]*|mezcl[a-z]*|espolvore[a-z]*|roci[a-z]*|unt(?:a|ar|e|es|ando)|cubr[a-z]*|rellen[a-z]*|acompan[a-z]*|decor[a-z]*|gratin[a-z]*|ban(?:a|ar|e|es|ando)|bat(?:e|ir|es|a|as|iendo)|con)$/;
+const RESULTADO_TOK = /^(?:qued[a-z]*|form(?:a|ar|e|es|en|ara|aran|ando)|obten[a-z]*|obtien[a-z]*|obtendr[a-z]*|logr[a-z]*|consig[a-z]*|consegu[a-z]*|result[a-z]*|convert[a-z]*|conviert[a-z]*|tendr[a-z]*|teng[a-z]*|tener|haz|hacer|hag[a-z]*|espes[a-z]*|parezc[a-z]*|hasta)$/;
+const ARTICULO_FIN = /\s(?:la|el|los|las|esa|ese|esas|esos|esta|este|estas|estos)\s+$/;
+const rigePaso = antes => { const ws = String(antes).split(/\s+/).filter(Boolean);
+  for(let i = ws.length - 1; i >= 0; i--){ const w = ws[i]; if(w==="," || w==="(" || w===")") return null;
+    if(PON_TOK.test(w) || AGREGA_TOK.test(w)) return "agrega"; if(RESULTADO_TOK.test(w)) return "resultado"; }
+  return null; };
 /* la forma y, si sigue, la lista de formas entre paréntesis: «Forma 6 unidades (bolitas, barras, galletas o muffins)» */
 const FORMA_OBJETO = /^\s*(?:corta\s+en\s+forma\s+de|\S+)\s+(?:(?:\d+|un|una|unos|unas|el|la|los|las)\s+)?(?:\S+\s+\(\s+(?:[a-zñ]+\s+(?:,|o|u|y|e)\s+)*)?$/;
-const CLASE_TEXTURA = [["pasta","masa"], ["crema","pure"], ["harina"]];
+const CLASE_TEXTURA = [["pasta","masa"], ["crema","pure"], ["harina"]], PAL_TEXTURA = new Set(CLASE_TEXTURA.flat());
 /* auditoría 10 (R21-AUD-18, rendimiento SIN cambiar el resultado): la lectura de los pasos se hacía de nuevo para CADA restricción de
    CADA integrante (con un hogar de 7, decenas de veces por receta) y cada búsqueda armaba su expresión regular. Ahora: la expresión
    de cada palabra se arma una vez (RE_PASO); la lectura de los pasos de una receta (sin tildes, desambiguada, cortada en frases, y
@@ -10964,7 +11129,10 @@ const RE_PASO = new Map();
 const buscaPalabraPaso = (seg, w0) => { let re = RE_PASO.get(w0);
   if(!re){ const entera = /=$/.test(w0), w = entera ? w0.slice(0, -1) : w0, e = w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     /* palabra COMPLETA (con su plural): en los pasos «machacadas» no es «macha»; una raíz que termina en d o t («apanad», «sulfit») sí calza al comienzo */
-    re = new RegExp("(^|[^a-zñ])(" + e + (!entera && /[dt]$/.test(w) ? "[a-zñ]*" : "(?:s|es)?") + (/z$/.test(w) ? "|" + e.slice(0, -1) + "ces" : "") + ")(?=[^a-zñ]|$)");
+    /* auditoría 11 (R22-AUD-01): también el DIMINUTIVO de la misma palabra («lechita», «lechecita», «quesito», «cremita», «huevito»,
+       «pancito», «manicito»): la misma palabra del vocabulario, no una palabra nueva. Lado seguro: solo agrega hallazgos. */
+    const dim = entera || !/^[a-zñ]{3,}$/.test(w) || /[dtz]$/.test(w) ? "" : "|" + (/[aeo]$/.test(w) ? e.slice(0, -1) + "(?:it|ecit)" : /[iu]$/.test(w) ? e + "cit" : e + "(?:c|ec)it") + "[ao]s?";
+    re = new RegExp("(^|[^a-zñ])(" + e + (!entera && /[dt]$/.test(w) ? "[a-zñ]*" : "(?:s|es)?") + (/z$/.test(w) ? "|" + e.slice(0, -1) + "ces" : "") + dim + ")(?=[^a-zñ]|$)");
     if(RE_PASO.size >= 5000) RE_PASO.clear(); RE_PASO.set(w0, re); }
   const m = re.exec(seg); return m ? {i: m.index + m[1].length, len: m[2].length} : null; };
 /* R21-NEW-06: TODAS las veces que la palabra aparece en el segmento, no solo la primera: en «No uses leche entera, usa leche
@@ -10972,30 +11140,42 @@ const buscaPalabraPaso = (seg, w0) => { let re = RE_PASO.get(w0);
 const todasPalabraPaso = (seg, w) => { const r = []; let off = 0, m;
   while(off < seg.length && (m = buscaPalabraPaso(seg.slice(off), w))){ r.push({i: off + m.i, len: m.len}); off += m.i + m.len; } return r; };
 const PASOS_MEMO = new Map(), INGW_MEMO = new Map(), PRE_ID = new Map(); let PRE_N = 0;
-const lecturaPasos = (rec, pre) => { let pid = ""; if(pre){ pid = PRE_ID.get(pre); if(!pid){ if(PRE_ID.size >= 50){ PRE_ID.clear(); PASOS_MEMO.clear(); } pid = "f" + (++PRE_N); PRE_ID.set(pre, pid); } }
-  const k = JSON.stringify([pid, rec.nombre || "", rec.pasos]); let L = PASOS_MEMO.get(k); if(L) return L;
-  const formados = new Set(), out = [];
-  for(const p0 of rec.pasos){ const t0 = desambigua(sinTildes(String(p0 || ""))), t = pre ? pre(t0) : t0;
+const lecturaPasos = (rec, pre, txtIng) => { let pid = ""; if(pre){ pid = PRE_ID.get(pre); if(!pid){ if(PRE_ID.size >= 50){ PRE_ID.clear(); PASOS_MEMO.clear(); } pid = "f" + (++PRE_N); PRE_ID.set(pre, pid); } }
+  const k = JSON.stringify([pid, rec.nombre || "", rec.pasos, txtIng || ""]); let L = PASOS_MEMO.get(k); if(L) return L;
+  const formados = new Set(), out = [], nomD = desambigua(sinTildes(rec.nombre || "")), decl = " " + String(txtIng || "").replace(/[^a-z0-9ñ]+/g, " ") + " " + nomD.replace(/[^a-z0-9ñ]+/g, " ") + " ";   // R22-AUD-01: lo declarado
+  for(const p0 of rec.pasos){ const t0 = desambiguaPaso(sinTildes(String(p0 || "")), decl), t = pre ? pre(t0) : t0;
     const segs = t.split(/[.;:!?\n]+|\s+(?:pero|luego|despues)\s+/), nuevos = [], ss = [];
     for(const seg0 of segs){ const seg = " " + seg0.replace(/[(),]/g, m=>" " + m + " ").replace(/\s+/g, " ").trim() + " ";
       CLASE_TEXTURA.forEach(cl=>cl.forEach(w=>{ const m = buscaPalabraPaso(seg, w); if(m && TEXTURA_ANTES.test(seg.slice(0, m.i))) nuevos.push(...cl); }));
       ss.push([seg0, seg]); }
     out.push({ret: String(p0).trim().slice(0, 90), segs: ss, formados: new Set(formados)}); nuevos.forEach(w=>formados.add(w)); }
-  L = {nom: " " + desambigua(sinTildes(rec.nombre || "")) + " ", pasos: out}; if(PASOS_MEMO.size >= 4000) PASOS_MEMO.clear(); PASOS_MEMO.set(k, L); return L; };
+  L = {nom: " " + nomD + " ", decl, pasos: out}; if(PASOS_MEMO.size >= 4000) PASOS_MEMO.clear(); PASOS_MEMO.set(k, L); return L; };
 const ingWDe = txt => { const k = String(txt || ""); let w = INGW_MEMO.get(k); if(!w){ w = new Set(palabrasClase(k)); if(INGW_MEMO.size >= 4000) INGW_MEMO.clear(); INGW_MEMO.set(k, w); } return w; };
 function pasoAgrega(rec, pal, txtIng, pre){
   const pasos = rec && rec.pasos; if(!Array.isArray(pasos) || !pasos.length || !pal || !pal.length) return null;
-  const L = lecturaPasos(rec, pre), ingW = ingWDe(txtIng), nom = L.nom;
+  const L = lecturaPasos(rec, pre, txtIng), ingW = ingWDe(txtIng), nom = L.nom;
   for(const P of L.pasos){ const formados = P.formados;
     for(const [seg0, seg] of P.segs){
       for(const w of pal) for(const m of todasPalabraPaso(seg, w)){
-        const antes = seg.slice(0, m.i), despues = seg.slice(m.i + m.len);
-        if(negacionAlcanza(antes)) continue;   // «no agregar leche», «en vez de agregar harina»
-        if(TEXTURA_ANTES.test(antes) || TEXTURA_DESPUES.test(despues)) continue;   // «hasta dejar una pasta gruesa»
+        const antes = seg.slice(0, m.i), despues = seg.slice(m.i + m.len), pw = seg.substr(m.i, m.len), rige = rigePaso(antes);
+        const formado = formados.has(pw) || formados.has(pw.replace(/e?s$/, "")) || formados.has(w);
+        if(negacionAlcanza(antes, despues)) continue;   // «no agregar leche», «en vez de agregar harina»
+        /* auditoría 11 (R22-AUD-01): la TEXTURA es el RESULTADO de la preparación («hasta formar una crema espesa», «queda una pasta
+           suave»), nunca un ingrediente que se agrega. Antes bastaba un adjetivo de textura después de CUALQUIER palabra: «Agrega leche
+           espesa» o «Agrega crema espesa» quedaban compatibles. Ahora vale solo para las palabras de textura (pasta, masa, crema, puré,
+           harina; la leche nunca), y el adjetivo solo si lo que rige la palabra es una acción de resultado (no «agrega», «vierte», «con»). */
+        if(PAL_TEXTURA.has(w) && (TEXTURA_ANTES.test(antes) || (TEXTURA_DESPUES.test(despues) && rige==="resultado"))) continue;   // «hasta dejar una pasta gruesa»
+        /* «la pasta de choclo» (hecha con un ingrediente de la receta). R22-AUD-01: si lo rige una acción de AGREGAR y no hay artículo
+           («Agrega pasta de choclo», «Agrega harina de maíz»), es un producto NUEVO que se agrega: vale solo si se formó en un paso
+           anterior o está declarado tal cual en los ingredientes. Con artículo («cubre con la pasta de choclo») es la preparación ya
+           hecha con ese ingrediente. Un producto engañoso sin declarar («leche de coco») ya trae la marca §nd y no llega aquí. */
         { const md = /^(?:s|es)?\s+de\s+(?:la\s+|el\s+|los\s+|las\s+)?([a-zñ]+)/.exec(despues);
-          if(md && !pal.some(x=>buscaPalabraPaso(" " + md[1] + " ", x)) && (ingW.has(md[1]) || (typeof palabraSimple==="function" && palabraSimple(md[1])))) continue; }   // «la pasta de choclo»
+          if(md && !pal.some(x=>buscaPalabraPaso(" " + md[1] + " ", x)) && (ingW.has(md[1]) || (typeof palabraSimple==="function" && palabraSimple(md[1])))
+            && (rige!=="agrega" || formado || ARTICULO_FIN.test(antes) || L.decl.includes(" " + pw + " de " + md[1] + " "))) continue; }
         if(FORMA_PASO.test(seg0.trim() + " ") && FORMA_OBJETO.test(antes)) continue;   // «forma 12 galletas»
-        if(/\s(?:la|el|los|las|esa|ese|esas|esos|esta|este|estas|estos)\s+$/.test(antes) && (formados.has(seg.substr(m.i, m.len).replace(/e?s$/, "")) || formados.has(seg.substr(m.i, m.len)) || buscaPalabraPaso(nom, w))) continue;   // «pon la masa al centro»: lo que ya se formó o el plato mismo
+        /* «pon la masa al centro»: lo que ya se formó en un paso anterior, o el plato mismo (R22-AUD-01: el plato, no si lo rige una
+           acción de AGREGAR: «Agrega la crema» no es «sirve la crema») */
+        if(ARTICULO_FIN.test(antes) && (formado || (buscaPalabraPaso(nom, w) && rige!=="agrega"))) continue;
         return P.ret; } }
   }
   return null; }
@@ -11072,6 +11252,9 @@ function compatibilidad(rec, busca = alimento){   // busca: para revisar recetas
   if(hayRestr && faltaIng) motivos.push("ingrediente desconocido (no se puede asegurar que no tenga alérgenos)");
   /* auditoría 10 (R21-AUD-05): una receta SIN ingredientes no es una garantía (antes «nada que revisar» = compatible) */
   if(hayRestr && !(rec.ing||[]).length) motivos.push("receta sin ingredientes: no se puede confirmar qué lleva; anótalos");
+  /* auditoría 11 (R22-AUD-01): un paso que NO es texto (null, un objeto, un número) o una lista de pasos que no es lista: no se puede
+     leer lo que agrega. No es «nada que revisar»: queda sin confirmar. Una lista vacía o un paso vacío no dicen nada (no cambian). */
+  if(hayRestr && rec.pasos!=null && (!Array.isArray(rec.pasos) || rec.pasos.some(p=>typeof p!=="string"))) motivos.push("receta con pasos que no se pueden leer (un paso no es texto): no se puede confirmar qué agrega; corrige la receta");
   if(hayRestr){ const il = ilegibleEnReceta(rec, busca); if(il) motivos.push("lista de ingredientes que no se puede leer (" + String(il.a.nombre).split(",")[0] + ": " + il.m + "): no se puede confirmar qué lleva; revisa la etiqueta"); }
   if(hayRestr){ const cf = (rec.ing||[]).map(i=>busca(i.alim)).filter(compConflictoVivo);   // R7-02: dos composiciones distintas sin confirmar
     if(cf.length) motivos.push(`composición distinta entre versiones (${nomb(cf)}): confírmala en Alimentos`); }
@@ -11109,7 +11292,7 @@ function compatibilidad(rec, busca = alimento){   // busca: para revisar recetas
   const nlR = typeof restriccionesNoLeidas==="function" ? restriccionesNoLeidas() : [];
   if(nlR.length){ const x = nlR[0], d = x.leidoComo ? `leí «${x.palabra || x.escrito}» como «${x.leidoComo}»` : x.duda ? `hay una duda en «${x.duda}»` : `no reconocí «${x.noReconocido}»`;
     motivos.push(`restricción sin confirmar (${d}${nlR.length > 1 ? ` y ${nlR.length - 1} más` : ""}): corrígela en ${x.quien ? "el perfil del integrante" : "Mi perfil"}`); }
-  const pasos = sinTildes((rec.pasos||[]).join(" "));
+  const pasos = sinTildes(Array.isArray(rec.pasos) ? rec.pasos.map(p=>typeof p==="string" ? p : "").join(" ") : "");
   const equipoFalta = [];
   EQUIPO_PASOS.forEach(([pal, grupo])=>{
     if(contienePalabra(pasos, pal) && !grupo.some(g=>(pr.equipos||[]).includes(g))) equipoFalta.push(grupo[0]);
