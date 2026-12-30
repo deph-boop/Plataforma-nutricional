@@ -1,0 +1,58 @@
+== inicio 2026-12-30T04:17:02Z; HTML a0b37a5e8dafec8dfd715236966376beb73e24aa55f9a838feb3bc286f445609 1278294 bytes; commit aafe390; pruebas sin commit: 78
+== ronda8 salida=0 432 s
+== ronda13 salida=0 159 s
+== ronda3 salida=0 82 s
+== ronda14 salida=0 742 s
+== ronda12 salida=0 771 s
+== ronda11 salida=0 179 s
+== ronda9 salida=0 232 s
+== ronda10 salida=0 329 s
+== ronda4 salida=0 66 s
+== ronda5 salida=0 38 s
+== ronda7 salida=0 91 s
+== ronda6 salida=0 53 s
+== matriz salida=0 122 s
+== fin 1162 s; HTML a0b37a5e8dafec8dfd715236966376beb73e24aa55f9a838feb3bc286f445609; 2026-12-30T04:36:25Z
+ronda14        PASS 532 · FAIL 0 · NOT_RUN 0 · BLOCKED 0 · NO_APLICA 1 · html a0b37a5e8daf
+    NO_APLICA AUD2-R14 · AUD2.4g D14-02 sin cambio: exclusión «leche» + «Queso» se sigue rigiendo por la decisión pendiente (solo se in
+ronda12        PASS 159 · FAIL 0 · NOT_RUN 0 · BLOCKED 0 · NO_APLICA 1 · html a0b37a5e8daf
+    NO_APLICA VER-R12 · H · «HTML antiguo con módulo nuevo» entre 4bcb714 y esta rama
+ronda8         PASS 289 · FAIL 0 · NOT_RUN 0 · BLOCKED 1 · NO_APLICA 3 · AUSENTE 1 · html a0b37a5e8daf
+    NO_APLICA ESQ-R8 · R7-24 G · restauración después de una actualización fallida: se prueba en INT-R8 (casos 7 y 8) y SW-R7 (2) con
+    BLOCKED A11Y-R8 · lectores de pantalla reales (VoiceOver / TalkBack / NVDA), Safari/WebKit, teléfonos físicos y zoom real del na
+    NO_APLICA PROP-R8 · propiedades de arquitectura (actualización fallida sin vaciar datos; copia incompleta que no guarda; migración
+    AUSENTE REC-R8 · recorrido 1 · paso «registra ingresos disponibles»: la app no tiene registro de ingresos; no se agrega (prohib
+    NO_APLICA REC-R8 · recorrido 7 · actualización de la aplicación (versión antigua REAL abierta → actualización → pestaña antigua y
+ronda13        PASS 139 · FAIL 0 · NOT_RUN 1 · BLOCKED 0 · NO_APLICA 0 · html a0b37a5e8daf
+    NOT_RUN PRO-R13 · D1 real de Cloudflare (entorno de prueba independiente)
+ronda3         PASS 100 · FAIL 0 · NOT_RUN 1 · BLOCKED 1 · NO_APLICA 0 · html a0b37a5e8daf
+    BLOCKED r3_c8_accesibilidad · lector de pantalla real (VoiceOver en iPhone / NVDA) y Safari
+    NOT_RUN r3_c4_d1_real · sincronización con el D1 real de Cloudflare entre dos equipos
+ronda10        PASS 71 · FAIL 0 · NOT_RUN 0 · BLOCKED 0 · NO_APLICA 0 · html a0b37a5e8daf
+ronda9         PASS 56 · FAIL 0 · NOT_RUN 0 · BLOCKED 0 · NO_APLICA 0 · html a0b37a5e8daf
+ronda11        PASS 65 · FAIL 0 · NOT_RUN 0 · BLOCKED 0 · NO_APLICA 0 · html a0b37a5e8daf
+ronda4         PASS 82 · FAIL 0 · NOT_RUN 4 · BLOCKED 1 · NO_APLICA 0 · html a0b37a5e8daf
+    NOT_RUN HOG-R4 · menú de menor costo con integrantes protegidos: no se pasa a la semana
+    NOT_RUN SYNC-R4 · sincronización con el D1 REAL de Cloudflare entre dos equipos
+    NOT_RUN INV-R4 · asignación acumulada entre semanas (lo de una semana no se vuelve a usar en la siguiente)
+    NOT_RUN CAL-R4 · calendario completo (mes/año por fecha civil)
+    BLOCKED A11Y-R4 · lector de pantalla real (VoiceOver / TalkBack / NVDA) y Safari de iPhone
+ronda7         PASS 113 · FAIL 0 · NOT_RUN 0 · BLOCKED 1 · NO_APLICA 0 · html a0b37a5e8daf
+    BLOCKED SIM-R7 · K · lector de pantalla real (VoiceOver / TalkBack / NVDA) y Safari de iPhone
+ronda5         PASS 53 · FAIL 0 · NOT_RUN 1 · BLOCKED 1 · NO_APLICA 0 · html a0b37a5e8daf
+    NOT_RUN SYNC-R5 · sincronización con el D1 REAL de Cloudflare entre dos equipos
+    BLOCKED A11Y-R5 · lector de pantalla real (VoiceOver / TalkBack / NVDA) y Safari de iPhone
+ronda6         PASS 80 · FAIL 0 · NOT_RUN 0 · BLOCKED 3 · NO_APLICA 0 · html a0b37a5e8daf
+    BLOCKED A11Y-R6 · zoom con Ctrl + en un navegador con ventana (no automatizable sin interfaz)
+    BLOCKED A11Y-R6 · Safari de iPhone (WebKit)
+    BLOCKED A11Y-R6 · lector de pantalla real (VoiceOver / TalkBack / NVDA) y teléfonos reales
+matriz         PASS 26 · FAIL 2 · NOT_RUN 5 · BLOCKED 1 · NO_APLICA 0 · html a0b37a5e8daf
+    FAIL C01 
+    FAIL C02 
+    NOT_RUN C03 
+    NOT_RUN C04 
+    BLOCKED C06 
+    NOT_RUN T01 
+    NOT_RUN T02 
+    NOT_RUN T03 
+TOTAL          PASS 1765 · FAIL 2 · NOT_RUN 12 · BLOCKED 9 · NO_APLICA 5 · AUSENTE 1

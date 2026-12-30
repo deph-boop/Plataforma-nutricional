@@ -9,6 +9,9 @@ M = {
  "M32a_soloUnaCapa": ('  if(!parentesisOk(x0) || /\\?/.test(x0)) return {txt: x0, clase:"desconocido"};', "", "AUD10H-R14"),
  "M33a_reglaRedundante": ('  [/\\bchoclo cremoso\\b/g, "choclo estilo cremoso"],', "", "AUD10H-R14"),
  "M47a_tresViasCopiaInventario": ('        if(k==="despensa" && LOTE_INV.includes(f)) return;', "", "AUD10H-R14"),
+ # cierre (M47b, auditoría 9, mismo texto que su mutante histórico): «vence: null» frente a «vence» ausente vuelve a contar como un cambio.
+ # Su grupo original (AUD9B.11e) lo detecta solo si gana A el desempate de sellos, que es aleatorio; AUD10H.17i/17j fijan el ganador.
+ "M47b_nuloEsCambio": (" && !(x[f]==null && base[f]==null))), cM = cambia(m), cO = cambia(o);", ")), cM = cambia(m), cO = cambia(o);", "AUD10H-R14"),
  # ── bloque A ──
  # R21-AUD-01 (invalidación de etiqueta): otra composición publicada hoy deja de invalidar la revisión anterior
  "M78_etiquetaNoSeInvalida": ("const difs = diferenciasComposicion(pub, a), otra = difs.length > 0 || versiones.length > 0;", "const difs = diferenciasComposicion(pub, a), otra = false;", "AUD10A-R14"),

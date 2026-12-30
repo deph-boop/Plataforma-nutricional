@@ -113,3 +113,52 @@ frases naturales de ese tipo (n9 «No dejes que hierva al agregar la leche», n1
 leche», n11 «Cocina sin tapa hasta que espese antes de agregar el queso», n12 «No uses leche entera, usa leche descremada»). n12
 destapó la parte de la causa que faltaba (solo se miraba la primera aparición) y se corrigió con `todasPalabraPaso`. La corrida
 completa de todos los mutantes sobre el HTML final está en la tercera pasada (ver `../regresion_final/`).
+
+## Cierre: corrida histórica definitiva y M47b (detección al azar en su grupo original)
+
+`resultado_historicas_a0b37a5e.txt`: los 82 mutantes históricos (auditorías 6, 7 y 9) sin cambiarlos, contra el HTML final
+`a0b37a5e…` y sus grupos originales, 2026-12-30 04:07:36 → 04:17:02. `resultado_historicas.txt` (sobre `840442c9…`) se conserva.
+
+| Auditoría | Mutantes | DETECTADO | SOBREVIVE | ERROR_EJECUCION | NO_APLICA | Diferencia con la corrida sobre `840442c9…` |
+|---|---|---|---|---|---|---|
+| 6 | 17 | 8 | 2 (M04, M15) | 0 | 7 | ninguna |
+| 7 | 13 | 8 | 0 | 0 | 5 | ninguna |
+| 9 | 52 | **36** | **5** (M32a, M33a, M47a, **M47b**, M54) | 0 | 11 | **M47b**: antes DETECTADO (AUD9B.11e), ahora SOBREVIVE |
+
+**Qué hace M47b.** En `uneRegistro` (la unión de tres vías de un registro), vuelve a contar como CAMBIO pasar de un campo AUSENTE en
+la copia común a `null`. El formulario de la despensa guarda `vence: null` cuando el vencimiento queda vacío. Entonces, si sin conexión
+A cambia el lugar (y su formulario deja `vence: null`) y B pone un vencimiento, para el mutante los DOS cambiaron el vencimiento:
+queda el del equipo que gana el desempate de sellos iguales. Ese desempate compara el identificador del equipo, que se crea al azar
+(`equipoSync`, `crypto.getRandomValues`). Si gana A, el vencimiento que puso B se pierde sin aviso. Si gana B, el resultado es correcto.
+
+**Por qué cambió el resultado.** AUD9B.11e no fija los identificadores, así que detecta M47b solo cuando gana A: más o menos la mitad de
+las veces. El cambio de R21-NEW-06 (lectura de pasos de receta) no tiene relación con esto. Reproducción controlada, mismo HTML
+mutado y mismas pruebas, corridas una tras otra (`../reproduccion/salidas/m47b_*`):
+
+| Corrida | AUD9B.11e con M47b | vence en A y B |
+|---|---|---|
+| histórica sobre `840442c9…` (2026-12-29 22:51) | FAIL → DETECTADO | null / null |
+| auditoría 9 (bloque B, 2026-12-29 12:14) | FAIL → DETECTADO | null / null |
+| histórica definitiva (2026-12-30 04:1x) | PASS → SOBREVIVE | 2027-02-01 / 2027-02-01 |
+| repetición 1 (04:29) | FAIL | null / null |
+| repetición 2 (04:31) | PASS | 2027-02-01 / 2027-02-01 |
+| repetición 3 (04:32) | PASS | 2027-02-01 / 2027-02-01 |
+
+Sin el mutante, AUD9B.11e pasa en todas las corridas registradas: la app une bien gane quien gane.
+
+**Qué se hizo** (solo pruebas; la app no se toca): M47b no es equivalente, porque pierde un cambio real de un equipo. Se agregaron
+a AUD10H-R14 tres comprobaciones que fijan quién gana, como ya hacía AUD9D.19a:
+- AUD10H.17i-ganaA y 17i-ganaB: dos equipos reales, formulario real y sincronización, cada una con un ganador fijo del desempate.
+  Lo esperado, escrito a mano antes de correr: lugar «refri», vence 2027-02-01, 100 g en los dos equipos, también al recargar;
+- AUD10H.17j: la unión directa de tres vías con la copia común, en los dos órdenes.
+
+El mutante M47b se agregó a `mutantes.py` de esta ronda con el grupo AUD10H-R14 (mismo texto que el histórico). Resultado con M47b: en
+2 de 2 corridas FALLAN 17i-ganaA y 17j y PASA 17i-ganaB, siempre igual. Sin el mutante: 13/13 en la final y 11/13 en la base
+`3c5274c` (fallan solo 17b y 17d, las negativas de R21-NEW-03, igual que antes; 17i y 17j pasan: la unión de tres vías ya
+existía en la base, así que son controles de una garantía de la auditoría 9, no negativas de un R21).
+AUD9B.11e queda igual que antes, sin cambios, porque sigue probando lo que su nombre dice.
+
+La otra diferencia de la corrida definitiva es del mismo tipo y no cambia la clasificación: **M43** (`uneLoteSinBaseApagado`) se
+detecta en las dos corridas, antes por AUD9B.11a, 11b y 11d y ahora por 11b y 11d. AUD9B.11a depende del mismo desempate al azar
+(lo dice su propio comentario en `22_auditoria9b.mjs`, que por eso agregó 11e); 11b y 11d unen directamente en los dos órdenes y lo
+detectan siempre.
