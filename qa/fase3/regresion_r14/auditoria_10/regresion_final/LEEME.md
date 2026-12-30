@@ -38,3 +38,12 @@ se conservan tal cual.
 
 Total de las suites finales (sin `ronda14_antes`): PASS 1.765 · FAIL 2 (C01, C02) · NOT_RUN 12 · BLOCKED 9 · NO_APLICA 5 · AUSENTE 1;
 más pytest 93 + 1 omitida. La lista completa de lo que no es PASS está en `conteos_tercera_pasada.txt`.
+
+### Comparación comprobación por comprobación (`herramientas/compara_pasadas.mjs`)
+
+- `comparacion_segunda_vs_tercera.txt`: ronda6, 7, 8, 9, 12 y 14. 1.239 comprobaciones iguales, **0 con clase distinta**, 1 nueva
+  en la tercera (AUD10.A5g). El cambio de R21-NEW-06 no movió ninguna otra comprobación.
+- `comparacion_primera_vs_tercera.txt`: todas las suites. 1.775 iguales; 8 con clase distinta, todas FAIL → PASS: son los controles
+  históricos de ronda6, 7, 8, 9 y 12 corregidos en `308b17c` (ver 17.4.2 del registro: el control usaba una oferta sin tamaño o un
+  dato que la corrección de R21-AUD-02/03 ya no acepta, y se le dio el dato que su nombre dice); 11 solo en la tercera (6 controles
+  históricos nuevos y A1h, A1i, A5e, A5f, A5g); 0 solo en la primera (no se perdió ninguna comprobación).
