@@ -64,8 +64,11 @@ export default h => {
     await prep(pag);
     await paso(cs, "AUD10I.18a (en frío) se calcula cada receta UNA vez y el resultado es igual a la referencia sin memoria; una segunda lectura no rehace nada", async ()=>{
       const c = await pag.evaluate(async ()=>await __rec10i());
-      const r1 = await ev(pag, ()=>__lista10i(true)), r2 = await ev(pag, ()=>__lista10i(false)); act.a = {c, r1, r2};
-      return {ok: c.estado==="listo" && c.n >= 1500 && r1.difs===0 && r1.rehechas.seg <= r1.total && r1.rehechas.base <= r1.total && cero(r2) && acotado(r2), det: {c, r1, r2}}; });
+      // auditoría 11 (R22-AUD-13): «UNA vez» se comprueba EXACTO (antes «<= total», que aceptaba 0). La memoria se vacía antes, para
+      // que la pasada sea en frío pase lo que pase antes en la página, y cada parte (base, costo, seguridad) debe calcularse total veces.
+      const vacia = await ev(pag, ()=>{ for(const k of ["base","costo","seg"]){ EXP_MEM[k].clear(); EXP_MEM_K[k] = ""; } EXP_DEPS = {t: null}; return EXP_MEM.base.size + EXP_MEM.costo.size + EXP_MEM.seg.size; });
+      const r1 = await ev(pag, ()=>__lista10i(true)), r2 = await ev(pag, ()=>__lista10i(false)); act.a = {c, vacia, r1, r2};
+      return {ok: c.estado==="listo" && c.n >= 1500 && vacia===0 && r1.difs===0 && r1.n===r1.total && r1.rehechas.seg===r1.total && r1.rehechas.base===r1.total && r1.rehechas.costo===r1.total && cero(r2) && acotado(r2), det: {c, vacia, r1, r2}}; });
     await paso(cs, "AUD10I.18b cambios que NO son dependencias (diario, plan, pago, compra, vencimiento, etiqueta de un alimento propio sin cambiar su nombre, precio y oferta propios): 0 recetas rehechas y resultado igual a la referencia", async ()=>{
       const r = await pag.evaluate(()=>{ const out = {};
         __alim({id:"qa10i-a1", nombre:"Galletas QA10I", cat:"Otros", kcal:450, prot:6, carb:70, gras:15, fib:2}); guardar("alimentos");

@@ -191,14 +191,17 @@ const zonaCL = iso => new Intl.DateTimeFormat("en-CA", {timeZone:"America/Santia
 const sumaDiasN = (f, d) => { const [y,m,x] = f.split("-").map(Number); return new Date(Date.UTC(y, m-1, x + d)).toISOString().slice(0,10); };
 const lunesN = f => { const [y,m,x] = f.split("-").map(Number), w = new Date(Date.UTC(y, m-1, x)).getUTCDay(); return sumaDiasN(f, -((w+6)%7)); };
 // dos (o tres) equipos conectados al MISMO código, con el servidor del repositorio sobre SQLite en memoria
-async function dosEquipos(nav, base, prepara){
+// auditoría 11 (R22-AUD-13): «devs» opcional = [id de equipo de A, id de B] FIJOS (sin él, como antes: los sortea la app). El desempate
+// de la unión usa ese id; una prueba que depende del orden se corre con los dos órdenes en vez de con el que salga.
+async function dosEquipos(nav, base, prepara, devs){
   const DB = d1Memoria(), codigo = nuevoCod();
   const A = await abre(nav, base), B = await abre(nav, base);
   A.red = await conServidorSync(A.ctx, DB); B.red = await conServidorSync(B.ctx, DB);
-  await A.pag.evaluate(([c, f])=>{ __adulto(); S.prefs.gastos = []; S.registro = []; S.despensa = []; S.plan = {}; S.compras = {marcados:[], quitados:[]};
-    if(f) (0, eval)("(" + f + ")")(); guardar("perfil","prefs","registro","despensa","plan","compras","alimentos","recetas","precios"); SYNC = {codigo:c}; SYNC_GEN++; guardaSync(); }, [codigo, prepara ? String(prepara) : null]);
+  const dA = devs && devs[0] || null, dB = devs && devs[1] || null;
+  await A.pag.evaluate(([c, f, d])=>{ __adulto(); S.prefs.gastos = []; S.registro = []; S.despensa = []; S.plan = {}; S.compras = {marcados:[], quitados:[]};
+    if(f) (0, eval)("(" + f + ")")(); guardar("perfil","prefs","registro","despensa","plan","compras","alimentos","recetas","precios"); SYNC = d ? {codigo:c, dev:d} : {codigo:c}; SYNC_GEN++; guardaSync(); }, [codigo, prepara ? String(prepara) : null, dA]);
   await espera(400); const s0 = await sync(A.pag);
-  await B.pag.evaluate(c=>{ SYNC = {codigo:c, inicial:true}; SYNC_GEN++; guardaSync(); }, codigo);
+  await B.pag.evaluate(([c, d])=>{ SYNC = d ? {codigo:c, inicial:true, dev:d} : {codigo:c, inicial:true}; SYNC_GEN++; guardaSync(); }, [codigo, dB]);
   const s1 = await sync(B.pag); await espera(300); await sync(A.pag); await sync(B.pag);
   return {A, B, DB, codigo, ok: s0.ok && s1.ok, s0, s1};
 }
@@ -214,9 +217,9 @@ window.__alergias = () => [...new Set((S.prefs.alergias||[]).map(x=>String(x).to
 `;
 const ayuda7 = p => p.addScriptTag({content: AYUDA7});
 // un equipo NUEVO conectado a una cuenta que ya existe; prepara corre en la página ANTES de la primera sincronización
-async function equipoNuevo(nav, base, DB, codigo, prepara){
+async function equipoNuevo(nav, base, DB, codigo, prepara, dev){   // dev opcional: id de equipo FIJO (auditoría 11, R22-AUD-13)
   const C = await abre(nav, base); C.red = await conServidorSync(C.ctx, DB); await ayuda7(C.pag);
-  await C.pag.evaluate(([c, f])=>{ __adulto(); S.plan = {}; S.despensa = []; guardar("perfil","prefs","plan","despensa"); if(f) (0, eval)("(" + f + ")")(); SYNC = {codigo:c, inicial:true}; SYNC_GEN++; guardaSync(); }, [codigo, prepara ? String(prepara) : null]);
+  await C.pag.evaluate(([c, f, d])=>{ __adulto(); S.plan = {}; S.despensa = []; guardar("perfil","prefs","plan","despensa"); if(f) (0, eval)("(" + f + ")")(); SYNC = d ? {codigo:c, inicial:true, dev:d} : {codigo:c, inicial:true}; SYNC_GEN++; guardaSync(); }, [codigo, prepara ? String(prepara) : null, dev || null]);
   return C;
 }
 

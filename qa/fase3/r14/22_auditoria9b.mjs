@@ -162,12 +162,16 @@ export default h => {
     // ── R20-AUD-11 ──
     // A cocina el almuerzo con TODO el lote (100 g: queda agotado, con su evento); B, sin conexión y con la copia antigua SIN base
     // (100 g), solo cambia el lugar con el formulario; vuelve la conexión.
-    await paso(cs, "AUD9B.11a (R20-AUD-11) lote antiguo SIN base (copia de B, 100 g, solo se cambió el lugar) unido por la sincronización con la versión CONSUMIDA de A (agotado, 1 evento para el almuerzo): en los dos equipos el evento se conserva, el lote NO vuelve como disponible (stock 0, agotado), el almuerzo sigue cubierto y la cena vuelve a pedir 1 envase ($500); el cambio de lugar de B se conserva",
-      async ()=>{ const D = await h.dosEquipos(nav, base); try{ await prep(D.A.pag); await prep(D.B.pag);
+    const n11a = "AUD9B.11a (R20-AUD-11) lote antiguo SIN base (copia de B, 100 g, solo se cambió el lugar) unido por la sincronización con la versión CONSUMIDA de A (agotado, 1 evento para el almuerzo): en los dos equipos el evento se conserva, el lote NO vuelve como disponible (stock 0, agotado), el almuerzo sigue cubierto y la cena vuelve a pedir 1 envase ($500); el cambio de lugar de B se conserva";
+    // auditoría 11 (R22-AUD-13): el mismo cuerpo se corre tres veces: con los id de equipo que sortea la app (la prueba original, sin
+    // cambios) y con ids FIJOS en los dos órdenes (A antes que B y B antes que A), para que el desempate no decida si se detecta M43.
+    for(const [suf, devs, k] of [["", null, "a11"], [" · ids fijos A<B", ["e0000000000000a01", "e0000000000000b02"], "a11ab"], [" · ids fijos B<A", ["e0000000000000b02", "e0000000000000a01"], "a11ba"]])
+    await paso(cs, n11a + suf,
+      async ()=>{ const D = await h.dosEquipos(nav, base, undefined, devs); try{ await prep(D.A.pag); await prep(D.B.pag);
           await D.A.pag.evaluate(()=>__b9({g:100})); await h.ronda([D.A.pag, D.B.pag], 2);
           D.B.red.estado = "caida"; const a = await D.A.pag.evaluate(()=>__cocina9("qa9b-r")); await h.ronda([D.A.pag], 2);
           const b = await D.B.pag.evaluate(()=>__forma9({lugar:"refri"})); D.B.red.estado = "ok"; await h.ronda([D.B.pag, D.A.pag, D.B.pag, D.A.pag], 2);
-          const r = {a, b, A: await D.A.pag.evaluate(()=>__v9()), B: await D.B.pag.evaluate(()=>__v9())}; act.a11 = r;
+          const r = {a, b, A: await D.A.pag.evaluate(()=>__v9()), B: await D.B.pag.evaluate(()=>__v9()), devs}; act[k] = r;
           return {ok: a.ok && b.ok && /de tu plan/.test(a.aviso) && [r.A, r.B].every(x=>igual(x, 500) && x.lote.eventos===1 && x.lote.planUsos.length===1 && x.lote.agotado && !x.stock.some(g=>g > 0) && x.lote.lugar==="refri"), det: r}; }
         finally{ await cierra(D.A, D.B); } });
     /* 11e (AUD9-N3, determinista): en 11a gana una copia u otra según el sello de Lamport y el desempate por equipo, así que la

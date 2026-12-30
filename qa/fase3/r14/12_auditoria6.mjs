@@ -159,6 +159,19 @@ export default h => {
         const b = __prod6("qa6-c2b", {ref:"ean:7800000006103", nombre:"Galletas QA6 surtidas", variedad:"con avena"}); b.etiquetaOk = revisionEtiqueta(b, ["maní"], []); guardar("alimentos");
         return {conMani: r, motivo: mot, control: __rutas6(b, {nombre: b.nombre, ean: "7800000006103", marca: "Marca QA6", tam:500, u:"g"})}; }`,   // auditoría 10 (R21-AUD-03): el control publica su envase
       r=>enTodas(r.conMani, false) && /man[ií]/i.test(String(r.motivo)) && enTodas(r.control, true));
+    // auditoría 11 (R22-AUD-13): C2 se deja tal cual. Su oferta negativa NO publica envase y su control sí: desde R21-AUD-03 la
+    // negativa podría quedar bloqueada por el envase desconocido y no por el maní. C2d repite la negativa con TODO igual al control
+    // (500 g, unidad g, composición declarada, mismo precio y tienda) menos la variedad, y exige el motivo del maní en cada ruta
+    // que da motivo (receta, tarjeta/menú, filtro de la tienda y ficha) y «no» en las que solo dicen sí/no (compra, sustitución).
+    await caso("AUD6C.C2d (R22-AUD-13) la misma oferta «con maní» CON envase de 500 g (unidad g), composición declarada y el mismo precio y tienda que el control: bloqueada en las 6 rutas y CADA ruta con motivo nombra el maní; el control «con avena» con esos mismos datos se ofrece en las 6",
+      `()=>{ __h6({al:["maní"]}); const a = __prod6("qa6-c2d", {ref:"ean:7800000006104", nombre:"Galletas QA6 surtidas", variedad:"con maní"}); a.etiquetaOk = revisionEtiqueta(a, ["maní"], []); guardar("alimentos");
+        const x = {nombre: a.nombre, ean: "7800000006104", marca: "Marca QA6", tam:500, u:"g"}, r = __rutas6(a, x), it = {nombre: a.nombre, cat: a.cat}, m = s => sinTildes(String(s || ""));
+        const motivos = {directo: (compatibilidad({ing:[{alim:a.id, g:80}], pasos:[]}).motivosEstrictos || []).map(m).join(" | "), tarjeta: m(restriccionProductoMenu(it, x)),
+          filtro: (seguridadProducto(it, x).motivos || []).map(m).join(" | "), ficha: m(restriccionProducto({ref: a.ref, nombre: a.nombre, cat: a.cat}))};
+        const b = __prod6("qa6-c2e", {ref:"ean:7800000006105", nombre:"Galletas QA6 surtidas", variedad:"con avena"}); b.etiquetaOk = revisionEtiqueta(b, ["maní"], []); guardar("alimentos");
+        return {conMani: r, motivos, control: __rutas6(b, {nombre: b.nombre, ean: "7800000006105", marca: "Marca QA6", tam:500, u:"g"}), envaseA: a.envase, envaseB: b.envase, ingA: a.ingredientes, ingB: b.ingredientes}; }`,
+      r=>enTodas(r.conMani, false) && Object.values(r.motivos).every(t=>/mani/.test(t)) && enTodas(r.control, true)
+        && JSON.stringify(r.envaseA)===JSON.stringify(r.envaseB) && r.ingA===r.ingB && !!r.ingA);
     await caso("AUD6C.C2b cambiar la VARIEDAD después de revisar («sabor vainilla» → «sabor frutos rojos») deja la revisión sin valor (otra composición); un cambio solo de formato («Sabor Vainilla») no",
       `()=>{ __h6({al:["maní"]}); const a = __prod6("qa6-c2c", {ref:"ean:7800000006104", variedad:"sabor vainilla"}); a.etiquetaOk = revisionEtiqueta(a, ["maní"], []); guardar("alimentos");
         const v0 = etiquetaVigente(a); a.variedad = "Sabor Vainilla"; const vFormato = etiquetaVigente(a); a.variedad = "sabor frutos rojos"; const vOtra = etiquetaVigente(a);

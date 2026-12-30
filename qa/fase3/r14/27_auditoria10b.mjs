@@ -135,8 +135,10 @@ export default h => {
         return {aviso: c.aviso, fuera, nueva, disputa: __v10()}; }`,
       r=>/fuera de tu plan/.test(r.aviso) && monto(r.fuera, 500) && monto(r.nueva, 0) && igual(r.disputa, 0) && r.disputa.credito===100 && r.disputa.disputa===100);
     // ── R21-AUD-06 por las rutas reales: dos equipos sin conexión, reconexión, cierre en A, recarga y respaldo en B ──
-    await paso(cs, "AUD10.B6i (R21-AUD-06) DOS equipos reales: sin conexión A corrige a 100 g y cocina el almuerzo, B corrige a 150 g y cocina la cena; vuelve la conexión; A confirma con el formulario que quedan 0 g; tras sincronizar, en LOS DOS: 100 acreditados, 100 en disputa, $500; después de RECARGAR B y de exportar e importar su respaldo, lo mismo",
-      async ()=>{ const D = await h.dosEquipos(nav, base); try{ await prep(D.A.pag); await prep(D.B.pag);
+    // auditoría 11 (R22-AUD-13): tres corridas del mismo cuerpo: ids que sortea la app (la original) e ids FIJOS en los dos órdenes (M83)
+    for(const [suf, devs] of [["", null], [" · ids fijos A<B", ["e0000000000000a01", "e0000000000000b02"]], [" · ids fijos B<A", ["e0000000000000b02", "e0000000000000a01"]]])
+    await paso(cs, "AUD10.B6i (R21-AUD-06) DOS equipos reales: sin conexión A corrige a 100 g y cocina el almuerzo, B corrige a 150 g y cocina la cena; vuelve la conexión; A confirma con el formulario que quedan 0 g; tras sincronizar, en LOS DOS: 100 acreditados, 100 en disputa, $500; después de RECARGAR B y de exportar e importar su respaldo, lo mismo" + suf,
+      async ()=>{ const D = await h.dosEquipos(nav, base, undefined, devs); try{ await prep(D.A.pag); await prep(D.B.pag);
           await D.A.pag.evaluate(()=>__b10()); await h.ronda([D.A.pag, D.B.pag], 2);
           D.A.red.estado = "caida"; D.B.red.estado = "caida";
           const a1 = await D.A.pag.evaluate(()=>__forma10({cant:100})), a2 = await D.A.pag.evaluate(()=>__cocina10("qa21-rA"));
@@ -146,7 +148,7 @@ export default h => {
           const fc = await D.A.pag.evaluate(()=>__forma10({cant:0, confirma:true})); await h.ronda([D.A.pag, D.B.pag, D.A.pag, D.B.pag], 2);
           const A = await D.A.pag.evaluate(()=>__v10()), B = await D.B.pag.evaluate(()=>__v10());
           await h.recarga(D.B.pag); await prep(D.B.pag); const Br = await D.B.pag.evaluate(()=>__v10());
-          const r = {pasos: [a1.ok, a2.ok, b1.ok, b2.ok, fc.ok], unidoA, A, B, Br};
+          const r = {pasos: [a1.ok, a2.ok, b1.ok, b2.ok, fc.ok], unidoA, A, B, Br, devs};
           return {ok: r.pasos.every(Boolean) && igual(unidoA, 500) && unidoA.credito===100 && unidoA.versiones===2 && [A, B, Br].every(x=>igual(x, 500) && x.credito===100 && x.disputa===100 && x.cant===0 && x.registros===1), det: r};
         } finally{ await cierra(D.A, D.B); } });
     await paso(cs, "AUD10.B6j (R21-AUD-06) respaldo por la ruta REAL (Perfil → Exportar e Importar): el lote cerrado con su disputa vuelve igual (100 acreditados, 100 en disputa, $500, el registro se conserva)",

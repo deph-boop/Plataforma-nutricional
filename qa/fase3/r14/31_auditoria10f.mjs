@@ -66,7 +66,7 @@ export default h => {
   const espBarrera = async (p, k, campo = "enEspera") => { for(let i = 0; i < 200; i++){ if(await p.evaluate(([k, c])=>!!(window.__bar10f[k] && window.__bar10f[k][c]), [k, campo])) return true; await espera(50); } return false; };
   const fin10f = p => p.evaluate(()=>window.__res10f);
   // dos equipos (A y B) con la misma cuenta; A con una segunda pestaña A2 en el MISMO navegador (mismo almacenamiento y reloj)
-  const PREPARA = async (nav, base) => { const D = await h.dosEquipos(nav, base); await prep(D.A.pag); await prep(D.B.pag);
+  const PREPARA = async (nav, base, devs) => { const D = await h.dosEquipos(nav, base, undefined, devs);   // devs: auditoría 11 (R22-AUD-13) await prep(D.A.pag); await prep(D.B.pag);
     await D.A.pag.evaluate(()=>__p10f()); await h.ronda([D.A.pag, D.B.pag], 2);
     const t = await D.A.pag.evaluate(()=>Date.now()); D.A2 = await h.pestana(D.A.ctx, base, {reloj: t}); await prep(D.A2); await espera(400); return D; };
   // recarga A2 SIN conexión: al abrir, la app sincroniza sola y una bajada real con espacio suelta la marca de forma legítima
@@ -125,10 +125,13 @@ export default h => {
     // 12e (corregida tras la primera corrida en la rama, ver LEEME «Bloque E»): en la versión inicial C, al terminar, volvía a pedir
     // «recetas» DESPUÉS de ver el fallo (bajada forzada) y la guardaba: un éxito posterior VERDADERO que suelta la marca con razón
     // (registro dbg12e). Para mirar solo la copia vieja, C pierde la conexión justo después de recibirla: nada posterior la confirma.
-    await paso(cs, "AUD10F.12e (R21-AUD-12, reloj adelantado) equipo C que se conecta por primera vez: con el reloj 1 hora ADELANTADO recibe «recetas» y queda detenido; el reloj se corrige; la otra pestaña C2 falla al guardar «recetas» (fallo nuevo); C pierde la conexión y aplica su copia (recibida antes del fallo). Esperado: el fallo sigue en C, C2 y tras recargar C2. Control: con conexión, una sincronización real de C lo suelta y C tiene r1 y r2",
-      async ()=>{ const D = await PREPARA(nav, base); let C = null;
+    // auditoría 11 (R22-AUD-13): el mismo cuerpo con los ids que sortea la app (la original) y con ids FIJOS: C con el menor y con el
+    // mayor de los tres equipos (M89: el resultado del mutante dependía de qué copia llegaba primero)
+    for(const [suf, devs, devC, k] of [["", null, null, "12e"], [" · ids fijos C<A<B", ["e0000000000000a01", "e0000000000000b02"], "e0000000000000001", "12e_c0"], [" · ids fijos A<B<C", ["e0000000000000a01", "e0000000000000b02"], "effffffffffffff0", "12e_cf"]])
+    await paso(cs, "AUD10F.12e (R21-AUD-12, reloj adelantado) equipo C que se conecta por primera vez: con el reloj 1 hora ADELANTADO recibe «recetas» y queda detenido; el reloj se corrige; la otra pestaña C2 falla al guardar «recetas» (fallo nuevo); C pierde la conexión y aplica su copia (recibida antes del fallo). Esperado: el fallo sigue en C, C2 y tras recargar C2. Control: con conexión, una sincronización real de C lo suelta y C tiene r1 y r2" + suf,
+      async ()=>{ const D = await PREPARA(nav, base, devs); let C = null;
         try{ await D.B.pag.evaluate(()=>__agregaReceta10f("qa10f-r1")); await h.sync(D.B.pag);
-          C = await h.equipoNuevo(nav, base, D.DB, D.codigo); await prep(C.pag); const t = await C.pag.evaluate(()=>Date.now());
+          C = await h.equipoNuevo(nav, base, D.DB, D.codigo, undefined, devC); await prep(C.pag); const t = await C.pag.evaluate(()=>Date.now());
           await C.pag.clock.setSystemTime(new Date(t + 3600e3));
           await C.pag.evaluate(()=>{ __barrera10f("recetas"); return __sync10f(); }); const det = await espBarrera(C.pag, "recetas");
           await C.pag.clock.setSystemTime(new Date(t + 5e3)); const C2 = await h.pestana(C.ctx, base, {reloj: t + 6e3}); await prep(C2); await espera(300);
@@ -139,9 +142,9 @@ export default h => {
           const t2 = await C2.evaluate(()=>Date.now()); await C2.close(); const C3 = await h.pestana(C.ctx, base, {reloj: t2}); await prep(C3); const eR = await ev(C3, ()=>__estado10f("recetas"));
           C.red.estado = "ok"; const s3 = await h.sync(C.pag); await espera(500);
           const cC = {e: await ev(C.pag, ()=>__estado10f("recetas")), r: await ev(C.pag, ()=>__recetas10f())}, cC3 = await ev(C3, ()=>__estado10f("recetas"));
-          act["12e"] = {det, s2, f, s1, eC, eC2, rC0, eR, s3, cC, cC3};
+          act[k] = {det, s2, f, s1, eC, eC2, rC0, eR, s3, cC, cC3, devs, devC};
           return {ok: det && f==="fallo" && s1.ok===false && eC==="fallo" && eC2==="fallo" && eR==="fallo" && s3.ok===true && cC.e!=="fallo" && cC3!=="fallo"
-            && cC.r.includes("qa10f-r1") && cC.r.includes("qa10f-r2"), det: act["12e"]}; }
+            && cC.r.includes("qa10f-r1") && cC.r.includes("qa10f-r2"), det: act[k]}; }
         finally{ await cierra(D.A, D.B); if(C) await cierra(C); } });
     await paso(cs, "AUD10F.12f (R21-AUD-12, control positivo) fallos en «recetas» y «despensa»; con espacio solo para «recetas», una sincronización real suelta SOLO «recetas»; «despensa» sigue fallida; la marca de otra cuenta del mismo teléfono no cambia",
       async ()=>{ const D = await PREPARA(nav, base);
