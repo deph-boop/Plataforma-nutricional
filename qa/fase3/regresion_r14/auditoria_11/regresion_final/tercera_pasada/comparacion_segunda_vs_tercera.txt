@@ -1,0 +1,32 @@
+matriz   A 34 · B 34 · iguales 34 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda3   A 102 · B 102 · iguales 102 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda4   A 87 · B 87 · iguales 87 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda5   A 55 · B 55 · iguales 55 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda6   A 83 · B 83 · iguales 83 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda7   A 114 · B 114 · iguales 114 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda8   A 294 · B 294 · iguales 294 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda9   A 56 · B 56 · iguales 56 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda10  A 71 · B 71 · iguales 71 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda11  A 65 · B 65 · iguales 65 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda12  A 160 · B 160 · iguales 160 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda13  A 140 · B 140 · iguales 140 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda14  A 602 · B 612 · iguales 598 · clase distinta 0 · solo en A 4 · solo en B 14
+   SOLO A    SWR-R22 · SWR.2 con aafe390 abierta se publica el candidato: la pestaña nueva arranca 2026-12-30-r13 completa con los datos (45.678, el registro y el fallo de «recetas» pasado a su registro); la anterior queda «solo para mirar» y NO escribe = PASS
+   SOLO A    SWR-R22 · SWR.3 recargar y abrir SIN internet: arranca 2026-12-30-r13 completa con los mismos datos y el fallo de «recetas» sigue = PASS
+   SOLO A    SWR-R22 · SWR.4 el módulo de datos llega ALTERADO (no calza integrity) o FALTA (404): la app no arranca a medias (aviso recuperable) y no cambia los datos; con el módulo de vuelta arranca 2026-12-30-r13 con los datos = PASS
+   SOLO A    SWR-R22 · SWR.5 volver atrás (se publica otra vez aafe390): arranca 2026-12-30-r12 con los datos y el fallo de «recetas» SIGUE (lee el espejo por el lado seguro); otra vez el candidato: arranca 2026-12-30-r13 y no se perdió nada = PASS
+   SOLO B    AUD11A-R22 · AUD11.A1k (R22-AUD-01/13, M101c) alergia a trigo; receta con choclo declarado: «Cubre con pasta de choclo.», «Rellena con masa de choclo.», «Vierte masa de choclo.», «Mezcla harina de choclo.» y «Espolvorea harina de choclo.» ponen un producto NUE
+   SOLO B    AUD11B-R22 · AUD11.B9f (R22-AUD-09, M109d) marcar un fallo guarda su registro y su sello; soltarlo con una copia recibida y guardada quita LOS DOS: no queda en el teléfono ningún sello sin su registro. Se repite 5 veces y el almacenamiento de la marca vuelve a
+   SOLO B    AUD11B-R22 · AUD11.B10j (R22-AUD-10, M110b, escritura de datos que no llega) la subida de A empezó antes del borrado (su copia tiene r1) y su respuesta queda detenida; A2 borra r1: la intención se guarda, pero la escritura de la receta NO llega al teléfono (la
+   SOLO B    AUD11B-R22 · AUD11.B10k (R22-AUD-10, M110a, el ACK de un acto anterior no confirma uno NUEVO del mismo registro) A borra r1 (acto 1) y su subida, con la lápida de ese acto, queda con la respuesta detenida; en A2 se importa un respaldo que trae r1, se sincroniz
+   SOLO B    AUD11B-R22 · AUD11.B10l (R22-AUD-10, M110c, restauración con el borrado aún abierto) r1 se borra sin conexión; se importa un respaldo que lo trae; al sincronizar, el servidor responde 500 a la subida de las recetas (r1 queda «por revisar» y el acto de borrarlo
+   SOLO B    AUD11B-R22 · AUD11.B10m (R22-AUD-10, restauración con otra pestaña abierta) como B10f, pero con la segunda pestaña A2 ABIERTA: r1 se borra sin conexión, se importa un respaldo que lo trae, se sincroniza (r1 queda «por revisar») y la persona lo RESTAURA en A; l
+   SOLO B    AUD11B-R22 · AUD11.B10n (R22-AUD-10, M110d, sin copia para reponer) la receta r1 está solo en la memoria de la pestaña (ninguna copia guardada, leída ni reciente la trae) y el teléfono no deja guardar la intención de borrarla: al borrarla, la app avisa que no 
+   SOLO B    AUD11B-R22 · AUD11.B10o (R22-AUD-10, M110a, montaje en la página) el registro r está borrado con el acto 1, que quedó SELLADO en la lápida que se subió; aparece un acto 2 del MISMO registro; llega el ACK de esa subida. Esperado: se confirma SOLO el acto 1 y el
+   SOLO B    AUD11B-R22 · AUD11.B10p (R22-AUD-10, la restauración no queda vigente) r1 se restaura a propósito (como B10f) y se sincroniza; DESPUÉS la persona lo borra otra vez y se sincroniza; luego se importa el respaldo antiguo que trae r1. Esperado: la restauración ant
+   SOLO B    SWR-R22 · SWR.2 con aafe390 abierta se publica el candidato: la pestaña nueva arranca 2026-12-30-r14 completa con los datos (45.678, el registro y el fallo de «recetas» pasado a su registro); la anterior queda «solo para mirar» y NO escribe = PASS
+   SOLO B    SWR-R22 · SWR.3 recargar y abrir SIN internet: arranca 2026-12-30-r14 completa con los mismos datos y el fallo de «recetas» sigue = PASS
+   SOLO B    SWR-R22 · SWR.4 el módulo de datos llega ALTERADO (no calza integrity) o FALTA (404): la app no arranca a medias (aviso recuperable) y no cambia los datos; con el módulo de vuelta arranca 2026-12-30-r14 con los datos = PASS
+   SOLO B    SWR-R22 · SWR.5 volver atrás (se publica otra vez aafe390): arranca 2026-12-30-r12 con los datos y el fallo de «recetas» SIGUE (lee el espejo por el lado seguro); otra vez el candidato: arranca 2026-12-30-r14 y no se perdió nada = PASS
+   SOLO B    AUD11D-R22 · AUD11.D11c (R22-AUD-11, actualizaciones y otra cuenta) receta sintética del recetario con 100 g de arroz: (1) el catálogo se ACTUALIZA (se reemplaza por uno donde el arroz tiene 100 kcal más por 100 g) → Explorar da 100 kcal más en el acto, igual 
+TOTAL {"iguales":1859,"distintas":0,"soloA":4,"soloB":14,"ausentes":0}
