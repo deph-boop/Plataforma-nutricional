@@ -118,15 +118,20 @@ export default h => {
       `()=>{ const x = __nut22({kcal:null, prot:null}, "embarazo"); __adulto(); guardar("perfil"); return x; }`,
       r=>r.seguro===true && !/meta \d/.test(r.total || "") && /sin meta automática/.test(r.total || "") && !/%/.test(r.modal) && !/ de \d+ /.test(r.modal.replace(/\d+ de \d+ recetas/g, "")) && /≥ 80 g proteína/.test(r.total || ""));
     // ───────── R22-AUD-08 · ventana abierta ─────────
-    await caso("AUD11.D8a (R22-AUD-08, montaje del auditor en una pestaña) con la ventana abierta (contexto tomado) se agregan pagos 30.000 y compromisos 8.000 (límite 40.000): no se aplica (motivo «datos») y el rechazo no cambia nada; también si un precio pasa a desconocido o la despensa cambia; sin cambios, sí",
+    await caso("AUD11.D8a (R22-AUD-08, montaje del auditor en una pestaña) con la ventana abierta (contexto tomado) se agregan pagos 30.000 y compromisos 8.000 (límite 40.000): no se aplica (motivo «datos») y el rechazo no cambia nada; también si un precio pasa a desconocido o la despensa cambia; sin cambios, sí; los MISMOS precios rehechos con ids nuevos y en otro orden (precios online) no rechazan, y con un valor distinto sí",
       `()=>{ const o = {};
         __ctx22(); { const c0 = contextoDecision(); o.control = revalidaContexto(c0).ok; }
         __ctx22(); { const c0 = contextoDecision(); S.prefs.gastos = [{id:"qa22-g8", fecha: hoyISO(), monto: 30000, tienda:"Tienda QA22", nota:"pago QA22"}]; S.compras.compromisos = [{id:"qa22-c8", alim:"qa22-ar8", creado: Date.now(), g: 1000, monto: 8000}]; guardar("prefs","compras");
           const f0 = __foto22(), a = __aplica22(c0); o.pagos = {ok: a.v.ok, motivo: a.v.motivo, pm: a.pm, igual: __foto22()===f0}; }
         __ctx22(); { const c0 = contextoDecision(); S.precios = S.precios.filter(p=>p.alim!=="qa22-ar8"); guardar("precios"); const v = revalidaContexto(c0); o.precio = {ok: v.ok, motivo: v.motivo}; }
         __ctx22(); { const c0 = contextoDecision(); S.despensa[0].cantidad = 100; guardar("despensa"); const v = revalidaContexto(c0); o.stock = {ok: v.ok, motivo: v.motivo}; }
+        // control (regresión MENU-R5 de esta ronda): los precios de referencia online se rehacen con ids NUEVOS y en otro orden (aplicaSuperWeb) con
+        // los MISMOS valores → no es un cambio; el mismo rehecho con un valor distinto sí lo es
+        __ctx22(); { const c0 = contextoDecision(); S.precios = S.precios.map(p=>Object.assign({}, p, {id: uid()})).reverse(); guardar("precios"); const v = revalidaContexto(c0); o.rehechos = {ok: v.ok, motivo: v.motivo || null}; }
+        __ctx22(); { const c0 = contextoDecision(); S.precios = S.precios.map(p=>Object.assign({}, p, {id: uid()}, p.alim==="qa22-ar8" ? {precio: n(p.precio) + 1} : {})).reverse(); guardar("precios"); const v = revalidaContexto(c0); o.rehechoOtroValor = {ok: v.ok, motivo: v.motivo || null}; }
         return o; }`,
-      r=>r.control===true && r.pagos.ok===false && r.pagos.motivo==="datos" && r.pagos.pm.ok===false && r.pagos.pm.motivo==="datos" && r.pagos.igual===true && r.precio.ok===false && r.stock.ok===false);
+      r=>r.control===true && r.pagos.ok===false && r.pagos.motivo==="datos" && r.pagos.pm.ok===false && r.pagos.pm.motivo==="datos" && r.pagos.igual===true && r.precio.ok===false && r.stock.ok===false
+        && r.rehechos.ok===true && r.rehechoOtroValor.ok===false && r.rehechoOtroValor.motivo==="datos");
     await paso(cs, "AUD11.D8b (R22-AUD-08, dos pestañas REALES) la pestaña A toma el contexto (ventana abierta); la pestaña B del mismo navegador agrega pagos 30.000 y compromisos 8.000; A intenta aplicar: rechazo y nada cambia en A",
       async ()=>{ await corre(pag, `()=>__ctx22()`); await espera(400); const t = await pag.evaluate(()=>Date.now()); const B = await pestana(E.ctx, base, {reloj: t});
         try{ await pag.evaluate(()=>{ window.__c0_22 = contextoDecision(); return true; });
@@ -143,11 +148,11 @@ export default h => {
         await pag.clock.setSystemTime(t0);
         return {ok: mismo===true && r.ok===false && r.motivo==="dia" && r.pm.ok===false && r.igual===true && r.hoy!==hoy, det: {hoy, mismo, r}}; });
     // ───────── R22-AUD-11 · memoria de Explorar ─────────
-    await caso("AUD11.D11a (R22-AUD-11) una receta REAL del recetario aprobada con alergia a leche («Crema de lentejas rojas y zanahoria»): si se intenta cambiar EN EL LUGAR (agregarle «Agrega leche.» a sus pasos) o meter una receta en la lista, o no se puede (error) o Explorar coincide con el cálculo directo (nunca una memoria vieja); al REEMPLAZAR el recetario por uno con esa receta cambiada, Explorar la deja fuera de «compatibles» en el acto, sin guardar nada",
+    await caso("AUD11.D11a (R22-AUD-11) una receta REAL del recetario aprobada con alergia a leche («Cazuela de vacuno»; sin equipos especiales: la de lentejas que se usó antes pide licuadora y no salía «compatible» por eso, no por la leche): si se intenta cambiar EN EL LUGAR (agregarle «Agrega leche.» a sus pasos) o meter una receta en la lista, o no se puede (error) o Explorar coincide con el cálculo directo (nunca una memoria vieja); al REEMPLAZAR el recetario por uno con esa receta cambiada, Explorar la deja fuera de «compatibles» en el acto, sin guardar nada",
       `async ()=>{ await __cat22(); const R0 = RECETARIO, b0 = [EXP_BUSCA, EXP_MOM, EXP_RAPIDA, EXP_COMPAT, EXP_ORDEN], al0 = S.prefs.alergias, mi0 = S.prefs.miembros; const o = {};
         const pon = x => typeof ponRecetario==="function" ? ponRecetario(x) : (RECETARIO = x);
-        const ID = "casa:crema-lentejas-zanahoria"; __adulto(); S.prefs.alergias = ["leche"]; S.prefs.miembros = []; if(typeof sincronizaHogar==="function") sincronizaHogar(); guardar("prefs");
-        const busca = () => { EXP_BUSCA = "lentejas rojas"; EXP_MOM = ""; EXP_RAPIDA = false; EXP_COMPAT = true; EXP_ORDEN = ""; return listaExplorar().lista.some(z=>z.r.id===ID); };
+        const ID = "casa:cazuela-vacuno"; __adulto(); S.prefs.alergias = ["leche"]; S.prefs.miembros = []; if(typeof sincronizaHogar==="function") sincronizaHogar(); guardar("prefs");
+        const busca = () => { EXP_BUSCA = "cazuela de vacuno"; EXP_MOM = ""; EXP_RAPIDA = false; EXP_COMPAT = true; EXP_ORDEN = ""; return listaExplorar().lista.some(z=>z.r.id===ID); };
         try{ const r = R0.recetas.find(x=>x.id===ID); o.hay = !!r; o.antes = busca(); const p0 = r.pasos;
           try{ r.pasos = p0.concat("Agrega leche."); o.cambia = r.pasos!==p0; }catch(e){ o.error = String(e.name); }
           o.memoria = busca(); o.directo = infoExpDirecto(R0.recetas.find(x=>x.id===ID)).compat.ok; try{ r.pasos = p0; }catch(e){}
@@ -155,7 +160,7 @@ export default h => {
           const r2 = Object.assign({}, r, {pasos: r.pasos.concat("Agrega leche.")}); pon(Object.assign({}, R0, {recetas: R0.recetas.map(x=>x.id===ID ? r2 : x)}));
           o.reemplazo = busca(); o.directo2 = infoExpDirecto(r2).compat.ok; }
         finally { pon(R0); [EXP_BUSCA, EXP_MOM, EXP_RAPIDA, EXP_COMPAT, EXP_ORDEN] = b0; S.prefs.alergias = al0; S.prefs.miembros = mi0; if(typeof sincronizaHogar==="function") sincronizaHogar(); guardar("prefs"); }
-        o.despues = (()=>{ EXP_BUSCA = "lentejas rojas"; EXP_COMPAT = false; const x = listaExplorar().lista.some(z=>z.r.id===ID); [EXP_BUSCA, EXP_MOM, EXP_RAPIDA, EXP_COMPAT, EXP_ORDEN] = b0; return x; })();
+        o.despues = (()=>{ EXP_BUSCA = "cazuela de vacuno"; EXP_COMPAT = false; const x = listaExplorar().lista.some(z=>z.r.id===ID); [EXP_BUSCA, EXP_MOM, EXP_RAPIDA, EXP_COMPAT, EXP_ORDEN] = b0; return x; })();
         return o; }`,
       r=>r.hay && r.antes===true && (r.error==="TypeError" || r.memoria===r.directo) && r.push!=="aceptado" && r.reemplazo===false && r.directo2===false && r.despues===true);
     await caso("AUD11.D11b (R22-AUD-11, costo) con la memoria llena, 40 guardados que no tocan el recetario (presupuesto) NO vuelven a calcular nutrición ni costo de ninguna receta, y la clave no recorre las recetas (medición en este Chromium; en un teléfono físico queda pendiente)",

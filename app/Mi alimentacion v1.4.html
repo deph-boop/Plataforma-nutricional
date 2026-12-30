@@ -1140,7 +1140,14 @@ function cargaIntenciones(){ if(SOLO_LECTURA) return; const leg = leeIntBorra();
    registros cuyo acto NO se pudo guardar (la sección no se escribe sin ellos: escribeLocal los repone y avisa). */
 function anotaIntencionBorrado(k){ try{
   if(SOLO_LECTURA || typeof SYNC==="undefined" || !SYNC || !SYNC.codigo || !SYNC.est || !SYNC.est[k] || !VISTO_LOCAL[k]) return {cs: [], ok: true};
-  const est = SYNC.est[k], vis = VISTO_LOCAL[k], cur = descompone(k, S[k]), ya = intencionesBorrado(k), cs = Object.keys(est).filter(c=>!(c in cur) && vis.has(c) && !ya[c]);
+  /* auditoría 11 (R22-AUD-10, regresión encontrada en la regresión completa: CUA-R8 «reemplazada»): un lugar del plan que salió por la
+     CUARENTENA (validaPlanSync: no cumple una restricción) no lo borró la persona: no es un acto de borrado. La cuarentena ya lleva su
+     propio registro (vuelve, reemplazada, eliminada o bloqueada, R7-07). Antes quedaba anotado como borrado; la presencia de la comida
+     lo cerraba, pero desde R22-AUD-10 la presencia ya no cierra nada, y la comida que OTRO equipo puso en ese lugar se tomaba por «una
+     copia anterior que reaparece» y se borraba en los tres equipos. */
+  let cuar = {}; if(k==="plan") try{ cuar = leeCuarentena() || {}; }catch(e){}
+  const est = SYNC.est[k], vis = VISTO_LOCAL[k], cur = descompone(k, S[k]), ya = intencionesBorrado(k), cs = Object.keys(est).filter(c=>!(c in cur) && vis.has(c) && !ya[c]
+    && !(k==="plan" && c.indexOf("p:")===0 && cuar[c.slice(2)]));
   if(!cs.length) return {cs: [], ok: true};
   const fallan = cs.filter(c=>!guardaIntR(k, c, idIntencion()));
   if(fallan.length < cs.length) espejoInt();
@@ -5449,7 +5456,11 @@ function huellaDecision(){ try{ const id = o => typeof idObj==="function" ? idOb
     const gs = (S.prefs.gastos||[]).map(g=>[g.id, g.monto, g.fecha, !!g.anulado, g.pendiente || null]);
     const cs = (c.compromisos||[]).map(x=>[x.id, x.monto, x.g, x.alim, !!x.anulado, x.creado || null]);
     const ds = (S.despensa||[]).map(d=>[d.id, d.alim, d.cantidad, d.unidad, d.vence || null, !!d.agotado, !!d.revisarCantidad, d.lugar || null]);
-    return hashTxt(JSON.stringify({gs, cs, m: (c.marcados||[]).slice().sort(), q: (c.quitados||[]).slice().sort(), ds, p: S.precios || [], sw: [SW_ESTADO, id(typeof SW!=="undefined" ? SW : null)], pa: [PA_ESTADO, id(typeof PA!=="undefined" ? PA : null)], hoy: hoyISO()})); }
+    /* los precios cuentan por su CONTENIDO (todo menos el id), en cualquier orden: los de referencia online se rehacen con ids nuevos
+       cada vez que se prepara el planificador (aplicaSuperWeb), y un precio igual con otro id no es un cambio (regresión encontrada en
+       la regresión completa de la auditoría 11: el menú por tienda se rechazaba siempre) */
+    const ps = (S.precios||[]).map(x=>{ if(!x || typeof x!=="object") return JSON.stringify(x); const o = Object.assign({}, x); delete o.id; return JSON.stringify(o); }).sort();
+    return hashTxt(JSON.stringify({gs, cs, m: (c.marcados||[]).slice().sort(), q: (c.quitados||[]).slice().sort(), ds, p: ps, sw: [SW_ESTADO, id(typeof SW!=="undefined" ? SW : null)], pa: [PA_ESTADO, id(typeof PA!=="undefined" ? PA : null)], hoy: hoyISO()})); }
   catch(e){ return "sin-huella-" + uid(); } }
 function contextoDecision(){ let pres = null; try{ pres = JSON.stringify([maxSemana(), S.prefs.reserva==null ? null : S.prefs.reserva, S.prefs.presupuesto==null ? null : S.prefs.presupuesto, !!S.prefs.sinLimite, S.prefs.presMeses || null]); }catch(e){}
   return {dueno: DUENO, huella: F3.huellaPerfil(S.perfil, S.prefs), seguro: !!metas().seguro, pres, plan: versionPlan(S.plan), datos: huellaDecision(), dia: hoyISO()}; }
@@ -7828,7 +7839,7 @@ function uneVersiones(k, c, a, b){
 const esObjSimple = x => !!x && typeof x==="object" && !Array.isArray(x);
 function uneTresVias(k, base, mio, suyo){
   const B = descompone(k, base), M = descompone(k, mio), O = descompone(k, suyo), out = {}, eq = (x, y) => JSON.stringify(x)===JSON.stringify(y);
-  const prevR = SEG_REVISAR, prevC = SEG_CONF; SEG_REVISAR = []; SEG_CONF = []; let rev = [], borro = false;
+  const prevR = SEG_REVISAR, prevC = SEG_CONF; SEG_REVISAR = []; SEG_CONF = []; let rev = [], borro = false; const conserva = [];
   try{
     new Set([...Object.keys(B), ...Object.keys(M), ...Object.keys(O)]).forEach(c=>{
       const enB = c in B, enM = c in M, enO = c in O, b = B[c], m = M[c], o = O[c];
@@ -7837,15 +7848,27 @@ function uneTresVias(k, base, mio, suyo){
       if(!cO || (enM===enO && (!enM || eq(m, o)))){ if(enM) out[c] = m; return; }
       if(enM && enO){ const v = uneRegistro(k, c, enB ? b : undefined, m, o); out[c] = v!==undefined ? v : m; return; }   // dato común: el cambio de esta pestaña (el más reciente)
       const vivo = enM ? m : o;
-      if(esSeguridad(k, c)){ out[c] = vivo; SEG_REVISAR.push({c, motivo:"eliminado en una pestaña y cambiado en otra a la vez: se conserva"}); return; }
+      if(esSeguridad(k, c)){ out[c] = vivo; SEG_REVISAR.push({c, motivo:"eliminado en una pestaña y cambiado en otra a la vez: se conserva"});
+        conserva.push(c); return; }
       anotaBorrado(k, c, vivo, enM ? "se eliminó en otra pestaña mientras aquí se editaba" : "se editó en otra pestaña mientras aquí se eliminaba", "aplicado"); borro = true;
     });
     vuelcaConflictos(out); rev = SEG_REVISAR.slice();
   } finally { SEG_REVISAR = prevR; SEG_CONF = prevC; }
   const d0 = DUENO;   // R8-04/R8-05: lo diferido se escribe solo si sigue abierta la MISMA cuenta (si cambió, cambiaDueno ya guardó la cola)
   if(rev.length || borro) setTimeout(()=>{ if(DUENO!==d0) return; if(rev.length) anotaAvisosSeguridad(rev.map(x=>({k, c:x.c, motivos:[x.motivo], fecha: hoyISO()}))); vuelcaBorrados(); }, 0);
-  return recompone(k, out, Object.assign({}, suyo, k==="prefs" && mio ? Object.fromEntries(PREF_LOCALES.filter(p=>mio[p]!==undefined).map(p=>[p, mio[p]])) : {}));
+  const res = recompone(k, out, Object.assign({}, suyo, k==="prefs" && mio ? Object.fromEntries(PREF_LOCALES.filter(p=>mio[p]!==undefined).map(p=>[p, mio[p]])) : {}));
+  /* auditoría 11 (R22-AUD-10, regresión encontrada en la regresión completa: TAB-R9 caso 8): un registro de SEGURIDAD que esta unión
+     CONSERVA a pesar de un borrado («eliminar un integrante» frente a «agregarle una alergia») es una decisión explícita: los actos de
+     borrado que había en ese momento para ese registro quedaron superados. Se anotan aquí (identidad de cada acto, no la presencia del
+     registro) y se cancelan SOLO si esta misma unión se aplica a la cuenta abierta (aplicaDePestana con este mismo resultado). Sin
+     esto, el acto seguía guardado sin sellar y sellaLocal lo tomaba por «una copia anterior que reaparece»: quitaba el integrante y la
+     alergia nueva se perdía al recargar. Un borrado posterior a esta unión tiene otro acto y no se toca. */
+  UNION_CONSERVA = null;
+  if(conserva.length && typeof intencionesBorrado==="function"){ try{ const it = intencionesBorrado(k), cs = conserva.filter(c=>it[c] && it[c].ops.length);
+    if(cs.length) UNION_CONSERVA = {k, dueno: DUENO, v: res, actos: cs.map(c=>({c, ops: it[c].ops.slice()}))}; }catch(e){} }
+  return res;
 }
+var UNION_CONSERVA = null;
 /* 10.ª ronda (R9-01/R9-02): unión de UN registro cambiado en dos lugares a la vez, con la versión de partida (base) si se
    conoce. La usan las pestañas (uneTresVias) y la sincronización (combinaSync); las reglas por tipo siguen en uneVersiones.
    1) Los campos que cambió SOLO uno de los dos se suman (calorías aquí, proteína allá) …
@@ -7910,6 +7933,8 @@ function uneRegistro(k, c, base, m, o){
 }
 /* aplica en memoria una sección que llegó de otra pestaña (o la unión con ella), con los valores de fábrica que falten */
 function aplicaDePestana(nm, v){
+  const uc = UNION_CONSERVA; UNION_CONSERVA = null;
+  if(uc && uc.v===v && uc.k===nm && uc.dueno===DUENO && typeof quitaIntencionBorrado==="function") uc.actos.forEach(x=>quitaIntencionBorrado(nm, [x.c], x.ops));
   const f = JSON.parse(JSON.stringify(S_FABRICA[nm]));
   S[nm] = Array.isArray(f) || typeof f!=="object" ? v : Object.assign(f, v); SIN_DATOS_PROPIOS.delete(nm); VER_DATOS++;   // R19-AUD-21
   if(typeof COMPRA_MEMO!=="undefined") COMPRA_MEMO = null; if(typeof CAL_MEMO!=="undefined") CAL_MEMO = new Map(); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();

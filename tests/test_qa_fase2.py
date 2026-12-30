@@ -102,7 +102,13 @@ def test_modo_seguro_no_deja_dias_muy_chicos_y_sin_presupuesto_no_es_exceso():
     p = _bloque(html, "function planificaSemanaBase(modo, evita, opc = {}){", "function recetasDelDia(d)")
     assert "REF_GENERAL" not in p and "const factorDia = kcal => seg ? 1 :" in p and "0.7*refFranja[f]" in p
     t = _bloque(html, "function textoResumenPlan(u){", "/* §67 Vista")
-    assert "const sinMax = u.maximo==null || u.sinLimite===true;" in t and "sin presupuesto" not in t
+    # auditoría 11 (R22-AUD-05): la tarjeta toma el estado del máximo de AHORA (maxSemanaUI), no el guardado en el resumen (un resumen
+    # sin «maximo», de una versión anterior, decía «sin límite» con el presupuesto sin configurar). La regla es la misma: «sin límite»
+    # solo si la persona lo eligió; 0 es un máximo real («cero»); sin configurar es otro estado («sin_dato»), ni $0 ni sin límite.
+    assert "const sinMax = u.maximo==null || u.sinLimite===true;" not in t
+    assert 'const muR = maxSemanaUI(), sinMax = muR.estado==="sin_limite";' in t and "sin presupuesto" not in t
+    ui = _bloque(html, "const maxSemanaUI = lunes =>", "const textoDeMaximo")
+    assert 'if(i.origen==="sin_limite") return {estado:"sin_limite"' in ui and 'i.monto===0 ? "cero" : "monto"' in ui
     assert "quedan chicas para alguien en crecimiento" not in t and "avisoEstadoPlan(ef)" in t and "profesional de salud" in t
 
 

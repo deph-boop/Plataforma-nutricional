@@ -66,7 +66,8 @@ export default h => {
   const espBarrera = async (p, k, campo = "enEspera") => { for(let i = 0; i < 200; i++){ if(await p.evaluate(([k, c])=>!!(window.__bar10f[k] && window.__bar10f[k][c]), [k, campo])) return true; await espera(50); } return false; };
   const fin10f = p => p.evaluate(()=>window.__res10f);
   // dos equipos (A y B) con la misma cuenta; A con una segunda pestaña A2 en el MISMO navegador (mismo almacenamiento y reloj)
-  const PREPARA = async (nav, base, devs) => { const D = await h.dosEquipos(nav, base, undefined, devs);   // devs: auditoría 11 (R22-AUD-13) await prep(D.A.pag); await prep(D.B.pag);
+  // devs: auditoría 11 (R22-AUD-13), ids de equipo fijos [A, B] (sin devs, los que sortea la app)
+  const PREPARA = async (nav, base, devs) => { const D = await h.dosEquipos(nav, base, undefined, devs); await prep(D.A.pag); await prep(D.B.pag);
     await D.A.pag.evaluate(()=>__p10f()); await h.ronda([D.A.pag, D.B.pag], 2);
     const t = await D.A.pag.evaluate(()=>Date.now()); D.A2 = await h.pestana(D.A.ctx, base, {reloj: t}); await prep(D.A2); await espera(400); return D; };
   // recarga A2 SIN conexión: al abrir, la app sincroniza sola y una bajada real con espacio suelta la marca de forma legítima

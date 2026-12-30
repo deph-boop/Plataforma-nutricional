@@ -1,0 +1,345 @@
+{
+ "ronda": 8,
+ "auditoria": "7.ª auditoría independiente del PR #4 (b8e3b22 + 44ba7bd), R7-01 a R7-24 y R6 reabiertos",
+ "app": "app",
+ "app_es_repo": true,
+ "html_sha256": "46a49623180f77c38c87d7862f7d5d55c4a05825c324fad7c5bf677dfa17b7e4",
+ "html_bytes": 1314112,
+ "sw_sha256": "97f6c5f30fb293892395769b21315be226801409a405752be926a518f82c31a1",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "46a49623180f77c38c87d7862f7d5d55c4a05825c324fad7c5bf677dfa17b7e4"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  }
+ ],
+ "commit_repo": "601964e4a1f4a441e57f6c9ed0365ce2c43a5afc",
+ "html_igual_a_commit": false,
+ "worker": {
+  "archivo": "worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "3f97bcfa27cf5ea37f4ca6b25fe8a12424d301fa"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda8.mjs",
+   "sha256": "6d54bb8bb6635ec3dcf5241bb18b8d28a0b5b8621768d6b73baa4134adc655fd"
+  },
+  {
+   "archivo": "qa/fase3/r8/01_perfiles.mjs",
+   "sha256": "f623fa1dbd3a37e6612e31855c214266009c576f03aa42557b4ef389650cc9c5"
+  },
+  {
+   "archivo": "qa/fase3/r8/02_alimentos.mjs",
+   "sha256": "6d7b6cf02830b461e78a9a584cd80b2edaf4ef0051523c1b4b797d73fed0f76d"
+  },
+  {
+   "archivo": "qa/fase3/r8/03_cuentas.mjs",
+   "sha256": "3b255578ff32f0562b492642aad26cb016d0bec862125900b6658c35d2ea329f"
+  },
+  {
+   "archivo": "qa/fase3/r8/04_versiones.mjs",
+   "sha256": "4273d325ea6de1bf5fa1178f9695bb27571072869651451ec73854edbe261e7e"
+  },
+  {
+   "archivo": "qa/fase3/r8/05_borrados.mjs",
+   "sha256": "721317636834654dfcab0afcc6d1e4475de4b17e965efe24a26400be80a532aa"
+  },
+  {
+   "archivo": "qa/fase3/r8/06_cuarentena.mjs",
+   "sha256": "495386401874d0631491efad6a40de6dbeafcfd148a349548c97a9b33106b55e"
+  },
+  {
+   "archivo": "qa/fase3/r8/07_finanzas.mjs",
+   "sha256": "36836b704156f3e88005f0b9cda83cb598a6769469e220899fec482c2e416f40"
+  },
+  {
+   "archivo": "qa/fase3/r8/08_precios_boletas.mjs",
+   "sha256": "f51d216c29df8343ffab9378871e149808d02ee8b9b7967c135f411e512b19e4"
+  },
+  {
+   "archivo": "qa/fase3/r8/09_inventario.mjs",
+   "sha256": "696c06ed3fdef9f10971fbaf93d0e645e30cf4e1a1125320398058d2029c612a"
+  },
+  {
+   "archivo": "qa/fase3/r8/10_integracion.mjs",
+   "sha256": "36dddec4c15c19961d95325e41f0005bfa009ff612d811b8f8777367f2728ffb"
+  },
+  {
+   "archivo": "qa/fase3/r8/11_integridad.mjs",
+   "sha256": "5f4348e4f26506c7cb522d931210f33302f32b64a48368bf270fdc7ad18b326e"
+  },
+  {
+   "archivo": "qa/fase3/r8/12_copia.mjs",
+   "sha256": "6add92c9554d43497df19241e6032a0b127e04de8c29f69ecc84cc7072ea847a"
+  },
+  {
+   "archivo": "qa/fase3/r8/13_esquemas.mjs",
+   "sha256": "fa7e4f8706f3efcce2ad068f975623cf888bcf0858196c257a1b7ccc7ce7e13d"
+  },
+  {
+   "archivo": "qa/fase3/r8/14_a11y.mjs",
+   "sha256": "6dc2cb6b8b9dd1f39fb021a83dc357f57b5bc149e19067dd55613a86b038abe7"
+  },
+  {
+   "archivo": "qa/fase3/r8/15_simulaciones.mjs",
+   "sha256": "5cc530baa2a7c7cc00431fd71840039dc0df41303e73a348d21b05959a0a6670"
+  },
+  {
+   "archivo": "qa/fase3/r8/16_propiedades.mjs",
+   "sha256": "3d42b114b1c798149a4521357be01d156c27204ed97f3dd6a0399400fc9b9234"
+  },
+  {
+   "archivo": "qa/fase3/r8/17_recorridos.mjs",
+   "sha256": "b4b63a911f9ad6a3816a4ad931e26f1bb07d7716d911764b4694c9c806581746"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5796",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-30T11:47:41.552Z",
+  "fin": "2026-12-30T11:48:05.802Z"
+ },
+ "resumen": {
+  "PASS": 1
+ },
+ "comprobaciones": {
+  "total": 5,
+  "PASS": 5
+ },
+ "grupos": [
+  {
+   "id": "CUA-R8",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "R7-07 · eliminada: B aparta la comida (alergia nueva sin internet); A la ELIMINA; B quita la alergia y sincroniza → la comida NO vuelve en A, B ni un equipo nuevo, y B la anota como «eliminada»",
+     "ok": true,
+     "detalle": {
+      "apartada": [
+       "2|Almuerzo"
+      ],
+      "A": {
+       "d2": null,
+       "cuarentena": [],
+       "hist": [
+        {
+         "rec": "qa-r-ens",
+         "estado": "eliminada"
+        }
+       ]
+      },
+      "B": {
+       "d2": null,
+       "cuarentena": [],
+       "hist": [
+        {
+         "rec": "qa-r-ens",
+         "estado": "eliminada"
+        }
+       ]
+      },
+      "C": {
+       "d2": null,
+       "cuarentena": [],
+       "hist": [
+        {
+         "rec": "qa-r-ens",
+         "estado": "eliminada"
+        }
+       ]
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R7-07 · reemplazada: mientras B la tiene apartada, A pone OTRA comida en ese lugar → queda la de A en los tres equipos, sin pisarla, y B la anota como «reemplazada»",
+     "ok": true,
+     "detalle": {
+      "apartada": [
+       "2|Almuerzo"
+      ],
+      "A": {
+       "d2": "qa-r-sem",
+       "cuarentena": [],
+       "hist": [
+        {
+         "rec": "qa-r-ens",
+         "estado": "reemplazada"
+        }
+       ]
+      },
+      "B": {
+       "d2": "qa-r-sem",
+       "cuarentena": [],
+       "hist": [
+        {
+         "rec": "qa-r-ens",
+         "estado": "reemplazada"
+        }
+       ]
+      },
+      "C": {
+       "d2": "qa-r-sem",
+       "cuarentena": [],
+       "hist": [
+        {
+         "rec": "qa-r-ens",
+         "estado": "reemplazada"
+        }
+       ]
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R7-07 · caso inverso (control): nadie la eliminó y B quita la alergia → la comida VUELVE a su lugar en los tres equipos",
+     "ok": true,
+     "detalle": {
+      "apartada": [
+       "2|Almuerzo"
+      ],
+      "A": {
+       "d2": "qa-r-ens",
+       "cuarentena": [],
+       "hist": []
+      },
+      "B": {
+       "d2": "qa-r-ens",
+       "cuarentena": [],
+       "hist": []
+      },
+      "C": {
+       "d2": "qa-r-ens",
+       "cuarentena": [],
+       "hist": []
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R7-07 · bloqueada (control): B mantiene la alergia → la comida queda fuera del plan en los tres equipos, anotada como «bloqueada» (definitiva)",
+     "ok": true,
+     "detalle": {
+      "apartada": [
+       "2|Almuerzo"
+      ],
+      "A": {
+       "d2": null,
+       "cuarentena": [],
+       "hist": [
+        {
+         "rec": "qa-r-ens",
+         "estado": "bloqueada"
+        }
+       ]
+      },
+      "B": {
+       "d2": null,
+       "cuarentena": [],
+       "hist": [
+        {
+         "rec": "qa-r-ens",
+         "estado": "bloqueada"
+        }
+       ]
+      },
+      "C": {
+       "d2": null,
+       "cuarentena": [],
+       "hist": [
+        {
+         "rec": "qa-r-ens",
+         "estado": "bloqueada"
+        }
+       ]
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R7-07 · eliminada en A y además la alergia sigue en B: no vuelve, y cada equipo deja una sola anotación definitiva para esa comida",
+     "ok": true,
+     "detalle": {
+      "apartada": [
+       "2|Almuerzo"
+      ],
+      "A": {
+       "d2": null,
+       "cuarentena": [],
+       "hist": [
+        {
+         "rec": "qa-r-ens",
+         "estado": "bloqueada"
+        }
+       ]
+      },
+      "B": {
+       "d2": null,
+       "cuarentena": [],
+       "hist": [
+        {
+         "rec": "qa-r-ens",
+         "estado": "bloqueada"
+        }
+       ]
+      },
+      "C": {
+       "d2": null,
+       "cuarentena": [],
+       "hist": [
+        {
+         "rec": "qa-r-ens",
+         "estado": "bloqueada"
+        }
+       ]
+      }
+     },
+     "clase": "PASS"
+    }
+   ],
+   "actual": {},
+   "ms": 24161
+  }
+ ]
+}

@@ -63,6 +63,16 @@ export default h => {
           noRem:"No remuevas; añade la leche.", sinRev:"Sin revolver, incorpora la crema.", noHierv:"No hiervas y vierte leche."};
         const r = {}; for(const [k, p] of Object.entries(L)) r[k] = R(p); return r; }`,
       r=>Object.keys(r).length===9 && Object.values(r).every(x=>noComp(x, "pasos agregan leche")));
+    // M33a (R22-AUD-13): la regla «choclo cremoso» de desambigua NO es redundante: sin ella, un paso que nombra el producto DECLARADO de otra
+    // forma («choclo estilo crema») se leía como «agrega crema» (contradicción falsa). Diferencial 463 combinaciones en
+    // auditoria_11/reproduccion/sondas/m33a_v2.js: 1 cambia de estado (esta) y 18 de motivo o de texto normalizado.
+    await caso("AUD11.A1j (R22-AUD-13, M33a) alergia a leche; «Choclo cremoso QA22» DECLARADO en los ingredientes con su composición (choclo, sal): el paso «Agrega choclo estilo crema.» nombra ese mismo producto y se aprueba; controles: con solo «choclo» declarado (o nada), el mismo paso agrega algo que no está en la lista y NO se aprueba (contradicción); «Agrega crema espesa.» con el choclo cremoso declarado tampoco",
+      `async ()=>{ const z = await __zan(); __h22(["leche"]);
+        S.alimentos = S.alimentos.filter(a=>!/^qa22-ch/.test(a.id)).concat({id:"qa22-chc", nombre:"Choclo cremoso QA22", origen:"personal", ingredientes:"choclo cremoso (choclo, sal)", cat:"Otros", kcal:80, prot:2, carb:17, gras:1, fib:2},
+          {id:"qa22-chs", nombre:"Choclo QA22", origen:"personal", ingredientes:"choclo", cat:"Otros", kcal:80, prot:2, carb:17, gras:1, fib:2}); guardar("alimentos"); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
+        const R = (id, p) => __est(compatibilidad({nombre:"Choclo QA22", ing:[{alim:z, g:50}].concat(id ? [{alim:id, g:100}] : []), pasos:["Cocina la zanahoria.", p]}));
+        return {decl: R("qa22-chc", "Agrega choclo estilo crema."), solo: R("qa22-chs", "Agrega choclo estilo crema."), nada: R(null, "Agrega choclo estilo crema."), crema: R("qa22-chc", "Agrega crema espesa.")}; }`,
+      r=>comp(r.decl) && noComp(r.solo, "pasos agregan leche") && noComp(r.nada, "pasos agregan leche") && noComp(r.crema, "pasos agregan leche"));
     await caso("AUD11.A1d (R22-AUD-01, pasos vacíos o incompletos) sin pasos y con «Agrega» (sin objeto) se juzga por los ingredientes (zanahoria: se aprueba); un paso que no es texto (null, número) o pasos que no son una lista NO se dan por seguros: quedan sin confirmar",
       `async ()=>{ const z = await __zan(); __h22(["leche"]); const R = pasos => __est(compatibilidad({nombre:"Crema de zanahoria", ing:[{alim:z, g:100}], pasos}));
         return {vacio: R([]), sinObjeto: R(["Agrega"]), nulo: R(["Cocina la zanahoria.", null]), numero: R([3]), texto: R("Agrega leche")}; }`,

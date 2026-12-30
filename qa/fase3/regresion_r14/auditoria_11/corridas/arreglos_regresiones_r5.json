@@ -1,0 +1,517 @@
+{
+ "ronda": 5,
+ "auditoria": "4.ª auditoría independiente del PR #4 (7688def), R4-01 a R4-19",
+ "app": "app",
+ "html_sha": "46a49623180f",
+ "base_commit": "601964e",
+ "html_igual_a_commit": false,
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "reloj": "2027-01-04T10:00:00-03:00",
+ "zona": "America/Santiago",
+ "navegador": "Chromium 158.0.8127.36",
+ "resumen": {
+  "PASS": 1
+ },
+ "comprobaciones": {
+  "total": 5,
+  "PASS": 5
+ },
+ "pruebas": [
+  {
+   "id": "MENU-R5",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "R4-08 · cada PRODUCTO pasa por las restricciones del hogar: excluir «colun» (de Leche Colun Descremada 1 L · Jumbo · $99) saca esa marca del menú y lo dice",
+     "ok": true,
+     "detalle": {
+      "palabra": {
+       "k": "leche",
+       "palabra": "colun",
+       "producto": "Leche Colun Descremada 1 L · Jumbo · $990"
+      },
+      "seleccion": [],
+      "quitados": 600
+     }
+    },
+    {
+     "nombre": "R4-08 · con pollo ya en casa la primera compra baja exactamente su costo semanal: 27805 − 5590 = 22215",
+     "ok": true,
+     "detalle": {
+      "antes": 27805,
+      "linea": {
+       "k": "pollo",
+       "ref": "ean:7891515551995",
+       "sin": 5590,
+       "con": 5590
+      },
+      "despues": 22215
+     }
+    },
+    {
+     "nombre": "R4-08 · la compra del menú es para todo el hogar y numérica (nunca vacía o NaN)",
+     "ok": true,
+     "detalle": 27805
+    },
+    {
+     "nombre": "R4-09 · cada tienda informa la COMPRA de su menú (número; con precios faltantes es un mínimo «≥»); antes quedaba vacía y la alternativa nunca se podía verificar",
+     "ok": true,
+     "detalle": [
+      {
+       "tienda": "Jumbo",
+       "compra": "80366",
+       "sinPrecio": 4
+      },
+      {
+       "tienda": "Santa Isabel",
+       "compra": "51997",
+       "sinPrecio": 16
+      },
+      {
+       "tienda": "Unimarc",
+       "compra": "59434",
+       "sinPrecio": 25
+      },
+      {
+       "tienda": "Alvi",
+       "compra": "31680",
+       "sinPrecio": 29
+      }
+     ]
+    },
+    {
+     "nombre": "R4-09 · la compra informada para Jumbo es la lista de compras de ese plan con sus precios (y la caja)",
+     "ok": true,
+     "detalle": {
+      "fila": {
+       "tienda": "Jumbo",
+       "compra": "80366",
+       "sinPrecio": 4
+      },
+      "lista": 80366,
+      "caja": 34070
+     }
+    }
+   ],
+   "actual": {
+    "m0": {
+     "estado": "no_confirmado",
+     "compra": 27805,
+     "sel": [
+      {
+       "k": "leche",
+       "nombre": "Leche Colun Descremada 1 L · Jumbo · $990"
+      },
+      {
+       "k": "pollo",
+       "nombre": "Pechuga pollo deshuesada Sadía congelada 1 Kg Pechuga deshuesada de pollo congelada bolsa · Alvi · $5.590"
+      },
+      {
+       "k": "huevo",
+       "nombre": "Huevos Yemita Blancos Grandes 12 un. · Santa Isabel · $2.890"
+      },
+      {
+       "k": "atun",
+       "nombre": "Atún Desmenuzado en Agua 104 g drenado, 160 g neto · Jumbo · $730"
+      },
+      {
+       "k": "lentejas",
+       "nombre": "Lentejas 6 mm Máxima 1 kg · Jumbo · $2.490"
+      },
+      {
+       "k": "porotos",
+       "nombre": "Porotos Negros Cuisine & Co 1 kg · Jumbo · $1.990"
+      },
+      {
+       "k": "garbanzos",
+       "nombre": "Garbanzos Pelados 1 kg · Santa Isabel · $2.890"
+      },
+      {
+       "k": "avena",
+       "nombre": "Avena Vivo Tradicional 700 g · Jumbo · $2.000"
+      },
+      {
+       "k": "arroz",
+       "nombre": "Arroz Grado 2 Máxima Grano Largo Angosto 1 kg · Jumbo · $990"
+      },
+      {
+       "k": "fideos",
+       "nombre": "Corbatas Máxima 400 g · Santa Isabel · $530"
+      },
+      {
+       "k": "pan",
+       "nombre": "Pan Marraqueta Granel · Santa Isabel · $1.145"
+      },
+      {
+       "k": "papa",
+       "nombre": "Papas Souflé Malla 2 kg · Jumbo · $3.590"
+      },
+      {
+       "k": "platano",
+       "nombre": "Plátano Extra Granel (5 a 6 un. Aprox) · Jumbo · $1.490"
+      },
+      {
+       "k": "manzana",
+       "nombre": "Manzana Jazz Export 1 kg · Santa Isabel · $2.190"
+      },
+      {
+       "k": "zanahoria",
+       "nombre": "Zanahoria Granel (3 a 4 un. Aprox) · Jumbo · $795"
+      },
+      {
+       "k": "tomate",
+       "nombre": "Tomate Larga Vida Granel (1 a 2 un. Aprox) · Jumbo · $1.045"
+      },
+      {
+       "k": "cebolla",
+       "nombre": "Cebolla Granel (1 a 2 un. Aprox) · Santa Isabel · $975"
+      },
+      {
+       "k": "aceite",
+       "nombre": "Aceite Vegetal 900 ml · Santa Isabel · $1.650"
+      }
+     ],
+     "cards": [
+      {
+       "k": "leche",
+       "ref": "ean:7802920000084",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "pollo",
+       "ref": "ean:7891515551995",
+       "sin": 5590,
+       "con": 5590
+      },
+      {
+       "k": "huevo",
+       "ref": "ean:7804100102106",
+       "sin": 2890,
+       "con": 2890
+      },
+      {
+       "k": "atun",
+       "ref": "ean:7807910004974",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "lentejas",
+       "ref": "ean:7807910017493",
+       "sin": 2490,
+       "con": 2490
+      },
+      {
+       "k": "porotos",
+       "ref": "ean:7807910033769",
+       "sin": 1990,
+       "con": 1990
+      },
+      {
+       "k": "garbanzos",
+       "ref": "ean:7807910033721",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "avena",
+       "ref": "ean:7800120170293",
+       "sin": 2000,
+       "con": 2000
+      },
+      {
+       "k": "arroz",
+       "ref": "ean:7807910006596",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "fideos",
+       "ref": "fdc:169736",
+       "sin": 1590,
+       "con": 1590
+      },
+      {
+       "k": "pan",
+       "ref": "fdc:172675",
+       "sin": 2290,
+       "con": 2290
+      },
+      {
+       "k": "papa",
+       "ref": "ean:7809632000029",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "platano",
+       "ref": "fdc:173944",
+       "sin": 2980,
+       "con": 2980
+      },
+      {
+       "k": "manzana",
+       "ref": "fdc:171688",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "zanahoria",
+       "ref": "fdc:170393",
+       "sin": 2385,
+       "con": 2385
+      },
+      {
+       "k": "tomate",
+       "ref": "fdc:170457",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "cebolla",
+       "ref": "fdc:170000",
+       "sin": 1950,
+       "con": 1950
+      },
+      {
+       "k": "aceite",
+       "ref": "off:7807910038306",
+       "sin": 1650,
+       "con": 1650
+      }
+     ],
+     "quitados": 0
+    },
+    "palabra": {
+     "k": "leche",
+     "palabra": "colun",
+     "producto": "Leche Colun Descremada 1 L · Jumbo · $990"
+    },
+    "m1": {
+     "estado": "sin_menu_seguro",
+     "compra": null,
+     "sel": [],
+     "cards": [],
+     "quitados": 600
+    },
+    "m2": {
+     "estado": "no_confirmado",
+     "compra": 22215,
+     "sel": [
+      {
+       "k": "leche",
+       "nombre": "Leche Colun Descremada 1 L · Jumbo · $990"
+      },
+      {
+       "k": "pollo",
+       "nombre": "Pechuga pollo deshuesada Sadía congelada 1 Kg Pechuga deshuesada de pollo congelada bolsa · Alvi · $5.590"
+      },
+      {
+       "k": "huevo",
+       "nombre": "Huevos Yemita Blancos Grandes 12 un. · Santa Isabel · $2.890"
+      },
+      {
+       "k": "atun",
+       "nombre": "Atún Desmenuzado en Agua 104 g drenado, 160 g neto · Jumbo · $730"
+      },
+      {
+       "k": "lentejas",
+       "nombre": "Lentejas 6 mm Máxima 1 kg · Jumbo · $2.490"
+      },
+      {
+       "k": "porotos",
+       "nombre": "Porotos Negros Cuisine & Co 1 kg · Jumbo · $1.990"
+      },
+      {
+       "k": "garbanzos",
+       "nombre": "Garbanzos Pelados 1 kg · Santa Isabel · $2.890"
+      },
+      {
+       "k": "avena",
+       "nombre": "Avena Vivo Tradicional 700 g · Jumbo · $2.000"
+      },
+      {
+       "k": "arroz",
+       "nombre": "Arroz Grado 2 Máxima Grano Largo Angosto 1 kg · Jumbo · $990"
+      },
+      {
+       "k": "fideos",
+       "nombre": "Corbatas Máxima 400 g · Santa Isabel · $530"
+      },
+      {
+       "k": "pan",
+       "nombre": "Pan Marraqueta Granel · Santa Isabel · $1.145"
+      },
+      {
+       "k": "papa",
+       "nombre": "Papas Souflé Malla 2 kg · Jumbo · $3.590"
+      },
+      {
+       "k": "platano",
+       "nombre": "Plátano Extra Granel (5 a 6 un. Aprox) · Jumbo · $1.490"
+      },
+      {
+       "k": "manzana",
+       "nombre": "Manzana Jazz Export 1 kg · Santa Isabel · $2.190"
+      },
+      {
+       "k": "zanahoria",
+       "nombre": "Zanahoria Granel (3 a 4 un. Aprox) · Jumbo · $795"
+      },
+      {
+       "k": "tomate",
+       "nombre": "Tomate Larga Vida Granel (1 a 2 un. Aprox) · Jumbo · $1.045"
+      },
+      {
+       "k": "cebolla",
+       "nombre": "Cebolla Granel (1 a 2 un. Aprox) · Santa Isabel · $975"
+      },
+      {
+       "k": "aceite",
+       "nombre": "Aceite Vegetal 900 ml · Santa Isabel · $1.650"
+      }
+     ],
+     "cards": [
+      {
+       "k": "leche",
+       "ref": "ean:7802920000084",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "pollo",
+       "ref": "ean:7891515551995",
+       "sin": 5590,
+       "con": 0
+      },
+      {
+       "k": "huevo",
+       "ref": "ean:7804100102106",
+       "sin": 2890,
+       "con": 2890
+      },
+      {
+       "k": "atun",
+       "ref": "ean:7807910004974",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "lentejas",
+       "ref": "ean:7807910017493",
+       "sin": 2490,
+       "con": 2490
+      },
+      {
+       "k": "porotos",
+       "ref": "ean:7807910033769",
+       "sin": 1990,
+       "con": 1990
+      },
+      {
+       "k": "garbanzos",
+       "ref": "ean:7807910033721",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "avena",
+       "ref": "ean:7800120170293",
+       "sin": 2000,
+       "con": 2000
+      },
+      {
+       "k": "arroz",
+       "ref": "ean:7807910006596",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "fideos",
+       "ref": "fdc:169736",
+       "sin": 1590,
+       "con": 1590
+      },
+      {
+       "k": "pan",
+       "ref": "fdc:172675",
+       "sin": 2290,
+       "con": 2290
+      },
+      {
+       "k": "papa",
+       "ref": "ean:7809632000029",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "platano",
+       "ref": "fdc:173944",
+       "sin": 2980,
+       "con": 2980
+      },
+      {
+       "k": "manzana",
+       "ref": "fdc:171688",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "zanahoria",
+       "ref": "fdc:170393",
+       "sin": 2385,
+       "con": 2385
+      },
+      {
+       "k": "tomate",
+       "ref": "fdc:170457",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "cebolla",
+       "ref": "fdc:170000",
+       "sin": 1950,
+       "con": 1950
+      },
+      {
+       "k": "aceite",
+       "ref": "off:7807910038306",
+       "sin": 1650,
+       "con": 1650
+      }
+     ],
+     "quitados": 0
+    },
+    "mt": [
+     {
+      "tienda": "Jumbo",
+      "compra": "80366",
+      "sinPrecio": 4
+     },
+     {
+      "tienda": "Santa Isabel",
+      "compra": "51997",
+      "sinPrecio": 16
+     },
+     {
+      "tienda": "Unimarc",
+      "compra": "59434",
+      "sinPrecio": 25
+     },
+     {
+      "tienda": "Alvi",
+      "compra": "31680",
+      "sinPrecio": 29
+     }
+    ],
+    "usa": {
+     "lista": 80366,
+     "caja": 34070
+    }
+   },
+   "ms": 10728
+  }
+ ]
+}

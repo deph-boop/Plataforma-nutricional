@@ -1,0 +1,5945 @@
+{
+ "ronda": 9,
+ "auditoria": "8.ª auditoría independiente del PR #4 (aa6fb3a + d25dee1), R8-01 en adelante",
+ "app": "app",
+ "app_es_repo": true,
+ "html_sha256": "46a49623180f77c38c87d7862f7d5d55c4a05825c324fad7c5bf677dfa17b7e4",
+ "html_bytes": 1314112,
+ "sw_sha256": "97f6c5f30fb293892395769b21315be226801409a405752be926a518f82c31a1",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "46a49623180f77c38c87d7862f7d5d55c4a05825c324fad7c5bf677dfa17b7e4"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "commit_repo": "601964e4a1f4a441e57f6c9ed0365ce2c43a5afc",
+ "html_igual_a_commit": false,
+ "worker": {
+  "archivo": "worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "3f97bcfa27cf5ea37f4ca6b25fe8a12424d301fa"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda9.mjs",
+   "sha256": "490d0aabb70135ec63bf069c172faff8a9b5d755ce51abbd8059ab364c1d8dac"
+  },
+  {
+   "archivo": "qa/fase3/r9/01_pestanas.mjs",
+   "sha256": "e6e83bb14a3e490065d73127d82c03eeb76cd964ad7f6722ec957cf4c7478953"
+  },
+  {
+   "archivo": "qa/fase3/r9/02_etiquetas.mjs",
+   "sha256": "a93668ff9bd07669739a5ab7ebbd62b424be93ab2e2391510dee4806498506a1"
+  },
+  {
+   "archivo": "qa/fase3/r9/03_rutas.mjs",
+   "sha256": "5876286792e471cf0f664a731c785f510181cdc6152a72585fbcc0079545313f"
+  },
+  {
+   "archivo": "qa/fase3/r9/04_cuentas.mjs",
+   "sha256": "26d40e946287521c85861001a7dd44d0e65ca9f489010287b2b581dd569adac6"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5796",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-30T11:44:46.044Z",
+  "fin": "2026-12-30T11:46:50.393Z"
+ },
+ "resumen": {
+  "PASS": 1
+ },
+ "comprobaciones": {
+  "total": 20,
+  "PASS": 20
+ },
+ "grupos": [
+  {
+   "id": "TAB-R9",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "R8-01 · caso 1 (pestaña 1 guarda primero): edad 12 frente a edad 30 (base 25) → las dos pestañas tras recargar y un tercer equipo cumplen la regla",
+     "ok": true,
+     "detalle": {
+      "orden": "AB",
+      "s0": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 10
+      },
+      "pestanas": {
+       "P1": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 12,
+           "de": "otra versión"
+          },
+          {
+           "v": 30,
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-e9vcjy1e2tynk"
+       },
+       "P2": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 12,
+           "de": "otra versión"
+          },
+          {
+           "v": 30,
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-e9vcjy1e2tynk"
+       }
+      },
+      "recarga": {
+       "P1": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 12,
+           "de": "otra versión"
+          },
+          {
+           "v": 30,
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-e9vcjy1e2tynk"
+       },
+       "P2": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 12,
+           "de": "otra versión"
+          },
+          {
+           "v": 30,
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-e9vcjy1e2tynk"
+       }
+      },
+      "s3": {
+       "ok": true,
+       "bajadas": 10,
+       "subidas": 0
+      },
+      "tercero": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 12,
+          "de": "otra versión"
+         },
+         {
+          "v": 30,
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-e9vcjy1e2tynk"
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R8-01 · caso 1 (pestaña 2 guarda primero): edad 12 frente a edad 30 (base 25) → las dos pestañas tras recargar y un tercer equipo cumplen la regla",
+     "ok": true,
+     "detalle": {
+      "orden": "BA",
+      "s0": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 10
+      },
+      "pestanas": {
+       "P1": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 12,
+           "de": "una versión"
+          },
+          {
+           "v": 30,
+           "de": "otra versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-88vtj01ijwmnm"
+       },
+       "P2": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 12,
+           "de": "una versión"
+          },
+          {
+           "v": 30,
+           "de": "otra versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-88vtj01ijwmnm"
+       }
+      },
+      "recarga": {
+       "P1": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 12,
+           "de": "una versión"
+          },
+          {
+           "v": 30,
+           "de": "otra versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-88vtj01ijwmnm"
+       },
+       "P2": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 12,
+           "de": "una versión"
+          },
+          {
+           "v": 30,
+           "de": "otra versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-88vtj01ijwmnm"
+       }
+      },
+      "s3": {
+       "ok": true,
+       "bajadas": 10,
+       "subidas": 0
+      },
+      "tercero": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 12,
+          "de": "una versión"
+         },
+         {
+          "v": 30,
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-88vtj01ijwmnm"
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R8-01 · caso 2 (pestaña 1 guarda primero): edad desconocida frente a edad 30 (base 25) → las dos pestañas tras recargar y un tercer equipo cumplen la regla",
+     "ok": true,
+     "detalle": {
+      "orden": "AB",
+      "s0": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 10
+      },
+      "pestanas": {
+       "P1": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 30,
+           "de": "una versión"
+          },
+          {
+           "v": null,
+           "de": "otra versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión no tiene una edad válida",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-gpa6kgm5ufwe"
+       },
+       "P2": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 30,
+           "de": "una versión"
+          },
+          {
+           "v": null,
+           "de": "otra versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión no tiene una edad válida",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-gpa6kgm5ufwe"
+       }
+      },
+      "recarga": {
+       "P1": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 30,
+           "de": "una versión"
+          },
+          {
+           "v": null,
+           "de": "otra versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión no tiene una edad válida",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-gpa6kgm5ufwe"
+       },
+       "P2": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 30,
+           "de": "una versión"
+          },
+          {
+           "v": null,
+           "de": "otra versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión no tiene una edad válida",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-gpa6kgm5ufwe"
+       }
+      },
+      "s3": {
+       "ok": true,
+       "bajadas": 10,
+       "subidas": 0
+      },
+      "tercero": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 30,
+          "de": "una versión"
+         },
+         {
+          "v": null,
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión no tiene una edad válida",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-gpa6kgm5ufwe"
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R8-01 · caso 2 (pestaña 2 guarda primero): edad desconocida frente a edad 30 (base 25) → las dos pestañas tras recargar y un tercer equipo cumplen la regla",
+     "ok": true,
+     "detalle": {
+      "orden": "BA",
+      "s0": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 10
+      },
+      "pestanas": {
+       "P1": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 30,
+           "de": "otra versión"
+          },
+          {
+           "v": null,
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión no tiene una edad válida",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-14ftex816lg276"
+       },
+       "P2": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 30,
+           "de": "otra versión"
+          },
+          {
+           "v": null,
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión no tiene una edad válida",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-14ftex816lg276"
+       }
+      },
+      "recarga": {
+       "P1": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 30,
+           "de": "otra versión"
+          },
+          {
+           "v": null,
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión no tiene una edad válida",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-14ftex816lg276"
+       },
+       "P2": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 30,
+           "de": "otra versión"
+          },
+          {
+           "v": null,
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión no tiene una edad válida",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-14ftex816lg276"
+       }
+      },
+      "s3": {
+       "ok": true,
+       "bajadas": 10,
+       "subidas": 0
+      },
+      "tercero": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 30,
+          "de": "otra versión"
+         },
+         {
+          "v": null,
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión no tiene una edad válida",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-14ftex816lg276"
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R8-01 · caso 3 (pestaña 1 guarda primero): edad 7 frente a edad 8 (base 9) → las dos pestañas tras recargar y un tercer equipo cumplen la regla",
+     "ok": true,
+     "detalle": {
+      "orden": "AB",
+      "s0": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 10
+      },
+      "pestanas": {
+       "P1": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 7,
+           "de": "otra versión"
+          },
+          {
+           "v": 8,
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-y3t6ha13dyp5s"
+       },
+       "P2": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 7,
+           "de": "otra versión"
+          },
+          {
+           "v": 8,
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-y3t6ha13dyp5s"
+       }
+      },
+      "recarga": {
+       "P1": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 7,
+           "de": "otra versión"
+          },
+          {
+           "v": 8,
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-y3t6ha13dyp5s"
+       },
+       "P2": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 7,
+           "de": "otra versión"
+          },
+          {
+           "v": 8,
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-y3t6ha13dyp5s"
+       }
+      },
+      "s3": {
+       "ok": true,
+       "bajadas": 10,
+       "subidas": 0
+      },
+      "tercero": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 7,
+          "de": "otra versión"
+         },
+         {
+          "v": 8,
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-y3t6ha13dyp5s"
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R8-01 · caso 3 (pestaña 2 guarda primero): edad 7 frente a edad 8 (base 9) → las dos pestañas tras recargar y un tercer equipo cumplen la regla",
+     "ok": true,
+     "detalle": {
+      "orden": "BA",
+      "s0": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 10
+      },
+      "pestanas": {
+       "P1": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 7,
+           "de": "una versión"
+          },
+          {
+           "v": 8,
+           "de": "otra versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-1kjyv9hljnbtv"
+       },
+       "P2": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 7,
+           "de": "una versión"
+          },
+          {
+           "v": 8,
+           "de": "otra versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-1kjyv9hljnbtv"
+       }
+      },
+      "recarga": {
+       "P1": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 7,
+           "de": "una versión"
+          },
+          {
+           "v": 8,
+           "de": "otra versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-1kjyv9hljnbtv"
+       },
+       "P2": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 7,
+           "de": "una versión"
+          },
+          {
+           "v": 8,
+           "de": "otra versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-1kjyv9hljnbtv"
+       }
+      },
+      "s3": {
+       "ok": true,
+       "bajadas": 10,
+       "subidas": 0
+      },
+      "tercero": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 7,
+          "de": "una versión"
+         },
+         {
+          "v": 8,
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-1kjyv9hljnbtv"
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R8-01 · caso 4 (pestaña 1 guarda primero): embarazo frente a ninguna situación (base: condición de salud) → las dos pestañas tras recargar y un tercer equipo cumplen la regla",
+     "ok": true,
+     "detalle": {
+      "orden": "AB",
+      "s0": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 10
+      },
+      "pestanas": {
+       "P1": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "embarazo",
+        "etapaConf": {
+         "estado": "pendiente",
+         "tipo": "etapa",
+         "valores": [
+          {
+           "v": "",
+           "de": "una versión"
+          },
+          {
+           "v": "embarazo",
+           "de": "otra versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión indica una situación protegida",
+         "desde": "2027-01-04"
+        },
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-pm8324dd1rn6"
+       },
+       "P2": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "embarazo",
+        "etapaConf": {
+         "estado": "pendiente",
+         "tipo": "etapa",
+         "valores": [
+          {
+           "v": "",
+           "de": "una versión"
+          },
+          {
+           "v": "embarazo",
+           "de": "otra versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión indica una situación protegida",
+         "desde": "2027-01-04"
+        },
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-pm8324dd1rn6"
+       }
+      },
+      "recarga": {
+       "P1": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "embarazo",
+        "etapaConf": {
+         "estado": "pendiente",
+         "tipo": "etapa",
+         "valores": [
+          {
+           "v": "",
+           "de": "una versión"
+          },
+          {
+           "v": "embarazo",
+           "de": "otra versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión indica una situación protegida",
+         "desde": "2027-01-04"
+        },
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-pm8324dd1rn6"
+       },
+       "P2": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "embarazo",
+        "etapaConf": {
+         "estado": "pendiente",
+         "tipo": "etapa",
+         "valores": [
+          {
+           "v": "",
+           "de": "una versión"
+          },
+          {
+           "v": "embarazo",
+           "de": "otra versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión indica una situación protegida",
+         "desde": "2027-01-04"
+        },
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-pm8324dd1rn6"
+       }
+      },
+      "s3": {
+       "ok": true,
+       "bajadas": 10,
+       "subidas": 0
+      },
+      "tercero": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "embarazo",
+       "etapaConf": {
+        "estado": "pendiente",
+        "tipo": "etapa",
+        "valores": [
+         {
+          "v": "",
+          "de": "una versión"
+         },
+         {
+          "v": "embarazo",
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión indica una situación protegida",
+        "desde": "2027-01-04"
+       },
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-pm8324dd1rn6"
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R8-01 · caso 4 (pestaña 2 guarda primero): embarazo frente a ninguna situación (base: condición de salud) → las dos pestañas tras recargar y un tercer equipo cumplen la regla",
+     "ok": true,
+     "detalle": {
+      "orden": "BA",
+      "s0": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 10
+      },
+      "pestanas": {
+       "P1": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "embarazo",
+        "etapaConf": {
+         "estado": "pendiente",
+         "tipo": "etapa",
+         "valores": [
+          {
+           "v": "",
+           "de": "otra versión"
+          },
+          {
+           "v": "embarazo",
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión indica una situación protegida",
+         "desde": "2027-01-04"
+        },
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-zq4a08og9vum"
+       },
+       "P2": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "embarazo",
+        "etapaConf": {
+         "estado": "pendiente",
+         "tipo": "etapa",
+         "valores": [
+          {
+           "v": "",
+           "de": "otra versión"
+          },
+          {
+           "v": "embarazo",
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión indica una situación protegida",
+         "desde": "2027-01-04"
+        },
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-zq4a08og9vum"
+       }
+      },
+      "recarga": {
+       "P1": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "embarazo",
+        "etapaConf": {
+         "estado": "pendiente",
+         "tipo": "etapa",
+         "valores": [
+          {
+           "v": "",
+           "de": "otra versión"
+          },
+          {
+           "v": "embarazo",
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión indica una situación protegida",
+         "desde": "2027-01-04"
+        },
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-zq4a08og9vum"
+       },
+       "P2": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "embarazo",
+        "etapaConf": {
+         "estado": "pendiente",
+         "tipo": "etapa",
+         "valores": [
+          {
+           "v": "",
+           "de": "otra versión"
+          },
+          {
+           "v": "embarazo",
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión indica una situación protegida",
+         "desde": "2027-01-04"
+        },
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-zq4a08og9vum"
+       }
+      },
+      "s3": {
+       "ok": true,
+       "bajadas": 10,
+       "subidas": 0
+      },
+      "tercero": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "embarazo",
+       "etapaConf": {
+        "estado": "pendiente",
+        "tipo": "etapa",
+        "valores": [
+         {
+          "v": "",
+          "de": "otra versión"
+         },
+         {
+          "v": "embarazo",
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión indica una situación protegida",
+        "desde": "2027-01-04"
+       },
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-zq4a08og9vum"
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R8-01 · caso 5 (pestaña 1 guarda primero): lactancia frente a ninguna situación (base: condición de salud) → las dos pestañas tras recargar y un tercer equipo cumplen la regla",
+     "ok": true,
+     "detalle": {
+      "orden": "AB",
+      "s0": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 10
+      },
+      "pestanas": {
+       "P1": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "lactancia",
+        "etapaConf": {
+         "estado": "pendiente",
+         "tipo": "etapa",
+         "valores": [
+          {
+           "v": "",
+           "de": "una versión"
+          },
+          {
+           "v": "lactancia",
+           "de": "otra versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión indica una situación protegida",
+         "desde": "2027-01-04"
+        },
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-z3x8gf1p4pu4h"
+       },
+       "P2": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "lactancia",
+        "etapaConf": {
+         "estado": "pendiente",
+         "tipo": "etapa",
+         "valores": [
+          {
+           "v": "",
+           "de": "una versión"
+          },
+          {
+           "v": "lactancia",
+           "de": "otra versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión indica una situación protegida",
+         "desde": "2027-01-04"
+        },
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-z3x8gf1p4pu4h"
+       }
+      },
+      "recarga": {
+       "P1": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "lactancia",
+        "etapaConf": {
+         "estado": "pendiente",
+         "tipo": "etapa",
+         "valores": [
+          {
+           "v": "",
+           "de": "una versión"
+          },
+          {
+           "v": "lactancia",
+           "de": "otra versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión indica una situación protegida",
+         "desde": "2027-01-04"
+        },
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-z3x8gf1p4pu4h"
+       },
+       "P2": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "lactancia",
+        "etapaConf": {
+         "estado": "pendiente",
+         "tipo": "etapa",
+         "valores": [
+          {
+           "v": "",
+           "de": "una versión"
+          },
+          {
+           "v": "lactancia",
+           "de": "otra versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión indica una situación protegida",
+         "desde": "2027-01-04"
+        },
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-z3x8gf1p4pu4h"
+       }
+      },
+      "s3": {
+       "ok": true,
+       "bajadas": 10,
+       "subidas": 0
+      },
+      "tercero": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "lactancia",
+       "etapaConf": {
+        "estado": "pendiente",
+        "tipo": "etapa",
+        "valores": [
+         {
+          "v": "",
+          "de": "una versión"
+         },
+         {
+          "v": "lactancia",
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión indica una situación protegida",
+        "desde": "2027-01-04"
+       },
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-z3x8gf1p4pu4h"
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R8-01 · caso 5 (pestaña 2 guarda primero): lactancia frente a ninguna situación (base: condición de salud) → las dos pestañas tras recargar y un tercer equipo cumplen la regla",
+     "ok": true,
+     "detalle": {
+      "orden": "BA",
+      "s0": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 10
+      },
+      "pestanas": {
+       "P1": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "lactancia",
+        "etapaConf": {
+         "estado": "pendiente",
+         "tipo": "etapa",
+         "valores": [
+          {
+           "v": "",
+           "de": "otra versión"
+          },
+          {
+           "v": "lactancia",
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión indica una situación protegida",
+         "desde": "2027-01-04"
+        },
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-f05msnlkme9"
+       },
+       "P2": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "lactancia",
+        "etapaConf": {
+         "estado": "pendiente",
+         "tipo": "etapa",
+         "valores": [
+          {
+           "v": "",
+           "de": "otra versión"
+          },
+          {
+           "v": "lactancia",
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión indica una situación protegida",
+         "desde": "2027-01-04"
+        },
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-f05msnlkme9"
+       }
+      },
+      "recarga": {
+       "P1": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "lactancia",
+        "etapaConf": {
+         "estado": "pendiente",
+         "tipo": "etapa",
+         "valores": [
+          {
+           "v": "",
+           "de": "otra versión"
+          },
+          {
+           "v": "lactancia",
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión indica una situación protegida",
+         "desde": "2027-01-04"
+        },
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-f05msnlkme9"
+       },
+       "P2": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "lactancia",
+        "etapaConf": {
+         "estado": "pendiente",
+         "tipo": "etapa",
+         "valores": [
+          {
+           "v": "",
+           "de": "otra versión"
+          },
+          {
+           "v": "lactancia",
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión indica una situación protegida",
+         "desde": "2027-01-04"
+        },
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-f05msnlkme9"
+       }
+      },
+      "s3": {
+       "ok": true,
+       "bajadas": 10,
+       "subidas": 0
+      },
+      "tercero": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "lactancia",
+       "etapaConf": {
+        "estado": "pendiente",
+        "tipo": "etapa",
+        "valores": [
+         {
+          "v": "",
+          "de": "otra versión"
+         },
+         {
+          "v": "lactancia",
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión indica una situación protegida",
+        "desde": "2027-01-04"
+       },
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-f05msnlkme9"
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R8-01 · caso 6 (pestaña 1 guarda primero): alergia al maní frente a alergia a la leche → las dos pestañas tras recargar y un tercer equipo cumplen la regla",
+     "ok": true,
+     "detalle": {
+      "orden": "AB",
+      "s0": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 10
+      },
+      "pestanas": {
+       "P1": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": false,
+        "metasNumericas": true,
+        "alergias": [
+         "leche",
+         "maní"
+        ],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 0,
+        "dueno": "c-1xk5kfe1qxowyk"
+       },
+       "P2": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": false,
+        "metasNumericas": true,
+        "alergias": [
+         "leche",
+         "maní"
+        ],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 0,
+        "dueno": "c-1xk5kfe1qxowyk"
+       }
+      },
+      "recarga": {
+       "P1": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": false,
+        "metasNumericas": true,
+        "alergias": [
+         "leche",
+         "maní"
+        ],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 0,
+        "dueno": "c-1xk5kfe1qxowyk"
+       },
+       "P2": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": false,
+        "metasNumericas": true,
+        "alergias": [
+         "leche",
+         "maní"
+        ],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 0,
+        "dueno": "c-1xk5kfe1qxowyk"
+       }
+      },
+      "s3": {
+       "ok": true,
+       "bajadas": 10,
+       "subidas": 0
+      },
+      "tercero": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [
+        "leche",
+        "maní"
+       ],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 0,
+       "dueno": "c-1xk5kfe1qxowyk"
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R8-01 · caso 6 (pestaña 2 guarda primero): alergia al maní frente a alergia a la leche → las dos pestañas tras recargar y un tercer equipo cumplen la regla",
+     "ok": true,
+     "detalle": {
+      "orden": "BA",
+      "s0": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 10
+      },
+      "pestanas": {
+       "P1": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": false,
+        "metasNumericas": true,
+        "alergias": [
+         "leche",
+         "maní"
+        ],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 0,
+        "dueno": "c-59wnb514zubi7"
+       },
+       "P2": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": false,
+        "metasNumericas": true,
+        "alergias": [
+         "leche",
+         "maní"
+        ],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 0,
+        "dueno": "c-59wnb514zubi7"
+       }
+      },
+      "recarga": {
+       "P1": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": false,
+        "metasNumericas": true,
+        "alergias": [
+         "leche",
+         "maní"
+        ],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 0,
+        "dueno": "c-59wnb514zubi7"
+       },
+       "P2": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": false,
+        "metasNumericas": true,
+        "alergias": [
+         "leche",
+         "maní"
+        ],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 0,
+        "dueno": "c-59wnb514zubi7"
+       }
+      },
+      "s3": {
+       "ok": true,
+       "bajadas": 10,
+       "subidas": 0
+      },
+      "tercero": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [
+        "leche",
+        "maní"
+       ],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 0,
+       "dueno": "c-59wnb514zubi7"
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R8-01 · caso 7 (pestaña 1 guarda primero): edad de un integrante (9 → 10) frente a sus restricciones (+ huevo) → las dos pestañas tras recargar y un tercer equipo cumplen la regla",
+     "ok": true,
+     "detalle": {
+      "orden": "AB",
+      "s0": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 10
+      },
+      "pestanas": {
+       "P1": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": false,
+        "metasNumericas": true,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [
+         {
+          "id": "qa-m1",
+          "edad": 10,
+          "alergias": [
+           "huevo"
+          ],
+          "edadConf": null,
+          "protegido": true
+         }
+        ],
+        "avisos": 0,
+        "dueno": "c-1eo8jai1t11t58"
+       },
+       "P2": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": false,
+        "metasNumericas": true,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [
+         {
+          "id": "qa-m1",
+          "edad": 10,
+          "alergias": [
+           "huevo"
+          ],
+          "edadConf": null,
+          "protegido": true
+         }
+        ],
+        "avisos": 0,
+        "dueno": "c-1eo8jai1t11t58"
+       }
+      },
+      "recarga": {
+       "P1": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": false,
+        "metasNumericas": true,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [
+         {
+          "id": "qa-m1",
+          "edad": 10,
+          "alergias": [
+           "huevo"
+          ],
+          "edadConf": null,
+          "protegido": true
+         }
+        ],
+        "avisos": 0,
+        "dueno": "c-1eo8jai1t11t58"
+       },
+       "P2": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": false,
+        "metasNumericas": true,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [
+         {
+          "id": "qa-m1",
+          "edad": 10,
+          "alergias": [
+           "huevo"
+          ],
+          "edadConf": null,
+          "protegido": true
+         }
+        ],
+        "avisos": 0,
+        "dueno": "c-1eo8jai1t11t58"
+       }
+      },
+      "s3": {
+       "ok": true,
+       "bajadas": 10,
+       "subidas": 0
+      },
+      "tercero": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [
+        {
+         "id": "qa-m1",
+         "edad": 10,
+         "alergias": [
+          "huevo"
+         ],
+         "edadConf": null,
+         "protegido": true
+        }
+       ],
+       "avisos": 0,
+       "dueno": "c-1eo8jai1t11t58"
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R8-01 · caso 7 (pestaña 2 guarda primero): edad de un integrante (9 → 10) frente a sus restricciones (+ huevo) → las dos pestañas tras recargar y un tercer equipo cumplen la regla",
+     "ok": true,
+     "detalle": {
+      "orden": "BA",
+      "s0": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 10
+      },
+      "pestanas": {
+       "P1": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": false,
+        "metasNumericas": true,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [
+         {
+          "id": "qa-m1",
+          "edad": 10,
+          "alergias": [
+           "huevo"
+          ],
+          "edadConf": null,
+          "protegido": true
+         }
+        ],
+        "avisos": 0,
+        "dueno": "c-luez4815wce8m"
+       },
+       "P2": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": false,
+        "metasNumericas": true,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [
+         {
+          "id": "qa-m1",
+          "edad": 10,
+          "alergias": [
+           "huevo"
+          ],
+          "edadConf": null,
+          "protegido": true
+         }
+        ],
+        "avisos": 0,
+        "dueno": "c-luez4815wce8m"
+       }
+      },
+      "recarga": {
+       "P1": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": false,
+        "metasNumericas": true,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [
+         {
+          "id": "qa-m1",
+          "edad": 10,
+          "alergias": [
+           "huevo"
+          ],
+          "edadConf": null,
+          "protegido": true
+         }
+        ],
+        "avisos": 0,
+        "dueno": "c-luez4815wce8m"
+       },
+       "P2": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": false,
+        "metasNumericas": true,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [
+         {
+          "id": "qa-m1",
+          "edad": 10,
+          "alergias": [
+           "huevo"
+          ],
+          "edadConf": null,
+          "protegido": true
+         }
+        ],
+        "avisos": 0,
+        "dueno": "c-luez4815wce8m"
+       }
+      },
+      "s3": {
+       "ok": true,
+       "bajadas": 10,
+       "subidas": 0
+      },
+      "tercero": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [
+        {
+         "id": "qa-m1",
+         "edad": 10,
+         "alergias": [
+          "huevo"
+         ],
+         "edadConf": null,
+         "protegido": true
+        }
+       ],
+       "avisos": 0,
+       "dueno": "c-luez4815wce8m"
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R8-01 · caso 8 (pestaña 1 guarda primero): eliminar un integrante frente a agregarle una alergia nueva (maní) → las dos pestañas tras recargar y un tercer equipo cumplen la regla",
+     "ok": true,
+     "detalle": {
+      "orden": "AB",
+      "s0": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 10
+      },
+      "pestanas": {
+       "P1": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": false,
+        "metasNumericas": true,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [
+         {
+          "id": "qa-m1",
+          "edad": 9,
+          "alergias": [
+           "maní"
+          ],
+          "edadConf": null,
+          "protegido": true
+         }
+        ],
+        "avisos": 1,
+        "dueno": "c-1ek4g01sa961z"
+       },
+       "P2": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": false,
+        "metasNumericas": true,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [
+         {
+          "id": "qa-m1",
+          "edad": 9,
+          "alergias": [
+           "maní"
+          ],
+          "edadConf": null,
+          "protegido": true
+         }
+        ],
+        "avisos": 1,
+        "dueno": "c-1ek4g01sa961z"
+       }
+      },
+      "recarga": {
+       "P1": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": false,
+        "metasNumericas": true,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [
+         {
+          "id": "qa-m1",
+          "edad": 9,
+          "alergias": [
+           "maní"
+          ],
+          "edadConf": null,
+          "protegido": true
+         }
+        ],
+        "avisos": 1,
+        "dueno": "c-1ek4g01sa961z"
+       },
+       "P2": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": false,
+        "metasNumericas": true,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [
+         {
+          "id": "qa-m1",
+          "edad": 9,
+          "alergias": [
+           "maní"
+          ],
+          "edadConf": null,
+          "protegido": true
+         }
+        ],
+        "avisos": 1,
+        "dueno": "c-1ek4g01sa961z"
+       }
+      },
+      "s3": {
+       "ok": true,
+       "bajadas": 10,
+       "subidas": 0
+      },
+      "tercero": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [
+        {
+         "id": "qa-m1",
+         "edad": 9,
+         "alergias": [
+          "maní"
+         ],
+         "edadConf": null,
+         "protegido": true
+        }
+       ],
+       "avisos": 1,
+       "dueno": "c-1ek4g01sa961z"
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R8-01 · caso 8 (pestaña 2 guarda primero): eliminar un integrante frente a agregarle una alergia nueva (maní) → las dos pestañas tras recargar y un tercer equipo cumplen la regla",
+     "ok": true,
+     "detalle": {
+      "orden": "BA",
+      "s0": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 10
+      },
+      "pestanas": {
+       "P1": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": false,
+        "metasNumericas": true,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [
+         {
+          "id": "qa-m1",
+          "edad": 9,
+          "alergias": [
+           "maní"
+          ],
+          "edadConf": null,
+          "protegido": true
+         }
+        ],
+        "avisos": 1,
+        "dueno": "c-1b173jy1ewlp9k"
+       },
+       "P2": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": false,
+        "metasNumericas": true,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [
+         {
+          "id": "qa-m1",
+          "edad": 9,
+          "alergias": [
+           "maní"
+          ],
+          "edadConf": null,
+          "protegido": true
+         }
+        ],
+        "avisos": 1,
+        "dueno": "c-1b173jy1ewlp9k"
+       }
+      },
+      "recarga": {
+       "P1": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": false,
+        "metasNumericas": true,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [
+         {
+          "id": "qa-m1",
+          "edad": 9,
+          "alergias": [
+           "maní"
+          ],
+          "edadConf": null,
+          "protegido": true
+         }
+        ],
+        "avisos": 1,
+        "dueno": "c-1b173jy1ewlp9k"
+       },
+       "P2": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": false,
+        "metasNumericas": true,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [
+         {
+          "id": "qa-m1",
+          "edad": 9,
+          "alergias": [
+           "maní"
+          ],
+          "edadConf": null,
+          "protegido": true
+         }
+        ],
+        "avisos": 1,
+        "dueno": "c-1b173jy1ewlp9k"
+       }
+      },
+      "s3": {
+       "ok": true,
+       "bajadas": 10,
+       "subidas": 0
+      },
+      "tercero": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [
+        {
+         "id": "qa-m1",
+         "edad": 9,
+         "alergias": [
+          "maní"
+         ],
+         "edadConf": null,
+         "protegido": true
+        }
+       ],
+       "avisos": 1,
+       "dueno": "c-1b173jy1ewlp9k"
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R8-01 · caso 9 (pestaña 1 guarda primero): cambio de presupuesto (55.000) mientras se modifica una protección (embarazo y alergia al kiwi) → las dos pestañas tras recargar y un tercer equipo cumplen la regla",
+     "ok": true,
+     "detalle": {
+      "orden": "AB",
+      "s0": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 10
+      },
+      "pestanas": {
+       "P1": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "embarazo",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [
+         "kiwi"
+        ],
+        "presupuesto": 55000,
+        "miembros": [],
+        "avisos": 0,
+        "dueno": "c-1y9uplt16emy53"
+       },
+       "P2": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "embarazo",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [
+         "kiwi"
+        ],
+        "presupuesto": 55000,
+        "miembros": [],
+        "avisos": 0,
+        "dueno": "c-1y9uplt16emy53"
+       }
+      },
+      "recarga": {
+       "P1": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "embarazo",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [
+         "kiwi"
+        ],
+        "presupuesto": 55000,
+        "miembros": [],
+        "avisos": 0,
+        "dueno": "c-1y9uplt16emy53"
+       },
+       "P2": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "embarazo",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [
+         "kiwi"
+        ],
+        "presupuesto": 55000,
+        "miembros": [],
+        "avisos": 0,
+        "dueno": "c-1y9uplt16emy53"
+       }
+      },
+      "s3": {
+       "ok": true,
+       "bajadas": 10,
+       "subidas": 0
+      },
+      "tercero": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "embarazo",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [
+        "kiwi"
+       ],
+       "presupuesto": 55000,
+       "miembros": [],
+       "avisos": 0,
+       "dueno": "c-1y9uplt16emy53"
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R8-01 · caso 9 (pestaña 2 guarda primero): cambio de presupuesto (55.000) mientras se modifica una protección (embarazo y alergia al kiwi) → las dos pestañas tras recargar y un tercer equipo cumplen la regla",
+     "ok": true,
+     "detalle": {
+      "orden": "BA",
+      "s0": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 10
+      },
+      "pestanas": {
+       "P1": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "embarazo",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [
+         "kiwi"
+        ],
+        "presupuesto": 55000,
+        "miembros": [],
+        "avisos": 0,
+        "dueno": "c-nsaigj1x86ih1"
+       },
+       "P2": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "embarazo",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [
+         "kiwi"
+        ],
+        "presupuesto": 55000,
+        "miembros": [],
+        "avisos": 0,
+        "dueno": "c-nsaigj1x86ih1"
+       }
+      },
+      "recarga": {
+       "P1": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "embarazo",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [
+         "kiwi"
+        ],
+        "presupuesto": 55000,
+        "miembros": [],
+        "avisos": 0,
+        "dueno": "c-nsaigj1x86ih1"
+       },
+       "P2": {
+        "edad": 30,
+        "edadConf": null,
+        "etapa": "embarazo",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [
+         "kiwi"
+        ],
+        "presupuesto": 55000,
+        "miembros": [],
+        "avisos": 0,
+        "dueno": "c-nsaigj1x86ih1"
+       }
+      },
+      "s3": {
+       "ok": true,
+       "bajadas": 10,
+       "subidas": 0
+      },
+      "tercero": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "embarazo",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [
+        "kiwi"
+       ],
+       "presupuesto": 55000,
+       "miembros": [],
+       "avisos": 0,
+       "dueno": "c-nsaigj1x86ih1"
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R8-01 · caso 10 (pestaña 1 guarda primero): resolución explícita (elige 30) mientras la otra pestaña vuelve a poner 12 → las dos pestañas tras recargar y un tercer equipo cumplen la regla",
+     "ok": true,
+     "detalle": {
+      "orden": "AB",
+      "s0": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 10
+      },
+      "pestanas": {
+       "P1": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 12,
+           "de": "una versión"
+          },
+          {
+           "v": 30,
+           "de": "otra versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-92kyet1ldna1n"
+       },
+       "P2": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 12,
+           "de": "una versión"
+          },
+          {
+           "v": 30,
+           "de": "otra versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-92kyet1ldna1n"
+       }
+      },
+      "recarga": {
+       "P1": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 12,
+           "de": "una versión"
+          },
+          {
+           "v": 30,
+           "de": "otra versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-92kyet1ldna1n"
+       },
+       "P2": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 12,
+           "de": "una versión"
+          },
+          {
+           "v": 30,
+           "de": "otra versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-92kyet1ldna1n"
+       }
+      },
+      "s3": {
+       "ok": true,
+       "bajadas": 10,
+       "subidas": 0
+      },
+      "tercero": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 12,
+          "de": "una versión"
+         },
+         {
+          "v": 30,
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-92kyet1ldna1n"
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R8-01 · caso 10 (pestaña 2 guarda primero): resolución explícita (elige 30) mientras la otra pestaña vuelve a poner 12 → las dos pestañas tras recargar y un tercer equipo cumplen la regla",
+     "ok": true,
+     "detalle": {
+      "orden": "BA",
+      "s0": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 10
+      },
+      "pestanas": {
+       "P1": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 12,
+           "de": "otra versión"
+          },
+          {
+           "v": 30,
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-qx47ik157jb9u"
+       },
+       "P2": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 12,
+           "de": "otra versión"
+          },
+          {
+           "v": 30,
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-qx47ik157jb9u"
+       }
+      },
+      "recarga": {
+       "P1": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 12,
+           "de": "otra versión"
+          },
+          {
+           "v": 30,
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-qx47ik157jb9u"
+       },
+       "P2": {
+        "edad": null,
+        "edadConf": {
+         "estado": "pendiente",
+         "tipo": "edad",
+         "valores": [
+          {
+           "v": 12,
+           "de": "otra versión"
+          },
+          {
+           "v": 30,
+           "de": "una versión"
+          }
+         ],
+         "protege": true,
+         "motivo": "una versión dice que es menor de 18 años",
+         "desde": "2027-01-04"
+        },
+        "etapa": "",
+        "etapaConf": null,
+        "protegido": true,
+        "metasNumericas": false,
+        "alergias": [],
+        "presupuesto": 40000,
+        "miembros": [],
+        "avisos": 1,
+        "dueno": "c-qx47ik157jb9u"
+       }
+      },
+      "s3": {
+       "ok": true,
+       "bajadas": 10,
+       "subidas": 0
+      },
+      "tercero": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 12,
+          "de": "otra versión"
+         },
+         {
+          "v": 30,
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-qx47ik157jb9u"
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    }
+   ],
+   "actual": {
+    "1AB": {
+     "orden": "AB",
+     "s0": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 10
+     },
+     "pestanas": {
+      "P1": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 12,
+          "de": "otra versión"
+         },
+         {
+          "v": 30,
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-e9vcjy1e2tynk"
+      },
+      "P2": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 12,
+          "de": "otra versión"
+         },
+         {
+          "v": 30,
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-e9vcjy1e2tynk"
+      }
+     },
+     "recarga": {
+      "P1": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 12,
+          "de": "otra versión"
+         },
+         {
+          "v": 30,
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-e9vcjy1e2tynk"
+      },
+      "P2": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 12,
+          "de": "otra versión"
+         },
+         {
+          "v": 30,
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-e9vcjy1e2tynk"
+      }
+     },
+     "s3": {
+      "ok": true,
+      "bajadas": 10,
+      "subidas": 0
+     },
+     "tercero": {
+      "edad": null,
+      "edadConf": {
+       "estado": "pendiente",
+       "tipo": "edad",
+       "valores": [
+        {
+         "v": 12,
+         "de": "otra versión"
+        },
+        {
+         "v": 30,
+         "de": "una versión"
+        }
+       ],
+       "protege": true,
+       "motivo": "una versión dice que es menor de 18 años",
+       "desde": "2027-01-04"
+      },
+      "etapa": "",
+      "etapaConf": null,
+      "protegido": true,
+      "metasNumericas": false,
+      "alergias": [],
+      "presupuesto": 40000,
+      "miembros": [],
+      "avisos": 1,
+      "dueno": "c-e9vcjy1e2tynk"
+     },
+     "errores": []
+    },
+    "1BA": {
+     "orden": "BA",
+     "s0": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 10
+     },
+     "pestanas": {
+      "P1": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 12,
+          "de": "una versión"
+         },
+         {
+          "v": 30,
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-88vtj01ijwmnm"
+      },
+      "P2": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 12,
+          "de": "una versión"
+         },
+         {
+          "v": 30,
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-88vtj01ijwmnm"
+      }
+     },
+     "recarga": {
+      "P1": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 12,
+          "de": "una versión"
+         },
+         {
+          "v": 30,
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-88vtj01ijwmnm"
+      },
+      "P2": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 12,
+          "de": "una versión"
+         },
+         {
+          "v": 30,
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-88vtj01ijwmnm"
+      }
+     },
+     "s3": {
+      "ok": true,
+      "bajadas": 10,
+      "subidas": 0
+     },
+     "tercero": {
+      "edad": null,
+      "edadConf": {
+       "estado": "pendiente",
+       "tipo": "edad",
+       "valores": [
+        {
+         "v": 12,
+         "de": "una versión"
+        },
+        {
+         "v": 30,
+         "de": "otra versión"
+        }
+       ],
+       "protege": true,
+       "motivo": "una versión dice que es menor de 18 años",
+       "desde": "2027-01-04"
+      },
+      "etapa": "",
+      "etapaConf": null,
+      "protegido": true,
+      "metasNumericas": false,
+      "alergias": [],
+      "presupuesto": 40000,
+      "miembros": [],
+      "avisos": 1,
+      "dueno": "c-88vtj01ijwmnm"
+     },
+     "errores": []
+    },
+    "2AB": {
+     "orden": "AB",
+     "s0": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 10
+     },
+     "pestanas": {
+      "P1": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 30,
+          "de": "una versión"
+         },
+         {
+          "v": null,
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión no tiene una edad válida",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-gpa6kgm5ufwe"
+      },
+      "P2": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 30,
+          "de": "una versión"
+         },
+         {
+          "v": null,
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión no tiene una edad válida",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-gpa6kgm5ufwe"
+      }
+     },
+     "recarga": {
+      "P1": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 30,
+          "de": "una versión"
+         },
+         {
+          "v": null,
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión no tiene una edad válida",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-gpa6kgm5ufwe"
+      },
+      "P2": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 30,
+          "de": "una versión"
+         },
+         {
+          "v": null,
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión no tiene una edad válida",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-gpa6kgm5ufwe"
+      }
+     },
+     "s3": {
+      "ok": true,
+      "bajadas": 10,
+      "subidas": 0
+     },
+     "tercero": {
+      "edad": null,
+      "edadConf": {
+       "estado": "pendiente",
+       "tipo": "edad",
+       "valores": [
+        {
+         "v": 30,
+         "de": "una versión"
+        },
+        {
+         "v": null,
+         "de": "otra versión"
+        }
+       ],
+       "protege": true,
+       "motivo": "una versión no tiene una edad válida",
+       "desde": "2027-01-04"
+      },
+      "etapa": "",
+      "etapaConf": null,
+      "protegido": true,
+      "metasNumericas": false,
+      "alergias": [],
+      "presupuesto": 40000,
+      "miembros": [],
+      "avisos": 1,
+      "dueno": "c-gpa6kgm5ufwe"
+     },
+     "errores": []
+    },
+    "2BA": {
+     "orden": "BA",
+     "s0": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 10
+     },
+     "pestanas": {
+      "P1": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 30,
+          "de": "otra versión"
+         },
+         {
+          "v": null,
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión no tiene una edad válida",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-14ftex816lg276"
+      },
+      "P2": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 30,
+          "de": "otra versión"
+         },
+         {
+          "v": null,
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión no tiene una edad válida",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-14ftex816lg276"
+      }
+     },
+     "recarga": {
+      "P1": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 30,
+          "de": "otra versión"
+         },
+         {
+          "v": null,
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión no tiene una edad válida",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-14ftex816lg276"
+      },
+      "P2": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 30,
+          "de": "otra versión"
+         },
+         {
+          "v": null,
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión no tiene una edad válida",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-14ftex816lg276"
+      }
+     },
+     "s3": {
+      "ok": true,
+      "bajadas": 10,
+      "subidas": 0
+     },
+     "tercero": {
+      "edad": null,
+      "edadConf": {
+       "estado": "pendiente",
+       "tipo": "edad",
+       "valores": [
+        {
+         "v": 30,
+         "de": "otra versión"
+        },
+        {
+         "v": null,
+         "de": "una versión"
+        }
+       ],
+       "protege": true,
+       "motivo": "una versión no tiene una edad válida",
+       "desde": "2027-01-04"
+      },
+      "etapa": "",
+      "etapaConf": null,
+      "protegido": true,
+      "metasNumericas": false,
+      "alergias": [],
+      "presupuesto": 40000,
+      "miembros": [],
+      "avisos": 1,
+      "dueno": "c-14ftex816lg276"
+     },
+     "errores": []
+    },
+    "3AB": {
+     "orden": "AB",
+     "s0": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 10
+     },
+     "pestanas": {
+      "P1": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 7,
+          "de": "otra versión"
+         },
+         {
+          "v": 8,
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-y3t6ha13dyp5s"
+      },
+      "P2": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 7,
+          "de": "otra versión"
+         },
+         {
+          "v": 8,
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-y3t6ha13dyp5s"
+      }
+     },
+     "recarga": {
+      "P1": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 7,
+          "de": "otra versión"
+         },
+         {
+          "v": 8,
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-y3t6ha13dyp5s"
+      },
+      "P2": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 7,
+          "de": "otra versión"
+         },
+         {
+          "v": 8,
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-y3t6ha13dyp5s"
+      }
+     },
+     "s3": {
+      "ok": true,
+      "bajadas": 10,
+      "subidas": 0
+     },
+     "tercero": {
+      "edad": null,
+      "edadConf": {
+       "estado": "pendiente",
+       "tipo": "edad",
+       "valores": [
+        {
+         "v": 7,
+         "de": "otra versión"
+        },
+        {
+         "v": 8,
+         "de": "una versión"
+        }
+       ],
+       "protege": true,
+       "motivo": "una versión dice que es menor de 18 años",
+       "desde": "2027-01-04"
+      },
+      "etapa": "",
+      "etapaConf": null,
+      "protegido": true,
+      "metasNumericas": false,
+      "alergias": [],
+      "presupuesto": 40000,
+      "miembros": [],
+      "avisos": 1,
+      "dueno": "c-y3t6ha13dyp5s"
+     },
+     "errores": []
+    },
+    "3BA": {
+     "orden": "BA",
+     "s0": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 10
+     },
+     "pestanas": {
+      "P1": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 7,
+          "de": "una versión"
+         },
+         {
+          "v": 8,
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-1kjyv9hljnbtv"
+      },
+      "P2": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 7,
+          "de": "una versión"
+         },
+         {
+          "v": 8,
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-1kjyv9hljnbtv"
+      }
+     },
+     "recarga": {
+      "P1": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 7,
+          "de": "una versión"
+         },
+         {
+          "v": 8,
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-1kjyv9hljnbtv"
+      },
+      "P2": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 7,
+          "de": "una versión"
+         },
+         {
+          "v": 8,
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-1kjyv9hljnbtv"
+      }
+     },
+     "s3": {
+      "ok": true,
+      "bajadas": 10,
+      "subidas": 0
+     },
+     "tercero": {
+      "edad": null,
+      "edadConf": {
+       "estado": "pendiente",
+       "tipo": "edad",
+       "valores": [
+        {
+         "v": 7,
+         "de": "una versión"
+        },
+        {
+         "v": 8,
+         "de": "otra versión"
+        }
+       ],
+       "protege": true,
+       "motivo": "una versión dice que es menor de 18 años",
+       "desde": "2027-01-04"
+      },
+      "etapa": "",
+      "etapaConf": null,
+      "protegido": true,
+      "metasNumericas": false,
+      "alergias": [],
+      "presupuesto": 40000,
+      "miembros": [],
+      "avisos": 1,
+      "dueno": "c-1kjyv9hljnbtv"
+     },
+     "errores": []
+    },
+    "4AB": {
+     "orden": "AB",
+     "s0": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 10
+     },
+     "pestanas": {
+      "P1": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "embarazo",
+       "etapaConf": {
+        "estado": "pendiente",
+        "tipo": "etapa",
+        "valores": [
+         {
+          "v": "",
+          "de": "una versión"
+         },
+         {
+          "v": "embarazo",
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión indica una situación protegida",
+        "desde": "2027-01-04"
+       },
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-pm8324dd1rn6"
+      },
+      "P2": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "embarazo",
+       "etapaConf": {
+        "estado": "pendiente",
+        "tipo": "etapa",
+        "valores": [
+         {
+          "v": "",
+          "de": "una versión"
+         },
+         {
+          "v": "embarazo",
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión indica una situación protegida",
+        "desde": "2027-01-04"
+       },
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-pm8324dd1rn6"
+      }
+     },
+     "recarga": {
+      "P1": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "embarazo",
+       "etapaConf": {
+        "estado": "pendiente",
+        "tipo": "etapa",
+        "valores": [
+         {
+          "v": "",
+          "de": "una versión"
+         },
+         {
+          "v": "embarazo",
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión indica una situación protegida",
+        "desde": "2027-01-04"
+       },
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-pm8324dd1rn6"
+      },
+      "P2": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "embarazo",
+       "etapaConf": {
+        "estado": "pendiente",
+        "tipo": "etapa",
+        "valores": [
+         {
+          "v": "",
+          "de": "una versión"
+         },
+         {
+          "v": "embarazo",
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión indica una situación protegida",
+        "desde": "2027-01-04"
+       },
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-pm8324dd1rn6"
+      }
+     },
+     "s3": {
+      "ok": true,
+      "bajadas": 10,
+      "subidas": 0
+     },
+     "tercero": {
+      "edad": 30,
+      "edadConf": null,
+      "etapa": "embarazo",
+      "etapaConf": {
+       "estado": "pendiente",
+       "tipo": "etapa",
+       "valores": [
+        {
+         "v": "",
+         "de": "una versión"
+        },
+        {
+         "v": "embarazo",
+         "de": "otra versión"
+        }
+       ],
+       "protege": true,
+       "motivo": "una versión indica una situación protegida",
+       "desde": "2027-01-04"
+      },
+      "protegido": true,
+      "metasNumericas": false,
+      "alergias": [],
+      "presupuesto": 40000,
+      "miembros": [],
+      "avisos": 1,
+      "dueno": "c-pm8324dd1rn6"
+     },
+     "errores": []
+    },
+    "4BA": {
+     "orden": "BA",
+     "s0": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 10
+     },
+     "pestanas": {
+      "P1": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "embarazo",
+       "etapaConf": {
+        "estado": "pendiente",
+        "tipo": "etapa",
+        "valores": [
+         {
+          "v": "",
+          "de": "otra versión"
+         },
+         {
+          "v": "embarazo",
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión indica una situación protegida",
+        "desde": "2027-01-04"
+       },
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-zq4a08og9vum"
+      },
+      "P2": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "embarazo",
+       "etapaConf": {
+        "estado": "pendiente",
+        "tipo": "etapa",
+        "valores": [
+         {
+          "v": "",
+          "de": "otra versión"
+         },
+         {
+          "v": "embarazo",
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión indica una situación protegida",
+        "desde": "2027-01-04"
+       },
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-zq4a08og9vum"
+      }
+     },
+     "recarga": {
+      "P1": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "embarazo",
+       "etapaConf": {
+        "estado": "pendiente",
+        "tipo": "etapa",
+        "valores": [
+         {
+          "v": "",
+          "de": "otra versión"
+         },
+         {
+          "v": "embarazo",
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión indica una situación protegida",
+        "desde": "2027-01-04"
+       },
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-zq4a08og9vum"
+      },
+      "P2": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "embarazo",
+       "etapaConf": {
+        "estado": "pendiente",
+        "tipo": "etapa",
+        "valores": [
+         {
+          "v": "",
+          "de": "otra versión"
+         },
+         {
+          "v": "embarazo",
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión indica una situación protegida",
+        "desde": "2027-01-04"
+       },
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-zq4a08og9vum"
+      }
+     },
+     "s3": {
+      "ok": true,
+      "bajadas": 10,
+      "subidas": 0
+     },
+     "tercero": {
+      "edad": 30,
+      "edadConf": null,
+      "etapa": "embarazo",
+      "etapaConf": {
+       "estado": "pendiente",
+       "tipo": "etapa",
+       "valores": [
+        {
+         "v": "",
+         "de": "otra versión"
+        },
+        {
+         "v": "embarazo",
+         "de": "una versión"
+        }
+       ],
+       "protege": true,
+       "motivo": "una versión indica una situación protegida",
+       "desde": "2027-01-04"
+      },
+      "protegido": true,
+      "metasNumericas": false,
+      "alergias": [],
+      "presupuesto": 40000,
+      "miembros": [],
+      "avisos": 1,
+      "dueno": "c-zq4a08og9vum"
+     },
+     "errores": []
+    },
+    "5AB": {
+     "orden": "AB",
+     "s0": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 10
+     },
+     "pestanas": {
+      "P1": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "lactancia",
+       "etapaConf": {
+        "estado": "pendiente",
+        "tipo": "etapa",
+        "valores": [
+         {
+          "v": "",
+          "de": "una versión"
+         },
+         {
+          "v": "lactancia",
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión indica una situación protegida",
+        "desde": "2027-01-04"
+       },
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-z3x8gf1p4pu4h"
+      },
+      "P2": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "lactancia",
+       "etapaConf": {
+        "estado": "pendiente",
+        "tipo": "etapa",
+        "valores": [
+         {
+          "v": "",
+          "de": "una versión"
+         },
+         {
+          "v": "lactancia",
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión indica una situación protegida",
+        "desde": "2027-01-04"
+       },
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-z3x8gf1p4pu4h"
+      }
+     },
+     "recarga": {
+      "P1": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "lactancia",
+       "etapaConf": {
+        "estado": "pendiente",
+        "tipo": "etapa",
+        "valores": [
+         {
+          "v": "",
+          "de": "una versión"
+         },
+         {
+          "v": "lactancia",
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión indica una situación protegida",
+        "desde": "2027-01-04"
+       },
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-z3x8gf1p4pu4h"
+      },
+      "P2": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "lactancia",
+       "etapaConf": {
+        "estado": "pendiente",
+        "tipo": "etapa",
+        "valores": [
+         {
+          "v": "",
+          "de": "una versión"
+         },
+         {
+          "v": "lactancia",
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión indica una situación protegida",
+        "desde": "2027-01-04"
+       },
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-z3x8gf1p4pu4h"
+      }
+     },
+     "s3": {
+      "ok": true,
+      "bajadas": 10,
+      "subidas": 0
+     },
+     "tercero": {
+      "edad": 30,
+      "edadConf": null,
+      "etapa": "lactancia",
+      "etapaConf": {
+       "estado": "pendiente",
+       "tipo": "etapa",
+       "valores": [
+        {
+         "v": "",
+         "de": "una versión"
+        },
+        {
+         "v": "lactancia",
+         "de": "otra versión"
+        }
+       ],
+       "protege": true,
+       "motivo": "una versión indica una situación protegida",
+       "desde": "2027-01-04"
+      },
+      "protegido": true,
+      "metasNumericas": false,
+      "alergias": [],
+      "presupuesto": 40000,
+      "miembros": [],
+      "avisos": 1,
+      "dueno": "c-z3x8gf1p4pu4h"
+     },
+     "errores": []
+    },
+    "5BA": {
+     "orden": "BA",
+     "s0": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 10
+     },
+     "pestanas": {
+      "P1": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "lactancia",
+       "etapaConf": {
+        "estado": "pendiente",
+        "tipo": "etapa",
+        "valores": [
+         {
+          "v": "",
+          "de": "otra versión"
+         },
+         {
+          "v": "lactancia",
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión indica una situación protegida",
+        "desde": "2027-01-04"
+       },
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-f05msnlkme9"
+      },
+      "P2": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "lactancia",
+       "etapaConf": {
+        "estado": "pendiente",
+        "tipo": "etapa",
+        "valores": [
+         {
+          "v": "",
+          "de": "otra versión"
+         },
+         {
+          "v": "lactancia",
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión indica una situación protegida",
+        "desde": "2027-01-04"
+       },
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-f05msnlkme9"
+      }
+     },
+     "recarga": {
+      "P1": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "lactancia",
+       "etapaConf": {
+        "estado": "pendiente",
+        "tipo": "etapa",
+        "valores": [
+         {
+          "v": "",
+          "de": "otra versión"
+         },
+         {
+          "v": "lactancia",
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión indica una situación protegida",
+        "desde": "2027-01-04"
+       },
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-f05msnlkme9"
+      },
+      "P2": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "lactancia",
+       "etapaConf": {
+        "estado": "pendiente",
+        "tipo": "etapa",
+        "valores": [
+         {
+          "v": "",
+          "de": "otra versión"
+         },
+         {
+          "v": "lactancia",
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión indica una situación protegida",
+        "desde": "2027-01-04"
+       },
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-f05msnlkme9"
+      }
+     },
+     "s3": {
+      "ok": true,
+      "bajadas": 10,
+      "subidas": 0
+     },
+     "tercero": {
+      "edad": 30,
+      "edadConf": null,
+      "etapa": "lactancia",
+      "etapaConf": {
+       "estado": "pendiente",
+       "tipo": "etapa",
+       "valores": [
+        {
+         "v": "",
+         "de": "otra versión"
+        },
+        {
+         "v": "lactancia",
+         "de": "una versión"
+        }
+       ],
+       "protege": true,
+       "motivo": "una versión indica una situación protegida",
+       "desde": "2027-01-04"
+      },
+      "protegido": true,
+      "metasNumericas": false,
+      "alergias": [],
+      "presupuesto": 40000,
+      "miembros": [],
+      "avisos": 1,
+      "dueno": "c-f05msnlkme9"
+     },
+     "errores": []
+    },
+    "6AB": {
+     "orden": "AB",
+     "s0": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 10
+     },
+     "pestanas": {
+      "P1": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [
+        "leche",
+        "maní"
+       ],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 0,
+       "dueno": "c-1xk5kfe1qxowyk"
+      },
+      "P2": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [
+        "leche",
+        "maní"
+       ],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 0,
+       "dueno": "c-1xk5kfe1qxowyk"
+      }
+     },
+     "recarga": {
+      "P1": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [
+        "leche",
+        "maní"
+       ],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 0,
+       "dueno": "c-1xk5kfe1qxowyk"
+      },
+      "P2": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [
+        "leche",
+        "maní"
+       ],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 0,
+       "dueno": "c-1xk5kfe1qxowyk"
+      }
+     },
+     "s3": {
+      "ok": true,
+      "bajadas": 10,
+      "subidas": 0
+     },
+     "tercero": {
+      "edad": 30,
+      "edadConf": null,
+      "etapa": "",
+      "etapaConf": null,
+      "protegido": false,
+      "metasNumericas": true,
+      "alergias": [
+       "leche",
+       "maní"
+      ],
+      "presupuesto": 40000,
+      "miembros": [],
+      "avisos": 0,
+      "dueno": "c-1xk5kfe1qxowyk"
+     },
+     "errores": []
+    },
+    "6BA": {
+     "orden": "BA",
+     "s0": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 10
+     },
+     "pestanas": {
+      "P1": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [
+        "leche",
+        "maní"
+       ],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 0,
+       "dueno": "c-59wnb514zubi7"
+      },
+      "P2": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [
+        "leche",
+        "maní"
+       ],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 0,
+       "dueno": "c-59wnb514zubi7"
+      }
+     },
+     "recarga": {
+      "P1": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [
+        "leche",
+        "maní"
+       ],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 0,
+       "dueno": "c-59wnb514zubi7"
+      },
+      "P2": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [
+        "leche",
+        "maní"
+       ],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 0,
+       "dueno": "c-59wnb514zubi7"
+      }
+     },
+     "s3": {
+      "ok": true,
+      "bajadas": 10,
+      "subidas": 0
+     },
+     "tercero": {
+      "edad": 30,
+      "edadConf": null,
+      "etapa": "",
+      "etapaConf": null,
+      "protegido": false,
+      "metasNumericas": true,
+      "alergias": [
+       "leche",
+       "maní"
+      ],
+      "presupuesto": 40000,
+      "miembros": [],
+      "avisos": 0,
+      "dueno": "c-59wnb514zubi7"
+     },
+     "errores": []
+    },
+    "7AB": {
+     "orden": "AB",
+     "s0": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 10
+     },
+     "pestanas": {
+      "P1": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [
+        {
+         "id": "qa-m1",
+         "edad": 10,
+         "alergias": [
+          "huevo"
+         ],
+         "edadConf": null,
+         "protegido": true
+        }
+       ],
+       "avisos": 0,
+       "dueno": "c-1eo8jai1t11t58"
+      },
+      "P2": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [
+        {
+         "id": "qa-m1",
+         "edad": 10,
+         "alergias": [
+          "huevo"
+         ],
+         "edadConf": null,
+         "protegido": true
+        }
+       ],
+       "avisos": 0,
+       "dueno": "c-1eo8jai1t11t58"
+      }
+     },
+     "recarga": {
+      "P1": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [
+        {
+         "id": "qa-m1",
+         "edad": 10,
+         "alergias": [
+          "huevo"
+         ],
+         "edadConf": null,
+         "protegido": true
+        }
+       ],
+       "avisos": 0,
+       "dueno": "c-1eo8jai1t11t58"
+      },
+      "P2": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [
+        {
+         "id": "qa-m1",
+         "edad": 10,
+         "alergias": [
+          "huevo"
+         ],
+         "edadConf": null,
+         "protegido": true
+        }
+       ],
+       "avisos": 0,
+       "dueno": "c-1eo8jai1t11t58"
+      }
+     },
+     "s3": {
+      "ok": true,
+      "bajadas": 10,
+      "subidas": 0
+     },
+     "tercero": {
+      "edad": 30,
+      "edadConf": null,
+      "etapa": "",
+      "etapaConf": null,
+      "protegido": false,
+      "metasNumericas": true,
+      "alergias": [],
+      "presupuesto": 40000,
+      "miembros": [
+       {
+        "id": "qa-m1",
+        "edad": 10,
+        "alergias": [
+         "huevo"
+        ],
+        "edadConf": null,
+        "protegido": true
+       }
+      ],
+      "avisos": 0,
+      "dueno": "c-1eo8jai1t11t58"
+     },
+     "errores": []
+    },
+    "7BA": {
+     "orden": "BA",
+     "s0": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 10
+     },
+     "pestanas": {
+      "P1": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [
+        {
+         "id": "qa-m1",
+         "edad": 10,
+         "alergias": [
+          "huevo"
+         ],
+         "edadConf": null,
+         "protegido": true
+        }
+       ],
+       "avisos": 0,
+       "dueno": "c-luez4815wce8m"
+      },
+      "P2": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [
+        {
+         "id": "qa-m1",
+         "edad": 10,
+         "alergias": [
+          "huevo"
+         ],
+         "edadConf": null,
+         "protegido": true
+        }
+       ],
+       "avisos": 0,
+       "dueno": "c-luez4815wce8m"
+      }
+     },
+     "recarga": {
+      "P1": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [
+        {
+         "id": "qa-m1",
+         "edad": 10,
+         "alergias": [
+          "huevo"
+         ],
+         "edadConf": null,
+         "protegido": true
+        }
+       ],
+       "avisos": 0,
+       "dueno": "c-luez4815wce8m"
+      },
+      "P2": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [
+        {
+         "id": "qa-m1",
+         "edad": 10,
+         "alergias": [
+          "huevo"
+         ],
+         "edadConf": null,
+         "protegido": true
+        }
+       ],
+       "avisos": 0,
+       "dueno": "c-luez4815wce8m"
+      }
+     },
+     "s3": {
+      "ok": true,
+      "bajadas": 10,
+      "subidas": 0
+     },
+     "tercero": {
+      "edad": 30,
+      "edadConf": null,
+      "etapa": "",
+      "etapaConf": null,
+      "protegido": false,
+      "metasNumericas": true,
+      "alergias": [],
+      "presupuesto": 40000,
+      "miembros": [
+       {
+        "id": "qa-m1",
+        "edad": 10,
+        "alergias": [
+         "huevo"
+        ],
+        "edadConf": null,
+        "protegido": true
+       }
+      ],
+      "avisos": 0,
+      "dueno": "c-luez4815wce8m"
+     },
+     "errores": []
+    },
+    "8AB": {
+     "orden": "AB",
+     "s0": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 10
+     },
+     "pestanas": {
+      "P1": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [
+        {
+         "id": "qa-m1",
+         "edad": 9,
+         "alergias": [
+          "maní"
+         ],
+         "edadConf": null,
+         "protegido": true
+        }
+       ],
+       "avisos": 1,
+       "dueno": "c-1ek4g01sa961z"
+      },
+      "P2": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [
+        {
+         "id": "qa-m1",
+         "edad": 9,
+         "alergias": [
+          "maní"
+         ],
+         "edadConf": null,
+         "protegido": true
+        }
+       ],
+       "avisos": 1,
+       "dueno": "c-1ek4g01sa961z"
+      }
+     },
+     "recarga": {
+      "P1": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [
+        {
+         "id": "qa-m1",
+         "edad": 9,
+         "alergias": [
+          "maní"
+         ],
+         "edadConf": null,
+         "protegido": true
+        }
+       ],
+       "avisos": 1,
+       "dueno": "c-1ek4g01sa961z"
+      },
+      "P2": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [
+        {
+         "id": "qa-m1",
+         "edad": 9,
+         "alergias": [
+          "maní"
+         ],
+         "edadConf": null,
+         "protegido": true
+        }
+       ],
+       "avisos": 1,
+       "dueno": "c-1ek4g01sa961z"
+      }
+     },
+     "s3": {
+      "ok": true,
+      "bajadas": 10,
+      "subidas": 0
+     },
+     "tercero": {
+      "edad": 30,
+      "edadConf": null,
+      "etapa": "",
+      "etapaConf": null,
+      "protegido": false,
+      "metasNumericas": true,
+      "alergias": [],
+      "presupuesto": 40000,
+      "miembros": [
+       {
+        "id": "qa-m1",
+        "edad": 9,
+        "alergias": [
+         "maní"
+        ],
+        "edadConf": null,
+        "protegido": true
+       }
+      ],
+      "avisos": 1,
+      "dueno": "c-1ek4g01sa961z"
+     },
+     "errores": []
+    },
+    "8BA": {
+     "orden": "BA",
+     "s0": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 10
+     },
+     "pestanas": {
+      "P1": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [
+        {
+         "id": "qa-m1",
+         "edad": 9,
+         "alergias": [
+          "maní"
+         ],
+         "edadConf": null,
+         "protegido": true
+        }
+       ],
+       "avisos": 1,
+       "dueno": "c-1b173jy1ewlp9k"
+      },
+      "P2": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [
+        {
+         "id": "qa-m1",
+         "edad": 9,
+         "alergias": [
+          "maní"
+         ],
+         "edadConf": null,
+         "protegido": true
+        }
+       ],
+       "avisos": 1,
+       "dueno": "c-1b173jy1ewlp9k"
+      }
+     },
+     "recarga": {
+      "P1": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [
+        {
+         "id": "qa-m1",
+         "edad": 9,
+         "alergias": [
+          "maní"
+         ],
+         "edadConf": null,
+         "protegido": true
+        }
+       ],
+       "avisos": 1,
+       "dueno": "c-1b173jy1ewlp9k"
+      },
+      "P2": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": false,
+       "metasNumericas": true,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [
+        {
+         "id": "qa-m1",
+         "edad": 9,
+         "alergias": [
+          "maní"
+         ],
+         "edadConf": null,
+         "protegido": true
+        }
+       ],
+       "avisos": 1,
+       "dueno": "c-1b173jy1ewlp9k"
+      }
+     },
+     "s3": {
+      "ok": true,
+      "bajadas": 10,
+      "subidas": 0
+     },
+     "tercero": {
+      "edad": 30,
+      "edadConf": null,
+      "etapa": "",
+      "etapaConf": null,
+      "protegido": false,
+      "metasNumericas": true,
+      "alergias": [],
+      "presupuesto": 40000,
+      "miembros": [
+       {
+        "id": "qa-m1",
+        "edad": 9,
+        "alergias": [
+         "maní"
+        ],
+        "edadConf": null,
+        "protegido": true
+       }
+      ],
+      "avisos": 1,
+      "dueno": "c-1b173jy1ewlp9k"
+     },
+     "errores": []
+    },
+    "9AB": {
+     "orden": "AB",
+     "s0": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 10
+     },
+     "pestanas": {
+      "P1": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "embarazo",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [
+        "kiwi"
+       ],
+       "presupuesto": 55000,
+       "miembros": [],
+       "avisos": 0,
+       "dueno": "c-1y9uplt16emy53"
+      },
+      "P2": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "embarazo",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [
+        "kiwi"
+       ],
+       "presupuesto": 55000,
+       "miembros": [],
+       "avisos": 0,
+       "dueno": "c-1y9uplt16emy53"
+      }
+     },
+     "recarga": {
+      "P1": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "embarazo",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [
+        "kiwi"
+       ],
+       "presupuesto": 55000,
+       "miembros": [],
+       "avisos": 0,
+       "dueno": "c-1y9uplt16emy53"
+      },
+      "P2": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "embarazo",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [
+        "kiwi"
+       ],
+       "presupuesto": 55000,
+       "miembros": [],
+       "avisos": 0,
+       "dueno": "c-1y9uplt16emy53"
+      }
+     },
+     "s3": {
+      "ok": true,
+      "bajadas": 10,
+      "subidas": 0
+     },
+     "tercero": {
+      "edad": 30,
+      "edadConf": null,
+      "etapa": "embarazo",
+      "etapaConf": null,
+      "protegido": true,
+      "metasNumericas": false,
+      "alergias": [
+       "kiwi"
+      ],
+      "presupuesto": 55000,
+      "miembros": [],
+      "avisos": 0,
+      "dueno": "c-1y9uplt16emy53"
+     },
+     "errores": []
+    },
+    "9BA": {
+     "orden": "BA",
+     "s0": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 10
+     },
+     "pestanas": {
+      "P1": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "embarazo",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [
+        "kiwi"
+       ],
+       "presupuesto": 55000,
+       "miembros": [],
+       "avisos": 0,
+       "dueno": "c-nsaigj1x86ih1"
+      },
+      "P2": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "embarazo",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [
+        "kiwi"
+       ],
+       "presupuesto": 55000,
+       "miembros": [],
+       "avisos": 0,
+       "dueno": "c-nsaigj1x86ih1"
+      }
+     },
+     "recarga": {
+      "P1": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "embarazo",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [
+        "kiwi"
+       ],
+       "presupuesto": 55000,
+       "miembros": [],
+       "avisos": 0,
+       "dueno": "c-nsaigj1x86ih1"
+      },
+      "P2": {
+       "edad": 30,
+       "edadConf": null,
+       "etapa": "embarazo",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [
+        "kiwi"
+       ],
+       "presupuesto": 55000,
+       "miembros": [],
+       "avisos": 0,
+       "dueno": "c-nsaigj1x86ih1"
+      }
+     },
+     "s3": {
+      "ok": true,
+      "bajadas": 10,
+      "subidas": 0
+     },
+     "tercero": {
+      "edad": 30,
+      "edadConf": null,
+      "etapa": "embarazo",
+      "etapaConf": null,
+      "protegido": true,
+      "metasNumericas": false,
+      "alergias": [
+       "kiwi"
+      ],
+      "presupuesto": 55000,
+      "miembros": [],
+      "avisos": 0,
+      "dueno": "c-nsaigj1x86ih1"
+     },
+     "errores": []
+    },
+    "10AB": {
+     "orden": "AB",
+     "s0": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 10
+     },
+     "pestanas": {
+      "P1": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 12,
+          "de": "una versión"
+         },
+         {
+          "v": 30,
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-92kyet1ldna1n"
+      },
+      "P2": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 12,
+          "de": "una versión"
+         },
+         {
+          "v": 30,
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-92kyet1ldna1n"
+      }
+     },
+     "recarga": {
+      "P1": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 12,
+          "de": "una versión"
+         },
+         {
+          "v": 30,
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-92kyet1ldna1n"
+      },
+      "P2": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 12,
+          "de": "una versión"
+         },
+         {
+          "v": 30,
+          "de": "otra versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-92kyet1ldna1n"
+      }
+     },
+     "s3": {
+      "ok": true,
+      "bajadas": 10,
+      "subidas": 0
+     },
+     "tercero": {
+      "edad": null,
+      "edadConf": {
+       "estado": "pendiente",
+       "tipo": "edad",
+       "valores": [
+        {
+         "v": 12,
+         "de": "una versión"
+        },
+        {
+         "v": 30,
+         "de": "otra versión"
+        }
+       ],
+       "protege": true,
+       "motivo": "una versión dice que es menor de 18 años",
+       "desde": "2027-01-04"
+      },
+      "etapa": "",
+      "etapaConf": null,
+      "protegido": true,
+      "metasNumericas": false,
+      "alergias": [],
+      "presupuesto": 40000,
+      "miembros": [],
+      "avisos": 1,
+      "dueno": "c-92kyet1ldna1n"
+     },
+     "errores": []
+    },
+    "10BA": {
+     "orden": "BA",
+     "s0": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 10
+     },
+     "pestanas": {
+      "P1": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 12,
+          "de": "otra versión"
+         },
+         {
+          "v": 30,
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-qx47ik157jb9u"
+      },
+      "P2": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 12,
+          "de": "otra versión"
+         },
+         {
+          "v": 30,
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-qx47ik157jb9u"
+      }
+     },
+     "recarga": {
+      "P1": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 12,
+          "de": "otra versión"
+         },
+         {
+          "v": 30,
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-qx47ik157jb9u"
+      },
+      "P2": {
+       "edad": null,
+       "edadConf": {
+        "estado": "pendiente",
+        "tipo": "edad",
+        "valores": [
+         {
+          "v": 12,
+          "de": "otra versión"
+         },
+         {
+          "v": 30,
+          "de": "una versión"
+         }
+        ],
+        "protege": true,
+        "motivo": "una versión dice que es menor de 18 años",
+        "desde": "2027-01-04"
+       },
+       "etapa": "",
+       "etapaConf": null,
+       "protegido": true,
+       "metasNumericas": false,
+       "alergias": [],
+       "presupuesto": 40000,
+       "miembros": [],
+       "avisos": 1,
+       "dueno": "c-qx47ik157jb9u"
+      }
+     },
+     "s3": {
+      "ok": true,
+      "bajadas": 10,
+      "subidas": 0
+     },
+     "tercero": {
+      "edad": null,
+      "edadConf": {
+       "estado": "pendiente",
+       "tipo": "edad",
+       "valores": [
+        {
+         "v": 12,
+         "de": "otra versión"
+        },
+        {
+         "v": 30,
+         "de": "una versión"
+        }
+       ],
+       "protege": true,
+       "motivo": "una versión dice que es menor de 18 años",
+       "desde": "2027-01-04"
+      },
+      "etapa": "",
+      "etapaConf": null,
+      "protegido": true,
+      "metasNumericas": false,
+      "alergias": [],
+      "presupuesto": 40000,
+      "miembros": [],
+      "avisos": 1,
+      "dueno": "c-qx47ik157jb9u"
+     },
+     "errores": []
+    }
+   },
+   "ms": 124297
+  }
+ ]
+}

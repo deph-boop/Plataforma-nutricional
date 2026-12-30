@@ -202,6 +202,41 @@ export default h => {
           return {ok: cu.a.some(c=>/qa22-r1/.test(c)) && cu.b.length===0 && cu.bm.length===0 && cu.c.some(c=>/qa22-r1/.test(c))
             && !f1.A.includes("qa22-r1") && !f1.B.includes("qa22-r1") && !f1.int.some(c=>/qa22-r1/.test(c)) && !f2.A.includes("qa22-r1") && !f2.B.includes("qa22-r1") && f2.B.includes("qa22-r2"), det: r}; }
         finally{ await cierra(D.A, D.B); } });
+    // ───────── regresiones encontradas por la regresión completa de esta ronda (TAB-R9 caso 8 y CUA-R8 «reemplazada») ─────────
+    await paso(cs, "AUD11.B10h (R22-AUD-10, unión que CONSERVA) la pestaña borra el integrante m1 (acto de borrado anotado) y otra le agrega una alergia nueva (maní): la unión lo conserva con «maní» y, SOLO al aplicarla, cancela ESE acto (identidad del acto); una unión calculada y no aplicada no cancela nada; un borrado posterior (acto nuevo) no lo toca una unión que no lo vio",
+      async ()=>{ const E = await abre(nav, base); await prep(E.pag);
+        try{ const r = await E.pag.evaluate(()=>{ __limpia22(); const J = x => JSON.stringify(x), cod0 = SYNC.codigo, est0 = J(SYNC.est || {}), tum0 = J(SYNC.tum || {}), mi0 = J(S.prefs.miembros || []);
+            const m1 = {id:"qa22-m1", edad:10, alergias:["huevo"], edadConf:null, protegido:true};
+            try{ S.prefs.miembros = [m1]; const base = JSON.parse(J(S.prefs)), recs = descompone("prefs", base), c = Object.keys(recs).find(k=>/qa22-m1/.test(k));
+              SYNC.codigo = "qa22-codigo-sintetico"; SYNC.est = SYNC.est || {}; SYNC.est.prefs = {}; Object.keys(recs).forEach(k=>{ SYNC.est.prefs[k] = [hashTxt(J(recs[k])), 1, "qa22"]; });
+              SYNC.tum = SYNC.tum || {}; SYNC.tum.prefs = {}; VISTO_LOCAL.prefs = new Set(Object.keys(recs));
+              S.prefs.miembros = []; const a = anotaIntencionBorrado("prefs"), ops0 = ((intencionesBorrado("prefs")[c] || {}).ops || []).slice();
+              const suyo = JSON.parse(J(base)); suyo.miembros = [Object.assign({}, m1, {alergias:["maní"]})];
+              const sinAplicar = uneTresVias("prefs", base, JSON.parse(J(S.prefs)), suyo); const tras0 = ((intencionesBorrado("prefs")[c] || {}).ops || []).slice();
+              const res = uneTresVias("prefs", base, JSON.parse(J(S.prefs)), suyo); aplicaDePestana("prefs", res);
+              const tras1 = ((intencionesBorrado("prefs")[c] || {}).ops || []).slice(), miembro = (S.prefs.miembros || []).find(x=>x.id==="qa22-m1") || null;
+              S.prefs.miembros = []; const a2 = anotaIntencionBorrado("prefs"), ops2 = ((intencionesBorrado("prefs")[c] || {}).ops || []).slice();
+              aplicaDePestana("prefs", JSON.parse(J(S.prefs))); const tras2 = ((intencionesBorrado("prefs")[c] || {}).ops || []).slice();
+              return {c, a, ops0, sinAplicarConserva: (sinAplicar.miembros || []).some(x=>x.id==="qa22-m1"), tras0, tras1, alergias: miembro && miembro.alergias, a2, ops2, tras2}; }
+            finally { SYNC.codigo = cod0; SYNC.est = JSON.parse(est0); SYNC.tum = JSON.parse(tum0); S.prefs.miembros = JSON.parse(mi0); __limpia22(); } });
+          act.B10h = r; const J = x => JSON.stringify(x);
+          return {ok: !!r.c && r.ops0.length===1 && r.sinAplicarConserva && J(r.tras0)===J(r.ops0) && r.tras1.length===0 && !!r.alergias && r.alergias.includes("maní")
+            && r.ops2.length===1 && r.ops2[0]!==r.ops0[0] && J(r.tras2)===J(r.ops2), det: r}; }
+        finally{ await cierra(E); } });
+    await paso(cs, "AUD11.B10i (R22-AUD-10, cuarentena) un lugar del plan que sale por la CUARENTENA (no cumple una restricción) no es un borrado de la persona: no deja acto de borrado (la cuarentena lleva su propio registro); control: borrar a mano otro lugar sí lo deja",
+      async ()=>{ const E = await abre(nav, base); await prep(E.pag);
+        try{ const r = await E.pag.evaluate(()=>{ __limpia22(); const J = x => JSON.stringify(x), cod0 = SYNC.codigo, est0 = J(SYNC.est || {}), plan0 = J(S.plan || {}), q0 = J(leeCuarentena());
+            try{ S.plan = {"2|Almuerzo": {rec:"qa22-r1", porciones:1}, "3|Almuerzo": {rec:"qa22-r2", porciones:1}}; const recs = descompone("plan", S.plan);
+              SYNC.codigo = "qa22-codigo-sintetico"; SYNC.est = SYNC.est || {}; SYNC.est.plan = {}; Object.keys(recs).forEach(k=>{ SYNC.est.plan[k] = [hashTxt(J(recs[k])), 1, "qa22"]; });
+              VISTO_LOCAL.plan = new Set(Object.keys(recs));
+              const q = leeCuarentena(); q["2|Almuerzo"] = {x: S.plan["2|Almuerzo"], nombre:"Receta QA22 r1", motivo:"QA22: no cumple", fecha: hoyISO(), codigo: SYNC.codigo, estado:"pendiente"}; guardaCuarentena(q);
+              delete S.plan["2|Almuerzo"]; const a = anotaIntencionBorrado("plan"), i1 = Object.keys(intencionesBorrado("plan"));
+              delete S.plan["3|Almuerzo"]; const b = anotaIntencionBorrado("plan"), i2 = Object.keys(intencionesBorrado("plan"));
+              return {a, i1, b, i2}; }
+            finally { SYNC.codigo = cod0; SYNC.est = JSON.parse(est0); S.plan = JSON.parse(plan0); guardaCuarentena(JSON.parse(q0)); __limpia22(); } });
+          act.B10i = r;
+          return {ok: !r.i1.includes("p:2|Almuerzo") && !r.i2.includes("p:2|Almuerzo") && r.i2.includes("p:3|Almuerzo"), det: r}; }
+        finally{ await cierra(E); } });
     return {checks: cs, actual: act};
   }};
 };

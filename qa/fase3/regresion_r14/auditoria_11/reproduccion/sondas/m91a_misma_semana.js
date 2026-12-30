@@ -1,0 +1,22 @@
+// ¿Qué de la compra estimada cambia de un día a otro DENTRO de la misma semana? (para M91a: la clave sin el día civil)
+const RD = Date.now.bind(Date); let OFF = 0; Date.now = () => RD() + OFF;
+const AR = "qa22-ar91"; __adulto(); S.prefs.franjas = ["Almuerzo"]; S.prefs.alergias = []; S.prefs.miembros = []; if(typeof sincronizaHogar==="function") sincronizaHogar();
+S.alimentos = S.alimentos.filter(x=>x.id!==AR).concat({id:AR, nombre:"Arroz QA22 granel", cat:"Cereales", kcal:360, prot:7, carb:78, gras:1});
+S.recetas = S.recetas.filter(r=>r.id!=="qa22-r91").concat({id:"qa22-r91", nombre:"Arroz QA22 noventa", porciones:1, ing:[{alim:AR, g:400}], pasos:["Cocer."], franja:["Almuerzo"]});
+const hoy = hoyISO(), man = (()=>{ OFF = 86400000; const x = hoyISO(); OFF = 0; return x; })();
+const out = {hoy, man, lunes: lunesISO(FECHA), lunesMan: (()=>{ OFF = 86400000; const x = lunesISO(FECHA); OFF = 0; return x; })()};
+const plan = {}; for(let d = 0; d < 7; d++) plan[d + "|Almuerzo"] = {rec:"qa22-r91", porciones:1}; S.plan = plan; S.despensa = [];
+const caso = (nm, precios, desp) => { S.precios = S.precios.filter(p=>p.alim!==AR).concat(precios); S.despensa = desp || []; guardar("plan","recetas","alimentos","precios","despensa","prefs");
+  COMPRA_MEMO = null; OFF = 0; const a = compraEstimadaSemana(); COMPRA_MEMO = null; OFF = 86400000; const b = compraEstimadaSemana(); OFF = 0; COMPRA_MEMO = null;
+  out[nm] = {hoy: a, man: b, cambia: JSON.stringify(a)!==JSON.stringify(b)}; };
+caso("granelOfertaHastaHoy", [{id:"qa22-p91a", alim:AR, tienda:"Jumbo", tipo:"pag", precio:200, cant:100, unidad:"g", fecha:hoy}, {id:"qa22-p91b", alim:AR, tienda:"Jumbo", tipo:"ref", precio:5000, cant:5, unidad:"kg", fecha:hoy, oferta:true, hasta:hoy}]);
+caso("granelSinOferta", [{id:"qa22-p91a", alim:AR, tienda:"Jumbo", tipo:"pag", precio:200, cant:100, unidad:"g", fecha:hoy}, {id:"qa22-p91b", alim:AR, tienda:"Jumbo", tipo:"ref", precio:5000, cant:5, unidad:"kg", fecha:hoy}]);
+caso("granel60dias", [{id:"qa22-p91a", alim:AR, tienda:"Jumbo", tipo:"pag", precio:200, cant:100, unidad:"g", fecha:hoy}, {id:"qa22-p91b", alim:AR, tienda:"Jumbo", tipo:"ref", precio:5000, cant:5, unidad:"kg", fecha:fechaMenos(hoy, 60)}]);
+caso("loteVenceHoy", [{id:"qa22-p91a", alim:AR, tienda:"Jumbo", tipo:"pag", precio:200, cant:100, unidad:"g", fecha:hoy}], [{id:"qa22-L91", nombre:"Arroz QA22 lote", alim:AR, cantidad:1000, unidad:"g", fecha:hoy, compra:hoy, verificado:true, lugar:"despensa", vence: hoy}]);
+caso("precioViejo", [{id:"qa22-p91a", alim:AR, tienda:"Jumbo", tipo:"pag", precio:200, cant:100, unidad:"g", fecha:fechaMenos(hoy, 90)}]);
+caso("sobraAlimVenceHoy", [{id:"qa22-p91a", alim:AR, tienda:"Jumbo", tipo:"pag", precio:200, cant:100, unidad:"g", fecha:hoy}], [{id:"qa22-S91", tipo:"sobra", nombre:"Sobra QA22 arroz", alim:AR, cantidad:1000, unidad:"g", fecha:hoy, compra:hoy, verificado:true, lugar:"refri", vence: hoy, origen:"sobra"}]);
+caso("sobraAlimVenceMan", [{id:"qa22-p91a", alim:AR, tienda:"Jumbo", tipo:"pag", precio:200, cant:100, unidad:"g", fecha:hoy}], [{id:"qa22-S92", tipo:"sobra", nombre:"Sobra QA22 arroz", alim:AR, cantidad:1000, unidad:"g", fecha:hoy, compra:hoy, verificado:true, lugar:"refri", vence: man, origen:"sobra"}]);
+caso("sobraRecVenceHoy", [{id:"qa22-p91a", alim:AR, tienda:"Jumbo", tipo:"pag", precio:200, cant:100, unidad:"g", fecha:hoy}], [{id:"qa22-S93", tipo:"sobra", rec:"qa22-r91", nombre:"Sobra: Arroz QA22 noventa", porciones:3, cantidad:3, unidad:"porción(es)", lugar:"refri", vence: hoy, fecha: hoy, origen:"sobra"}]);
+caso("loteVenceMan", [{id:"qa22-p91a", alim:AR, tienda:"Jumbo", tipo:"pag", precio:200, cant:100, unidad:"g", fecha:hoy}], [{id:"qa22-L92", nombre:"Arroz QA22 lote", alim:AR, cantidad:1000, unidad:"g", fecha:hoy, compra:hoy, verificado:true, lugar:"despensa", vence: man}]);
+caso("precio59", [{id:"qa22-p91a", alim:AR, tienda:"Jumbo", tipo:"pag", precio:200, cant:100, unidad:"g", fecha:fechaMenos(hoy, 60)}]);
+S.plan = {}; guardar("plan"); Date.now = RD; return out;
