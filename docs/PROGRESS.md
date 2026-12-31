@@ -1,6 +1,6 @@
 # Progreso
 
-## Estado actual (2026-12-30) — QA FASE 3 · 14.ª RONDA: ESTABILIZACIÓN DE RAÍZ (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+## Estado actual (2026-12-31) — QA FASE 3 · 14.ª RONDA: ESTABILIZACIÓN DE RAÍZ (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
 - Mandato del propietario sobre `1ca00aa` + `5f4ea17`. El texto de la auditoría R13-AUD-01..10 no venía; se mapeó por
   bloques (es un supuesto, ver docs/RONDA14_REGISTRO.md §0).
 - `qa/fase3/ronda14.mjs`, 6 grupos, 101 verificaciones:
@@ -224,9 +224,54 @@
     - auditoría independiente (auditoría 12);
     - decisiones D-R22-01 … 03, S-R22-01 y D-R21-01 … 07;
     - validaciones externas NOT_RUN: Safari, teléfonos, lectores de pantalla, D1 real y revisión competente.
+- **Auditoría 12** (mandato de estabilización, 2026-12-31). Versión auditada: `6b12c20` (HTML `0bb3de5f…`, r14). Hallazgos
+  R23-AUD-01 … 12, con el texto completo del mandato (registro §19). Grupos `AUD12A-R23` … `AUD12F-R23` y `SWR-R23`, en
+  `qa/fase3/r14/40_auditoria12a.mjs` … `46_auditoria12g.mjs`.
+  - HTML final `19d1f961…` (commit `961ea72`, versión `2026-12-31-r15` en el HTML y en el service worker). Antes y después, con los
+    mismos archivos de prueba (`6b12c20` → final): AUD12A 3/14 → 14/14 · AUD12B 2/11 → 11/11 · AUD12C 2/6 → 6/6 (y C5f, escrita
+    al cerrar: 2/7 → 7/7) · AUD12D 4/10 → 10/10 · AUD12E 4/6 → 6/6 · AUD12F 5/22 → 22/22 · SWR-R23 1/7 → 7/7. Las cuentas incluyen
+    las comprobaciones de higiene. Después de la regresión, por los sobrevivientes de mutación, se agregaron A2d y A2e (AUD12A 16/16),
+    B1k y B1l (AUD12B 13/13) y D6h, D6i y D6j (AUD12D 13/13); en `6b12c20`: 3/16, 2/13 y 4/13.
+  - Estado:
+    - CERRADO en el entorno de prueba: 01, 02, 03, 04, 05, 08, 09, 10 y 11;
+    - **PARCIAL:** 06 (P0: quedan dos ventanas más estrechas entre pestañas; arreglarlas necesita Web Locks o IndexedDB) y 07 (P1:
+      Explorar cerrado; en Mis recetas, −2 porciones dan −50 kcal por porción, R23-NEW-13);
+    - PENDIENTE EXTERNO: 12 (despliegue real prohibido; Safari/iOS y teléfonos), y partes de 01, 03 y 10.
+  - **Seguridad alimentaria:**
+    - una negación no borra un alérgeno ya usado ni uno opcional;
+    - el nombre de la receta no cuenta como ingrediente declarado;
+    - «la pasta de choclo» vale solo si está declarada o se formó antes;
+    - un producto nombrado en los pasos y no declarado («choclo cremoso») queda sin confirmar.
+  - **Lotes:** los gramos por unidad de cada evento quedan fijos al registrarlo; cambiar el alimento después no cambia lo ya consumido.
+  - **Dinero y nutrientes:**
+    - la ventana del menú se revalida con una huella de todo lo que cambia la decisión, y se prepara en una copia;
+    - un ingrediente sin precio de la lista «no se cobra» o de menos de 3 g deja el total exacto en NULL y muestra «≥» (38 recetas;
+      D-R22-01 sigue con el propietario);
+    - las macros se informan por dimensión: un dato que falta no es 0.
+  - **Sincronización:**
+    - la marca de fallo se suelta solo si su registro sigue ahí después de quitar el sello;
+    - una restauración se guarda en etapas y no se sella antes de que el dato quede guardado;
+    - una copia con una lápida que aún no llega queda «por revisar» (R23-NEW-08).
+  - **Conteo:** `conteo_por_id.mjs` reproduce NOT_RUN 13 y BLOCKED 8 con los IDs del mandato.
+  - **Defectos míos:** R23-NEW-01 … 18 (registro §19.8). Dos fallas de la app aparecieron en la ronda y se corrigieron antes de
+    entregar: una regresión propia del Bloque A (AUD10I.18n) y R23-NEW-08 (la corrección R22-NEW-09 no cubría una lápida que aún no llegaba).
+    R23-NEW-14 (tres pruebas de pytest a las que les faltaba `nutDato`) lo encontró la regresión. R23-NEW-12 (un cuelgue de SWR-R23)
+    sigue sin causa.
+  - Regresión, una pasada sobre el HTML final:
+    - por ID: PASS 1.925 · FAIL 2 (C01 y C02) · NOT_RUN 13 · BLOCKED 8 · NO_APLICA 5 · AUSENTE 1 (1.954 = 1.873 + 81 nuevas);
+    - 0 de PASS a FAIL frente a la tercera pasada de la auditoría 11;
+    - pytest: 90/3 en la primera corrida; después de R23-NEW-14, 93 PASS y 1 omitida.
+  - Mutantes: tres corridas conservadas sobre el HTML final. Primera: 84 mutantes, 73 detectados, 11 sobreviven, 0 errores, 0 que no aplican. Seis de los 11 no eran equivalentes (faltaba una prueba): M124b, M124c, M123d (con alergia a leche aprobaba «Sirve la crema…» en «Sopa con crema de zanahoria»), M126b, M126c y M109c. Se escribieron A2d, A2e, B1k, B1l, D6h, D6i y D6j, y la segunda y la tercera corrida los detectan. Al final: 86 mutantes (2 combinados nuevos), 81 detectados, 5 sobreviven, los mismos de la auditoría 11 (M109d, M111b, M111d, M91a y M94b), con su alcance en el registro §19.6. M110a lo detecta B10o. M126g se detecta, pero no es informativo
+  - Rendimiento: la misma sonda PX10, base `6b12c20` y final alternadas, 5 corridas de cada una, solas. No hay una mejora ni un retroceso que se pueda afirmar: la variación entre corridas de la misma versión es mayor que las diferencias (Explorar en frío p50 1.535 → 1.443 ms; semana de 7 integrantes 5.495 → 5.806 ms). Queda para volver a medir la cola de Explorar tras un guardado que sí lo afecta (p95 1.674 → 2.175 ms, mediana casi igual). HTML 1.350.071 bytes (64,38 % de 2 MiB, +33.878); los datos incrustados no cambiaron. La primera corrida se cortó por un reinicio del contenedor y se conserva aparte
+  - **Pendiente:**
+    - auditoría independiente (auditoría 13);
+    - R23-AUD-06 (ventanas residuales) y R23-NEW-13 (porciones en Mis recetas);
+    - decisiones D-R22-01 … 03, D-R21-03 y revisión profesional de frescos;
+    - validaciones externas NOT_RUN: Safari, teléfonos, lectores de pantalla, D1 real y revisión competente.
 - **Próxima acción:**
-  - auditoría independiente de la auditoría 11 (prompt en `qa/fase3/regresion_r14/auditoria_11/PROMPT_AUDITORIA_INDEPENDIENTE.md`);
-  - si el propietario lo autoriza después: pruebas en teléfonos reales con datos sintéticos;
+  - auditoría independiente de la auditoría 12 (prompt en `qa/fase3/regresion_r14/auditoria_12/PROMPT_AUDITORIA_INDEPENDIENTE.md`);
+  - después: cerrar R23-AUD-06 y R23-NEW-13, con la prueba negativa primero;
+  - no se pide todavía permiso para preparar la validación manual en teléfonos: 06 y 07 siguen PARCIAL;
   - no fusionar, no publicar y no integrar el PR #5 sin autorización.
 
 ## Estado anterior (2026-12-24) — QA FASE 3 · 13.ª RONDA: ESTABILIZACIÓN DE RAÍZ (rama qa/fase-3-p0, PR #4 borrador, sin publicar)

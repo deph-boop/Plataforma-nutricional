@@ -3142,3 +3142,68 @@ No se fusionó, no se publicó, no se desplegó y no se tocó el PR #5. El proto
 
 **No está lista para publicar.** Faltan la auditoría independiente y las validaciones externas (Safari, teléfonos, lectores de
 pantalla, D1 real, revisión competente). Que las pruebas automáticas pasen no basta, y no se da fecha.
+
+### 20.15 Auditoría 12: mandato de estabilización (R23-AUD-01 … 12)
+
+Versión auditada por ChatGPT (el candidato de la auditoría 11):
+- código `6b12c20` y evidencia `af77c99`;
+- HTML `0bb3de5f…` (1.316.193 bytes), versión r14.
+
+El mandato traía el texto de cada hallazgo. El registro usa exactamente sus IDs R23-AUD-01 … 12; los errores propios van aparte como
+R23-NEW-01 … 18. Mandato completo: `qa/fase3/regresion_r14/auditoria_12/MANDATO_AUDITORIA_12.txt`.
+
+Registro completo en `RONDA14_REGISTRO.md` §19 y `qa/fase3/regresion_r14/auditoria_12/`:
+- ficha por hallazgo, con el texto íntegro del mandato;
+- matriz R22 → R23;
+- reconciliación por ID;
+- regresión, mutantes, rendimiento, errores propios, riesgos y decisiones.
+
+HTML final: `19d1f961…` (1.350.071 bytes, 64,4 % de 2 MiB), commit `961ea72`, versión `2026-12-31-r15` en el HTML y en el service
+worker. La app no cambia después de ese commit. Punto de restauración: rama `respaldo/antes-auditoria12`.
+
+**Estado por hallazgo** (pendiente de auditoría independiente):
+- CERRADO en el entorno de prueba: 01, 02, 03, 04, 05, 08, 09, 10 y 11. Eso quiere decir que hay:
+  - una prueba negativa que falla en `6b12c20` y pasa en el final;
+  - controles positivos con lo esperado escrito a mano;
+  - las rutas listadas, con clic real donde se indica;
+  - mutantes que deshacen la corrección y se detectan.
+- **PARCIAL: 06 (P0).** La intercalación que mostró el auditor quedó cerrada. Una sonda de cierre encontró dos ventanas más estrechas
+  entre pestañas en las que la señal de un fallo nuevo igual se pierde (no se pierden datos guardados). Cerrarlas bien necesita
+  exclusión entre pestañas (Web Locks) o una base con transacciones (IndexedDB); no se hizo en esta ronda.
+- **PARCIAL: 07 (P1).** Explorar quedó cerrado. En Mis recetas, una receta guardada con −2 porciones da −50 kcal y −$250 por porción, y
+  0 o vacío pasan a 1 porción en silencio (R23-NEW-13, igual en `6b12c20` y en el final). No se corrigió al cierre: `calculaReceta`
+  tiene 21 llamadas (plan, compra, totales) y el arreglo va con su negativa primero.
+- **PENDIENTE EXTERNO: 12.** La versión se rotó junta (HTML y service worker) y se probó servida aislada con el `6b12c20` real. Faltan el
+  despliegue real (prohibido por el mandato), Safari/iOS y teléfonos.
+- Partes PENDIENTE EXTERNO también en 01 y 03 (revisión profesional del vocabulario) y 10 (D1 real y cierre en teléfono).
+- 08 se cerró sin política nueva: el total exacto queda NULL y se muestra «≥» (38 recetas del recetario pasan de exacto a «≥»). La
+  decisión D-R22-01 sigue con el propietario.
+
+**Errores propios:** R23-NEW-01 … 18, en el registro §19.8. Dos llegaron a la app y se corrigieron antes de entregar:
+- una regresión del Bloque A en AUD10I.18n;
+- R23-NEW-08: la corrección R22-NEW-09 no cubría una lápida que aún no llegaba.
+
+R23-NEW-14 lo encontró la regresión. Tres pruebas de pytest copian solo un bloque del HTML y les faltaba `nutDato`, que el Bloque D
+empezó a usar. Se corrigió en las pruebas, como en la auditoría 10, sin cambiar aserciones. R23-NEW-12 (un cuelgue de SWR-R23 en su
+primera corrida) sigue sin causa conocida; las 8 corridas siguientes, incluida la de la regresión, pasaron 7/7.
+
+**Regresión:** una pasada completa sobre el HTML final (registro §19.5).
+- Totales por ID: PASS 1.925 · FAIL 2 (C01 y C02 de la matriz: calendario 2027, a propósito) · NOT_RUN 13 · BLOCKED 8 ·
+  NO_APLICA 5 · AUSENTE 1. Total 1.954 = 1.873 de antes + 81 nuevas.
+- pytest: la primera corrida dio 90 PASS y 3 FAIL (R23-NEW-14); después, 93 PASS y 1 omitida.
+- Comparada por ID con la tercera pasada de la auditoría 11: 0 comprobaciones de PASS a FAIL. 7 cambiaron solo de texto y siguen en
+  PASS.
+- NOT_RUN 13 y BLOCKED 8: los mismos IDs que pide el mandato (§19.4).
+
+**Mutantes:** tres corridas conservadas sobre el HTML final. Primera: 84 mutantes, 73 detectados, 11 sobreviven, 0 errores, 0 que no aplican. Seis de los 11 no eran equivalentes (faltaba una prueba): M124b, M124c, M123d (con alergia a leche aprobaba «Sirve la crema…» en «Sopa con crema de zanahoria»), M126b, M126c y M109c. Se escribieron A2d, A2e, B1k, B1l, D6h, D6i y D6j, y la segunda y la tercera corrida los detectan. Al final: 86 mutantes (2 combinados nuevos), 81 detectados, 5 sobreviven, los mismos de la auditoría 11 (M109d, M111b, M111d, M91a y M94b), con su alcance en el registro §19.6. M110a lo detecta B10o. M126g se detecta, pero no es informativo
+
+**Rendimiento:** la misma sonda PX10, base `6b12c20` y final alternadas, 5 corridas de cada una, solas. No hay una mejora ni un retroceso que se pueda afirmar: la variación entre corridas de la misma versión es mayor que las diferencias (Explorar en frío p50 1.535 → 1.443 ms; semana de 7 integrantes 5.495 → 5.806 ms). Queda para volver a medir la cola de Explorar tras un guardado que sí lo afecta (p95 1.674 → 2.175 ms, mediana casi igual). HTML 1.350.071 bytes (64,38 % de 2 MiB, +33.878); los datos incrustados no cambiaron. La primera corrida se cortó por un reinicio del contenedor y se conserva aparte
+
+**Decisiones del propietario:** D-R22-01 (recomendación: total NULL y «≥»), D-R22-02, D-R22-03, D-R21-03 y la revisión profesional de
+frescos (registro §19.10).
+
+No se fusionó, no se publicó, no se desplegó y no se tocó el PR #5. El protocolo y `PROTO_MINIMO_GLOBAL` siguen apagados.
+
+**No está lista para publicar.** Faltan la auditoría independiente, cerrar 06 y 07 y las validaciones externas (Safari, teléfonos,
+lectores de pantalla, D1 real, revisión competente). Como 06 y 07 siguen PARCIAL, no se cumplen las condiciones internas para pedir
+permiso de preparar la validación manual. Que las pruebas automáticas pasen no basta, y no se da fecha.
