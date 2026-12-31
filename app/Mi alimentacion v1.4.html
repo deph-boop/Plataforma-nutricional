@@ -3114,6 +3114,23 @@ function tengoEnCasaPara(id, demandas){
    (R18-AUD-12): cada uso recuerda la RECETA cocinada; si la comida del plan cambió de receta después, lo cocinado ya está en el
    plato anterior y no cubre la receta nueva (un uso antiguo sin receta anotada cubre la comida, como antes). */
 const gramosLote = (x, v) => { const u = x && x.unidad; if(u==="kg" || u==="l") return v*1000; if(u==="un"){ const gu = n((alimento(x.alim)||{}).gramosPorUnidad); return gu > 0 ? v*gu : null; } return v; };
+/* auditoría 12 (R23-AUD-04): un consumo es un hecho del PASADO. Antes sus gramos se recalculaban con los «gramos por unidad» que el
+   alimento tiene HOY: con un consumo de 1 un a 100 g/un, cambiar el alimento a 200 g/un acreditaba 200 g al plan (y cambiaba lo que
+   queda en disputa y lo que una corrección guarda en gramos). Ahora cada consumo en unidades guarda, al NACER, el peso por unidad de
+   ese momento (factorEv: id del evento → g por unidad; null si no se sabía); g, kg y l no dependen del alimento. Un consumo en
+   unidades sin ese dato (datos de antes de esta versión) queda INDETERMINADO (null: no cubre y la despensa lo muestra), nunca se
+   recalcula con el peso actual. Dos copias del mismo evento con pesos distintos: indeterminado (null, absorbente): la unión sigue
+   siendo conmutativa, asociativa e idempotente. */
+const factorEvDe = (x, k) => { const m = x && x.factorEv; if(!m || typeof m!=="object" || !Object.prototype.hasOwnProperty.call(m, k)) return null; const f = m[k]; return typeof f==="number" && isFinite(f) && f > 0 ? f : null; };
+const gramosEvento = (x, k, c, u) => { if(u==="un"){ const f = factorEvDe(x, k); return f!=null ? c*f : null; } return gramosLote(Object.assign({}, x, {unidad: u}), c); };
+/* para montos que juntan varios eventos (un exceso, una disputa) en unidades: el MAYOR peso de nacimiento de esos eventos (lo prudente:
+   lo que no se acredita no se achica); si alguno no lo tiene, null */
+const factorMaxEv = (x, ks) => { let f = null; for(const k of ks){ const v = factorEvDe(x, k); if(v==null) return null; f = f==null ? v : Math.max(f, v); } return f; };
+const gramosMonto = (x, ks, c, u) => { if(u!=="un") return gramosLote(Object.assign({}, x, {unidad: u}), c); const f = factorMaxEv(x, ks); return f!=null ? c*f : null; };
+function uneFactorEv(a, b){ const o = {}; if(!a && !b) return null; [...new Set(Object.keys(a || {}).concat(Object.keys(b || {})))].sort().forEach(k=>{
+    const ta = !!a && Object.prototype.hasOwnProperty.call(a, k), tb = !!b && Object.prototype.hasOwnProperty.call(b, k), va = ta ? a[k] : undefined, vb = tb ? b[k] : undefined;
+    o[k] = !ta ? vb : !tb ? va : (typeof va==="number" && va===vb) ? va : null; });
+  return o; }
 /* auditoría 9 (R20-AUD-10): dos correcciones a mano DISTINTAS del mismo lote (dos equipos sin conexión) dejan la cantidad por revisar
    con las dos versiones. Antes se acreditaban al plan TODOS sus consumos: con correcciones de 100 g y 120 g y 100 g cocinados en cada
    equipo, las dos comidas quedaban cubiertas (200 g) aunque, si la corrección menor era la cierta, el lote solo pudo dar 100 g.
@@ -3146,15 +3163,15 @@ const elegidasDe = (x, id) => [...new Set((((x && x.basesElegidas) || {})[id] ||
 /* disputas del lote (abierta: versiones vigentes; cerradas: registros). g = gramos que NO se pueden acreditar al plan */
 function disputasLote(x){ const out = [], u0 = (x && x.unidad) || "";
   const tope = (id, cs) => { const el = elegidasDe(x, id).filter(v=>cs.some(c=>Math.abs(c - v) <= 1e-6)); return Math.min(...(el.length ? el : cs)); };
-  const aG = (u, e) => { if(!(e > 1e-6)) return 0; if(!isFinite(e)) return Infinity; const g = gramosLote(Object.assign({}, x, {unidad: u}), e); return g==null ? Infinity : R6D(g); };
+  const aG = (u, e, evs) => { if(!(e > 1e-6)) return 0; if(!isFinite(e)) return Infinity; const g = gramosMonto(x, Object.keys(evs || {}), e, u); return g==null ? Infinity : R6D(g); };   // R23-AUD-04: con el peso de cuando nacieron
   const vs = versionesLote(x);
   if(vs.length >= 2){ const id = idDisputa(vs.map(v=>v.ep)), ev = {}; vs.forEach(v=>maxEv(ev, v.consumos)); const cs = vs.map(v=>n(v.c)), u = vs[0].unidad || u0;
     const e = new Set(vs.map(v=>v.unidad || u0)).size > 1 ? Infinity : R6D(Object.values(ev).reduce((a, c)=>a + c, 0) - tope(id, cs));
-    out.push({id, abierta: true, ev, bases: [...new Set(cs)].sort((a, b)=>a - b), q: null, unidad: u, g: aG(u, e)}); }
+    out.push({id, abierta: true, ev, bases: [...new Set(cs)].sort((a, b)=>a - b), q: null, unidad: u, g: aG(u, e, ev)}); }
   histLote(x).forEach(r=>{ const cs = (r.cand || []).map(c=>n(c.c)); if(!cs.length) return; const u = r.u || u0;
     const otra = new Set((r.cand || []).map(c=>c.u || u)).size > 1 || (r.cand || []).some(c=>(c.u || u)!==u);
     const e = otra ? Infinity : R6D(Object.values(r.ev || {}).reduce((a, c)=>a + n(c), 0) - Math.max(0, R6D(tope(r.id, cs) - n(r.q))));
-    out.push({id: r.id, abierta: false, ev: r.ev || {}, bases: [...new Set(cs)].sort((a, b)=>a - b), q: n(r.q), unidad: u, g: aG(u, e)}); });
+    out.push({id: r.id, abierta: false, ev: r.ev || {}, bases: [...new Set(cs)].sort((a, b)=>a - b), q: n(r.q), unidad: u, g: aG(u, e, r.ev)}); });
   return out; }
 /* auditoría 11 (R22-AUD-13, M44v2): se quitó disputaLoteG, sin llamadas en la app desde R21-AUD-06 (revisadas referencias dinámicas,
    pruebas y documentos; las pruebas suman disputasLote directamente). */
@@ -3169,7 +3186,7 @@ function eventosConocidos(x){ const s = new Set(Object.keys((x && x.consumos) ||
    cada disputa (en su unidad). Si dos registros dicen montos distintos del mismo evento, vale el mayor (lo consumido no se achica).
    Un evento conocido solo por su id, o en unidades sin peso conocido: null (no prueba ninguna cantidad). */
 function gramosEventos(x){ const m = new Map(), u0 = (x && x.unidad) || "";
-  const pon = (src, u) => Object.entries(src || {}).forEach(([k, c])=>{ const g = gramosLote(Object.assign({}, x, {unidad: u}), n(c)); const v = g==null || !isFinite(g) || !(g > 0) ? null : R6D(g); m.set(k, maxG(m.has(k) ? m.get(k) : null, v)); });
+  const pon = (src, u) => Object.entries(src || {}).forEach(([k, c])=>{ const g = gramosEvento(x, k, n(c), u); const v = g==null || !isFinite(g) || !(g > 0) ? null : R6D(g); m.set(k, maxG(m.has(k) ? m.get(k) : null, v)); });   // R23-AUD-04
   const ponG = src => Object.entries(src || {}).forEach(([k, g])=>{ m.set(k, maxG(m.has(k) ? m.get(k) : null, g==null || !(n(g) > 0) ? null : R6D(n(g)))); });
   const deB = (b, u) => { if(!b) return; if(b.incG) ponG(b.incG); else if(b.inc) pon(b.inc, u); (b.hist || []).forEach(r=>{ if(r && r.ev) pon(r.ev, r.u || u); }); };
   if(!x) return m; pon(x.consumos, u0); deB(x.base, u0);
@@ -3190,7 +3207,7 @@ function usosPlanLote(x){
     .sort((p, q)=>{ const a = p.f + "|" + p.ref + "|" + p.ev, b = q.f + "|" + q.ref + "|" + q.ev; return a < b ? -1 : a > b ? 1 : 0; });
   const quita = (ids, g) => { for(let i = us.length - 1; i >= 0 && g > 1e-9; i--){ if(ids && !Object.prototype.hasOwnProperty.call(ids, us[i].ev)) continue;
     const q = Math.min(us[i].g, g); if(q > 0){ us[i].g = R6D(us[i].g - q); us[i].disputa = R6D(us[i].disputa + q); g -= q; } } };
-  let ex = n(x.excesoConsumo) > 0 ? gramosLote(x, n(x.excesoConsumo)) : 0; if(ex==null) ex = Infinity;   // exceso en unidades sin peso conocido: nada se acredita
+  let ex = n(x.excesoConsumo) > 0 ? gramosMonto(x, Object.keys(x.consumos || {}), n(x.excesoConsumo), x.unidad) : 0; if(ex==null) ex = Infinity;   // exceso en unidades sin peso conocido: nada se acredita (R23-AUD-04: peso de nacimiento)
   const ds = disputasLote(x), ab = ds.find(d=>d.abierta), cerr = {};
   ds.filter(d=>!d.abierta).forEach(d=>{ if(!cerr[d.id] || d.g > cerr[d.id].g) cerr[d.id] = d; });   // dos cierres de la MISMA disputa: vale el más prudente (no se suman)
   Object.keys(cerr).sort().forEach(k=>quita(cerr[k].ev, cerr[k].g));
@@ -3215,7 +3232,7 @@ function usoVigente(u){ if(!u || !u.ref || !u.f) return false; const [i, fr] = S
 function cuentasLote(x){
   const us = usosPlanLote(x), conPlan = new Set(Object.keys(x.planUsos || {})), ev = {};
   [x.consumos || {}].concat(((x.versionesCantidad || []).filter(v=>v && v.ep)).map(v=>v.consumos || {})).forEach(c=>Object.entries(c).forEach(([k, v])=>{ ev[k] = Math.max(n(ev[k]), n(v)); }));
-  const fueraU = Object.entries(ev).filter(([k])=>!conPlan.has(k)).reduce((a, [, v])=>a + v, 0), fuera = fueraU > 0 ? gramosLote(x, fueraU) : 0;
+  const fueraE = Object.entries(ev).filter(([k])=>!conPlan.has(k)), fuera = fueraE.reduce((a, [k, v])=>a==null ? null : (g=>g==null ? null : a + g)(v > 0 ? gramosEvento(x, k, v, x.unidad) : 0), 0);   // R23-AUD-04: cada evento con su peso
   const disp = lotesDe(x.alim).find(l=>l.id===x.id), vs = versionesLote(x), ds = disputasLote(x);
   /* lo que no cubre se informa solo para la semana del plan que se mira (un uso de otra semana no es una anomalía) */
   const l0 = lunesISO(FECHA), l6 = F3.sumaDias(l0, 6), sem = u => u.f >= l0 && u.f <= l6;
@@ -3317,7 +3334,7 @@ const todosDe = b => b ? (Array.isArray(b.todos) ? b.todos : Array.isArray(b.vis
    las anteriores (incG). Antes solo la última generación guardaba los montos (inc); tras dos correcciones de la cantidad, de un evento
    quedaba solo su id (todos) y no se podía saber cuánto consumió. Un monto en unidades sin peso conocido queda null (no prueba nada). */
 const maxG = (a, b) => a==null ? b : b==null ? a : Math.max(a, b);
-function gramosDeInc(x, inc, unidad){ const o = {}; Object.keys(inc || {}).sort().forEach(k=>{ const g = gramosLote(Object.assign({}, x, {unidad: unidad===undefined ? x.unidad : unidad}), n(inc[k])); o[k] = g==null || !isFinite(g) ? null : R6D(g); }); return o; }
+function gramosDeInc(x, inc, unidad){ const o = {}; Object.keys(inc || {}).sort().forEach(k=>{ const g = gramosEvento(x, k, n(inc[k]), unidad===undefined ? x.unidad : unidad); o[k] = g==null || !isFinite(g) ? null : R6D(g); }); return o; }   // R23-AUD-04
 function uneIncG(a, b){ const o = {}; [...new Set(Object.keys(a || {}).concat(Object.keys(b || {})))].sort().forEach(k=>{ o[k] = maxG(a && a[k]!=null ? n(a[k]) : null, b && b[k]!=null ? n(b[k]) : null); }); return o; }
 function nuevaBase(x, prev, vistos, inc, incU){ const pb = prev && typeof prev==="object" ? prev : null, pep = pb ? pb.ep : prev || null;
   const anc = pb ? [...ancDe(pb), pb.ep] : pep ? [pep] : [], todos = [...new Set([...(pb ? todosDe(pb) : []), ...(vistos||[])])].sort();
@@ -3353,7 +3370,10 @@ function registraConsumo(x, cant){
   /* la base sin corrección a mano se deriva del lote (mismo lote = misma base en todos los equipos) */
   if(!x.base || x.base.c==null) { x.base = {ep: baseImplicita(x), c: n(x.cantidad)}; x.consumos = {}; }
   else normLote(x); x.consumos = x.consumos || {};
-  const ev = uid(); x.consumos[ev] = R6D(cant); recalculaLote(x); return ev; }
+  const ev = uid(); x.consumos[ev] = R6D(cant);
+  /* R23-AUD-04: el peso por unidad de ESTE momento queda con el evento (null si no se sabe: el consumo no prueba gramos) */
+  if(x.unidad==="un"){ const gu = n((alimento(x.alim)||{}).gramosPorUnidad); x.factorEv = Object.assign({}, x.factorEv || {}); x.factorEv[ev] = gu > 0 ? gu : null; }
+  recalculaLote(x); return ev; }
 function recalculaLote(x){ x.cantidad = calcLote(x); if(x.cantidad <= 1e-6){ x.cantidad = 0; x.agotado = true; } else delete x.agotado;
   /* 8.ª ronda (R7-16): consumos que superan lo que había NO se esconden con el 0: se anota el exceso y la cantidad queda por revisar */
   const crudo = R6D(n(x.base && x.base.c) - Object.values(x.consumos||{}).reduce((a,v)=>a + n(v), 0));
@@ -3368,13 +3388,14 @@ function recalculaLote(x){ x.cantidad = calcLote(x); if(x.cantidad <= 1e-6){ x.c
    vínculo con el plan sí se sumaba, la comida quedaba cubierta Y el lote volvía a cubrir otra (el mismo gramo dos veces). La regla
    de la copia sin historial vivía solo en masConsumido (importación). Ahora vive aquí (uneLoteSinBase) y la usan todas. Además la
    unión trabaja sobre copias: antes podía devolver (y cambiar) el objeto de entrada. */
-const LOTE_INV = ["cantidad","unidad","base","consumos","planUsos","agotado","excesoConsumo","revisarCantidad","versionesCantidad","revisarHistorial","reconcilia","cantidadInicial","basesElegidas"];
+const LOTE_INV = ["cantidad","unidad","base","consumos","planUsos","factorEv","agotado","excesoConsumo","revisarCantidad","versionesCantidad","revisarHistorial","reconcilia","cantidadInicial","basesElegidas"];
 function uneLoteSinBase(a, b){
   const hc = a.base ? a : b, sc = hc===a ? b : a, r = JSON.parse(JSON.stringify(hc)), cp = v => JSON.parse(JSON.stringify(v));
   /* lo que no es inventario (lugar, vence, nombre, verificado, precio…) viene de la PRIMERA copia (la que ganó la sincronización o la
      de este equipo), como en la unión de dos copias con historial; el inventario viene siempre de la copia con historial */
   if(sc===a) Object.keys(Object.assign({}, a, hc)).forEach(f=>{ if(LOTE_INV.includes(f) || f==="id" || f==="alim") return; if(a[f]===undefined) delete r[f]; else r[f] = cp(a[f]); });
   if(sc.planUsos) r.planUsos = Object.assign({}, cp(sc.planUsos), r.planUsos || {});
+  { const fe = uneFactorEv(a.factorEv, b.factorEv); if(fe) r.factorEv = fe; }   // R23-AUD-04: el peso de nacimiento de cada evento, de las dos copias
   ["revisarCompra","revisarId"].forEach(f=>{ if(sc[f] && !r[f]) r[f] = cp(sc[f]); });
   /* 14.ª ronda (R13-AUD D.23): si la copia sin historial dice que queda MENOS (o que se agotó), o está en otra unidad, hay evidencia
      contradictoria: la cantidad queda POR REVISAR (no se usa como stock) con las dos versiones a la vista */
@@ -3388,6 +3409,7 @@ function uneLote(g0, o0){
   const r0 = uneLote0(g0, o0), r = r0 && typeof r0==="object" && (r0===g0 || r0===o0) ? JSON.parse(JSON.stringify(r0)) : r0;
   if(r && typeof r==="object" && g0 && o0 && typeof g0==="object" && typeof o0==="object" && g0.alim===o0.alim && (g0.planUsos || o0.planUsos))
     r.planUsos = Object.assign({}, o0.planUsos || {}, g0.planUsos || {}, r.planUsos || {});
+  if(r && typeof r==="object" && g0 && o0 && typeof g0==="object" && typeof o0==="object" && g0.alim===o0.alim && (g0.factorEv || o0.factorEv)){ const fe = uneFactorEv(g0.factorEv, o0.factorEv); if(fe) r.factorEv = fe; }   // R23-AUD-04
   /* auditoría 10 (R21-AUD-06): las bases elegidas por la persona se UNEN (dos elecciones distintas: vale la menor, ver disputasLote) */
   if(r && typeof r==="object" && g0 && o0 && typeof g0==="object" && typeof o0==="object" && (g0.basesElegidas || o0.basesElegidas)){ const be = {};
     [o0.basesElegidas, g0.basesElegidas, r.basesElegidas].forEach(m=>Object.entries(m || {}).forEach(([k, vs])=>{ be[k] = [...new Set((be[k] || []).concat((vs || []).map(Number).filter(v=>isFinite(v))))].sort((a, b)=>a - b); }));
