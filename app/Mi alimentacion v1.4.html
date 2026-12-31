@@ -2948,7 +2948,7 @@ function modalMenuBarato(){
     }).join("");
     cuerpo = `<div class="tarjeta destacada">
       <div class="fila sep"><strong>Al día</strong><strong>${clp(r.costo)}</strong></div>
-      <div class="chico">${r0(r.kcal)} kcal · <strong>${r0(r.prot)} g de proteína</strong> · ${r0(r.gras)} g de grasa · ${r0(r.carb)} g de carbohidratos · ${r0(r.fib)} g de fibra${r.sinFibra.length ? " (sin dato de fibra: "+esc(r.sinFibra.join(", "))+")" : ""}</div>
+      <div class="chico">${textoMacrosMenu(r)}</div>
       <div class="fila sep" style="margin-top:.4rem"><span>Semana (7 días)</span><span>${clp(r.costo*7)}</span></div>
       <div class="fila sep"><span>Mes (30 días)</span><span>${clp(r.costo*30)}</span></div>
       <div class="fila sep"><span>Primera compra (envases enteros; lo que sobra queda para la otra semana)</span><span>${clp(semana)}</span></div>
@@ -4273,6 +4273,8 @@ const EXP_PAGINA = 24, EXP_MIN_RAPIDA = 20;
 const EXP_MOMENTOS = [["","Todas"],["desayuno","☕ Desayuno"],["almuerzo","🍲 Almuerzo"],["cena","🌙 Cena"],["colacion","🍎 Colación"],
   ["postentreno","💪 Post-entreno"],["ensalada","🥗 Ensaladas"],["postre","🍮 Postres"]];
 const EXP_ORDENES = [["destacadas","✨ Destacadas"],["barata","💸 Más baratas"],["proteina","💪 Más proteína"],["rapida","⚡ Más rápidas"]];
+// auditoría 12 (R23-AUD-08): ya NO se usa para omitir un precio que falta; queda como la lista de «ingredientes menores» para la
+// decisión D-R22-01 del propietario (cómo presentarlos), sin cambiar el costo.
 const NO_COSTEA = /^(sal\b|agua\b|especias|pimienta|oregano|comino|ajo en polvo|canela|bicarbonato|polvo de hornear|levadura)/;
 let REC_ESPERAN = [];
 const numCL = x => Number(x).toLocaleString("es-CL");
@@ -4362,21 +4364,45 @@ function depsExp(){
   return (EXP_DEPS = {t, base: rec, costo: rec + "|" + SW_ESTADO + "|" + PA_ESTADO + "|" + id(sw) + "|" + id(pa), seg}); }
 const memExp = (parte, k, id, f) => { if(EXP_MEM_K[parte]!==k){ EXP_MEM[parte].clear(); EXP_MEM_K[parte] = k; }
   const m = EXP_MEM[parte]; if(m.has(id)) return m.get(id); const v = f(); EXP_MEM_N[parte]++; m.set(id, v); return v; };
-function baseExp(r){ const por = r.porciones || 1; let kcal = 0, prot = 0, carb = 0, gras = 0, sinDato = false;
-  (r.ing||[]).forEach(i=>{ const c = catPorId(i.ref), g = (+i.g||0)/por; if(!c){ sinDato = true; return; }
-    kcal += (c.k||0)*g/100; prot += (c.p||0)*g/100; carb += (c.h>0?c.h:0)*g/100; gras += (c.g||0)*g/100; if(c.k == null || c.p == null) sinDato = true; });
-  return {kcal, prot, carb, gras, sinDato, min: minutosReceta(r), foto: !!srcFoto(r)}; }
+/* auditoría 12 (R23-AUD-07): contrato ÚNICO de cantidad y porciones de una receta del recetario (Explorar: cálculo, tarjeta, ficha, orden
+   y «Agregar a mis recetas»). Una cantidad (g) y unas porciones son un número finito MAYOR que 0 (o un texto solo con dígitos). null,
+   «mal», 0, negativos, NaN o ∞ NO son 0 ni 1 (antes «(+i.g||0)» y «porciones||1»: −10 g costaba «$-50», g null salía «$0» exacto y
+   primera al ordenar por precio, y porciones −2 daban kcal negativas): la receta queda MAL FORMADA: nutrientes y costo null, no se
+   ordena como barata ni con más proteína y no se agrega a Mis recetas. Un 0 en un ingrediente del recetario no se distingue de uno que
+   falta: también es inválido (el recetario real no tiene ninguno, sonda r23_D_recetario). */
+const numPosRec = v => { const x = typeof v==="number" ? v : typeof v==="string" && /^\s*\d+(?:[.,]\d+)?\s*$/.test(v) ? Number(v.trim().replace(",", ".")) : NaN; return Number.isFinite(x) && x > 0 ? x : null; };
+function malFormadaRec(r){ const m = []; if(numPosRec(r && r.porciones)==null) m.push("porciones"); if(((r && r.ing) || []).some(i=>numPosRec(i && i.g)==null)) m.push("cantidades"); return m; }
+/* auditoría 12 (R23-AUD-09): estado POR DIMENSIÓN (kcal, proteína, hidratos, grasas). Un valor que el catálogo no informa (null, texto,
+   negativo) no es 0 (antes «c.h>0?c.h:0» y «c.g||0»: {k 100, p 10, h null, g null} daba hidratos 0 y grasas 0 exactos, y sinDato
+   miraba solo k y p). Si nada de la receta informa la dimensión → null; si una parte sí → el subtotal conocido, marcado en «falta»
+   (se muestra con «≥»). Un 0 del catálogo es un 0 conocido. Receta mal formada, sin ingredientes o con uno que no está en el catálogo:
+   las cuatro dimensiones quedan en «falta» (y null si no se conoce nada). */
+const MAC_EXP = [["kcal","k"],["prot","p"],["carb","h"],["gras","g"]];
+function baseExp(r){ const mal = malFormadaRec(r), por = numPosRec(r.porciones), ing = r.ing||[];
+  const v = {kcal:0, prot:0, carb:0, gras:0}, hay = {}, falta = new Set();
+  if(mal.length || !ing.length) MAC_EXP.forEach(([k])=>falta.add(k));
+  else ing.forEach(i=>{ const c = catPorId(i.ref), g = numPosRec(i.g)/por; if(!c){ MAC_EXP.forEach(([k])=>falta.add(k)); return; }
+    MAC_EXP.forEach(([k, d])=>{ const x = nutDato(c[d]); if(x==null) falta.add(k); else { v[k] += x*g/100; hay[k] = true; } }); });
+  const o = {falta: MAC_EXP.map(([k])=>k).filter(k=>falta.has(k)), mal, min: minutosReceta(r), foto: !!srcFoto(r)};
+  MAC_EXP.forEach(([k])=>{ o[k] = !mal.length && hay[k] ? v[k] : null; });
+  o.sinDato = o.falta.length > 0; return o; }
 /* auditoría 11 (R22-AUD-04): un ingrediente que no está en el catálogo (o una receta sin ingredientes) NO cuesta $0: antes se saltaba y
    la tarjeta decía «$0 /porción» y la receta salía primera al ordenar por precio. Ahora cuenta como precio que falta. «costo» es el
    total SOLO si se conocen todos los precios (si falta uno es null: no se ordena ni se compara como total); «costoMin» es lo que sí
    se conoce (se muestra «≥»); si no se conoce nada, «precio desconocido». Sin tabla de precios cargada, no se muestra nada. */
-function costoExp(r){ const por = r.porciones || 1; let costo = 0; const sinPrecio = [];
+/* auditoría 12 (R23-AUD-08): un ingrediente SIN precio cuenta como precio que falta aunque sea sal, agua o especias (lista NO_COSTEA) o
+   de menos de 3 g (antes se omitía sin decirlo: arroz $500 + sal sin precio daba «$500 /porción» exacto). Desconocido = NULL: el total
+   exacto es null y se muestra «≥» con lo conocido. No es un precio inventado ni una política nueva: cómo PRESENTAR esos ingredientes
+   menores (p. ej. «subtotal de ingredientes principales») es la decisión D-R22-01 del propietario. Con precio conocido (o gratis
+   explícito, 0) sí suma. R23-AUD-07: una receta mal formada no tiene costo (null), ni mínimo. */
+function costoExp(r){ const mal = malFormadaRec(r), por = numPosRec(r.porciones); let costo = 0; const sinPrecio = [];
+  if(mal.length) return {costo: null, costoMin: null, sinPrecio: ["cantidad o porciones inválidas"], mal};
   if(!(r.ing||[]).length) sinPrecio.push("sin ingredientes");
-  (r.ing||[]).forEach(i=>{ const c = catPorId(i.ref), g = (+i.g||0)/por; if(!c){ sinPrecio.push("ingrediente desconocido"); return; }
-    const pg = precioGramoRef(c.i); if(pg != null) costo += pg*g; else if(!(NO_COSTEA.test(sinTildes(c.n)) || g < 3)) sinPrecio.push(c.n.split(",")[0]); });
-  if(!hayPrecios()) return {costo: null, costoMin: null, sinPrecio};
-  return {costo: sinPrecio.length ? null : costo, costoMin: costo, sinPrecio}; }
-const juntaExp = (b, c, compat) => ({kcal: b.kcal, prot: b.prot, carb: b.carb, gras: b.gras, sinDato: b.sinDato, min: b.min, costo: c.costo, costoMin: c.costoMin, sinPrecio: c.sinPrecio, compat, foto: b.foto});
+  (r.ing||[]).forEach(i=>{ const c = catPorId(i.ref), g = numPosRec(i.g)/por; if(!c){ sinPrecio.push("ingrediente desconocido"); return; }
+    const pg = precioGramoRef(c.i); if(pg != null) costo += pg*g; else sinPrecio.push(c.n.split(",")[0]); });
+  if(!hayPrecios()) return {costo: null, costoMin: null, sinPrecio, mal};
+  return {costo: sinPrecio.length ? null : costo, costoMin: costo, sinPrecio, mal}; }
+const juntaExp = (b, c, compat) => ({kcal: b.kcal, prot: b.prot, carb: b.carb, gras: b.gras, sinDato: b.sinDato, falta: b.falta, mal: b.mal, min: b.min, costo: c.costo, costoMin: c.costoMin, sinPrecio: c.sinPrecio, compat, foto: b.foto});
 function infoExpDirecto(r){ return juntaExp(baseExp(r), costoExp(r), compatRecetario(r)); }
 function infoExp(r, d = depsExp()){
   /* auditoría 9 (bloque E, AUD9-N4): la compatibilidad se calcula con las restricciones de TODO el hogar (restriccionesHogar) y con
@@ -4384,10 +4410,12 @@ function infoExp(r, d = depsExp()){
   return juntaExp(memExp("base", d.base, r.id, ()=>baseExp(r)), memExp("costo", d.costo, r.id, ()=>costoExp(r)), memExp("seg", d.seg, r.id, ()=>compatRecetario(r)));
 }
 function textoCostoExp(x){
+  if(x.mal && x.mal.length) return hayPrecios() ? "precio desconocido" : "";   // auditoría 12 (R23-AUD-07): receta mal formada
   if(x.costo != null && !x.sinPrecio.length) return `${clp(x.costo)} /porción`;
   if(x.costoMin == null) return "";   // sin tabla de precios cargada
   return x.costoMin > 0 ? `≥ ${clp(x.costoMin)} /porción` : "precio desconocido";
 }
+const protOrden = x => x.prot==null ? -Infinity : x.prot;
 function listaExplorar(){
   const rs = RECETARIO ? RECETARIO.recetas||[] : [];
   const conPrefs = typeof hayRestricciones==="function" ? hayRestricciones()   // auditoría 9 (AUD9-N4): las de todo el hogar (antes solo las del titular)
@@ -4400,15 +4428,22 @@ function listaExplorar(){
   const k = {
     destacadas: (a,b)=> (b.x.foto - a.x.foto) || nombre(a,b),
     barata: (a,b)=> ((a.x.costo==null||a.x.sinPrecio.length ? Infinity : a.x.costo) - (b.x.costo==null||b.x.sinPrecio.length ? Infinity : b.x.costo)) || nombre(a,b),
-    proteina: (a,b)=> (b.x.prot - a.x.prot) || nombre(a,b),
+    proteina: (a,b)=> (protOrden(b.x) - protOrden(a.x)) || nombre(a,b),   // auditoría 12 (R23-AUD-07/09): proteína desconocida (null) al final
     rapida: (a,b)=> ((a.x.min ?? Infinity) - (b.x.min ?? Infinity)) || nombre(a,b)
   }[EXP_ORDEN] || nombre;
   return {lista: xs.sort(k), compat, total: rs.length};
 }
+/* auditoría 12 (R23-AUD-07/09): la tarjeta no inventa nutrientes: receta mal formada → lo dice; dimensión sin dato → «sin dato»;
+   subtotal (falta el dato de algún ingrediente) → «≥». */
+function macrosTarjetaExp(x){
+  if(x.mal && x.mal.length) return `⚠ ${x.mal.join(" y ")} inválidas`;
+  const f = x.falta || [], d = (k, u, et) => x[k]==null ? `${et} sin dato` : `${f.includes(k) ? "≥ " : ""}${r0(x[k])}${u}`;
+  return `${d("prot", " g prot", "proteína")} · ${d("kcal", " kcal", "kcal")}`;
+}
 function tarjetaExp({r, x}){
   const ya = S.recetas.some(y=>y.ref===r.id);
   return tarjetaReceta(r, `data-exp="${esc(r.id)}" role="button" tabindex="0"`,
-    `${x.min ? `${x.min} min · ` : ""}${r0(x.prot)} g prot · ${r0(x.kcal)} kcal`,
+    `${x.min ? `${x.min} min · ` : ""}${macrosTarjetaExp(x)}`,
     (x.compat.ok ? "" : pastillaCompat(x.compat)) + (ya ? '<span class="pastilla ok">✓ en mis recetas</span>' : ""),
     textoCostoExp(x));
 }
@@ -4471,11 +4506,13 @@ function heroFicha(src, nombre, izq, der){
 }
 function macrosFicha(v, m, prefijo){   // v por porción: {kcal, prot, carb, gras}; prefijo(k) → "≥ " si el valor es un mínimo
   const t = [["kcal","Calorías","",m.kcal],["prot","Proteína","g",m.prot],["carb","Hidratos","g",m.carb],["gras","Grasas","g",m.gras]];
+  /* auditoría 12 (R23-AUD-09): un mínimo («≥») que no llega a nada conocido (0) es «sin dato» («—», como total()), no «≥ 0»; y el
+     porcentaje de un mínimo también lleva «≥» (antes «0% del día» o un porcentaje que parecía completo) */
   return `<div class="ficha-macros">${t.map(([k,et,u,meta])=>{
-    const val = v[k], pct = meta>0 && val!=null ? val/meta*100 : null;
-    return `<div class="fm fm-${k}"><div class="fm-v">${val==null ? "—" : (prefijo ? prefijo(k) : "") + r0(val)}<small>${u}</small></div>
+    const pre = prefijo ? prefijo(k) : "", val = pre && !(v[k] > 0) ? null : v[k], pct = meta>0 && val!=null ? val/meta*100 : null;
+    return `<div class="fm fm-${k}"><div class="fm-v">${val==null ? "—" : pre + r0(val)}<small>${val==null ? "" : u}</small></div>
       <div class="fm-t">${et}</div><div class="fm-b"><i style="width:${pct==null ? 0 : Math.min(100,pct)}%"></i></div>
-      <div class="fm-p">${pct==null ? "" : r0(pct)+"% del día"}</div></div>`; }).join("")}</div>`;
+      <div class="fm-p">${pct==null ? (val==null ? "sin dato" : "") : pre + r0(pct)+"% del día"}</div></div>`; }).join("")}</div>`;
 }
 function pasosFicha(pasos){ return `<ol class="ficha-pasos">${pasos.map(p=>`<li>${esc(p)}</li>`).join("")}</ol>`; }
 function verFotoGrande(src, alt){
@@ -4506,27 +4543,29 @@ function vistaFichaRecetario(){
   const r = RECETARIO && RECETARIO.recetas.find(x=>x.id===FICHA_REC);
   if(!r){ FICHA_REC = null; return vistaRecetas(); }
   if(PA_ESTADO === "sin cargar") cargaPreciosAlimento(()=>{ if(TAB==="recetas" && FICHA_REC) render(); });
-  const x = infoExp(r), src = srcFoto(r), mia = S.recetas.find(y=>y.ref===r.id), base = r.porciones || 1;
-  const por = FICHA_POR || base, f = por/base;
-  const ing = (r.ing||[]).map(i=>{ const c = catPorId(i.ref);
-    return `<div class="item"><div class="crece"><div class="tit">${esc(c ? c.n.split(",")[0] : i.ref)}</div>${c && c.n.includes(",") ? `<div class="chico">${esc(c.n.split(",").slice(1).join(",").trim())}</div>` : ""}</div><strong>${r0(i.g*f)} g</strong></div>`; }).join("");
+  /* auditoría 12 (R23-AUD-07): porciones o cantidades inválidas no se muestran como «1 porción» ni «-10 g» */
+  const x = infoExp(r), src = srcFoto(r), mia = S.recetas.find(y=>y.ref===r.id), bv = numPosRec(r.porciones), base = bv || 1;
+  const por = bv==null ? 1 : (FICHA_POR || base), f = por/base;
+  const ing = (r.ing||[]).map(i=>{ const c = catPorId(i.ref), g = numPosRec(i.g);
+    return `<div class="item"><div class="crece"><div class="tit">${esc(c ? c.n.split(",")[0] : i.ref)}</div>${c && c.n.includes(",") ? `<div class="chico">${esc(c.n.split(",").slice(1).join(",").trim())}</div>` : ""}</div><strong>${g==null ? "cantidad inválida" : r0(g*f) + " g"}</strong></div>`; }).join("");
   const costo = textoCostoExp(x);
   const boton = mia ? `<button class="btn bloque grande" data-vr="abrir">Abrir en mis recetas</button>` : `<button class="btn bloque grande" data-vr="agregar">＋ Agregar a mis recetas</button>`;
   return `
   ${heroFicha(src, r.nombre, `<button class="ficha-b" id="ficha-volver" aria-label="Volver al recetario">‹</button>`, "")}
   <h1 class="ficha-tit">${esc(r.nombre)}</h1>
-  <div class="ficha-meta">${x.min ? `<span>⏱ ${x.min} min</span>` : ""}<span>🍽 ${r1(por)} ${por===1?"porción":"porciones"}</span>${r.momento ? `<span>${esc(NOMBRE_MOMENTO[r.momento]||r.momento)}</span>` : ""}${esPropuesta(r) ? `<span>📝 por revisar</span>` : ""}</div>
+  <div class="ficha-meta">${x.min ? `<span>⏱ ${x.min} min</span>` : ""}<span>🍽 ${bv==null ? "porciones inválidas" : `${r1(por)} ${por===1?"porción":"porciones"}`}</span>${r.momento ? `<span>${esc(NOMBRE_MOMENTO[r.momento]||r.momento)}</span>` : ""}${esPropuesta(r) ? `<span>📝 por revisar</span>` : ""}</div>
+  ${x.mal && x.mal.length ? `<div class="aviso" data-mal-formada="1">⚠ Esta receta tiene ${esc(x.mal.join(" y "))} inválidas: no calculo sus nutrientes ni su costo y no se puede agregar a Mis recetas.</div>` : ""}
   ${x.compat.ok ? "" : `<div class="aviso" data-compat="${esc(x.compat.estado)}">⚠ ${x.compat.estado==="desconocido" ? "Sin confirmar para tu hogar" : "Según tus preferencias"}: ${esc(x.compat.motivos.join(" · "))}.</div>`}
   <h3 class="ficha-h">Por porción</h3>
-  ${macrosFicha({kcal:x.kcal, prot:x.prot, carb:x.carb, gras:x.gras}, metas(), ()=>x.sinDato ? "≥ " : "")}
-  ${x.sinDato ? `<div class="chico">A algún ingrediente le faltan datos: las cifras son un mínimo.</div>` : ""}
+  ${macrosFicha({kcal:x.kcal, prot:x.prot, carb:x.carb, gras:x.gras}, metas(), k=>(x.falta||[]).includes(k) && x[k]!=null ? "≥ " : "")}
+  ${x.sinDato && !(x.mal && x.mal.length) ? `<div class="chico">A algún ingrediente le faltan datos: «≥» es un mínimo y «—» no se sabe.</div>` : ""}
   ${bloqueSellos(sellosRecetario(r))}
   <div class="ficha-costo">💰 ${costo ? `<strong>${costo}</strong> · precio online sin tarjeta` : (hayPrecios() || PA_ESTADO==="error" ? "sin precio" : "cargando precios…")}${x.sinPrecio.length ? `<div class="chico">sin precio: ${esc(x.sinPrecio.slice(0,4).join(", "))}</div>` : ""}</div>
   ${boton}
   <div class="tarjeta" style="margin-top:.9rem">
     <div class="fila sep"><h3 style="margin:0">Ingredientes</h3>
       <div class="stepper" aria-label="Porciones"><button id="ficha-menos" aria-label="Menos porciones">−</button><span>${r1(por)}</span><button id="ficha-mas" aria-label="Más porciones">+</button></div></div>
-    <div class="chico" style="margin-bottom:.3rem">Para ${r1(por)} ${por===1?"porción":"porciones"}</div>
+    <div class="chico" style="margin-bottom:.3rem">${bv==null ? "Cantidades de la receta completa (sus porciones son inválidas)" : `Para ${r1(por)} ${por===1?"porción":"porciones"}`}</div>
     ${ing || `<div class="vacio">Sin ingredientes.</div>`}
   </div>
   <div class="tarjeta">
@@ -4553,9 +4592,12 @@ function conectaFichaRecetario(){
 /* Copia recetas del recetario a las tuyas, creando antes cada ingrediente desde el catálogo */
 function traeRecetas(lista){
   if(CAT_ESTADO !== "listo" || !CATALOGO) return {ok:false, msg:"El catálogo no está cargado."};
-  let nuevas = 0, repetidas = 0; const sinIngrediente = [];
+  let nuevas = 0, repetidas = 0; const sinIngrediente = [], malFormadas = [];
   lista.forEach(src=>{
     if(S.recetas.some(x=>x.ref===src.id)){ repetidas++; return; }
+    /* auditoría 12 (R23-AUD-07): una receta con cantidades o porciones inválidas no entra a Mis recetas (ni, por ahí, al planificador)
+       como si fuera válida: se dice por qué */
+    if(malFormadaRec(src).length){ malFormadas.push(src.nombre); return; }
     const ing = []; let falta = null;
     src.ing.forEach(i=>{
       if(falta) return;
@@ -4577,6 +4619,7 @@ function traeRecetas(lista){
   if(nuevas) partes.push(`Agregué ${nuevas} receta${nuevas>1?"s":""} y sus ingredientes a tus alimentos.`);
   if(repetidas) partes.push(`${repetidas} ya ${repetidas>1?"estaban":"estaba"} en tus recetas.`);
   if(sinIngrediente.length) partes.push(`No pude armar: ${sinIngrediente.join(", ")}.`);
+  if(malFormadas.length) partes.push(`No agregué ${malFormadas.length>1 ? "estas recetas" : "esta receta"} porque tiene${malFormadas.length>1?"n":""} cantidades o porciones inválidas: ${malFormadas.join(", ")}.`);
   return {ok: nuevas>0, msg: partes.join(" ") || "Nada que agregar."};
 }
 
@@ -5183,9 +5226,15 @@ function armaMenuBarato(meta, filas){
   if(!x) return null;
   const tot = a => a.reduce((s,ai,i)=> s + ai*x[i], 0);
   const lineas = filas.map((f,i)=>({it:f.it, c:f.c, g:x[i], costo:x[i]*f.c.pg})).filter(l=>l.g >= 1);
+  /* auditoría 12 (R23-AUD-09): un producto elegido sin dato de grasas o de hidratos deja esa dimensión como MÍNIMO («falta»), no un total
+     exacto (antes «n(null)» = 0 y la tarjeta decía «27 g de grasa» como si se supiera) */
+  const usadoSin = d => filas.some((f,i)=>x[i] >= 1 && nutDato(f.c.nut[d])==null);
   return {lineas, kcal:tot(kc), prot:tot(pr), gras:tot(gr), carb:tot(hc), fib:tot(fi),
+          falta: [["gras","g"],["carb","h"]].filter(([, d])=>usadoSin(d)).map(([k])=>k),
           costo:lineas.reduce((s,l)=>s+l.costo,0), sinFibra: filas.filter((f,i)=>x[i]>=1 && f.c.nut.fi==null && ["leg","cer","fruta","verd"].includes(f.it.grupo)).map(f=>f.it.nombre)};
 }
+function textoMacrosMenu(r){ const f = r.falta || [], m = (k, et) => f.includes(k) ? (r[k] > 0 ? `≥ ${r0(r[k])} g de ${et} (falta el dato de algún producto)` : `${et} sin dato`) : `${r0(r[k])} g de ${et}`;
+  return `${r0(r.kcal)} kcal · <strong>${r0(r.prot)} g de proteína</strong> · ${m("gras", "grasa")} · ${m("carb", "carbohidratos")} · ${r0(r.fib)} g de fibra${r.sinFibra.length ? " (sin dato de fibra: "+esc(r.sinFibra.join(", "))+")" : ""}`; }
 /* Compra de la semana: envases enteros para cubrir 7 días (los productos a granel se pagan por kilo) */
 function compraSemanaMenu(l, dias, enCasaG){
   const need = Math.max(0, l.g * (dias||7) - (enCasaG > 0 ? enCasaG : 0)), x = l.c.x;
@@ -6542,6 +6591,9 @@ function vistaEstadisticas(){
     const prom = escalaNut(tot, 1/nd);
     const costo = dias.reduce((a,x)=>a+x.t.costo,0), costoInc = dias.some(x=>x.t.costoIncompleto);   // auditoría 9 (R20-AUD-13)
     const kM = prom.prot*4 + prom.carb*4 + prom.gras*9;
+    /* auditoría 12 (R23-AUD-09): el reparto de calorías es una distribución TOTAL: con proteína, hidratos o grasas incompletos no se muestra
+       (antes con hidratos y grasas desconocidos decía «Proteína 100 %, carbohidratos 0 %, grasa 0 %») */
+    const faltaReparto = [["prot","proteína"],["carb","hidratos"],["gras","grasas"]].filter(([k])=>incompleto(prom, k)).map(([, t])=>t);
     const pc = k => kM>0 ? Math.round(k/kM*100) : 0;
     const {g, comidas} = gruposSemana();
     const fyv = ((g["Verduras"]||0) + (g["Frutas"]||0))/nd;
@@ -6556,9 +6608,10 @@ function vistaEstadisticas(){
     ${filaMeta("Fibra", prom.fib, m.fib, `${total(prom,"fib",r0,"g")}${m.seguro ? "" : " / "+r0(m.fib)+" g"}`)}
     ${filaMeta("Sodio", prom.sod, 2000, `${total(prom,"sod",r0,"mg")} · límite OMS: menos de 2.000 mg`, "max")}
     <div class="chico" style="margin-top:.6rem">De dónde vienen las calorías</div>
+    ${faltaReparto.length ? `<div class="chico" data-reparto="incompleto">No muestro el reparto: falta el dato de ${esc(faltaReparto.join(" y "))} de algún alimento (con un dato que falta, los porcentajes no suman lo real).</div>` : `
     <div class="reparto" role="img" aria-label="Proteína ${pc(prom.prot*4)}%, carbohidratos ${pc(prom.carb*4)}%, grasa ${pc(prom.gras*9)}%">
       <i class="rp" style="width:${pc(prom.prot*4)}%"></i><i class="rc" style="width:${pc(prom.carb*4)}%"></i><i class="rg" style="width:${pc(prom.gras*9)}%"></i></div>
-    <div class="chico leyenda"><span><b class="rp"></b>Proteína ${pc(prom.prot*4)}%</span><span><b class="rc"></b>Carbohidratos ${pc(prom.carb*4)}%</span><span><b class="rg"></b>Grasa ${pc(prom.gras*9)}%</span></div>
+    <div class="chico leyenda"><span><b class="rp"></b>Proteína ${pc(prom.prot*4)}%</span><span><b class="rc"></b>Carbohidratos ${pc(prom.carb*4)}%</span><span><b class="rg"></b>Grasa ${pc(prom.gras*9)}%</span></div>`}
     <hr>
     <h3>Grupos de alimentos</h3>
     ${filaMeta("Verduras y frutas", fyv, 400, `${r0(fyv)} g al día · OMS: 400 g o más`)}
@@ -9316,12 +9369,17 @@ function anilloSVG(x, tam, grosor){
     ${frac>0 ? `<circle class="anillo-arco${pasa?" pasa":""}" cx="${tam/2}" cy="${tam/2}" r="${r}" fill="none" stroke-width="${grosor}" stroke-linecap="round"
       stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c*(1-frac)).toFixed(1)}" style="--c:${c.toFixed(1)}" transform="rotate(-90 ${tam/2} ${tam/2})"/>` : ""}</svg>`;
 }
+/* auditoría 12 (R23-AUD-09): lo comido con una dimensión DESCONOCIDA (ningún alimento la informa) es «sin dato», no «≥ 0»; y con un
+   mínimo («≥») no se dice cuánto «te queda» como si se supiera */
+const valorAnillo = (x, pre) => x.inc && !(x.v > 0) ? "sin dato" : `${x.inc ? pre : ""}${r0(x.v)}`;
 function textoAnillo(k, x){
   const a = ANILLOS.find(z=>z[0]===k), u = a[2], v = r0(x.v);
+  if(x.inc && !(x.v > 0)) return "sin dato: falta el de algún alimento";
   if(!(x.meta>0)) return k==="mov" ? (x.v>0 ? "sin rutina para hoy" : "hoy no tienes rutina") : "sin meta";
+  if(x.inc && x.v < x.meta) return "falta el dato de algún alimento";
   const dif = r0(x.meta - x.v);
   if(dif>0) return `${k==="mov" ? "faltan" : "te quedan"} ${dif} ${u}`;
-  return k==="mov" || k==="prot" ? "¡meta cumplida!" : `${-dif} ${u} sobre la meta`;
+  return k==="mov" || k==="prot" ? "¡meta cumplida!" : `${x.inc ? "≥ " : ""}${-dif} ${u} sobre la meta`;
 }
 function tarjetaAnillos(){
   const d = datosAnillos(hoyISO());
@@ -9329,17 +9387,17 @@ function tarjetaAnillos(){
   const p = ANILLOS.find(a=>a[0]===prin), x = d[prin];
   const chicos = ANILLOS.filter(a=>a[0]!==prin);
   return `<div class="tarjeta anillos">
-    <div class="anillo-grande" role="img" aria-label="${esc(p[1])}: ${r0(x.v)}${x.meta>0 ? " de "+r0(x.meta) : ""} ${p[2]}">
+    <div class="anillo-grande" role="img" aria-label="${esc(p[1])}: ${valorAnillo(x, "al menos ")}${x.meta>0 ? " de "+r0(x.meta) : ""} ${p[2]}">
       ${anilloSVG(x, 200, 16)}
       <div class="anillo-centro"><div class="ac-ic">${p[3]}</div>
-        <div class="ac-v">${x.inc?"≥ ":""}${r0(x.v)}</div>
+        <div class="ac-v">${valorAnillo(x, "≥ ")}</div>
         <div class="chico">${x.meta>0 ? `de ${r0(x.meta)} ${p[2]}` : p[2]}</div>
         <div class="chico ac-t">${textoAnillo(prin, x)}</div></div>
     </div>
     <div class="anillos-chicos">${chicos.map(([k,t,u,ic])=>{ const y = d[k];
-      return `<button class="anillo-chico" data-anillo="${k}" aria-label="Poner ${esc(t)} grande: ${r0(y.v)}${y.meta>0 ? " de "+r0(y.meta) : ""} ${u}">
+      return `<button class="anillo-chico" data-anillo="${k}" aria-label="Poner ${esc(t)} grande: ${valorAnillo(y, "al menos ")}${y.meta>0 ? " de "+r0(y.meta) : ""} ${u}">
         <span class="ach-svg">${anilloSVG(y, 78, 8)}<span class="ach-ic" aria-hidden="true">${ic}</span></span>
-        <span class="ach-v">${y.inc?"≥":""}${r0(y.v)}${y.meta>0 ? `<span class="chico">/${r0(y.meta)}</span>` : ""}</span>
+        <span class="ach-v">${valorAnillo(y, "≥")}${y.meta>0 ? `<span class="chico">/${r0(y.meta)}</span>` : ""}</span>
         <span class="chico">${esc(t)}</span></button>`; }).join("")}</div>
     <div class="chico" style="text-align:center;margin-top:.35rem">Toca un círculo chico para verlo en grande.</div>
   </div>`;

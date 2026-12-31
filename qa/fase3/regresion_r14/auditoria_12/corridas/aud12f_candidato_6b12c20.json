@@ -1,0 +1,983 @@
+{
+ "ronda": 14,
+ "auditoria": "auditoría independiente de la ronda 13 del PR #4 (1ca00aa + 5f4ea17), R13-AUD-01 … R13-AUD-10",
+ "app": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/r23/c6b/app",
+ "app_es_repo": false,
+ "html_sha256": "0bb3de5f3de97aa7da9580ba9ecef21df0fcc396bb2b4938199c1f35dacd51f6",
+ "html_bytes": 1316193,
+ "sw_sha256": "9ad377e0c08be7d5092a01854ae51cfc2889d2d950f91203cdaeaf89bf3d2198",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "0bb3de5f3de97aa7da9580ba9ecef21df0fcc396bb2b4938199c1f35dacd51f6"
+  },
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  }
+ ],
+ "commit_repo": "ef947850ca8bd7b3500a5d27a9c8c66ffd12cc3f",
+ "html_igual_a_commit": false,
+ "worker": {
+  "archivo": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/r23/c6b/worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "copia externa (ver archivo)"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda14.mjs",
+   "sha256": "85efb28656184ef5656df9f73ba8eee719ac2e9b54f5774a8d545a2d8d46b289"
+  },
+  {
+   "archivo": "qa/fase3/r14/01_seguridad.mjs",
+   "sha256": "813e420f34fb1db97c2a2b4b57a91f068e76def45819e302dab5b58b9c40555e"
+  },
+  {
+   "archivo": "qa/fase3/r14/02_alcance.mjs",
+   "sha256": "afba8537cda9fb085a93c174a7f61a6ec4cf59fdfd71149d20a243369bd18afc"
+  },
+  {
+   "archivo": "qa/fase3/r14/03_inventario.mjs",
+   "sha256": "e8d519379c03a67cc51837fdbbdaeea22551be1032367be496f7b46d9b1b9e12"
+  },
+  {
+   "archivo": "qa/fase3/r14/04_planificador.mjs",
+   "sha256": "0c0741b5c0bb41f85c9af29d65e20e2d685e33403208054f85e87db3635cce08"
+  },
+  {
+   "archivo": "qa/fase3/r14/05_persistencia.mjs",
+   "sha256": "b8d4182b7e347bbb1b864777bd0696c3bc19e71c7aa983005dcbc6a60869f04f"
+  },
+  {
+   "archivo": "qa/fase3/r14/06_textos.mjs",
+   "sha256": "12435e30bb5542b9a3f75dc35d6b9755bdabbb49de5fb5a3c266656e5e3f5952"
+  },
+  {
+   "archivo": "qa/fase3/r14/07_auditoria.mjs",
+   "sha256": "d5de44034eaf9c75e0080d47ed6cd2c5321d06d47bd86e22ef67bf07a2432484"
+  },
+  {
+   "archivo": "qa/fase3/r14/08_auditoria2.mjs",
+   "sha256": "36a1923467c79680c5c3b171060d27e0168bbc3e1917ad6d15ec4aef2ccd8e92"
+  },
+  {
+   "archivo": "qa/fase3/r14/09_auditoria3.mjs",
+   "sha256": "2a7a5e36e7842ff634615c57cf006815e0292e587a69caa55e3879bec658c940"
+  },
+  {
+   "archivo": "qa/fase3/r14/10_auditoria4.mjs",
+   "sha256": "ba147d0b85d6bf36aac9d65e307335100b716d1a3d49be67fc22a376ea1e5882"
+  },
+  {
+   "archivo": "qa/fase3/r14/11_auditoria5.mjs",
+   "sha256": "7c2f64becdd79a1809add0d244301bf0500ceb4e4f15bd3fb749bd9ac86cd400"
+  },
+  {
+   "archivo": "qa/fase3/r14/12_auditoria6.mjs",
+   "sha256": "e6b8936ef024f5b59f8230c4aabcc61c69f5c4c748c985f2c8df6ddad2c9c35d"
+  },
+  {
+   "archivo": "qa/fase3/r14/13_auditoria6d.mjs",
+   "sha256": "92dd0283aa66a016c72b111e48e9ce07c581e99bee897d38ddbe4ca31522dcbb"
+  },
+  {
+   "archivo": "qa/fase3/r14/14_auditoria6f.mjs",
+   "sha256": "9e9ebe93976536134f3565b4f32f4165c75ef79b6345fa4ef92e5619824a19b1"
+  },
+  {
+   "archivo": "qa/fase3/r14/15_auditoria6g.mjs",
+   "sha256": "dadbabd799453fdbbb85db08043585c96de9aa3e318bb361127189bb0a728236"
+  },
+  {
+   "archivo": "qa/fase3/r14/16_auditoria6h.mjs",
+   "sha256": "c3c7be704459673cddf027ebc474ced1e7be01bc8f80e296321455a67098e236"
+  },
+  {
+   "archivo": "qa/fase3/r14/17_auditoria7a.mjs",
+   "sha256": "6094bdcae822dba0c8f48e8fdfde881f3e61734eeb47ee38a9e8f811182c5b53"
+  },
+  {
+   "archivo": "qa/fase3/r14/18_auditoria7bc.mjs",
+   "sha256": "a89e573cb7135580f302b252298e3990a031db6f8988b7ee1fc882ce7d52ae4f"
+  },
+  {
+   "archivo": "qa/fase3/r14/19_auditoria7fg.mjs",
+   "sha256": "4c9c41b3af3f3f338d7ea61949ee95dce65482207d3c5940c7e46792618cceb8"
+  },
+  {
+   "archivo": "qa/fase3/r14/20_auditoria7d.mjs",
+   "sha256": "38210f54516dcf34f091043c5a2bc967dd9e08662cf8c8552a459819ed03eda6"
+  },
+  {
+   "archivo": "qa/fase3/r14/21_auditoria9a.mjs",
+   "sha256": "d7620a1327f9655f573e6505aece7e368947f89572ab4f31d6729bbbba79a74f"
+  },
+  {
+   "archivo": "qa/fase3/r14/22_auditoria9b.mjs",
+   "sha256": "daec94c86e3ca26442adb6f90deef97a54375ac9f53475b3699f9b9a5d1f3031"
+  },
+  {
+   "archivo": "qa/fase3/r14/23_auditoria9c.mjs",
+   "sha256": "e05f56b34c2d5fd9ac271f935fbf24cb0a87b05866ac66adde6d9523fbf1dea0"
+  },
+  {
+   "archivo": "qa/fase3/r14/24_auditoria9d.mjs",
+   "sha256": "56c9384935324b82f3d87701ae374c35923d51162409549994051ef72648d123"
+  },
+  {
+   "archivo": "qa/fase3/r14/25_auditoria9e.mjs",
+   "sha256": "02e49ac819425a04f7d74d1bc29199423c885c14bd9ca72b1644d6a69b743830"
+  },
+  {
+   "archivo": "qa/fase3/r14/26_auditoria10a.mjs",
+   "sha256": "3d70d480555c30eaea4a71b1a12942a0546fc25a95df8c986f8e217c2f7fbbcd"
+  },
+  {
+   "archivo": "qa/fase3/r14/27_auditoria10b.mjs",
+   "sha256": "892de54ccfc2c5be51d000a617ea5f5ec5729c5fb64afa79b4fb6af042e0ff7e"
+  },
+  {
+   "archivo": "qa/fase3/r14/28_auditoria10c.mjs",
+   "sha256": "6987ee2b71bfd66255d61a60f2b27fb583c5129218f6b18ba0edbaa73163f08a"
+  },
+  {
+   "archivo": "qa/fase3/r14/29_auditoria10d.mjs",
+   "sha256": "15eeab2e3082e447192c28b626f404a8a1a689be15241edaeab16e38d32a966c"
+  },
+  {
+   "archivo": "qa/fase3/r14/30_auditoria10e.mjs",
+   "sha256": "f08802225cab251cc59f81d1c0a3486aeb45396a8d923b8b9dfa105ee4432126"
+  },
+  {
+   "archivo": "qa/fase3/r14/31_auditoria10f.mjs",
+   "sha256": "e85f2a409ea94b77e084068e48d5e702d23a24c6f077de205835cf8161c64110"
+  },
+  {
+   "archivo": "qa/fase3/r14/32_auditoria10g.mjs",
+   "sha256": "e171f92a6e065b9152270f4dc5cdb0840c630b43e7dbaa4ba32aacfc828c5a9a"
+  },
+  {
+   "archivo": "qa/fase3/r14/33_auditoria10h.mjs",
+   "sha256": "7964d4faf6bb228dbb0f936870959b0169432272d238299b4abf6e5a79a6171e"
+  },
+  {
+   "archivo": "qa/fase3/r14/34_auditoria10i.mjs",
+   "sha256": "5663e93eacfd46c96c60289482f58372d2fb0b6808227e44aa3451040585eaeb"
+  },
+  {
+   "archivo": "qa/fase3/r14/35_auditoria11a.mjs",
+   "sha256": "092f13c6ff2d2571925e79f6b71d10839107fa9834716acde7afac96ec7bc7a9"
+  },
+  {
+   "archivo": "qa/fase3/r14/36_auditoria11b.mjs",
+   "sha256": "4f740e33cd6ccb18af4ae97f0ab268e6a30c44292cef4e7b6a4a752a3b863df8"
+  },
+  {
+   "archivo": "qa/fase3/r14/37_auditoria11c.mjs",
+   "sha256": "bb549d2504a9f4fd9cf037786ddaac782189ebc8be6c446c72e0b78cab131ad5"
+  },
+  {
+   "archivo": "qa/fase3/r14/38_auditoria11d.mjs",
+   "sha256": "83838ee81abe90f1ae6860702d26a9afc3aee283e85c2e316ff24275ab8de846"
+  },
+  {
+   "archivo": "qa/fase3/r14/39_auditoria11e.mjs",
+   "sha256": "07b5c6d4cc12fff74cecb1455270f2d7da6b2ae7d645cbb904eebb9d0bce4ae0"
+  },
+  {
+   "archivo": "qa/fase3/r14/40_auditoria12a.mjs",
+   "sha256": "d78c44db8e77c1e2204c1d87a9d5e68de53a38c4148edfa24f2f6d9b88ca27f7"
+  },
+  {
+   "archivo": "qa/fase3/r14/41_auditoria12b.mjs",
+   "sha256": "0eeb1ba620cc873fb556211aa528af5131e9adf79c42238719ca9cd290b2cd74"
+  },
+  {
+   "archivo": "qa/fase3/r14/42_auditoria12c.mjs",
+   "sha256": "a47a547dd42b299c31bbf66b7877ed245f2fe1969cc6a4164ef773d99d892532"
+  },
+  {
+   "archivo": "qa/fase3/r14/43_auditoria12d.mjs",
+   "sha256": "b30c23a47e04e609a1c8d3cd309098cbd66daf1348898408b493a640bfc09e6b"
+  },
+  {
+   "archivo": "qa/fase3/r14/44_auditoria12e.mjs",
+   "sha256": "9d3dff4594c870505f4aa0097f6fd81d9abe6cb61071373e223b1b0849beff5e"
+  },
+  {
+   "archivo": "qa/fase3/r14/45_auditoria12f.mjs",
+   "sha256": "39e1c54d49704012ef88648cbb17c5f19a18ab0d1d0c65fe967dccc2c6b8e87a"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5796",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-31T14:51:15.486Z",
+  "fin": "2026-12-31T14:51:17.775Z"
+ },
+ "resumen": {
+  "FAIL": 1
+ },
+ "comprobaciones": {
+  "total": 22,
+  "FAIL": 17,
+  "PASS": 5
+ },
+ "grupos": [
+  {
+   "id": "AUD12F-R23",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "AUD12.F7a (R23-AUD-07, montaje del auditor) catálogo [{qa-a Arroz QA, k 100, p 10}], tabla PA {qa-a: $5/g}, SW sin datos, receta de 1 porción con qa-a a g = valor. g = 100 → $500 exacto, 100 kcal, 10 g prot; g = 2 → $10 exacto. g = null, «mal», 0, −10 o NaN → costo null, ni mínimo ni total, sin monto en el texto («$0», «$-50»), kcal y proteína null (no 0 ni negativos)",
+     "ok": false,
+     "detalle": {
+      "v100": {
+       "costo": 500,
+       "costoMin": 500,
+       "texto": "$500 /porción",
+       "sinPrecio": [],
+       "kcal": 100,
+       "prot": 10,
+       "carb": 0,
+       "gras": 0
+      },
+      "v2": {
+       "costo": 10,
+       "costoMin": 10,
+       "texto": "$10 /porción",
+       "sinPrecio": [],
+       "kcal": 2,
+       "prot": 0.2,
+       "carb": 0,
+       "gras": 0
+      },
+      "nulo": {
+       "costo": 0,
+       "costoMin": 0,
+       "texto": "$0 /porción",
+       "sinPrecio": [],
+       "kcal": 0,
+       "prot": 0,
+       "carb": 0,
+       "gras": 0
+      },
+      "mal": {
+       "costo": 0,
+       "costoMin": 0,
+       "texto": "$0 /porción",
+       "sinPrecio": [],
+       "kcal": 0,
+       "prot": 0,
+       "carb": 0,
+       "gras": 0
+      },
+      "cero": {
+       "costo": 0,
+       "costoMin": 0,
+       "texto": "$0 /porción",
+       "sinPrecio": [],
+       "kcal": 0,
+       "prot": 0,
+       "carb": 0,
+       "gras": 0
+      },
+      "neg": {
+       "costo": -50,
+       "costoMin": -50,
+       "texto": "$-50 /porción",
+       "sinPrecio": [],
+       "kcal": -10,
+       "prot": -1,
+       "carb": 0,
+       "gras": 0
+      },
+      "nan": {
+       "costo": 0,
+       "costoMin": 0,
+       "texto": "$0 /porción",
+       "sinPrecio": [],
+       "kcal": 0,
+       "prot": 0,
+       "carb": 0,
+       "gras": 0
+      }
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD12.F7b (R23-AUD-07, porciones) qa-a 100 g con porciones = 2 → $250 y 50 kcal por porción (control); porciones null, 0, −2, «mal» o ausentes → NO se asume 1: costo null, kcal y proteína null, sin monto en el texto",
+     "ok": false,
+     "detalle": {
+      "pdos": {
+       "costo": 250,
+       "costoMin": 250,
+       "texto": "$250 /porción",
+       "sinPrecio": [],
+       "kcal": 50,
+       "prot": 5,
+       "carb": 0,
+       "gras": 0
+      },
+      "pnulo": {
+       "costo": 500,
+       "costoMin": 500,
+       "texto": "$500 /porción",
+       "sinPrecio": [],
+       "kcal": 100,
+       "prot": 10,
+       "carb": 0,
+       "gras": 0
+      },
+      "pcero": {
+       "costo": 500,
+       "costoMin": 500,
+       "texto": "$500 /porción",
+       "sinPrecio": [],
+       "kcal": 100,
+       "prot": 10,
+       "carb": 0,
+       "gras": 0
+      },
+      "pneg": {
+       "costo": -250,
+       "costoMin": -250,
+       "texto": "$-250 /porción",
+       "sinPrecio": [],
+       "kcal": -50,
+       "prot": -5,
+       "carb": 0,
+       "gras": 0
+      },
+      "pmal": {
+       "costo": null,
+       "costoMin": null,
+       "texto": "sin dato /porción",
+       "sinPrecio": [],
+       "kcal": null,
+       "prot": null,
+       "carb": null,
+       "gras": null
+      },
+      "psin": {
+       "costo": 500,
+       "costoMin": 500,
+       "texto": "$500 /porción",
+       "sinPrecio": [],
+       "kcal": 100,
+       "prot": 10,
+       "carb": 0,
+       "gras": 0
+      }
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD12.F7c (R23-AUD-07, control gratis) un ingrediente con precio GRATIS explícito (0 en la tabla) cuesta $0 exacto: «Hojas gratis QA» 100 g → «$0 /porción»; con arroz 100 g → «$500 /porción» (un 0 conocido no es desconocido)",
+     "ok": true,
+     "detalle": {
+      "gr": {
+       "costo": 0,
+       "costoMin": 0,
+       "texto": "$0 /porción",
+       "sinPrecio": [],
+       "kcal": 20,
+       "prot": 2,
+       "carb": 3,
+       "gras": 0.3
+      },
+      "gra": {
+       "costo": 500,
+       "costoMin": 500,
+       "texto": "$500 /porción",
+       "sinPrecio": [],
+       "kcal": 120,
+       "prot": 12,
+       "carb": 3,
+       "gras": 0.3
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.F7d (R23-AUD-07, orden y filtros) Explorar ordenado por «más baratas» y por «más proteína»: las recetas válidas (2 g = $10, 100 g = $500) van primero y en ese orden; las mal formadas (g null, −10, 0 y porciones 0) nunca antes que una válida; ninguna mal formada cuenta como la más barata ni con más proteína; el filtro «rápidas» no las cambia de estado",
+     "ok": false,
+     "detalle": {
+      "barata": [
+       "qa23f-oneg",
+       "qa23f-ocero",
+       "qa23f-onulo",
+       "qa23f-ov2",
+       "qa23f-opor",
+       "qa23f-ov100"
+      ],
+      "proteina": [
+       "qa23f-opor",
+       "qa23f-ov100",
+       "qa23f-ov2",
+       "qa23f-ocero",
+       "qa23f-onulo",
+       "qa23f-oneg"
+      ]
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD12.F7e (R23-AUD-07, interfaz real + recarga) Recetas → Explorar → clic en la tarjeta: la receta con g = −10 no dice «$-50» ni «$0» ni «-1 kcal» en la tarjeta ni en la ficha, y «＋ Agregar a mis recetas» NO la agrega (lo dice); la de 100 g sí se agrega y, después de RECARGAR la página, Mis recetas tiene solo esa, con 100 kcal por porción",
+     "ok": false,
+     "detalle": {
+      "neg": {
+       "enGrilla": true,
+       "tarjeta": "🍲 $-50 /porción QA23F qa23f-uneg-1 g prot · -10 kcal",
+       "ficha": "🍲 ‹ QA23F qa23f-uneg 🍽 1 porciónAlmuerzo Por porción -10 Calorías -1% del día-1g Proteína -1% del día0g Hidratos 0% del día0g Grasas 0% del día 💰 $-50 /porción · precio online sin tarjeta ＋ Agregar a mis recetas Ingredientes −1+ Para 1 porción Arroz QA-10 g Preparación Servir. ＋ Agregar a mis recetas",
+       "fm": {
+        "kcal": {
+         "v": "-10",
+         "p": "-1% del día"
+        },
+        "prot": {
+         "v": "-1g",
+         "p": "-1% del día"
+        },
+        "carb": {
+         "v": "0g",
+         "p": "0% del día"
+        },
+        "gras": {
+         "v": "0g",
+         "p": "0% del día"
+        }
+       },
+       "agregada": 1,
+       "msg": "",
+       "hayBoton": true
+      },
+      "ok": {
+       "enGrilla": true,
+       "tarjeta": "🍲 $500 /porción QA23F qa23f-uok10 g prot · 100 kcal",
+       "ficha": "🍲 ‹ QA23F qa23f-uok 🍽 1 porciónAlmuerzo Por porción 100 Calorías 5% del día10g Proteína 12% del día0g Hidratos 0% del día0g Grasas 0% del día ⚪ Sin sellos en lo revisado · azúcares y grasas saturadas y sodio sin dato. Sin dato de azúcares y grasas saturadas y sodio en: Arroz QA. Referencia por 100 g del plato con los límites de la Ley 20.606 para envases (la ley no se aplica a lo casero). 💰 $500 /porción · precio online sin tarjeta ＋ Agregar a mis recetas Ingredientes −1+ Para 1 porción Arroz QA100 g Preparación Servir. ＋ Agregar a mis recetas",
+       "fm": {
+        "kcal": {
+         "v": "100",
+         "p": "5% del día"
+        },
+        "prot": {
+         "v": "10g",
+         "p": "12% del día"
+        },
+        "carb": {
+         "v": "0g",
+         "p": "0% del día"
+        },
+        "gras": {
+         "v": "0g",
+         "p": "0% del día"
+        }
+       },
+       "agregada": 1,
+       "msg": "",
+       "hayBoton": true
+      }
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD12.F7e2 (R23-AUD-07, después de recargar) Mis recetas: solo la receta válida (ref qa23f-uok), 1 porción, 100 kcal y 10 g de proteína por porción; la mal formada no existe",
+     "ok": false,
+     "detalle": [
+      {
+       "ref": "qa23f-uneg",
+       "por": 1,
+       "kcal": 0,
+       "prot": 0
+      },
+      {
+       "ref": "qa23f-uok",
+       "por": 1,
+       "kcal": 100,
+       "prot": 10
+      }
+     ],
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD12.F8a (R23-AUD-08, montaje del auditor) arroz 100 g ($500 conocido) + Sal 1 g SIN precio en la tabla → total exacto null, «≥ $500 /porción» y «Sal» en la lista sin precio; Sal sola → «precio desconocido» (no $0). Igual con agua 200 g, pimienta 1 g y especias 0,5 g sin precio, y con 2 g de zanahoria sin precio (umbral de 3 g)",
+     "ok": false,
+     "detalle": {
+      "nsal": {
+       "costo": 500,
+       "costoMin": 500,
+       "texto": "$500 /porción",
+       "sinPrecio": [],
+       "kcal": 100,
+       "prot": 10,
+       "carb": 0,
+       "gras": 0
+      },
+      "nagua": {
+       "costo": 500,
+       "costoMin": 500,
+       "texto": "$500 /porción",
+       "sinPrecio": [],
+       "kcal": 100,
+       "prot": 10,
+       "carb": 0,
+       "gras": 0
+      },
+      "npim": {
+       "costo": 500,
+       "costoMin": 500,
+       "texto": "$500 /porción",
+       "sinPrecio": [],
+       "kcal": 102.5,
+       "prot": 10.1,
+       "carb": 0.6,
+       "gras": 0.03
+      },
+      "nesp": {
+       "costo": 500,
+       "costoMin": 500,
+       "texto": "$500 /porción",
+       "sinPrecio": [],
+       "kcal": 101.25,
+       "prot": 10.05,
+       "carb": 0.3,
+       "gras": 0.015
+      },
+      "nz2": {
+       "costo": 500,
+       "costoMin": 500,
+       "texto": "$500 /porción",
+       "sinPrecio": [],
+       "kcal": 100.82,
+       "prot": 10.02,
+       "carb": 0.2,
+       "gras": 0.004
+      },
+      "nsola": {
+       "costo": 0,
+       "costoMin": 0,
+       "texto": "$0 /porción",
+       "sinPrecio": [],
+       "kcal": 0,
+       "prot": 0,
+       "carb": 0,
+       "gras": 0
+      }
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD12.F8b (R23-AUD-08, controles) con precio conocido sí suma: arroz 100 g + zapallo 2 g a $5/g → «$510 /porción» exacto; sal con precio $1/g, 1 g → «$501 /porción»; sal GRATIS explícita (0) → «$500 /porción»",
+     "ok": true,
+     "detalle": {
+      "c2": {
+       "costo": 510,
+       "costoMin": 510,
+       "texto": "$510 /porción",
+       "sinPrecio": [],
+       "kcal": 100.52,
+       "prot": 10.02,
+       "carb": 0.12,
+       "gras": 0.002
+      },
+      "sal1": {
+       "costo": 501,
+       "costoMin": 501,
+       "texto": "$501 /porción",
+       "sinPrecio": [],
+       "kcal": 100,
+       "prot": 10,
+       "carb": 0,
+       "gras": 0
+      },
+      "sal0": {
+       "costo": 500,
+       "costoMin": 500,
+       "texto": "$500 /porción",
+       "sinPrecio": [],
+       "kcal": 100,
+       "prot": 10,
+       "carb": 0,
+       "gras": 0
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.F8c (R23-AUD-08, stock) con sal en la despensa (lote verificado de 1 kg) la receta arroz + sal sin precio SIGUE con total null y «≥ $500 /porción»: tener stock no da el costo unitario",
+     "ok": false,
+     "detalle": {
+      "costo": 500,
+      "costoMin": 500,
+      "texto": "$500 /porción",
+      "sinPrecio": [],
+      "kcal": 100,
+      "prot": 10,
+      "carb": 0,
+      "gras": 0
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD12.F8d (R23-AUD-08, interfaz real) Explorar → tarjeta y ficha de arroz + sal sin precio: la tarjeta dice «≥ $500 /porción» (no «$500 /porción» exacto) y la ficha nombra «Sal» como sin precio; ordenado por «más baratas», la de $510 exacto va antes",
+     "ok": false,
+     "detalle": {
+      "enGrilla": true,
+      "tarjeta": "🍲 $500 /porción QA23F qa23f-us10 g prot · 100 kcal",
+      "ficha": "🍲 ‹ QA23F qa23f-us 🍽 1 porciónAlmuerzo Por porción 100 Calorías 5% del día10g Proteína 12% del día0g Hidratos 0% del día0g Grasas 0% del día ⚪ Sin sellos en lo revisado · azúcares y grasas saturadas y sodio sin dato. Sin dato de azúcares y grasas saturadas y sodio en: Arroz QA, Sal. Referencia por 100 g del plato con los límites de la Ley 20.606 para envases (la ley no se aplica a lo casero). 💰 $500 /porción · precio online sin tarjeta ＋ Agregar a mis recetas Ingredientes −1+ Para 1 porción Arroz QA100 gSal1 g Preparación Servir. ＋ Agregar a mis recetas",
+      "fm": {
+       "kcal": {
+        "v": "100",
+        "p": "5% del día"
+       },
+       "prot": {
+        "v": "10g",
+        "p": "12% del día"
+       },
+       "carb": {
+        "v": "0g",
+        "p": "0% del día"
+       },
+       "gras": {
+        "v": "0g",
+        "p": "0% del día"
+       }
+      },
+      "orden": [
+       "qa23f-us",
+       "qa23f-uz"
+      ]
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD12.F8e (R23-AUD-08, recetario REAL de 1.560 recetas, con la tabla de precios real) ninguna receta con un ingrediente sin precio muestra un total exacto (costo null y «≥» o «precio desconocido»), y ninguna muestra «$0 /porción» sin que todo su costo se conozca",
+     "ok": false,
+     "detalle": {
+      "n": 1560,
+      "exactaConFalta": 38,
+      "ejemplo": "Lentejas con arroz y verduras · $1.638 /porción",
+      "precios": true
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD12.F9a (R23-AUD-09, montaje del auditor) catálogo {qa Arroz, k 100, p 10, h null, g null}, receta 100 g y 1 porción: kcal 100 y proteína 10 conocidas; hidratos y grasas null (no 0)",
+     "ok": false,
+     "detalle": {
+      "costo": 500,
+      "costoMin": 500,
+      "texto": "$500 /porción",
+      "sinPrecio": [],
+      "kcal": 100,
+      "prot": 10,
+      "carb": 0,
+      "gras": 0
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD12.F9b (R23-AUD-09, negativas por dimensión) kcal sí / proteína no → prot null; proteína sí / kcal no → kcal null; nada conocido → las cuatro null; parcial (50 g completo + 50 g sin hidratos ni grasas) → hidratos = 10 y grasas = 0,5 conocidos como MÍNIMO; valor no numérico («abc») o negativo (−5) → null; cantidad desconocida → las cuatro null. Positivos: un 0 real (h 0, g 0) es 0 exacto; 50 g del completo → 50 kcal, 5 g prot, 10 g hidratos, 0,5 g grasas",
+     "ok": false,
+     "detalle": {
+      "dkp": {
+       "kcal": 100,
+       "prot": 0,
+       "carb": 20,
+       "gras": 1,
+       "falta": null
+      },
+      "dpk": {
+       "kcal": 0,
+       "prot": 10,
+       "carb": 20,
+       "gras": 1,
+       "falta": null
+      },
+      "dnn": {
+       "kcal": 0,
+       "prot": 0,
+       "carb": 0,
+       "gras": 0,
+       "falta": null
+      },
+      "dpar": {
+       "kcal": 100,
+       "prot": 10,
+       "carb": 10,
+       "gras": 0.5,
+       "falta": null
+      },
+      "dtxt": {
+       "kcal": 100,
+       "prot": 10,
+       "carb": 0,
+       "gras": -5,
+       "falta": null
+      },
+      "dsinG": {
+       "kcal": 0,
+       "prot": 0,
+       "carb": 0,
+       "gras": 0,
+       "falta": null
+      },
+      "dcero": {
+       "kcal": 100,
+       "prot": 10,
+       "carb": 0,
+       "gras": 0,
+       "falta": null
+      },
+      "dc50": {
+       "kcal": 50,
+       "prot": 5,
+       "carb": 10,
+       "gras": 0.5,
+       "falta": null
+      }
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD12.F9c (R23-AUD-09, interfaz real: Explorar) la tarjeta de «kcal sí / proteína no» no dice «0 g prot» (dice sin dato); la ficha del montaje del auditor muestra 100 kcal y 10 g de proteína, y en Hidratos y Grasas «—» sin cifra ni porcentaje; la del parcial muestra «≥ 10» en Hidratos (y su porcentaje, si hay, con «≥»); ordenado por «más proteína», la de proteína desconocida no va primera",
+     "ok": false,
+     "detalle": {
+      "m": {
+       "enGrilla": true,
+       "tarjeta": "🍲 $500 /porción QA23F qa23f-fm10 g prot · 100 kcal",
+       "ficha": "🍲 ‹ QA23F qa23f-fm 🍽 1 porciónAlmuerzo Por porción 100 Calorías 4% del día10g Proteína 11% del día0g Hidratos 0% del día0g Grasas 0% del día ⚪ Sin sellos en lo revisado · azúcares y grasas saturadas y sodio sin dato. Sin dato de azúcares y grasas saturadas y sodio en: Arroz. Referencia por 100 g del plato con los límites de la Ley 20.606 para envases (la ley no se aplica a lo casero). 💰 $500 /porción · precio online sin tarjeta ＋ Agregar a mis recetas Ingredientes −1+ Para 1 porción Arroz100 g Preparación Servir. ＋ Agregar a mis recetas",
+       "fm": {
+        "kcal": {
+         "v": "100",
+         "p": "4% del día"
+        },
+        "prot": {
+         "v": "10g",
+         "p": "11% del día"
+        },
+        "carb": {
+         "v": "0g",
+         "p": "0% del día"
+        },
+        "gras": {
+         "v": "0g",
+         "p": "0% del día"
+        }
+       }
+      },
+      "kp": {
+       "enGrilla": true,
+       "tarjeta": "🍲 $500 /porción QA23F qa23f-fkp0 g prot · 100 kcal",
+       "ficha": "🍲 ‹ QA23F qa23f-fkp 🍽 1 porciónAlmuerzo Por porción ≥ 100 Calorías 4% del día≥ 0g Proteína 0% del día≥ 20g Hidratos 6% del día≥ 1g Grasas 2% del día A algún ingrediente le faltan datos: las cifras son un mínimo. ⚪ Sin sellos en lo revisado · azúcares y sodio sin dato. Sin dato de azúcares y sodio en: Kcal sí prot no QA. Referencia por 100 g del plato con los límites de la Ley 20.606 para envases (la ley no se aplica a lo casero). 💰 $500 /porción · precio online sin tarjeta ＋ Agregar a mis recetas Ingredientes −1+ Para 1 porción Kcal sí prot no QA100 g Preparación Servir. ＋ Agregar a mis recetas",
+       "fm": {
+        "kcal": {
+         "v": "≥ 100",
+         "p": "4% del día"
+        },
+        "prot": {
+         "v": "≥ 0g",
+         "p": "0% del día"
+        },
+        "carb": {
+         "v": "≥ 20g",
+         "p": "6% del día"
+        },
+        "gras": {
+         "v": "≥ 1g",
+         "p": "2% del día"
+        }
+       }
+      },
+      "par": {
+       "enGrilla": true,
+       "tarjeta": "🍲 $500 /porción QA23F qa23f-fpar10 g prot · 100 kcal",
+       "ficha": "🍲 ‹ QA23F qa23f-fpar 🍽 1 porciónAlmuerzo Por porción 100 Calorías 4% del día10g Proteína 11% del día10g Hidratos 3% del día1g Grasas 1% del día ⚪ Sin sellos en lo revisado · azúcares y grasas saturadas y sodio sin dato. Sin dato de azúcares y grasas saturadas y sodio en: Completo QA, Arroz. Referencia por 100 g del plato con los límites de la Ley 20.606 para envases (la ley no se aplica a lo casero). 💰 $500 /porción · precio online sin tarjeta ＋ Agregar a mis recetas Ingredientes −1+ Para 1 porción Completo QA50 gArroz50 g Preparación Servir. ＋ Agregar a mis recetas",
+       "fm": {
+        "kcal": {
+         "v": "100",
+         "p": "4% del día"
+        },
+        "prot": {
+         "v": "10g",
+         "p": "11% del día"
+        },
+        "carb": {
+         "v": "10g",
+         "p": "3% del día"
+        },
+        "gras": {
+         "v": "1g",
+         "p": "1% del día"
+        }
+       }
+      },
+      "orden": [
+       "qa23f-fm",
+       "qa23f-fpar",
+       "qa23f-fkp"
+      ]
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD12.F9d (R23-AUD-09, Mis recetas) receta propia de 100 g de un alimento con kcal 100 y proteína 10 pero hidratos y grasas DESCONOCIDOS: en su ficha Hidratos y Grasas dicen «—» (sin «≥ 0» ni porcentaje); Calorías 100 y Proteína 10",
+     "ok": false,
+     "detalle": {
+      "kcal": {
+       "v": "100",
+       "p": "4% del día"
+      },
+      "prot": {
+       "v": "10g",
+       "p": "11% del día"
+      },
+      "carb": {
+       "v": "≥ 0g",
+       "p": "0% del día"
+      },
+      "gras": {
+       "v": "≥ 0g",
+       "p": "0% del día"
+      }
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD12.F9e (R23-AUD-09, Diario — control, ya lo hacía) el diario del día con 100 g de ese alimento: Carbohidratos y Grasas «sin dato»; Calorías 100 y Proteínas 10",
+     "ok": true,
+     "detalle": {
+      "carb": "sin dato / 337 g ",
+      "gras": "sin dato / 64 g ",
+      "kcal": "100 / 2295 kcal "
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.F9f (R23-AUD-09, Inicio) el círculo de Carbohidratos con lo comido hoy (hidratos desconocidos) no muestra «≥ 0» ni «te quedan … g» como si se supiera: muestra «sin dato»; el de Calorías sí muestra 100",
+     "ok": false,
+     "detalle": {
+      "grande": "🍚 ≥ 0 de 337 g te quedan 337 g",
+      "chicos": [
+       "🔥 100/2295 Calorías",
+       "💪 10/94 Proteína",
+       "🏃 0 Movimiento"
+      ]
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD12.F9g (R23-AUD-09, informe) el informe semanal con esa receta planificada NO muestra el reparto de calorías («Proteína 100 %, carbohidratos 0 %, grasa 0 %»): dice que falta el dato",
+     "ok": false,
+     "detalle": {
+      "reparto": "De dónde vienen las calorías Proteína 100%Carbohidratos 0%Grasa 0% Grupos de alimentos Verduras y frutas0 g al día · OMS: 400 g o más Legumbres0 comidas a la semana Pescados y mariscos0 co",
+      "pct": true
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD12.F9h (R23-AUD-09, menú de menor costo, motor) armaMenuBarato con un producto de arroz SIN dato de grasas ni hidratos (y leche y lentejas completas): el menú dice qué dimensión es un mínimo (falta incluye gras y carb) y el texto de la tarjeta no da «X g de grasa» ni «X g de carbohidratos» como exactos",
+     "ok": false,
+     "detalle": {
+      "falta": null,
+      "gras": 26.666666666666682,
+      "carb": 75,
+      "texto": "1195 kcal · 45 g de proteína · 27 g de grasa · 75 g de carbohidratos",
+      "usaArroz": true
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD12.F9j (R23-AUD-09, menú de menor costo, interfaz real) se abre el diálogo REAL «Menú simple de menor costo» con los precios de supermercado de prueba con TODOS los productos sin dato de hidratos y las verduras (zanahoria, cebolla, tomate: el menú siempre usa 300 g) sin dato de grasas: el texto «Al día» no da «X g de grasa» ni «X g de carbohidratos» como exactos",
+     "ok": false,
+     "detalle": {
+      "hayMenu": true,
+      "usaVerd": true,
+      "al": "Al día$2.344 2345 kcal · 94 g de proteína · 51 g de grasa · 0 g de carbohidratos · 46 g de fibra Semana (7 días)$16.408 Mes (30 días)$70.318 Primera compra (envases enteros; lo que sobra queda para la otra semana)$27.805 📅 Pasar este menú a mi semana Para 1 p"
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD12.F9i (R23-AUD-09, perfil protegido) con un perfil protegido (14 años) la ficha de Explorar del montaje del auditor no muestra metas ni porcentajes («% del día») en ninguna dimensión",
+     "ok": true,
+     "detalle": {
+      "seguro": true,
+      "pct": false,
+      "fm": {
+       "kcal": {
+        "v": "100",
+        "p": ""
+       },
+       "prot": {
+        "v": "10g",
+        "p": ""
+       },
+       "carb": {
+        "v": "0g",
+        "p": ""
+       },
+       "gras": {
+        "v": "0g",
+        "p": ""
+       }
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12F sin errores de página (higiene: no cierra ningún hallazgo)",
+     "ok": true,
+     "clase": "PASS",
+     "detalle": []
+    }
+   ],
+   "ms": 2199
+  }
+ ]
+}
