@@ -37,3 +37,50 @@ Las tres pruebas cambiadas se corrieron sobre el candidato 6b12c20 y sobre el ar
 - **AUD12.E10d.** Su condición previa («A ya tiene la entrada antes de sincronizar») era errónea: la entrada se crea al sincronizar.
   - Se quitó la condición.
   - La carrera real que buscaba quedó como **AUD12.E10f**: reproduce la pérdida en 6b12c20 y en el arreglo previo a NEW-09.
+
+## Bloque D (R23-AUD-07/08/09)
+
+- Ninguna prueba histórica cambió. La ronda14 completa con los Bloques A–D dio 680 PASS, 0 FAIL y 1 NO_APLICA
+  (`corridas/ronda14_bloquesABCD.json`). Las de Explorar que se creía que podían romperse (AUD11.D4a, rendimiento AUD10*/R21,
+  `tests/test_db.py:911`) pasan sin tocarlas.
+- Pruebas nuevas cuya primera versión estaba mal (`45_auditoria12f.mjs`, errores propios del montaje, no de lo esperado):
+  - ids con `slice(7)` en vez de `slice(6)` (F7b, F8a, F9b);
+  - barras invertidas simples dentro de las funciones de la prueba (`\s`, `\d` se pierden en el texto: hay que escribir `\\s`);
+  - F9h: el menú de prueba no tenía solución con esos productos (se rehízo con arroz, lentejas, aceite y leche);
+  - la expresión `/^10\b/` no calza con «10g» (se usa `/^10(?!\d)/`);
+  - F9j: con todos los productos sin grasa el menú no tenía solución; con solo el arroz sin grasa el menú no elegía arroz
+    (`falta: []` era correcto, lo confirmó una sonda). Versión final: sin hidratos todos y sin grasa las verduras.
+  - Corrida conservada: `corridas/aud12f_bloqueD_primera_con_error_de_regex.json`.
+
+## Bloque E (R23-AUD-11): pruebas débiles reforzadas SIN tocar la original
+
+Regla: la prueba original queda igual (ni su entrada, ni lo esperado, ni su nombre); el refuerzo es un caso NUEVO al lado, con lo
+esperado escrito a mano. Todos fallan en 6b12c20 donde corresponde y pasan en el arreglo (`corridas/refuerzos_*`).
+
+| Original | Lo que el auditor dijo que le faltaba | Refuerzo nuevo | 6b12c20 | Arreglo |
+|---|---|---|---|---|
+| AUD11.D8a (`38_auditoria11d.mjs`) | cambia la cantidad del lote, no su verificación ni la reserva | **AUD11.D8a2**: lote deja de estar verificado → «datos»; reserva de $5.000 → «presupuesto»; compromiso de 500 g → rechazo; nada cambia | FAIL (el lote no verificado se aplicaba: `verif.ok: true`) | PASS |
+| AUD11.D11a | compara Explorar con el cálculo directo (los dos podían estar mal) | **AUD11.D11a2**: veredicto ESPERADO a mano en cada lado: compatible antes; «desconocido: receta que se contradice» con motivo que nombra la leche después | PASS (el defecto de D11a ya estaba corregido en 6b12c20) | PASS |
+| AUD11.D4a | sin cantidad ilegible ni ingrediente «no se cobra» | **AUD11.D4a2**: cantidad «mal» → «precio desconocido»; Sal REAL sin precio → «≥ $500 /porción»; control 100 g + 2 g → «$510» exacto | FAIL («$0 /porción», «$500» exacto) | PASS |
+| AUD11.D7a / D7b | sin hidratos ni grasas en Explorar | **AUD11.D7c**: ficha de Explorar con hidratos y grasas desconocidos → «≥» y «—»; perfil protegido sin «% del día» | FAIL («0g», «0% del día») | PASS |
+| AUD6C.C2d (`12_auditoria6.mjs`) | el motivo nombra el maní, pero el bloqueo podría ser por otra cosa | **AUD6C.C2e**: cada motivo nombra el maní y NINGÚN otro bloqueo; sin la alergia (y nada más) se ofrece en las 6 rutas | PASS | PASS |
+| AUD11.B9f (`36_auditoria11b.mjs`) | es serial, no la carrera de R23-06 | sin refuerzo nuevo: la carrera la prueban AUD12.D6a/D6b/D6c (pestaña real) y los mutantes M126*; se dejó un comentario en B9f que lo dice | — | — |
+| AUD11.B10m | sin fallo de persistencia en la restauración | sin refuerzo nuevo: es AUD12.E10a (misma preparación, el teléfono no deja guardar); comentario en B10m | — | — |
+| E.26.2b / 18a | (el auditor confirma: E.26.2b conserva la negativa del máximo antiguo; 18a es más estricta) | sin cambios | — | — |
+| `tests/test_qa_fase2.py` | guardas estructurales (buscan texto), no prueban comportamiento | sin cambiar ninguna aserción: el encabezado del archivo dice cuáles son guardas estructurales y que no cuentan como evidencia funcional | — | — |
+
+D11a2 y C2e pasan también en 6b12c20: reforzaban pruebas que estaban débiles, no defectos abiertos. Se declara así, sin
+presentarlos como negativas.
+
+**Error propio en un refuerzo (conservado):** la primera versión de D11a2 esperaba «incompatible». El contrato vigente desde R22-AUD-01
+es que unos pasos que agregan un alérgeno NO declarado dan «desconocido: receta que se contradice» (bloquea igual que incompatible).
+Lo esperado se corrigió a ese contrato (no al resultado): `corridas/refuerzos_AUD11D_primera_con_D11a2_esperado_mal.json`.
+
+## Bloque E (R23-AUD-12): SWR-R22 pasa a ser una fábrica (sin cambiar lo que prueba)
+
+- `37_auditoria11c.mjs`: el cuerpo de SWR-R22 queda en `fabricaSWR({ANT, GRUPO, HALLAZGO, SOLO_NUEVA})`. Con los valores de la
+  auditoría 11 (`aafe390`, `SWR-R22`, `R22-AUD-12`, `leeRegistrosFallo`) los textos y las condiciones son los mismos de antes. Lo
+  único que cambia en la reproducción SWR.6 es cómo se pregunta si existe la función del código nuevo: `typeof window[f]` en vez de
+  `typeof leeRegistrosFallo` (las funciones declaradas viven en `window`, así que es lo mismo). Diff: `cambios_pruebas/37_auditoria11c.diff`.
+- `46_auditoria12g.mjs` (nuevo): `SWR-R23` = la misma prueba contra la versión anterior REAL 6b12c20, con `reclaveRevisar` (solo
+  existe desde el Bloque C) para la reproducción.

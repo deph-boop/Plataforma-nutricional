@@ -325,7 +325,9 @@ if(window.__ARRANQUE_BLOQUEADO) throw new Error("arranque bloqueado: " + window.
    abierta (ma_pestanas: versión + latido cada 5 s). Si hay otra pestaña viva con una versión MÁS NUEVA, esta queda solo
    para mirar: no guarda en el teléfono ni sincroniza, y pide recargar. Abrir una versión anterior cuando no hay otra
    más nueva abierta (volver atrás tras un problema) sí está permitido. */
-const VERSION_APP = "2026-12-30-r14", PESTANA = Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+/* auditoría 12 (R23-AUD-12): la marca se ROTA junto con la del service worker (sw.js) cada vez que cambia el código; con la
+   misma marca una pestaña antigua y una nueva no se distinguen (prueba SWR-R23, reproducción SWR.6). r14 → r15 = Bloques A–E. */
+const VERSION_APP = "2026-12-31-r15", PESTANA = Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 let SOLO_LECTURA = null;
 (()=>{ const set0 = Storage.prototype.setItem, K = "ma_pestanas";
   Storage.prototype.setItem = function(k, v){ if(SOLO_LECTURA && this===window.localStorage && String(k).startsWith("ma_") && k!==K) return; return set0.call(this, k, v); };

@@ -238,6 +238,9 @@ export default h => {
           return {ok: !r.i1.includes("p:2|Almuerzo") && !r.i2.includes("p:2|Almuerzo") && r.i2.includes("p:3|Almuerzo"), det: r}; }
         finally{ await cierra(E); } });
     // ───────── auditoría 11, etapa 3: mutantes que sobrevivieron a la primera corrida de mutación (M109d, M110a, M110b, M110c, M110d) ─────────
+    // auditoría 12 (R23-AUD-11): B9f es SERIAL (marca y suelta en la misma pestaña, una después de otra); NO prueba la carrera de
+    // R23-AUD-06 (otra pestaña marca un fallo nuevo mientras esta suelta el anterior). Se deja tal cual; la carrera la prueban
+    // AUD12.D6a/D6b/D6c (qa/fase3/r14/43_auditoria12d.mjs, con pestaña REAL en D6c) y el mutante M123* de la auditoría 12.
     await paso(cs, "AUD11.B9f (R22-AUD-09, M109d) marcar un fallo guarda su registro y su sello; soltarlo con una copia recibida y guardada quita LOS DOS: no queda en el teléfono ningún sello sin su registro. Se repite 5 veces y el almacenamiento de la marca vuelve a quedar vacío",
       async ()=>{ const E = await abre(nav, base); await prep(E.pag);
         try{ const r = await E.pag.evaluate(()=>{ __limpia22(); const p = claveFallo() + "/", ver = () => Object.keys(localStorage).filter(x=>x.indexOf(p)===0).sort(), vueltas = [];
@@ -300,6 +303,8 @@ export default h => {
           const r = {int0, n500, s500, int500, id, rest, gA, gB, hA, hB, intF}; act.B10l = r;
           return {ok: int0.some(c=>/qa22-r1/.test(c)) && n500===1 && s500.ok===false && int500.some(c=>/qa22-r1/.test(c)) && !!id && rest===true && [gA, gB, hA, hB].every(una1) && !intF.some(c=>/qa22-r1/.test(c)), det: r}; }
         finally{ await cierra(D.A, D.B); } });
+    // auditoría 12 (R23-AUD-11): en B10m la restauración SIEMPRE se puede guardar; no prueba qué pasa si el teléfono no deja guardarla
+    // (R23-AUD-10). Se deja tal cual; ese caso, con la misma preparación de B10m, es AUD12.E10a (qa/fase3/r14/44_auditoria12e.mjs).
     await paso(cs, "AUD11.B10m (R22-AUD-10, restauración con otra pestaña abierta) como B10f, pero con la segunda pestaña A2 ABIERTA: r1 se borra sin conexión, se importa un respaldo que lo trae, se sincroniza (r1 queda «por revisar») y la persona lo RESTAURA en A; la PRIMERA en sincronizar después es A2. Esperado: la restauración expresa no se confunde con revivir: r1 queda una sola vez en A, A2 y B, también tras recargar A2",
       async ()=>{ const D = await PREPARA(nav, base);
         try{ const texto = await respaldo(D.A.pag);

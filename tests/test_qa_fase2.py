@@ -2,6 +2,13 @@
 
 Pruebas rápidas: extraen funciones del HTML y las corren en Node (sin navegador). La simulación completa de los
 perfiles A–O es qa/fase2/perfiles_fase2.mjs (Chromium, varios minutos; resultados en qa/fase2/resultados_perfiles.json).
+
+Auditoría 12 (R23-AUD-11): las que solo BUSCAN TEXTO en el HTML (``assert "…" in html``, p. ej.
+test_campo_presupuesto_valida_negativos_y_personas, test_fijada_que_choca_con_alergia_no_se_respeta,
+test_modo_seguro_no_deja_dias_muy_chicos_y_sin_presupuesto_no_es_exceso, test_sobras_en_casa_no_rompen_armar_semana y parte de
+test_precio_desconocido_no_se_muestra_como_cero) son GUARDAS ESTRUCTURALES: avisan si alguien borra o renombra el arreglo, pero NO
+prueban su comportamiento por sí solas y no cuentan como evidencia funcional de ningún hallazgo. La prueba funcional de esos
+comportamientos está en el navegador (qa/fase3/ronda*.mjs y qa/fase3/r14/*.mjs). Se conservan sin cambios.
 """
 import json
 import shutil

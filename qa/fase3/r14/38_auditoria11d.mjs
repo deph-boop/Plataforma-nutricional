@@ -75,6 +75,17 @@ export default h => {
           && r.e3.costo===null && r.e3.texto==="≥ $500 /porción" && r.e3.fichaTxt==="≥ $500 /porción"
           && r.e4.costo===null && r.e4.texto==="precio desconocido" && sin0(r.e4)
           && r.orden[0]==="qa22-e2" && r.orden.length===4; });
+    // auditoría 12 (R23-AUD-11): D4a no probaba una cantidad ilegible ni un ingrediente de la lista «no se cobra» (sal) sin precio. Se
+    // refuerza SIN cambiar D4a: D4a2 usa el MISMO montaje (arroz real a $5/g, SW sin datos) y lo esperado se escribe a mano.
+    await caso("AUD11.D4a2 (R23-AUD-11, refuerzo de D4a) con el montaje de D4a: arroz con cantidad «mal» → «precio desconocido» y costo null (no «$0»); arroz 100 g + Sal REAL del catálogo 1 g sin precio → «≥ $500 /porción» y total null; control: arroz 100 g + arroz 2 g → «$510 /porción» exacto (2 g con precio sí suman)",
+      `async ()=>{ const ar = await __cat22(); const sal = (CATALOGO||[]).find(c=>/^sal\\b/.test(sinTildes(c.n))); const PA0 = PA, PAE0 = PA_ESTADO, SWE0 = SW_ESTADO, SW0 = SW, R0 = RECETARIO, b0 = [EXP_BUSCA, EXP_MOM, EXP_RAPIDA, EXP_COMPAT, EXP_ORDEN];
+        const pon = x => typeof ponRecetario==="function" ? ponRecetario(x) : (RECETARIO = x);
+        const rs = [["qa22-e5", [{ref: ar.i, g:"mal"}]], ["qa22-e6", [{ref: ar.i, g:100}, {ref: sal ? sal.i : "fdc:sin-sal", g:1}]], ["qa22-e7", [{ref: ar.i, g:100}, {ref: ar.i, g:2}]]]
+          .map(([id, ing])=>({id, nombre:"QA22EXP2 " + id.slice(-1), momento:"Almuerzo", porciones:1, ing, pasos:["Servir."]}));
+        try{ PA = {p: {[ar.i]: [5, null]}}; PA_ESTADO = "listo"; SW_ESTADO = "listo"; SW = null; pon(Object.assign({}, R0, {recetas: R0.recetas.concat(rs)}));
+          const o = {sal: sal ? sal.n : null}; rs.forEach(r=>{ const x = infoExpDirecto(r); o[r.id.slice(-2)] = {costo: x.costo, texto: textoCostoExp(x)}; }); return o; }
+        finally { pon(R0); PA = PA0; PA_ESTADO = PAE0; SW_ESTADO = SWE0; SW = SW0; [EXP_BUSCA, EXP_MOM, EXP_RAPIDA, EXP_COMPAT, EXP_ORDEN] = b0; } }`,
+      r=>!!r.sal && r.e5.costo===null && r.e5.texto==="precio desconocido" && r.e6.costo===null && r.e6.texto==="≥ $500 /porción" && r.e7.costo===510 && r.e7.texto==="$510 /porción");
     // ───────── R22-AUD-05 · máximo sin configurar ─────────
     await caso("AUD11.D5a (R22-AUD-05) presupuesto SIN configurar (vacío, sin «Sin límite»): la tarjeta de la semana no dice «sin límite» con el resumen guardado de ahora, con uno de una versión anterior (sin «maximo») ni con uno guardado cuando se había elegido «Sin límite»; dice «sin configurar». Semana, Inicio, Presupuesto e informe tampoco dicen «sin límite» (salvo la frase «no lo tomo… ni como «sin límite»»); la alternativa no queda aprobada",
       `()=>{ const u = __plan22({pres: null}); const t = x => __txt22(textoResumenPlan(x)), o = {ui: maxSemanaUI().estado};
@@ -117,6 +128,20 @@ export default h => {
     await caso("AUD11.D7b (R22-AUD-07) perfil PROTEGIDO (embarazo): ni el texto exportado ni la pantalla muestran metas («meta …», «de 94») ni porcentajes; los parciales siguen con «≥»",
       `()=>{ const x = __nut22({kcal:null, prot:null}, "embarazo"); __adulto(); guardar("perfil"); return x; }`,
       r=>r.seguro===true && !/meta \d/.test(r.total || "") && /sin meta automática/.test(r.total || "") && !/%/.test(r.modal) && !/ de \d+ /.test(r.modal.replace(/\d+ de \d+ recetas/g, "")) && /≥ 80 g proteína/.test(r.total || ""));
+    // auditoría 12 (R23-AUD-11): D7a y D7b no miraban hidratos ni grasas en Explorar. D7c lo hace (sin cambiar D7a/D7b), a mano.
+    await caso("AUD11.D7c (R23-AUD-11, refuerzo de D7a/D7b) Explorar: receta del recetario con arroz real 80 g + «Zanahoria QA22» del catálogo con kcal y proteína pero SIN hidratos ni grasas → en la ficha Hidratos y Grasas llevan «≥» (y su porcentaje también), Calorías y Proteína no; solo la zanahoria → Hidratos y Grasas «—» sin porcentaje; con perfil PROTEGIDO (embarazo) ningún «% del día»",
+      `async ()=>{ const ar = await __cat22(); const C0 = CATALOGO, R0 = RECETARIO, b0 = [EXP_BUSCA, EXP_MOM, EXP_RAPIDA, EXP_COMPAT, EXP_ORDEN, FICHA_REC, FICHA_POR];
+        const pon = x => typeof ponRecetario==="function" ? ponRecetario(x) : (RECETARIO = x), ponC = x => typeof ponCatalogo==="function" ? ponCatalogo(x) : (CATALOGO = x, CAT_ID = null);
+        const zn = {i:"qa22-zn", n:"Zanahoria QA22", c:"Verduras", k:41, p:1, h:null, g:null};
+        const rs = [{id:"qa22-d7c", nombre:"QA22D7C mezcla", momento:"Almuerzo", porciones:1, ing:[{ref: ar.i, g:80}, {ref:"qa22-zn", g:100}], pasos:["Servir."]}, {id:"qa22-d7z", nombre:"QA22D7C zanahoria", momento:"Almuerzo", porciones:1, ing:[{ref:"qa22-zn", g:100}], pasos:["Servir."]}];
+        const fm = (id) => { FICHA_REC = id; FICHA_POR = null; const d = document.createElement("div"); d.innerHTML = vistaFichaRecetario(); FICHA_REC = null;
+          const g = k => { const e = d.querySelector(".fm-" + k); return e ? {v: (e.querySelector(".fm-v")||{}).textContent || "", p: (e.querySelector(".fm-p")||{}).textContent || ""} : null; };
+          return {kcal: g("kcal"), prot: g("prot"), carb: g("carb"), gras: g("gras"), pct: /% del día/.test(d.textContent)}; };
+        try{ ponC(C0.concat(zn)); pon(Object.assign({}, R0, {recetas: R0.recetas.concat(rs)})); __adulto(); guardar("perfil");
+          const o = {adulto: fm("qa22-d7c"), solo: fm("qa22-d7z")}; __adulto(); S.perfil.etapa = "embarazo"; guardar("perfil"); o.protegido = fm("qa22-d7c"); o.seguro = metas().seguro; return o; }
+        finally { __adulto(); guardar("perfil"); ponC(C0); pon(R0); [EXP_BUSCA, EXP_MOM, EXP_RAPIDA, EXP_COMPAT, EXP_ORDEN, FICHA_REC, FICHA_POR] = b0; } }`,
+      r=>{ const min = f => !!f && /^≥/.test(f.v) && (!/\d/.test(f.p) || /^≥/.test(f.p)), exacto = f => !!f && /^\d/.test(f.v), sin = f => !!f && !/\d/.test(f.v) && !/\d/.test(f.p);
+        return min(r.adulto.carb) && min(r.adulto.gras) && exacto(r.adulto.kcal) && exacto(r.adulto.prot) && sin(r.solo.carb) && sin(r.solo.gras) && r.seguro===true && !r.protegido.pct; });
     // ───────── R22-AUD-08 · ventana abierta ─────────
     await caso("AUD11.D8a (R22-AUD-08, montaje del auditor en una pestaña) con la ventana abierta (contexto tomado) se agregan pagos 30.000 y compromisos 8.000 (límite 40.000): no se aplica (motivo «datos») y el rechazo no cambia nada; también si un precio pasa a desconocido o la despensa cambia; sin cambios, sí; los MISMOS precios rehechos con ids nuevos y en otro orden (precios online) no rechazan, y con un valor distinto sí",
       `()=>{ const o = {};
@@ -132,6 +157,16 @@ export default h => {
         return o; }`,
       r=>r.control===true && r.pagos.ok===false && r.pagos.motivo==="datos" && r.pagos.pm.ok===false && r.pagos.pm.motivo==="datos" && r.pagos.igual===true && r.precio.ok===false && r.stock.ok===false
         && r.rehechos.ok===true && r.rehechoOtroValor.ok===false && r.rehechoOtroValor.motivo==="datos");
+    // auditoría 12 (R23-AUD-11): D8a cambiaba la cantidad del lote, no su VERIFICACIÓN ni la RESERVA de dinero. D8a2 lo hace (D8a igual).
+    await caso("AUD11.D8a2 (R23-AUD-11, refuerzo de D8a) con la ventana abierta: el lote pasa a NO verificado → rechazo «datos»; se aparta una reserva de $5.000 del presupuesto → rechazo «presupuesto»; un compromiso nuevo de 500 g de ese arroz (aparta stock) → rechazo; el rechazo no cambia nada. Control: sin cambios, sí",
+      `()=>{ const o = {};
+        __ctx22(); { const c0 = contextoDecision(); o.control = revalidaContexto(c0).ok; }
+        __ctx22(); { const c0 = contextoDecision(); S.despensa[0].verificado = false; guardar("despensa"); const f0 = __foto22(), a = __aplica22(c0); o.verif = {ok: a.v.ok, motivo: a.v.motivo, pm: a.pm.ok, igual: __foto22()===f0}; }
+        __ctx22(); { const c0 = contextoDecision(); S.prefs.reserva = 5000; guardar("prefs"); const f0 = __foto22(), a = __aplica22(c0); o.reserva = {ok: a.v.ok, motivo: a.v.motivo, pm: a.pm.ok, igual: __foto22()===f0}; }
+        __ctx22(); { const c0 = contextoDecision(); S.compras.compromisos = [{id:"qa22-c8r", alim:"qa22-ar8", creado: Date.now(), g: 500, monto: 0}]; guardar("compras"); const v = revalidaContexto(c0); o.reservaLote = {ok: v.ok, motivo: v.motivo || null}; }
+        __ctx22(); return o; }`,
+      r=>r.control===true && r.verif.ok===false && r.verif.motivo==="datos" && r.verif.pm===false && r.verif.igual===true
+        && r.reserva.ok===false && r.reserva.motivo==="presupuesto" && r.reserva.pm===false && r.reserva.igual===true && r.reservaLote.ok===false);
     await paso(cs, "AUD11.D8b (R22-AUD-08, dos pestañas REALES) la pestaña A toma el contexto (ventana abierta); la pestaña B del mismo navegador agrega pagos 30.000 y compromisos 8.000; A intenta aplicar: rechazo y nada cambia en A",
       async ()=>{ await corre(pag, `()=>__ctx22()`); await espera(400); const t = await pag.evaluate(()=>Date.now()); const B = await pestana(E.ctx, base, {reloj: t});
         try{ await pag.evaluate(()=>{ window.__c0_22 = contextoDecision(); return true; });
@@ -163,6 +198,19 @@ export default h => {
         o.despues = (()=>{ EXP_BUSCA = "cazuela de vacuno"; EXP_COMPAT = false; const x = listaExplorar().lista.some(z=>z.r.id===ID); [EXP_BUSCA, EXP_MOM, EXP_RAPIDA, EXP_COMPAT, EXP_ORDEN] = b0; return x; })();
         return o; }`,
       r=>r.hay && r.antes===true && (r.error==="TypeError" || r.memoria===r.directo) && r.push!=="aceptado" && r.reemplazo===false && r.directo2===false && r.despues===true);
+    // auditoría 12 (R23-AUD-11): D11a comparaba Explorar con el cálculo directo (los dos podían estar mal a la vez). D11a2 exige un
+    // veredicto ESPERADO escrito a mano, en Explorar (memoria) y en el cálculo directo por separado (D11a no cambia).
+    await caso("AUD11.D11a2 (R23-AUD-11, refuerzo de D11a) con alergia a leche: «Cazuela de vacuno» real es COMPATIBLE (esperado a mano: sus ingredientes y pasos no llevan leche) en Explorar y en el cálculo directo; reemplazado el recetario por uno donde sus pasos dicen «Agrega leche.» (y sus ingredientes no la declaran) es «DESCONOCIDO: receta que se contradice» (contrato R22-AUD-01: bloquea igual que incompatible) con un motivo que nombra la leche, en Explorar (no sale entre compatibles) y en el cálculo directo",
+      `async ()=>{ await __cat22(); const R0 = RECETARIO, b0 = [EXP_BUSCA, EXP_MOM, EXP_RAPIDA, EXP_COMPAT, EXP_ORDEN], al0 = S.prefs.alergias, mi0 = S.prefs.miembros; const o = {};
+        const pon = x => typeof ponRecetario==="function" ? ponRecetario(x) : (RECETARIO = x), ID = "casa:cazuela-vacuno";
+        __adulto(); S.prefs.alergias = ["leche"]; S.prefs.miembros = []; if(typeof sincronizaHogar==="function") sincronizaHogar(); guardar("prefs");
+        const enCompat = () => { EXP_BUSCA = "cazuela de vacuno"; EXP_MOM = ""; EXP_RAPIDA = false; EXP_COMPAT = true; EXP_ORDEN = ""; return listaExplorar().lista.some(z=>z.r.id===ID); };
+        try{ const r = R0.recetas.find(x=>x.id===ID); const c1 = infoExpDirecto(r).compat; o.antes = {explorar: enCompat(), estado: c1.estado};
+          const r2 = Object.assign({}, r, {pasos: r.pasos.concat("Agrega leche.")}); pon(Object.assign({}, R0, {recetas: R0.recetas.map(x=>x.id===ID ? r2 : x)}));
+          const c2 = infoExpDirecto(RECETARIO.recetas.find(x=>x.id===ID)).compat; o.despues = {explorar: enCompat(), estado: c2.estado, motivos: (c2.motivos||[]).join(" | ")}; }
+        finally { pon(R0); [EXP_BUSCA, EXP_MOM, EXP_RAPIDA, EXP_COMPAT, EXP_ORDEN] = b0; S.prefs.alergias = al0; S.prefs.miembros = mi0; if(typeof sincronizaHogar==="function") sincronizaHogar(); guardar("prefs"); }
+        return o; }`,
+      r=>r.antes.explorar===true && r.antes.estado==="compatible" && r.despues.explorar===false && r.despues.estado==="desconocido" && /se contradice/.test(r.despues.motivos) && /leche/i.test(r.despues.motivos));
     await caso("AUD11.D11b (R22-AUD-11, costo) con la memoria llena, 40 guardados que no tocan el recetario (presupuesto) NO vuelven a calcular nutrición ni costo de ninguna receta, y la clave no recorre las recetas (medición en este Chromium; en un teléfono físico queda pendiente)",
       `async ()=>{ await __cat22(); const b0 = [EXP_BUSCA, EXP_MOM, EXP_RAPIDA, EXP_COMPAT, EXP_ORDEN]; EXP_BUSCA = ""; EXP_MOM = ""; EXP_RAPIDA = false; EXP_COMPAT = false; EXP_ORDEN = "";
         try{ listaExplorar(); const n0 = Object.assign({}, EXP_MEM_N), ts = [];
