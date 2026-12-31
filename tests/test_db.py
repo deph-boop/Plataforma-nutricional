@@ -919,6 +919,8 @@ def test_app_menu_mas_barato():
     html = HTML.read_text(encoding="utf-8")
     pm = html[html.index("function porMedida(x){"):html.index("// MENU-BARATO-INICIO")]
     bloque = html[html.index("// MENU-BARATO-INICIO"):html.index("// MENU-BARATO-FIN")]
+    # auditoría 12 (R23-AUD-09): el menú más barato lee los nutrientes con nutDato (definida fuera del bloque): se usa la de la app, como arriba
+    bloque = next(l for l in html.splitlines() if l.startswith("const nutDato =")) + "\n" + bloque
     js = """
 const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };
 const normaliza = s => String(s||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim();
@@ -1058,6 +1060,8 @@ def test_app_recetario_vitrina(tmp_path):
     fin = html.index("\n}\n", html.index("function compatibilidad("))
     compat += html[html.index("function compatibilidad("):fin + 2]
     bloque = html[html.index("/* ---------- EXPLORAR-INICIO"):html.index("/* ---------- EXPLORAR-FIN")]
+    # auditoría 12 (R23-AUD-09): Explorar (baseExp) lee los nutrientes con nutDato (definida fuera del bloque): se usa la de la app, como arriba
+    bloque = next(l for l in html.splitlines() if l.startswith("const nutDato =")) + "\n" + bloque
     js = """
 const fs = require("fs");
 const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };
@@ -1507,6 +1511,8 @@ def test_menu_barato_minimos_y_reparto_en_la_semana():
     cada alimento cae en su comida; si la persona no usa «Once», va a la comida más cercana (almuerzo)."""
     html = HTML.read_text(encoding="utf-8")
     block = html[html.index("// MENU-BARATO-INICIO"):html.index("// MENU-BARATO-FIN")]
+    # auditoría 12 (R23-AUD-09): el menú más barato lee los nutrientes con nutDato (definida fuera del bloque): se usa la de la app, como arriba
+    block = next(l for l in html.splitlines() if l.startswith("const nutDato =")) + "\n" + block
     i = html.index("const REPARTO_MENU")
     reparto = html[i:html.index("\n", html.index("]];", i))]
     js = reparto + """

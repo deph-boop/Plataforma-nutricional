@@ -74,6 +74,14 @@ NUEVOS = {
  "M129c_repartoSinComprobar": ('const faltaReparto = [["prot","proteína"],["carb","hidratos"],["gras","grasas"]].filter(([k])=>incompleto(prom, k))', 'const faltaReparto = [["prot","proteína"],["carb","hidratos"],["gras","grasas"]].filter(([k])=>false)', "AUD12F-R23"),
  "M129d_menuSinFalta": ('falta: [["gras","g"],["carb","h"]].filter(([, d])=>usadoSin(d)).map(([k])=>k),', "falta: [],", "AUD12F-R23"),
  "M129e_anilloCero": ('const valorAnillo = (x, pre) => x.inc && !(x.v > 0) ? "sin dato" :', "const valorAnillo = (x, pre) => false ? \"sin dato\" :", "AUD12F-R23"),
+ # ── agregados DESPUÉS de la primera corrida (resultado_mutacion.txt), para comprobar dos defensas dobles: M109c (firma sin «#roto») y
+ #    M126b (la limpieza no mira si el registro ya no tiene sello) sobreviven cada uno solo; M126c (la memoria se vacía al cambiar de
+ #    cuenta) sobrevive porque la copia de la sesión la repone. Cada combinado quita las DOS defensas: si se detecta, el par es una
+ #    defensa doble y no un hueco de pruebas.
+ "M126f_sinSelloNiFirmaRoto": ("    if(sello()==null){ ok = false; break; }\n", "", "AUD12D-R23,AUD11B-R22,AUD10F-R14",
+   [('const firmaFallo = x => "op:" + x.op + (x.roto ? "#roto" : "");', 'const firmaFallo = x => "op:" + x.op;')]),
+ "M126g_memoriaSeVaciaSinCopia": ("function cargaFallo(){ FALLO_SOLO_MEM = FALLO_MEM_POR[DUENO] = FALLO_MEM_POR[DUENO] || {};", "function cargaFallo(){ FALLO_SOLO_MEM = FALLO_MEM_POR[DUENO] = {};", "AUD12D-R23,AUD11B-R22,AUD10F-R14",
+   [("  try{ if(ks.length) sessionStorage.setItem(claveFalloSes(), JSON.stringify(Object.fromEntries(ks.map(k=>[k, FALLO_SOLO_MEM[k]])))); else sessionStorage.removeItem(claveFalloSes()); }catch(e){ ok = false; }\n", "")]),
 }
 M = {}
 for k, v in HIST.items():

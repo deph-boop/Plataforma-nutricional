@@ -89,6 +89,23 @@ export default h => {
         const pos = await corre(pag, `()=>{ const n = Object.values(S.plan).filter(s=>s && s.rec && (receta(s.rec)||{}).origen==="menu-barato").length; const r = {n, abierta: !!document.querySelector("#mb-semana")};
           S.plan = {}; S.recetas = S.recetas.filter(x=>x.origen!=="menu-barato"); guardar("plan","recetas"); if(typeof cierraModal==="function") cierraModal(); return r; }`);
         return {ok: /cambiaron tus pagos, compras, despensa/.test(neg.msg) && neg.igual===true && pos.n > 0 && pos.abierta===false, det: {neg, pos}}; });
+    // escrita al cerrar la auditoría 12: C5a–C5e prueban el rechazo, pero no los MONTOS de la negativa del mandato (R23-AUD-05,
+    // «40.000 límite, 30.000 pagado, 8.000 comprometido, compra 2.000 con stock… 43.000, exceso 3.000; reserva 10 % … 36.000, exceso
+    // 7.000»). Los montos esperados están escritos a mano; la app solo los calcula.
+    await caso("AUD12.C5f (R23-AUD-05, negativa del mandato con montos) límite 40.000, pagado 30.000 y comprometido 8.000 (los dos de esta semana); la semana pide 250 g de arroz a $20/g y hay 150 g verificados: con la ventana abierta la compra es 100 g = $2.000 y el total 40.000 (dentro, justo en el límite). El lote pasa a NO verificado: con los datos de ahora la compra es 250 g = $5.000, total 43.000 y exceso 3.000 (excede); con reserva 10 %, operativo 36.000 y exceso 7.000. La ventana abierta NO se aplica (motivo «datos») y no cambia nada (plan, alimentos, recetas, precios, despensa, compras, pagos)",
+      `()=>{ const o = {}, AR = "qa23-a5";
+        __ctx23(); S.compras.compromisos[0].fecha = hoyISO(); S.precios.find(p=>p.id==="qa23-p5").precio = 2000; S.despensa[0].cantidad = 150; guardar("compras","precios","despensa"); COMPRA_MEMO = null;
+        const compraG = () => { COMPRA_MEMO = null; return tengoEnCasaPara(AR, [{fecha: hoyISO(), g: 250, ref: "qa23"}]).comprarG; };
+        const fin = monto => { const f = F3.finanzasAlternativa(finanzasSemana(), monto, 0); return {total: f.totalComprometido, exceso: f.exceso, operativo: f.operativo, estado: f.estado, pagado: f.pagado, compromisos: f.compromisos}; };
+        const c0 = contextoDecision(); const g0 = compraG(), m0 = Math.round(g0 * costoElegido(AR)); o.abre = {g: g0, monto: m0, fin: fin(m0)};
+        S.despensa[0].verificado = false; guardar("despensa"); const g1 = compraG(), m1 = Math.round(g1 * costoElegido(AR)); o.ahora = {g: g1, monto: m1, fin: fin(m1)};
+        S.prefs.reserva = 10; o.conReserva = fin(m1); S.prefs.reserva = null;
+        const f0 = __todo23(), a = __aplica23(c0); o.aplica = {v: a.v, pm: a.pm, igual: __todo23()===f0};
+        return o; }`,
+      r=>r.abre.g===100 && r.abre.monto===2000 && r.abre.fin.total===40000 && r.abre.fin.estado==="dentro"
+        && r.ahora.g===250 && r.ahora.monto===5000 && r.ahora.fin.total===43000 && r.ahora.fin.exceso===3000 && r.ahora.fin.estado==="excede"
+        && r.conReserva.operativo===36000 && r.conReserva.exceso===7000 && r.conReserva.estado==="excede"
+        && r.aplica.v.ok===false && r.aplica.v.motivo==="datos" && r.aplica.pm.ok===false && r.aplica.igual===true);
     } finally {
       await corre(pag, `()=>{ S.alimentos = S.alimentos.filter(x=>!/^qa23-/.test(x.id)); S.precios = S.precios.filter(p=>!/^qa23-/.test(p.alim) && p.url!=="https://qa23.invalid/arroz"); S.recetas = S.recetas.filter(r=>!/^qa23-/.test(r.id) && r.origen!=="menu-barato");
         S.despensa = S.despensa.filter(x=>!/^qa23-/.test(x.id)); S.prefs.gastos = (S.prefs.gastos||[]).filter(g=>!/^qa23-/.test(g.id)); S.compras = {marcados:[], quitados:[], compromisos:[]}; S.plan = {}; guardar("alimentos","precios","recetas","despensa","prefs","compras","plan"); return true; }`).catch(()=>null);

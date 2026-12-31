@@ -120,6 +120,23 @@ export default h => {
         const almendra = __R23("Arroz con bebida de almendra", [{alim:a, g:100}, {alim:"qa23-ba", g:100}], ["Agrega la bebida de almendra."]);
         return {conNombre, otroNombre, cambiada, almendra}; }`,
       r=>comp(r.conNombre) && comp(r.otroNombre) && !!r.cambiada && r.cambiada.estado!=="compatible" && !!r.almendra && r.almendra.estado==="incompatible" && r.almendra.motivos.some(m=>m.includes("contiene leche")));
+    // escrita después de la primera corrida de mutación (M123d sobrevivía): ninguna prueba miraba un «Sirve la …» con la palabra del
+    // plato en OTRA posición del nombre. Lo esperado sale de la regla de R23-AUD-02 (solo la PRIMERA palabra del nombre es el plato).
+    await caso("AUD12.A2d (R23-AUD-02, mutante M123d) alergia a leche: «Sirve la crema.» cuenta como el plato mismo solo si «crema» es la PRIMERA palabra del nombre. En «Arroz con crema» (único ingrediente Arroz 100 g, sin crema declarada) NO se aprueba; en «Crema de zanahoria» con la zanahoria declarada se aprueba, y también «Sirve la crema de zanahoria.»; «Sirve la crema de leche.» en «Crema de zanahoria» NO se aprueba (la X de «de X» no está en el nombre)",
+      `async ()=>{ const a = __ar23(), z = await __zan(); __h23(["leche"]);
+        return {arrozCrema: __R23("Arroz con crema", [{alim:a, g:100}], ["Cocina el arroz.", "Sirve la crema."]),
+          cremaZan: __R23("Crema de zanahoria", [{alim:z, g:100}], ["Cocina la zanahoria.", "Sirve la crema."]),
+          cremaZanDe: __R23("Crema de zanahoria", [{alim:z, g:100}], ["Cocina la zanahoria.", "Sirve la crema de zanahoria."]),
+          cremaLeche: __R23("Crema de zanahoria", [{alim:z, g:100}], ["Cocina la zanahoria.", "Sirve la crema de leche."])}; }`,
+      r=>{ const no = x => !!x && x.estado!=="compatible" && Array.isArray(x.motivos) && x.motivos.length > 0; return no(r.arrozCrema) && comp(r.cremaZan) && comp(r.cremaZanDe) && no(r.cremaLeche); });
+    // escrita después de la SEGUNDA corrida de mutación: con A2d, M123d seguía vivo, porque «Arroz con crema» ya se rechaza por el
+    // nombre («con crema»). La sonda reproduccion/sondas/m123d_plato_otra_palabra.js encontró la entrada que lo separa: «crema» en
+    // otra posición del nombre, en un plato que el nombre no rechaza. Esperado (regla de R23-AUD-02, a mano): no se aprueba.
+    await caso("AUD12.A2e (R23-AUD-02, mutante M123d) alergia a leche, único ingrediente zanahoria: en «Sopa con crema de zanahoria» (la primera palabra es «sopa») NI «Sirve la crema de zanahoria.» NI «Sirve la crema.» se aprueban (es un producto que la receta no declara); control: los mismos pasos en «Crema de zanahoria» sí se aprueban",
+      `async ()=>{ const z = await __zan(); __h23(["leche"]); const Z = [{alim:z, g:100}];
+        return {sopaDe: __R23("Sopa con crema de zanahoria", Z, ["Cocina la zanahoria.", "Sirve la crema de zanahoria."]), sopa: __R23("Sopa con crema de zanahoria", Z, ["Cocina la zanahoria.", "Sirve la crema."]),
+          cremaDe: __R23("Crema de zanahoria", Z, ["Cocina la zanahoria.", "Sirve la crema de zanahoria."]), crema: __R23("Crema de zanahoria", Z, ["Cocina la zanahoria.", "Sirve la crema."])}; }`,
+      r=>{ const no = x => !!x && x.estado!=="compatible" && Array.isArray(x.motivos) && x.motivos.length > 0; return no(r.sopaDe) && no(r.sopa) && comp(r.cremaDe) && comp(r.crema); });
     // ───────── R23-AUD-03 · artículo, producto no declarado y choclo cremoso ─────────
     await caso("AUD12.A3a (R23-AUD-03, montaje del auditor) alergias a trigo y leche, único ingrediente «Choclo QA22» 100 g, receta «Choclo QA22»: «Agrega choclo cremoso.», «Agrega pasta de choclo.», «Agrega la pasta de choclo.», «Añade la harina de choclo.» y «Cubre con la pasta de choclo.» quedan SIN CONFIRMAR; «Muele el choclo hasta formar una pasta de choclo.» se aprueba",
       `async ()=>{ const c = __ch23(); __h23(["trigo","leche"]); const R = (...p) => __R23("Choclo QA22", [{alim:c, g:100}], p);

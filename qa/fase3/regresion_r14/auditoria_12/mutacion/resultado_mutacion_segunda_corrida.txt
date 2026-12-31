@@ -1,0 +1,17 @@
+# SEGUNDA corrida de mutación (auditoría 12), 2026-12-31 17:29:19–17:39:58 UTC (hora de m.json y del último resultado), HTML final 19d1f961…, filtro:
+#   ^(M109c|M109d|M111b|M111d|M91a|M94b|M123d|M124b|M124c|M126b|M126c|M126f|M126g)_  (los 11 sobrevivientes de la primera corrida y 2 combinados nuevos)
+# Pruebas: las de la regresión MÁS AUD12.A2d, AUD12.B1k y AUD12.B1l (escritas después de la primera corrida).
+# clasifica.mjs lista también los 73 mutantes que el filtro NO corrió como «ERROR_EJECUCION sin resultado»: aquí se omiten (no se corrieron; no son errores).
+M109c_firmaSinRoto AUD11B-R22,AUD10F-R14,AUD12D-R23 SOBREVIVE ninguna falla
+M109d_sueltaDejaSello AUD11B-R22,AUD10F-R14,AUD12D-R23 SOBREVIVE ninguna falla
+M111b_sinVersionPub AUD11D-R22,AUD10I-R14,AUD12F-R23 SOBREVIVE ninguna falla
+M111d_catalogoSinVersionPub AUD11D-R22,AUD10I-R14,AUD12F-R23 SOBREVIVE ninguna falla
+M91a_compraSinDia AUD10G-R14,AUD11D-R22,AUD12C-R23 SOBREVIVE ninguna falla
+M94b_firmaSinCuenta AUD10I-R14,AUD12F-R23 SOBREVIVE ninguna falla
+M123d_platoCualquierPalabra AUD12A-R23,AUD11A-R22 SOBREVIVE ninguna falla
+M124b_sinFactorEsCero AUD12B-R23 DETECTADO AUD12.B1l
+M124c_uneFactorSinAbsorber AUD12B-R23 DETECTADO AUD12.B1k
+M126b_sinSelloSeBorra AUD12D-R23,AUD11B-R22,AUD10F-R14 SOBREVIVE ninguna falla
+M126c_memoriaSeVacia AUD12D-R23,AUD11B-R22,AUD10F-R14 SOBREVIVE ninguna falla
+M126f_sinSelloNiFirmaRoto AUD12D-R23,AUD11B-R22,AUD10F-R14 SOBREVIVE ninguna falla
+M126g_memoriaSeVaciaSinCopia AUD12D-R23,AUD11B-R22,AUD10F-R14 DETECTADO AUD12.D6c,AUD12.D6d,AUD12.D6g

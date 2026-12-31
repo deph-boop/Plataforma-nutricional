@@ -77,6 +77,23 @@ export default h => {
         const t = ((document.querySelector("#vista")||{}).textContent || "").replace(/\\s+/g, " "); FECHA = lunes; S.despensa = []; guardar("despensa"); render();
         return {al: m["0|Almuerzo"], sin: m["sin:0|Almuerzo"], visible: /sin la cantidad del consumo/.test(t)}; }`,
       r=>r.al===0 && r.sin===100 && r.visible===true);
+    // escritas después de la primera corrida de mutación (M124c y M124b sobrevivían). Lo esperado sale de la regla de R23-AUD-04:
+    // dos pesos de nacimiento DISTINTOS para el mismo evento no se resuelven tomando uno (queda indeterminado), y un consumo en unidades
+    // sin peso conocido es desconocido (NULL), nunca 0 g.
+    await caso("AUD12.B1k (R23-AUD-04, mutante M124c) el MISMO consumo (1 un, vínculo de 300 g al almuerzo) llega en dos copias que dicen pesos de nacimiento distintos (100 y 200 g/un): unidas en los dos órdenes, el peso de ese evento queda indeterminado (null) y no se acredita nada (0 acreditado, 300 g sin cantidad), también con el peso actual en 200; la copia unida consigo misma conserva sus 100 g/un y acredita 100",
+      `()=>{ __b23(100); const L0 = __lote23("LK", 5); L0.base = {ep:"eLK", c:5}; L0.consumos = {};
+        const A = __cp(L0); __gpu(100); const ev = __usa23(A, 1, "0|Almuerzo", 300); const B = __cp(A); B.factorEv = Object.assign({}, B.factorEv, {[ev]: 200});
+        const u = (x, y) => uneVersiones("despensa", "l:LK", __cp(x), __cp(y)), AB = u(A, B), BA = u(B, A), AA = u(A, A);
+        const m = x => { const o = __mira23([x]); return [o["0|Almuerzo"], o["sin:0|Almuerzo"]]; };
+        __gpu(100); const R = {AB: m(AB), BA: m(BA), AA: m(AA)[0], fAB: (AB.factorEv || {})[ev], fBA: (BA.factorEv || {})[ev], fAA: (AA.factorEv || {})[ev]};
+        __gpu(200); R.AB200 = m(AB); __gpu(100); return R; }`,
+      r=>r.fAB===null && r.fBA===null && r.fAA===100 && igual(r.AB, [0, 300]) && igual(r.BA, [0, 300]) && igual(r.AB200, [0, 300]) && r.AA===100);
+    await caso("AUD12.B1l (R23-AUD-04, mutante M124b) un lote en unidades con un consumo antiguo de 1 un que no dice con qué peso nació, FUERA del plan: lo consumido fuera del plan es desconocido (null), no 0 g, y lo que una corrección guardaría en gramos de ese consumo también (null); control: un consumo real de 1 un a 100 g/un fuera del plan da 100 g en los dos",
+      `()=>{ __b23(100); const L = __lote23("LO", 3); L.base = {ep:"eLO", c:3}; L.consumos = {viejo: 1}; recalculaLote(L);
+        const sinPeso = cuentasLote(__cp(L)).fueraG, incSin = gramosDeInc(L, {viejo: 1}, "un").viejo;
+        const L2 = __lote23("LO2", 3); L2.base = {ep:"eLO2", c:3}; L2.consumos = {}; const ev = registraConsumo(L2, 1);
+        return {sinPeso, incSin, conPeso: cuentasLote(__cp(L2)).fueraG, incCon: gramosDeInc(L2, {[ev]: 1}, "un")[ev]}; }`,
+      r=>r.sinPeso===null && r.incSin===null && r.conPeso===100 && r.incCon===100);
     // interfaz real: formulario de Alimentos, recarga e importación con el botón
     await paso(cs, "AUD12.B1i (R23-AUD-04, formulario real + recarga) lote de 5 un: 1 un a 100 g/un con vínculo de 300 g (almuerzo) y 2 un con vínculo de 200 g (cena). Se cambia «Gramos por unidad» a 400 con el formulario de Alimentos (clic en Guardar) y se recarga la página: siguen 100 g y 200 g acreditados",
       async ()=>{ const antes = await corre(pag, `()=>{ __b23(100); const L = __lote23("LF", 5); __usa23(L, 1, "0|Almuerzo", 300); __usa23(L, 2, "0|Cena", 200);
@@ -96,7 +113,7 @@ export default h => {
         const r = await corre(pag, `()=>{ const L = S.despensa.find(x=>x.id==="LM"); const r = {gpu: (alimento("qa23-hu")||{}).gramosPorUnidad, m: L ? __mira23([L]) : null}; S.despensa = S.despensa.filter(x=>x.id!=="LM"); guardar("despensa"); return r; }`);
         return {ok: r.gpu===250 && !!r.m && r.m["0|Almuerzo"]===100, det: r}; });
     } finally {
-      await corre(pag, `()=>{ S.alimentos = S.alimentos.filter(a=>a.id!=="qa23-hu"); S.recetas = S.recetas.filter(r=>!/^qa23-rh/.test(r.id)); S.despensa = S.despensa.filter(x=>!/^(?:l|LB|LS|Lg|Lk|Ll|LI|LD|L1|L2|LV|LF|LM)$/.test(x.id)); guardar("alimentos","recetas","despensa"); return true; }`).catch(()=>null);
+      await corre(pag, `()=>{ S.alimentos = S.alimentos.filter(a=>a.id!=="qa23-hu"); S.recetas = S.recetas.filter(r=>!/^qa23-rh/.test(r.id)); S.despensa = S.despensa.filter(x=>!/^(?:l|LB|LS|Lg|Lk|Ll|LI|LD|L1|L2|LV|LF|LM|LK|LO|LO2)$/.test(x.id)); guardar("alimentos","recetas","despensa"); return true; }`).catch(()=>null);
     }
     const errores = E.errores.slice(); await cierra(E);
     cs.push({nombre:"AUD12B sin errores de página (higiene: no cierra ningún hallazgo)", ok: !errores.length, clase: errores.length ? "FAIL" : "PASS", detalle: errores.slice(0, 3)});

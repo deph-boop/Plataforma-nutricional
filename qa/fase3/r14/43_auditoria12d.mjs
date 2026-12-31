@@ -91,6 +91,32 @@ export default h => {
         cambiaDueno("qa23-otra-cuenta"); const enB = {recetas: estadoSeccion("recetas"), plan: estadoSeccion("plan")}; cambiaDueno(d0); const deVuelta = {recetas: estadoSeccion("recetas"), plan: estadoSeccion("plan")};
         __limpia23(); return {s, enB, deVuelta}; }`,
       r=>r.s===false && r.enB.recetas!=="fallo" && r.enB.plan!=="fallo" && r.deVuelta.recetas==="fallo" && r.deVuelta.plan==="fallo");
+    // escritas después de la primera corrida de mutación (M126c, M126b y M109c sobrevivían). Lo esperado sale de la regla de
+    // R23-AUD-06, escrita a mano: un fallo que no se pudo guardar no se pierde en silencio (ni al cambiar de cuenta, ni para las otras
+    // pestañas), y una copia pedida ANTES de ver un fallo no lo suelta.
+    await caso("AUD12.D6h (R23-AUD-06, mutante M126c) sin espacio en NINGUNA parte (ni registro ni copia de la sesión), la cuenta A marca un fallo de «plan»; se cambia a la cuenta B y se vuelve a A: en B no se ve; de vuelta en A sigue en fallo y BLOQUEADA, con el espacio aún lleno y también si el espacio se liberó antes de volver (entonces queda su registro durable)",
+      `()=>{ const d0 = DUENO, vuelta = libera => { __limpia23(); __lleno23(true); let r;
+          try{ marcaFallo("plan", {ficha:true, seq: 1, gen: DUENO, rev: 1}); const antes = {estado: estadoSeccion("plan"), bloq: [...FALLO_BLOQUEADO].includes("plan")};
+            cambiaDueno("qa23-otra-cuenta"); const enB = estadoSeccion("plan"); if(libera) __vacio23(); cambiaDueno(d0);
+            r = {antes, enB, estado: estadoSeccion("plan"), bloq: [...FALLO_BLOQUEADO].includes("plan"), regs: __regs23("plan").filter(x=>!x.endsWith("/s")).length}; } finally { __vacio23(); }
+          __limpia23(); delete FALLO_MEM_POR[d0]; cargaFallo(); return r; };
+        return {lleno: vuelta(false), liberado: vuelta(true)}; }`,
+      r=>[r.lleno, r.liberado].every(v=>v.antes.estado==="fallo" && v.antes.bloq===true && v.enB!=="fallo" && v.estado==="fallo") && r.lleno.bloq===true && r.lleno.regs===0 && r.liberado.regs===1);
+    await caso("AUD12.D6i (R23-AUD-06, mutante M126b) un registro de «registro» SIN sello (otra pestaña sin espacio lo quitó para avisar un fallo nuevo que no pudo escribir) y una copia pedida DESPUÉS de verlo: no se suelta y el registro sigue en el almacenamiento (las otras pestañas lo siguen viendo), con espacio libre y también con el espacio lleno (no se puede volver a escribir)",
+      `()=>{ const p = ALM_PRE + DUENO + "/fallo_sec/", vuelta = lleno => { __limpia23(); localStorage.setItem(p + "registro/op-roto2", JSON.stringify({rev: 4, gen: DUENO})); refrescaFallo(); const f = fichaRecepcion(9);
+          if(lleno) __lleno23(false); let s; try{ s = sueltaFallo("registro", f); } finally { __vacio23(); }
+          const r = {s, regs: __regs23("registro"), estado: estadoSeccion("registro")}; __limpia23(); delete FALLO_MEM_POR[DUENO]; cargaFallo(); return r; };
+        return {libre: vuelta(false), lleno: vuelta(true)}; }`,
+      r=>[r.libre, r.lleno].every(v=>v.s===false && v.regs.includes("op-roto2") && !v.regs.includes("op-roto2/s") && v.estado==="fallo"));
+    await caso("AUD12.D6j (R23-AUD-06, mutante M109c) A tiene un fallo de «recetas» (rev 1) y la copia que lo cubre; mientras A limpia, otra pestaña sin espacio quita el sello y A no puede volver a escribir el registro (espacio lleno): el fallo queda en la memoria de A. Una SEGUNDA vez con la MISMA copia (pedida antes de ver eso) no suelta; una copia pedida después sí (control)",
+      `()=>{ __limpia23(); marcaFallo("recetas", {ficha:true, seq: 1, gen: DUENO, rev: 1}); const fA = fichaRecepcion(1);
+        __barrera23("recetas", __otraSinEspacio23("recetas")); __lleno23(false); let s1, s2;
+        try{ s1 = sueltaFallo("recetas", fA); } finally { __sinBarrera23(); }
+        try{ s2 = sueltaFallo("recetas", fA); } finally { __vacio23(); }
+        const tras = {estado: estadoSeccion("recetas"), mem: (FALLO_SOLO_MEM.recetas || []).length};
+        const fB = fichaRecepcion(1); const s3 = sueltaFallo("recetas", fB); const fin = {estado: estadoSeccion("recetas"), mem: (FALLO_SOLO_MEM.recetas || []).length, regs: __regs23("recetas").length};
+        __limpia23(); delete FALLO_MEM_POR[DUENO]; cargaFallo(); return {s1, s2, tras, s3, fin}; }`,
+      r=>r.s1===false && r.s2===false && r.tras.estado==="fallo" && r.tras.mem===1 && r.s3===true && r.fin.estado!=="fallo" && r.fin.mem===0 && r.fin.regs===0);
     // ───────── R23-AUD-10 ─────────
     await caso("AUD12.D10a (R23-AUD-10, montaje del auditor) sincronización «QA» con la lápida de «i:r» (L 5), «Receta QA» por revisar; el teléfono NO deja guardar ma_8/<cuenta>/recetas: restaurar se RECHAZA, en memoria y en lo guardado la receta sigue fuera y la revisión sigue en la lista, y no queda ningún sello de restauración (est) en lo guardado",
       `()=>{ __limpia23(); const ok0 = __rest23(); const clave = claveLocal("recetas"); __sinGuardar23(clave); let rest, pend;

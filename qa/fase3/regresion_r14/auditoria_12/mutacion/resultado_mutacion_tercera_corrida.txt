@@ -1,0 +1,9 @@
+# TERCERA corrida de mutación (auditoría 12), 2026-12-31 17:43:09–17:51:24 UTC (hora de m.json y del resumen), HTML final 19d1f961…, filtro:
+#   ^(M109c|M123d|M126b|M126c|M126f)_  (los que seguían vivos en la segunda corrida y no son de la lista histórica de la auditoría 11)
+# Pruebas: las de la regresión MÁS AUD12.A2d, A2e, B1k, B1l, D6h, D6i y D6j (escritas después de la primera corrida; A2e, D6h, D6i y D6j después de la segunda).
+# clasifica.mjs lista también los 81 mutantes que el filtro NO corrió como «ERROR_EJECUCION sin resultado»: aquí se omiten (no se corrieron; no son errores).
+M109c_firmaSinRoto AUD11B-R22,AUD10F-R14,AUD12D-R23 DETECTADO AUD12.D6j
+M123d_platoCualquierPalabra AUD12A-R23,AUD11A-R22 DETECTADO AUD12.A2e
+M126b_sinSelloSeBorra AUD12D-R23,AUD11B-R22,AUD10F-R14 DETECTADO AUD12.D6i
+M126c_memoriaSeVacia AUD12D-R23,AUD11B-R22,AUD10F-R14 DETECTADO AUD12.D6h
+M126f_sinSelloNiFirmaRoto AUD12D-R23,AUD11B-R22,AUD10F-R14 DETECTADO AUD12.D6i,AUD12.D6j

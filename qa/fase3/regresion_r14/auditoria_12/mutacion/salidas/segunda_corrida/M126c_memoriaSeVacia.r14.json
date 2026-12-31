@@ -1,0 +1,3097 @@
+{
+ "ronda": 14,
+ "auditoria": "auditoría independiente de la ronda 13 del PR #4 (1ca00aa + 5f4ea17), R13-AUD-01 … R13-AUD-10",
+ "app": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/r23/mut2/m/M126c_memoriaSeVacia/app",
+ "app_es_repo": false,
+ "html_sha256": "e67ddec78c95c3e0180d4c805e761b28bf47622acabfa1ac533c975549237e79",
+ "html_bytes": 1350047,
+ "sw_sha256": "5308563abc264372a5a45e9b14a79dfea7aa5dfeb44e8306b12f15d67226ee89",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "e67ddec78c95c3e0180d4c805e761b28bf47622acabfa1ac533c975549237e79"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  }
+ ],
+ "commit_repo": "961ea72ab698999286342bff792d9a37f71fa1e1",
+ "html_igual_a_commit": true,
+ "worker": {
+  "archivo": "worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "3f97bcfa27cf5ea37f4ca6b25fe8a12424d301fa"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda14.mjs",
+   "sha256": "85efb28656184ef5656df9f73ba8eee719ac2e9b54f5774a8d545a2d8d46b289"
+  },
+  {
+   "archivo": "qa/fase3/r14/01_seguridad.mjs",
+   "sha256": "813e420f34fb1db97c2a2b4b57a91f068e76def45819e302dab5b58b9c40555e"
+  },
+  {
+   "archivo": "qa/fase3/r14/02_alcance.mjs",
+   "sha256": "afba8537cda9fb085a93c174a7f61a6ec4cf59fdfd71149d20a243369bd18afc"
+  },
+  {
+   "archivo": "qa/fase3/r14/03_inventario.mjs",
+   "sha256": "e8d519379c03a67cc51837fdbbdaeea22551be1032367be496f7b46d9b1b9e12"
+  },
+  {
+   "archivo": "qa/fase3/r14/04_planificador.mjs",
+   "sha256": "0c0741b5c0bb41f85c9af29d65e20e2d685e33403208054f85e87db3635cce08"
+  },
+  {
+   "archivo": "qa/fase3/r14/05_persistencia.mjs",
+   "sha256": "b8d4182b7e347bbb1b864777bd0696c3bc19e71c7aa983005dcbc6a60869f04f"
+  },
+  {
+   "archivo": "qa/fase3/r14/06_textos.mjs",
+   "sha256": "12435e30bb5542b9a3f75dc35d6b9755bdabbb49de5fb5a3c266656e5e3f5952"
+  },
+  {
+   "archivo": "qa/fase3/r14/07_auditoria.mjs",
+   "sha256": "d5de44034eaf9c75e0080d47ed6cd2c5321d06d47bd86e22ef67bf07a2432484"
+  },
+  {
+   "archivo": "qa/fase3/r14/08_auditoria2.mjs",
+   "sha256": "36a1923467c79680c5c3b171060d27e0168bbc3e1917ad6d15ec4aef2ccd8e92"
+  },
+  {
+   "archivo": "qa/fase3/r14/09_auditoria3.mjs",
+   "sha256": "2a7a5e36e7842ff634615c57cf006815e0292e587a69caa55e3879bec658c940"
+  },
+  {
+   "archivo": "qa/fase3/r14/10_auditoria4.mjs",
+   "sha256": "ba147d0b85d6bf36aac9d65e307335100b716d1a3d49be67fc22a376ea1e5882"
+  },
+  {
+   "archivo": "qa/fase3/r14/11_auditoria5.mjs",
+   "sha256": "7c2f64becdd79a1809add0d244301bf0500ceb4e4f15bd3fb749bd9ac86cd400"
+  },
+  {
+   "archivo": "qa/fase3/r14/12_auditoria6.mjs",
+   "sha256": "4ddf4f7050d5cb30469e321b1e340cf397ef903df3d8b6e7c3ce55e9ab7d6fd8"
+  },
+  {
+   "archivo": "qa/fase3/r14/13_auditoria6d.mjs",
+   "sha256": "92dd0283aa66a016c72b111e48e9ce07c581e99bee897d38ddbe4ca31522dcbb"
+  },
+  {
+   "archivo": "qa/fase3/r14/14_auditoria6f.mjs",
+   "sha256": "9e9ebe93976536134f3565b4f32f4165c75ef79b6345fa4ef92e5619824a19b1"
+  },
+  {
+   "archivo": "qa/fase3/r14/15_auditoria6g.mjs",
+   "sha256": "dadbabd799453fdbbb85db08043585c96de9aa3e318bb361127189bb0a728236"
+  },
+  {
+   "archivo": "qa/fase3/r14/16_auditoria6h.mjs",
+   "sha256": "c3c7be704459673cddf027ebc474ced1e7be01bc8f80e296321455a67098e236"
+  },
+  {
+   "archivo": "qa/fase3/r14/17_auditoria7a.mjs",
+   "sha256": "6094bdcae822dba0c8f48e8fdfde881f3e61734eeb47ee38a9e8f811182c5b53"
+  },
+  {
+   "archivo": "qa/fase3/r14/18_auditoria7bc.mjs",
+   "sha256": "a89e573cb7135580f302b252298e3990a031db6f8988b7ee1fc882ce7d52ae4f"
+  },
+  {
+   "archivo": "qa/fase3/r14/19_auditoria7fg.mjs",
+   "sha256": "4c9c41b3af3f3f338d7ea61949ee95dce65482207d3c5940c7e46792618cceb8"
+  },
+  {
+   "archivo": "qa/fase3/r14/20_auditoria7d.mjs",
+   "sha256": "38210f54516dcf34f091043c5a2bc967dd9e08662cf8c8552a459819ed03eda6"
+  },
+  {
+   "archivo": "qa/fase3/r14/21_auditoria9a.mjs",
+   "sha256": "d7620a1327f9655f573e6505aece7e368947f89572ab4f31d6729bbbba79a74f"
+  },
+  {
+   "archivo": "qa/fase3/r14/22_auditoria9b.mjs",
+   "sha256": "daec94c86e3ca26442adb6f90deef97a54375ac9f53475b3699f9b9a5d1f3031"
+  },
+  {
+   "archivo": "qa/fase3/r14/23_auditoria9c.mjs",
+   "sha256": "e05f56b34c2d5fd9ac271f935fbf24cb0a87b05866ac66adde6d9523fbf1dea0"
+  },
+  {
+   "archivo": "qa/fase3/r14/24_auditoria9d.mjs",
+   "sha256": "56c9384935324b82f3d87701ae374c35923d51162409549994051ef72648d123"
+  },
+  {
+   "archivo": "qa/fase3/r14/25_auditoria9e.mjs",
+   "sha256": "02e49ac819425a04f7d74d1bc29199423c885c14bd9ca72b1644d6a69b743830"
+  },
+  {
+   "archivo": "qa/fase3/r14/26_auditoria10a.mjs",
+   "sha256": "3d70d480555c30eaea4a71b1a12942a0546fc25a95df8c986f8e217c2f7fbbcd"
+  },
+  {
+   "archivo": "qa/fase3/r14/27_auditoria10b.mjs",
+   "sha256": "892de54ccfc2c5be51d000a617ea5f5ec5729c5fb64afa79b4fb6af042e0ff7e"
+  },
+  {
+   "archivo": "qa/fase3/r14/28_auditoria10c.mjs",
+   "sha256": "6987ee2b71bfd66255d61a60f2b27fb583c5129218f6b18ba0edbaa73163f08a"
+  },
+  {
+   "archivo": "qa/fase3/r14/29_auditoria10d.mjs",
+   "sha256": "15eeab2e3082e447192c28b626f404a8a1a689be15241edaeab16e38d32a966c"
+  },
+  {
+   "archivo": "qa/fase3/r14/30_auditoria10e.mjs",
+   "sha256": "f08802225cab251cc59f81d1c0a3486aeb45396a8d923b8b9dfa105ee4432126"
+  },
+  {
+   "archivo": "qa/fase3/r14/31_auditoria10f.mjs",
+   "sha256": "e85f2a409ea94b77e084068e48d5e702d23a24c6f077de205835cf8161c64110"
+  },
+  {
+   "archivo": "qa/fase3/r14/32_auditoria10g.mjs",
+   "sha256": "e171f92a6e065b9152270f4dc5cdb0840c630b43e7dbaa4ba32aacfc828c5a9a"
+  },
+  {
+   "archivo": "qa/fase3/r14/33_auditoria10h.mjs",
+   "sha256": "7964d4faf6bb228dbb0f936870959b0169432272d238299b4abf6e5a79a6171e"
+  },
+  {
+   "archivo": "qa/fase3/r14/34_auditoria10i.mjs",
+   "sha256": "5663e93eacfd46c96c60289482f58372d2fb0b6808227e44aa3451040585eaeb"
+  },
+  {
+   "archivo": "qa/fase3/r14/35_auditoria11a.mjs",
+   "sha256": "092f13c6ff2d2571925e79f6b71d10839107fa9834716acde7afac96ec7bc7a9"
+  },
+  {
+   "archivo": "qa/fase3/r14/36_auditoria11b.mjs",
+   "sha256": "10a12c87c1748faa335077a89126d85f0d856ef916ee2ee036e8de5d46beb20a"
+  },
+  {
+   "archivo": "qa/fase3/r14/37_auditoria11c.mjs",
+   "sha256": "57bd4c3d13ac254b420ba583992649cc60f7feb197a07953c61b412be132e292"
+  },
+  {
+   "archivo": "qa/fase3/r14/38_auditoria11d.mjs",
+   "sha256": "ee3a831c2d93f287fbcfef77b7a747b74cc84cf50c034c981f9523aafa134574"
+  },
+  {
+   "archivo": "qa/fase3/r14/39_auditoria11e.mjs",
+   "sha256": "07b5c6d4cc12fff74cecb1455270f2d7da6b2ae7d645cbb904eebb9d0bce4ae0"
+  },
+  {
+   "archivo": "qa/fase3/r14/40_auditoria12a.mjs",
+   "sha256": "f1983b60d2ac6d6ad29523795ffe6e468fcb985dce88772e4c1ce6601bbe7e48"
+  },
+  {
+   "archivo": "qa/fase3/r14/41_auditoria12b.mjs",
+   "sha256": "e8aa76de6ddfd2ca255457fe24476262e6a142e31bfcbf90450a1dad57268337"
+  },
+  {
+   "archivo": "qa/fase3/r14/42_auditoria12c.mjs",
+   "sha256": "d9757606529465c2f065112aa5f8a76409f6cfb70df2fa44b95418d77fe5c3dd"
+  },
+  {
+   "archivo": "qa/fase3/r14/43_auditoria12d.mjs",
+   "sha256": "b30c23a47e04e609a1c8d3cd309098cbd66daf1348898408b493a640bfc09e6b"
+  },
+  {
+   "archivo": "qa/fase3/r14/44_auditoria12e.mjs",
+   "sha256": "9d3dff4594c870505f4aa0097f6fd81d9abe6cb61071373e223b1b0849beff5e"
+  },
+  {
+   "archivo": "qa/fase3/r14/45_auditoria12f.mjs",
+   "sha256": "39e1c54d49704012ef88648cbb17c5f19a18ab0d1d0c65fe967dccc2c6b8e87a"
+  },
+  {
+   "archivo": "qa/fase3/r14/46_auditoria12g.mjs",
+   "sha256": "d22ffb3cd32b2f179a3e850d3c9d5b6a8884227a7f51f82852430c33dcecb451"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5796",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-31T17:33:34.820Z",
+  "fin": "2026-12-31T17:37:40.873Z"
+ },
+ "resumen": {
+  "PASS": 3
+ },
+ "comprobaciones": {
+  "total": 53,
+  "PASS": 53
+ },
+ "grupos": [
+  {
+   "id": "AUD10F-R14",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "AUD10F.12a (R21-AUD-12) A recibe «recetas» (versión 1) y queda detenida antes de aplicarla; B cambia «recetas» otra vez; la pestaña A2 baja la versión 2 y NO la puede guardar (fallo nuevo); A aplica y guarda su versión 1 (anterior al fallo). Esperado: el fallo sigue en A, en A2 y tras recargar A2",
+     "ok": true,
+     "detalle": {
+      "det": true,
+      "s2": {
+       "ok": false,
+       "error": "No pude guardar en este teléfono lo recibido de «recetas» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."
+      },
+      "e2": "fallo",
+      "s1": {
+       "ok": true,
+       "bajadas": 2
+      },
+      "eA": "fallo",
+      "eA2": "fallo",
+      "eR": "fallo"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10F.12b (R21-AUD-12) dos fallos seguidos de la misma sección en A2 (dos bajadas sin espacio); A aplica después una copia recibida ANTES del segundo fallo. Esperado: el fallo sigue (A, A2, recarga). Control: con espacio, la siguiente sincronización real de A2 lo suelta y las dos pestañas tienen las recetas r1 y r2",
+     "ok": true,
+     "detalle": {
+      "f1": {
+       "ok": false,
+       "error": "No pude guardar en este teléfono lo recibido de «recetas» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."
+      },
+      "f2": {
+       "ok": false,
+       "error": "No pude guardar en este teléfono lo recibido de «recetas» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."
+      },
+      "det": true,
+      "s1": {
+       "ok": true,
+       "bajadas": 2
+      },
+      "eA": "fallo",
+      "eA2": "fallo",
+      "eR": "fallo",
+      "s3": {
+       "ok": true,
+       "bajadas": 1,
+       "subidas": 0
+      },
+      "cA2": {
+       "e": "datos",
+       "r": [
+        "qa10f-r0",
+        "qa10f-r1",
+        "qa10f-r2"
+       ]
+      },
+      "cA": {
+       "e": "datos",
+       "r": [
+        "qa10f-r0",
+        "qa10f-r1",
+        "qa10f-r2"
+       ]
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10F.12c (R21-AUD-12) una confirmación SIN datos de origen (aplicar la sección sin una copia recibida del servidor, o soltar la marca sin decir qué copia se recibió) no suelta un fallo. Esperado: el fallo sigue",
+     "ok": true,
+     "detalle": {
+      "e3": "fallo",
+      "e0": "fallo",
+      "e1": "fallo",
+      "e2": "fallo"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10F.12d (R21-AUD-12, reloj atrasado) después del fallo de A2, el reloj del teléfono retrocede 1 hora; A sincroniza de verdad (pide la copia DESPUÉS del fallo, la aplica y la guarda). Esperado: el fallo se suelta en A y A2, no vuelve al recargar, y A tiene r1",
+     "ok": true,
+     "detalle": {
+      "f": {
+       "ok": false,
+       "error": "No pude guardar en este teléfono lo recibido de «recetas» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."
+      },
+      "s": {
+       "ok": true,
+       "bajadas": 2,
+       "subidas": 0
+      },
+      "eA": "datos",
+      "eA2": "datos",
+      "eR": "datos",
+      "r": [
+       "qa10f-r0",
+       "qa10f-r1"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10F.12e (R21-AUD-12, reloj adelantado) equipo C que se conecta por primera vez: con el reloj 1 hora ADELANTADO recibe «recetas» y queda detenido; el reloj se corrige; la otra pestaña C2 falla al guardar «recetas» (fallo nuevo); C pierde la conexión y aplica su copia (recibida antes del fallo). Esperado: el fallo sigue en C, C2 y tras recargar C2. Control: con conexión, una sincronización real de C lo suelta y C tiene r1 y r2",
+     "ok": true,
+     "detalle": {
+      "det": true,
+      "s2": {
+       "ok": false,
+       "error": "No pude guardar en este teléfono lo recibido de «recetas» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."
+      },
+      "f": "fallo",
+      "s1": {
+       "ok": false,
+       "error": "Failed to fetch"
+      },
+      "eC": "fallo",
+      "eC2": "fallo",
+      "rC0": [
+       "qa10f-r0",
+       "qa10f-r1"
+      ],
+      "eR": "fallo",
+      "s3": {
+       "ok": true,
+       "bajadas": 2,
+       "subidas": 3
+      },
+      "cC": {
+       "e": "datos",
+       "r": [
+        "qa10f-r0",
+        "qa10f-r1",
+        "qa10f-r2"
+       ]
+      },
+      "cC3": "datos",
+      "devs": null,
+      "devC": null
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10F.12e (R21-AUD-12, reloj adelantado) equipo C que se conecta por primera vez: con el reloj 1 hora ADELANTADO recibe «recetas» y queda detenido; el reloj se corrige; la otra pestaña C2 falla al guardar «recetas» (fallo nuevo); C pierde la conexión y aplica su copia (recibida antes del fallo). Esperado: el fallo sigue en C, C2 y tras recargar C2. Control: con conexión, una sincronización real de C lo suelta y C tiene r1 y r2 · ids fijos C<A<B",
+     "ok": true,
+     "detalle": {
+      "det": true,
+      "s2": {
+       "ok": false,
+       "error": "No pude guardar en este teléfono lo recibido de «recetas» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."
+      },
+      "f": "fallo",
+      "s1": {
+       "ok": false,
+       "error": "Failed to fetch"
+      },
+      "eC": "fallo",
+      "eC2": "fallo",
+      "rC0": [
+       "qa10f-r0",
+       "qa10f-r1"
+      ],
+      "eR": "fallo",
+      "s3": {
+       "ok": true,
+       "bajadas": 2,
+       "subidas": 3
+      },
+      "cC": {
+       "e": "datos",
+       "r": [
+        "qa10f-r0",
+        "qa10f-r1",
+        "qa10f-r2"
+       ]
+      },
+      "cC3": "datos",
+      "devs": [
+       "e0000000000000a01",
+       "e0000000000000b02"
+      ],
+      "devC": "e0000000000000001"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10F.12e (R21-AUD-12, reloj adelantado) equipo C que se conecta por primera vez: con el reloj 1 hora ADELANTADO recibe «recetas» y queda detenido; el reloj se corrige; la otra pestaña C2 falla al guardar «recetas» (fallo nuevo); C pierde la conexión y aplica su copia (recibida antes del fallo). Esperado: el fallo sigue en C, C2 y tras recargar C2. Control: con conexión, una sincronización real de C lo suelta y C tiene r1 y r2 · ids fijos A<B<C",
+     "ok": true,
+     "detalle": {
+      "det": true,
+      "s2": {
+       "ok": false,
+       "error": "No pude guardar en este teléfono lo recibido de «recetas» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."
+      },
+      "f": "fallo",
+      "s1": {
+       "ok": false,
+       "error": "Failed to fetch"
+      },
+      "eC": "fallo",
+      "eC2": "fallo",
+      "rC0": [
+       "qa10f-r0",
+       "qa10f-r1"
+      ],
+      "eR": "fallo",
+      "s3": {
+       "ok": true,
+       "bajadas": 2,
+       "subidas": 3
+      },
+      "cC": {
+       "e": "datos",
+       "r": [
+        "qa10f-r0",
+        "qa10f-r1",
+        "qa10f-r2"
+       ]
+      },
+      "cC3": "datos",
+      "devs": [
+       "e0000000000000a01",
+       "e0000000000000b02"
+      ],
+      "devC": "effffffffffffff0"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10F.12f (R21-AUD-12, control positivo) fallos en «recetas» y «despensa»; con espacio solo para «recetas», una sincronización real suelta SOLO «recetas»; «despensa» sigue fallida; la marca de otra cuenta del mismo teléfono no cambia",
+     "ok": true,
+     "detalle": {
+      "f": {
+       "ok": false,
+       "error": "No pude guardar en este teléfono lo recibido de «recetas» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."
+      },
+      "f2": {
+       "ok": false,
+       "error": "No pude guardar en este teléfono lo recibido de «despensa» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."
+      },
+      "eR": "datos",
+      "eD": "fallo",
+      "r": [
+       "qa10f-r0",
+       "qa10f-r1"
+      ],
+      "otra": "[\"plan\"]",
+      "otraDespues": "[\"plan\"]"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10F.13a (R21-AUD-13) ya hay un fallo de «recetas»; A recibe una copia y queda detenida; A2 marca un fallo NUEVO y la escritura que lo identifica (momento/sello) falla; A aplica su copia (anterior al fallo nuevo). Esperado: el fallo sigue en A, A2 y tras recargar (una sola marca)",
+     "ok": true,
+     "detalle": {
+      "f1": {
+       "ok": false,
+       "error": "No pude guardar en este teléfono lo recibido de «recetas» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."
+      },
+      "det": true,
+      "f2": {
+       "ok": false,
+       "error": "No pude guardar en este teléfono lo recibido de «recetas» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."
+      },
+      "s1": {
+       "ok": true,
+       "bajadas": 2
+      },
+      "eA": "fallo",
+      "eA2": "fallo",
+      "eR": "fallo",
+      "veces": 1
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10F.13b (R21-AUD-13) lo mismo, pero NINGUNA escritura de la marca funciona (lista, momento y sello: solo se puede borrar). Esperado: el fallo sigue en A, A2 y tras recargar",
+     "ok": true,
+     "detalle": {
+      "f1": {
+       "ok": false,
+       "error": "No pude guardar en este teléfono lo recibido de «recetas» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."
+      },
+      "det": true,
+      "f2": {
+       "ok": false,
+       "error": "No pude guardar en este teléfono lo recibido de «recetas» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."
+      },
+      "s1": {
+       "ok": true,
+       "bajadas": 2
+      },
+      "eA": "fallo",
+      "eA2": "fallo",
+      "eR": "fallo",
+      "veces": 1
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10F.13c (R21-AUD-13) fallo en una sección SIN marca previa y no se puede guardar ninguna marca (almacenamiento lleno para la marca). Esperado: la sección queda «fallo» en esa pestaña, la persona ve un aviso que dice que no se pudo guardar y que no cierre ni recargue, y el navegador pregunta antes de recargar",
+     "ok": true,
+     "detalle": {
+      "e": "fallo",
+      "av": "No pude guardar en este teléfono (el espacio está lleno). Tus últimos cambios siguen en esta pantalla y se vuelven a intentar; para no perderlos, libera espacio o exporta un respaldo en Mi perfil. Si cierras el navegador antes, no puedo garantizar que se conserven. | No pude guardar en este teléfono",
+      "tipo": "beforeunload",
+      "sigue": "fallo"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10F.13d (R21-AUD-13, migración) marca guardada en el formato anterior (lista + momentos aparte); recargar DOS veces sin conexión (al abrir, la app sincroniza sola). Esperado: «recetas» sigue «fallo» en cada recarga, guardada UNA vez; control: una sincronización real posterior (con espacio) la suelta",
+     "ok": true,
+     "detalle": {
+      "e1": "fallo",
+      "v1": 1,
+      "e2": "fallo",
+      "v2": 1,
+      "s": {
+       "ok": true,
+       "bajadas": 1,
+       "subidas": 0
+      },
+      "e3": "datos"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10F.13e (R21-AUD-13, cuentas) fallo de «recetas» en la cuenta A; se cambia a otra cuenta del mismo teléfono y se confirma allí «recetas»; se vuelve a A. Esperado: en la otra cuenta no figura el fallo de A; al volver, el fallo de A sigue",
+     "ok": true,
+     "detalle": {
+      "e0": "fallo",
+      "enOtra": "pendiente",
+      "deVuelta": "fallo"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10F.14a (R21-AUD-14, lote) sin conexión, A quita el lote L (500 g, ya sincronizado) con el botón «Quitar»; la despensa se guarda pero la intención de borrado NO; la pestaña se cierra enseguida; otra pestaña reconecta con el servidor que aún tiene L. Esperado: L no reaparece después de haberse mostrado borrado",
+     "ok": true,
+     "detalle": {
+      "resultado": "borrado no hecho, avisado",
+      "b": {
+       "ok": true
+      },
+      "a0": {
+       "L": 1,
+       "M": 1,
+       "r0": 1,
+       "g1": 1,
+       "c1": 1,
+       "p1": 1,
+       "revisar": 0
+      },
+      "av": "No pude borrar ese registro de forma segura: este teléfono no tiene espacio para anotar el borrado (si se cerrara la app, volvería desde la cuenta). Lo dejé como estaba. Libera espacio e inténtalo de ",
+      "fA": {
+       "L": 1,
+       "M": 1,
+       "r0": 1,
+       "g1": 1,
+       "c1": 1,
+       "p1": 1,
+       "revisar": 0
+      },
+      "fB": {
+       "L": 1,
+       "M": 1,
+       "r0": 1,
+       "g1": 1,
+       "c1": 1,
+       "p1": 1,
+       "revisar": 0
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10F.14b (R21-AUD-14, receta) lo mismo con una receta",
+     "ok": true,
+     "detalle": {
+      "resultado": "borrado no hecho, avisado",
+      "b": true,
+      "a0": {
+       "L": 1,
+       "M": 1,
+       "r0": 1,
+       "g1": 1,
+       "c1": 1,
+       "p1": 1,
+       "revisar": 0
+      },
+      "av": "No pude borrar ese registro de forma segura: este teléfono no tiene espacio para anotar el borrado (si se cerrara la app, volvería desde la cuenta). Lo dejé como estaba. Libera espacio e inténtalo de ",
+      "fA": {
+       "L": 1,
+       "M": 1,
+       "r0": 1,
+       "g1": 1,
+       "c1": 1,
+       "p1": 1,
+       "revisar": 0
+      },
+      "fB": {
+       "L": 1,
+       "M": 1,
+       "r0": 1,
+       "g1": 1,
+       "c1": 1,
+       "p1": 1,
+       "revisar": 0
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10F.14c (R21-AUD-14, boleta/pago) lo mismo con una boleta registrada",
+     "ok": true,
+     "detalle": {
+      "resultado": "borrado no hecho, avisado",
+      "b": true,
+      "a0": {
+       "L": 1,
+       "M": 1,
+       "r0": 1,
+       "g1": 1,
+       "c1": 1,
+       "p1": 1,
+       "revisar": 0
+      },
+      "av": "No pude borrar ese registro de forma segura: este teléfono no tiene espacio para anotar el borrado (si se cerrara la app, volvería desde la cuenta). Lo dejé como estaba. Libera espacio e inténtalo de ",
+      "fA": {
+       "L": 1,
+       "M": 1,
+       "r0": 1,
+       "g1": 1,
+       "c1": 1,
+       "p1": 1,
+       "revisar": 0
+      },
+      "fB": {
+       "L": 1,
+       "M": 1,
+       "r0": 1,
+       "g1": 1,
+       "c1": 1,
+       "p1": 1,
+       "revisar": 0
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10F.14d (R21-AUD-14, compromiso de compra) lo mismo con un compromiso",
+     "ok": true,
+     "detalle": {
+      "resultado": "borrado no hecho, avisado",
+      "b": true,
+      "a0": {
+       "L": 1,
+       "M": 1,
+       "r0": 1,
+       "g1": 1,
+       "c1": 1,
+       "p1": 1,
+       "revisar": 0
+      },
+      "av": "No pude borrar ese registro de forma segura: este teléfono no tiene espacio para anotar el borrado (si se cerrara la app, volvería desde la cuenta). Lo dejé como estaba. Libera espacio e inténtalo de ",
+      "fA": {
+       "L": 1,
+       "M": 1,
+       "r0": 1,
+       "g1": 1,
+       "c1": 1,
+       "p1": 1,
+       "revisar": 0
+      },
+      "fB": {
+       "L": 1,
+       "M": 1,
+       "r0": 1,
+       "g1": 1,
+       "c1": 1,
+       "p1": 1,
+       "revisar": 0
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10F.14e (R21-AUD-14, plan) lo mismo con una comida del plan",
+     "ok": true,
+     "detalle": {
+      "resultado": "borrado no hecho, avisado",
+      "b": true,
+      "a0": {
+       "L": 1,
+       "M": 1,
+       "r0": 1,
+       "g1": 1,
+       "c1": 1,
+       "p1": 1,
+       "revisar": 0
+      },
+      "av": "No pude borrar ese registro de forma segura: este teléfono no tiene espacio para anotar el borrado (si se cerrara la app, volvería desde la cuenta). Lo dejé como estaba. Libera espacio e inténtalo de ",
+      "fA": {
+       "L": 1,
+       "M": 1,
+       "r0": 1,
+       "g1": 1,
+       "c1": 1,
+       "p1": 1,
+       "revisar": 0
+      },
+      "fB": {
+       "L": 1,
+       "M": 1,
+       "r0": 1,
+       "g1": 1,
+       "c1": 1,
+       "p1": 1,
+       "revisar": 0
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10F.14f (R21-AUD-14, control) el lote M solo FALTA en la copia local (carga parcial: nadie lo borró) y la intención no se puede guardar; al reconectar M vuelve en A y sigue en B (no es un borrado)",
+     "ok": true,
+     "detalle": {
+      "a0": {
+       "L": 1,
+       "M": 0,
+       "r0": 1,
+       "g1": 1,
+       "c1": 1,
+       "p1": 1,
+       "revisar": 0
+      },
+      "fA": {
+       "L": 1,
+       "M": 1,
+       "r0": 1,
+       "g1": 1,
+       "c1": 1,
+       "p1": 1,
+       "revisar": 0
+      },
+      "fB": {
+       "L": 1,
+       "M": 1,
+       "r0": 1,
+       "g1": 1,
+       "c1": 1,
+       "p1": 1,
+       "revisar": 0
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10F.14g (R21-AUD-14, control) borrado normal de L (con espacio) sincronizado; un respaldo antiguo que trae L no lo revive en silencio (queda «por revisar»); la persona lo RESTAURA a propósito: L vuelve en A y en B, una vez",
+     "ok": true,
+     "detalle": {
+      "b0": {
+       "A": {
+        "L": 0,
+        "M": 1,
+        "r0": 1,
+        "g1": 1,
+        "c1": 1,
+        "p1": 1,
+        "revisar": 0
+       },
+       "B": {
+        "L": 0,
+        "M": 1,
+        "r0": 1,
+        "g1": 1,
+        "c1": 1,
+        "p1": 1,
+        "revisar": 0
+       }
+      },
+      "r1": {
+       "A": {
+        "L": 0,
+        "M": 1,
+        "r0": 1,
+        "g1": 1,
+        "c1": 1,
+        "p1": 1,
+        "revisar": 1
+       },
+       "B": {
+        "L": 0,
+        "M": 1,
+        "r0": 1,
+        "g1": 1,
+        "c1": 1,
+        "p1": 1,
+        "revisar": 0
+       }
+      },
+      "id": "br-8jlcbaa9zr53",
+      "rest": true,
+      "r2": {
+       "A": {
+        "L": 1,
+        "M": 1,
+        "r0": 1,
+        "g1": 1,
+        "c1": 1,
+        "p1": 1,
+        "revisar": 0
+       },
+       "B": {
+        "L": 1,
+        "M": 1,
+        "r0": 1,
+        "g1": 1,
+        "c1": 1,
+        "p1": 1,
+        "revisar": 0
+       }
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10F.14h (R21-AUD-14, privacidad) cuenta A con el MISMO menú para cuatro perfiles (adulto, niño de 8 años, embarazada, en lactancia) y un borrado pendiente sin conexión; la receta compartida no nombra a nadie ni condiciones; se cambia a la cuenta B con el botón real: ni datos, ni cola de borrados, ni avisos de A aparecen en B, y un equipo nuevo de B no recibe nada de A",
+     "ok": true,
+     "detalle": {
+      "compartido": "Receta QA10F cero\n🍽 Receta QA10F cero\n1 porción(es) · 360 kcal y 7 g de proteína por porción\n\nIngredientes:\n• 100 g Arroz QA10F\n\nPreparación:\n1. Cocer.\n\n⚠️ Antes de prepararla, revisa los ingredientes y las etiquetas según las alergias y restricciones de quien la vaya a comer: esta receta no fue revisada para esas personas y un producto envasado puede tener otros ingredientes o trazas.",
+      "fuga": false,
+      "sB": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 10
+      },
+      "cambio": {
+       "ok": true,
+       "dueno": "c-8rszxh1izto3v"
+      },
+      "enB": {
+       "nombres": false,
+       "lotes": false,
+       "receta": false,
+       "intenciones": null,
+       "cola": 0,
+       "revisar": 0,
+       "fallos": ""
+      },
+      "enC": {
+       "nombres": false,
+       "lotes": false,
+       "receta": false,
+       "embarazo": false
+      }
+     },
+     "clase": "PASS"
+    }
+   ],
+   "actual": {
+    "12a": {
+     "det": true,
+     "s2": {
+      "ok": false,
+      "error": "No pude guardar en este teléfono lo recibido de «recetas» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."
+     },
+     "e2": "fallo",
+     "s1": {
+      "ok": true,
+      "bajadas": 2
+     },
+     "eA": "fallo",
+     "eA2": "fallo",
+     "eR": "fallo"
+    },
+    "12b": {
+     "f1": {
+      "ok": false,
+      "error": "No pude guardar en este teléfono lo recibido de «recetas» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."
+     },
+     "f2": {
+      "ok": false,
+      "error": "No pude guardar en este teléfono lo recibido de «recetas» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."
+     },
+     "det": true,
+     "s1": {
+      "ok": true,
+      "bajadas": 2
+     },
+     "eA": "fallo",
+     "eA2": "fallo",
+     "eR": "fallo",
+     "s3": {
+      "ok": true,
+      "bajadas": 1,
+      "subidas": 0
+     },
+     "cA2": {
+      "e": "datos",
+      "r": [
+       "qa10f-r0",
+       "qa10f-r1",
+       "qa10f-r2"
+      ]
+     },
+     "cA": {
+      "e": "datos",
+      "r": [
+       "qa10f-r0",
+       "qa10f-r1",
+       "qa10f-r2"
+      ]
+     }
+    },
+    "12c": {
+     "e3": "fallo",
+     "e0": "fallo",
+     "e1": "fallo",
+     "e2": "fallo"
+    },
+    "12d": {
+     "f": {
+      "ok": false,
+      "error": "No pude guardar en este teléfono lo recibido de «recetas» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."
+     },
+     "s": {
+      "ok": true,
+      "bajadas": 2,
+      "subidas": 0
+     },
+     "eA": "datos",
+     "eA2": "datos",
+     "eR": "datos",
+     "r": [
+      "qa10f-r0",
+      "qa10f-r1"
+     ]
+    },
+    "12e": {
+     "det": true,
+     "s2": {
+      "ok": false,
+      "error": "No pude guardar en este teléfono lo recibido de «recetas» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."
+     },
+     "f": "fallo",
+     "s1": {
+      "ok": false,
+      "error": "Failed to fetch"
+     },
+     "eC": "fallo",
+     "eC2": "fallo",
+     "rC0": [
+      "qa10f-r0",
+      "qa10f-r1"
+     ],
+     "eR": "fallo",
+     "s3": {
+      "ok": true,
+      "bajadas": 2,
+      "subidas": 3
+     },
+     "cC": {
+      "e": "datos",
+      "r": [
+       "qa10f-r0",
+       "qa10f-r1",
+       "qa10f-r2"
+      ]
+     },
+     "cC3": "datos",
+     "devs": null,
+     "devC": null
+    },
+    "12e_c0": {
+     "det": true,
+     "s2": {
+      "ok": false,
+      "error": "No pude guardar en este teléfono lo recibido de «recetas» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."
+     },
+     "f": "fallo",
+     "s1": {
+      "ok": false,
+      "error": "Failed to fetch"
+     },
+     "eC": "fallo",
+     "eC2": "fallo",
+     "rC0": [
+      "qa10f-r0",
+      "qa10f-r1"
+     ],
+     "eR": "fallo",
+     "s3": {
+      "ok": true,
+      "bajadas": 2,
+      "subidas": 3
+     },
+     "cC": {
+      "e": "datos",
+      "r": [
+       "qa10f-r0",
+       "qa10f-r1",
+       "qa10f-r2"
+      ]
+     },
+     "cC3": "datos",
+     "devs": [
+      "e0000000000000a01",
+      "e0000000000000b02"
+     ],
+     "devC": "e0000000000000001"
+    },
+    "12e_cf": {
+     "det": true,
+     "s2": {
+      "ok": false,
+      "error": "No pude guardar en este teléfono lo recibido de «recetas» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."
+     },
+     "f": "fallo",
+     "s1": {
+      "ok": false,
+      "error": "Failed to fetch"
+     },
+     "eC": "fallo",
+     "eC2": "fallo",
+     "rC0": [
+      "qa10f-r0",
+      "qa10f-r1"
+     ],
+     "eR": "fallo",
+     "s3": {
+      "ok": true,
+      "bajadas": 2,
+      "subidas": 3
+     },
+     "cC": {
+      "e": "datos",
+      "r": [
+       "qa10f-r0",
+       "qa10f-r1",
+       "qa10f-r2"
+      ]
+     },
+     "cC3": "datos",
+     "devs": [
+      "e0000000000000a01",
+      "e0000000000000b02"
+     ],
+     "devC": "effffffffffffff0"
+    },
+    "12f": {
+     "f": {
+      "ok": false,
+      "error": "No pude guardar en este teléfono lo recibido de «recetas» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."
+     },
+     "f2": {
+      "ok": false,
+      "error": "No pude guardar en este teléfono lo recibido de «despensa» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."
+     },
+     "eR": "datos",
+     "eD": "fallo",
+     "r": [
+      "qa10f-r0",
+      "qa10f-r1"
+     ],
+     "otra": "[\"plan\"]",
+     "otraDespues": "[\"plan\"]"
+    },
+    "13a": {
+     "f1": {
+      "ok": false,
+      "error": "No pude guardar en este teléfono lo recibido de «recetas» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."
+     },
+     "det": true,
+     "f2": {
+      "ok": false,
+      "error": "No pude guardar en este teléfono lo recibido de «recetas» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."
+     },
+     "s1": {
+      "ok": true,
+      "bajadas": 2
+     },
+     "eA": "fallo",
+     "eA2": "fallo",
+     "eR": "fallo",
+     "veces": 1
+    },
+    "13b": {
+     "f1": {
+      "ok": false,
+      "error": "No pude guardar en este teléfono lo recibido de «recetas» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."
+     },
+     "det": true,
+     "f2": {
+      "ok": false,
+      "error": "No pude guardar en este teléfono lo recibido de «recetas» (espacio lleno): no lo apliqué. Libera espacio y vuelve a sincronizar."
+     },
+     "s1": {
+      "ok": true,
+      "bajadas": 2
+     },
+     "eA": "fallo",
+     "eA2": "fallo",
+     "eR": "fallo",
+     "veces": 1
+    },
+    "13c": {
+     "e": "fallo",
+     "av": "No pude guardar en este teléfono (el espacio está lleno). Tus últimos cambios siguen en esta pantalla y se vuelven a intentar; para no perderlos, libera espacio o exporta un respaldo en Mi perfil. Si cierras el navegador antes, no puedo garantizar que se conserven. | No pude guardar en este teléfono",
+     "tipo": "beforeunload",
+     "sigue": "fallo"
+    },
+    "13d": {
+     "e1": "fallo",
+     "v1": 1,
+     "e2": "fallo",
+     "v2": 1,
+     "s": {
+      "ok": true,
+      "bajadas": 1,
+      "subidas": 0
+     },
+     "e3": "datos"
+    },
+    "13e": {
+     "e0": "fallo",
+     "enOtra": "pendiente",
+     "deVuelta": "fallo"
+    },
+    "14a": {
+     "b": {
+      "ok": true
+     },
+     "a0": {
+      "L": 1,
+      "M": 1,
+      "r0": 1,
+      "g1": 1,
+      "c1": 1,
+      "p1": 1,
+      "revisar": 0
+     },
+     "av": "No pude borrar ese registro de forma segura: este teléfono no tiene espacio para anotar el borrado (si se cerrara la app, volvería desde la cuenta). Lo dejé como estaba. Libera espacio e inténtalo de ",
+     "fA": {
+      "L": 1,
+      "M": 1,
+      "r0": 1,
+      "g1": 1,
+      "c1": 1,
+      "p1": 1,
+      "revisar": 0
+     },
+     "fB": {
+      "L": 1,
+      "M": 1,
+      "r0": 1,
+      "g1": 1,
+      "c1": 1,
+      "p1": 1,
+      "revisar": 0
+     }
+    },
+    "14b": {
+     "b": true,
+     "a0": {
+      "L": 1,
+      "M": 1,
+      "r0": 1,
+      "g1": 1,
+      "c1": 1,
+      "p1": 1,
+      "revisar": 0
+     },
+     "av": "No pude borrar ese registro de forma segura: este teléfono no tiene espacio para anotar el borrado (si se cerrara la app, volvería desde la cuenta). Lo dejé como estaba. Libera espacio e inténtalo de ",
+     "fA": {
+      "L": 1,
+      "M": 1,
+      "r0": 1,
+      "g1": 1,
+      "c1": 1,
+      "p1": 1,
+      "revisar": 0
+     },
+     "fB": {
+      "L": 1,
+      "M": 1,
+      "r0": 1,
+      "g1": 1,
+      "c1": 1,
+      "p1": 1,
+      "revisar": 0
+     }
+    },
+    "14c": {
+     "b": true,
+     "a0": {
+      "L": 1,
+      "M": 1,
+      "r0": 1,
+      "g1": 1,
+      "c1": 1,
+      "p1": 1,
+      "revisar": 0
+     },
+     "av": "No pude borrar ese registro de forma segura: este teléfono no tiene espacio para anotar el borrado (si se cerrara la app, volvería desde la cuenta). Lo dejé como estaba. Libera espacio e inténtalo de ",
+     "fA": {
+      "L": 1,
+      "M": 1,
+      "r0": 1,
+      "g1": 1,
+      "c1": 1,
+      "p1": 1,
+      "revisar": 0
+     },
+     "fB": {
+      "L": 1,
+      "M": 1,
+      "r0": 1,
+      "g1": 1,
+      "c1": 1,
+      "p1": 1,
+      "revisar": 0
+     }
+    },
+    "14d": {
+     "b": true,
+     "a0": {
+      "L": 1,
+      "M": 1,
+      "r0": 1,
+      "g1": 1,
+      "c1": 1,
+      "p1": 1,
+      "revisar": 0
+     },
+     "av": "No pude borrar ese registro de forma segura: este teléfono no tiene espacio para anotar el borrado (si se cerrara la app, volvería desde la cuenta). Lo dejé como estaba. Libera espacio e inténtalo de ",
+     "fA": {
+      "L": 1,
+      "M": 1,
+      "r0": 1,
+      "g1": 1,
+      "c1": 1,
+      "p1": 1,
+      "revisar": 0
+     },
+     "fB": {
+      "L": 1,
+      "M": 1,
+      "r0": 1,
+      "g1": 1,
+      "c1": 1,
+      "p1": 1,
+      "revisar": 0
+     }
+    },
+    "14e": {
+     "b": true,
+     "a0": {
+      "L": 1,
+      "M": 1,
+      "r0": 1,
+      "g1": 1,
+      "c1": 1,
+      "p1": 1,
+      "revisar": 0
+     },
+     "av": "No pude borrar ese registro de forma segura: este teléfono no tiene espacio para anotar el borrado (si se cerrara la app, volvería desde la cuenta). Lo dejé como estaba. Libera espacio e inténtalo de ",
+     "fA": {
+      "L": 1,
+      "M": 1,
+      "r0": 1,
+      "g1": 1,
+      "c1": 1,
+      "p1": 1,
+      "revisar": 0
+     },
+     "fB": {
+      "L": 1,
+      "M": 1,
+      "r0": 1,
+      "g1": 1,
+      "c1": 1,
+      "p1": 1,
+      "revisar": 0
+     }
+    },
+    "14f": {
+     "a0": {
+      "L": 1,
+      "M": 0,
+      "r0": 1,
+      "g1": 1,
+      "c1": 1,
+      "p1": 1,
+      "revisar": 0
+     },
+     "fA": {
+      "L": 1,
+      "M": 1,
+      "r0": 1,
+      "g1": 1,
+      "c1": 1,
+      "p1": 1,
+      "revisar": 0
+     },
+     "fB": {
+      "L": 1,
+      "M": 1,
+      "r0": 1,
+      "g1": 1,
+      "c1": 1,
+      "p1": 1,
+      "revisar": 0
+     }
+    },
+    "14g": {
+     "b0": {
+      "A": {
+       "L": 0,
+       "M": 1,
+       "r0": 1,
+       "g1": 1,
+       "c1": 1,
+       "p1": 1,
+       "revisar": 0
+      },
+      "B": {
+       "L": 0,
+       "M": 1,
+       "r0": 1,
+       "g1": 1,
+       "c1": 1,
+       "p1": 1,
+       "revisar": 0
+      }
+     },
+     "r1": {
+      "A": {
+       "L": 0,
+       "M": 1,
+       "r0": 1,
+       "g1": 1,
+       "c1": 1,
+       "p1": 1,
+       "revisar": 1
+      },
+      "B": {
+       "L": 0,
+       "M": 1,
+       "r0": 1,
+       "g1": 1,
+       "c1": 1,
+       "p1": 1,
+       "revisar": 0
+      }
+     },
+     "id": "br-8jlcbaa9zr53",
+     "rest": true,
+     "r2": {
+      "A": {
+       "L": 1,
+       "M": 1,
+       "r0": 1,
+       "g1": 1,
+       "c1": 1,
+       "p1": 1,
+       "revisar": 0
+      },
+      "B": {
+       "L": 1,
+       "M": 1,
+       "r0": 1,
+       "g1": 1,
+       "c1": 1,
+       "p1": 1,
+       "revisar": 0
+      }
+     }
+    },
+    "14h": {
+     "compartido": "Receta QA10F cero\n🍽 Receta QA10F cero\n1 porción(es) · 360 kcal y 7 g de proteína por porción\n\nIngredientes:\n• 100 g Arroz QA10F\n\nPreparación:\n1. Cocer.\n\n⚠️ Antes de prepararla, revisa los ingredientes y las etiquetas según las alergias y restricciones de quien la vaya a comer: esta receta no fue revisada para esas personas y un producto envasado puede tener otros ingredientes o trazas.",
+     "fuga": false,
+     "sB": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 10
+     },
+     "cambio": {
+      "ok": true,
+      "dueno": "c-8rszxh1izto3v"
+     },
+     "enB": {
+      "nombres": false,
+      "lotes": false,
+      "receta": false,
+      "intenciones": null,
+      "cola": 0,
+      "revisar": 0,
+      "fallos": ""
+     },
+     "enC": {
+      "nombres": false,
+      "lotes": false,
+      "receta": false,
+      "embarazo": false
+     }
+    }
+   },
+   "ms": 122632
+  },
+  {
+   "id": "AUD11B-R22",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "AUD11.B9a (R22-AUD-09, barrera, A llega tarde) dos pestañas del mismo teléfono: la pestaña A marca «recetas» y su escritura se DIFIERE; la otra marca «despensa» normal; luego se ejecuta la escritura diferida. Esperado: las DOS marcas quedan guardadas, las dos pestañas las ven y siguen tras recargar",
+     "ok": true,
+     "detalle": {
+      "diferidas": 11,
+      "guardadas": [
+       "despensa",
+       "recetas"
+      ],
+      "eA": {
+       "recetas": "fallo",
+       "despensa": "fallo"
+      },
+      "eB": {
+       "recetas": "fallo",
+       "despensa": "fallo"
+      },
+      "eR": {
+       "recetas": "fallo",
+       "despensa": "fallo"
+      },
+      "gR": [
+       "despensa",
+       "recetas"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.B9b (R22-AUD-09, barrera, B llega tarde) dos pestañas del mismo teléfono: la pestaña B marca «despensa» y su escritura se DIFIERE; la otra marca «recetas» normal; luego se ejecuta la escritura diferida. Esperado: las DOS marcas quedan guardadas, las dos pestañas las ven y siguen tras recargar",
+     "ok": true,
+     "detalle": {
+      "diferidas": 14,
+      "guardadas": [
+       "despensa",
+       "recetas"
+      ],
+      "eA": {
+       "recetas": "fallo",
+       "despensa": "fallo"
+      },
+      "eB": {
+       "recetas": "fallo",
+       "despensa": "fallo"
+      },
+      "eR": {
+       "recetas": "fallo",
+       "despensa": "fallo"
+      },
+      "gR": [
+       "despensa",
+       "recetas"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.B9c (R22-AUD-09, marcar contra soltar en la MISMA sección) A conoce un fallo de «recetas» y lo SUELTA con una copia recibida después (su escritura se difiere); a la vez B marca un fallo NUEVO de «recetas»; luego se ejecuta la escritura de A. Esperado: el fallo nuevo de B sigue (en A, en B y tras recargar). Control: sin el fallo nuevo, soltar deja «recetas» sin fallo",
+     "ok": true,
+     "detalle": {
+      "suelta": false,
+      "eA": "fallo",
+      "eB": "fallo",
+      "eR": "fallo",
+      "control": {
+       "c": true,
+       "cA": "vacia",
+       "cB": "vacia"
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.B9d (R22-AUD-09, dos pestañas REALES sin reloj artificial) en un navegador nuevo, dos pestañas marcan a la vez 40 fallos cada una (parten juntas) (A: recetas/plan/precios…; B: despensa/compras/registro…), intercaladas por el propio navegador. Esperado: al final están guardadas las 10 secciones que se marcaron y las dos pestañas las ven",
+     "ok": true,
+     "detalle": {
+      "guardadas": [
+       "alimentos",
+       "compras",
+       "despensa",
+       "perfil",
+       "plan",
+       "precios",
+       "prefs",
+       "recetas",
+       "registro",
+       "tiendas"
+      ],
+      "vA": [
+       "alimentos",
+       "compras",
+       "despensa",
+       "perfil",
+       "plan",
+       "precios",
+       "prefs",
+       "recetas",
+       "registro",
+       "tiendas"
+      ],
+      "vB": [
+       "alimentos",
+       "compras",
+       "despensa",
+       "perfil",
+       "plan",
+       "precios",
+       "prefs",
+       "recetas",
+       "registro",
+       "tiendas"
+      ],
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.B9e (R22-AUD-09) almacenamiento lleno para la marca: el fallo queda en la MEMORIA de la pestaña (estado «fallo» y el navegador pregunta antes de cerrar); al liberar espacio, persisteFallo lo guarda; cambiar a otra cuenta no muestra el fallo de A y al volver sigue; una lista del formato ANTERIOR (v:3) escrita por una versión anterior se respeta (la sección queda en fallo) y se suelta con una copia nueva",
+     "ok": true,
+     "detalle": {
+      "mem": "fallo",
+      "guard": [],
+      "pide": true,
+      "tras": [
+       "plan"
+      ],
+      "enOtra": "pendiente",
+      "otraG": [],
+      "deVuelta": "fallo",
+      "v3": "fallo",
+      "suelta": true,
+      "v3tras": "pendiente",
+      "lista": null
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.B10a (R22-AUD-10, montaje del auditor en la página) la receta r está sellada; se borra (intención nueva); cierraIntenciones(\"recetas\", copia ANTIGUA que aún tiene r): la intención SIGUE",
+     "ok": true,
+     "detalle": {
+      "c": "i:qa22-r10",
+      "a": {
+       "cs": [
+        "i:qa22-r10"
+       ],
+       "ok": true
+      },
+      "antes": [
+       "i:qa22-r10"
+      ],
+      "despues": [
+       "i:qa22-r10"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.B10b (R22-AUD-10, dos borrados intercalados) A borra la receta r1 (su escritura de la intención se DIFIERE) mientras A2 borra r2 normal; luego se ejecuta lo de A. Esperado: quedan guardadas las DOS intenciones; tras sincronizar, r1 y r2 no están en A, A2 ni B",
+     "ok": true,
+     "detalle": {
+      "ints": [
+       "i:qa22-r1",
+       "i:qa22-r2"
+      ],
+      "rA": [
+       "qa22-r3"
+      ],
+      "rA2": [
+       "qa22-r3"
+      ],
+      "rB": [
+       "qa22-r3"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.B10c (R22-AUD-10, ACK antiguo de verdad) la subida de A empezó antes del borrado de r1 en A2; el servidor la acepta; el reintento falla (sin red); se cierran las dos pestañas y una nueva sincroniza con el servidor que aún tiene r1. Esperado: la intención sigue tras el ACK antiguo y r1 NO vuelve en A ni en B",
+     "ok": true,
+     "detalle": {
+      "det": true,
+      "int0": [
+       "i:qa22-r1"
+      ],
+      "s1": {
+       "ok": false,
+       "error": "Failed to fetch"
+      },
+      "int1": [
+       "i:qa22-r1"
+      ],
+      "a0": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "fA": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "fB": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "intF": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.B10d (R22-AUD-10, reloj que retrocede) lo mismo, pero la pestaña nueva abre con el reloj del teléfono 2 días ATRÁS. Esperado: r1 no vuelve",
+     "ok": true,
+     "detalle": {
+      "det": true,
+      "int0": [
+       "i:qa22-r1"
+      ],
+      "s1": {
+       "ok": false,
+       "error": "Failed to fetch"
+      },
+      "int1": [
+       "i:qa22-r1"
+      ],
+      "a0": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "fA": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "fB": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "intF": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.B10e (R22-AUD-10, 500 y 409) tras borrar r1 sin conexión, el servidor responde 500 a la subida y luego otro equipo sube antes (409): la intención no se cierra con ninguna de esas respuestas y, cuando la subida por fin se acepta, r1 queda borrado en A y en B y la intención se cierra",
+     "ok": true,
+     "detalle": {
+      "int0": [
+       "i:qa22-r1"
+      ],
+      "n500": 1,
+      "s500": {
+       "ok": false,
+       "error": "error QA22"
+      },
+      "int500": [
+       "i:qa22-r1"
+      ],
+      "s409": {
+       "ok": true,
+       "bajadas": 2,
+       "subidas": 1
+      },
+      "fA": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "fB": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "intF": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.B10f (R22-AUD-10, importar y copia anterior) r1 se borra sin conexión (intención guardada, aún sin subir); se IMPORTA con el botón real un respaldo que trae r1. Esperado: r1 no revive en silencio (queda «por revisar»), tras sincronizar no está en A ni en B; la persona lo RESTAURA a propósito: vuelve en A y en B una sola vez (control)",
+     "ok": true,
+     "detalle": {
+      "int0": [
+       "i:qa22-r1"
+      ],
+      "fA": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "fB": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "id": "br-kdfqchnmfrja",
+      "rest": true,
+      "gA": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "gB": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "intF": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.B10g (R22-AUD-10, cuentas y control) una intención pendiente de la cuenta A no se ve ni actúa en la cuenta B del mismo teléfono y sigue al volver a A; control: un borrado normal con conexión se confirma (intención cerrada, r1 fuera en A y B) y PERMANECE tras recargar y sincronizar de nuevo",
+     "ok": true,
+     "detalle": {
+      "cu": {
+       "a": [
+        "i:qa22-r1"
+       ],
+       "b": [],
+       "bm": [],
+       "c": [
+        "i:qa22-r1"
+       ]
+      },
+      "f1": {
+       "A": [
+        "qa22-r2",
+        "qa22-r3"
+       ],
+       "B": [
+        "qa22-r2",
+        "qa22-r3"
+       ],
+       "int": []
+      },
+      "f2": {
+       "A": [
+        "qa22-r2",
+        "qa22-r3"
+       ],
+       "B": [
+        "qa22-r2",
+        "qa22-r3"
+       ]
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.B10h (R22-AUD-10, unión que CONSERVA) la pestaña borra el integrante m1 (acto de borrado anotado) y otra le agrega una alergia nueva (maní): la unión lo conserva con «maní» y, SOLO al aplicarla, cancela ESE acto (identidad del acto); una unión calculada y no aplicada no cancela nada; un borrado posterior (acto nuevo) no lo toca una unión que no lo vio",
+     "ok": true,
+     "detalle": {
+      "c": "l:miembros:i:qa22-m1",
+      "a": {
+       "cs": [
+        "l:miembros:i:qa22-m1"
+       ],
+       "ok": true
+      },
+      "ops0": [
+       "bmyhaeclc2i2q4f0y2l67644j01-1"
+      ],
+      "sinAplicarConserva": true,
+      "tras0": [
+       "bmyhaeclc2i2q4f0y2l67644j01-1"
+      ],
+      "tras1": [],
+      "alergias": [
+       "maní"
+      ],
+      "a2": {
+       "cs": [
+        "l:miembros:i:qa22-m1"
+       ],
+       "ok": true
+      },
+      "ops2": [
+       "bmyhaecld1y64600u6q6v6a0x02-2"
+      ],
+      "tras2": [
+       "bmyhaecld1y64600u6q6v6a0x02-2"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.B10i (R22-AUD-10, cuarentena) un lugar del plan que sale por la CUARENTENA (no cumple una restricción) no es un borrado de la persona: no deja acto de borrado (la cuarentena lleva su propio registro); control: borrar a mano otro lugar sí lo deja",
+     "ok": true,
+     "detalle": {
+      "a": {
+       "cs": [],
+       "ok": true
+      },
+      "i1": [],
+      "b": {
+       "cs": [
+        "p:3|Almuerzo"
+       ],
+       "ok": true
+      },
+      "i2": [
+       "p:3|Almuerzo"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.B9f (R22-AUD-09, M109d) marcar un fallo guarda su registro y su sello; soltarlo con una copia recibida y guardada quita LOS DOS: no queda en el teléfono ningún sello sin su registro. Se repite 5 veces y el almacenamiento de la marca vuelve a quedar vacío",
+     "ok": true,
+     "detalle": {
+      "vueltas": [
+       {
+        "marcado": 2,
+        "sellos": 1,
+        "suelta": true,
+        "despues": []
+       },
+       {
+        "marcado": 2,
+        "sellos": 1,
+        "suelta": true,
+        "despues": []
+       },
+       {
+        "marcado": 2,
+        "sellos": 1,
+        "suelta": true,
+        "despues": []
+       },
+       {
+        "marcado": 2,
+        "sellos": 1,
+        "suelta": true,
+        "despues": []
+       },
+       {
+        "marcado": 2,
+        "sellos": 1,
+        "suelta": true,
+        "despues": []
+       }
+      ],
+      "est": "vacia"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.B10j (R22-AUD-10, M110b, escritura de datos que no llega) la subida de A empezó antes del borrado (su copia tiene r1) y su respuesta queda detenida; A2 borra r1: la intención se guarda, pero la escritura de la receta NO llega al teléfono (la pestaña se corta antes). Al soltar la respuesta, A todavía tiene r1 en su copia. Esperado: esa presencia no cierra la intención; al abrir de nuevo y sincronizar, r1 no vuelve (ni en A ni en B) y la intención se cierra",
+     "ok": true,
+     "detalle": {
+      "det": true,
+      "int0": [
+       "i:qa22-r1"
+      ],
+      "enA": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "enDisco": true,
+      "s1": {
+       "ok": false,
+       "error": "Failed to fetch"
+      },
+      "int1": [
+       "i:qa22-r1"
+      ],
+      "a0": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "fA": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "fB": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "intF": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.B10k (R22-AUD-10, M110a, el ACK de un acto anterior no confirma uno NUEVO del mismo registro) A borra r1 (acto 1) y su subida, con la lápida de ese acto, queda con la respuesta detenida; en A2 se importa un respaldo que trae r1, se sincroniza (r1 queda «por revisar»), la persona lo RESTAURA a propósito (vuelve a la cuenta) y lo borra OTRA VEZ (acto 2, sin subir). Se corta la red, se suelta la respuesta de A y se cierran las pestañas. Esperado: el ACK del acto 1 no cierra el acto 2; al abrir de nuevo y sincronizar, r1 no vuelve (ni en A ni en B)",
+     "ok": true,
+     "detalle": {
+      "op1": [
+       "bmyhaeg3u2x0g0v3g3h104w0e01-1"
+      ],
+      "det": true,
+      "sA2": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 1
+      },
+      "id": "br-f733iydm872s",
+      "rest": true,
+      "sA2b": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 1
+      },
+      "conR1": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "op2": [
+       "bmyhaei48591d2s5f462f5g4r01-1"
+      ],
+      "s1": {
+       "ok": false,
+       "error": "Failed to fetch"
+      },
+      "int1": [
+       "i:qa22-r1"
+      ],
+      "fA": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "fB": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "intF": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.B10l (R22-AUD-10, M110c, restauración con el borrado aún abierto) r1 se borra sin conexión; se importa un respaldo que lo trae; al sincronizar, el servidor responde 500 a la subida de las recetas (r1 queda «por revisar» y el acto de borrarlo sigue abierto); la persona RESTAURA r1. Esperado: la restauración cancela ESE acto: tras dos sincronizaciones y una recarga, r1 está una sola vez en A y en B y no queda intención de borrarlo",
+     "ok": true,
+     "detalle": {
+      "int0": [
+       "i:qa22-r1"
+      ],
+      "n500": 1,
+      "s500": {
+       "ok": false,
+       "error": "error QA22"
+      },
+      "int500": [
+       "i:qa22-r1"
+      ],
+      "id": "br-z8mci5wkidrh",
+      "rest": true,
+      "gA": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "gB": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "hA": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "hB": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "intF": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.B10m (R22-AUD-10, restauración con otra pestaña abierta) como B10f, pero con la segunda pestaña A2 ABIERTA: r1 se borra sin conexión, se importa un respaldo que lo trae, se sincroniza (r1 queda «por revisar») y la persona lo RESTAURA en A; la PRIMERA en sincronizar después es A2. Esperado: la restauración expresa no se confunde con revivir: r1 queda una sola vez en A, A2 y B, también tras recargar A2",
+     "ok": true,
+     "detalle": {
+      "fA": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "fA2": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "fB": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "id": "br-14hfaf71748wnh",
+      "rest": true,
+      "gA": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "gA2": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "gB": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "hA2": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "hB": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "revA": 0
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.B10n (R22-AUD-10, M110d, sin copia para reponer) la receta r1 está solo en la memoria de la pestaña (ninguna copia guardada, leída ni reciente la trae) y el teléfono no deja guardar la intención de borrarla: al borrarla, la app avisa que no pudo anotar el borrado, el acto queda en la memoria de la pestaña y el navegador PREGUNTA antes de cerrar (estado bloqueado: no se da el borrado por anotado). Control: con espacio, el mismo borrado se anota, no avisa y no pregunta",
+     "ok": true,
+     "detalle": {
+      "sinEsp": {
+       "c": "i:qa22-r1",
+       "copia": false,
+       "ok": true,
+       "enS": false,
+       "mem": [
+        "i:qa22-r1"
+       ],
+       "guardada": [],
+       "pregunta": true,
+       "avisos": [
+        "No pude anotar en este teléfono que borraste un registro (espacio lleno o el navegador no lo permite). No cierres ni recargues esta pestaña: si se cierra, puede"
+       ],
+       "soloMem": [],
+       "fallos": []
+      },
+      "conEsp": {
+       "c": "i:qa22-r1",
+       "copia": false,
+       "ok": true,
+       "enS": false,
+       "mem": [],
+       "guardada": [
+        "i:qa22-r1"
+       ],
+       "pregunta": false,
+       "avisos": [],
+       "soloMem": [],
+       "fallos": []
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.B10o (R22-AUD-10, M110a, montaje en la página) el registro r está borrado con el acto 1, que quedó SELLADO en la lápida que se subió; aparece un acto 2 del MISMO registro; llega el ACK de esa subida. Esperado: se confirma SOLO el acto 1 y el acto 2 sigue. (Hoy ninguna ruta de la app crea un segundo acto mientras hay uno: anotaIntencionBorrado no anota un registro que ya tiene intención; B10k recorre la ruta real con un acto nuevo después de restaurar. Este montaje prueba la regla de identidad por si eso cambia)",
+     "ok": true,
+     "detalle": {
+      "c": "i:qa22-r10",
+      "antes": [
+       "qa22-acto1",
+       "qa22-acto2"
+      ],
+      "despues": [
+       "qa22-acto2"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.B10p (R22-AUD-10, la restauración no queda vigente) r1 se restaura a propósito (como B10f) y se sincroniza; DESPUÉS la persona lo borra otra vez y se sincroniza; luego se importa el respaldo antiguo que trae r1. Esperado: la restauración anterior no sirve para revivir esta copia: r1 no vuelve en silencio (queda «por revisar») y no está en A ni en B",
+     "ok": true,
+     "detalle": {
+      "id": "br-13afyyjxvm40q",
+      "rest": true,
+      "gA": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "gB": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "bA": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "bB": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "n0": 0,
+      "n1": 1,
+      "fA": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "fB": [
+       "qa22-r2",
+       "qa22-r3"
+      ]
+     },
+     "clase": "PASS"
+    }
+   ],
+   "actual": {
+    "AUD11.B9a": {
+     "diferidas": 11,
+     "guardadas": [
+      "despensa",
+      "recetas"
+     ],
+     "eA": {
+      "recetas": "fallo",
+      "despensa": "fallo"
+     },
+     "eB": {
+      "recetas": "fallo",
+      "despensa": "fallo"
+     },
+     "eR": {
+      "recetas": "fallo",
+      "despensa": "fallo"
+     },
+     "gR": [
+      "despensa",
+      "recetas"
+     ]
+    },
+    "AUD11.B9b": {
+     "diferidas": 14,
+     "guardadas": [
+      "despensa",
+      "recetas"
+     ],
+     "eA": {
+      "recetas": "fallo",
+      "despensa": "fallo"
+     },
+     "eB": {
+      "recetas": "fallo",
+      "despensa": "fallo"
+     },
+     "eR": {
+      "recetas": "fallo",
+      "despensa": "fallo"
+     },
+     "gR": [
+      "despensa",
+      "recetas"
+     ]
+    },
+    "B9c": {
+     "suelta": false,
+     "eA": "fallo",
+     "eB": "fallo",
+     "eR": "fallo",
+     "control": {
+      "c": true,
+      "cA": "vacia",
+      "cB": "vacia"
+     }
+    },
+    "B9d": {
+     "guardadas": [
+      "alimentos",
+      "compras",
+      "despensa",
+      "perfil",
+      "plan",
+      "precios",
+      "prefs",
+      "recetas",
+      "registro",
+      "tiendas"
+     ],
+     "vA": [
+      "alimentos",
+      "compras",
+      "despensa",
+      "perfil",
+      "plan",
+      "precios",
+      "prefs",
+      "recetas",
+      "registro",
+      "tiendas"
+     ],
+     "vB": [
+      "alimentos",
+      "compras",
+      "despensa",
+      "perfil",
+      "plan",
+      "precios",
+      "prefs",
+      "recetas",
+      "registro",
+      "tiendas"
+     ],
+     "errores": []
+    },
+    "B9e": {
+     "mem": "fallo",
+     "guard": [],
+     "pide": true,
+     "tras": [
+      "plan"
+     ],
+     "enOtra": "pendiente",
+     "otraG": [],
+     "deVuelta": "fallo",
+     "v3": "fallo",
+     "suelta": true,
+     "v3tras": "pendiente",
+     "lista": null
+    },
+    "B10a": {
+     "c": "i:qa22-r10",
+     "a": {
+      "cs": [
+       "i:qa22-r10"
+      ],
+      "ok": true
+     },
+     "antes": [
+      "i:qa22-r10"
+     ],
+     "despues": [
+      "i:qa22-r10"
+     ]
+    },
+    "B10b": {
+     "ints": [
+      "i:qa22-r1",
+      "i:qa22-r2"
+     ],
+     "rA": [
+      "qa22-r3"
+     ],
+     "rA2": [
+      "qa22-r3"
+     ],
+     "rB": [
+      "qa22-r3"
+     ]
+    },
+    "B10c": {
+     "det": true,
+     "int0": [
+      "i:qa22-r1"
+     ],
+     "s1": {
+      "ok": false,
+      "error": "Failed to fetch"
+     },
+     "int1": [
+      "i:qa22-r1"
+     ],
+     "a0": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "fA": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "fB": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "intF": []
+    },
+    "B10d": {
+     "det": true,
+     "int0": [
+      "i:qa22-r1"
+     ],
+     "s1": {
+      "ok": false,
+      "error": "Failed to fetch"
+     },
+     "int1": [
+      "i:qa22-r1"
+     ],
+     "a0": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "fA": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "fB": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "intF": []
+    },
+    "B10e": {
+     "int0": [
+      "i:qa22-r1"
+     ],
+     "n500": 1,
+     "s500": {
+      "ok": false,
+      "error": "error QA22"
+     },
+     "int500": [
+      "i:qa22-r1"
+     ],
+     "s409": {
+      "ok": true,
+      "bajadas": 2,
+      "subidas": 1
+     },
+     "fA": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "fB": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "intF": []
+    },
+    "B10f": {
+     "int0": [
+      "i:qa22-r1"
+     ],
+     "fA": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "fB": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "id": "br-kdfqchnmfrja",
+     "rest": true,
+     "gA": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "gB": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "intF": []
+    },
+    "B10g": {
+     "cu": {
+      "a": [
+       "i:qa22-r1"
+      ],
+      "b": [],
+      "bm": [],
+      "c": [
+       "i:qa22-r1"
+      ]
+     },
+     "f1": {
+      "A": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "B": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "int": []
+     },
+     "f2": {
+      "A": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "B": [
+       "qa22-r2",
+       "qa22-r3"
+      ]
+     }
+    },
+    "B10h": {
+     "c": "l:miembros:i:qa22-m1",
+     "a": {
+      "cs": [
+       "l:miembros:i:qa22-m1"
+      ],
+      "ok": true
+     },
+     "ops0": [
+      "bmyhaeclc2i2q4f0y2l67644j01-1"
+     ],
+     "sinAplicarConserva": true,
+     "tras0": [
+      "bmyhaeclc2i2q4f0y2l67644j01-1"
+     ],
+     "tras1": [],
+     "alergias": [
+      "maní"
+     ],
+     "a2": {
+      "cs": [
+       "l:miembros:i:qa22-m1"
+      ],
+      "ok": true
+     },
+     "ops2": [
+      "bmyhaecld1y64600u6q6v6a0x02-2"
+     ],
+     "tras2": [
+      "bmyhaecld1y64600u6q6v6a0x02-2"
+     ]
+    },
+    "B10i": {
+     "a": {
+      "cs": [],
+      "ok": true
+     },
+     "i1": [],
+     "b": {
+      "cs": [
+       "p:3|Almuerzo"
+      ],
+      "ok": true
+     },
+     "i2": [
+      "p:3|Almuerzo"
+     ]
+    },
+    "B9f": {
+     "vueltas": [
+      {
+       "marcado": 2,
+       "sellos": 1,
+       "suelta": true,
+       "despues": []
+      },
+      {
+       "marcado": 2,
+       "sellos": 1,
+       "suelta": true,
+       "despues": []
+      },
+      {
+       "marcado": 2,
+       "sellos": 1,
+       "suelta": true,
+       "despues": []
+      },
+      {
+       "marcado": 2,
+       "sellos": 1,
+       "suelta": true,
+       "despues": []
+      },
+      {
+       "marcado": 2,
+       "sellos": 1,
+       "suelta": true,
+       "despues": []
+      }
+     ],
+     "est": "vacia"
+    },
+    "B10j": {
+     "det": true,
+     "int0": [
+      "i:qa22-r1"
+     ],
+     "enA": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "enDisco": true,
+     "s1": {
+      "ok": false,
+      "error": "Failed to fetch"
+     },
+     "int1": [
+      "i:qa22-r1"
+     ],
+     "a0": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "fA": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "fB": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "intF": []
+    },
+    "B10k": {
+     "op1": [
+      "bmyhaeg3u2x0g0v3g3h104w0e01-1"
+     ],
+     "det": true,
+     "sA2": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 1
+     },
+     "id": "br-f733iydm872s",
+     "rest": true,
+     "sA2b": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 1
+     },
+     "conR1": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "op2": [
+      "bmyhaei48591d2s5f462f5g4r01-1"
+     ],
+     "s1": {
+      "ok": false,
+      "error": "Failed to fetch"
+     },
+     "int1": [
+      "i:qa22-r1"
+     ],
+     "fA": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "fB": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "intF": []
+    },
+    "B10l": {
+     "int0": [
+      "i:qa22-r1"
+     ],
+     "n500": 1,
+     "s500": {
+      "ok": false,
+      "error": "error QA22"
+     },
+     "int500": [
+      "i:qa22-r1"
+     ],
+     "id": "br-z8mci5wkidrh",
+     "rest": true,
+     "gA": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "gB": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "hA": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "hB": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "intF": []
+    },
+    "B10m": {
+     "fA": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "fA2": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "fB": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "id": "br-14hfaf71748wnh",
+     "rest": true,
+     "gA": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "gA2": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "gB": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "hA2": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "hB": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "revA": 0
+    },
+    "B10n": {
+     "sinEsp": {
+      "c": "i:qa22-r1",
+      "copia": false,
+      "ok": true,
+      "enS": false,
+      "mem": [
+       "i:qa22-r1"
+      ],
+      "guardada": [],
+      "pregunta": true,
+      "avisos": [
+       "No pude anotar en este teléfono que borraste un registro (espacio lleno o el navegador no lo permite). No cierres ni recargues esta pestaña: si se cierra, puede"
+      ],
+      "soloMem": [],
+      "fallos": []
+     },
+     "conEsp": {
+      "c": "i:qa22-r1",
+      "copia": false,
+      "ok": true,
+      "enS": false,
+      "mem": [],
+      "guardada": [
+       "i:qa22-r1"
+      ],
+      "pregunta": false,
+      "avisos": [],
+      "soloMem": [],
+      "fallos": []
+     }
+    },
+    "B10o": {
+     "c": "i:qa22-r10",
+     "antes": [
+      "qa22-acto1",
+      "qa22-acto2"
+     ],
+     "despues": [
+      "qa22-acto2"
+     ]
+    },
+    "B10p": {
+     "id": "br-13afyyjxvm40q",
+     "rest": true,
+     "gA": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "gB": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "bA": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "bB": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "n0": 0,
+     "n1": 1,
+     "fA": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "fB": [
+      "qa22-r2",
+      "qa22-r3"
+     ]
+    }
+   },
+   "ms": 120804
+  },
+  {
+   "id": "AUD12D-R23",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "AUD12.D6a (R23-AUD-06, montaje del auditor) A tiene un fallo de «recetas» (rev 1) y una copia recibida y guardada que lo cubre; JUSTO antes de que A borre el registro, otra pestaña sin espacio intenta guardar su fallo NUEVO (rev 2), no puede y quita el sello del registro anterior. Esperado: A no se lleva esa señal; una TERCERA pestaña (real) ve «recetas» en fallo",
+     "ok": true,
+     "detalle": {
+      "r": {
+       "antes": [
+        "myhaecm468243s1x4g33463m01-1",
+        "myhaecm468243s1x4g33463m01-1/s"
+       ],
+       "suelta": false,
+       "despues": [
+        "myhaecm468243s1x4g33463m01-1"
+       ],
+       "estado": "fallo"
+      },
+      "C": {
+       "estado": "fallo",
+       "regs": [
+        "myhaecm468243s1x4g33463m01-1"
+       ]
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.D6b (R23-AUD-06, el otro orden) la otra pestaña sin espacio actúa ANTES de que A confirme (quita el sello); A confirma con una copia pedida antes de ver eso: no suelta; la tercera pestaña ve «recetas» en fallo",
+     "ok": true,
+     "detalle": {
+      "r": {
+       "suelta": false,
+       "despues": [
+        "myhaect1014t1s126z2p6r2r04-7"
+       ],
+       "estado": "fallo"
+      },
+      "C": {
+       "estado": "fallo",
+       "regs": [
+        "myhaect1014t1s126z2p6r2r04-7"
+       ]
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.D6c (R23-AUD-06, dos fallos nuevos en otra pestaña REAL sin espacio) A tiene un fallo de «recetas» (rev 1) y ya pidió la copia que lo cubre; B (pestaña real) no puede guardar los registros de «recetas» ni de «plan»; luego A aplica esa copia y suelta: B sigue con las dos secciones en fallo, y tras RECARGAR B las sigue viendo (copia de la sesión de la pestaña)",
+     "ok": true,
+     "detalle": {
+      "sA": false,
+      "b1": {
+       "recetas": "fallo",
+       "plan": "fallo"
+      },
+      "b2": {
+       "recetas": "fallo",
+       "plan": "fallo"
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.D6d (R23-AUD-06, sin espacio en NINGUNA parte) si ni el registro ni la copia de la sesión se pueden guardar, la sección queda en fallo en la pestaña, el navegador pregunta antes de cerrar y la pestaña queda BLOQUEADA para esa marca (lo dice: estado de persistencia sin copia)",
+     "ok": true,
+     "detalle": {
+      "estado": "fallo",
+      "mem": [
+       "despensa"
+      ],
+      "bloqueo": [
+       "despensa"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.D6e (R23-AUD-06, sellos huérfanos y registros sin sello) un sello SIN registro se limpia y no cuenta como fallo; un registro SIN sello sí cuenta y una copia pedida antes de verlo no lo suelta",
+     "ok": true,
+     "detalle": {
+      "huerfano": {
+       "estado": "pendiente",
+       "regs": []
+      },
+      "roto": {
+       "estado": "fallo",
+       "suelta": false
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.D6f (R23-AUD-06, controles) un solo fallo (rev 1) se limpia con su ACK (registro y sello); un fallo nuevo DURABLE (rev 2) marcado después queda hasta SU ACK (una copia de rev 1 no lo suelta; una de rev 2 pedida después de verlo sí); con el reloj una hora ATRÁS da lo mismo",
+     "ok": true,
+     "detalle": {
+      "a": {
+       "s1": true,
+       "r1": 0,
+       "s2": false,
+       "e2": "fallo",
+       "s3": true,
+       "r3": 0,
+       "e3": "vacia"
+      },
+      "b": {
+       "s1": true,
+       "r1": 0,
+       "s2": false,
+       "e2": "fallo",
+       "s3": true,
+       "r3": 0,
+       "e3": "vacia"
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.D6g (R23-AUD-06, cuentas) el fallo de la cuenta A no se suelta con una copia de la cuenta B; al cambiar a B no se ve; al volver a A sigue (también el que quedó solo en la sesión)",
+     "ok": true,
+     "detalle": {
+      "s": false,
+      "enB": {
+       "recetas": "pendiente",
+       "plan": "pendiente"
+      },
+      "deVuelta": {
+       "recetas": "fallo",
+       "plan": "fallo"
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.D10a (R23-AUD-10, montaje del auditor) sincronización «QA» con la lápida de «i:r» (L 5), «Receta QA» por revisar; el teléfono NO deja guardar ma_8/<cuenta>/recetas: restaurar se RECHAZA, en memoria y en lo guardado la receta sigue fuera y la revisión sigue en la lista, y no queda ningún sello de restauración (est) en lo guardado",
+     "ok": true,
+     "detalle": {
+      "ok0": true,
+      "rest": false,
+      "pend": true,
+      "mem": {
+       "recetas": [],
+       "revisar": [
+        "br-r"
+       ],
+       "sello": null
+      },
+      "disco": {
+       "recetas": [],
+       "revisar": [
+        "br-r"
+       ],
+       "sello": null,
+       "tum": [
+        5,
+        "QA"
+       ]
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.D10b (R23-AUD-10, cada fallo por separado y juntos) que falle solo la lista de revisión (prefs), solo el estado de sincronización (sync) o las tres: la restauración se RECHAZA y NADA cambia (memoria y guardado: la receta fuera, la entrada por revisar, sin sello ni marca de restauración); con espacio, restaurar otra vez funciona UNA vez (sin duplicar). Control sin fallos: receta guardada, sellada (L > 5) y la entrada sale",
+     "ok": true,
+     "detalle": {
+      "prefs": {
+       "rest": false,
+       "mem": {
+        "recetas": 0,
+        "revisar": [
+         "br-r"
+        ],
+        "sello": null,
+        "restaura": false
+       },
+       "disco": {
+        "recetas": [],
+        "revisar": [
+         "br-r"
+        ],
+        "sello": null,
+        "tum": [
+         5,
+         "QA"
+        ]
+       },
+       "discoRestaura": false,
+       "otra": {
+        "rest": true,
+        "recetas": 1,
+        "disco": {
+         "recetas": [
+          "r"
+         ],
+         "revisar": [],
+         "sello": [
+          "1fk1rkb1j3mppb",
+          6,
+          "QA"
+         ],
+         "tum": null
+        }
+       }
+      },
+      "sync": {
+       "rest": false,
+       "mem": {
+        "recetas": 0,
+        "revisar": [
+         "br-r"
+        ],
+        "sello": null,
+        "restaura": false
+       },
+       "disco": {
+        "recetas": [],
+        "revisar": [
+         "br-r"
+        ],
+        "sello": null,
+        "tum": [
+         5,
+         "QA"
+        ]
+       },
+       "discoRestaura": false,
+       "otra": {
+        "rest": true,
+        "recetas": 1,
+        "disco": {
+         "recetas": [
+          "r"
+         ],
+         "revisar": [],
+         "sello": [
+          "1fk1rkb1j3mppb",
+          7,
+          "QA"
+         ],
+         "tum": null
+        }
+       }
+      },
+      "tres": {
+       "rest": false,
+       "mem": {
+        "recetas": 0,
+        "revisar": [
+         "br-r"
+        ],
+        "sello": null,
+        "restaura": false
+       },
+       "disco": {
+        "recetas": [],
+        "revisar": [
+         "br-r"
+        ],
+        "sello": null,
+        "tum": [
+         5,
+         "QA"
+        ]
+       },
+       "discoRestaura": false,
+       "otra": {
+        "rest": true,
+        "recetas": 1,
+        "disco": {
+         "recetas": [
+          "r"
+         ],
+         "revisar": [],
+         "sello": [
+          "1fk1rkb1j3mppb",
+          7,
+          "QA"
+         ],
+         "tum": null
+        }
+       }
+      },
+      "control": {
+       "rest": true,
+       "mem": {
+        "recetas": 1,
+        "revisar": [],
+        "sello": [
+         "1fk1rkb1j3mppb",
+         6,
+         "QA"
+        ],
+        "restaura": true
+       },
+       "disco": {
+        "recetas": [
+         "r"
+        ],
+        "revisar": [],
+        "sello": [
+         "1fk1rkb1j3mppb",
+         6,
+         "QA"
+        ],
+        "tum": null
+       },
+       "discoRestaura": true
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12D sin errores de página (higiene: no cierra ningún hallazgo)",
+     "ok": true,
+     "clase": "PASS",
+     "detalle": []
+    }
+   ],
+   "ms": 2523
+  }
+ ]
+}

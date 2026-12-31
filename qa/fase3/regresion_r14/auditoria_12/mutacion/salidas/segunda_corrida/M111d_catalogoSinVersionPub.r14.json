@@ -1,0 +1,2898 @@
+{
+ "ronda": 14,
+ "auditoria": "auditoría independiente de la ronda 13 del PR #4 (1ca00aa + 5f4ea17), R13-AUD-01 … R13-AUD-10",
+ "app": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/r23/mut2/m/M111d_catalogoSinVersionPub/app",
+ "app_es_repo": false,
+ "html_sha256": "cfaedb095bc2a090337ed1e2b7706d400a5f604329874f5801ae4e123b9d71e7",
+ "html_bytes": 1350060,
+ "sw_sha256": "5308563abc264372a5a45e9b14a79dfea7aa5dfeb44e8306b12f15d67226ee89",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "cfaedb095bc2a090337ed1e2b7706d400a5f604329874f5801ae4e123b9d71e7"
+  },
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  }
+ ],
+ "commit_repo": "961ea72ab698999286342bff792d9a37f71fa1e1",
+ "html_igual_a_commit": true,
+ "worker": {
+  "archivo": "worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "3f97bcfa27cf5ea37f4ca6b25fe8a12424d301fa"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda14.mjs",
+   "sha256": "85efb28656184ef5656df9f73ba8eee719ac2e9b54f5774a8d545a2d8d46b289"
+  },
+  {
+   "archivo": "qa/fase3/r14/01_seguridad.mjs",
+   "sha256": "813e420f34fb1db97c2a2b4b57a91f068e76def45819e302dab5b58b9c40555e"
+  },
+  {
+   "archivo": "qa/fase3/r14/02_alcance.mjs",
+   "sha256": "afba8537cda9fb085a93c174a7f61a6ec4cf59fdfd71149d20a243369bd18afc"
+  },
+  {
+   "archivo": "qa/fase3/r14/03_inventario.mjs",
+   "sha256": "e8d519379c03a67cc51837fdbbdaeea22551be1032367be496f7b46d9b1b9e12"
+  },
+  {
+   "archivo": "qa/fase3/r14/04_planificador.mjs",
+   "sha256": "0c0741b5c0bb41f85c9af29d65e20e2d685e33403208054f85e87db3635cce08"
+  },
+  {
+   "archivo": "qa/fase3/r14/05_persistencia.mjs",
+   "sha256": "b8d4182b7e347bbb1b864777bd0696c3bc19e71c7aa983005dcbc6a60869f04f"
+  },
+  {
+   "archivo": "qa/fase3/r14/06_textos.mjs",
+   "sha256": "12435e30bb5542b9a3f75dc35d6b9755bdabbb49de5fb5a3c266656e5e3f5952"
+  },
+  {
+   "archivo": "qa/fase3/r14/07_auditoria.mjs",
+   "sha256": "d5de44034eaf9c75e0080d47ed6cd2c5321d06d47bd86e22ef67bf07a2432484"
+  },
+  {
+   "archivo": "qa/fase3/r14/08_auditoria2.mjs",
+   "sha256": "36a1923467c79680c5c3b171060d27e0168bbc3e1917ad6d15ec4aef2ccd8e92"
+  },
+  {
+   "archivo": "qa/fase3/r14/09_auditoria3.mjs",
+   "sha256": "2a7a5e36e7842ff634615c57cf006815e0292e587a69caa55e3879bec658c940"
+  },
+  {
+   "archivo": "qa/fase3/r14/10_auditoria4.mjs",
+   "sha256": "ba147d0b85d6bf36aac9d65e307335100b716d1a3d49be67fc22a376ea1e5882"
+  },
+  {
+   "archivo": "qa/fase3/r14/11_auditoria5.mjs",
+   "sha256": "7c2f64becdd79a1809add0d244301bf0500ceb4e4f15bd3fb749bd9ac86cd400"
+  },
+  {
+   "archivo": "qa/fase3/r14/12_auditoria6.mjs",
+   "sha256": "4ddf4f7050d5cb30469e321b1e340cf397ef903df3d8b6e7c3ce55e9ab7d6fd8"
+  },
+  {
+   "archivo": "qa/fase3/r14/13_auditoria6d.mjs",
+   "sha256": "92dd0283aa66a016c72b111e48e9ce07c581e99bee897d38ddbe4ca31522dcbb"
+  },
+  {
+   "archivo": "qa/fase3/r14/14_auditoria6f.mjs",
+   "sha256": "9e9ebe93976536134f3565b4f32f4165c75ef79b6345fa4ef92e5619824a19b1"
+  },
+  {
+   "archivo": "qa/fase3/r14/15_auditoria6g.mjs",
+   "sha256": "dadbabd799453fdbbb85db08043585c96de9aa3e318bb361127189bb0a728236"
+  },
+  {
+   "archivo": "qa/fase3/r14/16_auditoria6h.mjs",
+   "sha256": "c3c7be704459673cddf027ebc474ced1e7be01bc8f80e296321455a67098e236"
+  },
+  {
+   "archivo": "qa/fase3/r14/17_auditoria7a.mjs",
+   "sha256": "6094bdcae822dba0c8f48e8fdfde881f3e61734eeb47ee38a9e8f811182c5b53"
+  },
+  {
+   "archivo": "qa/fase3/r14/18_auditoria7bc.mjs",
+   "sha256": "a89e573cb7135580f302b252298e3990a031db6f8988b7ee1fc882ce7d52ae4f"
+  },
+  {
+   "archivo": "qa/fase3/r14/19_auditoria7fg.mjs",
+   "sha256": "4c9c41b3af3f3f338d7ea61949ee95dce65482207d3c5940c7e46792618cceb8"
+  },
+  {
+   "archivo": "qa/fase3/r14/20_auditoria7d.mjs",
+   "sha256": "38210f54516dcf34f091043c5a2bc967dd9e08662cf8c8552a459819ed03eda6"
+  },
+  {
+   "archivo": "qa/fase3/r14/21_auditoria9a.mjs",
+   "sha256": "d7620a1327f9655f573e6505aece7e368947f89572ab4f31d6729bbbba79a74f"
+  },
+  {
+   "archivo": "qa/fase3/r14/22_auditoria9b.mjs",
+   "sha256": "daec94c86e3ca26442adb6f90deef97a54375ac9f53475b3699f9b9a5d1f3031"
+  },
+  {
+   "archivo": "qa/fase3/r14/23_auditoria9c.mjs",
+   "sha256": "e05f56b34c2d5fd9ac271f935fbf24cb0a87b05866ac66adde6d9523fbf1dea0"
+  },
+  {
+   "archivo": "qa/fase3/r14/24_auditoria9d.mjs",
+   "sha256": "56c9384935324b82f3d87701ae374c35923d51162409549994051ef72648d123"
+  },
+  {
+   "archivo": "qa/fase3/r14/25_auditoria9e.mjs",
+   "sha256": "02e49ac819425a04f7d74d1bc29199423c885c14bd9ca72b1644d6a69b743830"
+  },
+  {
+   "archivo": "qa/fase3/r14/26_auditoria10a.mjs",
+   "sha256": "3d70d480555c30eaea4a71b1a12942a0546fc25a95df8c986f8e217c2f7fbbcd"
+  },
+  {
+   "archivo": "qa/fase3/r14/27_auditoria10b.mjs",
+   "sha256": "892de54ccfc2c5be51d000a617ea5f5ec5729c5fb64afa79b4fb6af042e0ff7e"
+  },
+  {
+   "archivo": "qa/fase3/r14/28_auditoria10c.mjs",
+   "sha256": "6987ee2b71bfd66255d61a60f2b27fb583c5129218f6b18ba0edbaa73163f08a"
+  },
+  {
+   "archivo": "qa/fase3/r14/29_auditoria10d.mjs",
+   "sha256": "15eeab2e3082e447192c28b626f404a8a1a689be15241edaeab16e38d32a966c"
+  },
+  {
+   "archivo": "qa/fase3/r14/30_auditoria10e.mjs",
+   "sha256": "f08802225cab251cc59f81d1c0a3486aeb45396a8d923b8b9dfa105ee4432126"
+  },
+  {
+   "archivo": "qa/fase3/r14/31_auditoria10f.mjs",
+   "sha256": "e85f2a409ea94b77e084068e48d5e702d23a24c6f077de205835cf8161c64110"
+  },
+  {
+   "archivo": "qa/fase3/r14/32_auditoria10g.mjs",
+   "sha256": "e171f92a6e065b9152270f4dc5cdb0840c630b43e7dbaa4ba32aacfc828c5a9a"
+  },
+  {
+   "archivo": "qa/fase3/r14/33_auditoria10h.mjs",
+   "sha256": "7964d4faf6bb228dbb0f936870959b0169432272d238299b4abf6e5a79a6171e"
+  },
+  {
+   "archivo": "qa/fase3/r14/34_auditoria10i.mjs",
+   "sha256": "5663e93eacfd46c96c60289482f58372d2fb0b6808227e44aa3451040585eaeb"
+  },
+  {
+   "archivo": "qa/fase3/r14/35_auditoria11a.mjs",
+   "sha256": "092f13c6ff2d2571925e79f6b71d10839107fa9834716acde7afac96ec7bc7a9"
+  },
+  {
+   "archivo": "qa/fase3/r14/36_auditoria11b.mjs",
+   "sha256": "10a12c87c1748faa335077a89126d85f0d856ef916ee2ee036e8de5d46beb20a"
+  },
+  {
+   "archivo": "qa/fase3/r14/37_auditoria11c.mjs",
+   "sha256": "57bd4c3d13ac254b420ba583992649cc60f7feb197a07953c61b412be132e292"
+  },
+  {
+   "archivo": "qa/fase3/r14/38_auditoria11d.mjs",
+   "sha256": "ee3a831c2d93f287fbcfef77b7a747b74cc84cf50c034c981f9523aafa134574"
+  },
+  {
+   "archivo": "qa/fase3/r14/39_auditoria11e.mjs",
+   "sha256": "07b5c6d4cc12fff74cecb1455270f2d7da6b2ae7d645cbb904eebb9d0bce4ae0"
+  },
+  {
+   "archivo": "qa/fase3/r14/40_auditoria12a.mjs",
+   "sha256": "f1983b60d2ac6d6ad29523795ffe6e468fcb985dce88772e4c1ce6601bbe7e48"
+  },
+  {
+   "archivo": "qa/fase3/r14/41_auditoria12b.mjs",
+   "sha256": "e8aa76de6ddfd2ca255457fe24476262e6a142e31bfcbf90450a1dad57268337"
+  },
+  {
+   "archivo": "qa/fase3/r14/42_auditoria12c.mjs",
+   "sha256": "d9757606529465c2f065112aa5f8a76409f6cfb70df2fa44b95418d77fe5c3dd"
+  },
+  {
+   "archivo": "qa/fase3/r14/43_auditoria12d.mjs",
+   "sha256": "b30c23a47e04e609a1c8d3cd309098cbd66daf1348898408b493a640bfc09e6b"
+  },
+  {
+   "archivo": "qa/fase3/r14/44_auditoria12e.mjs",
+   "sha256": "9d3dff4594c870505f4aa0097f6fd81d9abe6cb61071373e223b1b0849beff5e"
+  },
+  {
+   "archivo": "qa/fase3/r14/45_auditoria12f.mjs",
+   "sha256": "39e1c54d49704012ef88648cbb17c5f19a18ab0d1d0c65fe967dccc2c6b8e87a"
+  },
+  {
+   "archivo": "qa/fase3/r14/46_auditoria12g.mjs",
+   "sha256": "d22ffb3cd32b2f179a3e850d3c9d5b6a8884227a7f51f82852430c33dcecb451"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5796",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-31T17:29:51.214Z",
+  "fin": "2026-12-31T17:30:19.546Z"
+ },
+ "resumen": {
+  "PASS": 3
+ },
+ "comprobaciones": {
+  "total": 55,
+  "PASS": 55
+ },
+ "grupos": [
+  {
+   "id": "AUD10I-R14",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "AUD10I.18a (en frío) se calcula cada receta UNA vez y el resultado es igual a la referencia sin memoria; una segunda lectura no rehace nada",
+     "ok": true,
+     "detalle": {
+      "c": {
+       "estado": "listo",
+       "n": 1560
+      },
+      "vacia": 0,
+      "r1": {
+       "total": 1560,
+       "n": 1560,
+       "ms": 139,
+       "rehechas": {
+        "base": 1560,
+        "costo": 1560,
+        "seg": 1560
+       },
+       "difs": 0,
+       "ej": null,
+       "tam": {
+        "base": 1560,
+        "costo": 1560,
+        "seg": 1560
+       },
+       "ok": 1560,
+       "huevo": 300,
+       "huevoOk": 300,
+       "huevoMotivo": 0,
+       "cebolla": 668,
+       "cebollaOk": 668,
+       "horno": 0,
+       "hornoSinPaso": 0,
+       "dueno": "local"
+      },
+      "r2": {
+       "total": 1560,
+       "n": 1560,
+       "ms": 3,
+       "rehechas": {
+        "base": 0,
+        "costo": 0,
+        "seg": 0
+       },
+       "difs": null,
+       "ej": null,
+       "tam": {
+        "base": 1560,
+        "costo": 1560,
+        "seg": 1560
+       },
+       "ok": 1560,
+       "huevo": 300,
+       "huevoOk": 300,
+       "huevoMotivo": 0,
+       "cebolla": 668,
+       "cebollaOk": 668,
+       "horno": 0,
+       "hornoSinPaso": 0,
+       "dueno": "local"
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10I.18b cambios que NO son dependencias (diario, plan, pago, compra, vencimiento, etiqueta de un alimento propio sin cambiar su nombre, precio y oferta propios): 0 recetas rehechas y resultado igual a la referencia",
+     "ok": true,
+     "detalle": {
+      "preparacion": {
+       "rehechas": {
+        "base": 0,
+        "costo": 0,
+        "seg": 1560
+       },
+       "ms": 88,
+       "difs": null,
+       "ej": null
+      },
+      "diario": {
+       "rehechas": {
+        "base": 0,
+        "costo": 0,
+        "seg": 0
+       },
+       "ms": 2,
+       "difs": null,
+       "ej": null
+      },
+      "plan": {
+       "rehechas": {
+        "base": 0,
+        "costo": 0,
+        "seg": 0
+       },
+       "ms": 2,
+       "difs": null,
+       "ej": null
+      },
+      "pago": {
+       "rehechas": {
+        "base": 0,
+        "costo": 0,
+        "seg": 0
+       },
+       "ms": 2,
+       "difs": null,
+       "ej": null
+      },
+      "compra": {
+       "rehechas": {
+        "base": 0,
+        "costo": 0,
+        "seg": 0
+       },
+       "ms": 3,
+       "difs": null,
+       "ej": null
+      },
+      "vence": {
+       "rehechas": {
+        "base": 0,
+        "costo": 0,
+        "seg": 0
+       },
+       "ms": 2,
+       "difs": null,
+       "ej": null
+      },
+      "etiqueta": {
+       "rehechas": {
+        "base": 0,
+        "costo": 0,
+        "seg": 0
+       },
+       "ms": 2,
+       "difs": null,
+       "ej": null
+      },
+      "precio": {
+       "rehechas": {
+        "base": 0,
+        "costo": 0,
+        "seg": 0
+       },
+       "ms": 2,
+       "difs": null,
+       "ej": null
+      },
+      "oferta": {
+       "rehechas": {
+        "base": 0,
+        "costo": 0,
+        "seg": 0
+       },
+       "ms": 2,
+       "difs": 0,
+       "ej": null
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10I.18c alergia al huevo del titular, primero SIN guardar y después guardada: la seguridad se rehace, ninguna receta con «huevo» queda compatible y el resultado es igual a la referencia",
+     "ok": true,
+     "detalle": {
+      "sin": {
+       "total": 1560,
+       "n": 1560,
+       "ms": 1078,
+       "rehechas": {
+        "base": 0,
+        "costo": 0,
+        "seg": 1560
+       },
+       "difs": 0,
+       "ej": null,
+       "tam": {
+        "base": 1560,
+        "costo": 1560,
+        "seg": 1560
+       },
+       "ok": 854,
+       "huevo": 300,
+       "huevoOk": 0,
+       "huevoMotivo": 326,
+       "cebolla": 668,
+       "cebollaOk": 340,
+       "horno": 0,
+       "hornoSinPaso": 0,
+       "dueno": "local"
+      },
+      "con": {
+       "total": 1560,
+       "n": 1560,
+       "ms": 2,
+       "rehechas": {
+        "base": 0,
+        "costo": 0,
+        "seg": 0
+       },
+       "difs": 0,
+       "ej": null,
+       "tam": {
+        "base": 1560,
+        "costo": 1560,
+        "seg": 1560
+       },
+       "ok": 854,
+       "huevo": 300,
+       "huevoOk": 0,
+       "huevoMotivo": 326,
+       "cebolla": 668,
+       "cebollaOk": 340,
+       "horno": 0,
+       "hornoSinPaso": 0,
+       "dueno": "local"
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10I.18d integrante con «cebolla» excluida: se rehace, ninguna receta con «cebolla» queda compatible y es igual a la referencia",
+     "ok": true,
+     "detalle": {
+      "total": 1560,
+      "n": 1560,
+      "ms": 140,
+      "rehechas": {
+       "base": 0,
+       "costo": 0,
+       "seg": 1560
+      },
+      "difs": 0,
+      "ej": null,
+      "tam": {
+       "base": 1560,
+       "costo": 1560,
+       "seg": 1560
+      },
+      "ok": 614,
+      "huevo": 300,
+      "huevoOk": 100,
+      "huevoMotivo": 0,
+      "cebolla": 668,
+      "cebollaOk": 0,
+      "horno": 0,
+      "hornoSinPaso": 0,
+      "dueno": "local"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10I.18e sin Horno en el equipamiento: se rehace, hay recetas que dicen que lo necesitan y todas hablan del horno en sus pasos; igual a la referencia",
+     "ok": true,
+     "detalle": {
+      "sin": {
+       "total": 1560,
+       "n": 1560,
+       "ms": 53,
+       "rehechas": {
+        "base": 0,
+        "costo": 0,
+        "seg": 1560
+       },
+       "difs": 0,
+       "ej": null,
+       "tam": {
+        "base": 1560,
+        "costo": 1560,
+        "seg": 1560
+       },
+       "ok": 1304,
+       "huevo": 300,
+       "huevoOk": 222,
+       "huevoMotivo": 0,
+       "cebolla": 668,
+       "cebollaOk": 547,
+       "horno": 256,
+       "hornoSinPaso": 0,
+       "dueno": "local"
+      },
+      "con": {
+       "total": 1560,
+       "n": 1560,
+       "ms": 111,
+       "rehechas": {
+        "base": 0,
+        "costo": 0,
+        "seg": 1560
+       },
+       "difs": 0,
+       "ej": null,
+       "tam": {
+        "base": 1560,
+        "costo": 1560,
+        "seg": 1560
+       },
+       "ok": 1560,
+       "huevo": 300,
+       "huevoOk": 300,
+       "huevoMotivo": 0,
+       "cebolla": 668,
+       "cebollaOk": 668,
+       "horno": 0,
+       "hornoSinPaso": 0,
+       "dueno": "local"
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10I.18f vocabulario: con una alergia que la app no reconoce («zorglub») ninguna receta es compatible; al agregar un alimento propio con ese nombre se rehace y vuelven a haber compatibles; igual a la referencia",
+     "ok": true,
+     "detalle": {
+      "antes": {
+       "total": 1560,
+       "n": 1560,
+       "ms": 129,
+       "rehechas": {
+        "base": 0,
+        "costo": 0,
+        "seg": 1560
+       },
+       "difs": 0,
+       "ej": null,
+       "tam": {
+        "base": 1560,
+        "costo": 1560,
+        "seg": 1560
+       },
+       "ok": 0,
+       "huevo": 300,
+       "huevoOk": 0,
+       "huevoMotivo": 0,
+       "cebolla": 668,
+       "cebollaOk": 0,
+       "horno": 0,
+       "hornoSinPaso": 0,
+       "dueno": "local"
+      },
+      "despues": {
+       "total": 1560,
+       "n": 1560,
+       "ms": 153,
+       "rehechas": {
+        "base": 0,
+        "costo": 0,
+        "seg": 1560
+       },
+       "difs": 0,
+       "ej": null,
+       "tam": {
+        "base": 1560,
+        "costo": 1560,
+        "seg": 1560
+       },
+       "ok": 1044,
+       "huevo": 300,
+       "huevoOk": 186,
+       "huevoMotivo": 0,
+       "cebolla": 668,
+       "cebollaOk": 430,
+       "horno": 0,
+       "hornoSinPaso": 0,
+       "dueno": "local"
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10I.18g los filtros (texto, momento, orden, rápidas, «compatibles») no rehacen ninguna receta y filtran lo pedido",
+     "ok": true,
+     "detalle": {
+      "rehechas": {
+       "base": 0,
+       "costo": 0,
+       "seg": 0
+      },
+      "cazuela": 6,
+      "cazuelaOk": true,
+      "postre": 14,
+      "postreOk": true,
+      "rapidas": 581,
+      "rapidasOk": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10I.18h importar un respaldo (archivo, ruta real) con alergia al huevo: se rehace, ninguna receta con «huevo» queda compatible; igual a la referencia",
+     "ok": true,
+     "detalle": {
+      "total": 1560,
+      "n": 1560,
+      "ms": 595,
+      "rehechas": {
+       "base": 0,
+       "costo": 0,
+       "seg": 1560
+      },
+      "difs": 0,
+      "ej": null,
+      "tam": {
+       "base": 1560,
+       "costo": 1560,
+       "seg": 1560
+      },
+      "ok": 854,
+      "huevo": 300,
+      "huevoOk": 0,
+      "huevoMotivo": 326,
+      "cebolla": 668,
+      "cebollaOk": 340,
+      "horno": 0,
+      "hornoSinPaso": 0,
+      "dueno": "local"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10I.18i cambio de cuenta: la otra cuenta (sin alergias) no ve ningún motivo «huevo» de la primera y su memoria no guarda más recetas que el recetario; al volver, la alergia vuelve a mandar; igual a la referencia en las dos",
+     "ok": true,
+     "detalle": {
+      "d0": "local",
+      "a": {
+       "total": 1560,
+       "n": 1560,
+       "ms": 2,
+       "rehechas": {
+        "base": 0,
+        "costo": 0,
+        "seg": 0
+       },
+       "difs": null,
+       "ej": null,
+       "tam": {
+        "base": 1560,
+        "costo": 1560,
+        "seg": 1560
+       },
+       "ok": 854,
+       "huevo": 300,
+       "huevoOk": 0,
+       "huevoMotivo": 326,
+       "cebolla": 668,
+       "cebollaOk": 340,
+       "horno": 0,
+       "hornoSinPaso": 0,
+       "dueno": "local"
+      },
+      "b": {
+       "total": 1560,
+       "n": 1560,
+       "ms": 94,
+       "rehechas": {
+        "base": 1560,
+        "costo": 1560,
+        "seg": 1560
+       },
+       "difs": 0,
+       "ej": null,
+       "tam": {
+        "base": 1560,
+        "costo": 1560,
+        "seg": 1560
+       },
+       "ok": 1436,
+       "huevo": 300,
+       "huevoOk": 283,
+       "huevoMotivo": 0,
+       "cebolla": 668,
+       "cebollaOk": 652,
+       "horno": 0,
+       "hornoSinPaso": 0,
+       "dueno": "qa10i-cuenta-b"
+      },
+      "c": {
+       "total": 1560,
+       "n": 1560,
+       "ms": 956,
+       "rehechas": {
+        "base": 1560,
+        "costo": 1560,
+        "seg": 1560
+       },
+       "difs": 0,
+       "ej": null,
+       "tam": {
+        "base": 1560,
+        "costo": 1560,
+        "seg": 1560
+       },
+       "ok": 854,
+       "huevo": 300,
+       "huevoOk": 0,
+       "huevoMotivo": 326,
+       "cebolla": 668,
+       "cebollaOk": 340,
+       "horno": 0,
+       "hornoSinPaso": 0,
+       "dueno": "local"
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10I.18k pasos editados EN EL MISMO OBJETO de la receta (alergia a leche): sin leche no se contradice; con «Agrega 100 ml de leche.» sí; con «No agregar leche.» no; otra receta con los mismos pasos que la segunda también se contradice",
+     "ok": true,
+     "detalle": {
+      "k1": [],
+      "k2": [
+       "receta que se contradice: los pasos agregan leche («Agrega 100 ml de leche.») y no está en los ingredientes; corrige la receta"
+      ],
+      "k3": [],
+      "k4": [
+       "receta que se contradice: los pasos agregan leche («Agrega 100 ml de leche.») y no está en los ingredientes; corrige la receta"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10I.18l nombre de un alimento de la tabla editado EN EL MISMO OBJETO: «Tomate QA10I» no es elaborado; «Salsa de tomate QA10I» sí; de vuelta, no; con variedad «en salsa», sí",
+     "ok": true,
+     "detalle": [
+      false,
+      true,
+      false,
+      true
+     ],
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10I.18m cambio de cuenta: antes del cambio las memorias de textos tienen la receta privada «Receta privada QA10I-A» de esta cuenta; después del cambio, ninguna la tiene (tampoco Explorar guarda resultados de la cuenta anterior)",
+     "ok": true,
+     "detalle": {
+      "antes": {
+       "pasos": 1,
+       "ing": 1,
+       "tabla": 0,
+       "exp": 1560
+      },
+      "justo": {
+       "pasos": 0,
+       "ing": 0,
+       "tabla": 0,
+       "expK": "",
+       "exp": 0
+      },
+      "despues": {
+       "pasos": 0,
+       "ing": 0,
+       "tabla": 0,
+       "dueno": "qa10i-cuenta-c",
+       "difs": 0
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10I.18n-AB (NEW-05, M95c) palabras de los ingredientes por receta (alergia a leche), evaluando primero A: «A» lleva «Bebida de espelta QA10I» y sus pasos dicen «Agregar la leche de espelta» → compatible; «B», con los mismos pasos y sin la bebida, se contradice («los pasos agregan leche») → no compatible",
+     "ok": true,
+     "detalle": {
+      "r": {
+       "A": {
+        "estado": "compatible",
+        "pasos": []
+       },
+       "B": {
+        "estado": "desconocido",
+        "pasos": [
+         "receta que se contradice: los pasos agregan leche («Agregar la leche de espelta y revolver.») y no está en los ingredientes; corrige la receta"
+        ]
+       }
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10I.18n-BA (NEW-05, M95c) palabras de los ingredientes por receta (alergia a leche), evaluando primero B: «A» lleva «Bebida de espelta QA10I» y sus pasos dicen «Agregar la leche de espelta» → compatible; «B», con los mismos pasos y sin la bebida, se contradice («los pasos agregan leche») → no compatible",
+     "ok": true,
+     "detalle": {
+      "r": {
+       "B": {
+        "estado": "desconocido",
+        "pasos": [
+         "receta que se contradice: los pasos agregan leche («Agregar la leche de espelta y revolver.») y no está en los ingredientes; corrige la receta"
+        ]
+       },
+       "A": {
+        "estado": "compatible",
+        "pasos": []
+       }
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10I.18j sincronización entre dos equipos: A anota alergia al huevo; B, que ya tenía Explorar calculado, la recibe: se rehace, ninguna receta con «huevo» queda compatible en B; igual a la referencia",
+     "ok": true,
+     "detalle": {
+      "b0": {
+       "total": 1560,
+       "n": 1560,
+       "ms": 115,
+       "rehechas": {
+        "base": 1560,
+        "costo": 1560,
+        "seg": 1560
+       },
+       "difs": null,
+       "ej": null,
+       "tam": {
+        "base": 1560,
+        "costo": 1560,
+        "seg": 1560
+       },
+       "ok": 1560,
+       "huevo": 300,
+       "huevoOk": 300,
+       "huevoMotivo": 0,
+       "cebolla": 668,
+       "cebollaOk": 668,
+       "horno": 0,
+       "hornoSinPaso": 0,
+       "dueno": "c-c04sne1r1gk30"
+      },
+      "b1": {
+       "al": [
+        "huevo"
+       ],
+       "r": {
+        "total": 1560,
+        "n": 1560,
+        "ms": 1026,
+        "rehechas": {
+         "base": 0,
+         "costo": 0,
+         "seg": 1560
+        },
+        "difs": 0,
+        "ej": null,
+        "tam": {
+         "base": 1560,
+         "costo": 1560,
+         "seg": 1560
+        },
+        "ok": 854,
+        "huevo": 300,
+        "huevoOk": 0,
+        "huevoMotivo": 326,
+        "cebolla": 668,
+        "cebollaOk": 340,
+        "horno": 0,
+        "hornoSinPaso": 0,
+        "dueno": "c-c04sne1r1gk30"
+       }
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10I sin errores de página",
+     "ok": true,
+     "detalle": [],
+     "clase": "PASS"
+    }
+   ],
+   "actual": {
+    "a": {
+     "c": {
+      "estado": "listo",
+      "n": 1560
+     },
+     "vacia": 0,
+     "r1": {
+      "total": 1560,
+      "n": 1560,
+      "ms": 139,
+      "rehechas": {
+       "base": 1560,
+       "costo": 1560,
+       "seg": 1560
+      },
+      "difs": 0,
+      "ej": null,
+      "tam": {
+       "base": 1560,
+       "costo": 1560,
+       "seg": 1560
+      },
+      "ok": 1560,
+      "huevo": 300,
+      "huevoOk": 300,
+      "huevoMotivo": 0,
+      "cebolla": 668,
+      "cebollaOk": 668,
+      "horno": 0,
+      "hornoSinPaso": 0,
+      "dueno": "local"
+     },
+     "r2": {
+      "total": 1560,
+      "n": 1560,
+      "ms": 3,
+      "rehechas": {
+       "base": 0,
+       "costo": 0,
+       "seg": 0
+      },
+      "difs": null,
+      "ej": null,
+      "tam": {
+       "base": 1560,
+       "costo": 1560,
+       "seg": 1560
+      },
+      "ok": 1560,
+      "huevo": 300,
+      "huevoOk": 300,
+      "huevoMotivo": 0,
+      "cebolla": 668,
+      "cebollaOk": 668,
+      "horno": 0,
+      "hornoSinPaso": 0,
+      "dueno": "local"
+     }
+    },
+    "b": {
+     "preparacion": {
+      "total": 1560,
+      "n": 1560,
+      "ms": 88,
+      "rehechas": {
+       "base": 0,
+       "costo": 0,
+       "seg": 1560
+      },
+      "difs": null,
+      "ej": null,
+      "tam": {
+       "base": 1560,
+       "costo": 1560,
+       "seg": 1560
+      },
+      "ok": 1560,
+      "huevo": 300,
+      "huevoOk": 300,
+      "huevoMotivo": 0,
+      "cebolla": 668,
+      "cebollaOk": 668,
+      "horno": 0,
+      "hornoSinPaso": 0,
+      "dueno": "local"
+     },
+     "diario": {
+      "total": 1560,
+      "n": 1560,
+      "ms": 2,
+      "rehechas": {
+       "base": 0,
+       "costo": 0,
+       "seg": 0
+      },
+      "difs": null,
+      "ej": null,
+      "tam": {
+       "base": 1560,
+       "costo": 1560,
+       "seg": 1560
+      },
+      "ok": 1560,
+      "huevo": 300,
+      "huevoOk": 300,
+      "huevoMotivo": 0,
+      "cebolla": 668,
+      "cebollaOk": 668,
+      "horno": 0,
+      "hornoSinPaso": 0,
+      "dueno": "local"
+     },
+     "plan": {
+      "total": 1560,
+      "n": 1560,
+      "ms": 2,
+      "rehechas": {
+       "base": 0,
+       "costo": 0,
+       "seg": 0
+      },
+      "difs": null,
+      "ej": null,
+      "tam": {
+       "base": 1560,
+       "costo": 1560,
+       "seg": 1560
+      },
+      "ok": 1560,
+      "huevo": 300,
+      "huevoOk": 300,
+      "huevoMotivo": 0,
+      "cebolla": 668,
+      "cebollaOk": 668,
+      "horno": 0,
+      "hornoSinPaso": 0,
+      "dueno": "local"
+     },
+     "pago": {
+      "total": 1560,
+      "n": 1560,
+      "ms": 2,
+      "rehechas": {
+       "base": 0,
+       "costo": 0,
+       "seg": 0
+      },
+      "difs": null,
+      "ej": null,
+      "tam": {
+       "base": 1560,
+       "costo": 1560,
+       "seg": 1560
+      },
+      "ok": 1560,
+      "huevo": 300,
+      "huevoOk": 300,
+      "huevoMotivo": 0,
+      "cebolla": 668,
+      "cebollaOk": 668,
+      "horno": 0,
+      "hornoSinPaso": 0,
+      "dueno": "local"
+     },
+     "compra": {
+      "total": 1560,
+      "n": 1560,
+      "ms": 3,
+      "rehechas": {
+       "base": 0,
+       "costo": 0,
+       "seg": 0
+      },
+      "difs": null,
+      "ej": null,
+      "tam": {
+       "base": 1560,
+       "costo": 1560,
+       "seg": 1560
+      },
+      "ok": 1560,
+      "huevo": 300,
+      "huevoOk": 300,
+      "huevoMotivo": 0,
+      "cebolla": 668,
+      "cebollaOk": 668,
+      "horno": 0,
+      "hornoSinPaso": 0,
+      "dueno": "local"
+     },
+     "vence": {
+      "total": 1560,
+      "n": 1560,
+      "ms": 2,
+      "rehechas": {
+       "base": 0,
+       "costo": 0,
+       "seg": 0
+      },
+      "difs": null,
+      "ej": null,
+      "tam": {
+       "base": 1560,
+       "costo": 1560,
+       "seg": 1560
+      },
+      "ok": 1560,
+      "huevo": 300,
+      "huevoOk": 300,
+      "huevoMotivo": 0,
+      "cebolla": 668,
+      "cebollaOk": 668,
+      "horno": 0,
+      "hornoSinPaso": 0,
+      "dueno": "local"
+     },
+     "etiqueta": {
+      "total": 1560,
+      "n": 1560,
+      "ms": 2,
+      "rehechas": {
+       "base": 0,
+       "costo": 0,
+       "seg": 0
+      },
+      "difs": null,
+      "ej": null,
+      "tam": {
+       "base": 1560,
+       "costo": 1560,
+       "seg": 1560
+      },
+      "ok": 1560,
+      "huevo": 300,
+      "huevoOk": 300,
+      "huevoMotivo": 0,
+      "cebolla": 668,
+      "cebollaOk": 668,
+      "horno": 0,
+      "hornoSinPaso": 0,
+      "dueno": "local"
+     },
+     "precio": {
+      "total": 1560,
+      "n": 1560,
+      "ms": 2,
+      "rehechas": {
+       "base": 0,
+       "costo": 0,
+       "seg": 0
+      },
+      "difs": null,
+      "ej": null,
+      "tam": {
+       "base": 1560,
+       "costo": 1560,
+       "seg": 1560
+      },
+      "ok": 1560,
+      "huevo": 300,
+      "huevoOk": 300,
+      "huevoMotivo": 0,
+      "cebolla": 668,
+      "cebollaOk": 668,
+      "horno": 0,
+      "hornoSinPaso": 0,
+      "dueno": "local"
+     },
+     "oferta": {
+      "total": 1560,
+      "n": 1560,
+      "ms": 2,
+      "rehechas": {
+       "base": 0,
+       "costo": 0,
+       "seg": 0
+      },
+      "difs": 0,
+      "ej": null,
+      "tam": {
+       "base": 1560,
+       "costo": 1560,
+       "seg": 1560
+      },
+      "ok": 1560,
+      "huevo": 300,
+      "huevoOk": 300,
+      "huevoMotivo": 0,
+      "cebolla": 668,
+      "cebollaOk": 668,
+      "horno": 0,
+      "hornoSinPaso": 0,
+      "dueno": "local"
+     }
+    },
+    "c": {
+     "sin": {
+      "total": 1560,
+      "n": 1560,
+      "ms": 1078,
+      "rehechas": {
+       "base": 0,
+       "costo": 0,
+       "seg": 1560
+      },
+      "difs": 0,
+      "ej": null,
+      "tam": {
+       "base": 1560,
+       "costo": 1560,
+       "seg": 1560
+      },
+      "ok": 854,
+      "huevo": 300,
+      "huevoOk": 0,
+      "huevoMotivo": 326,
+      "cebolla": 668,
+      "cebollaOk": 340,
+      "horno": 0,
+      "hornoSinPaso": 0,
+      "dueno": "local"
+     },
+     "con": {
+      "total": 1560,
+      "n": 1560,
+      "ms": 2,
+      "rehechas": {
+       "base": 0,
+       "costo": 0,
+       "seg": 0
+      },
+      "difs": 0,
+      "ej": null,
+      "tam": {
+       "base": 1560,
+       "costo": 1560,
+       "seg": 1560
+      },
+      "ok": 854,
+      "huevo": 300,
+      "huevoOk": 0,
+      "huevoMotivo": 326,
+      "cebolla": 668,
+      "cebollaOk": 340,
+      "horno": 0,
+      "hornoSinPaso": 0,
+      "dueno": "local"
+     }
+    },
+    "d": {
+     "total": 1560,
+     "n": 1560,
+     "ms": 140,
+     "rehechas": {
+      "base": 0,
+      "costo": 0,
+      "seg": 1560
+     },
+     "difs": 0,
+     "ej": null,
+     "tam": {
+      "base": 1560,
+      "costo": 1560,
+      "seg": 1560
+     },
+     "ok": 614,
+     "huevo": 300,
+     "huevoOk": 100,
+     "huevoMotivo": 0,
+     "cebolla": 668,
+     "cebollaOk": 0,
+     "horno": 0,
+     "hornoSinPaso": 0,
+     "dueno": "local"
+    },
+    "e": {
+     "sin": {
+      "total": 1560,
+      "n": 1560,
+      "ms": 53,
+      "rehechas": {
+       "base": 0,
+       "costo": 0,
+       "seg": 1560
+      },
+      "difs": 0,
+      "ej": null,
+      "tam": {
+       "base": 1560,
+       "costo": 1560,
+       "seg": 1560
+      },
+      "ok": 1304,
+      "huevo": 300,
+      "huevoOk": 222,
+      "huevoMotivo": 0,
+      "cebolla": 668,
+      "cebollaOk": 547,
+      "horno": 256,
+      "hornoSinPaso": 0,
+      "dueno": "local"
+     },
+     "con": {
+      "total": 1560,
+      "n": 1560,
+      "ms": 111,
+      "rehechas": {
+       "base": 0,
+       "costo": 0,
+       "seg": 1560
+      },
+      "difs": 0,
+      "ej": null,
+      "tam": {
+       "base": 1560,
+       "costo": 1560,
+       "seg": 1560
+      },
+      "ok": 1560,
+      "huevo": 300,
+      "huevoOk": 300,
+      "huevoMotivo": 0,
+      "cebolla": 668,
+      "cebollaOk": 668,
+      "horno": 0,
+      "hornoSinPaso": 0,
+      "dueno": "local"
+     }
+    },
+    "f": {
+     "antes": {
+      "total": 1560,
+      "n": 1560,
+      "ms": 129,
+      "rehechas": {
+       "base": 0,
+       "costo": 0,
+       "seg": 1560
+      },
+      "difs": 0,
+      "ej": null,
+      "tam": {
+       "base": 1560,
+       "costo": 1560,
+       "seg": 1560
+      },
+      "ok": 0,
+      "huevo": 300,
+      "huevoOk": 0,
+      "huevoMotivo": 0,
+      "cebolla": 668,
+      "cebollaOk": 0,
+      "horno": 0,
+      "hornoSinPaso": 0,
+      "dueno": "local"
+     },
+     "despues": {
+      "total": 1560,
+      "n": 1560,
+      "ms": 153,
+      "rehechas": {
+       "base": 0,
+       "costo": 0,
+       "seg": 1560
+      },
+      "difs": 0,
+      "ej": null,
+      "tam": {
+       "base": 1560,
+       "costo": 1560,
+       "seg": 1560
+      },
+      "ok": 1044,
+      "huevo": 300,
+      "huevoOk": 186,
+      "huevoMotivo": 0,
+      "cebolla": 668,
+      "cebollaOk": 430,
+      "horno": 0,
+      "hornoSinPaso": 0,
+      "dueno": "local"
+     }
+    },
+    "g": {
+     "rehechas": {
+      "base": 0,
+      "costo": 0,
+      "seg": 0
+     },
+     "cazuela": 6,
+     "cazuelaOk": true,
+     "postre": 14,
+     "postreOk": true,
+     "rapidas": 581,
+     "rapidasOk": true
+    },
+    "h": {
+     "total": 1560,
+     "n": 1560,
+     "ms": 595,
+     "rehechas": {
+      "base": 0,
+      "costo": 0,
+      "seg": 1560
+     },
+     "difs": 0,
+     "ej": null,
+     "tam": {
+      "base": 1560,
+      "costo": 1560,
+      "seg": 1560
+     },
+     "ok": 854,
+     "huevo": 300,
+     "huevoOk": 0,
+     "huevoMotivo": 326,
+     "cebolla": 668,
+     "cebollaOk": 340,
+     "horno": 0,
+     "hornoSinPaso": 0,
+     "dueno": "local"
+    },
+    "i": {
+     "d0": "local",
+     "a": {
+      "total": 1560,
+      "n": 1560,
+      "ms": 2,
+      "rehechas": {
+       "base": 0,
+       "costo": 0,
+       "seg": 0
+      },
+      "difs": null,
+      "ej": null,
+      "tam": {
+       "base": 1560,
+       "costo": 1560,
+       "seg": 1560
+      },
+      "ok": 854,
+      "huevo": 300,
+      "huevoOk": 0,
+      "huevoMotivo": 326,
+      "cebolla": 668,
+      "cebollaOk": 340,
+      "horno": 0,
+      "hornoSinPaso": 0,
+      "dueno": "local"
+     },
+     "b": {
+      "total": 1560,
+      "n": 1560,
+      "ms": 94,
+      "rehechas": {
+       "base": 1560,
+       "costo": 1560,
+       "seg": 1560
+      },
+      "difs": 0,
+      "ej": null,
+      "tam": {
+       "base": 1560,
+       "costo": 1560,
+       "seg": 1560
+      },
+      "ok": 1436,
+      "huevo": 300,
+      "huevoOk": 283,
+      "huevoMotivo": 0,
+      "cebolla": 668,
+      "cebollaOk": 652,
+      "horno": 0,
+      "hornoSinPaso": 0,
+      "dueno": "qa10i-cuenta-b"
+     },
+     "c": {
+      "total": 1560,
+      "n": 1560,
+      "ms": 956,
+      "rehechas": {
+       "base": 1560,
+       "costo": 1560,
+       "seg": 1560
+      },
+      "difs": 0,
+      "ej": null,
+      "tam": {
+       "base": 1560,
+       "costo": 1560,
+       "seg": 1560
+      },
+      "ok": 854,
+      "huevo": 300,
+      "huevoOk": 0,
+      "huevoMotivo": 326,
+      "cebolla": 668,
+      "cebollaOk": 340,
+      "horno": 0,
+      "hornoSinPaso": 0,
+      "dueno": "local"
+     }
+    },
+    "k": {
+     "k1": [],
+     "k2": [
+      "receta que se contradice: los pasos agregan leche («Agrega 100 ml de leche.») y no está en los ingredientes; corrige la receta"
+     ],
+     "k3": [],
+     "k4": [
+      "receta que se contradice: los pasos agregan leche («Agrega 100 ml de leche.») y no está en los ingredientes; corrige la receta"
+     ]
+    },
+    "l": [
+     false,
+     true,
+     false,
+     true
+    ],
+    "m": {
+     "antes": {
+      "pasos": 1,
+      "ing": 1,
+      "tabla": 0,
+      "exp": 1560
+     },
+     "justo": {
+      "pasos": 0,
+      "ing": 0,
+      "tabla": 0,
+      "expK": "",
+      "exp": 0
+     },
+     "despues": {
+      "pasos": 0,
+      "ing": 0,
+      "tabla": 0,
+      "dueno": "qa10i-cuenta-c",
+      "difs": 0
+     }
+    },
+    "nAB": {
+     "A": {
+      "estado": "compatible",
+      "pasos": []
+     },
+     "B": {
+      "estado": "desconocido",
+      "pasos": [
+       "receta que se contradice: los pasos agregan leche («Agregar la leche de espelta y revolver.») y no está en los ingredientes; corrige la receta"
+      ]
+     }
+    },
+    "nBA": {
+     "B": {
+      "estado": "desconocido",
+      "pasos": [
+       "receta que se contradice: los pasos agregan leche («Agregar la leche de espelta y revolver.») y no está en los ingredientes; corrige la receta"
+      ]
+     },
+     "A": {
+      "estado": "compatible",
+      "pasos": []
+     }
+    },
+    "j": {
+     "b0": {
+      "total": 1560,
+      "n": 1560,
+      "ms": 115,
+      "rehechas": {
+       "base": 1560,
+       "costo": 1560,
+       "seg": 1560
+      },
+      "difs": null,
+      "ej": null,
+      "tam": {
+       "base": 1560,
+       "costo": 1560,
+       "seg": 1560
+      },
+      "ok": 1560,
+      "huevo": 300,
+      "huevoOk": 300,
+      "huevoMotivo": 0,
+      "cebolla": 668,
+      "cebollaOk": 668,
+      "horno": 0,
+      "hornoSinPaso": 0,
+      "dueno": "c-c04sne1r1gk30"
+     },
+     "b1": {
+      "al": [
+       "huevo"
+      ],
+      "r": {
+       "total": 1560,
+       "n": 1560,
+       "ms": 1026,
+       "rehechas": {
+        "base": 0,
+        "costo": 0,
+        "seg": 1560
+       },
+       "difs": 0,
+       "ej": null,
+       "tam": {
+        "base": 1560,
+        "costo": 1560,
+        "seg": 1560
+       },
+       "ok": 854,
+       "huevo": 300,
+       "huevoOk": 0,
+       "huevoMotivo": 326,
+       "cebolla": 668,
+       "cebollaOk": 340,
+       "horno": 0,
+       "hornoSinPaso": 0,
+       "dueno": "c-c04sne1r1gk30"
+      }
+     }
+    }
+   },
+   "ms": 22460
+  },
+  {
+   "id": "AUD11D-R22",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "AUD11.D4a (R22-AUD-04) Explorar con una tabla de precios donde el arroz cuesta $5/g: receta con un ingrediente que NO está en el catálogo → no «$0» («precio desconocido», costo null); arroz 100 g → «$500 /porción»; arroz + desconocido → «≥ $500 /porción» con total null; dos desconocidos → «precio desconocido»; igual en la tarjeta y en la ficha",
+     "ok": true,
+     "detalle": {
+      "orden": [
+       "qa22-e2",
+       "qa22-e1",
+       "qa22-e3",
+       "qa22-e4"
+      ],
+      "e1": {
+       "costo": null,
+       "texto": "precio desconocido",
+       "tarjeta": " 🥗 precio desconocido QA22EXP 1proteína sin dato · kcal sin dato ",
+       "ficha$0": false,
+       "fichaTxt": "precio desconocido"
+      },
+      "e2": {
+       "costo": 500,
+       "texto": "$500 /porción",
+       "tarjeta": " 🥗 $500 /porción QA22EXP 27 g prot · 383 kcal ",
+       "ficha$0": false,
+       "fichaTxt": "$500 /porción"
+      },
+      "e3": {
+       "costo": null,
+       "texto": "≥ $500 /porción",
+       "tarjeta": " 🥗 ≥ $500 /porción QA22EXP 3≥ 7 g prot · ≥ 383 kcal ",
+       "ficha$0": false,
+       "fichaTxt": "≥ $500 /porción"
+      },
+      "e4": {
+       "costo": null,
+       "texto": "precio desconocido",
+       "tarjeta": " 🥗 precio desconocido QA22EXP 4proteína sin dato · kcal sin dato ",
+       "ficha$0": false,
+       "fichaTxt": "precio desconocido"
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.D4a2 (R23-AUD-11, refuerzo de D4a) con el montaje de D4a: arroz con cantidad «mal» → «precio desconocido» y costo null (no «$0»); arroz 100 g + Sal REAL del catálogo 1 g sin precio → «≥ $500 /porción» y total null; control: arroz 100 g + arroz 2 g → «$510 /porción» exacto (2 g con precio sí suman)",
+     "ok": true,
+     "detalle": {
+      "sal": "Sal, de mesa",
+      "e5": {
+       "costo": null,
+       "texto": "precio desconocido"
+      },
+      "e6": {
+       "costo": null,
+       "texto": "≥ $500 /porción"
+      },
+      "e7": {
+       "costo": 510,
+       "texto": "$510 /porción"
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.D5a (R22-AUD-05) presupuesto SIN configurar (vacío, sin «Sin límite»): la tarjeta de la semana no dice «sin límite» con el resumen guardado de ahora, con uno de una versión anterior (sin «maximo») ni con uno guardado cuando se había elegido «Sin límite»; dice «sin configurar». Semana, Inicio, Presupuesto e informe tampoco dicen «sin límite» (salvo la frase «no lo tomo… ni como «sin límite»»); la alternativa no queda aprobada",
+     "ok": true,
+     "detalle": {
+      "ui": "sin_dato",
+      "tarjetas": [
+       {
+        "sinLimite": false,
+        "sinConfigurar": true
+       },
+       {
+        "sinLimite": false,
+        "sinConfigurar": true
+       },
+       {
+        "sinLimite": false,
+        "sinConfigurar": true
+       }
+      ],
+      "vistas": {
+       "semana": {
+        "sinLimite": false,
+        "sinConfigurar": true
+       },
+       "inicio": {
+        "sinLimite": false,
+        "sinConfigurar": true
+       },
+       "presupuesto": {
+        "sinLimite": false,
+        "sinConfigurar": true
+       },
+       "informe": {
+        "sinLimite": false,
+        "sinConfigurar": true
+       }
+      },
+      "alt": {
+       "estado": "incompleto",
+       "texto": "Plan incompleto presupuesto sin confirmar"
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.D5b (R22-AUD-05, controles) «Sin límite» ELEGIDO → la tarjeta dice «sin límite»; máximo $0 → no «sin límite» ni «sin configurar» (es $0); máximo real $40.000 → «máximo $40.000»; el resumen se armó con $40.000 y ahora el máximo es $30.000 → «máximo actual $30.000» (no el guardado); un mes que falta en el presupuesto mensual → «sin configurar»",
+     "ok": true,
+     "detalle": {
+      "sl": {
+       "ui": "sin_limite",
+       "sinLimite": true
+      },
+      "cero": {
+       "ui": "cero",
+       "sinLimite": false,
+       "sinConfigurar": false,
+       "cero": true
+      },
+      "real": {
+       "ui": "monto",
+       "max": true,
+       "sinLimite": false
+      },
+      "cambio": {
+       "max30": true,
+       "max40": false
+      },
+      "mes": {
+       "ui": "sin_dato",
+       "sinLimite": false,
+       "sinConfigurar": true
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.D6a (R22-AUD-06) si recalcular las cifras de la tarjeta lanza un error: «no se pudieron recalcular», ningún «Esta semana: $…» ni «Pagas hoy», y lo guardado solo como «Historial» con su fecha; si al guardarlo faltaba un precio (zanahoria sin precio, revalidado), el historial dice «≥» (mata M54); sin error, la tarjeta normal",
+     "ok": true,
+     "detalle": {
+      "completo": {
+       "noRecalc": true,
+       "estaSemana": false,
+       "pagasHoy": false,
+       "historial": true,
+       "geq": false,
+       "guardadoSin": 0,
+       "normal": {
+        "noRecalc": false,
+        "estaSemana": true
+       }
+      },
+      "faltaPrecio": {
+       "noRecalc": true,
+       "estaSemana": false,
+       "pagasHoy": false,
+       "historial": true,
+       "geq": true,
+       "guardadoSin": 1,
+       "normal": {
+        "noRecalc": false,
+        "estaSemana": true
+       }
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.D7a (R22-AUD-07) arroz (1.000 kcal, 80 g) + zanahoria sin kcal ni proteína: el texto exportado dice «≥ 80 g proteína · ≥ 1.000 kcal» en la comida, el total del día y el lunes, con la nota «≥ = falta el dato…»; la pantalla del Diario muestra «≥» en las kcal de la comida y el porcentaje como «≥ …%». Controles: datos completos sin «≥»; solo kcal o solo proteína desconocida, «≥» solo en esa; 0 real exacto",
+     "ok": true,
+     "detalle": {
+      "nulos": {
+       "comida": "  ≥ 80 g proteína · ≥ 1.000 kcal · ≥ $500",
+       "total": "Total del día: ≥ 80 g proteína (meta 94) · ≥ 1.000 kcal (meta 2.295) · ≥ $500",
+       "lunes": "Lunes: ≥ 80 g proteína · ≥ 1.000 kcal · ≥ $500",
+       "nota": true,
+       "modal": "📋 Diario y semanal Qué comes en cada comida, con sus ingredientes principales, proteína, calorías y lo que cuesta en caja. Lo que ya tienes en la Despensa cuenta $0. Lun Diario · Lunes 🍲 Almuerzo≥ 80 g proteína · ≥ 1.000 kcal · ≥ $500 Arroz con zanahoria QA22 Arroz QA22 100 g · Zanahoria QA22 100 g Total del día≥ $500 💪 ≥ 80 g proteína de 94 (≥ 85 % de la estimación) 🔥 ≥ 1.000 kcal de 2.295 (≥ 44 % de la estimación) ≥ = falta el dato de algún alimento: el total real puede ser mayor. Semanal Lunes≥ 80 g · ≥ 1.000 kcal · ≥ $500 Semana (lo que comes)≥ $500 Al día≥ $71 Mes (4,3 semanas)≥ $2.150 Pagas en el super (envases completos)≥ $500 ≥ = subtotal conocido: falta al menos un precio, así que el total no se conoce. 📤 Copiar o compartir🛒 Lista de compras Cerrar",
+       "seguro": false
+      },
+      "completo": {
+       "comida": "  81 g proteína · 1.041 kcal · ≥ $500",
+       "total": "Total del día: 81 g proteína (meta 94) · 1.041 kcal (meta 2.295) · ≥ $500",
+       "lunes": "Lunes: 81 g proteína · 1.041 kcal · ≥ $500",
+       "nota": false,
+       "modal": "📋 Diario y semanal Qué comes en cada comida, con sus ingredientes principales, proteína, calorías y lo que cuesta en caja. Lo que ya tienes en la Despensa cuenta $0. Lun Diario · Lunes 🍲 Almuerzo81 g proteína · 1.041 kcal · ≥ $500 Arroz con zanahoria QA22 Arroz QA22 100 g · Zanahoria QA22 100 g Total del día≥ $500 💪 81 g proteína de 94 (87 % de la estimación) 🔥 1.041 kcal de 2.295 (45 % de la estimación) Semanal Lunes81 g · 1.041 kcal · ≥ $500 Semana (lo que comes)≥ $500 Al día≥ $71 Mes (4,3 semanas)≥ $2.150 Pagas en el super (envases completos)≥ $500 ≥ = subtotal conocido: falta al menos un precio, así que el total no se conoce. 📤 Copiar o compartir🛒 Lista de compras Cerrar",
+       "seguro": false
+      },
+      "kcalSi": {
+       "comida": "  ≥ 80 g proteína · 1.041 kcal · ≥ $500",
+       "total": "Total del día: ≥ 80 g proteína (meta 94) · 1.041 kcal (meta 2.295) · ≥ $500",
+       "lunes": "Lunes: ≥ 80 g proteína · 1.041 kcal · ≥ $500",
+       "nota": true,
+       "modal": "📋 Diario y semanal Qué comes en cada comida, con sus ingredientes principales, proteína, calorías y lo que cuesta en caja. Lo que ya tienes en la Despensa cuenta $0. Lun Diario · Lunes 🍲 Almuerzo≥ 80 g proteína · 1.041 kcal · ≥ $500 Arroz con zanahoria QA22 Arroz QA22 100 g · Zanahoria QA22 100 g Total del día≥ $500 💪 ≥ 80 g proteína de 94 (≥ 85 % de la estimación) 🔥 1.041 kcal de 2.295 (45 % de la estimación) ≥ = falta el dato de algún alimento: el total real puede ser mayor. Semanal Lunes≥ 80 g · 1.041 kcal · ≥ $500 Semana (lo que comes)≥ $500 Al día≥ $71 Mes (4,3 semanas)≥ $2.150 Pagas en el super (envases completos)≥ $500 ≥ = subtotal conocido: falta al menos un precio, así que el total no se conoce. 📤 Copiar o compartir🛒 Lista de compras Cerrar",
+       "seguro": false
+      },
+      "protSi": {
+       "comida": "  81 g proteína · ≥ 1.000 kcal · ≥ $500",
+       "total": "Total del día: 81 g proteína (meta 94) · ≥ 1.000 kcal (meta 2.295) · ≥ $500",
+       "lunes": "Lunes: 81 g proteína · ≥ 1.000 kcal · ≥ $500",
+       "nota": true,
+       "modal": "📋 Diario y semanal Qué comes en cada comida, con sus ingredientes principales, proteína, calorías y lo que cuesta en caja. Lo que ya tienes en la Despensa cuenta $0. Lun Diario · Lunes 🍲 Almuerzo81 g proteína · ≥ 1.000 kcal · ≥ $500 Arroz con zanahoria QA22 Arroz QA22 100 g · Zanahoria QA22 100 g Total del día≥ $500 💪 81 g proteína de 94 (87 % de la estimación) 🔥 ≥ 1.000 kcal de 2.295 (≥ 44 % de la estimación) ≥ = falta el dato de algún alimento: el total real puede ser mayor. Semanal Lunes81 g · ≥ 1.000 kcal · ≥ $500 Semana (lo que comes)≥ $500 Al día≥ $71 Mes (4,3 semanas)≥ $2.150 Pagas en el super (envases completos)≥ $500 ≥ = subtotal conocido: falta al menos un precio, así que el total no se conoce. 📤 Copiar o compartir🛒 Lista de compras Cerrar",
+       "seguro": false
+      },
+      "cero": {
+       "comida": "  80 g proteína · 1.000 kcal · ≥ $500",
+       "total": "Total del día: 80 g proteína (meta 94) · 1.000 kcal (meta 2.295) · ≥ $500",
+       "lunes": "Lunes: 80 g proteína · 1.000 kcal · ≥ $500",
+       "nota": false,
+       "modal": "📋 Diario y semanal Qué comes en cada comida, con sus ingredientes principales, proteína, calorías y lo que cuesta en caja. Lo que ya tienes en la Despensa cuenta $0. Lun Diario · Lunes 🍲 Almuerzo80 g proteína · 1.000 kcal · ≥ $500 Arroz con zanahoria QA22 Arroz QA22 100 g · Zanahoria QA22 100 g Total del día≥ $500 💪 80 g proteína de 94 (85 % de la estimación) 🔥 1.000 kcal de 2.295 (44 % de la estimación) Semanal Lunes80 g · 1.000 kcal · ≥ $500 Semana (lo que comes)≥ $500 Al día≥ $71 Mes (4,3 semanas)≥ $2.150 Pagas en el super (envases completos)≥ $500 ≥ = subtotal conocido: falta al menos un precio, así que el total no se conoce. 📤 Copiar o compartir🛒 Lista de compras Cerrar",
+       "seguro": false
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.D7b (R22-AUD-07) perfil PROTEGIDO (embarazo): ni el texto exportado ni la pantalla muestran metas («meta …», «de 94») ni porcentajes; los parciales siguen con «≥»",
+     "ok": true,
+     "detalle": {
+      "comida": "  ≥ 80 g proteína · ≥ 1.000 kcal · ≥ $500",
+      "total": "Total del día: ≥ 80 g proteína (sin meta automática) · ≥ 1.000 kcal (sin meta automática) · ≥ $500",
+      "lunes": "Lunes: ≥ 80 g proteína · ≥ 1.000 kcal · ≥ $500",
+      "nota": true,
+      "modal": "📋 Diario y semanal Qué comes en cada comida, con sus ingredientes principales, proteína, calorías y lo que cuesta en caja. Lo que ya tienes en la Despensa cuenta $0. Lun Diario · Lunes 🍲 Almuerzo≥ 80 g proteína · ≥ 1.000 kcal · ≥ $500 Arroz con zanahoria QA22 Arroz QA22 100 g · Zanahoria QA22 100 g Total del día≥ $500 💪 ≥ 80 g proteína · 🔥 ≥ 1.000 kcal · sin meta automática ≥ = falta el dato de algún alimento: el total real puede ser mayor. Semanal Lunes≥ 80 g · ≥ 1.000 kcal · ≥ $500 Semana (lo que comes)≥ $500 Al día≥ $71 Mes (4,3 semanas)≥ $2.150 Pagas en el super (envases completos)≥ $500 ≥ = subtotal conocido: falta al menos un precio, así que el total no se conoce. 📤 Copiar o compartir🛒 Lista de compras Cerrar",
+      "seguro": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.D7c (R23-AUD-11, refuerzo de D7a/D7b) Explorar: receta del recetario con arroz real 80 g + «Zanahoria QA22» del catálogo con kcal y proteína pero SIN hidratos ni grasas → en la ficha Hidratos y Grasas llevan «≥» (y su porcentaje también), Calorías y Proteína no; solo la zanahoria → Hidratos y Grasas «—» sin porcentaje; con perfil PROTEGIDO (embarazo) ningún «% del día»",
+     "ok": true,
+     "detalle": {
+      "adulto": {
+       "kcal": {
+        "v": "347",
+        "p": "15% del día"
+       },
+       "prot": {
+        "v": "7g",
+        "p": "7% del día"
+       },
+       "carb": {
+        "v": "≥ 65g",
+        "p": "≥ 19% del día"
+       },
+       "gras": {
+        "v": "≥ 2g",
+        "p": "≥ 4% del día"
+       },
+       "pct": true
+      },
+      "solo": {
+       "kcal": {
+        "v": "41",
+        "p": "2% del día"
+       },
+       "prot": {
+        "v": "1g",
+        "p": "1% del día"
+       },
+       "carb": {
+        "v": "—",
+        "p": "sin dato"
+       },
+       "gras": {
+        "v": "—",
+        "p": "sin dato"
+       },
+       "pct": true
+      },
+      "protegido": {
+       "kcal": {
+        "v": "347",
+        "p": ""
+       },
+       "prot": {
+        "v": "7g",
+        "p": ""
+       },
+       "carb": {
+        "v": "≥ 65g",
+        "p": ""
+       },
+       "gras": {
+        "v": "≥ 2g",
+        "p": ""
+       },
+       "pct": false
+      },
+      "seguro": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.D8a (R22-AUD-08, montaje del auditor en una pestaña) con la ventana abierta (contexto tomado) se agregan pagos 30.000 y compromisos 8.000 (límite 40.000): no se aplica (motivo «datos») y el rechazo no cambia nada; también si un precio pasa a desconocido o la despensa cambia; sin cambios, sí; los MISMOS precios rehechos con ids nuevos y en otro orden (precios online) no rechazan, y con un valor distinto sí",
+     "ok": true,
+     "detalle": {
+      "control": true,
+      "pagos": {
+       "ok": false,
+       "motivo": "datos",
+       "pm": {
+        "ok": false,
+        "motivo": "datos"
+       },
+       "igual": true
+      },
+      "precio": {
+       "ok": false,
+       "motivo": "datos"
+      },
+      "stock": {
+       "ok": false,
+       "motivo": "datos"
+      },
+      "rehechos": {
+       "ok": true,
+       "motivo": null
+      },
+      "rehechoOtroValor": {
+       "ok": false,
+       "motivo": "datos"
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.D8a2 (R23-AUD-11, refuerzo de D8a) con la ventana abierta: el lote pasa a NO verificado → rechazo «datos»; se aparta una reserva de $5.000 del presupuesto → rechazo «presupuesto»; un compromiso nuevo de 500 g de ese arroz (aparta stock) → rechazo; el rechazo no cambia nada. Control: sin cambios, sí",
+     "ok": true,
+     "detalle": {
+      "control": true,
+      "verif": {
+       "ok": false,
+       "motivo": "datos",
+       "pm": false,
+       "igual": true
+      },
+      "reserva": {
+       "ok": false,
+       "motivo": "presupuesto",
+       "pm": false,
+       "igual": true
+      },
+      "reservaLote": {
+       "ok": false,
+       "motivo": "datos"
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.D8b (R22-AUD-08, dos pestañas REALES) la pestaña A toma el contexto (ventana abierta); la pestaña B del mismo navegador agrega pagos 30.000 y compromisos 8.000; A intenta aplicar: rechazo y nada cambia en A",
+     "ok": true,
+     "detalle": {
+      "ok": false,
+      "motivo": "datos",
+      "pm": {
+       "ok": false,
+       "motivo": "datos"
+      },
+      "igual": true,
+      "gastos": 1
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.D8c (R22-AUD-08, cambio de día) la ventana se abre a las 23:59 y se aplica después de medianoche (el lote vence ese día): rechazo (motivo «día») sin cambios; control: dentro del mismo día, sí",
+     "ok": true,
+     "detalle": {
+      "hoy": "2027-01-04",
+      "mismo": true,
+      "r": {
+       "ok": false,
+       "motivo": "dia",
+       "pm": {
+        "ok": false,
+        "motivo": "dia"
+       },
+       "igual": true,
+       "hoy": "2027-01-05"
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.D11a (R22-AUD-11) una receta REAL del recetario aprobada con alergia a leche («Cazuela de vacuno»; sin equipos especiales: la de lentejas que se usó antes pide licuadora y no salía «compatible» por eso, no por la leche): si se intenta cambiar EN EL LUGAR (agregarle «Agrega leche.» a sus pasos) o meter una receta en la lista, o no se puede (error) o Explorar coincide con el cálculo directo (nunca una memoria vieja); al REEMPLAZAR el recetario por uno con esa receta cambiada, Explorar la deja fuera de «compatibles» en el acto, sin guardar nada",
+     "ok": true,
+     "detalle": {
+      "hay": true,
+      "antes": true,
+      "cambia": false,
+      "memoria": true,
+      "directo": true,
+      "push": "TypeError",
+      "reemplazo": false,
+      "directo2": false,
+      "despues": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.D11a2 (R23-AUD-11, refuerzo de D11a) con alergia a leche: «Cazuela de vacuno» real es COMPATIBLE (esperado a mano: sus ingredientes y pasos no llevan leche) en Explorar y en el cálculo directo; reemplazado el recetario por uno donde sus pasos dicen «Agrega leche.» (y sus ingredientes no la declaran) es «DESCONOCIDO: receta que se contradice» (contrato R22-AUD-01: bloquea igual que incompatible) con un motivo que nombra la leche, en Explorar (no sale entre compatibles) y en el cálculo directo",
+     "ok": true,
+     "detalle": {
+      "antes": {
+       "explorar": true,
+       "estado": "compatible"
+      },
+      "despues": {
+       "explorar": false,
+       "estado": "desconocido",
+       "motivos": "receta que se contradice: los pasos agregan leche («Agrega leche.») y no está en los ingredientes; corrige la receta"
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.D11b (R22-AUD-11, costo) con la memoria llena, 40 guardados que no tocan el recetario (presupuesto) NO vuelven a calcular nutrición ni costo de ninguna receta, y la clave no recorre las recetas (medición en este Chromium; en un teléfono físico queda pendiente)",
+     "ok": true,
+     "detalle": {
+      "total": 1560,
+      "base": 0,
+      "costo": 0,
+      "mediana": 2,
+      "p90": 3
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.D11c (R22-AUD-11, actualizaciones y otra cuenta) receta sintética del recetario con 100 g de arroz: (1) el catálogo se ACTUALIZA (se reemplaza por uno donde el arroz tiene 100 kcal más por 100 g) → Explorar da 100 kcal más en el acto, igual que el cálculo directo; cambiar el arroz EN EL LUGAR (sus kcal) no se puede o no queda viejo: Explorar coincide con el cálculo directo; (2) el precio del MISMO alimento cambia (tabla de precios reemplazada: $0,05/g → $0,08/g) → «$5» pasa a «$8» en el acto; (3) otra cuenta: con la cuenta A sin alergias, una receta cuyos pasos agregan leche es compatible; en la cuenta B con alergia a leche no lo es (la memoria de A no se reutiliza); de vuelta en A, compatible otra vez",
+     "ok": true,
+     "detalle": {
+      "hay": true,
+      "k0": 383,
+      "c0": 5,
+      "k1": 483,
+      "k1d": 483,
+      "enLugar": "sin efecto",
+      "k2": 483,
+      "k2d": 483,
+      "c1": 8,
+      "c1d": 8,
+      "a": true,
+      "b": false,
+      "bd": false,
+      "a2": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11D sin errores de página (higiene: no cierra ningún hallazgo)",
+     "ok": true,
+     "clase": "PASS",
+     "detalle": []
+    }
+   ],
+   "ms": 3191
+  },
+  {
+   "id": "AUD12F-R23",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "AUD12.F7a (R23-AUD-07, montaje del auditor) catálogo [{qa-a Arroz QA, k 100, p 10}], tabla PA {qa-a: $5/g}, SW sin datos, receta de 1 porción con qa-a a g = valor. g = 100 → $500 exacto, 100 kcal, 10 g prot; g = 2 → $10 exacto. g = null, «mal», 0, −10 o NaN → costo null, ni mínimo ni total, sin monto en el texto («$0», «$-50»), kcal y proteína null (no 0 ni negativos)",
+     "ok": true,
+     "detalle": {
+      "v100": {
+       "costo": 500,
+       "costoMin": 500,
+       "texto": "$500 /porción",
+       "sinPrecio": [],
+       "kcal": 100,
+       "prot": 10,
+       "carb": null,
+       "gras": null
+      },
+      "v2": {
+       "costo": 10,
+       "costoMin": 10,
+       "texto": "$10 /porción",
+       "sinPrecio": [],
+       "kcal": 2,
+       "prot": 0.2,
+       "carb": null,
+       "gras": null
+      },
+      "nulo": {
+       "costo": null,
+       "costoMin": null,
+       "texto": "precio desconocido",
+       "sinPrecio": [
+        "cantidad o porciones inválidas"
+       ],
+       "kcal": null,
+       "prot": null,
+       "carb": null,
+       "gras": null
+      },
+      "mal": {
+       "costo": null,
+       "costoMin": null,
+       "texto": "precio desconocido",
+       "sinPrecio": [
+        "cantidad o porciones inválidas"
+       ],
+       "kcal": null,
+       "prot": null,
+       "carb": null,
+       "gras": null
+      },
+      "cero": {
+       "costo": null,
+       "costoMin": null,
+       "texto": "precio desconocido",
+       "sinPrecio": [
+        "cantidad o porciones inválidas"
+       ],
+       "kcal": null,
+       "prot": null,
+       "carb": null,
+       "gras": null
+      },
+      "neg": {
+       "costo": null,
+       "costoMin": null,
+       "texto": "precio desconocido",
+       "sinPrecio": [
+        "cantidad o porciones inválidas"
+       ],
+       "kcal": null,
+       "prot": null,
+       "carb": null,
+       "gras": null
+      },
+      "nan": {
+       "costo": null,
+       "costoMin": null,
+       "texto": "precio desconocido",
+       "sinPrecio": [
+        "cantidad o porciones inválidas"
+       ],
+       "kcal": null,
+       "prot": null,
+       "carb": null,
+       "gras": null
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.F7b (R23-AUD-07, porciones) qa-a 100 g con porciones = 2 → $250 y 50 kcal por porción (control); porciones null, 0, −2, «mal» o ausentes → NO se asume 1: costo null, kcal y proteína null, sin monto en el texto",
+     "ok": true,
+     "detalle": {
+      "pdos": {
+       "costo": 250,
+       "costoMin": 250,
+       "texto": "$250 /porción",
+       "sinPrecio": [],
+       "kcal": 50,
+       "prot": 5,
+       "carb": null,
+       "gras": null
+      },
+      "pnulo": {
+       "costo": null,
+       "costoMin": null,
+       "texto": "precio desconocido",
+       "sinPrecio": [
+        "cantidad o porciones inválidas"
+       ],
+       "kcal": null,
+       "prot": null,
+       "carb": null,
+       "gras": null
+      },
+      "pcero": {
+       "costo": null,
+       "costoMin": null,
+       "texto": "precio desconocido",
+       "sinPrecio": [
+        "cantidad o porciones inválidas"
+       ],
+       "kcal": null,
+       "prot": null,
+       "carb": null,
+       "gras": null
+      },
+      "pneg": {
+       "costo": null,
+       "costoMin": null,
+       "texto": "precio desconocido",
+       "sinPrecio": [
+        "cantidad o porciones inválidas"
+       ],
+       "kcal": null,
+       "prot": null,
+       "carb": null,
+       "gras": null
+      },
+      "pmal": {
+       "costo": null,
+       "costoMin": null,
+       "texto": "precio desconocido",
+       "sinPrecio": [
+        "cantidad o porciones inválidas"
+       ],
+       "kcal": null,
+       "prot": null,
+       "carb": null,
+       "gras": null
+      },
+      "psin": {
+       "costo": null,
+       "costoMin": null,
+       "texto": "precio desconocido",
+       "sinPrecio": [
+        "cantidad o porciones inválidas"
+       ],
+       "kcal": null,
+       "prot": null,
+       "carb": null,
+       "gras": null
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.F7c (R23-AUD-07, control gratis) un ingrediente con precio GRATIS explícito (0 en la tabla) cuesta $0 exacto: «Hojas gratis QA» 100 g → «$0 /porción»; con arroz 100 g → «$500 /porción» (un 0 conocido no es desconocido)",
+     "ok": true,
+     "detalle": {
+      "gr": {
+       "costo": 0,
+       "costoMin": 0,
+       "texto": "$0 /porción",
+       "sinPrecio": [],
+       "kcal": 20,
+       "prot": 2,
+       "carb": 3,
+       "gras": 0.3
+      },
+      "gra": {
+       "costo": 500,
+       "costoMin": 500,
+       "texto": "$500 /porción",
+       "sinPrecio": [],
+       "kcal": 120,
+       "prot": 12,
+       "carb": 3,
+       "gras": 0.3
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.F7d (R23-AUD-07, orden y filtros) Explorar ordenado por «más baratas» y por «más proteína»: las recetas válidas (2 g = $10, 100 g = $500) van primero y en ese orden; las mal formadas (g null, −10, 0 y porciones 0) nunca antes que una válida; ninguna mal formada cuenta como la más barata ni con más proteína; el filtro «rápidas» no las cambia de estado",
+     "ok": true,
+     "detalle": {
+      "barata": [
+       "qa23f-ov2",
+       "qa23f-ov100",
+       "qa23f-ocero",
+       "qa23f-oneg",
+       "qa23f-onulo",
+       "qa23f-opor"
+      ],
+      "proteina": [
+       "qa23f-ov100",
+       "qa23f-ov2",
+       "qa23f-ocero",
+       "qa23f-oneg",
+       "qa23f-onulo",
+       "qa23f-opor"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.F7e (R23-AUD-07, interfaz real + recarga) Recetas → Explorar → clic en la tarjeta: la receta con g = −10 no dice «$-50» ni «$0» ni «-1 kcal» en la tarjeta ni en la ficha, y «＋ Agregar a mis recetas» NO la agrega (lo dice); la de 100 g sí se agrega y, después de RECARGAR la página, Mis recetas tiene solo esa, con 100 kcal por porción",
+     "ok": true,
+     "detalle": {
+      "neg": {
+       "enGrilla": true,
+       "tarjeta": "🍲 precio desconocido QA23F qa23f-uneg⚠ cantidades inválidas",
+       "ficha": "🍲 ‹ QA23F qa23f-uneg 🍽 1 porciónAlmuerzo ⚠ Esta receta tiene cantidades inválidas: no calculo sus nutrientes ni su costo y no se puede agregar a Mis recetas. Por porción — Calorías sin dato— Proteína sin dato— Hidratos sin dato— Grasas sin dato 💰 precio desconocido · precio online sin tarjetasin precio: cantidad o porciones inválidas ＋ Agregar a mis recetas Ingredientes −1+ Para 1 porción Arroz QAcantidad inválida Preparación Servir. ＋ Agregar a mis recetas",
+       "fm": {
+        "kcal": {
+         "v": "—",
+         "p": "sin dato"
+        },
+        "prot": {
+         "v": "—",
+         "p": "sin dato"
+        },
+        "carb": {
+         "v": "—",
+         "p": "sin dato"
+        },
+        "gras": {
+         "v": "—",
+         "p": "sin dato"
+        }
+       },
+       "agregada": 0,
+       "msg": "No agregué esta receta porque tiene cantidades o porciones inválidas: QA23F qa23f-uneg.",
+       "hayBoton": true
+      },
+      "ok": {
+       "enGrilla": true,
+       "tarjeta": "🍲 $500 /porción QA23F qa23f-uok10 g prot · 100 kcal",
+       "ficha": "🍲 ‹ QA23F qa23f-uok 🍽 1 porciónAlmuerzo Por porción 100 Calorías 5% del día10g Proteína 12% del día— Hidratos sin dato— Grasas sin dato A algún ingrediente le faltan datos: «≥» es un mínimo y «—» no se sabe. ⚪ Sin sellos en lo revisado · azúcares y grasas saturadas y sodio sin dato. Sin dato de azúcares y grasas saturadas y sodio en: Arroz QA. Referencia por 100 g del plato con los límites de la Ley 20.606 para envases (la ley no se aplica a lo casero). 💰 $500 /porción · precio online sin tarjeta ＋ Agregar a mis recetas Ingredientes −1+ Para 1 porción Arroz QA100 g Preparación Servir. ＋ Agregar a mis recetas",
+       "fm": {
+        "kcal": {
+         "v": "100",
+         "p": "5% del día"
+        },
+        "prot": {
+         "v": "10g",
+         "p": "12% del día"
+        },
+        "carb": {
+         "v": "—",
+         "p": "sin dato"
+        },
+        "gras": {
+         "v": "—",
+         "p": "sin dato"
+        }
+       },
+       "agregada": 1,
+       "msg": "",
+       "hayBoton": true
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.F7e2 (R23-AUD-07, después de recargar) Mis recetas: solo la receta válida (ref qa23f-uok), 1 porción, 100 kcal y 10 g de proteína por porción; la mal formada no existe",
+     "ok": true,
+     "detalle": [
+      {
+       "ref": "qa23f-uok",
+       "por": 1,
+       "kcal": 100,
+       "prot": 10
+      }
+     ],
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.F8a (R23-AUD-08, montaje del auditor) arroz 100 g ($500 conocido) + Sal 1 g SIN precio en la tabla → total exacto null, «≥ $500 /porción» y «Sal» en la lista sin precio; Sal sola → «precio desconocido» (no $0). Igual con agua 200 g, pimienta 1 g y especias 0,5 g sin precio, y con 2 g de zanahoria sin precio (umbral de 3 g)",
+     "ok": true,
+     "detalle": {
+      "nsal": {
+       "costo": null,
+       "costoMin": 500,
+       "texto": "≥ $500 /porción",
+       "sinPrecio": [
+        "Sal"
+       ],
+       "kcal": 100,
+       "prot": 10,
+       "carb": null,
+       "gras": null
+      },
+      "nagua": {
+       "costo": null,
+       "costoMin": 500,
+       "texto": "≥ $500 /porción",
+       "sinPrecio": [
+        "Agua QA"
+       ],
+       "kcal": 100,
+       "prot": 10,
+       "carb": 0,
+       "gras": 0
+      },
+      "npim": {
+       "costo": null,
+       "costoMin": 500,
+       "texto": "≥ $500 /porción",
+       "sinPrecio": [
+        "Pimienta negra QA"
+       ],
+       "kcal": 102.5,
+       "prot": 10.1,
+       "carb": 0.6,
+       "gras": 0.03
+      },
+      "nesp": {
+       "costo": null,
+       "costoMin": 500,
+       "texto": "≥ $500 /porción",
+       "sinPrecio": [
+        "Especias surtidas QA"
+       ],
+       "kcal": 101.25,
+       "prot": 10.05,
+       "carb": 0.3,
+       "gras": 0.015
+      },
+      "nz2": {
+       "costo": null,
+       "costoMin": 500,
+       "texto": "≥ $500 /porción",
+       "sinPrecio": [
+        "Zanahoria QA"
+       ],
+       "kcal": 100.82,
+       "prot": 10.02,
+       "carb": 0.2,
+       "gras": 0.004
+      },
+      "nsola": {
+       "costo": null,
+       "costoMin": 0,
+       "texto": "precio desconocido",
+       "sinPrecio": [
+        "Sal"
+       ],
+       "kcal": 0,
+       "prot": 0,
+       "carb": null,
+       "gras": null
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.F8b (R23-AUD-08, controles) con precio conocido sí suma: arroz 100 g + zapallo 2 g a $5/g → «$510 /porción» exacto; sal con precio $1/g, 1 g → «$501 /porción»; sal GRATIS explícita (0) → «$500 /porción»",
+     "ok": true,
+     "detalle": {
+      "c2": {
+       "costo": 510,
+       "costoMin": 510,
+       "texto": "$510 /porción",
+       "sinPrecio": [],
+       "kcal": 100.52,
+       "prot": 10.02,
+       "carb": 0.12,
+       "gras": 0.002
+      },
+      "sal1": {
+       "costo": 501,
+       "costoMin": 501,
+       "texto": "$501 /porción",
+       "sinPrecio": [],
+       "kcal": 100,
+       "prot": 10,
+       "carb": null,
+       "gras": null
+      },
+      "sal0": {
+       "costo": 500,
+       "costoMin": 500,
+       "texto": "$500 /porción",
+       "sinPrecio": [],
+       "kcal": 100,
+       "prot": 10,
+       "carb": null,
+       "gras": null
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.F8c (R23-AUD-08, stock) con sal en la despensa (lote verificado de 1 kg) la receta arroz + sal sin precio SIGUE con total null y «≥ $500 /porción»: tener stock no da el costo unitario",
+     "ok": true,
+     "detalle": {
+      "costo": null,
+      "costoMin": 500,
+      "texto": "≥ $500 /porción",
+      "sinPrecio": [
+       "Sal"
+      ],
+      "kcal": 100,
+      "prot": 10,
+      "carb": null,
+      "gras": null
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.F8d (R23-AUD-08, interfaz real) Explorar → tarjeta y ficha de arroz + sal sin precio: la tarjeta dice «≥ $500 /porción» (no «$500 /porción» exacto) y la ficha nombra «Sal» como sin precio; ordenado por «más baratas», la de $510 exacto va antes",
+     "ok": true,
+     "detalle": {
+      "enGrilla": true,
+      "tarjeta": "🍲 ≥ $500 /porción QA23F qa23f-us10 g prot · 100 kcal",
+      "ficha": "🍲 ‹ QA23F qa23f-us 🍽 1 porciónAlmuerzo Por porción 100 Calorías 5% del día10g Proteína 12% del día— Hidratos sin dato— Grasas sin dato A algún ingrediente le faltan datos: «≥» es un mínimo y «—» no se sabe. ⚪ Sin sellos en lo revisado · azúcares y grasas saturadas y sodio sin dato. Sin dato de azúcares y grasas saturadas y sodio en: Arroz QA, Sal. Referencia por 100 g del plato con los límites de la Ley 20.606 para envases (la ley no se aplica a lo casero). 💰 ≥ $500 /porción · precio online sin tarjetasin precio: Sal ＋ Agregar a mis recetas Ingredientes −1+ Para 1 porción Arroz QA100 gSal1 g Preparación Servir. ＋ Agregar a mis recetas",
+      "fm": {
+       "kcal": {
+        "v": "100",
+        "p": "5% del día"
+       },
+       "prot": {
+        "v": "10g",
+        "p": "12% del día"
+       },
+       "carb": {
+        "v": "—",
+        "p": "sin dato"
+       },
+       "gras": {
+        "v": "—",
+        "p": "sin dato"
+       }
+      },
+      "orden": [
+       "qa23f-uz",
+       "qa23f-us"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.F8e (R23-AUD-08, recetario REAL de 1.560 recetas, con la tabla de precios real) ninguna receta con un ingrediente sin precio muestra un total exacto (costo null y «≥» o «precio desconocido»), y ninguna muestra «$0 /porción» sin que todo su costo se conozca",
+     "ok": true,
+     "detalle": {
+      "n": 1560,
+      "exactaConFalta": 0,
+      "ejemplo": null,
+      "precios": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.F9a (R23-AUD-09, montaje del auditor) catálogo {qa Arroz, k 100, p 10, h null, g null}, receta 100 g y 1 porción: kcal 100 y proteína 10 conocidas; hidratos y grasas null (no 0)",
+     "ok": true,
+     "detalle": {
+      "costo": 500,
+      "costoMin": 500,
+      "texto": "$500 /porción",
+      "sinPrecio": [],
+      "kcal": 100,
+      "prot": 10,
+      "carb": null,
+      "gras": null
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.F9b (R23-AUD-09, negativas por dimensión) kcal sí / proteína no → prot null; proteína sí / kcal no → kcal null; nada conocido → las cuatro null; parcial (50 g completo + 50 g sin hidratos ni grasas) → hidratos = 10 y grasas = 0,5 conocidos como MÍNIMO; valor no numérico («abc») o negativo (−5) → null; cantidad desconocida → las cuatro null. Positivos: un 0 real (h 0, g 0) es 0 exacto; 50 g del completo → 50 kcal, 5 g prot, 10 g hidratos, 0,5 g grasas",
+     "ok": true,
+     "detalle": {
+      "dkp": {
+       "kcal": 100,
+       "prot": null,
+       "carb": 20,
+       "gras": 1,
+       "falta": [
+        "prot"
+       ]
+      },
+      "dpk": {
+       "kcal": null,
+       "prot": 10,
+       "carb": 20,
+       "gras": 1,
+       "falta": [
+        "kcal"
+       ]
+      },
+      "dnn": {
+       "kcal": null,
+       "prot": null,
+       "carb": null,
+       "gras": null,
+       "falta": [
+        "kcal",
+        "prot",
+        "carb",
+        "gras"
+       ]
+      },
+      "dpar": {
+       "kcal": 100,
+       "prot": 10,
+       "carb": 10,
+       "gras": 0.5,
+       "falta": [
+        "carb",
+        "gras"
+       ]
+      },
+      "dtxt": {
+       "kcal": 100,
+       "prot": 10,
+       "carb": null,
+       "gras": null,
+       "falta": [
+        "carb",
+        "gras"
+       ]
+      },
+      "dsinG": {
+       "kcal": null,
+       "prot": null,
+       "carb": null,
+       "gras": null,
+       "falta": [
+        "kcal",
+        "prot",
+        "carb",
+        "gras"
+       ]
+      },
+      "dcero": {
+       "kcal": 100,
+       "prot": 10,
+       "carb": 0,
+       "gras": 0,
+       "falta": []
+      },
+      "dc50": {
+       "kcal": 50,
+       "prot": 5,
+       "carb": 10,
+       "gras": 0.5,
+       "falta": []
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.F9c (R23-AUD-09, interfaz real: Explorar) la tarjeta de «kcal sí / proteína no» no dice «0 g prot» (dice sin dato); la ficha del montaje del auditor muestra 100 kcal y 10 g de proteína, y en Hidratos y Grasas «—» sin cifra ni porcentaje; la del parcial muestra «≥ 10» en Hidratos (y su porcentaje, si hay, con «≥»); ordenado por «más proteína», la de proteína desconocida no va primera",
+     "ok": true,
+     "detalle": {
+      "m": {
+       "enGrilla": true,
+       "tarjeta": "🍲 $500 /porción QA23F qa23f-fm10 g prot · 100 kcal",
+       "ficha": "🍲 ‹ QA23F qa23f-fm 🍽 1 porciónAlmuerzo Por porción 100 Calorías 4% del día10g Proteína 11% del día— Hidratos sin dato— Grasas sin dato A algún ingrediente le faltan datos: «≥» es un mínimo y «—» no se sabe. ⚪ Sin sellos en lo revisado · azúcares y grasas saturadas y sodio sin dato. Sin dato de azúcares y grasas saturadas y sodio en: Arroz. Referencia por 100 g del plato con los límites de la Ley 20.606 para envases (la ley no se aplica a lo casero). 💰 $500 /porción · precio online sin tarjeta ＋ Agregar a mis recetas Ingredientes −1+ Para 1 porción Arroz100 g Preparación Servir. ＋ Agregar a mis recetas",
+       "fm": {
+        "kcal": {
+         "v": "100",
+         "p": "4% del día"
+        },
+        "prot": {
+         "v": "10g",
+         "p": "11% del día"
+        },
+        "carb": {
+         "v": "—",
+         "p": "sin dato"
+        },
+        "gras": {
+         "v": "—",
+         "p": "sin dato"
+        }
+       }
+      },
+      "kp": {
+       "enGrilla": true,
+       "tarjeta": "🍲 $500 /porción QA23F qa23f-fkpproteína sin dato · 100 kcal",
+       "ficha": "🍲 ‹ QA23F qa23f-fkp 🍽 1 porciónAlmuerzo Por porción 100 Calorías 4% del día— Proteína sin dato20g Hidratos 6% del día1g Grasas 2% del día A algún ingrediente le faltan datos: «≥» es un mínimo y «—» no se sabe. ⚪ Sin sellos en lo revisado · azúcares y sodio sin dato. Sin dato de azúcares y sodio en: Kcal sí prot no QA. Referencia por 100 g del plato con los límites de la Ley 20.606 para envases (la ley no se aplica a lo casero). 💰 $500 /porción · precio online sin tarjeta ＋ Agregar a mis recetas Ingredientes −1+ Para 1 porción Kcal sí prot no QA100 g Preparación Servir. ＋ Agregar a mis recetas",
+       "fm": {
+        "kcal": {
+         "v": "100",
+         "p": "4% del día"
+        },
+        "prot": {
+         "v": "—",
+         "p": "sin dato"
+        },
+        "carb": {
+         "v": "20g",
+         "p": "6% del día"
+        },
+        "gras": {
+         "v": "1g",
+         "p": "2% del día"
+        }
+       }
+      },
+      "par": {
+       "enGrilla": true,
+       "tarjeta": "🍲 $500 /porción QA23F qa23f-fpar10 g prot · 100 kcal",
+       "ficha": "🍲 ‹ QA23F qa23f-fpar 🍽 1 porciónAlmuerzo Por porción 100 Calorías 4% del día10g Proteína 11% del día≥ 10g Hidratos ≥ 3% del día≥ 1g Grasas ≥ 1% del día A algún ingrediente le faltan datos: «≥» es un mínimo y «—» no se sabe. ⚪ Sin sellos en lo revisado · azúcares y grasas saturadas y sodio sin dato. Sin dato de azúcares y grasas saturadas y sodio en: Completo QA, Arroz. Referencia por 100 g del plato con los límites de la Ley 20.606 para envases (la ley no se aplica a lo casero). 💰 $500 /porción · precio online sin tarjeta ＋ Agregar a mis recetas Ingredientes −1+ Para 1 porción Completo QA50 gArroz50 g Preparación Servir. ＋ Agregar a mis recetas",
+       "fm": {
+        "kcal": {
+         "v": "100",
+         "p": "4% del día"
+        },
+        "prot": {
+         "v": "10g",
+         "p": "11% del día"
+        },
+        "carb": {
+         "v": "≥ 10g",
+         "p": "≥ 3% del día"
+        },
+        "gras": {
+         "v": "≥ 1g",
+         "p": "≥ 1% del día"
+        }
+       }
+      },
+      "orden": [
+       "qa23f-fm",
+       "qa23f-fpar",
+       "qa23f-fkp"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.F9d (R23-AUD-09, Mis recetas) receta propia de 100 g de un alimento con kcal 100 y proteína 10 pero hidratos y grasas DESCONOCIDOS: en su ficha Hidratos y Grasas dicen «—» (sin «≥ 0» ni porcentaje); Calorías 100 y Proteína 10",
+     "ok": true,
+     "detalle": {
+      "kcal": {
+       "v": "100",
+       "p": "4% del día"
+      },
+      "prot": {
+       "v": "10g",
+       "p": "11% del día"
+      },
+      "carb": {
+       "v": "—",
+       "p": "sin dato"
+      },
+      "gras": {
+       "v": "—",
+       "p": "sin dato"
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.F9e (R23-AUD-09, Diario — control, ya lo hacía) el diario del día con 100 g de ese alimento: Carbohidratos y Grasas «sin dato»; Calorías 100 y Proteínas 10",
+     "ok": true,
+     "detalle": {
+      "carb": "sin dato / 337 g ",
+      "gras": "sin dato / 64 g ",
+      "kcal": "100 / 2295 kcal "
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.F9f (R23-AUD-09, Inicio) el círculo de Carbohidratos con lo comido hoy (hidratos desconocidos) no muestra «≥ 0» ni «te quedan … g» como si se supiera: muestra «sin dato»; el de Calorías sí muestra 100",
+     "ok": true,
+     "detalle": {
+      "grande": "🍚 sin dato de 337 g sin dato: falta el de algún alimento",
+      "chicos": [
+       "🔥 100/2295 Calorías",
+       "💪 10/94 Proteína",
+       "🏃 0 Movimiento"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.F9g (R23-AUD-09, informe) el informe semanal con esa receta planificada NO muestra el reparto de calorías («Proteína 100 %, carbohidratos 0 %, grasa 0 %»): dice que falta el dato",
+     "ok": true,
+     "detalle": {
+      "reparto": "De dónde vienen las calorías No muestro el reparto: falta el dato de hidratos y grasas de algún alimento (con un dato que falta, los porcentajes no suman lo real). Grupos de alimentos Verd",
+      "pct": false
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.F9h (R23-AUD-09, menú de menor costo, motor) armaMenuBarato con un producto de arroz SIN dato de grasas ni hidratos (y leche y lentejas completas): el menú dice qué dimensión es un mínimo (falta incluye gras y carb) y el texto de la tarjeta no da «X g de grasa» ni «X g de carbohidratos» como exactos",
+     "ok": true,
+     "detalle": {
+      "falta": [
+       "gras",
+       "carb"
+      ],
+      "gras": 26.666666666666682,
+      "carb": 75,
+      "texto": "1195 kcal · 45 g de proteína · ≥ 27 g de grasa (falta el dato de algún producto) · ≥ 75 g de carbohidratos (falta el dato de algún producto) · 16 g de fibra",
+      "usaArroz": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.F9j (R23-AUD-09, menú de menor costo, interfaz real) se abre el diálogo REAL «Menú simple de menor costo» con los precios de supermercado de prueba con TODOS los productos sin dato de hidratos y las verduras (zanahoria, cebolla, tomate: el menú siempre usa 300 g) sin dato de grasas: el texto «Al día» no da «X g de grasa» ni «X g de carbohidratos» como exactos",
+     "ok": true,
+     "detalle": {
+      "hayMenu": true,
+      "usaVerd": true,
+      "al": "Al día$2.344 2345 kcal · 94 g de proteína · ≥ 51 g de grasa (falta el dato de algún producto) · carbohidratos sin dato · 46 g de fibra Semana (7 días)$16.408 Mes (30 días)$70.318 Primera compra (envases enteros; lo que sobra queda para la otra semana)$27.805 \ud83d"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12.F9i (R23-AUD-09, perfil protegido) con un perfil protegido (14 años) la ficha de Explorar del montaje del auditor no muestra metas ni porcentajes («% del día») en ninguna dimensión",
+     "ok": true,
+     "detalle": {
+      "seguro": true,
+      "pct": false,
+      "fm": {
+       "kcal": {
+        "v": "100",
+        "p": ""
+       },
+       "prot": {
+        "v": "10g",
+        "p": ""
+       },
+       "carb": {
+        "v": "—",
+        "p": "sin dato"
+       },
+       "gras": {
+        "v": "—",
+        "p": "sin dato"
+       }
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD12F sin errores de página (higiene: no cierra ningún hallazgo)",
+     "ok": true,
+     "clase": "PASS",
+     "detalle": []
+    }
+   ],
+   "ms": 2588
+  }
+ ]
+}
