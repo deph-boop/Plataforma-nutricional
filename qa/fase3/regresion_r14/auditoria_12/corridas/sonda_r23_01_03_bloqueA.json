@@ -1,0 +1,556 @@
+{
+ "ronda": 14,
+ "auditoria": "auditoría independiente de la ronda 13 del PR #4 (1ca00aa + 5f4ea17), R13-AUD-01 … R13-AUD-10",
+ "app": "app",
+ "app_es_repo": true,
+ "html_sha256": "deb84f8d80e6d50384565d324192edde189756d06826c1f5963fb00fd7ee5609",
+ "html_bytes": 1325396,
+ "sw_sha256": "9ad377e0c08be7d5092a01854ae51cfc2889d2d950f91203cdaeaf89bf3d2198",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "deb84f8d80e6d50384565d324192edde189756d06826c1f5963fb00fd7ee5609"
+  },
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "commit_repo": "af77c990e0533fe88fc4375916ad7fb6dc7bd7d9",
+ "html_igual_a_commit": false,
+ "worker": {
+  "archivo": "worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "copia externa (ver archivo)"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda14.mjs",
+   "sha256": "85efb28656184ef5656df9f73ba8eee719ac2e9b54f5774a8d545a2d8d46b289"
+  },
+  {
+   "archivo": "qa/fase3/r14/01_seguridad.mjs",
+   "sha256": "813e420f34fb1db97c2a2b4b57a91f068e76def45819e302dab5b58b9c40555e"
+  },
+  {
+   "archivo": "qa/fase3/r14/02_alcance.mjs",
+   "sha256": "afba8537cda9fb085a93c174a7f61a6ec4cf59fdfd71149d20a243369bd18afc"
+  },
+  {
+   "archivo": "qa/fase3/r14/03_inventario.mjs",
+   "sha256": "e8d519379c03a67cc51837fdbbdaeea22551be1032367be496f7b46d9b1b9e12"
+  },
+  {
+   "archivo": "qa/fase3/r14/04_planificador.mjs",
+   "sha256": "0c0741b5c0bb41f85c9af29d65e20e2d685e33403208054f85e87db3635cce08"
+  },
+  {
+   "archivo": "qa/fase3/r14/05_persistencia.mjs",
+   "sha256": "b8d4182b7e347bbb1b864777bd0696c3bc19e71c7aa983005dcbc6a60869f04f"
+  },
+  {
+   "archivo": "qa/fase3/r14/06_textos.mjs",
+   "sha256": "12435e30bb5542b9a3f75dc35d6b9755bdabbb49de5fb5a3c266656e5e3f5952"
+  },
+  {
+   "archivo": "qa/fase3/r14/07_auditoria.mjs",
+   "sha256": "d5de44034eaf9c75e0080d47ed6cd2c5321d06d47bd86e22ef67bf07a2432484"
+  },
+  {
+   "archivo": "qa/fase3/r14/08_auditoria2.mjs",
+   "sha256": "36a1923467c79680c5c3b171060d27e0168bbc3e1917ad6d15ec4aef2ccd8e92"
+  },
+  {
+   "archivo": "qa/fase3/r14/09_auditoria3.mjs",
+   "sha256": "2a7a5e36e7842ff634615c57cf006815e0292e587a69caa55e3879bec658c940"
+  },
+  {
+   "archivo": "qa/fase3/r14/10_auditoria4.mjs",
+   "sha256": "ba147d0b85d6bf36aac9d65e307335100b716d1a3d49be67fc22a376ea1e5882"
+  },
+  {
+   "archivo": "qa/fase3/r14/11_auditoria5.mjs",
+   "sha256": "7c2f64becdd79a1809add0d244301bf0500ceb4e4f15bd3fb749bd9ac86cd400"
+  },
+  {
+   "archivo": "qa/fase3/r14/12_auditoria6.mjs",
+   "sha256": "e6b8936ef024f5b59f8230c4aabcc61c69f5c4c748c985f2c8df6ddad2c9c35d"
+  },
+  {
+   "archivo": "qa/fase3/r14/13_auditoria6d.mjs",
+   "sha256": "92dd0283aa66a016c72b111e48e9ce07c581e99bee897d38ddbe4ca31522dcbb"
+  },
+  {
+   "archivo": "qa/fase3/r14/14_auditoria6f.mjs",
+   "sha256": "9e9ebe93976536134f3565b4f32f4165c75ef79b6345fa4ef92e5619824a19b1"
+  },
+  {
+   "archivo": "qa/fase3/r14/15_auditoria6g.mjs",
+   "sha256": "dadbabd799453fdbbb85db08043585c96de9aa3e318bb361127189bb0a728236"
+  },
+  {
+   "archivo": "qa/fase3/r14/16_auditoria6h.mjs",
+   "sha256": "c3c7be704459673cddf027ebc474ced1e7be01bc8f80e296321455a67098e236"
+  },
+  {
+   "archivo": "qa/fase3/r14/17_auditoria7a.mjs",
+   "sha256": "6094bdcae822dba0c8f48e8fdfde881f3e61734eeb47ee38a9e8f811182c5b53"
+  },
+  {
+   "archivo": "qa/fase3/r14/18_auditoria7bc.mjs",
+   "sha256": "a89e573cb7135580f302b252298e3990a031db6f8988b7ee1fc882ce7d52ae4f"
+  },
+  {
+   "archivo": "qa/fase3/r14/19_auditoria7fg.mjs",
+   "sha256": "4c9c41b3af3f3f338d7ea61949ee95dce65482207d3c5940c7e46792618cceb8"
+  },
+  {
+   "archivo": "qa/fase3/r14/20_auditoria7d.mjs",
+   "sha256": "38210f54516dcf34f091043c5a2bc967dd9e08662cf8c8552a459819ed03eda6"
+  },
+  {
+   "archivo": "qa/fase3/r14/21_auditoria9a.mjs",
+   "sha256": "d7620a1327f9655f573e6505aece7e368947f89572ab4f31d6729bbbba79a74f"
+  },
+  {
+   "archivo": "qa/fase3/r14/22_auditoria9b.mjs",
+   "sha256": "daec94c86e3ca26442adb6f90deef97a54375ac9f53475b3699f9b9a5d1f3031"
+  },
+  {
+   "archivo": "qa/fase3/r14/23_auditoria9c.mjs",
+   "sha256": "e05f56b34c2d5fd9ac271f935fbf24cb0a87b05866ac66adde6d9523fbf1dea0"
+  },
+  {
+   "archivo": "qa/fase3/r14/24_auditoria9d.mjs",
+   "sha256": "56c9384935324b82f3d87701ae374c35923d51162409549994051ef72648d123"
+  },
+  {
+   "archivo": "qa/fase3/r14/25_auditoria9e.mjs",
+   "sha256": "02e49ac819425a04f7d74d1bc29199423c885c14bd9ca72b1644d6a69b743830"
+  },
+  {
+   "archivo": "qa/fase3/r14/26_auditoria10a.mjs",
+   "sha256": "e4ab4da13e19822f6e20c6c0e83d2c5ed4e5e38ff61cb6f89e6437dea019db6f"
+  },
+  {
+   "archivo": "qa/fase3/r14/27_auditoria10b.mjs",
+   "sha256": "892de54ccfc2c5be51d000a617ea5f5ec5729c5fb64afa79b4fb6af042e0ff7e"
+  },
+  {
+   "archivo": "qa/fase3/r14/28_auditoria10c.mjs",
+   "sha256": "6987ee2b71bfd66255d61a60f2b27fb583c5129218f6b18ba0edbaa73163f08a"
+  },
+  {
+   "archivo": "qa/fase3/r14/29_auditoria10d.mjs",
+   "sha256": "15eeab2e3082e447192c28b626f404a8a1a689be15241edaeab16e38d32a966c"
+  },
+  {
+   "archivo": "qa/fase3/r14/30_auditoria10e.mjs",
+   "sha256": "f08802225cab251cc59f81d1c0a3486aeb45396a8d923b8b9dfa105ee4432126"
+  },
+  {
+   "archivo": "qa/fase3/r14/31_auditoria10f.mjs",
+   "sha256": "e85f2a409ea94b77e084068e48d5e702d23a24c6f077de205835cf8161c64110"
+  },
+  {
+   "archivo": "qa/fase3/r14/32_auditoria10g.mjs",
+   "sha256": "e171f92a6e065b9152270f4dc5cdb0840c630b43e7dbaa4ba32aacfc828c5a9a"
+  },
+  {
+   "archivo": "qa/fase3/r14/33_auditoria10h.mjs",
+   "sha256": "7964d4faf6bb228dbb0f936870959b0169432272d238299b4abf6e5a79a6171e"
+  },
+  {
+   "archivo": "qa/fase3/r14/34_auditoria10i.mjs",
+   "sha256": "5663e93eacfd46c96c60289482f58372d2fb0b6808227e44aa3451040585eaeb"
+  },
+  {
+   "archivo": "qa/fase3/r14/35_auditoria11a.mjs",
+   "sha256": "1855f86174c571fbaa2ba2e44f149b33427402b07bdbe7aebd26bf0a4e28c92b"
+  },
+  {
+   "archivo": "qa/fase3/r14/36_auditoria11b.mjs",
+   "sha256": "4f740e33cd6ccb18af4ae97f0ab268e6a30c44292cef4e7b6a4a752a3b863df8"
+  },
+  {
+   "archivo": "qa/fase3/r14/37_auditoria11c.mjs",
+   "sha256": "bb549d2504a9f4fd9cf037786ddaac782189ebc8be6c446c72e0b78cab131ad5"
+  },
+  {
+   "archivo": "qa/fase3/r14/38_auditoria11d.mjs",
+   "sha256": "83838ee81abe90f1ae6860702d26a9afc3aee283e85c2e316ff24275ab8de846"
+  },
+  {
+   "archivo": "qa/fase3/r14/39_auditoria11e.mjs",
+   "sha256": "07b5c6d4cc12fff74cecb1455270f2d7da6b2ae7d645cbb904eebb9d0bce4ae0"
+  },
+  {
+   "archivo": "qa/fase3/r14/40_auditoria12a.mjs",
+   "sha256": "60f16eb8b9f0719439fb2a97d66fc1cddd372fe2963084ad466e607d94705fb3"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5796",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-31T13:59:42.091Z",
+  "fin": "2026-12-31T13:59:42.498Z"
+ },
+ "resumen": {
+  "PASS": 1
+ },
+ "comprobaciones": {
+  "total": 1,
+  "PASS": 1
+ },
+ "grupos": [
+  {
+   "id": "SONDA",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "sonda",
+     "ok": true,
+     "detalle": {
+      "r": {
+       "filas": [
+        {
+         "hallazgo": "R23-01",
+         "alergia": "leche",
+         "nombre": "Crema de zanahoria",
+         "pasos": [
+          "Cocina la zanahoria.",
+          "No agregues leche porque ya la echaste."
+         ],
+         "esperado": "D",
+         "estado": "desconocido",
+         "motivo": "receta que se contradice: los pasos agregan leche («No agregues leche porque ya la echaste.») y no está en los ingredientes; corrige la rece",
+         "igual": true
+        },
+        {
+         "hallazgo": "R23-01",
+         "alergia": "leche",
+         "nombre": "Crema de zanahoria",
+         "pasos": [
+          "Cocina la zanahoria.",
+          "No hace falta agregar leche."
+         ],
+         "esperado": "D",
+         "estado": "desconocido",
+         "motivo": "receta que se contradice: los pasos agregan leche («No hace falta agregar leche.») y no está en los ingredientes; corrige la receta",
+         "igual": true
+        },
+        {
+         "hallazgo": "R23-01",
+         "alergia": "leche",
+         "nombre": "Crema de zanahoria",
+         "pasos": [
+          "Cocina la zanahoria.",
+          "No añadas leche porque la incorporaste antes"
+         ],
+         "esperado": "D",
+         "estado": "desconocido",
+         "motivo": "receta que se contradice: los pasos agregan leche («No añadas leche porque la incorporaste antes») y no está en los ingredientes; corrige la",
+         "igual": true
+        },
+        {
+         "hallazgo": "R23-01",
+         "alergia": "leche",
+         "nombre": "Crema de zanahoria",
+         "pasos": [
+          "Cocina la zanahoria.",
+          "No agregues más leche"
+         ],
+         "esperado": "D",
+         "estado": "desconocido",
+         "motivo": "receta que se contradice: los pasos agregan leche («No agregues más leche») y no está en los ingredientes; corrige la receta",
+         "igual": true
+        },
+        {
+         "hallazgo": "R23-01",
+         "alergia": "leche",
+         "nombre": "Crema de zanahoria",
+         "pasos": [
+          "Cocina la zanahoria.",
+          "No agregues leche todavía"
+         ],
+         "esperado": "D",
+         "estado": "desconocido",
+         "motivo": "receta que se contradice: los pasos agregan leche («No agregues leche todavía») y no está en los ingredientes; corrige la receta",
+         "igual": true
+        },
+        {
+         "hallazgo": "R23-01",
+         "alergia": "leche",
+         "nombre": "Crema de zanahoria",
+         "pasos": [
+          "Cocina la zanahoria.",
+          "Es opcional agregar leche"
+         ],
+         "esperado": "D",
+         "estado": "desconocido",
+         "motivo": "receta que se contradice: los pasos agregan leche («Es opcional agregar leche») y no está en los ingredientes; corrige la receta",
+         "igual": true
+        },
+        {
+         "hallazgo": "R23-01",
+         "alergia": "leche",
+         "nombre": "Crema de zanahoria",
+         "pasos": [
+          "Cocina la zanahoria.",
+          "No agregues leche; vierte crema"
+         ],
+         "esperado": "D",
+         "estado": "desconocido",
+         "motivo": "receta que se contradice: los pasos agregan leche («No agregues leche; vierte crema») y no está en los ingredientes; corrige la receta",
+         "igual": true
+        },
+        {
+         "hallazgo": "R23-01",
+         "alergia": "leche",
+         "nombre": "Crema de zanahoria",
+         "pasos": [
+          "Cocina la zanahoria.",
+          "No agregar leche."
+         ],
+         "esperado": "C",
+         "estado": "compatible",
+         "motivo": "",
+         "igual": true
+        },
+        {
+         "hallazgo": "R23-01",
+         "alergia": "leche",
+         "nombre": "Crema de zanahoria",
+         "pasos": [
+          "Cocina la zanahoria.",
+          "Agrega agua."
+         ],
+         "esperado": "C",
+         "estado": "compatible",
+         "motivo": "",
+         "igual": true
+        },
+        {
+         "hallazgo": "R23-01",
+         "alergia": "leche",
+         "nombre": "Crema de zanahoria",
+         "pasos": [
+          "Cocina la zanahoria.",
+          "No uses leche; incorpora agua."
+         ],
+         "esperado": "C",
+         "estado": "compatible",
+         "motivo": "",
+         "igual": true
+        },
+        {
+         "hallazgo": "R23-01",
+         "alergia": "leche",
+         "nombre": "Crema de zanahoria",
+         "pasos": [
+          "Cocina la zanahoria.",
+          "Tritura hasta formar una crema espesa"
+         ],
+         "esperado": "C",
+         "estado": "compatible",
+         "motivo": "",
+         "igual": true
+        },
+        {
+         "hallazgo": "R23-02",
+         "alergia": "leche",
+         "nombre": "Arroz con leche de coco",
+         "pasos": [
+          "Agrega leche de coco."
+         ],
+         "esperado": "D",
+         "estado": "desconocido",
+         "motivo": "receta que se contradice: los pasos agregan leche («Agrega leche de coco.») y no está en los ingredientes; corrige la receta",
+         "igual": true
+        },
+        {
+         "hallazgo": "R23-02",
+         "alergia": "leche",
+         "nombre": "Arroz blanco",
+         "pasos": [
+          "Agrega leche de coco."
+         ],
+         "esperado": "D",
+         "estado": "desconocido",
+         "motivo": "receta que se contradice: los pasos agregan leche («Agrega leche de coco.») y no está en los ingredientes; corrige la receta",
+         "igual": true
+        },
+        {
+         "hallazgo": "R23-03",
+         "alergia": "trigo+leche",
+         "nombre": "Choclo QA22",
+         "pasos": [
+          "Agrega choclo cremoso."
+         ],
+         "esperado": "D",
+         "estado": "desconocido",
+         "motivo": "los pasos usan «choclo cremoso», que no está en los ingredientes («Agrega choclo cremoso.»): no se sabe qué lleva; anótalo en los ingredient",
+         "igual": true
+        },
+        {
+         "hallazgo": "R23-03",
+         "alergia": "trigo+leche",
+         "nombre": "Choclo QA22",
+         "pasos": [
+          "Agrega pasta de choclo."
+         ],
+         "esperado": "D",
+         "estado": "desconocido",
+         "motivo": "receta que se contradice: los pasos agregan trigo («Agrega pasta de choclo.») y no está en los ingredientes; corrige la receta",
+         "igual": true
+        },
+        {
+         "hallazgo": "R23-03",
+         "alergia": "trigo+leche",
+         "nombre": "Choclo QA22",
+         "pasos": [
+          "Agrega la pasta de choclo."
+         ],
+         "esperado": "D",
+         "estado": "desconocido",
+         "motivo": "receta que se contradice: los pasos agregan trigo («Agrega la pasta de choclo.») y no está en los ingredientes; corrige la receta",
+         "igual": true
+        },
+        {
+         "hallazgo": "R23-03",
+         "alergia": "trigo+leche",
+         "nombre": "Choclo QA22",
+         "pasos": [
+          "Añade la harina de choclo."
+         ],
+         "esperado": "D",
+         "estado": "desconocido",
+         "motivo": "receta que se contradice: los pasos agregan trigo («Añade la harina de choclo.») y no está en los ingredientes; corrige la receta",
+         "igual": true
+        },
+        {
+         "hallazgo": "R23-03",
+         "alergia": "trigo+leche",
+         "nombre": "Choclo QA22",
+         "pasos": [
+          "Cubre con la pasta de choclo."
+         ],
+         "esperado": "D",
+         "estado": "desconocido",
+         "motivo": "receta que se contradice: los pasos agregan trigo («Cubre con la pasta de choclo.») y no está en los ingredientes; corrige la receta",
+         "igual": true
+        },
+        {
+         "hallazgo": "R23-03",
+         "alergia": "trigo+leche",
+         "nombre": "Choclo QA22",
+         "pasos": [
+          "Añade la harina de choclo que compraste"
+         ],
+         "esperado": "D",
+         "estado": "desconocido",
+         "motivo": "receta que se contradice: los pasos agregan trigo («Añade la harina de choclo que compraste») y no está en los ingredientes; corrige la rece",
+         "igual": true
+        },
+        {
+         "hallazgo": "R23-03",
+         "alergia": "trigo+leche",
+         "nombre": "Choclo QA22",
+         "pasos": [
+          "Abre el tarro de choclo cremoso y agrégalo"
+         ],
+         "esperado": "D",
+         "estado": "desconocido",
+         "motivo": "los pasos tienen una instrucción incompleta («Abre el tarro de choclo cremoso y agrégalo»): agrega algo sin decir qué; no se puede confirmar",
+         "igual": true
+        },
+        {
+         "hallazgo": "R23-03",
+         "alergia": "trigo+leche",
+         "nombre": "Choclo QA22",
+         "pasos": [
+          "Vierte esta pasta de choclo"
+         ],
+         "esperado": "D",
+         "estado": "desconocido",
+         "motivo": "receta que se contradice: los pasos agregan trigo («Vierte esta pasta de choclo») y no está en los ingredientes; corrige la receta",
+         "igual": true
+        },
+        {
+         "hallazgo": "R23-03",
+         "alergia": "trigo+leche",
+         "nombre": "Choclo QA22",
+         "pasos": [
+          "Muele el choclo hasta formar una pasta de choclo."
+         ],
+         "esperado": "C",
+         "estado": "compatible",
+         "motivo": "",
+         "igual": true
+        },
+        {
+         "hallazgo": "R23-03",
+         "alergia": "trigo+leche",
+         "nombre": "Choclo QA22",
+         "pasos": [
+          "Muele el choclo hasta formar una pasta de choclo.",
+          "Cubre con la pasta de choclo"
+         ],
+         "esperado": "C",
+         "estado": "compatible",
+         "motivo": "",
+         "igual": true
+        }
+       ],
+       "resumen": {
+        "total": 23,
+        "comoEsperado": 23,
+        "distintos": []
+       }
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    }
+   ],
+   "ms": 351
+  }
+ ]
+}
