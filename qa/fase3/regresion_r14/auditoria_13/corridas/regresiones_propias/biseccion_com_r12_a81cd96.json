@@ -1,0 +1,1937 @@
+{
+ "ronda": 12,
+ "auditoria": "11.ª auditoría independiente del PR #4 (4bcb714 + a57138e), R11-01 … R11-10",
+ "app": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/r24/bis/a81cd96/app",
+ "app_es_repo": false,
+ "html_sha256": "255559358ed59cea69024129e07e397f28607e617f7314e1275b7566c4085f31",
+ "html_bytes": 1380073,
+ "sw_sha256": "5308563abc264372a5a45e9b14a79dfea7aa5dfeb44e8306b12f15d67226ee89",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "255559358ed59cea69024129e07e397f28607e617f7314e1275b7566c4085f31"
+  },
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/fotos_propias/min/carbonada.jpg",
+   "sha256": "5e0c80521e017eff4e183839f0194335345308e8da03270c40b92665844e8f37"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  }
+ ],
+ "commit_repo": "c2a8c35398c3034036b5dfef588f1a9c7db5dd93",
+ "html_igual_a_commit": true,
+ "worker": {
+  "archivo": "worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "copia externa (ver archivo)"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda12.mjs",
+   "sha256": "8bac1a19d011eacb39a8e09ed88ade0672b27af786c042e586dc8dc8227b63ac"
+  },
+  {
+   "archivo": "qa/fase3/r12/01_finanzas.mjs",
+   "sha256": "7c327c63a657d05190c584bdd53c6b65f4165eca75b2635a0f62416faa3842e9"
+  },
+  {
+   "archivo": "qa/fase3/r12/02_etiquetas.mjs",
+   "sha256": "610d9c50a0344fad96e66d4a0d5f1fc145514157dbe5e82780e5fb4d80ee4f2e"
+  },
+  {
+   "archivo": "qa/fase3/r12/03_privacidad.mjs",
+   "sha256": "406a3d16857c6ed3fb24e494972b8d35b3a686c2a9b66d8cb45a75383d278823"
+  },
+  {
+   "archivo": "qa/fase3/r12/04_pendientes.mjs",
+   "sha256": "84909db32c40e1119b04cd82e60d003d9c8c940222a1912965329f5d2eb25f22"
+  },
+  {
+   "archivo": "qa/fase3/r12/05_compras.mjs",
+   "sha256": "f75a977becdf7576e490733b0da8ed3dd4afbea13b2a7b2c836bc0595cee5608"
+  },
+  {
+   "archivo": "qa/fase3/r12/06_planificador.mjs",
+   "sha256": "214f43dec5f9e5b8e7e6f7e44cadc119d974cbcad0b63b941f1f7478975771bb"
+  },
+  {
+   "archivo": "qa/fase3/r12/07_eliminados.mjs",
+   "sha256": "bb2536a20a89494c8d839fc699c7740bda64a1a8f280a60586a234fab70c0519"
+  },
+  {
+   "archivo": "qa/fase3/r12/08_versiones.mjs",
+   "sha256": "532512bf64b21c391d785875477bcc7456bcdf72830cf3f349b73874b86ac78e"
+  },
+  {
+   "archivo": "qa/fase3/r12/09_perfiles.mjs",
+   "sha256": "4689ac284058cdd7b45c827c346c8b7745c153697f404ebcdda54c1c63bfa63d"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5796",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2027-01-01T22:08:58.005Z",
+  "fin": "2027-01-01T22:09:55.680Z"
+ },
+ "resumen": {
+  "FAIL": 1
+ },
+ "comprobaciones": {
+  "total": 13,
+  "PASS": 12,
+  "FAIL": 1
+ },
+ "grupos": [
+  {
+   "id": "COM-R12",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "E.1 · caso principal: receta real con arroz → marcar comprado → compromiso → exportar → desmarcar → anular → importar el respaldo antiguo: el arroz NO vuelve a estar comprado, el compromiso sigue anulado (una vez), no hay lote revivido y el arroz vuelve a la compra pendiente",
+     "ok": true,
+     "detalle": {
+      "pl": {
+       "receta": "Carbonada",
+       "arroz": "Arroz, blanco, grano medio, crudo, enriquecido"
+      },
+      "e1": {
+       "marcado": true,
+       "comps": [
+        {
+         "id": "cm-myhaedho624m390y5y2z251w1b",
+         "anulado": false,
+         "monto": 71,
+         "pagos": [],
+         "lote": "myhaedho421s2v5q34095f271a"
+        }
+       ],
+       "abiertos": 1,
+       "lotes": [
+        {
+         "id": "myhaedho421s2v5q34095f271a",
+         "cant": 38,
+         "agotado": false
+        }
+       ],
+       "stock": 38,
+       "aDespensa": "myhaedho421s2v5q34095f271a",
+       "pendiente": 13514,
+       "total": 13586,
+       "enLista": {
+        "g": 38,
+        "comprado": true
+       },
+       "gastos": [],
+       "precios": 34,
+       "preciosH": "7130b11475kql",
+       "fin": {
+        "maximo": 80000,
+        "reserva": 0,
+        "pagado": 0,
+        "pendiente": 13514,
+        "marcadoSinPago": 71,
+        "comprometido": 13585,
+        "desconocidos": 0,
+        "disponible": 79929,
+        "saldo": 66415,
+        "excesoMin": 0,
+        "reservaPct": 0,
+        "bruto": 80000,
+        "operativo": 80000,
+        "pagosConfirmados": 0,
+        "compraFutura": 13514,
+        "costosDesconocidos": 0,
+        "totalComprometido": 13585,
+        "saldoOperativo": 66415,
+        "exceso": 0,
+        "nPagos": 0,
+        "marcado": 72,
+        "compromisosDesconocidos": 0,
+        "compromisosRevision": 0,
+        "importePorRevisar": 0,
+        "porRevisar": 0,
+        "porRevisarDesconocidos": 0,
+        "nPorRevisar": 0,
+        "gastosDesconocidos": 0,
+        "gastosSinFecha": 0
+       }
+      },
+      "e2": {
+       "marcado": false,
+       "comps": [
+        {
+         "id": "cm-myhaedho624m390y5y2z251w1b",
+         "anulado": true,
+         "monto": 71,
+         "pagos": [],
+         "lote": "myhaedho421s2v5q34095f271a"
+        }
+       ],
+       "abiertos": 0,
+       "lotes": [],
+       "stock": null,
+       "aDespensa": null,
+       "pendiente": 13585,
+       "total": 13585,
+       "enLista": {
+        "g": 38,
+        "comprado": false
+       },
+       "gastos": [],
+       "precios": 34,
+       "preciosH": "7130b11475kql",
+       "fin": {
+        "maximo": 80000,
+        "reserva": 0,
+        "pagado": 0,
+        "pendiente": 13585,
+        "marcadoSinPago": 0,
+        "comprometido": 13585,
+        "desconocidos": 0,
+        "disponible": 80000,
+        "saldo": 66415,
+        "excesoMin": 0,
+        "reservaPct": 0,
+        "bruto": 80000,
+        "operativo": 80000,
+        "pagosConfirmados": 0,
+        "compraFutura": 13585,
+        "costosDesconocidos": 0,
+        "totalComprometido": 13585,
+        "saldoOperativo": 66415,
+        "exceso": 0,
+        "nPagos": 0,
+        "marcado": 0,
+        "compromisosDesconocidos": 0,
+        "compromisosRevision": 0,
+        "importePorRevisar": 0,
+        "porRevisar": 0,
+        "porRevisarDesconocidos": 0,
+        "nPorRevisar": 0,
+        "gastosDesconocidos": 0,
+        "gastosSinFecha": 0
+       }
+      },
+      "e3": {
+       "marcado": false,
+       "comps": [
+        {
+         "id": "cm-myhaedho624m390y5y2z251w1b",
+         "anulado": true,
+         "monto": 71,
+         "pagos": [],
+         "lote": "myhaedho421s2v5q34095f271a"
+        }
+       ],
+       "abiertos": 0,
+       "lotes": [],
+       "stock": null,
+       "aDespensa": null,
+       "pendiente": 13585,
+       "total": 13585,
+       "enLista": {
+        "g": 38,
+        "comprado": false
+       },
+       "gastos": [],
+       "precios": 34,
+       "preciosH": "7130b11475kql",
+       "fin": {
+        "maximo": 80000,
+        "reserva": 0,
+        "pagado": 0,
+        "pendiente": 13585,
+        "marcadoSinPago": 0,
+        "comprometido": 13585,
+        "desconocidos": 0,
+        "disponible": 80000,
+        "saldo": 66415,
+        "excesoMin": 0,
+        "reservaPct": 0,
+        "bruto": 80000,
+        "operativo": 80000,
+        "pagosConfirmados": 0,
+        "compraFutura": 13585,
+        "costosDesconocidos": 0,
+        "totalComprometido": 13585,
+        "saldoOperativo": 66415,
+        "exceso": 0,
+        "nPagos": 0,
+        "marcado": 0,
+        "compromisosDesconocidos": 0,
+        "compromisosRevision": 0,
+        "importePorRevisar": 0,
+        "porRevisar": 0,
+        "porRevisarDesconocidos": 0,
+        "nPorRevisar": 0,
+        "gastosDesconocidos": 0,
+        "gastosSinFecha": 0
+       }
+      },
+      "igualTrasRepetir": true,
+      "igualTrasRecargar": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "E.2 · compra parcialmente CONSUMIDA después del respaldo: importar el respaldo antiguo no devuelve lo consumido al inventario",
+     "ok": true,
+     "detalle": {
+      "e1": {
+       "marcado": true,
+       "comps": [
+        {
+         "id": "cm-myhaedp95i3z1u612d1e453y1b",
+         "anulado": false,
+         "monto": 71,
+         "pagos": [],
+         "lote": "myhaedp81r6y2i1k5k3j500q1a"
+        }
+       ],
+       "abiertos": 1,
+       "lotes": [
+        {
+         "id": "myhaedp81r6y2i1k5k3j500q1a",
+         "cant": 38,
+         "agotado": false
+        }
+       ],
+       "stock": 38,
+       "aDespensa": "myhaedp81r6y2i1k5k3j500q1a",
+       "pendiente": 13514,
+       "total": 13586,
+       "enLista": {
+        "g": 38,
+        "comprado": true
+       },
+       "gastos": [],
+       "precios": 34,
+       "preciosH": "7x9v4j69x7br",
+       "fin": {
+        "maximo": 80000,
+        "reserva": 0,
+        "pagado": 0,
+        "pendiente": 13514,
+        "marcadoSinPago": 71,
+        "comprometido": 13585,
+        "desconocidos": 0,
+        "disponible": 79929,
+        "saldo": 66415,
+        "excesoMin": 0,
+        "reservaPct": 0,
+        "bruto": 80000,
+        "operativo": 80000,
+        "pagosConfirmados": 0,
+        "compraFutura": 13514,
+        "costosDesconocidos": 0,
+        "totalComprometido": 13585,
+        "saldoOperativo": 66415,
+        "exceso": 0,
+        "nPagos": 0,
+        "marcado": 72,
+        "compromisosDesconocidos": 0,
+        "compromisosRevision": 0,
+        "importePorRevisar": 0,
+        "porRevisar": 0,
+        "porRevisarDesconocidos": 0,
+        "nPorRevisar": 0,
+        "gastosDesconocidos": 0,
+        "gastosSinFecha": 0
+       }
+      },
+      "e2": {
+       "marcado": true,
+       "comps": [
+        {
+         "id": "cm-myhaedp95i3z1u612d1e453y1b",
+         "anulado": false,
+         "monto": 71,
+         "pagos": [],
+         "lote": "myhaedp81r6y2i1k5k3j500q1a"
+        }
+       ],
+       "abiertos": 1,
+       "lotes": [
+        {
+         "id": "myhaedp81r6y2i1k5k3j500q1a",
+         "cant": 0,
+         "agotado": true
+        }
+       ],
+       "stock": null,
+       "aDespensa": "myhaedp81r6y2i1k5k3j500q1a",
+       "pendiente": 13585,
+       "total": 13657,
+       "enLista": {
+        "g": 38,
+        "comprado": true
+       },
+       "gastos": [],
+       "precios": 34,
+       "preciosH": "7x9v4j69x7br",
+       "fin": {
+        "maximo": 80000,
+        "reserva": 0,
+        "pagado": 0,
+        "pendiente": 13585,
+        "marcadoSinPago": 71,
+        "comprometido": 13656,
+        "desconocidos": 0,
+        "disponible": 79929,
+        "saldo": 66344,
+        "excesoMin": 0,
+        "reservaPct": 0,
+        "bruto": 80000,
+        "operativo": 80000,
+        "pagosConfirmados": 0,
+        "compraFutura": 13585,
+        "costosDesconocidos": 0,
+        "totalComprometido": 13656,
+        "saldoOperativo": 66344,
+        "exceso": 0,
+        "nPagos": 0,
+        "marcado": 72,
+        "compromisosDesconocidos": 0,
+        "compromisosRevision": 0,
+        "importePorRevisar": 0,
+        "porRevisar": 0,
+        "porRevisarDesconocidos": 0,
+        "nPorRevisar": 0,
+        "gastosDesconocidos": 0,
+        "gastosSinFecha": 0
+       }
+      },
+      "e3": {
+       "marcado": true,
+       "comps": [
+        {
+         "id": "cm-myhaedp95i3z1u612d1e453y1b",
+         "anulado": false,
+         "monto": 71,
+         "pagos": [],
+         "lote": "myhaedp81r6y2i1k5k3j500q1a"
+        }
+       ],
+       "abiertos": 1,
+       "lotes": [
+        {
+         "id": "myhaedp81r6y2i1k5k3j500q1a",
+         "cant": 0,
+         "agotado": true
+        }
+       ],
+       "stock": null,
+       "aDespensa": "myhaedp81r6y2i1k5k3j500q1a",
+       "pendiente": 13585,
+       "total": 13657,
+       "enLista": {
+        "g": 38,
+        "comprado": true
+       },
+       "gastos": [],
+       "precios": 34,
+       "preciosH": "7x9v4j69x7br",
+       "fin": {
+        "maximo": 80000,
+        "reserva": 0,
+        "pagado": 0,
+        "pendiente": 13585,
+        "marcadoSinPago": 71,
+        "comprometido": 13656,
+        "desconocidos": 0,
+        "disponible": 79929,
+        "saldo": 66344,
+        "excesoMin": 0,
+        "reservaPct": 0,
+        "bruto": 80000,
+        "operativo": 80000,
+        "pagosConfirmados": 0,
+        "compraFutura": 13585,
+        "costosDesconocidos": 0,
+        "totalComprometido": 13656,
+        "saldoOperativo": 66344,
+        "exceso": 0,
+        "nPagos": 0,
+        "marcado": 72,
+        "compromisosDesconocidos": 0,
+        "compromisosRevision": 0,
+        "importePorRevisar": 0,
+        "porRevisar": 0,
+        "porRevisarDesconocidos": 0,
+        "nPorRevisar": 0,
+        "gastosDesconocidos": 0,
+        "gastosSinFecha": 0
+       }
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "E.2 · lote AGOTADO después del respaldo: importar el respaldo antiguo no lo vuelve a llenar",
+     "ok": true,
+     "detalle": {
+      "e2": {
+       "marcado": true,
+       "comps": [
+        {
+         "id": "cm-myhaedgl636x0h675n533w331b",
+         "anulado": false,
+         "monto": 71,
+         "pagos": [],
+         "lote": "myhaedgk2r3l0d263j473f361a"
+        }
+       ],
+       "abiertos": 1,
+       "lotes": [
+        {
+         "id": "myhaedgk2r3l0d263j473f361a",
+         "cant": 0,
+         "agotado": true
+        }
+       ],
+       "stock": null,
+       "aDespensa": "myhaedgk2r3l0d263j473f361a",
+       "pendiente": 13585,
+       "total": 13657,
+       "enLista": {
+        "g": 38,
+        "comprado": true
+       },
+       "gastos": [],
+       "precios": 34,
+       "preciosH": "q9wot11ovird9",
+       "fin": {
+        "maximo": 80000,
+        "reserva": 0,
+        "pagado": 0,
+        "pendiente": 13585,
+        "marcadoSinPago": 71,
+        "comprometido": 13656,
+        "desconocidos": 0,
+        "disponible": 79929,
+        "saldo": 66344,
+        "excesoMin": 0,
+        "reservaPct": 0,
+        "bruto": 80000,
+        "operativo": 80000,
+        "pagosConfirmados": 0,
+        "compraFutura": 13585,
+        "costosDesconocidos": 0,
+        "totalComprometido": 13656,
+        "saldoOperativo": 66344,
+        "exceso": 0,
+        "nPagos": 0,
+        "marcado": 72,
+        "compromisosDesconocidos": 0,
+        "compromisosRevision": 0,
+        "importePorRevisar": 0,
+        "porRevisar": 0,
+        "porRevisarDesconocidos": 0,
+        "nPorRevisar": 0,
+        "gastosDesconocidos": 0,
+        "gastosSinFecha": 0
+       }
+      },
+      "e3": {
+       "marcado": true,
+       "comps": [
+        {
+         "id": "cm-myhaedgl636x0h675n533w331b",
+         "anulado": false,
+         "monto": 71,
+         "pagos": [],
+         "lote": "myhaedgk2r3l0d263j473f361a"
+        }
+       ],
+       "abiertos": 1,
+       "lotes": [
+        {
+         "id": "myhaedgk2r3l0d263j473f361a",
+         "cant": 0,
+         "agotado": true
+        }
+       ],
+       "stock": null,
+       "aDespensa": "myhaedgk2r3l0d263j473f361a",
+       "pendiente": 13585,
+       "total": 13657,
+       "enLista": {
+        "g": 38,
+        "comprado": true
+       },
+       "gastos": [],
+       "precios": 34,
+       "preciosH": "q9wot11ovird9",
+       "fin": {
+        "maximo": 80000,
+        "reserva": 0,
+        "pagado": 0,
+        "pendiente": 13585,
+        "marcadoSinPago": 71,
+        "comprometido": 13656,
+        "desconocidos": 0,
+        "disponible": 79929,
+        "saldo": 66344,
+        "excesoMin": 0,
+        "reservaPct": 0,
+        "bruto": 80000,
+        "operativo": 80000,
+        "pagosConfirmados": 0,
+        "compraFutura": 13585,
+        "costosDesconocidos": 0,
+        "totalComprometido": 13656,
+        "saldoOperativo": 66344,
+        "exceso": 0,
+        "nPagos": 0,
+        "marcado": 72,
+        "compromisosDesconocidos": 0,
+        "compromisosRevision": 0,
+        "importePorRevisar": 0,
+        "porRevisar": 0,
+        "porRevisarDesconocidos": 0,
+        "nPorRevisar": 0,
+        "gastosDesconocidos": 0,
+        "gastosSinFecha": 0
+       }
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "E.2 · compra REPETIDA del mismo ingrediente (dos lotes, dos compromisos): un respaldo de antes de la segunda no la borra ni duplica la primera",
+     "ok": true,
+     "detalle": {
+      "e2": {
+       "marcado": true,
+       "comps": [
+        {
+         "id": "cm-myhaedo13c4v4z075z1j3f0c1b",
+         "anulado": false,
+         "monto": 71,
+         "pagos": [],
+         "lote": "myhaedo1664a123y3b4i1a2g1a"
+        },
+        {
+         "id": "cm-myhaedxz0u663j706q3a1u5u1d",
+         "anulado": false,
+         "monto": 71,
+         "pagos": [],
+         "lote": "myhaedxz296y2k1m2w2z546x1c"
+        }
+       ],
+       "abiertos": 2,
+       "lotes": [
+        {
+         "id": "myhaedo1664a123y3b4i1a2g1a",
+         "cant": 0,
+         "agotado": true
+        },
+        {
+         "id": "myhaedxz296y2k1m2w2z546x1c",
+         "cant": 38,
+         "agotado": false
+        }
+       ],
+       "stock": 38,
+       "aDespensa": "myhaedxz296y2k1m2w2z546x1c",
+       "pendiente": 13514,
+       "total": 13658,
+       "enLista": {
+        "g": 76,
+        "comprado": true
+       },
+       "gastos": [],
+       "precios": 34,
+       "preciosH": "48nedfls292u",
+       "fin": {
+        "maximo": 80000,
+        "reserva": 0,
+        "pagado": 0,
+        "pendiente": 13514,
+        "marcadoSinPago": 142,
+        "comprometido": 13656,
+        "desconocidos": 0,
+        "disponible": 79858,
+        "saldo": 66344,
+        "excesoMin": 0,
+        "reservaPct": 0,
+        "bruto": 80000,
+        "operativo": 80000,
+        "pagosConfirmados": 0,
+        "compraFutura": 13514,
+        "costosDesconocidos": 0,
+        "totalComprometido": 13656,
+        "saldoOperativo": 66344,
+        "exceso": 0,
+        "nPagos": 0,
+        "marcado": 144,
+        "compromisosDesconocidos": 0,
+        "compromisosRevision": 0,
+        "importePorRevisar": 0,
+        "porRevisar": 0,
+        "porRevisarDesconocidos": 0,
+        "nPorRevisar": 0,
+        "gastosDesconocidos": 0,
+        "gastosSinFecha": 0
+       }
+      },
+      "e3": {
+       "marcado": true,
+       "comps": [
+        {
+         "id": "cm-myhaedo13c4v4z075z1j3f0c1b",
+         "anulado": false,
+         "monto": 71,
+         "pagos": [],
+         "lote": "myhaedo1664a123y3b4i1a2g1a"
+        },
+        {
+         "id": "cm-myhaedxz0u663j706q3a1u5u1d",
+         "anulado": false,
+         "monto": 71,
+         "pagos": [],
+         "lote": "myhaedxz296y2k1m2w2z546x1c"
+        }
+       ],
+       "abiertos": 2,
+       "lotes": [
+        {
+         "id": "myhaedo1664a123y3b4i1a2g1a",
+         "cant": 0,
+         "agotado": true
+        },
+        {
+         "id": "myhaedxz296y2k1m2w2z546x1c",
+         "cant": 38,
+         "agotado": false
+        }
+       ],
+       "stock": 38,
+       "aDespensa": "myhaedxz296y2k1m2w2z546x1c",
+       "pendiente": 13514,
+       "total": 13658,
+       "enLista": {
+        "g": 76,
+        "comprado": true
+       },
+       "gastos": [],
+       "precios": 34,
+       "preciosH": "48nedfls292u",
+       "fin": {
+        "maximo": 80000,
+        "reserva": 0,
+        "pagado": 0,
+        "pendiente": 13514,
+        "marcadoSinPago": 142,
+        "comprometido": 13656,
+        "desconocidos": 0,
+        "disponible": 79858,
+        "saldo": 66344,
+        "excesoMin": 0,
+        "reservaPct": 0,
+        "bruto": 80000,
+        "operativo": 80000,
+        "pagosConfirmados": 0,
+        "compraFutura": 13514,
+        "costosDesconocidos": 0,
+        "totalComprometido": 13656,
+        "saldoOperativo": 66344,
+        "exceso": 0,
+        "nPagos": 0,
+        "marcado": 144,
+        "compromisosDesconocidos": 0,
+        "compromisosRevision": 0,
+        "importePorRevisar": 0,
+        "porRevisar": 0,
+        "porRevisarDesconocidos": 0,
+        "nPorRevisar": 0,
+        "gastosDesconocidos": 0,
+        "gastosSinFecha": 0
+       }
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "E.2 · PAGO PARCIAL vinculado: el respaldo antiguo (sin el pago) no borra el pago ni vuelve a cobrar lo pagado",
+     "ok": true,
+     "detalle": {
+      "e1": {
+       "marcado": true,
+       "comps": [
+        {
+         "id": "cm-myhaedmt6f1w413z2d2v574q1b",
+         "anulado": false,
+         "monto": 71,
+         "pagos": [
+          36
+         ],
+         "lote": "myhaedmt2i286p5l3s4t0f3d1a"
+        }
+       ],
+       "abiertos": 1,
+       "lotes": [
+        {
+         "id": "myhaedmt2i286p5l3s4t0f3d1a",
+         "cant": 38,
+         "agotado": false
+        }
+       ],
+       "stock": 38,
+       "aDespensa": "myhaedmt2i286p5l3s4t0f3d1a",
+       "pendiente": 13514,
+       "total": 13586,
+       "enLista": {
+        "g": 38,
+        "comprado": true
+       },
+       "gastos": [
+        {
+         "id": "myhaedvs6f531f6024671c221c",
+         "monto": 36
+        }
+       ],
+       "precios": 34,
+       "preciosH": "1r4uhx11iqx06r",
+       "fin": {
+        "maximo": 80000,
+        "reserva": 0,
+        "pagado": 36,
+        "pendiente": 13514,
+        "marcadoSinPago": 35,
+        "comprometido": 13585,
+        "desconocidos": 0,
+        "disponible": 79929,
+        "saldo": 66415,
+        "excesoMin": 0,
+        "reservaPct": 0,
+        "bruto": 80000,
+        "operativo": 80000,
+        "pagosConfirmados": 36,
+        "compraFutura": 13514,
+        "costosDesconocidos": 0,
+        "totalComprometido": 13585,
+        "saldoOperativo": 66415,
+        "exceso": 0,
+        "nPagos": 1,
+        "marcado": 72,
+        "compromisosDesconocidos": 0,
+        "compromisosRevision": 0,
+        "importePorRevisar": 0,
+        "porRevisar": 0,
+        "porRevisarDesconocidos": 0,
+        "nPorRevisar": 0,
+        "gastosDesconocidos": 0,
+        "gastosSinFecha": 0
+       }
+      },
+      "e3": {
+       "marcado": true,
+       "comps": [
+        {
+         "id": "cm-myhaedmt6f1w413z2d2v574q1b",
+         "anulado": false,
+         "monto": 71,
+         "pagos": [
+          36
+         ],
+         "lote": "myhaedmt2i286p5l3s4t0f3d1a"
+        }
+       ],
+       "abiertos": 1,
+       "lotes": [
+        {
+         "id": "myhaedmt2i286p5l3s4t0f3d1a",
+         "cant": 38,
+         "agotado": false
+        }
+       ],
+       "stock": 38,
+       "aDespensa": "myhaedmt2i286p5l3s4t0f3d1a",
+       "pendiente": 13514,
+       "total": 13586,
+       "enLista": {
+        "g": 38,
+        "comprado": true
+       },
+       "gastos": [
+        {
+         "id": "myhaedvs6f531f6024671c221c",
+         "monto": 36
+        }
+       ],
+       "precios": 34,
+       "preciosH": "1r4uhx11iqx06r",
+       "fin": {
+        "maximo": 80000,
+        "reserva": 0,
+        "pagado": 36,
+        "pendiente": 13514,
+        "marcadoSinPago": 35,
+        "comprometido": 13585,
+        "desconocidos": 0,
+        "disponible": 79929,
+        "saldo": 66415,
+        "excesoMin": 0,
+        "reservaPct": 0,
+        "bruto": 80000,
+        "operativo": 80000,
+        "pagosConfirmados": 36,
+        "compraFutura": 13514,
+        "costosDesconocidos": 0,
+        "totalComprometido": 13585,
+        "saldoOperativo": 66415,
+        "exceso": 0,
+        "nPagos": 1,
+        "marcado": 72,
+        "compromisosDesconocidos": 0,
+        "compromisosRevision": 0,
+        "importePorRevisar": 0,
+        "porRevisar": 0,
+        "porRevisarDesconocidos": 0,
+        "nPorRevisar": 0,
+        "gastosDesconocidos": 0,
+        "gastosSinFecha": 0
+       }
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "E.2 · PAGO COMPLETO, boleta ANULADA después del respaldo, importar el respaldo (boleta activa), restaurar la boleta: la anulación no se pierde, lo pagado se cuenta UNA vez y el compromiso vuelve a cubrirse al restaurar",
+     "ok": true,
+     "detalle": {
+      "monto": 71,
+      "e1": [
+       71,
+       0,
+       13585
+      ],
+      "e2": [
+       0,
+       71,
+       13585
+      ],
+      "e3": [
+       0,
+       71,
+       13585
+      ],
+      "e4": [
+       71,
+       0,
+       13585
+      ],
+      "e5": [
+       71,
+       0,
+       13585
+      ],
+      "gastosActivosTrasImportar": 0
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "E.2 · compromiso ELIMINADO aquí (lápida de la sincronización) de una compra de la lista: el respaldo antiguo no lo revive ni vuelve a marcar el arroz",
+     "ok": true,
+     "detalle": {
+      "e2": {
+       "marcado": false,
+       "comps": [],
+       "abiertos": 0,
+       "lotes": [],
+       "stock": null,
+       "aDespensa": null,
+       "pendiente": 13585,
+       "total": 13585,
+       "enLista": {
+        "g": 38,
+        "comprado": false
+       },
+       "gastos": [],
+       "precios": 34,
+       "preciosH": "o0zf81108v5f5",
+       "fin": {
+        "maximo": 80000,
+        "reserva": 0,
+        "pagado": 0,
+        "pendiente": 13585,
+        "marcadoSinPago": 0,
+        "comprometido": 13585,
+        "desconocidos": 0,
+        "disponible": 80000,
+        "saldo": 66415,
+        "excesoMin": 0,
+        "reservaPct": 0,
+        "bruto": 80000,
+        "operativo": 80000,
+        "pagosConfirmados": 0,
+        "compraFutura": 13585,
+        "costosDesconocidos": 0,
+        "totalComprometido": 13585,
+        "saldoOperativo": 66415,
+        "exceso": 0,
+        "nPagos": 0,
+        "marcado": 0,
+        "compromisosDesconocidos": 0,
+        "compromisosRevision": 0,
+        "importePorRevisar": 0,
+        "porRevisar": 0,
+        "porRevisarDesconocidos": 0,
+        "nPorRevisar": 0,
+        "gastosDesconocidos": 0,
+        "gastosSinFecha": 0
+       }
+      },
+      "e3": {
+       "marcado": false,
+       "comps": [],
+       "abiertos": 0,
+       "lotes": [],
+       "stock": null,
+       "aDespensa": null,
+       "pendiente": 13585,
+       "total": 13585,
+       "enLista": {
+        "g": 38,
+        "comprado": false
+       },
+       "gastos": [],
+       "precios": 34,
+       "preciosH": "o0zf81108v5f5",
+       "fin": {
+        "maximo": 80000,
+        "reserva": 0,
+        "pagado": 0,
+        "pendiente": 13585,
+        "marcadoSinPago": 0,
+        "comprometido": 13585,
+        "desconocidos": 0,
+        "disponible": 80000,
+        "saldo": 66415,
+        "excesoMin": 0,
+        "reservaPct": 0,
+        "bruto": 80000,
+        "operativo": 80000,
+        "pagosConfirmados": 0,
+        "compraFutura": 13585,
+        "costosDesconocidos": 0,
+        "totalComprometido": 13585,
+        "saldoOperativo": 66415,
+        "exceso": 0,
+        "nPagos": 0,
+        "marcado": 0,
+        "compromisosDesconocidos": 0,
+        "compromisosRevision": 0,
+        "importePorRevisar": 0,
+        "porRevisar": 0,
+        "porRevisarDesconocidos": 0,
+        "nPorRevisar": 0,
+        "gastosDesconocidos": 0,
+        "gastosSinFecha": 0
+       }
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "E.2 · respaldo interno («Recuperar lo que había en este equipo antes de conectarlo»): no revive una compra anulada después",
+     "ok": true,
+     "detalle": {
+      "r": {
+       "despensa": 1
+      },
+      "e2": {
+       "marcado": false,
+       "comps": [
+        {
+         "id": "cm-myhaedn7114v0r6h6c0s5v651b",
+         "anulado": true,
+         "monto": 71,
+         "pagos": [],
+         "lote": "myhaedn71v1g500o160q5y0c1a"
+        }
+       ],
+       "abiertos": 0,
+       "lotes": [],
+       "stock": null,
+       "aDespensa": null,
+       "pendiente": 13585,
+       "total": 13585,
+       "enLista": {
+        "g": 38,
+        "comprado": false
+       },
+       "gastos": [],
+       "precios": 34,
+       "preciosH": "1mbopw1yynj0v",
+       "fin": {
+        "maximo": 80000,
+        "reserva": 0,
+        "pagado": 0,
+        "pendiente": 13585,
+        "marcadoSinPago": 0,
+        "comprometido": 13585,
+        "desconocidos": 0,
+        "disponible": 80000,
+        "saldo": 66415,
+        "excesoMin": 0,
+        "reservaPct": 0,
+        "bruto": 80000,
+        "operativo": 80000,
+        "pagosConfirmados": 0,
+        "compraFutura": 13585,
+        "costosDesconocidos": 0,
+        "totalComprometido": 13585,
+        "saldoOperativo": 66415,
+        "exceso": 0,
+        "nPagos": 0,
+        "marcado": 0,
+        "compromisosDesconocidos": 0,
+        "compromisosRevision": 0,
+        "importePorRevisar": 0,
+        "porRevisar": 0,
+        "porRevisarDesconocidos": 0,
+        "nPorRevisar": 0,
+        "gastosDesconocidos": 0,
+        "gastosSinFecha": 0
+       }
+      },
+      "e3": {
+       "marcado": false,
+       "comps": [
+        {
+         "id": "cm-myhaedn7114v0r6h6c0s5v651b",
+         "anulado": true,
+         "monto": 71,
+         "pagos": [],
+         "lote": "myhaedn71v1g500o160q5y0c1a"
+        }
+       ],
+       "abiertos": 0,
+       "lotes": [],
+       "stock": null,
+       "aDespensa": null,
+       "pendiente": 13585,
+       "total": 13585,
+       "enLista": {
+        "g": 38,
+        "comprado": false
+       },
+       "gastos": [],
+       "precios": 34,
+       "preciosH": "1mbopw1yynj0v",
+       "fin": {
+        "maximo": 80000,
+        "reserva": 0,
+        "pagado": 0,
+        "pendiente": 13585,
+        "marcadoSinPago": 0,
+        "comprometido": 13585,
+        "desconocidos": 0,
+        "disponible": 80000,
+        "saldo": 66415,
+        "excesoMin": 0,
+        "reservaPct": 0,
+        "bruto": 80000,
+        "operativo": 80000,
+        "pagosConfirmados": 0,
+        "compraFutura": 13585,
+        "costosDesconocidos": 0,
+        "totalComprometido": 13585,
+        "saldoOperativo": 66415,
+        "exceso": 0,
+        "nPagos": 0,
+        "marcado": 0,
+        "compromisosDesconocidos": 0,
+        "compromisosRevision": 0,
+        "importePorRevisar": 0,
+        "porRevisar": 0,
+        "porRevisarDesconocidos": 0,
+        "nPorRevisar": 0,
+        "gastosDesconocidos": 0,
+        "gastosSinFecha": 0
+       }
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "E.2 · importación SIN CONEXIÓN y sincronización posterior; dos equipos importan versiones distintas; un TERCER equipo nuevo recibe un resultado consolidado y coherente",
+     "ok": true,
+     "detalle": {
+      "eA": {
+       "marcado": false,
+       "comps": [
+        {
+         "id": "cm-myhaeft71602083753001g4d1b",
+         "anulado": true,
+         "monto": 71,
+         "pagos": [],
+         "lote": "myhaeft7506g396c6z673l6m1a"
+        }
+       ],
+       "abiertos": 0,
+       "lotes": [],
+       "stock": null,
+       "aDespensa": null,
+       "pendiente": 13585,
+       "total": 13585,
+       "enLista": {
+        "g": 38,
+        "comprado": false
+       },
+       "gastos": [],
+       "precios": 34,
+       "preciosH": "p5w1bl145lzhc",
+       "fin": {
+        "maximo": 80000,
+        "reserva": 0,
+        "pagado": 0,
+        "pendiente": 13585,
+        "marcadoSinPago": 0,
+        "comprometido": 13585,
+        "desconocidos": 0,
+        "disponible": 80000,
+        "saldo": 66415,
+        "excesoMin": 0,
+        "reservaPct": 0,
+        "bruto": 80000,
+        "operativo": 80000,
+        "pagosConfirmados": 0,
+        "compraFutura": 13585,
+        "costosDesconocidos": 0,
+        "totalComprometido": 13585,
+        "saldoOperativo": 66415,
+        "exceso": 0,
+        "nPagos": 0,
+        "marcado": 0,
+        "compromisosDesconocidos": 0,
+        "compromisosRevision": 0,
+        "importePorRevisar": 0,
+        "porRevisar": 0,
+        "porRevisarDesconocidos": 0,
+        "nPorRevisar": 0,
+        "gastosDesconocidos": 0,
+        "gastosSinFecha": 0
+       }
+      },
+      "eB": {
+       "marcado": false,
+       "comps": [
+        {
+         "id": "cm-myhaeft71602083753001g4d1b",
+         "anulado": true,
+         "monto": 71,
+         "pagos": [],
+         "lote": "myhaeft7506g396c6z673l6m1a"
+        }
+       ],
+       "abiertos": 0,
+       "lotes": [],
+       "stock": null,
+       "aDespensa": null,
+       "pendiente": 13585,
+       "total": 13585,
+       "enLista": {
+        "g": 38,
+        "comprado": false
+       },
+       "gastos": [],
+       "precios": 34,
+       "preciosH": "p5w1bl145lzhc",
+       "fin": {
+        "maximo": 80000,
+        "reserva": 0,
+        "pagado": 0,
+        "pendiente": 13585,
+        "marcadoSinPago": 0,
+        "comprometido": 13585,
+        "desconocidos": 0,
+        "disponible": 80000,
+        "saldo": 66415,
+        "excesoMin": 0,
+        "reservaPct": 0,
+        "bruto": 80000,
+        "operativo": 80000,
+        "pagosConfirmados": 0,
+        "compraFutura": 13585,
+        "costosDesconocidos": 0,
+        "totalComprometido": 13585,
+        "saldoOperativo": 66415,
+        "exceso": 0,
+        "nPagos": 0,
+        "marcado": 0,
+        "compromisosDesconocidos": 0,
+        "compromisosRevision": 0,
+        "importePorRevisar": 0,
+        "porRevisar": 0,
+        "porRevisarDesconocidos": 0,
+        "nPorRevisar": 0,
+        "gastosDesconocidos": 0,
+        "gastosSinFecha": 0
+       }
+      },
+      "eC": {
+       "marcado": false,
+       "comps": [
+        {
+         "id": "cm-myhaeft71602083753001g4d1b",
+         "anulado": true,
+         "monto": 71,
+         "pagos": [],
+         "lote": "myhaeft7506g396c6z673l6m1a"
+        }
+       ],
+       "abiertos": 0,
+       "lotes": [],
+       "stock": null,
+       "aDespensa": null,
+       "pendiente": 13585,
+       "total": 13585,
+       "enLista": {
+        "g": 38,
+        "comprado": false
+       },
+       "gastos": [],
+       "precios": 34,
+       "preciosH": "p5w1bl145lzhc",
+       "fin": {
+        "maximo": 80000,
+        "reserva": 0,
+        "pagado": 0,
+        "pendiente": 13585,
+        "marcadoSinPago": 0,
+        "comprometido": 13585,
+        "desconocidos": 0,
+        "disponible": 80000,
+        "saldo": 66415,
+        "excesoMin": 0,
+        "reservaPct": 0,
+        "bruto": 80000,
+        "operativo": 80000,
+        "pagosConfirmados": 0,
+        "compraFutura": 13585,
+        "costosDesconocidos": 0,
+        "totalComprometido": 13585,
+        "saldoOperativo": 66415,
+        "exceso": 0,
+        "nPagos": 0,
+        "marcado": 0,
+        "compromisosDesconocidos": 0,
+        "compromisosRevision": 0,
+        "importePorRevisar": 0,
+        "porRevisar": 0,
+        "porRevisarDesconocidos": 0,
+        "nPorRevisar": 0,
+        "gastosDesconocidos": 0,
+        "gastosSinFecha": 0
+       }
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "E.2 · marca «comprado» REVIVIDA por un equipo con versión anterior y recibida por sincronización: no se cobra otra vez (marcado sin pago = 0), el arroz vuelve a la compra pendiente y no queda lote de una compra anulada",
+     "ok": true,
+     "detalle": {
+      "pendienteSinComprar": 13585,
+      "eA": {
+       "marcado": false,
+       "msp": 0,
+       "pendiente": 13585,
+       "lotes": 0
+      },
+      "eB": {
+       "marcado": false,
+       "msp": 0,
+       "pendiente": 13585,
+       "lotes": 0
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "E.2 · una versión ANTERIOR de la app, en este mismo navegador, dejó GUARDADA la marca «comprado» de una compra ya anulada: al abrir con esta versión no se cobra (marcado sin pago = 0), el arroz vuelve a la compra pendiente y no queda lote",
+     "ok": false,
+     "detalle": {
+      "pendienteSinComprar": 13585,
+      "e1": {
+       "marcado": false,
+       "abiertos": 0
+      },
+      "e2": {
+       "marcado": true,
+       "msp": 0,
+       "pendiente": 13585,
+       "lotes": 0
+      },
+      "e3": {
+       "marcado": true,
+       "msp": 0,
+       "pendiente": 13585
+      }
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "E.2 (control) · una compra marcada HOY con esta versión (compromiso abierto) se conserva al recargar: la regla no quita marcas válidas",
+     "ok": true,
+     "detalle": {
+      "e1": {
+       "marcado": true,
+       "comps": [
+        {
+         "id": "cm-myhaedjt4o5j060q5n5v2c131b",
+         "anulado": false,
+         "monto": 71,
+         "pagos": [],
+         "lote": "myhaedjt3c12315j1v5f1t2q1a"
+        }
+       ],
+       "abiertos": 1,
+       "lotes": [
+        {
+         "id": "myhaedjt3c12315j1v5f1t2q1a",
+         "cant": 38,
+         "agotado": false
+        }
+       ],
+       "stock": 38,
+       "aDespensa": "myhaedjt3c12315j1v5f1t2q1a",
+       "pendiente": 13514,
+       "total": 13586,
+       "enLista": {
+        "g": 38,
+        "comprado": true
+       },
+       "gastos": [],
+       "precios": 34,
+       "preciosH": "1hw900sbc6kkr",
+       "fin": {
+        "maximo": 80000,
+        "reserva": 0,
+        "pagado": 0,
+        "pendiente": 13514,
+        "marcadoSinPago": 71,
+        "comprometido": 13585,
+        "desconocidos": 0,
+        "disponible": 79929,
+        "saldo": 66415,
+        "excesoMin": 0,
+        "reservaPct": 0,
+        "bruto": 80000,
+        "operativo": 80000,
+        "pagosConfirmados": 0,
+        "compraFutura": 13514,
+        "costosDesconocidos": 0,
+        "totalComprometido": 13585,
+        "saldoOperativo": 66415,
+        "exceso": 0,
+        "nPagos": 0,
+        "marcado": 72,
+        "compromisosDesconocidos": 0,
+        "compromisosRevision": 0,
+        "importePorRevisar": 0,
+        "porRevisar": 0,
+        "porRevisarDesconocidos": 0,
+        "nPorRevisar": 0,
+        "gastosDesconocidos": 0,
+        "gastosSinFecha": 0
+       }
+      },
+      "e2": {
+       "marcado": true,
+       "comps": [
+        {
+         "id": "cm-myhaedjt4o5j060q5n5v2c131b",
+         "anulado": false,
+         "monto": 71,
+         "pagos": [],
+         "lote": "myhaedjt3c12315j1v5f1t2q1a"
+        }
+       ],
+       "abiertos": 1,
+       "lotes": [
+        {
+         "id": "myhaedjt3c12315j1v5f1t2q1a",
+         "cant": 38,
+         "agotado": false
+        }
+       ],
+       "stock": 38,
+       "aDespensa": "myhaedjt3c12315j1v5f1t2q1a",
+       "pendiente": 13514,
+       "total": 13586,
+       "enLista": {
+        "g": 38,
+        "comprado": true
+       },
+       "gastos": [],
+       "precios": 34,
+       "preciosH": "1hw900sbc6kkr",
+       "fin": {
+        "maximo": 80000,
+        "reserva": 0,
+        "pagado": 0,
+        "pendiente": 13514,
+        "marcadoSinPago": 71,
+        "comprometido": 13585,
+        "desconocidos": 0,
+        "disponible": 79929,
+        "saldo": 66415,
+        "excesoMin": 0,
+        "reservaPct": 0,
+        "bruto": 80000,
+        "operativo": 80000,
+        "pagosConfirmados": 0,
+        "compraFutura": 13514,
+        "costosDesconocidos": 0,
+        "totalComprometido": 13585,
+        "saldoOperativo": 66415,
+        "exceso": 0,
+        "nPagos": 0,
+        "marcado": 72,
+        "compromisosDesconocidos": 0,
+        "compromisosRevision": 0,
+        "importePorRevisar": 0,
+        "porRevisar": 0,
+        "porRevisarDesconocidos": 0,
+        "nPorRevisar": 0,
+        "gastosDesconocidos": 0,
+        "gastosSinFecha": 0
+       }
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "E.2 (control 2) · marcado, desmarcado (anulado) y después comprado con la BOLETA (conciliación): al recargar dos veces sigue comprado, con su lote y su pago, y no vuelve a la compra pendiente",
+     "ok": true,
+     "detalle": {
+      "conc": {
+       "ok": true,
+       "pagado": "compra|qa-r12-conc"
+      },
+      "pagadoTrasRecargar": "compra|qa-r12-conc",
+      "e0": {
+       "pendiente": 13585
+      },
+      "e2": {
+       "marcado": true,
+       "lotes": 1,
+       "pendiente": 13514,
+       "msp": 0
+      },
+      "e3": {
+       "marcado": true,
+       "lotes": 1,
+       "pendiente": 13514,
+       "msp": 0
+      },
+      "e4": {
+       "marcado": true,
+       "lotes": 1,
+       "pendiente": 13514
+      }
+     },
+     "clase": "PASS"
+    }
+   ],
+   "actual": {
+    "principal": {
+     "pl": {
+      "rec": "myhaed26604n311q2l0g250g0m",
+      "receta": "Carbonada",
+      "arroz": "myhaed266o4t425t0m0e4a5w0h",
+      "nombre": "Arroz, blanco, grano medio, crudo, enriquecido",
+      "enLista": true,
+      "diag": null
+     },
+     "e0": {
+      "marcado": false,
+      "comps": [],
+      "abiertos": 0,
+      "lotes": [],
+      "stock": null,
+      "aDespensa": null,
+      "pendiente": 13585,
+      "total": 13585,
+      "enLista": {
+       "g": 38,
+       "comprado": false
+      },
+      "gastos": [],
+      "precios": 34,
+      "preciosH": "7130b11475kql",
+      "fin": {
+       "maximo": 80000,
+       "reserva": 0,
+       "pagado": 0,
+       "pendiente": 13585,
+       "marcadoSinPago": 0,
+       "comprometido": 13585,
+       "desconocidos": 0,
+       "disponible": 80000,
+       "saldo": 66415,
+       "excesoMin": 0,
+       "reservaPct": 0,
+       "bruto": 80000,
+       "operativo": 80000,
+       "pagosConfirmados": 0,
+       "compraFutura": 13585,
+       "costosDesconocidos": 0,
+       "totalComprometido": 13585,
+       "saldoOperativo": 66415,
+       "exceso": 0,
+       "nPagos": 0,
+       "marcado": 0,
+       "compromisosDesconocidos": 0,
+       "compromisosRevision": 0,
+       "importePorRevisar": 0,
+       "porRevisar": 0,
+       "porRevisarDesconocidos": 0,
+       "nPorRevisar": 0,
+       "gastosDesconocidos": 0,
+       "gastosSinFecha": 0
+      }
+     },
+     "e1": {
+      "marcado": true,
+      "comps": [
+       {
+        "id": "cm-myhaedho624m390y5y2z251w1b",
+        "anulado": false,
+        "monto": 71,
+        "pagos": [],
+        "lote": "myhaedho421s2v5q34095f271a"
+       }
+      ],
+      "abiertos": 1,
+      "lotes": [
+       {
+        "id": "myhaedho421s2v5q34095f271a",
+        "cant": 38,
+        "agotado": false
+       }
+      ],
+      "stock": 38,
+      "aDespensa": "myhaedho421s2v5q34095f271a",
+      "pendiente": 13514,
+      "total": 13586,
+      "enLista": {
+       "g": 38,
+       "comprado": true
+      },
+      "gastos": [],
+      "precios": 34,
+      "preciosH": "7130b11475kql",
+      "fin": {
+       "maximo": 80000,
+       "reserva": 0,
+       "pagado": 0,
+       "pendiente": 13514,
+       "marcadoSinPago": 71,
+       "comprometido": 13585,
+       "desconocidos": 0,
+       "disponible": 79929,
+       "saldo": 66415,
+       "excesoMin": 0,
+       "reservaPct": 0,
+       "bruto": 80000,
+       "operativo": 80000,
+       "pagosConfirmados": 0,
+       "compraFutura": 13514,
+       "costosDesconocidos": 0,
+       "totalComprometido": 13585,
+       "saldoOperativo": 66415,
+       "exceso": 0,
+       "nPagos": 0,
+       "marcado": 72,
+       "compromisosDesconocidos": 0,
+       "compromisosRevision": 0,
+       "importePorRevisar": 0,
+       "porRevisar": 0,
+       "porRevisarDesconocidos": 0,
+       "nPorRevisar": 0,
+       "gastosDesconocidos": 0,
+       "gastosSinFecha": 0
+      }
+     },
+     "e2": {
+      "marcado": false,
+      "comps": [
+       {
+        "id": "cm-myhaedho624m390y5y2z251w1b",
+        "anulado": true,
+        "monto": 71,
+        "pagos": [],
+        "lote": "myhaedho421s2v5q34095f271a"
+       }
+      ],
+      "abiertos": 0,
+      "lotes": [],
+      "stock": null,
+      "aDespensa": null,
+      "pendiente": 13585,
+      "total": 13585,
+      "enLista": {
+       "g": 38,
+       "comprado": false
+      },
+      "gastos": [],
+      "precios": 34,
+      "preciosH": "7130b11475kql",
+      "fin": {
+       "maximo": 80000,
+       "reserva": 0,
+       "pagado": 0,
+       "pendiente": 13585,
+       "marcadoSinPago": 0,
+       "comprometido": 13585,
+       "desconocidos": 0,
+       "disponible": 80000,
+       "saldo": 66415,
+       "excesoMin": 0,
+       "reservaPct": 0,
+       "bruto": 80000,
+       "operativo": 80000,
+       "pagosConfirmados": 0,
+       "compraFutura": 13585,
+       "costosDesconocidos": 0,
+       "totalComprometido": 13585,
+       "saldoOperativo": 66415,
+       "exceso": 0,
+       "nPagos": 0,
+       "marcado": 0,
+       "compromisosDesconocidos": 0,
+       "compromisosRevision": 0,
+       "importePorRevisar": 0,
+       "porRevisar": 0,
+       "porRevisarDesconocidos": 0,
+       "nPorRevisar": 0,
+       "gastosDesconocidos": 0,
+       "gastosSinFecha": 0
+      }
+     },
+     "e3": {
+      "marcado": false,
+      "comps": [
+       {
+        "id": "cm-myhaedho624m390y5y2z251w1b",
+        "anulado": true,
+        "monto": 71,
+        "pagos": [],
+        "lote": "myhaedho421s2v5q34095f271a"
+       }
+      ],
+      "abiertos": 0,
+      "lotes": [],
+      "stock": null,
+      "aDespensa": null,
+      "pendiente": 13585,
+      "total": 13585,
+      "enLista": {
+       "g": 38,
+       "comprado": false
+      },
+      "gastos": [],
+      "precios": 34,
+      "preciosH": "7130b11475kql",
+      "fin": {
+       "maximo": 80000,
+       "reserva": 0,
+       "pagado": 0,
+       "pendiente": 13585,
+       "marcadoSinPago": 0,
+       "comprometido": 13585,
+       "desconocidos": 0,
+       "disponible": 80000,
+       "saldo": 66415,
+       "excesoMin": 0,
+       "reservaPct": 0,
+       "bruto": 80000,
+       "operativo": 80000,
+       "pagosConfirmados": 0,
+       "compraFutura": 13585,
+       "costosDesconocidos": 0,
+       "totalComprometido": 13585,
+       "saldoOperativo": 66415,
+       "exceso": 0,
+       "nPagos": 0,
+       "marcado": 0,
+       "compromisosDesconocidos": 0,
+       "compromisosRevision": 0,
+       "importePorRevisar": 0,
+       "porRevisar": 0,
+       "porRevisarDesconocidos": 0,
+       "nPorRevisar": 0,
+       "gastosDesconocidos": 0,
+       "gastosSinFecha": 0
+      }
+     },
+     "e4": {
+      "marcado": false,
+      "comps": [
+       {
+        "id": "cm-myhaedho624m390y5y2z251w1b",
+        "anulado": true,
+        "monto": 71,
+        "pagos": [],
+        "lote": "myhaedho421s2v5q34095f271a"
+       }
+      ],
+      "abiertos": 0,
+      "lotes": [],
+      "stock": null,
+      "aDespensa": null,
+      "pendiente": 13585,
+      "total": 13585,
+      "enLista": {
+       "g": 38,
+       "comprado": false
+      },
+      "gastos": [],
+      "precios": 34,
+      "preciosH": "7130b11475kql",
+      "fin": {
+       "maximo": 80000,
+       "reserva": 0,
+       "pagado": 0,
+       "pendiente": 13585,
+       "marcadoSinPago": 0,
+       "comprometido": 13585,
+       "desconocidos": 0,
+       "disponible": 80000,
+       "saldo": 66415,
+       "excesoMin": 0,
+       "reservaPct": 0,
+       "bruto": 80000,
+       "operativo": 80000,
+       "pagosConfirmados": 0,
+       "compraFutura": 13585,
+       "costosDesconocidos": 0,
+       "totalComprometido": 13585,
+       "saldoOperativo": 66415,
+       "exceso": 0,
+       "nPagos": 0,
+       "marcado": 0,
+       "compromisosDesconocidos": 0,
+       "compromisosRevision": 0,
+       "importePorRevisar": 0,
+       "porRevisar": 0,
+       "porRevisarDesconocidos": 0,
+       "nPorRevisar": 0,
+       "gastosDesconocidos": 0,
+       "gastosSinFecha": 0
+      }
+     },
+     "e5": {
+      "marcado": false,
+      "comps": [
+       {
+        "id": "cm-myhaedho624m390y5y2z251w1b",
+        "anulado": true,
+        "monto": 71,
+        "pagos": [],
+        "lote": "myhaedho421s2v5q34095f271a"
+       }
+      ],
+      "abiertos": 0,
+      "lotes": [],
+      "stock": null,
+      "aDespensa": null,
+      "pendiente": 13585,
+      "total": 13585,
+      "enLista": {
+       "g": 38,
+       "comprado": false
+      },
+      "gastos": [],
+      "precios": 34,
+      "preciosH": "7130b11475kql",
+      "fin": {
+       "maximo": 80000,
+       "reserva": 0,
+       "pagado": 0,
+       "pendiente": 13585,
+       "marcadoSinPago": 0,
+       "comprometido": 13585,
+       "desconocidos": 0,
+       "disponible": 80000,
+       "saldo": 66415,
+       "excesoMin": 0,
+       "reservaPct": 0,
+       "bruto": 80000,
+       "operativo": 80000,
+       "pagosConfirmados": 0,
+       "compraFutura": 13585,
+       "costosDesconocidos": 0,
+       "totalComprometido": 13585,
+       "saldoOperativo": 66415,
+       "exceso": 0,
+       "nPagos": 0,
+       "marcado": 0,
+       "compromisosDesconocidos": 0,
+       "compromisosRevision": 0,
+       "importePorRevisar": 0,
+       "porRevisar": 0,
+       "porRevisarDesconocidos": 0,
+       "nPorRevisar": 0,
+       "gastosDesconocidos": 0,
+       "gastosSinFecha": 0
+      }
+     }
+    }
+   },
+   "ms": 57586
+  }
+ ]
+}

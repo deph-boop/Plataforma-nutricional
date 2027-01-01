@@ -109,14 +109,26 @@ export default h => {
         return {libre: vuelta(false), lleno: vuelta(true)}; }`,
       r=>[r.libre, r.lleno].every(v=>v.s===false && v.regs.includes("op-roto2") && !v.regs.includes("op-roto2/s") && v.estado==="fallo"));
     await caso("AUD12.D6j (R23-AUD-06, mutante M109c) A tiene un fallo de «recetas» (rev 1) y la copia que lo cubre; mientras A limpia, otra pestaña sin espacio quita el sello y A no puede volver a escribir el registro (espacio lleno): el fallo queda en la memoria de A. Una SEGUNDA vez con la MISMA copia (pedida antes de ver eso) no suelta; una copia pedida después sí (control)",
-      `()=>{ __limpia23(); marcaFallo("recetas", {ficha:true, seq: 1, gen: DUENO, rev: 1}); const fA = fichaRecepcion(1);
+      `async ()=>{ /* auditoría 13 (R24-NEW-11): __limpia23 no conoce el DIARIO (IndexedDB, R24-AUD-06), que guarda fallos de los casos
+           anteriores de esta misma página (se midió: «recetas» rev 2 de un caso previo, que una copia rev 1 NO cubre). Se parte de un
+           diario vacío, como el caso partía de un almacenamiento limpio. */
+        if(typeof DIARIO!=="undefined"){ await DIARIO.cola; const db = await diarioAbre(); if(db) await new Promise(r=>{ const t = db.transaction("fallos", "readwrite"); t.objectStore("fallos").clear(); t.oncomplete = t.onabort = ()=>r(); }); DIARIO.cache = {}; }
+        __limpia23(); marcaFallo("recetas", {ficha:true, seq: 1, gen: DUENO, rev: 1}); const fA = fichaRecepcion(1);
         __barrera23("recetas", __otraSinEspacio23("recetas")); __lleno23(false); let s1, s2;
         try{ s1 = sueltaFallo("recetas", fA); } finally { __sinBarrera23(); }
         try{ s2 = sueltaFallo("recetas", fA); } finally { __vacio23(); }
-        const tras = {estado: estadoSeccion("recetas"), mem: (FALLO_SOLO_MEM.recetas || []).length};
-        const fB = fichaRecepcion(1); const s3 = sueltaFallo("recetas", fB); const fin = {estado: estadoSeccion("recetas"), mem: (FALLO_SOLO_MEM.recetas || []).length, regs: __regs23("recetas").length};
-        __limpia23(); delete FALLO_MEM_POR[DUENO]; cargaFallo(); return {s1, s2, tras, s3, fin}; }`,
-      r=>r.s1===false && r.s2===false && r.tras.estado==="fallo" && r.tras.mem===1 && r.s3===true && r.fin.estado!=="fallo" && r.fin.mem===0 && r.fin.regs===0);
+        /* R24-NEW-11: con el diario, A ya no borra un registro ROTO fuera de la transacción: el fallo sigue DURABLE (registro sin sello)
+           en vez de quedar solo en memoria. Lo que se exige es lo mismo: el fallo no se pierde y la sección sigue en fallo. */
+        const tras = {estado: estadoSeccion("recetas"), mem: (FALLO_SOLO_MEM.recetas || []).length, regs: __regs23("recetas").length};
+        /* auditoría 13 (R24-NEW-11): desde R24-AUD-07 un registro ROTO (sin sello) solo se suelta DENTRO de la transacción del diario
+           (asíncrona): sueltaFallo devuelve false en el instante y la sección queda en fallo HASTA que la transacción confirma. El control
+           espera esa transacción (DIARIO.cola) antes de mirar; lo esperado al final no cambia (suelta, sin memoria, sin registros). En
+           una versión sin diario (candidata) s3 es true en el instante, como antes. */
+        const fB = fichaRecepcion(1); const s3 = sueltaFallo("recetas", fB); const s3i = {estado: estadoSeccion("recetas")};
+        if(typeof DIARIO!=="undefined" && DIARIO.cola) await DIARIO.cola;
+        const fin = {estado: estadoSeccion("recetas"), mem: (FALLO_SOLO_MEM.recetas || []).length, regs: __regs23("recetas").length};
+        __limpia23(); delete FALLO_MEM_POR[DUENO]; cargaFallo(); return {s1, s2, tras, s3, s3i, diario: typeof DIARIO!=="undefined", fin}; }`,
+      r=>r.s1===false && r.s2===false && r.tras.estado==="fallo" && (r.tras.mem===1 || (r.diario && r.tras.regs >= 1)) && (r.s3===true || (r.diario && r.s3i.estado==="fallo")) && r.fin.estado!=="fallo" && r.fin.mem===0 && r.fin.regs===0);
     // ───────── R23-AUD-10 ─────────
     await caso("AUD12.D10a (R23-AUD-10, montaje del auditor) sincronización «QA» con la lápida de «i:r» (L 5), «Receta QA» por revisar; el teléfono NO deja guardar ma_8/<cuenta>/recetas: restaurar se RECHAZA, en memoria y en lo guardado la receta sigue fuera y la revisión sigue en la lista, y no queda ningún sello de restauración (est) en lo guardado",
       `()=>{ __limpia23(); const ok0 = __rest23(); const clave = claveLocal("recetas"); __sinGuardar23(clave); let rest, pend;

@@ -66,6 +66,8 @@ def test_vencido_no_cuenta_como_disponible():
            # QA fase 3 · 7.ª ronda (R6-18): la firma pasó a descuentaReceta(rec, factor, fecha) (fecha efectiva de uso;
            # sin fecha = hoy); solo cambia el texto que se extrae, las aserciones son las mismas
            _bloque(html, "function descuentaReceta(rec, factor, fecha, delPlan){", "/* §25 elegir"),   # 14.ª ronda: 4.º parámetro (consumo del plan)
+           # auditoría 13 (R24-NEW-12): descuentaReceta valida las porciones con porcionesReceta (de la app); mismas aserciones
+           html[html.index("const PORC_MAX = 1000;"):html.index("function calculaReceta(")],
            _bloque(html, "function diasHasta(iso){", "function etiquetaVence("),
            # QA fase 3 · 6.ª ronda (R5-08/R5-11): el consumo se anota como evento del lote (registraConsumo) y el lote
            # agotado se conserva; se agregan esas funciones de la app (mismas aserciones de antes)

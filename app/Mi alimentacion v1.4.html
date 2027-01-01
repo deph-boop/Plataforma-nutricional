@@ -327,7 +327,7 @@ if(window.__ARRANQUE_BLOQUEADO) throw new Error("arranque bloqueado: " + window.
    más nueva abierta (volver atrás tras un problema) sí está permitido. */
 /* auditoría 12 (R23-AUD-12): la marca se ROTA junto con la del service worker (sw.js) cada vez que cambia el código; con la
    misma marca una pestaña antigua y una nueva no se distinguen (prueba SWR-R23, reproducción SWR.6). r14 → r15 = Bloques A–E. */
-const VERSION_APP = "2027-01-01-r16", PESTANA = Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const VERSION_APP = "2027-01-01-r17", PESTANA = Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 let SOLO_LECTURA = null;
 (()=>{ const set0 = Storage.prototype.setItem, K = "ma_pestanas";
   Storage.prototype.setItem = function(k, v){ if(SOLO_LECTURA && this===window.localStorage && String(k).startsWith("ma_") && k!==K) return; return set0.call(this, k, v); };
@@ -1652,6 +1652,13 @@ function diarioInicia(){
   try{ if(typeof BroadcastChannel!=="undefined"){ DIARIO.canal = new BroadcastChannel("ma_diario"); DIARIO.canal.onmessage = () => { diarioLee(); }; } }catch(e){}
   document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") diarioLee(); });
   diarioLee(); }
+/* R24-NEW-10 (regresión propia del Bloque C, encontrada por la regresión completa: ronda12 COM-R12 E.2): mientras el diario no se lee
+   (es asíncrono), estadoSeccion dice «pendiente» a propósito. Pero el ARRANQUE (iniciar) corría en seguida las tareas que exigen
+   secciones fiables: la reconciliación de compras (reconciliaComprasLocal) se saltaba y una marca «comprado» revivida por una
+   versión anterior quedaba viva. Arreglo único: el arranque ESPERA la primera lectura del diario (o que se declare no disponible;
+   la apertura ya tiene su propio límite de 3 s) antes de esas tareas. Tope propio de 4 s: si ni así se leyó, la sección sigue
+   «pendiente» y la reconciliación no se hace (lado seguro: se reintenta al cambiar de cuenta o en el próximo arranque). */
+function diarioListo(ms){ return Promise.race([DIARIO.cola.then(()=>true, ()=>true), new Promise(r=>setTimeout(()=>r(false), ms || 4000))]); }
 cargaFallo(); cargaIntenciones(); diarioInicia();
 addEventListener("storage", e=>{ try{ if(e.key===null || String(e.key).indexOf(claveFallo())===0){ refrescaFallo(); diarioLee(); } }catch(_){} });
 function estadoSeccion(k){
@@ -2161,7 +2168,14 @@ const avisoIncompleto = nut => nut && nut.falta && nut.falta.length
 const PORC_MAX = 1000;
 function porcionesNum(v){ const x = typeof v==="number" ? v : typeof v==="string" && /^\s*\d+(?:[.,]\d+)?\s*$/.test(v) ? Number(v.trim().replace(",", ".")) : NaN;
   return isFinite(x) && x > 0 && x <= PORC_MAX && Math.abs(x*4 - Math.round(x*4)) < 1e-9 ? x : null; }
-function porcionesReceta(rec){ return rec ? porcionesNum(rec.porciones) : null; }
+/* R24-NEW-09 (regresión propia de esta ronda, encontrada por la regresión completa: ronda6 INV-R6/IND-R6 y ronda8 REC-R8): una
+   LÍNEA INTERNA que no es una receta guardada (sin id y sin el campo «porciones»: el descuento de una compra o de un consumo, un producto
+   del menú de menor costo) es UNA porción, como siempre. Antes la regla de arriba la volvía desconocida y descuentaReceta no descontaba
+   nada (el lote seguía en 1.000 g). Va AQUÍ, una sola vez, para todas las rutas (antes R24-NEW-06 se había corregido solo en
+   compatibilidad). Una receta guardada o importada (con id) o que trae el campo, aunque esté vacío, sigue el contrato de arriba. */
+function porcionesReceta(rec){ if(!rec) return null;
+  if(rec.id==null && !Object.prototype.hasOwnProperty.call(rec, "porciones")) return 1;
+  return porcionesNum(rec.porciones); }
 function calculaReceta(rec, porcionesDestino){
   const porR = porcionesReceta(rec);
   if(porR==null){ const nu = Object.assign(nutCero(), {falta: NUT_K.slice()});   // R24-AUD-08: nada por porción, todo desconocido
@@ -11911,8 +11925,9 @@ function compatibilidad(rec, busca = alimento){   // busca: para revisar recetas
      guardada, importada o sincronizada, planificador, compra, caja, diario), con o sin restricciones del hogar */
   /* R24-NEW-06: solo para RECETAS (con id o con porciones). compatibilidad también revisa objetos armados para un producto
      (restriccionProducto), un sustituto o un ingrediente suelto, que no tienen porciones: antes los bloqueaba todos y el menú de
-     menor costo quedaba sin alimentos («las restricciones del hogar dejan fuera 18 alimentos»), en un hogar sin restricciones. */
-  if(rec && (rec.id!=null || Object.prototype.hasOwnProperty.call(rec, "porciones")) && porcionesReceta(rec)==null) motivos.push("porciones no válidas («" + String(rec.porciones==null ? "sin dato" : rec.porciones).slice(0, 20) + "»): no se puede calcular por porción; corrige las porciones de la receta");
+     menor costo quedaba sin alimentos («las restricciones del hogar dejan fuera 18 alimentos»), en un hogar sin restricciones. La regla
+     «sin id y sin el campo = una porción» vive ahora en porcionesReceta (R24-NEW-09), la misma para todas las rutas. */
+  if(rec && porcionesReceta(rec)==null) motivos.push("porciones no válidas («" + String(rec.porciones==null ? "sin dato" : rec.porciones).slice(0, 20) + "»): no se puede calcular por porción; corrige las porciones de la receta");
   /* QA fase 3 (auditoría): restricción ESTRICTA = alergia, dieta estricta o alimento excluido. Manda sobre fijadas,… (detalle: docs/QA_FASE_3.md) */
   const estricta = motivos.some(x=>!/^necesita /.test(x)), mE = motivos.filter(x=>!/^necesita /.test(x));
   /* auditoría 7 (R19-AUD-03): TRES estados de seguridad, iguales en todas las rutas:
@@ -14081,6 +14096,7 @@ async function iniciar(){
   recuperaRetenidos(); programaRetenidos(); pintaEstadoGuardado();   // 12.ª ronda (R11-04): una recarga no pierde lo que no se alcanzó a guardar
   recuperaBorrados();       // 10.ª ronda (R9-10): lo que quedó en la cola (navegador cerrado, error, corte) vuelve a «por revisar»
   saneaPresupuesto(S.prefs);   // QA fase 3 · F01: un monto guardado inválido no se lee como 0
+  await diarioListo();         // R24-NEW-10: la reconciliación exige secciones fiables; el diario se lee antes
   reconciliaComprasLocal();    // 12.ª ronda (R11-05/R11-08): lo que dejó guardado una versión anterior sigue la regla de compras
   { const malos = saneaDinero(); if(malos.length) setTimeout(()=>avisa("Aparté datos de dinero que no entendí (no se suman como $0): "+malos.join(", ")+". Están en Presupuesto."), 800); }
   // primero traer lo más nuevo de la cuenta (antes de que este equipo actualice precios de referencia)

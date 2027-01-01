@@ -1,0 +1,328 @@
+{
+ "ronda": 6,
+ "auditoria": "5.ª auditoría independiente del PR #4 (ced9c81), R5-01 a R5-19",
+ "app": "app",
+ "html_sha": "5224d679ef54",
+ "base_commit": "c2a8c35",
+ "html_igual_a_commit": false,
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "reloj": "2027-01-04T10:00:00-03:00",
+ "zona": "America/Santiago",
+ "navegador": "Chromium 158.0.8127.36",
+ "resumen": {
+  "PASS": 2
+ },
+ "comprobaciones": {
+  "total": 9,
+  "PASS": 9
+ },
+ "pruebas": [
+  {
+   "id": "INV-R6",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "R5-08 · desmarcar una compra cuyo lote se consumió ENTERO no borra su compromiso financiero (sigue contando su monto)",
+     "ok": true,
+     "detalle": {
+      "marcado": {
+       "c": {
+        "id": "cm-myhaecz0050a5g04143j312j02",
+        "monto": 1000
+       },
+       "lote": {
+        "id": "myhaecz0602f2g3q2e3g433001",
+        "cantidad": 1000,
+        "unidad": "g"
+       }
+      },
+      "consumido": [
+       {
+        "id": "myhaecz0602f2g3q2e3g433001",
+        "cantidad": 0,
+        "agotado": true
+       }
+      ],
+      "c": {
+       "anulado": false,
+       "monto": 1000
+      },
+      "marcadoSinPago": 1000,
+      "lote": [
+       {
+        "cantidad": 0,
+        "agotado": true,
+        "inicial": 1000
+       }
+      ],
+      "aviso": "Esa compra ya se usó: queda en tu despensa y en tus gastos. Si compras más, márcalo de nuevo y será otra compra.Entendido"
+     }
+    },
+    {
+     "nombre": "R5-08 · el historial del lote se conserva (cantidad inicial y consumos) y no aparece como disponible",
+     "ok": true,
+     "detalle": {
+      "existe": true,
+      "inicial": 1000,
+      "consumos": 1000,
+      "disponible": null
+     }
+    },
+    {
+     "nombre": "preparación: dos lotes de 1.000 g en los dos equipos",
+     "ok": true,
+     "detalle": {
+      "s0": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 10
+      },
+      "s1": {
+       "ok": true,
+       "bajadas": 10,
+       "subidas": 0
+      }
+     }
+    },
+    {
+     "nombre": "R5-11 · consumos de 300 g (A) y 400 g (B) del mismo lote, sincronizando A primero: los dos equipos terminan en 300 g",
+     "ok": true,
+     "detalle": {
+      "A": 300,
+      "B": 300
+     }
+    },
+    {
+     "nombre": "R5-11 · lo mismo sincronizando B primero: 300 g en los dos (el orden no cambia el resultado)",
+     "ok": true,
+     "detalle": {
+      "A": 300,
+      "B": 300
+     }
+    },
+    {
+     "nombre": "R5-11 · una corrección A MANO de la cantidad (500 g) empieza una base nueva: el siguiente consumo de 100 g deja 400 g (no se recalcula desde la base antigua)",
+     "ok": true,
+     "detalle": 400
+    }
+   ],
+   "actual": {
+    "marcado": {
+     "c": {
+      "id": "cm-myhaecz0050a5g04143j312j02",
+      "monto": 1000
+     },
+     "lote": {
+      "id": "myhaecz0602f2g3q2e3g433001",
+      "cantidad": 1000,
+      "unidad": "g"
+     }
+    },
+    "consumido": [
+     {
+      "id": "myhaecz0602f2g3q2e3g433001",
+      "cantidad": 0,
+      "agotado": true
+     }
+    ],
+    "desmarca": {
+     "c": {
+      "anulado": false,
+      "monto": 1000
+     },
+     "marcadoSinPago": 1000,
+     "lote": [
+      {
+       "cantidad": 0,
+       "agotado": true,
+       "inicial": 1000
+      }
+     ],
+     "aviso": "Esa compra ya se usó: queda en tu despensa y en tus gastos. Si compras más, márcalo de nuevo y será otra compra.Entendido"
+    },
+    "orden1": {
+     "A": 300,
+     "B": 300
+    },
+    "orden2": {
+     "A": 300,
+     "B": 300
+    }
+   },
+   "ms": 7025
+  },
+  {
+   "id": "IND-R6",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "nutrición: kcal y proteína por día calculadas en Node (140 g × 360/100 = 504 kcal; 16.8 g) = las de la app",
+     "ok": true,
+     "detalle": {
+      "app": [
+       {
+        "k": 503.99999999999994,
+        "p": 16.799999999999997
+       },
+       {
+        "k": 503.99999999999994,
+        "p": 16.799999999999997
+       },
+       {
+        "k": 503.99999999999994,
+        "p": 16.799999999999997
+       },
+       {
+        "k": 503.99999999999994,
+        "p": 16.799999999999997
+       },
+       {
+        "k": 503.99999999999994,
+        "p": 16.799999999999997
+       },
+       {
+        "k": 503.99999999999994,
+        "p": 16.799999999999997
+       },
+       {
+        "k": 503.99999999999994,
+        "p": 16.799999999999997
+       }
+      ],
+      "node": [
+       {
+        "k": 504,
+        "p": 16.8
+       },
+       {
+        "k": 504,
+        "p": 16.8
+       },
+       {
+        "k": 504,
+        "p": 16.8
+       },
+       {
+        "k": 504,
+        "p": 16.8
+       },
+       {
+        "k": 504,
+        "p": 16.8
+       },
+       {
+        "k": 504,
+        "p": 16.8
+       },
+       {
+        "k": 504,
+        "p": 16.8
+       }
+      ]
+     }
+    },
+    {
+     "nombre": "dinero: pagado de la semana = 17000 (sin el anulado ni el de otra semana) y compra pendiente = 1 envase × 20000 = 20000, calculados en Node = lo que muestra Compras (desglose)",
+     "ok": true,
+     "detalle": {
+      "app": {
+       "pagado": 17000,
+       "pendiente": 20000
+      },
+      "node": {
+       "pagado": 17000,
+       "pendiente": 20000
+      }
+     }
+    },
+    {
+     "nombre": "inventario: lote de 1.000 g − 300 g − 400 g = 300 g (Node) = lo que queda en la despensa de la app",
+     "ok": true,
+     "detalle": {
+      "app": 300,
+      "node": 300
+     }
+    }
+   ],
+   "actual": {
+    "nut": {
+     "app": [
+      {
+       "k": 503.99999999999994,
+       "p": 16.799999999999997
+      },
+      {
+       "k": 503.99999999999994,
+       "p": 16.799999999999997
+      },
+      {
+       "k": 503.99999999999994,
+       "p": 16.799999999999997
+      },
+      {
+       "k": 503.99999999999994,
+       "p": 16.799999999999997
+      },
+      {
+       "k": 503.99999999999994,
+       "p": 16.799999999999997
+      },
+      {
+       "k": 503.99999999999994,
+       "p": 16.799999999999997
+      },
+      {
+       "k": 503.99999999999994,
+       "p": 16.799999999999997
+      }
+     ],
+     "node": [
+      {
+       "k": 504,
+       "p": 16.8
+      },
+      {
+       "k": 504,
+       "p": 16.8
+      },
+      {
+       "k": 504,
+       "p": 16.8
+      },
+      {
+       "k": 504,
+       "p": 16.8
+      },
+      {
+       "k": 504,
+       "p": 16.8
+      },
+      {
+       "k": 504,
+       "p": 16.8
+      },
+      {
+       "k": 504,
+       "p": 16.8
+      }
+     ]
+    },
+    "din": {
+     "app": {
+      "pagado": 17000,
+      "pendiente": 20000
+     },
+     "node": {
+      "pagado": 17000,
+      "pendiente": 20000
+     }
+    },
+    "inv": {
+     "app": 300,
+     "node": 300
+    }
+   },
+   "ms": 394
+  }
+ ]
+}

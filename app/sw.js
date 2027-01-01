@@ -17,7 +17,7 @@
  * - se conserva la versión ANTERIOR completa (una): las pestañas que siguen abiertas con ella encuentran sus módulos, y
  *   si el conjunto nuevo quedara incompleto (p. ej. el teléfono borró parte de la caché) se abre la anterior completa.
  */
-const VERSION = "ma-2027-01-01-r16";   // auditoría 13 (R24-AUD-13): rotada JUNTO con VERSION_APP del HTML y app/integridad.json
+const VERSION = "ma-2027-01-01-r17";   // auditoría 13 (R24-AUD-13): rotada JUNTO con VERSION_APP del HTML y app/integridad.json (r17: R24-NEW-09)
 const APP = "Mi%20alimentacion%20v1.4.html";
 const BASE = ["./", "manifest.webmanifest", "iconos/icono-180.png", "iconos/icono-192.png"];
 

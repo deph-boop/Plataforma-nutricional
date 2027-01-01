@@ -37,6 +37,12 @@ def catalog(extracted):
     return json.loads((extracted / "catalogo.json").read_text(encoding="utf-8"))
 
 
+
+def _porciones(html):
+    """auditoría 13 (R24-AUD-08 / R24-NEW-09): el cálculo y la compatibilidad validan las porciones con porcionesReceta (definida fuera de
+    los bloques que copian estas pruebas): se usa la de la app, como nutDato. Solo cambia el texto que se extrae, no las aserciones."""
+    return html[html.index("const PORC_MAX = 1000;"):html.index("function calculaReceta(")]
+
 def test_all_catalog_items_imported(built):
     con, stats, extracted = built
     assert stats["foods"] == len(catalog(extracted))
@@ -142,7 +148,10 @@ def _globales_seguridad(html):
     pref = ("const PROCESADO =", "const PROCESO_EXTRA =", "const CAT_PROCESADA =", "const PALABRAS_CANTIDAD =", "function miembrosHogar(){",
             "let PROC_PAL =", "const palabraProceso =", "const muestraProceso =")
     lineas = html.splitlines()   # en versiones anteriores (4bcb714) alguna no existe: se omite
-    return "\n".join(l for l in (next((l for l in lineas if l.startswith(x)), None) for x in pref) if l) + "\n"
+    # auditoría 13 (R24-NEW-12): compatibilidad valida las porciones con porcionesReceta (varias líneas, fuera de los tramos copiados):
+    # se toma el bloque de la app si existe (no existe en versiones anteriores a la auditoría 13). No cambia ninguna aserción.
+    porc = _porciones(html) if "const PORC_MAX = 1000;" in html else ""
+    return "\n".join(l for l in (next((l for l in lineas if l.startswith(x)), None) for x in pref) if l) + "\n" + porc + "\n"
 
 
 def _odepa_csv(path, rows):
@@ -493,7 +502,7 @@ const A = {pollo:{id:"pollo",nombre:"Pollo",cat:"Carnes"}, mani:{id:"mani",nombr
   lenteja:{id:"lenteja",nombre:"Lentejas",cat:"Legumbres"}, avena:{id:"avena",nombre:"Avena",cat:"Cereales"},
   berenjena:{id:"berenjena",nombre:"Berenjena",nombreOriginal:"Eggplant, raw",cat:"Verduras"}, arroz:{id:"arroz",nombre:"Arroz",cat:"Cereales"}};
 const R = [];
-const mk = (id, momento, ing, kcal, prot, costo, pasos, min) => R.push({id, nombre:id, momento, ing:ing.map(a=>({alim:a,g:100})),
+const mk = (id, momento, ing, kcal, prot, costo, pasos, min) => R.push({id, nombre:id, momento, porciones:1, ing:ing.map(a=>({alim:a,g:100})),
   pasos:pasos||["Mezcla."], minPrep:min||10, minCoc:0, _k:kcal, _p:prot, _c:costo});
 for(let i=0;i<6;i++) mk("desayuno"+i, "desayuno", ["avena"], 450, 20, 600+i*50);
 mk("desayuno-mani", "desayuno", ["avena","mani"], 600, 25, 300);
@@ -560,7 +569,7 @@ const hoyISO = () => "2026-12-07";
 const A = {pollo:{id:"pollo",nombre:"Pollo",cat:"Carnes"}, avena:{id:"avena",nombre:"Avena",cat:"Cereales"},
   lechuga:{id:"lechuga",nombre:"Lechuga",cat:"Verduras"}, arroz:{id:"arroz",nombre:"Arroz",cat:"Cereales"}};
 const R = [];
-const mk = (id, nombre, momento, ing, kcal, prot, costo) => R.push({id, nombre, momento, ing:ing.map(a=>({alim:a,g:100})),
+const mk = (id, nombre, momento, ing, kcal, prot, costo) => R.push({id, nombre, momento, porciones:1, ing:ing.map(a=>({alim:a,g:100})),
   pasos:["Mezcla."], minPrep:10, minCoc:0, _k:kcal, _p:prot, _c:costo});
 for(let i=0;i<7;i++) mk("des"+i, "Desayuno "+i, "desayuno", ["avena"], 450, 20, 500+i*10);
 for(let i=0;i<7;i++) mk("chico"+i, "Plato chico "+i, "almuerzo", ["pollo"], 250, 18, 600+i*10);      // barato pero chico
@@ -1059,9 +1068,13 @@ def test_app_recetario_vitrina(tmp_path):
     compat = html[html.index("const ALERGENO_PAL = {"):html.index("function compatibilidad(")]
     fin = html.index("\n}\n", html.index("function compatibilidad("))
     compat += html[html.index("function compatibilidad("):fin + 2]
+    # auditoría 13 (R24-NEW-12): la lectura de pasos (R24-AUD-03, compradoTras) usa palabraNeutra, que lee PALABRAS_CANTIDAD (definida
+    # fuera del tramo copiado): se toma la línea de la app. Solo cambia el texto que se extrae, no las aserciones.
+    compat = next(l for l in html.splitlines() if l.startswith("const PALABRAS_CANTIDAD =")) + "\n" + compat
     bloque = html[html.index("/* ---------- EXPLORAR-INICIO"):html.index("/* ---------- EXPLORAR-FIN")]
     # auditoría 12 (R23-AUD-09): Explorar (baseExp) lee los nutrientes con nutDato (definida fuera del bloque): se usa la de la app, como arriba
     bloque = next(l for l in html.splitlines() if l.startswith("const nutDato =")) + "\n" + bloque
+    bloque = _porciones(html) + "\n" + bloque   # auditoría 13 (R24-NEW-12): porcionesReceta viene de la app
     js = """
 const fs = require("fs");
 const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };
@@ -1336,6 +1349,7 @@ def test_colacion_de_proteina_y_costo_en_caja():
     block = html[html.index("// PLANIFICADOR-INICIO"):html.index("// PLANIFICADOR-FIN")]
     # auditoría 10 (R21-AUD-10): el planificador lee los nutrientes con nutDato (definida fuera del bloque): se usa la de la app
     block = next(l for l in html.splitlines() if l.startswith("const nutDato =")) + "\n" + block
+    block = _porciones(html) + "\n" + block   # auditoría 13 (R24-NEW-12): porcionesReceta viene de la app
     js = """
 function vencidoDesp(){ return false; } function despensaUtil(){ return S.despensa||[]; }   // QA fase 2: lo vencido no cuenta (stub)
 const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };

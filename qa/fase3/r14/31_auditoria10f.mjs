@@ -181,6 +181,10 @@ export default h => {
     await paso(cs, "AUD10F.13c (R21-AUD-13) fallo en una sección SIN marca previa y no se puede guardar ninguna marca (almacenamiento lleno para la marca). Esperado: la sección queda «fallo» en esa pestaña, la persona ve un aviso que dice que no se pudo guardar y que no cierre ni recargue, y el navegador pregunta antes de recargar",
       async ()=>{ const E = await abre(nav, base);
         try{ await prep(E.pag); await E.pag.evaluate(()=>__p10f()); await E.pag.evaluate(()=>{ window.__avisos10f = []; });
+          /* auditoría 13 (R24-NEW-11): desde R24-AUD-06 la marca también se guarda en el DIARIO (IndexedDB). La premisa de esta prueba
+             («no se puede guardar NINGUNA marca») exige ahora llenar también el diario; con solo localStorage lleno la marca queda
+             guardada en el diario y sobrevive a la recarga sin preguntar (lo prueba AUD13.C de 49_auditoria13c). Lo esperado no cambia. */
+          await E.pag.evaluate(()=>{ if(typeof IDBObjectStore!=="undefined") IDBObjectStore.prototype.put = function(){ throw new DOMException("QA: diario lleno", "QuotaExceededError"); }; });
           const e = await E.pag.evaluate(()=>{ __lleno10f(["/despensa", "/fallo_sec", "/fallo_sec_t", "/fallo_sec_sello"]); let x; try{ aplicaSeccion("despensa", JSON.parse(JSON.stringify(S.despensa))); x = "aplicó"; }catch(er){ x = estadoSeccion("despensa"); } return x; });
           await espera(400); const av = await E.pag.evaluate(()=>window.__avisos10f.join(" | "));
           let tipo = null; const hd = d => { tipo = d.type(); d.dismiss().catch(()=>{}); }; E.pag.on("dialog", hd);

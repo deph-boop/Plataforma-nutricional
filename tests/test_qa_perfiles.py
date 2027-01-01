@@ -99,6 +99,8 @@ def test_no_me_gusta_pescado_excluye_todas_las_especies():
     lines = html.splitlines()
     helpers = [next(l for l in lines if l.startswith(s)) for s in ("function sinTildes(",)]
     pal = _bloque(html, "const ALERGENO_PAL = {", "function porcionesHogar(")
+    # auditoría 13 (R24-NEW-12): compatibilidad llama a porcionesReceta (de la app, fuera del tramo); mismas aserciones
+    if "const PORC_MAX = 1000;" in html: pal = html[html.index("const PORC_MAX = 1000;"):html.index("function calculaReceta(")] + "\n" + pal
     fn = ""
     recetas = ["Merluza a la plancha", "Jurel con salsa de tomate", "Caldillo de congrio", "Porotos con riendas",
                "Pastel de choclo", "Arroz con camarones", "Atún con arroz"]
@@ -227,6 +229,8 @@ def test_alergias_trigo_oculto_y_puede_contener():
     html = HTML.read_text(encoding="utf-8")
     helpers = [next(l for l in html.splitlines() if l.startswith("function sinTildes("))]
     pal = _bloque(html, "const ALERGENO_PAL = {", "function porcionesHogar(")
+    # auditoría 13 (R24-NEW-12): compatibilidad llama a porcionesReceta (de la app, fuera del tramo); mismas aserciones
+    if "const PORC_MAX = 1000;" in html: pal = html[html.index("const PORC_MAX = 1000;"):html.index("function calculaReceta(")] + "\n" + pal
     recetas = ["Ensalada de bulgur", "Pollo salteado con salsa de soya", "Sándwich de jamón", "Arroz con verduras",
                "Ensalada de quínoa"]
     js = "\n".join(helpers) + "\n" + pal + f"""
