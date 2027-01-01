@@ -1167,13 +1167,14 @@ function reponeBorrado(k, cs){ try{ const fuentes = [];
   const m = memInt(); sin.forEach(c=>{ ((m[k] = m[k] || {})[c] = m[k][c] || []).push(idIntencion()); });
   return {repuestos: cs.length - sin.length, sin: sin.length}; }catch(e){ return {repuestos: 0, sin: cs.length}; } }
 /* quita los actos ops del registro c (si ops falta: todos los de c — cancelación expresa del borrado de ese registro) */
-function quitaIntencionBorrado(k, cs, ops){ if(!cs || !cs.length) return; const reg = leeIntRegistros()[k] || {}, leg = leeIntBorra(), m = memInt()[k] || {}; let cambio = false, legCambio = false;
+/* auditoría 13 (R24-AUD-11): devuelve si TODO lo pedido quedó quitado de lo guardado (antes un removeItem fallido se callaba) */
+function quitaIntencionBorrado(k, cs, ops){ if(!cs || !cs.length) return true; const reg = leeIntRegistros()[k] || {}, leg = leeIntBorra(), m = memInt()[k] || {}; let cambio = false, legCambio = false, ok = true;
   cs.forEach(c=>{ const quita = op => !ops || ops.includes(op);
-    (reg[c] || []).forEach(x=>{ if(quita(x.op)) try{ localStorage.removeItem(x.clave); cambio = true; }catch(e){} });
+    (reg[c] || []).forEach(x=>{ if(quita(x.op)) try{ localStorage.removeItem(x.clave); cambio = true; if(localStorage.getItem(x.clave)!=null) ok = false; }catch(e){ ok = false; } });
     if(m[c]){ m[c] = m[c].filter(op=>!quita(op)); if(!m[c].length) delete m[c]; }
     const v = leg[k] && leg[k][c]; if(v!=null && typeof v!=="string" && quita(opLegado(k, c, v))){ delete leg[k][c]; if(!Object.keys(leg[k]).length) delete leg[k]; legCambio = true; } });
-  if(legCambio && !SOLO_LECTURA) try{ if(Object.keys(leg).length) localStorage.setItem(claveIntBorra(), JSON.stringify(leg)); else localStorage.removeItem(claveIntBorra()); }catch(e){}
-  if(cambio || legCambio) espejoInt(); }
+  if(legCambio && !SOLO_LECTURA) try{ if(Object.keys(leg).length) localStorage.setItem(claveIntBorra(), JSON.stringify(leg)); else localStorage.removeItem(claveIntBorra()); }catch(e){ ok = false; }
+  if(cambio || legCambio) espejoInt(); return ok; }
 /* al terminar bien la sincronización de una sección (el servidor aceptó lo subido o ya lo tenía): se confirman SOLO los actos que
    esta pestaña selló como lápida; uno posterior sigue. «recs» (lo subido) ya no decide nada: se conserva el parámetro por
    compatibilidad. Un acto sobre un registro que la cuenta no conoce (ni sello ni lápida) y que no está aquí no sirve: se quita. */
@@ -1466,6 +1467,9 @@ function leeRegistrosFallo(huerfanos){ const p = prefijoFalloR(), r = {}; let to
 /* lo guardado: los registros y, si la lista es de una versión anterior, lo que ella dice y aún no tiene registro (soloLista) */
 function leeFalloUnidad(){ const L = leeListaFallo(), reg = leeRegistrosFallo(), secs = {}, soloLista = [];
   Object.keys(reg).forEach(k=>{ secs[k] = reg[k].slice(); });
+  /* auditoría 13 (R24-AUD-06): y las del DIARIO (IndexedDB) de esta cuenta, tal como se leyeron la última vez (marcadas diario:true) */
+  const dc = (typeof DIARIO!=="undefined" && DIARIO.cache[DUENO]) || {};
+  Object.keys(dc).forEach(k=>(dc[k] || []).forEach(x=>{ if(!(secs[k] || []).some(e=>e.op===x.op)) (secs[k] = secs[k] || []).push(Object.assign({}, x)); }));
   if(!L.espejo) L.ks.forEach(k=>{ const x = L.valida ? L.meta.s[k] : null;
     const id = x && typeof x.op==="string" ? {op: x.op, rev: x.rev==null ? null : n(x.rev), gen: x.gen || null} : {op: "lista-" + hashTxt(k + "|" + String(L.crudo) + "|" + String(L.sello)), rev: null, gen: null};
     if((secs[k] || []).some(e=>e.op===id.op)) return; soloLista.push([k, id]); (secs[k] = secs[k] || []).push(id); });
@@ -1509,6 +1513,7 @@ function guardaRegistroFalloLibera(k, x){ if(guardaRegistroFallo(k, x)) return t
   return guardaRegistroFallo(k, x); }
 /* reintenta guardar los fallos que quedaron solo en memoria */
 function persisteFallo(){ Object.keys(FALLO_SOLO_MEM).forEach(k=>{ FALLO_SOLO_MEM[k] = (FALLO_SOLO_MEM[k] || []).filter(x=>!guardaRegistroFalloLibera(k, x)); if(!FALLO_SOLO_MEM[k].length) delete FALLO_SOLO_MEM[k]; });
+  if(!SOLO_LECTURA) Object.keys(FALLO_SOLO_MEM).forEach(k=>(FALLO_SOLO_MEM[k] || []).forEach(x=>diarioAnota(k, x)));   // auditoría 13 (R24-AUD-06)
   guardaFalloSesion(); if(Object.keys(FALLO_SOLO_MEM).length) avisoFalloSinGuardar(Object.keys(FALLO_SOLO_MEM)[0]);
   refrescaFallo(); }
 function leeFalloGuardado(){ const u = leeFalloUnidad(); return Object.keys(u.secs).filter(k=>u.secs[k].length); }
@@ -1521,7 +1526,8 @@ function cargaFallo(){ FALLO_SOLO_MEM = FALLO_MEM_POR[DUENO] = FALLO_MEM_POR[DUE
 /* marca un fallo de la sección k; ficha = la de la copia que no se pudo aplicar (da la revisión), si la hay */
 function marcaFallo(k, ficha){ const f = esFicha(ficha) ? ficha : null, x = {op: idFallo(), rev: f && f.rev!=null ? n(f.rev) : null, gen: DUENO};
   VISTO_FALLO["op:" + x.op] = fichaSeq();
-  if(!guardaRegistroFalloLibera(k, x)){ (FALLO_SOLO_MEM[k] = FALLO_SOLO_MEM[k] || []).push(x); rompeSellosFallo(k); guardaFalloSesion(); avisoFalloSinGuardar(k); }
+  if(!guardaRegistroFalloLibera(k, x)){ (FALLO_SOLO_MEM[k] = FALLO_SOLO_MEM[k] || []).push(x); rompeSellosFallo(k); guardaFalloSesion(); avisoFalloSinGuardar(k);
+    diarioAnota(k, x); }   // auditoría 13 (R24-AUD-06): la marca durable que comparten las pestañas es la del diario; los sellos quitados quedan para versiones anteriores
   refrescaFallo(); }
 /* ¿la ficha cubre este fallo? */
 function cubreFallo(f, k, x, firma){ const vis = VISTO_FALLO[firma]; if(vis==null || !(f.seq > vis)) return false;
@@ -1535,6 +1541,11 @@ const sueltaFallo = (k, ficha) => {
   if(!es.length) return true;
   if(!es.every(x=>cubreFallo(ficha, k, x, firmaFallo(x)))) return false;
   if(u.soloLista.some(([j])=>j===k)) return false;   // lo de una versión anterior sin registro (espacio lleno): no se puede soltar sin pisar la lista
+  /* auditoría 13 (R24-AUD-06/07): si la sección tiene marcas del DIARIO o registros ROTOS (sin sello), no se suelta aquí: se suelta
+     DENTRO de una transacción del diario (diarioSuelta), que vuelve a leer todo y solo borra lo que esta copia cubre. Mientras
+     tanto la sección sigue en fallo (devuelve false); la sincronización espera esa transacción antes de seguir. Sin diario
+     (IndexedDB no disponible), un registro roto no se puede conciliar: sigue en fallo (no se confirma lo que no se puede verificar). */
+  if((u.secs[k] || []).some(x=>x.diario || x.roto)){ if(DIARIO.estado!=="no" && !SOLO_LECTURA) diarioSuelta(k, ficha); return false; }
   /* auditoría 12 (R23-AUD-06): la limpieza es CONDICIONAL. Entre la comprobación de arriba y el borrado, otra pestaña sin espacio puede
      marcar un fallo NUEVO de k: no puede escribir su registro y su única señal durable es quitar el sello de los registros que hay.
      Antes se borraban registro y sello sin mirar: el fallo nuevo desaparecía para todas las demás pestañas. Ahora, por cada registro:
@@ -1553,10 +1564,99 @@ const sueltaFallo = (k, ficha) => {
     try{ localStorage.removeItem(x.clave + "/s"); }catch(e){} }
   if(ok){ delete FALLO_SOLO_MEM[k]; guardaFalloSesion(); }
   refrescaFallo(); return ok && !FALLO_SECCION.has(k); };
-cargaFallo(); cargaIntenciones();
-addEventListener("storage", e=>{ try{ if(e.key===null || String(e.key).indexOf(claveFallo())===0) refrescaFallo(); }catch(_){} });
+/* ═══ auditoría 13 (R24-AUD-06/07): DIARIO DE FALLOS en IndexedDB ═══
+   Por qué: localStorage no tiene transacciones entre pestañas, y en Chromium cada pestaña lee SU copia: los cambios de otra llegan
+   después, entre tareas (se midió: una pestaña detenida no ve lo que otra escribió mientras tanto). La pestaña sin espacio (B) solo
+   podía avisar un fallo nuevo quitando sellos; si la que limpiaba (A) ya había borrado el registro (W1) o B quitaba el sello tarde
+   (W2), no quedaba NINGUNA marca durable y una pestaña nueva (C) veía la sección como buena. Una segunda lectura del sello no lo
+   arregla (no puede ver a la otra pestaña a mitad de tarea).
+   Qué: cuando el registro de un fallo no se puede escribir en localStorage (sin espacio), el fallo se anota en el DIARIO (base
+   IndexedDB «ma_diario», tienda «fallos», una entrada por cuenta|sección|operación con su revisión y generación). IndexedDB tiene su
+   propio espacio y transacciones: dos transacciones de escritura sobre la misma tienda NUNCA se mezclan, tampoco entre pestañas.
+   Soltar un fallo que tiene entradas del diario (o registros rotos) se hace DENTRO de una transacción que vuelve a leer todo y borra
+   solo lo que la copia recibida cubre: si B anota rev 2 antes, A la ve y no la cubre; si la anota después, queda. Así C nunca ve
+   la sección como buena con una copia rev 1.
+   Marca rota (R24-AUD-07): un registro sin sello es el aviso de una pestaña sin espacio. El fallo que avisa ocurrió ANTES de que esta
+   pestaña viera el registro roto; una copia pedida DESPUÉS de verlo, recibida, aplicada y guardada tiene una revisión igual o mayor
+   (el servidor solo avanza): la cubre. Lo que la pestaña sin espacio falle DESPUÉS ya no queda en los sellos (ya están quitados)
+   sino en el diario, que la transacción revisa. Por eso un registro roto se concilia SOLO dentro de la transacción del diario y
+   con una ficha posterior; sin diario sigue en fallo (no se inventa un sello ni se acepta una ficha solo por su número).
+   Límites (documentados, no se prometen): si tampoco IndexedDB tiene espacio, la marca queda en la memoria y en la copia de la
+   sesión de B (y el aviso de no cerrar); una pestaña de una versión anterior no lee el diario (sigue viendo los sellos quitados).
+   Avisos entre pestañas: BroadcastChannel solo AVISA que hay que releer (no guarda nada); también se relee al volver a la pestaña,
+   con los eventos de almacenamiento de las marcas y antes de cada sincronización.
+   Esquema: versión 1 (tiendas «fallos» y «meta»). Una versión posterior que suba el esquema cierra esta conexión (onversionchange)
+   y esta pestaña deja de usar el diario (lado seguro: nada se suelta con el diario); una versión anterior que abra un esquema mayor
+   recibe error y no lo usa. Volver atrás (rollback) no necesita migración: la versión anterior no lee el diario y sigue con los
+   registros y sellos de localStorage, que esta versión también mantiene. */
+const DIARIO_NOMBRE = "ma_diario", DIARIO_ESQUEMA = 1;
+var DIARIO = {db: null, estado: "cerrado", cache: {}, cola: Promise.resolve(true), canal: null, abre: null, leido: false};
+function diarioAbre(){
+  if(DIARIO.db) return Promise.resolve(DIARIO.db);
+  if(DIARIO.abre) return DIARIO.abre;
+  DIARIO.abre = new Promise(res=>{ let rq, listo = false; const fin = db => { if(listo) return; listo = true; res(db); };
+    try{ if(typeof indexedDB==="undefined" || !indexedDB) throw new Error("sin IndexedDB"); DIARIO.estado = "abriendo"; rq = indexedDB.open(DIARIO_NOMBRE, DIARIO_ESQUEMA); }
+    catch(e){ DIARIO.estado = "no"; return fin(null); }
+    const t = setTimeout(()=>{ if(!DIARIO.db){ DIARIO.estado = "no"; DIARIO.abre = null; fin(null); } }, 3000);
+    rq.onupgradeneeded = () => { const db = rq.result;   // migración idempotente: solo crea lo que falta
+      if(!db.objectStoreNames.contains("fallos")) db.createObjectStore("fallos", {keyPath: "id"});
+      if(!db.objectStoreNames.contains("meta")) db.createObjectStore("meta", {keyPath: "id"});
+      try{ rq.transaction.objectStore("meta").put({id: "esquema", v: DIARIO_ESQUEMA, app: VERSION_APP, t: Date.now()}); }catch(e){} };
+    rq.onsuccess = () => { clearTimeout(t); const db = rq.result;
+      db.onversionchange = () => { try{ db.close(); }catch(e){} DIARIO.db = null; DIARIO.estado = "no"; };
+      DIARIO.db = db; DIARIO.estado = "listo"; fin(db); };
+    rq.onerror = () => { clearTimeout(t); DIARIO.estado = "no"; DIARIO.abre = null; fin(null); }; });
+  return DIARIO.abre; }
+/* las operaciones del diario van en fila (una tras otra en esta pestaña); la sincronización espera la fila */
+const diarioEncola = f => (DIARIO.cola = DIARIO.cola.then(()=>f()).catch(()=>false));
+/* una transacción sobre «fallos»: lee TODO dentro de ella y llama a cuerpo(tienda, lista, tx); {ok} = la transacción terminó bien */
+function diarioTx(modo, cuerpo){ return diarioAbre().then(db=>new Promise(res=>{ if(!db) return res({ok: false});
+  let tx, out, hecho = false; const fin = ok => { if(!hecho){ hecho = true; res({ok, out}); } };
+  try{ tx = db.transaction("fallos", modo); }catch(e){ return fin(false); }
+  tx.oncomplete = () => fin(true); tx.onabort = () => fin(false); tx.onerror = () => {};
+  const rq = tx.objectStore("fallos").getAll();
+  rq.onsuccess = () => { try{ out = cuerpo(tx.objectStore("fallos"), rq.result || [], tx); }catch(e){ out = false; try{ tx.abort(); }catch(_){} } }; })); }
+function diarioAplica(l){ const c = {};
+  (l || []).forEach(e=>{ if(!e || typeof e!=="object" || typeof e.dueno!=="string" || !CLAVES.includes(e.k)) return;
+    const op = typeof e.op==="string" && e.op ? e.op : "diario-" + hashTxt(JSON.stringify(e));   // una entrada ilegible sigue siendo un fallo
+    ((c[e.dueno] = c[e.dueno] || {})[e.k] = c[e.dueno][e.k] || []).push({op, rev: e.rev==null ? null : n(e.rev), gen: typeof e.gen==="string" ? e.gen : null, diario: true}); });
+  DIARIO.cache = c; DIARIO.leido = true; }
+function diarioLee(){ return diarioEncola(()=>diarioTx("readonly", (st, l)=>l).then(r=>{ if(r.ok) diarioAplica(r.out); else if(DIARIO.estado==="no") DIARIO.leido = true; refrescaFallo(); return r.ok; })); }
+function diarioAvisa(){ try{ if(DIARIO.canal) DIARIO.canal.postMessage({t: Date.now()}); }catch(e){} }
+/* anota un fallo que no se pudo escribir como registro; al quedar escrito deja de estar «solo en la memoria» */
+function diarioAnota(k, x){ if(SOLO_LECTURA || DIARIO.estado==="no") return Promise.resolve(false); const d = DUENO;
+  const e = {id: d + "|" + k + "|" + x.op, dueno: d, k, op: x.op, rev: x.rev==null ? null : n(x.rev), gen: x.gen || d, t: Date.now(), app: VERSION_APP};
+  return diarioEncola(()=>diarioTx("readwrite", st=>{ st.put(e); return true; }).then(r=>{ if(!r.ok) return false;
+    const c = DIARIO.cache[d] = DIARIO.cache[d] || {}, l = c[k] = c[k] || []; if(!l.some(y=>y.op===x.op)) l.push({op: x.op, rev: e.rev, gen: e.gen, diario: true});
+    const m = FALLO_MEM_POR[d]; if(m && m[k]){ m[k] = m[k].filter(y=>y.op!==x.op); if(!m[k].length) delete m[k]; }
+    if(d===DUENO){ guardaFalloSesion(); refrescaFallo(); }
+    diarioAvisa(); return true; })); }
+/* suelta la sección k con la ficha DENTRO de una transacción: todo lo que hay de k (diario, registros —rotos incluidos— y la memoria
+   de esta pestaña) tiene que estar cubierto por la ficha; si algo no lo está (p. ej. un fallo nuevo, rev mayor), no se toca nada */
+function diarioSuelta(k, ficha){ const d = DUENO;
+  return diarioEncola(()=>diarioTx("readwrite", (st, l, tx)=>{
+    if(DUENO!==d || !esFicha(ficha) || ficha.gen!==d){ tx.abort(); return false; }
+    const visto = f => { if(VISTO_FALLO[f]==null) VISTO_FALLO[f] = fichaSeq(); };   // lo que recién aparece: una ficha anterior no lo cubre
+    const mios = l.filter(e=>e && e.dueno===d && e.k===k), reg = leeRegistrosFallo()[k] || [];
+    const idE = e => ({op: typeof e.op==="string" && e.op ? e.op : "diario-" + hashTxt(JSON.stringify(e)), rev: e.rev==null ? null : n(e.rev), gen: typeof e.gen==="string" ? e.gen : null});
+    mios.forEach(e=>visto("op:" + idE(e).op)); reg.forEach(x=>visto(firmaFallo(x)));
+    const L = leeListaFallo(); if(!L.espejo && L.ks.includes(k)){ tx.abort(); return false; }   // lista de una versión anterior: no se pisa
+    const todo = mios.map(e=>[idE(e), "op:" + idE(e).op]).concat(reg.map(x=>[x, firmaFallo(x)]), (FALLO_SOLO_MEM[k] || []).map(x=>[x, firmaFallo(x)]));
+    if(!todo.every(([x, f])=>cubreFallo(ficha, k, x, f))){ tx.abort(); return false; }
+    mios.forEach(e=>st.delete(e.id));
+    for(const x of reg){ try{ localStorage.removeItem(x.clave); localStorage.removeItem(x.clave + "/s"); }catch(e){} }
+    return true; }).then(r=>{ const ok = !!(r.ok && r.out);
+      if(ok){ const c = DIARIO.cache[d]; if(c) delete c[k]; const m = FALLO_MEM_POR[d]; if(m) delete m[k]; if(d===DUENO) guardaFalloSesion(); diarioAvisa(); }
+      refrescaFallo(); return ok; })); }
+function diarioInicia(){
+  try{ if(typeof BroadcastChannel!=="undefined"){ DIARIO.canal = new BroadcastChannel("ma_diario"); DIARIO.canal.onmessage = () => { diarioLee(); }; } }catch(e){}
+  document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") diarioLee(); });
+  diarioLee(); }
+cargaFallo(); cargaIntenciones(); diarioInicia();
+addEventListener("storage", e=>{ try{ if(e.key===null || String(e.key).indexOf(claveFallo())===0){ refrescaFallo(); diarioLee(); } }catch(_){} });
 function estadoSeccion(k){
   if(FALLO_SECCION.has(k)) return "fallo";
+  if(typeof DIARIO!=="undefined" && !DIARIO.leido && DIARIO.estado!=="no") return "pendiente";   // auditoría 13: hasta leer el diario no se sabe si hay un fallo anotado ahí
   if(SIN_DATOS_PROPIOS && SIN_DATOS_PROPIOS.has(k)) return "pendiente";
   try{ if(JSON.stringify(S[k])===JSON.stringify(S_FABRICA[k])) return "vacia"; }catch(e){}
   return "datos"; }
@@ -1631,7 +1731,7 @@ function cambiaDueno(nuevo){
   if(typeof SYNC_PROG!=="undefined") clearTimeout(SYNC_PROG);
   DUENO = nuevo; try{ localStorage.setItem(ALM_PRE + "dueno", nuevo); }catch(e){}
   VISTO_LOCAL = {};   // R19-AUD-18: lo visto en memoria es de la cuenta anterior
-  SIN_DATOS_PROPIOS.clear(); cargaFallo(); cargaIntenciones();   // 14.ª ronda (D.19): la marca de fallo es la de ESTA cuenta (guardada en su espacio)
+  SIN_DATOS_PROPIOS.clear(); cargaFallo(); cargaIntenciones(); if(typeof diarioLee==="function") diarioLee();   // 14.ª ronda (D.19): la marca de fallo es la de ESTA cuenta (guardada en su espacio)
   CLAVES.forEach(k=>{ const v = ALM.get(k), f = JSON.parse(JSON.stringify(S_FABRICA[k])); vioPestana(k, ALM.raw(k));
     if(v==null){ S[k] = f; SIN_DATOS_PROPIOS.add(k); } else S[k] = Array.isArray(f) || typeof f!=="object" ? v : Object.assign(f, v); });
   if(!S.tiendas || !S.tiendas.length) S.tiendas = TIENDAS_BASE;
@@ -7873,12 +7973,23 @@ function restauraBorrado(id){
   const e0 = est ? est[c] : undefined, t0 = tum ? tum[c] : undefined, r0 = !!(SYNC.restaura && SYNC.restaura[rid]);
   (SYNC.restaura = SYNC.restaura || {})[rid] = 1;
   if(conSello){ const v = descompone(k, S[k])[c]; if(v!==undefined){ SYNC.L = Math.max(n(SYNC.L), t0 ? n(t0[0]) : 0) + 1; est[c] = [hashTxt(JSON.stringify(v)), SYNC.L, equipoSync()]; delete tum[c]; } }
+  /* auditoría 13 (R24-AUD-11): la marca «falta subir» de la sección y de la lista va en la MISMA escritura que el sello. Antes se
+     ponía después (guardar → marcaCambioSync, otra escritura): si la pestaña se cerraba entre las dos, el registro quedaba sellado
+     vivo en este teléfono sin que nadie lo subiera (el sello coincidía con lo guardado: «nada cambió») y los otros equipos no lo
+     tenían ni vivo ni por revisar (prueba AUD13.C11, corte tras la escritura 7). El sello es el punto de confirmación: lo que lo
+     acompaña tiene que bastar para terminar la restauración desde cualquier pestaña. */
+  const su0 = SYNC.sucio ? {k: SYNC.sucio[k], p: SYNC.sucio.prefs} : null, ok0 = SYNC.ok ? {k: SYNC.ok[k], p: SYNC.ok.prefs} : null;
+  if(SYNC.codigo){ SYNC.sucio = SYNC.sucio || {}; SYNC.sucio[k] = tickSucio(); SYNC.sucio.prefs = tickSucio(); SYNC.ok = SYNC.ok || {}; SYNC.ok[k] = null; SYNC.ok.prefs = null; }
+  const vuelveSucio = () => { if(!SYNC.codigo) return; const pon = (o, c, v) => { if(v===undefined) delete o[c]; else o[c] = v; };
+    if(su0){ pon(SYNC.sucio, k, su0.k); pon(SYNC.sucio, "prefs", su0.p); } else delete SYNC.sucio;
+    if(ok0){ pon(SYNC.ok, k, ok0.k); pon(SYNC.ok, "prefs", ok0.p); } else delete SYNC.ok; };
   let sellado = false; try{ sellado = guardaSync()!==false; }catch(e){ sellado = false; }
-  if(!sellado){ if(!r0 && SYNC.restaura) delete SYNC.restaura[rid];
+  if(!sellado){ if(!r0 && SYNC.restaura) delete SYNC.restaura[rid]; vuelveSucio();
     if(conSello){ if(e0===undefined) delete est[c]; else est[c] = e0; if(t0!==undefined) tum[c] = t0; }
     const lp = S.prefs.borradosRevisar = S.prefs.borradosRevisar || []; if(!lp.some(y=>y.id===id)) lp.push(x); if(!escribeLocal("prefs")) sucio.prefs = true;
     deshaceDatos(true); avisoNo(); return false; }
   // (4) todo guardado: se cancela el borrado de ESE registro (R22-AUD-10) y se avisa a la sincronización
+  /* si no se pudo quitar de lo guardado, la marca RESTAURA (ya guardada con el sello) hace que sellaLocal la cancele después */
   quitaIntencionBorrado(k, [c]);
   guardar(k, "prefs"); delete sucio[k]; delete sucio.prefs; return true;
 }
@@ -8609,6 +8720,7 @@ function sincroniza(){
   const corta = () => { const e = new Error("La sincronización se canceló porque cambió la cuenta o el código."); e.cancelada = true; return e; };
   SYNC_CORRE = (async ()=>{
     if(typeof FALLO_SOLO_MEM!=="undefined" && Object.keys(FALLO_SOLO_MEM).length) persisteFallo();   // R21-AUD-13: se reintenta guardar la marca
+    await diarioLee(); if(!vigente()) throw corta();   // auditoría 13 (R24-AUD-06): las marcas del diario (de cualquier pestaña) antes de decidir nada
     const {llave} = await llavesSync(codigo);
     const meta = await apiSync2("", codigo);
     if(!vigente()) throw corta();
@@ -8623,6 +8735,7 @@ function sincroniza(){
       if(k==="plan") cierraCuarentena(false);   // R6-19: con perfil, prefs, alimentos y recetas ya combinados
       SYNC_FOTO = fotoSyncK(k);   // 12.ª ronda (R12-NEW-01)
       for(let intento = 0; intento < 5; intento++){
+        await DIARIO.cola; if(!vigente()) throw corta();   // auditoría 13: una liberación pendiente (transacción del diario) termina antes de mirar la marca
         let t0 = tickSucio();   // R13-NEW-02: lo marcado hasta aquí queda cubierto por lo que se selle y se suba en este intento
         const revR = n(revs[k]), revL = n(SYNC.rev[k]);
         /* auditoría 6 (R18-AUD-17): «nada cambió» exige además evidencia de CONTENIDO (lo que hay hoy es lo sellado y confirmado),
