@@ -11385,7 +11385,32 @@ const NEG_TIEMPO = /(?:^|\s)(?:ya|antes|anteriormente|previamente|todavia|aun|ah
 const PON_PASADO = /(?:^|\s)(?:(?:agreg|anad|incorpor|ech|us|utiliz|emple|sum|mezcl|vert|bat)(?:aste|asteis|aron|amos|ado|ada|ados|adas|iste|isteis|ieron|imos|ido|ida|idos|idas)|pus(?:e|iste|o|imos|ieron)|puest[oa]s?|inclui(?:ste|do|da|dos|das)|incluyeron)(?=\s|$)/;
 const PON_RAIZ = "(?:agreg|anad|incorpor|ech|pon|pong|pondr|pus|us|utiliz|emple|sum|inclu|incluy|vert|viert)";   // sin «mezcl»: «la mezcla» es un sustantivo
 const PRON_PON = new RegExp("(?:^|\\s)(?:(?:la|lo|las|los|le|les)\\s+" + PON_RAIZ + "[a-zñ]*|" + PON_RAIZ + "[a-zñ]*?(?:la|lo|las|los))(?=\\s|$)");
+const PON_PRO = new RegExp("^" + PON_RAIZ + "[a-zñ]*$");   // auditoría 13: «la pones», «lo viertes», «la pondrás»
+const PRON_ENC = new RegExp("^" + PON_RAIZ + "[a-zñ]*?(la|lo|las|los)$");   // auditoría 13 (R24-AUD-01): «incorpórala», «añádelas»
 const negacionFirme = (despues, resto) => !NEG_TIEMPO.test(despues) && !PON_PASADO.test(despues) && !PRON_PON.test(despues) && !PRON_PON.test(resto || "");
+/* auditoría 13 (R24-AUD-01): una negación firme deja de probar que el alimento NO está si un paso POSTERIOR lo retoma con un
+   pronombre y una acción de poner («No agregues leche.» + «Incorpórala al final.» / «Añádela» / «Usarla al servir» / «La incorporas»).
+   Antes solo se miraba el resto del MISMO paso. Regla común (sin listas de frases): el pronombre (la, lo, las, los; pegado o antes del
+   verbo) se refiere al sustantivo compatible más cercano (mismo género y número; uno sin género marcado, como «leche», calza con los
+   dos; un plural calza con una negación de varios objetos, «ni leche ni crema»). Si entre la negación y el pronombre aparece otro
+   sustantivo compatible con artículo («Pela la zanahoria. Incorpórala»), el pronombre es de ese: no se mira más allá (el alcance lo
+   cierra el propio referente, no se une todo el texto). Si no aparece ninguno, el pronombre retoma lo negado: la receta se contradice y
+   no se confirma (lado seguro). Un pronombre de otra acción («Córtala») no pone nada. */
+const ART_GEN = {el:"m", un:"m", los:"m", unos:"m", del:"m", al:"m", ese:"m", este:"m", esos:"m", estos:"m", la:"f", una:"f", las:"f", unas:"f", esa:"f", esta:"f", esas:"f", estas:"f"};
+const ART_PL = new Set(["los","las","unos","unas","esos","estos","esas","estas"]);
+const generoPal = (w, art) => ({g: art ? ART_GEN[art] : /as?$/.test(w) ? "f" : /os?$/.test(w) ? "m" : null, pl: art ? ART_PL.has(art) : /s$/.test(w)});   // g null = cualquiera
+function retomaEntrePasos(antes, pw, despues, txt){
+  const ta = String(antes).trim().split(/\s+/), a0 = ta[ta.length - 1], gw = generoPal(pw, ART_GEN[a0] ? a0 : null);
+  const varios = /^\s*(?:,|ni|y|e|o|u)\s/.test(despues) || /\s(?:ni|,|y|e|o|u)\s+(?:\S+\s+)?$/.test(" " + antes.slice(-40));
+  const ws = String(txt).split(/\s+/).filter(Boolean), otro = new Set(), pw1 = pw.replace(/e?s$/, "");
+  for(let i = 0; i < ws.length; i++){ const t = ws[i];
+    let pr = null; const me = PRON_ENC.exec(t);
+    if(me) pr = me[1]; else if(/^(?:la|lo|las|los)$/.test(t) && ws[i + 1] && (PON_TOK.test(ws[i + 1]) || PON_PRO.test(ws[i + 1]))) pr = t;
+    if(pr){ const pg = /a/.test(pr) ? "f" : "m", ppl = /s$/.test(pr);
+      const calza = ppl && !gw.pl ? varios && (pg==="m" || gw.g!=="m") : ppl===gw.pl && (gw.g==null || gw.g===pg);
+      if(calza && !otro.has(pg + ppl)) return true; if(PRON_ENC.test(t)) continue; }
+    const ar = ws[i - 1]; if(ar && ART_GEN[ar] && /^[a-zñ]{3,}$/.test(t) && t!==pw && t.replace(/e?s$/, "")!==pw1 && !PON_TOK.test(t) && !AGREGA_TOK.test(t)) otro.add(ART_GEN[ar] + ART_PL.has(ar)); }
+  return false; }
 const OPTATIVA = /\s(?:puedes|puede|podras|podes|opcional|opcionalmente|si (?:quieres|deseas|prefieres|gustas))\s/;
 const SUSTITUYE = /^(?:reemplaza(?:r|ndo)?|sustituye|sustituir|cambia|cambiar)$/;
 const negacionAlcanza = (antes, despues) => { let c = 0, m; FIN_NEG.lastIndex = 0; while((m = FIN_NEG.exec(antes))) c = m.index + m[0].length;
@@ -11438,7 +11463,18 @@ const PASOS_MEMO = new Map(), INGW_MEMO = new Map(), PRE_ID = new Map(); let PRE
    NO se formó ni se procesó antes, y no está en los ingredientes, es un producto NUEVO, con o sin artículo («la pasta de choclo»,
    «esta pasta de choclo»). Se anota, por paso, qué alimentos se procesaron (o qué «… de X» se formó «hasta formar una pasta de X»). */
 const PROCESA_PASO_RE = /(?:^|\s)(?:muel[a-zñ]*|mol(?:er|iendo|ido|ida|idos|idas)|tritur[a-zñ]*|licu[a-zñ]*|proces(?:a|ar|e|es|ando)|machac[a-zñ]*|aplast[a-zñ]*|pis(?:a|ar|e|es|ando))\s+(?:(?:el|la|los|las|un|una|unos|unas|bien|todo|toda|todos|todas|muy)\s+)*([a-zñ]+)/g;
-const procesadosEn = (txt, out) => { let m; PROCESA_PASO_RE.lastIndex = 0; while((m = PROCESA_PASO_RE.exec(txt))){ out.add(m[1]); out.add(m[1].replace(/e?s$/, "")); PROCESA_PASO_RE.lastIndex = m.index + m[0].length - m[1].length; } return out; };
+/* auditoría 13 (R24-AUD-02): un proceso NEGADO o CONDICIONAL no forma nada («No muelas el choclo.», «Evita licuar el choclo», «Si
+   quieres muele el choclo»): antes la expresión lo anotaba igual y «Añade la harina de choclo.» pasaba como hecha en casa. Y cada
+   proceso forma solo lo que puede formar: moler → pasta o masa (no harina: «Muele el choclo.» no prueba una harina); triturar, licuar o
+   procesar → pasta, puré, crema o un líquido (leche, bebida, jugo); machacar, aplastar o pisar → puré o pasta. Se anota «alimento|clase».
+   La harina (u otra clase) solo vale si se FORMÓ de forma explícita («hasta formar una harina de …») o está declarada. */
+const PROC_CLASE = [[/^(?:muel|mol)/, ["pasta","masa"]], [/^(?:tritur|licu|proces)/, ["pasta","pure","crema","leche","bebida","jugo"]], [/^(?:machac|aplast|pis)/, ["pure","pasta"]]];
+const NO_PROCESO_ANTES = /(?:^|\s)(?:no|sin|nunca|jamas|ni|evita|evitar|evites|evite|si|puedes|puede|podes|podras|opcional|opcionalmente|quieres|deseas|prefieres)(?=\s)/;
+const claseProducto = w => String(w || "").replace(/s$/, "");
+const procesadosEn = (txt, out, ctx) => { let m; PROCESA_PASO_RE.lastIndex = 0; while((m = PROCESA_PASO_RE.exec(txt))){
+    const verbo = m[0].trim().split(/\s+/)[0], pre = txt.slice(0, m.index + (m[0].length - m[0].trimStart().length)).split(/\s[;.!?()]\s/).pop();   // la condición o la negación de la misma oración («Si quieres, muele»)
+    if(!NO_PROCESO_ANTES.test(" " + (ctx || "") + " " + pre + " ")){ const cl = (PROC_CLASE.find(([re])=>re.test(verbo)) || [0, []])[1]; [m[1], m[1].replace(/e?s$/, "")].forEach(f=>cl.forEach(c=>out.add(f + "|" + c))); }
+    PROCESA_PASO_RE.lastIndex = m.index + m[0].length - m[1].length; } return out; };
 /* auditoría 12 (R23-AUD-02): el NOMBRE del plato no declara ningún producto (antes «Arroz con leche de coco» hacía pasar «Agrega leche
    de coco» como la bebida declarada). Sí puede ser el REFERENTE del plato mismo: «Sirve la crema» en «Crema de zanahoria», si no lo
    rige una acción de agregar. Solo la PRIMERA palabra del nombre (lo que el plato es: «crema» en «Crema de zanahoria», no la «crema»
@@ -11452,34 +11488,45 @@ const esPlato = (nomT, w, pw, despues) => { const h = nomT[0]; if(!h) return fal
   return true; };
 /* auditoría 12 (R23-AUD-03): señales de que el producto se COMPRÓ (no se formó en la receta): «que compraste», «el tarro de …», «una
    lata de …», «de la tienda»… */
-const COMPRADO_RE = /(?:^|\s)(?:compr[a-zñ]*|tarro|tarros|lata|latas|sobre|sobres|caja|cajas|frasco|frascos|bolsa|bolsas|paquete|paquetes|envase|envases|envasad[a-zñ]*|marca|supermercado|tienda|instantane[a-zñ]*)(?=\s|$)/;
+/* auditoría 13 (R24-AUD-03): también «que trajiste», «traída»: procedencia externa */
+const COMPRADO_RE = /(?:^|\s)(?:compr[a-zñ]*|traj[a-zñ]*|traid[oa]s?|trae|tarro|tarros|lata|latas|sobre|sobres|caja|cajas|frasco|frascos|bolsa|bolsas|paquete|paquetes|envase|envases|envasad[a-zñ]*|marca|supermercado|tienda|instantane[a-zñ]*)(?=\s|$)/;
 const lecturaPasos = (rec, pre, txtIng) => { let pid = ""; if(pre){ pid = PRE_ID.get(pre); if(!pid){ if(PRE_ID.size >= 50){ PRE_ID.clear(); PASOS_MEMO.clear(); } pid = "f" + (++PRE_N); PRE_ID.set(pre, pid); } }
   const k = JSON.stringify([pid, rec.nombre || "", rec.pasos, txtIng || ""]); let L = PASOS_MEMO.get(k); if(L) return L;
   const formados = new Set(), procesados = new Set(), out = [], decl = " " + String(txtIng || "").replace(/[^a-z0-9ñ]+/g, " ") + " ";   // R23-AUD-02: lo declarado = los ingredientes
   for(const p0 of rec.pasos){ const t0 = desambiguaPaso(sinTildes(String(p0 || "")), decl), t = pre ? pre(t0) : t0;
-    const segs = t.split(/[.;:!?\n]+|\s+(?:pero|luego|despues)\s+/), nuevos = [], nuevosP = new Set(), ss = [];
+    const segs = t.split(/[.;:!?\n]+|\s+(?:pero|luego|despues)\s+/), nuevos = [], nuevosP = new Set(), ss = []; let ctxP = "";
     for(const seg0 of segs){ const seg = " " + seg0.replace(/[(),]/g, m=>" " + m + " ").replace(/\s+/g, " ").trim() + " ";
       CLASE_TEXTURA.forEach(cl=>cl.forEach(w=>{ const m = buscaPalabraPaso(seg, w); if(m && TEXTURA_ANTES.test(seg.slice(0, m.i))){ nuevos.push(...cl);
-        const dx = /^(?:s|es)?\s+de\s+(?:la\s+|el\s+|los\s+|las\s+)?([a-zñ]+)/.exec(seg.slice(m.i + m.len)); if(dx){ nuevosP.add(dx[1]); nuevosP.add(dx[1].replace(/e?s$/, "")); } } }));
-      procesadosEn(seg, nuevosP); ss.push([seg0, seg]); }
+        const dx = /^(?:s|es)?\s+de\s+(?:la\s+|el\s+|los\s+|las\s+)?([a-zñ]+)/.exec(seg.slice(m.i + m.len)); if(dx) [dx[1], dx[1].replace(/e?s$/, "")].forEach(f=>cl.forEach(c=>nuevosP.add(f + "|" + c))); } }));   // R24-AUD-02: «alimento|clase» formada
+      /* R24-AUD-02: un trozo anterior del MISMO paso sin acción propia («Opcional:», «Si quieres:») condiciona al siguiente */
+      procesadosEn(seg, nuevosP, ctxP); ss.push([seg0, seg]);
+      ctxP = (PROCESA_PASO_RE.lastIndex = 0, PROCESA_PASO_RE.test(seg)) || seg.trim().split(/\s+/).some(w=>PON_TOK.test(w)) ? "" : seg; PROCESA_PASO_RE.lastIndex = 0; }
     out.push({ret: String(p0).trim().slice(0, 90), segs: ss, formados: new Set(formados), procesados: new Set(procesados)}); nuevos.forEach(w=>formados.add(w)); nuevosP.forEach(w=>procesados.add(w)); }
   L = {nomT: nombrePlato(rec), decl, pasos: out}; if(PASOS_MEMO.size >= 4000) PASOS_MEMO.clear(); PASOS_MEMO.set(k, L); return L; };
 const ingWDe = txt => { const k = String(txt || ""); let w = INGW_MEMO.get(k); if(!w){ w = new Set(palabrasClase(k)); if(INGW_MEMO.size >= 4000) INGW_MEMO.clear(); INGW_MEMO.set(k, w); } return w; };
 function pasoAgrega(rec, pal, txtIng, pre){
   const pasos = rec && rec.pasos; if(!Array.isArray(pasos) || !pasos.length || !pal || !pal.length) return null;
   const L = lecturaPasos(rec, pre, txtIng), ingW = ingWDe(txtIng), nomT = L.nomT;
-  for(const P of L.pasos){ const formados = P.formados;
+  for(let pi = 0; pi < L.pasos.length; pi++){ const P = L.pasos[pi], formados = P.formados;
     for(let si = 0; si < P.segs.length; si++){ const [seg0, seg] = P.segs[si];
       for(const w of pal) for(const m of todasPalabraPaso(seg, w)){
         const antes = seg.slice(0, m.i), despues = seg.slice(m.i + m.len), pw = seg.substr(m.i, m.len), rige = rigePaso(antes);
-        const formado = formados.has(pw) || formados.has(pw.replace(/e?s$/, "")) || formados.has(w);
+        /* auditoría 13 (R24-AUD-03): la PROCEDENCIA se mira ANTES de toda excepción. Un producto que la frase dice comprado («que
+           compraste», «del tarro», «de la tienda», «comprada», «que trajiste») no es la preparación que se formó en un paso anterior,
+           ni el plato: antes «Muele el choclo hasta formar una pasta de choclo.» + «Agrega la pasta de choclo que compraste.» pasaba
+           porque la última salida (artículo + formado) no miraba la compra. Solo lo declarado tal cual (y revisado por su etiqueta) o
+           una negación firme lo dejan pasar. */
+        const comprado = compradoTras(despues);
+        const formado = !comprado && (formados.has(pw) || formados.has(pw.replace(/e?s$/, "")) || formados.has(w));
         /* R23-AUD-01: la negación vale solo si es FIRME (nada en el resto de la frase ni del paso dice que el alimento va) */
-        if(negacionAlcanza(antes, despues) && negacionFirme(despues, P.segs.slice(si + 1).map(x=>x[1]).join(" "))) continue;   // «no agregar leche», «en vez de agregar harina»
+        /* R24-AUD-01: y ningún paso POSTERIOR lo retoma con un pronombre (retomaEntrePasos) */
+        if(negacionAlcanza(antes, despues) && negacionFirme(despues, P.segs.slice(si + 1).map(x=>x[1]).join(" "))
+          && !retomaEntrePasos(antes, pw, despues, [despues].concat(P.segs.slice(si + 1).map(x=>x[1]), ...L.pasos.slice(pi + 1).map(Q=>Q.segs.map(x=>x[1]))).join(" "))) continue;   // «no agregar leche», «en vez de agregar harina»
         /* auditoría 11 (R22-AUD-01): la TEXTURA es el RESULTADO de la preparación («hasta formar una crema espesa», «queda una pasta
            suave»), nunca un ingrediente que se agrega. Antes bastaba un adjetivo de textura después de CUALQUIER palabra: «Agrega leche
            espesa» o «Agrega crema espesa» quedaban compatibles. Ahora vale solo para las palabras de textura (pasta, masa, crema, puré,
            harina; la leche nunca), y el adjetivo solo si lo que rige la palabra es una acción de resultado (no «agrega», «vierte», «con»). */
-        if(PAL_TEXTURA.has(w) && (TEXTURA_ANTES.test(antes) || (TEXTURA_DESPUES.test(despues) && rige==="resultado"))) continue;   // «hasta dejar una pasta gruesa»
+        if(!comprado && PAL_TEXTURA.has(w) && (TEXTURA_ANTES.test(antes) || (TEXTURA_DESPUES.test(despues) && rige==="resultado"))) continue;   // «hasta dejar una pasta gruesa»
         /* «la pasta de choclo» (hecha con un ingrediente de la receta). R22-AUD-01: si lo rige una acción de AGREGAR y no hay artículo
            («Agrega pasta de choclo», «Agrega harina de maíz»), es un producto NUEVO que se agrega: vale solo si se formó en un paso
            anterior o está declarado tal cual en los ingredientes. Con artículo («cubre con la pasta de choclo») es la preparación ya
@@ -11491,18 +11538,18 @@ function pasoAgrega(rec, pal, txtIng, pre){
            mismo («Sirve la pasta» en «Pasta de choclo»), si no lo rige una acción de agregar. */
         { const md = /^(?:s|es)?\s+de\s+(?:la\s+|el\s+|los\s+|las\s+)?([a-zñ]+)/.exec(despues);
           if(md && !pal.some(x=>buscaPalabraPaso(" " + md[1] + " ", x)) && (ingW.has(md[1]) || (typeof palabraSimple==="function" && palabraSimple(md[1])))){
-            const y = md[1], ys = y.replace(/e?s$/, ""), proc = P.procesados.has(y) || P.procesados.has(ys) || procesadosEn(antes, new Set()).has(y) || procesadosEn(antes, new Set()).has(ys);
+            const y = md[1], ys = y.replace(/e?s$/, ""), cp = claseProducto(pw), pa = procesadosEn(antes, new Set()), proc = [P.procesados, pa].some(S0=>S0.has(y + "|" + cp) || S0.has(ys + "|" + cp));   // R24-AUD-02: de esa clase
             if(L.decl.includes(" " + pw + " de " + y + " ")) continue;
             /* regresión propia de la auditoría 12 (AUD10I.18n): «la leche de espelta» cuando lo DECLARADO es «Bebida de espelta». Leche,
                bebida y yogur «de X» nombran el mismo producto (la misma equivalencia de AMBIGUO_RE); lo declarado se evalúa con su propia
                composición, así que nombrarlo de la otra forma en los pasos no agrega nada nuevo */
             if(/^(?:leche|bebida|yogur|yoghurt)s?$/.test(pw) && ["leche", "bebida", "bebida vegetal", "yogur"].some(q=>L.decl.includes(" " + q + " de " + y + " ") || L.decl.includes(" " + q + " de " + ys + " "))) continue;
-            if(!COMPRADO_RE.test(seg) && (formado || proc) && (rige!=="agrega" || ARTICULO_FIN.test(antes) || formado)) continue;
-            if(ARTICULO_FIN.test(antes) && rige!=="agrega" && esPlato(nomT, w, pw, despues)) continue; } }
+            if(!comprado && (formado || proc) && (rige!=="agrega" || ARTICULO_FIN.test(antes) || formado)) continue;
+            if(!comprado && ARTICULO_FIN.test(antes) && rige!=="agrega" && esPlato(nomT, w, pw, despues)) continue; } }
         if(FORMA_PASO.test(seg0.trim() + " ") && FORMA_OBJETO.test(antes)) continue;   // «forma 12 galletas»
         /* «pon la masa al centro»: lo que ya se formó en un paso anterior, o el plato mismo (R22-AUD-01: el plato, no si lo rige una
            acción de AGREGAR: «Agrega la crema» no es «sirve la crema») */
-        if(ARTICULO_FIN.test(antes) && (formado || (esPlato(nomT, w, pw, despues) && rige!=="agrega"))) continue;
+        if(!comprado && ARTICULO_FIN.test(antes) && (formado || (esPlato(nomT, w, pw, despues) && rige!=="agrega"))) continue;
         return P.ret; } }
   }
   return null; }
@@ -11517,6 +11564,50 @@ function productoNoDeclaradoPaso(rec, txtIng){ const pasos = rec && rec.pasos; i
     while((m = re.exec(seg))){ const antes = seg.slice(0, m.index + 1), despues = seg.slice(m.index + 1 + m[1].length);
       if(ARTICULO_FIN.test(antes) && rigePaso(antes)!=="agrega" && esPlato(L.nomT, m[1], m[1], despues)) continue;
       return {prod: m[1] + " " + m[2], ret: P.ret}; } }
+  return null; }
+/* auditoría 13 (R24-AUD-03): REGLA COMÚN de composición no confirmada. Lo que una acción de poner agrega (agrega, añade, incorpora,
+   echa, pon, usa, vierte, cubre, espolvorea, «con»…) y NO está en los ingredientes deja la receta sin confirmar con cualquier
+   restricción del hogar si es un PRODUCTO cuya composición hay que conocer: (1) dice que se compró («que compraste», «del tarro»);
+   (2) es un producto COMERCIAL por su categoría («preparado», «mezcla», «concentrado», «salsa», «caldo», «en polvo»: COMERCIAL_CABEZA)
+   o por un adjetivo de proceso industrial («harina tostada», «… instantáneo»: ADJ_INDUSTRIAL), sin artículo (uno nuevo: «Agrega
+   preparado de choclo», «Agrega harina tostada», «Sirve con salsa») o con artículo y «de X» sin haberse formado antes. Los adjetivos
+   de la cocina (picado, cocido, rallado) y los productos que se hacen en casa con lo declarado (jugo, ensalada, bastones) no cuentan;
+   (primera versión con todo el vocabulario de proceso: «proteína cocida», «ensalada de tomate» o «papel aluminio o una bolsa» salían
+   sin confirmar; se midió en el recetario y se corrigió antes de usarla como evidencia, R24-NEW-02); (3) es un producto REGIONAL elaborado que la app no sabe componer (REGIONAL_ELABORADO; su lista se revisa
+   con una fuente competente: pendiente externo). No se afirma que tenga el alérgeno; tampoco que sea seguro. No cuentan: lo declarado
+   (se juzga por su propia composición), lo básico (sal, agua, especias: NO_COSTEA), un alimento simple (palabraSimple), la mezcla o
+   preparación de la propia receta con artículo y sin «de X» («Vierte la mezcla en el molde»), lo formado antes de esa clase y una
+   negación firme. */
+const REGIONAL_ELABORADO = new Set(["chuchoca","chuchocas"]);
+/* categorías de producto COMERCIAL (el nombre dice que es un producto hecho, no un alimento ni la preparación de la receta) y
+   adjetivos de proceso INDUSTRIAL (no los de la cocina: picado, cocido, rallado no cuentan) */
+const COMERCIAL_CABEZA = /^(?:preparad[oa]s?|mezclas?|concentrad[oa]s?|instantane[oa]s?|saborizantes?|aderezos?|salsas?|caldos?|cubos?|sopas?|polvos?|premezclas?)$/;
+const ADJ_INDUSTRIAL = /^(?:tostad[oa]s?|instantane[oa]s?|deshidratad[oa]s?|concentrad[oa]s?|saborizad[oa]s?|endulzad[oa]s?|azucarad[oa]s?|listas?|listos?)$/;
+const ENVASE = /^(?:tarros?|latas?|frascos?|bolsas?|cajas?|sobres?|paquetes?|envases?|bandejas?)$/;
+/* la procedencia se lee en la MISMA frase del objeto, justo después de él (hasta 4 palabras, sin pasar a otro objeto: «, », «y», «o»):
+   «la pasta de choclo que compraste», «… del tarro», «… comprada»; no «Cubre con papel aluminio o una bolsa» */
+const compradoTras = despues => { const ws = String(despues || "").trim().split(/\s+/); const t = [];
+  for(let k = 0; k < ws.length; k++){ const w = ws[k]; if(w==="," || w==="y" || w==="o" || w==="u" || w==="e" || w===";") break;
+    if(w==="sobre" && ART_GEN[ws[k + 1]]) break;   // «sobre un bol»: la preposición, no el envase
+    t.push(w); if(t.length >= 5) break; }
+  return COMPRADO_RE.test(" " + t.join(" ") + " "); };
+const OBJ_SALTA = new Set("el la los las un una unos unas del al lo esa ese esas esos esta este estas estos su sus tu tus mas otro otra otros otras poco poca resto mitad todo toda bien muy".split(" "));
+function productoElaboradoPaso(rec, txtIng){ const pasos = rec && rec.pasos; if(!Array.isArray(pasos) || !pasos.length || pasos.some(p=>typeof p!=="string")) return null;
+  const L = lecturaPasos(rec, null, txtIng);
+  for(const P of L.pasos) for(const [, seg] of P.segs){ const ws = seg.trim().split(/\s+/);
+    for(let i = 0; i < ws.length; i++){ if(!(PON_TOK.test(ws[i]) || AGREGA_TOK.test(ws[i]))) continue;
+      let j = i + 1; while(j < ws.length && (OBJ_SALTA.has(ws[j]) || /^\d/.test(ws[j]) || palabraNeutra(ws[j]))) j++;
+      let o = ws[j]; if(!o || !/^[a-zñ]{3,}$/.test(o) || PON_TOK.test(o)) continue;
+      if(ENVASE.test(o)){ if(ws[j + 1]!=="de") continue; j += 2; while(j < ws.length && OBJ_SALTA.has(ws[j])) j++; o = ws[j]; if(!o || !/^[a-zñ]{3,}$/.test(o)) continue; if(!L.decl.includes(" " + o + " ")) return {prod: o, ret: P.ret, motivo: "comprado"}; continue; }   // «el tarro de choclo»: el producto del envase
+      const art = j > i + 1 && (ART_GEN[ws[j - 1]] || /^(?:su|sus|tu|tus)$/.test(ws[j - 1])), conDe = ws[j + 1]==="de" && /^[a-zñ]{3,}$/.test(ws[j + 2] || ""), y = conDe ? ws[j + 2] : null, m = !conDe && /^[a-zñ]{3,}$/.test(ws[j + 1] || "") ? ws[j + 1] : null;
+      const antes = " " + ws.slice(0, j).join(" ") + " ", despues = " " + ws.slice(j + 1).join(" ") + " ";
+      if(negacionAlcanza(antes, despues) && negacionFirme(despues, "")) continue;
+      if(NO_COSTEA.test(o) || palabraSimple(o) || L.decl.includes(" " + o + " ") || L.decl.includes(" " + o.replace(/e?s$/, "") + " ")) continue;
+      const comprado = compradoTras(despues), regional = REGIONAL_ELABORADO.has(o), elab = COMERCIAL_CABEZA.test(o) || (!!m && ADJ_INDUSTRIAL.test(m));
+      if(!comprado && !regional && !elab) continue;
+      if(!comprado && !regional && art && !conDe && !(m && ADJ_INDUSTRIAL.test(m))) continue;   // «la mezcla», «al caldo», «su caldo»: la de la propia receta
+      const cp = claseProducto(o); if(!comprado && y && (P.procesados.has(y + "|" + cp) || P.procesados.has(y.replace(/e?s$/, "") + "|" + cp) || P.formados.has(o) || P.formados.has(cp))) continue;
+      return {prod: o + (y ? " de " + y : m ? " " + m : ""), ret: P.ret, motivo: comprado ? "comprado" : regional ? "regional" : "elaborado"}; } }
   return null; }
 /* auditoría 12 (R23-AUD-03): un paso INCOMPLETO que pone algo sin decir qué («Agrega», «Añade 100 ml de», «Incorpora el») no se da por
    seguro: falta el dato, no es una composición comprobada. Una lista sin pasos ([] o «») no agrega nada: la receta se juzga por sus
@@ -11609,6 +11700,7 @@ function compatibilidad(rec, busca = alimento){   // busca: para revisar recetas
      leer lo que agrega. No es «nada que revisar»: queda sin confirmar. Una lista vacía o un paso vacío no dicen nada (no cambian). */
   if(hayRestr && rec.pasos!=null && (!Array.isArray(rec.pasos) || rec.pasos.some(p=>typeof p!=="string"))) motivos.push("receta con pasos que no se pueden leer (un paso no es texto): no se puede confirmar qué agrega; corrige la receta");
   if(hayRestr){ const pi = pasoIncompleto(rec); if(pi) motivos.push("los pasos tienen una instrucción incompleta («" + pi + "»): agrega algo sin decir qué; no se puede confirmar qué lleva; corrige la receta"); }
+  if(hayRestr){ const pe = productoElaboradoPaso(rec, txtIng); if(pe) motivos.push("los pasos agregan «" + pe.prod + "», " + (pe.motivo==="comprado" ? "un producto comprado" : pe.motivo==="regional" ? "un producto regional elaborado" : "un producto elaborado") + " que no está en los ingredientes («" + pe.ret + "»): no se sabe qué lleva; anótalo en los ingredientes con su etiqueta o corrige la receta"); }   // auditoría 13 (R24-AUD-03)
   if(hayRestr){ const pn = productoNoDeclaradoPaso(rec, txtIng); if(pn) motivos.push("los pasos usan «" + pn.prod + "», que no está en los ingredientes («" + pn.ret + "»): no se sabe qué lleva; anótalo en los ingredientes o corrige la receta"); }
   if(hayRestr){ const il = ilegibleEnReceta(rec, busca); if(il) motivos.push("lista de ingredientes que no se puede leer (" + String(il.a.nombre).split(",")[0] + ": " + il.m + "): no se puede confirmar qué lleva; revisa la etiqueta"); }
   if(hayRestr){ const cf = (rec.ing||[]).map(i=>busca(i.alim)).filter(compConflictoVivo);   // R7-02: dos composiciones distintas sin confirmar

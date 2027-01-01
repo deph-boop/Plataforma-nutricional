@@ -1,4 +1,4 @@
-// Sonda R24-AUD-01/02/03 (auditoría 13): motor real (compatibilidad) en Chromium, datos sintéticos. Lo esperado está a mano en
+// Sonda R24-AUD-01/02/03 (auditoría 13; versión 2: controles del agua corregidos, R24-NEW-01, y 6 casos más de la regla común): motor real (compatibilidad) en Chromium, datos sintéticos. Lo esperado está a mano en
 // cada caso: «desc» = sin confirmar (desconocido o bloqueo), «ok» = compatible. El estado y el primer motivo se guardan tal cual.
 await new Promise(ok=>cargaCatalogo(()=>ok()));
 S.alimentos = S.alimentos.filter(a=>a.ref!=="fdc:170393"); const z = desdeCatalogo(catPorId("fdc:170393"));
@@ -24,9 +24,9 @@ const casos = {
   // controles escritos a mano (deben seguir compatibles)
   c01_soloNeg: [L, "Crema de zanahoria", Z, ["No agregar leche."], "ok"],
   c01_sirve: [L, "Crema de zanahoria", Z, ["No agregar leche.", "Sirve la crema de zanahoria."], "ok"],
-  c01_agua: [L, "Crema de zanahoria", ZA, ["No agregues leche.", "Agrega agua."], "ok"],
+  c01_agua: [L, "Crema de zanahoria", Z, ["No agregues leche.", "Agrega agua."], "ok"],   // v2: agua sin declarar (básica); v1 la declaraba como bebida envasada sin revisar (R24-NEW-01)
   c01_pronSeguro: [L, "Crema de zanahoria", Z, ["No agregues leche.", "Pela la zanahoria.", "Incorpórala a la olla."], "ok"],
-  c01_generoDistinto: [L, "Crema de zanahoria", ZA, ["No agregues leche.", "Calienta el agua.", "Agrégalo a la olla."], "ok"],
+  c01_generoDistinto: [L, "Crema de zanahoria", Z, ["No agregues leche.", "Calienta el agua.", "Agrégalo a la olla."], "ok"],   // v2 (R24-NEW-01)
   c01_otraAccion: [L, "Crema de zanahoria", Z, ["No agregues leche.", "Córtala en cubos."], "ok"],
   // R24-02 · procesamiento negado o condicional no forma nada
   a02_noMuelasHarina: [TL, "Choclo QA22", C, ["No muelas el choclo.", "Añade la harina de choclo."], "desc"],
@@ -50,6 +50,12 @@ const casos = {
   a03_chuchoca: [TL, "Choclo QA22", C, ["Agrega chuchoca."], "desc"],
   a03_harinaTostada: [TL, "Choclo QA22", C, ["Agrega harina tostada."], "desc"],
   a03_preparado: [TL, "Choclo QA22", C, ["Agrega preparado de choclo."], "desc"],
+  a03_soloLecheComprada: [L, "Choclo QA22", C, ["Muele el choclo hasta formar una pasta de choclo.", "Agrega la pasta de choclo que compraste."], "desc"],
+  a03_salsa: [L, "Choclo QA22", C, ["Cocina el choclo.", "Sirve con salsa."], "desc"],
+  a03_mezclaLista: [L, "Choclo QA22", C, ["Agrega mezcla para panqueques."], "desc"],
+  c03_mezclaPropia: [L, "Choclo QA22", C, ["Muele el choclo.", "Vierte la mezcla en el molde."], "ok"],
+  c03_sal: [L, "Choclo QA22", C, ["Cocina el choclo.", "Agrega sal."], "ok"],
+  c01_dosPasos: [L, "Crema de zanahoria", Z, ["No agregues leche.", "Agrega la zanahoria.", "Incorpórala al final."], "ok"],
   c03_formadaEsta: [TL, "Choclo QA22", C, ["Muele el choclo hasta formar una pasta de choclo.", "Cubre con esta pasta de choclo."], "ok"],
 };
 const out = {}; for(const [k, [al, n, i, p, e]] of Object.entries(casos)) out[k] = E(al, n, i, p, e);
