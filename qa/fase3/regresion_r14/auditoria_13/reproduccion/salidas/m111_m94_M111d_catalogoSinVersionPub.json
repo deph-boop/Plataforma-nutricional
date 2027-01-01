@@ -1,0 +1,387 @@
+{
+ "ronda": 14,
+ "auditoria": "auditoría independiente de la ronda 13 del PR #4 (1ca00aa + 5f4ea17), R13-AUD-01 … R13-AUD-10",
+ "app": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/r24/mut/m/M111d_catalogoSinVersionPub/app",
+ "app_es_repo": false,
+ "html_sha256": "16e50685e9b63297d13047f8864ab31f348a0ae59bdd08932a29df1679deb6a6",
+ "html_bytes": 1385600,
+ "sw_sha256": "f0abc8833e07239bb1445cc36f18d958d841ef38248ea70060d4898febace3c0",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "16e50685e9b63297d13047f8864ab31f348a0ae59bdd08932a29df1679deb6a6"
+  },
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "commit_repo": "636d0c91facfb24df0f6688e865e1424114d5905",
+ "html_igual_a_commit": true,
+ "worker": {
+  "archivo": "worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "copia externa (ver archivo)"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda14.mjs",
+   "sha256": "85efb28656184ef5656df9f73ba8eee719ac2e9b54f5774a8d545a2d8d46b289"
+  },
+  {
+   "archivo": "qa/fase3/r14/01_seguridad.mjs",
+   "sha256": "813e420f34fb1db97c2a2b4b57a91f068e76def45819e302dab5b58b9c40555e"
+  },
+  {
+   "archivo": "qa/fase3/r14/02_alcance.mjs",
+   "sha256": "afba8537cda9fb085a93c174a7f61a6ec4cf59fdfd71149d20a243369bd18afc"
+  },
+  {
+   "archivo": "qa/fase3/r14/03_inventario.mjs",
+   "sha256": "e8d519379c03a67cc51837fdbbdaeea22551be1032367be496f7b46d9b1b9e12"
+  },
+  {
+   "archivo": "qa/fase3/r14/04_planificador.mjs",
+   "sha256": "0c0741b5c0bb41f85c9af29d65e20e2d685e33403208054f85e87db3635cce08"
+  },
+  {
+   "archivo": "qa/fase3/r14/05_persistencia.mjs",
+   "sha256": "b8d4182b7e347bbb1b864777bd0696c3bc19e71c7aa983005dcbc6a60869f04f"
+  },
+  {
+   "archivo": "qa/fase3/r14/06_textos.mjs",
+   "sha256": "12435e30bb5542b9a3f75dc35d6b9755bdabbb49de5fb5a3c266656e5e3f5952"
+  },
+  {
+   "archivo": "qa/fase3/r14/07_auditoria.mjs",
+   "sha256": "d5de44034eaf9c75e0080d47ed6cd2c5321d06d47bd86e22ef67bf07a2432484"
+  },
+  {
+   "archivo": "qa/fase3/r14/08_auditoria2.mjs",
+   "sha256": "36a1923467c79680c5c3b171060d27e0168bbc3e1917ad6d15ec4aef2ccd8e92"
+  },
+  {
+   "archivo": "qa/fase3/r14/09_auditoria3.mjs",
+   "sha256": "2a7a5e36e7842ff634615c57cf006815e0292e587a69caa55e3879bec658c940"
+  },
+  {
+   "archivo": "qa/fase3/r14/10_auditoria4.mjs",
+   "sha256": "ba147d0b85d6bf36aac9d65e307335100b716d1a3d49be67fc22a376ea1e5882"
+  },
+  {
+   "archivo": "qa/fase3/r14/11_auditoria5.mjs",
+   "sha256": "7c2f64becdd79a1809add0d244301bf0500ceb4e4f15bd3fb749bd9ac86cd400"
+  },
+  {
+   "archivo": "qa/fase3/r14/12_auditoria6.mjs",
+   "sha256": "4ddf4f7050d5cb30469e321b1e340cf397ef903df3d8b6e7c3ce55e9ab7d6fd8"
+  },
+  {
+   "archivo": "qa/fase3/r14/13_auditoria6d.mjs",
+   "sha256": "92dd0283aa66a016c72b111e48e9ce07c581e99bee897d38ddbe4ca31522dcbb"
+  },
+  {
+   "archivo": "qa/fase3/r14/14_auditoria6f.mjs",
+   "sha256": "9e9ebe93976536134f3565b4f32f4165c75ef79b6345fa4ef92e5619824a19b1"
+  },
+  {
+   "archivo": "qa/fase3/r14/15_auditoria6g.mjs",
+   "sha256": "dadbabd799453fdbbb85db08043585c96de9aa3e318bb361127189bb0a728236"
+  },
+  {
+   "archivo": "qa/fase3/r14/16_auditoria6h.mjs",
+   "sha256": "c3c7be704459673cddf027ebc474ced1e7be01bc8f80e296321455a67098e236"
+  },
+  {
+   "archivo": "qa/fase3/r14/17_auditoria7a.mjs",
+   "sha256": "6094bdcae822dba0c8f48e8fdfde881f3e61734eeb47ee38a9e8f811182c5b53"
+  },
+  {
+   "archivo": "qa/fase3/r14/18_auditoria7bc.mjs",
+   "sha256": "a89e573cb7135580f302b252298e3990a031db6f8988b7ee1fc882ce7d52ae4f"
+  },
+  {
+   "archivo": "qa/fase3/r14/19_auditoria7fg.mjs",
+   "sha256": "4c9c41b3af3f3f338d7ea61949ee95dce65482207d3c5940c7e46792618cceb8"
+  },
+  {
+   "archivo": "qa/fase3/r14/20_auditoria7d.mjs",
+   "sha256": "38210f54516dcf34f091043c5a2bc967dd9e08662cf8c8552a459819ed03eda6"
+  },
+  {
+   "archivo": "qa/fase3/r14/21_auditoria9a.mjs",
+   "sha256": "d7620a1327f9655f573e6505aece7e368947f89572ab4f31d6729bbbba79a74f"
+  },
+  {
+   "archivo": "qa/fase3/r14/22_auditoria9b.mjs",
+   "sha256": "daec94c86e3ca26442adb6f90deef97a54375ac9f53475b3699f9b9a5d1f3031"
+  },
+  {
+   "archivo": "qa/fase3/r14/23_auditoria9c.mjs",
+   "sha256": "e05f56b34c2d5fd9ac271f935fbf24cb0a87b05866ac66adde6d9523fbf1dea0"
+  },
+  {
+   "archivo": "qa/fase3/r14/24_auditoria9d.mjs",
+   "sha256": "56c9384935324b82f3d87701ae374c35923d51162409549994051ef72648d123"
+  },
+  {
+   "archivo": "qa/fase3/r14/25_auditoria9e.mjs",
+   "sha256": "02e49ac819425a04f7d74d1bc29199423c885c14bd9ca72b1644d6a69b743830"
+  },
+  {
+   "archivo": "qa/fase3/r14/26_auditoria10a.mjs",
+   "sha256": "3d70d480555c30eaea4a71b1a12942a0546fc25a95df8c986f8e217c2f7fbbcd"
+  },
+  {
+   "archivo": "qa/fase3/r14/27_auditoria10b.mjs",
+   "sha256": "892de54ccfc2c5be51d000a617ea5f5ec5729c5fb64afa79b4fb6af042e0ff7e"
+  },
+  {
+   "archivo": "qa/fase3/r14/28_auditoria10c.mjs",
+   "sha256": "6987ee2b71bfd66255d61a60f2b27fb583c5129218f6b18ba0edbaa73163f08a"
+  },
+  {
+   "archivo": "qa/fase3/r14/29_auditoria10d.mjs",
+   "sha256": "15eeab2e3082e447192c28b626f404a8a1a689be15241edaeab16e38d32a966c"
+  },
+  {
+   "archivo": "qa/fase3/r14/30_auditoria10e.mjs",
+   "sha256": "f08802225cab251cc59f81d1c0a3486aeb45396a8d923b8b9dfa105ee4432126"
+  },
+  {
+   "archivo": "qa/fase3/r14/31_auditoria10f.mjs",
+   "sha256": "f11e929b2cdcd9322b1f3987ade544f1a1d6d05fcf3898c0ad5dffaff6600f6c"
+  },
+  {
+   "archivo": "qa/fase3/r14/32_auditoria10g.mjs",
+   "sha256": "e171f92a6e065b9152270f4dc5cdb0840c630b43e7dbaa4ba32aacfc828c5a9a"
+  },
+  {
+   "archivo": "qa/fase3/r14/33_auditoria10h.mjs",
+   "sha256": "7964d4faf6bb228dbb0f936870959b0169432272d238299b4abf6e5a79a6171e"
+  },
+  {
+   "archivo": "qa/fase3/r14/34_auditoria10i.mjs",
+   "sha256": "5663e93eacfd46c96c60289482f58372d2fb0b6808227e44aa3451040585eaeb"
+  },
+  {
+   "archivo": "qa/fase3/r14/35_auditoria11a.mjs",
+   "sha256": "092f13c6ff2d2571925e79f6b71d10839107fa9834716acde7afac96ec7bc7a9"
+  },
+  {
+   "archivo": "qa/fase3/r14/36_auditoria11b.mjs",
+   "sha256": "10a12c87c1748faa335077a89126d85f0d856ef916ee2ee036e8de5d46beb20a"
+  },
+  {
+   "archivo": "qa/fase3/r14/37_auditoria11c.mjs",
+   "sha256": "57bd4c3d13ac254b420ba583992649cc60f7feb197a07953c61b412be132e292"
+  },
+  {
+   "archivo": "qa/fase3/r14/38_auditoria11d.mjs",
+   "sha256": "ee3a831c2d93f287fbcfef77b7a747b74cc84cf50c034c981f9523aafa134574"
+  },
+  {
+   "archivo": "qa/fase3/r14/39_auditoria11e.mjs",
+   "sha256": "07b5c6d4cc12fff74cecb1455270f2d7da6b2ae7d645cbb904eebb9d0bce4ae0"
+  },
+  {
+   "archivo": "qa/fase3/r14/40_auditoria12a.mjs",
+   "sha256": "3a8f44712bb42d984c086eb1860397d3067c149644bee21a58179dbdcc4e93c2"
+  },
+  {
+   "archivo": "qa/fase3/r14/41_auditoria12b.mjs",
+   "sha256": "e8aa76de6ddfd2ca255457fe24476262e6a142e31bfcbf90450a1dad57268337"
+  },
+  {
+   "archivo": "qa/fase3/r14/42_auditoria12c.mjs",
+   "sha256": "d9757606529465c2f065112aa5f8a76409f6cfb70df2fa44b95418d77fe5c3dd"
+  },
+  {
+   "archivo": "qa/fase3/r14/43_auditoria12d.mjs",
+   "sha256": "41ea6e2cbc28a061b9162036f72f6f269ce043c0a9b61db4cc71b088f5296718"
+  },
+  {
+   "archivo": "qa/fase3/r14/44_auditoria12e.mjs",
+   "sha256": "9d3dff4594c870505f4aa0097f6fd81d9abe6cb61071373e223b1b0849beff5e"
+  },
+  {
+   "archivo": "qa/fase3/r14/45_auditoria12f.mjs",
+   "sha256": "39e1c54d49704012ef88648cbb17c5f19a18ab0d1d0c65fe967dccc2c6b8e87a"
+  },
+  {
+   "archivo": "qa/fase3/r14/46_auditoria12g.mjs",
+   "sha256": "d22ffb3cd32b2f179a3e850d3c9d5b6a8884227a7f51f82852430c33dcecb451"
+  },
+  {
+   "archivo": "qa/fase3/r14/47_auditoria13a.mjs",
+   "sha256": "435ee5f23cc133961c6adf9b59a9b644a70a0c804bc1b74397be26d3a1af2fc5"
+  },
+  {
+   "archivo": "qa/fase3/r14/48_auditoria13b.mjs",
+   "sha256": "290d4520eb14ccbb7b4c827f2577263b4b2917585a3c410913a6712b2795689a"
+  },
+  {
+   "archivo": "qa/fase3/r14/49_auditoria13c.mjs",
+   "sha256": "22d1c3e18ee59abe36f08f41da10c660235410f8aa89382f2e1ff83004727f91"
+  },
+  {
+   "archivo": "qa/fase3/r14/50_auditoria13d.mjs",
+   "sha256": "b444100050b36bc09dc551724e014c0866e46f942b7f4794debef2ef5211246e"
+  },
+  {
+   "archivo": "qa/fase3/r14/51_auditoria13e.mjs",
+   "sha256": "961ee93659cb979f34aa467f3a872cf76eb8da0743d33d22837dd0f8da158d86"
+  },
+  {
+   "archivo": "qa/fase3/r14/52_auditoria13f.mjs",
+   "sha256": "2824770b88cf576f23e80090f2b8b456d65dce7239531e478ebce0e43ce19398"
+  },
+  {
+   "archivo": "qa/fase3/r14/53_auditoria13g.mjs",
+   "sha256": "c5aabdcad0ef4273501df40fb4be3ac92430a204124bc658c5fedddde3ace6c6"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5796",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2027-01-01T23:34:09.909Z",
+  "fin": "2027-01-01T23:34:10.649Z"
+ },
+ "resumen": {
+  "PASS": 1
+ },
+ "comprobaciones": {
+  "total": 1,
+  "PASS": 1
+ },
+ "grupos": [
+  {
+   "id": "SONDA",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "sonda",
+     "ok": true,
+     "detalle": {
+      "r": {
+       "pasos": [
+        {
+         "paso": "hidratacion",
+         "recetas": 2,
+         "viejas": 0,
+         "ej": []
+        },
+        {
+         "paso": "reemplazoMismoLargo",
+         "recetas": 2,
+         "viejas": 0,
+         "ej": []
+        },
+        {
+         "paso": "mismoObjeto",
+         "recetas": 2,
+         "viejas": 0,
+         "ej": []
+        },
+        {
+         "paso": "catalogoMismoLargo",
+         "recetas": 2,
+         "viejas": 0,
+         "ej": []
+        },
+        {
+         "paso": "alergiaNueva",
+         "recetas": 2,
+         "viejas": 0,
+         "ej": []
+        },
+        {
+         "paso": "importacion",
+         "recetas": 2,
+         "viejas": 0,
+         "ej": []
+        },
+        {
+         "paso": "actualizacionSW",
+         "recetas": 2,
+         "viejas": 0,
+         "ej": []
+        },
+        {
+         "paso": "otraCuenta",
+         "recetas": 2,
+         "viejas": 0,
+         "ej": []
+        },
+        {
+         "paso": "retornoRecalculoInterrumpido",
+         "recetas": 2,
+         "viejas": 0,
+         "ej": []
+        },
+        {
+         "paso": "sinConexion",
+         "recetas": 2,
+         "viejas": 0,
+         "ej": []
+        }
+       ],
+       "segA": [
+        "desconocido",
+        "incompatible"
+       ],
+       "segAVuelta": [
+        "desconocido",
+        "incompatible"
+       ],
+       "resumen": {
+        "pasos": 10,
+        "conViejas": []
+       }
+      },
+      "errores": []
+     },
+     "clase": "PASS"
+    }
+   ],
+   "ms": 668
+  }
+ ]
+}

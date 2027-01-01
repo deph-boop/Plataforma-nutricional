@@ -1,0 +1,2 @@
+const r=require(require("path").resolve(process.argv[2])); const c=r.grupos[0].checks[0]; const o=c.detalle.r||c.detalle; if(!o.pasos){console.log(JSON.stringify(c.detalle).slice(0,1500)); process.exit();}
+console.log(JSON.stringify(o.resumen)); for(const p of o.pasos) console.log(p.paso.padEnd(30), "recetas", p.recetas, "viejas", p.viejas, p.ej.length? JSON.stringify(p.ej[0]).slice(0,300):""); console.log("segA", J=JSON.stringify(o.segA), "vuelta", JSON.stringify(o.segAVuelta));
