@@ -2053,8 +2053,22 @@ const dato = (v, fmt, u) => sinDato(v) ? `<span class="chico">sin dato</span>` :
 const avisoIncompleto = nut => nut && nut.falta && nut.falta.length
   ? `<div class="chico" style="margin-top:.3rem">≥ = falta el dato de algún alimento: el total real puede ser mayor.</div>` : "";
 
+/* auditoría 13 (R24-AUD-08): ÚNICO validador de las porciones de una receta. Válido: un número (o texto «2», «1,5») finito, mayor que
+   0, hasta PORC_MAX y en cuartos (0,25 · 0,5 · 1,5); el contrato está en docs/RONDA14_REGISTRO.md §20 (decisión D-R24-02, la decide el
+   propietario). Todo lo demás (0, negativo, vacío, null, texto, NaN, ∞, 1/3, 1e9) es DESCONOCIDO: antes «porciones||1» volvía 0, null o
+   «» en 1 sin aviso y −2 dividía (−50 kcal, −$250, y la receta entraba al plan). Una receta con porciones no válidas se conserva tal
+   cual («por revisar»), no se calcula por porción, no entra al plan y no se compra. */
+const PORC_MAX = 1000;
+function porcionesNum(v){ const x = typeof v==="number" ? v : typeof v==="string" && /^\s*\d+(?:[.,]\d+)?\s*$/.test(v) ? Number(v.trim().replace(",", ".")) : NaN;
+  return isFinite(x) && x > 0 && x <= PORC_MAX && Math.abs(x*4 - Math.round(x*4)) < 1e-9 ? x : null; }
+function porcionesReceta(rec){ return rec ? porcionesNum(rec.porciones) : null; }
 function calculaReceta(rec, porcionesDestino){
-  const factor = porcionesDestino ? porcionesDestino/(rec.porciones||1) : 1;
+  const porR = porcionesReceta(rec);
+  if(porR==null){ const nu = Object.assign(nutCero(), {falta: NUT_K.slice()});   // R24-AUD-08: nada por porción, todo desconocido
+    return {nut: nu, costo: 0, faltan: ["porciones no válidas"], sinPrecio: [], porciones: null, porcionesInvalidas: true, costoIncompleto: true, sinCantidad: [],
+      monto: Monto.de(null), pesoEstimado: null, pesoFinal: null, pesado: false, pesoIncompleto: true, pesoPorcion: null, costo100: null, kcal100: null,
+      porPorcion: Object.assign(nutCero(), {falta: NUT_K.slice()}), costoPorcion: null}; }
+  const factor = porcionesDestino ? porcionesDestino/porR : 1;
   let nut = nutCero(), costo = 0, faltan = [], sinPrecio = [], sinCantidad = [];
   /* auditoría 10 (R21-AUD-10): una receta SIN ingredientes no es «0 kcal conocidas»: su composición es desconocida; un ingrediente
      con una cantidad ilegible (ausente, negativa, texto) tampoco aporta un 0 conocido: deja desconocidos sus nutrientes y su costo */
@@ -2069,7 +2083,7 @@ function calculaReceta(rec, porcionesDestino){
     if(c==null) sinPrecio.push(a.nombre); else costo += c*g;
     if(a.kcal==null && a.prot==null) faltan.push(a.nombre);
   });
-  const porc = porcionesDestino || rec.porciones || 1;
+  const porc = porcionesDestino || porR;
   // Peso del plato: el pesado por el usuario o, si no, gramos crudos × rendimiento al cocer
   let pesoEst = 0;
   (rec.ing||[]).forEach(i=>{ const a = alimento(i.alim); if(a) pesoEst += n(i.g)*factor*(n(a.factorCocido)||1); });
@@ -2152,7 +2166,7 @@ function ingredientesSemana(){
       if(compatibilidad(rec).estricta){ ING_EXCLUIDAS.push({dia:i, franja:f, rec:rec.id, nombre:rec.nombre}); return; }
       const pv = porcionValida(s.porciones);   // 8.ª ronda (R7-17): porciones ilegibles o negativas no se compran (quedan excluidas, a la vista)
       if(pv==null){ ING_EXCLUIDAS.push({dia:i, franja:f, rec:rec.id, nombre:rec.nombre, motivo:"porciones ilegibles"}); return; }
-      const factor = (pv||1)/(rec.porciones||1), rv = versionReceta(rec), sv = versionComida(s);
+      const factor = (pv||1)/porcionesReceta(rec), rv = versionReceta(rec), sv = versionComida(s);   // R24-AUD-08: válida (la puerta de arriba)
       (rec.ing||[]).forEach(ing=>{
         const a = alimento(ing.alim); if(!a) return;
         mapa[a.id] = (mapa[a.id]||0) + n(ing.g)*factor;
@@ -3241,6 +3255,12 @@ function gramosEventos(x){ const m = new Map(), u0 = (x && x.unidad) || "";
   const deB = (b, u) => { if(!b) return; if(b.incG) ponG(b.incG); else if(b.inc) pon(b.inc, u); (b.hist || []).forEach(r=>{ if(r && r.ev) pon(r.ev, r.u || u); }); };
   if(!x) return m; pon(x.consumos, u0); deB(x.base, u0);
   (x.versionesCantidad || []).forEach(v=>{ if(!v) return; const u = v.unidad || u0; pon(v.consumos, u); deB(v.base, u); });
+  /* auditoría 13 (R24-AUD-04): la EVIDENCIA de un evento en unidades es su peso de NACIMIENTO (factorEv), no el saldo corregido. Una
+     corrección de la cantidad guarda en incG los gramos con el peso que esa copia conocía; si al unir copias el peso de nacimiento queda
+     en conflicto (100 g/un en una, 200 g/un en otra: factorEv null), incG seguía acreditando 100 g (maxG toma el valor conocido). El
+     conflicto es ABSORBENTE: un evento en unidades (tiene clave en factorEv) sin peso de nacimiento único no tiene gramos conocidos,
+     venga de donde venga (consumo, incG, historial). Los eventos en g, kg o l (sin clave en factorEv) no cambian. */
+  const fe = x.factorEv; if(fe && typeof fe==="object") for(const k of m.keys()) if(Object.prototype.hasOwnProperty.call(fe, k) && factorEvDe(x, k)==null) m.set(k, null);
   return m; }
 /* usos del plan de UN lote: cuánto de cada uno se acredita (g) y cuánto queda en disputa (disputa). Lo que no se acredita sale del
    último uso (fecha, comida, evento) DE LOS EVENTOS DE ESA DISPUTA: el mismo resultado en cualquier orden de sincronización.
@@ -3538,7 +3558,8 @@ function porcionesCocinadas(){ const gr = {}, m = {};
   (S.despensa||[]).forEach(x=>{ if(!x || !x.alim) return; usosPlanLote(x).forEach(u=>{ if(!u.rec || !u.rv || !u.sv || !(u.g > 1e-9)) return;
     const k = u.f + "|" + u.ref + "|" + u.rec + "|" + u.rv + "|" + u.sv, q = gr[k] = gr[k] || {rec: u.rec, rv: u.rv, g: {}}; q.g[x.alim] = R6D(n(q.g[x.alim]) + u.g); }); });
   Object.entries(gr).forEach(([k, q])=>{ const r = receta(q.rec); if(!r || versionReceta(r)!==q.rv){ m[k] = 0; return; } const pide = {};
-    (r.ing || []).forEach(i=>{ if(n(i.g) > 0) pide[i.alim] = n(pide[i.alim]) + n(i.g) / (r.porciones || 1); });
+    const pr = porcionesReceta(r); if(pr==null){ m[k] = 0; return; }   // R24-AUD-08: sin porciones válidas no hay porciones cocinadas
+    (r.ing || []).forEach(i=>{ if(n(i.g) > 0) pide[i.alim] = n(pide[i.alim]) + n(i.g) / pr; });
     const as = Object.keys(pide); m[k] = as.length ? R6D(Math.min(...as.map(a=>n(q.g[a]) / pide[a]))) : 0; });
   return m; }
 /* versión de una receta (porciones e ingredientes): queda anotada en cada consumo para el plan */
@@ -3564,7 +3585,8 @@ function comidaPlanCocinada(recId){
 }
 function descuentaReceta(rec, factor, fecha, delPlan){
   const f = fecha || hoyISO(), hechos = [], faltas = [];   // R6-18: se cocina AHORA → fecha real de hoy
-  const coc = delPlan ? uid() : null, por = R6D(n(factor) * (rec.porciones || 1)), rv = delPlan ? versionReceta(rec) : null;   // auditoría 9 (R20-AUD-12)
+  if(porcionesReceta(rec)==null) return [];   // R24-AUD-08: no se descuenta nada de una receta con porciones no válidas
+  const coc = delPlan ? uid() : null, por = R6D(n(factor) * porcionesReceta(rec)), rv = delPlan ? versionReceta(rec) : null;   // auditoría 9 (R20-AUD-12)
   const sv = delPlan ? delPlan.sv || null : null, usos = [], fr = [];   // auditoría 10 (R21-AUD-07): versión de la comida y lo que se pudo descontar
   (rec.ing||[]).forEach(i=>{
     let falta = n(i.g)*factor; const pide = falta;
@@ -3962,10 +3984,10 @@ function vistaRecetaDetalle(){
 function vistaRecetaDetalle2(rec, avisoPrefs){
   /* Ficha con foto grande arriba (se amplía al tocarla), luego macros, ingredientes y preparación (pedido del
      propietario 2026-12-14, MASTER_SPEC §62). Los datos extra quedan más abajo: no se quitó nada. */
-  const por = PORCIONES_VISTA || rec.porciones || 1;
+  const porR = porcionesReceta(rec), por = porR==null ? 1 : PORCIONES_VISTA || porR;   // R24-AUD-08
   const c = calculaReceta(rec, por);
   const m = metas();
-  const factor = por/(rec.porciones||1);
+  const factor = porR==null ? 1 : por/porR;
   const minTot = (n(rec.minPrep)||0) + (n(rec.minCoc)||0);
   return `
   ${heroFicha(srcFoto(rec), rec.nombre,
@@ -3981,7 +4003,7 @@ function vistaRecetaDetalle2(rec, avisoPrefs){
   <h3 class="ficha-h">Por porción${c.pesoPorcion>0 ? ` · ${r0(c.pesoPorcion)} g` : ""}</h3>
   ${macrosFicha(c.porPorcion, m, k=>minimo(c.porPorcion,k))}${avisoIncompleto(c.porPorcion)}
   ${bloqueSellos(sellosMiReceta(rec, c))}
-  <div class="ficha-costo">💰 <strong>${clpMin(c.costoPorcion, c.sinPrecio.length)}</strong> por porción · ${clpMin(c.costo, c.sinPrecio.length)} en total${c.sinPrecio.length ? ` · falta el precio de ${esc(c.sinPrecio.slice(0,3).join(", "))}` : ""}</div>
+  ${c.porcionesInvalidas ? `<div class="ficha-costo" data-porciones-invalidas="1">⚠️ <strong>Porciones no válidas</strong> («${esc(String(rec.porciones==null ? "sin dato" : rec.porciones).slice(0, 20))}»): no se calcula el costo ni los nutrientes por porción y la receta no entra al plan. Corrige las porciones (Editar).</div>` : `<div class="ficha-costo">💰 <strong>${clpMin(c.costoPorcion, c.sinPrecio.length)}</strong> por porción · ${clpMin(c.costo, c.sinPrecio.length)} en total${c.sinPrecio.length ? ` · falta el precio de ${esc(c.sinPrecio.slice(0,3).join(", "))}` : ""}</div>`}
     ${c.faltan.length?`<div class="aviso" style="margin-top:.6rem">Receta incompleta: faltan los valores nutricionales de ${esc(c.faltan.join(", "))}.</div>`:""}
     ${c.sinPrecio.length?`<div class="aviso" style="margin-top:.6rem">Costo incompleto: falta el precio de ${esc(c.sinPrecio.join(", "))}.</div>`:""}
   <div class="tarjeta">
@@ -4088,7 +4110,7 @@ function modalReceta(id, base){
 
     const leeCampos = () => {
       borrador.nombre = $("#re-nombre").value.trim();
-      borrador.porciones = n($("#re-por").value)||1;
+      { const v = $("#re-por").value, x = porcionesNum(v); borrador.porciones = x!=null ? x : String(v).trim(); }   // R24-AUD-08: sin «||1»
       borrador.minPrep = n($("#re-prep").value);
       borrador.minCoc = n($("#re-coc").value);
       borrador.pesoFinal = n($("#re-peso").value) || null;
@@ -4130,6 +4152,7 @@ function modalReceta(id, base){
     $("#re-guardar").addEventListener("click", ()=>{
       leeCampos();
       if(!borrador.nombre) return;
+      if(porcionesReceta(borrador)==null){ avisa("Porciones: escribe un número mayor que 0 (por ejemplo 1, 2 o 1,5). No guardé la receta."); return; }   // R24-AUD-08
       if(id){ Object.assign(receta(id), borrador); }
       else { borrador.id = uid(); S.recetas.push(borrador); RECETA_ABIERTA = borrador.id; }
       PORCIONES_VISTA = null;
@@ -4330,7 +4353,7 @@ function precioGramoRef(ref){
 /* Ingredientes del recetario como si fueran alimentos (para revisar alergias, estilo y gustos sin agregarlos). */
 function compatRecetario(r){
   const als = (r.ing||[]).map(i=>{ const c = catPorId(i.ref); return c ? {nombre:c.n, nombreOriginal:c.o||"", cat:c.c, ref:c.i} : null; });
-  return compatibilidad({nombre:r.nombre, pasos:r.pasos||[], ing:als.map((a,k)=>({alim:k}))}, k => als[k] || undefined);
+  return compatibilidad({nombre:r.nombre, porciones:r.porciones, pasos:r.pasos||[], ing:als.map((a,k)=>({alim:k}))}, k => als[k] || undefined);   // R24-NEW-06: con sus porciones
 }
 /* auditoría 10 (R21-AUD-18): DEPENDENCIAS EXPLÍCITAS de «Explorar recetas». Antes la memoria se vaciaba con CUALQUIER guardado
    (la versión de los datos estaba en la clave): anotar un pago, marcar una compra o mover una comida rehacía las 1.560 recetas
@@ -6551,7 +6574,8 @@ function gruposSemana(){
   DIAS.forEach((_,d)=> S.prefs.franjas.forEach(f=>{
     const sl = slot(d,f); if(!sl) return;
     const rec = receta(sl.rec); if(!rec) return;
-    const factor = (n(sl.porciones)||1)/(rec.porciones||1)/ph;
+    if(porcionesReceta(rec)==null) return;   // R24-AUD-08
+    const factor = (n(sl.porciones)||1)/porcionesReceta(rec)/ph;
     const vistas = new Set();
     (rec.ing||[]).forEach(i=>{ const a = alimento(i.alim); if(!a) return;
       g[a.cat] = (g[a.cat]||0) + n(i.g)*factor; vistas.add(a.cat); });
@@ -6567,9 +6591,10 @@ function microsSemana(){
   DIAS.forEach((_,d)=> S.prefs.franjas.forEach(f=>{
     const sl = slot(d,f); if(!sl) return;
     const rec = receta(sl.rec); if(!rec) return;
-    const factor = (n(sl.porciones)||1)/(rec.porciones||1)/ph;
+    if(porcionesReceta(rec)==null) return;   // R24-AUD-08
+    const factor = (n(sl.porciones)||1)/porcionesReceta(rec)/ph;
     (rec.ing||[]).forEach(i=>{ const a = alimento(i.alim); if(!a) return; const g = n(i.g)*factor;
-      if(sl.sobraDe==null) usos[a.id] = (usos[a.id]||0) + n(i.g)*(n(sl.porciones)||1)/(rec.porciones||1);
+      if(sl.sobraDe==null) usos[a.id] = (usos[a.id]||0) + n(i.g)*(n(sl.porciones)||1)/porcionesReceta(rec);
       Object.keys(VD_MICROS).concat(["n3","n6"]).forEach(k=>{ const v = a.micro ? a.micro[k] : null;
         if(v==null){ if(g>0) falta[k] = true; return; } t[k] = (t[k]||0) + v*g/100; }); });
   }));
@@ -8954,8 +8979,8 @@ function aportesMicros(items){
 const nomCorto = a => a.nombre.split(",")[0];
 function tarjetaLoBueno(){
   const hoy = indiceHoy(), ph = porcionesHogar(), items = [];
-  S.prefs.franjas.forEach(f=>{ const sl = slot(hoy,f); if(!sl) return; const rec = receta(sl.rec); if(!rec) return;
-    const factor = (n(sl.porciones)||1)/(rec.porciones||1)/ph;
+  S.prefs.franjas.forEach(f=>{ const sl = slot(hoy,f); if(!sl) return; const rec = receta(sl.rec); if(!rec || porcionesReceta(rec)==null) return;   // R24-AUD-08
+    const factor = (n(sl.porciones)||1)/porcionesReceta(rec)/ph;
     (rec.ing||[]).forEach(i=>items.push({a:alimento(i.alim), g:n(i.g)*factor, donde:f.toLowerCase()})); });
   if(!items.length) return "";
   const ap = aportesMicros(items), usados = new Set(), msgs = [];
@@ -8971,7 +8996,7 @@ function tarjetaLoBueno(){
     <div class="chico" style="margin-top:.3rem;opacity:.75">Por persona, frente al Valor Diario de referencia para adultos (FDA).</div></div>`;
 }
 function htmlLoBuenoReceta(rec){
-  const p = rec.porciones||1;
+  const p = porcionesReceta(rec); if(p==null) return "";   // R24-AUD-08
   const ap = aportesMicros((rec.ing||[]).map(i=>({a:alimento(i.alim), g:n(i.g)/p})))
     .map(x=>({...x, pct:x.total})).filter(x=>x.pct>=10).sort((a,b)=>b.pct-a.pct);
   if(!ap.length) return "";
@@ -11745,6 +11770,12 @@ function compatibilidad(rec, busca = alimento){   // busca: para revisar recetas
     if(contienePalabra(pasos, pal) && !grupo.some(g=>(pr.equipos||[]).includes(g))) equipoFalta.push(grupo[0]);
   });
   if(equipoFalta.length) motivos.push("necesita "+[...new Set(equipoFalta)].join(", ").toLowerCase());
+  /* auditoría 13 (R24-AUD-08): porciones no válidas bloquean la receta en TODAS las rutas (es la misma puerta: plan manual, semana
+     guardada, importada o sincronizada, planificador, compra, caja, diario), con o sin restricciones del hogar */
+  /* R24-NEW-06: solo para RECETAS (con id o con porciones). compatibilidad también revisa objetos armados para un producto
+     (restriccionProducto), un sustituto o un ingrediente suelto, que no tienen porciones: antes los bloqueaba todos y el menú de
+     menor costo quedaba sin alimentos («las restricciones del hogar dejan fuera 18 alimentos»), en un hogar sin restricciones. */
+  if(rec && (rec.id!=null || Object.prototype.hasOwnProperty.call(rec, "porciones")) && porcionesReceta(rec)==null) motivos.push("porciones no válidas («" + String(rec.porciones==null ? "sin dato" : rec.porciones).slice(0, 20) + "»): no se puede calcular por porción; corrige las porciones de la receta");
   /* QA fase 3 (auditoría): restricción ESTRICTA = alergia, dieta estricta o alimento excluido. Manda sobre fijadas,… (detalle: docs/QA_FASE_3.md) */
   const estricta = motivos.some(x=>!/^necesita /.test(x)), mE = motivos.filter(x=>!/^necesita /.test(x));
   /* auditoría 7 (R19-AUD-03): TRES estados de seguridad, iguales en todas las rutas:
@@ -11873,9 +11904,10 @@ function datosReceta(rec){
 /* §67 Lo que se paga en caja por porción: lo que ya tienes en la despensa (con cantidad que alcance para la porción del
    hogar, o anotado sin cantidad) no se vuelve a pagar. Así, con un tope de plata, el plan aprovecha tus huevos o legumbres. */
 function cajaPorcion(rec, c){
+  if(c.porcionesInvalidas || porcionesReceta(rec)==null) return null;   // R24-AUD-08: desconocido, no $0
   const base = c.costoPorcion||0;
   if(!despensaUtil().some(x=>x.alim)) return base;
-  const porc = rec.porciones||1, hog = porcionesHogar();
+  const porc = porcionesReceta(rec), hog = porcionesHogar();
   let menos = 0;
   (rec.ing||[]).forEach(i=>{
     const t = tengoEnCasa(i.alim), g = n(i.g)/porc;
@@ -11893,7 +11925,7 @@ function puntajeVibe(rec, p){
   const prueba = {casera: coc==="casera"||coc==="chilena", chilena: coc==="chilena", rapida: m>0 && m<=30,
     contundente: (p.kcal||0)>=550, ensaladas: /ensalada/.test(nom), bowls: /bowl/.test(nom), pocos: nI>0 && nI<=6,
     unaolla: /cazuela|guiso|estofado|sopa|crema|carbonada|charquican|ajiaco|olla/.test(nom), proteina: (p.prot||0)>=30,
-    llevar: /wrap|sandwich|ensalada|bowl|tostada/.test(nom), sincoccion: !(n(rec.minCoc)>0), familiar: (rec.porciones||1)>=4};
+    llevar: /wrap|sandwich|ensalada|bowl|tostada/.test(nom), sincoccion: !(n(rec.minCoc)>0), familiar: (porcionesReceta(rec)||0)>=4};
   return Math.min(3, vs.filter(v=>prueba[v]).length);
 }
 function calzaFranja(d, f){
@@ -12420,7 +12452,7 @@ let COCINA_PASO = 0, WAKE = null;
 function modoCocina(){
   const rec = receta(RECETA_ABIERTA); if(!rec) return;
   const pasos = rec.pasos||[], tot = pasos.length;
-  const factor = (PORCIONES_VISTA || rec.porciones || 1)/(rec.porciones || 1);
+  const factor = porcionesReceta(rec)==null ? 1 : (PORCIONES_VISTA || porcionesReceta(rec))/porcionesReceta(rec);   // R24-AUD-08
   const i = Math.max(0, Math.min(COCINA_PASO, tot));
   const cuerpo = i===0
     ? `<div class="chico">Antes de empezar, ten a mano:</div>
@@ -13001,12 +13033,13 @@ function asignacionStock(plan){
 /* auditoría 10 (R21-AUD-08): lo que cuesta en caja una comida del plan, como RESULTADO CENTRAL (Monto): un ingrediente sin precio que
    el stock no cubre entero queda pendiente (no se suma como $0); el que el stock cubre entero no se paga y no queda pendiente. */
 function cajaSlotM(s, key, asig){ const rec = s && receta(s.rec); if(!rec || s.sobraCasa) return Monto.de(0, 0);
+  if(porcionesReceta(rec)==null) return Monto.de(null);   // R24-AUD-08: desconocido (ni $0 ni una estimación)
   const c = calculaReceta(rec,null), por = n(s.porciones)||1, base = c.costoPorcion*por;
   if(key==null) return Monto.de(cajaPorcion(rec, c)*por, c.monto.faltan);   // sin espacio del plan (una receta suelta): estimación por receta
   if(compatibilidad(rec).estricta) return Monto.de(0, 0);   // no se compra (QA fase 3): tampoco se cobra
   const cub = ((asig || asignacionStock()).porSlot[key]) || {};
   let menos = 0; Object.entries(cub).forEach(([id, g])=>{ const k = costoElegido(id); if(k!=null) menos += k*g; });
-  const fac = por/(rec.porciones||1), pend = new Set();
+  const fac = por/porcionesReceta(rec), pend = new Set();
   (rec.ing||[]).forEach(i=>{ const a = alimento(i.alim); if(!a || costoElegido(a.id)!=null) return; const g = n(i.g)*fac, cu = cub[a.id];
     if(g - (typeof cu==="number" && isFinite(cu) ? cu : 0) > 0.5) pend.add(a.id); });
   return Monto.de(Math.max(0, base - menos), pend.size + ((c.faltan||[]).includes("ingrediente eliminado") ? 1 : 0)); }
@@ -13020,7 +13053,7 @@ function cajaSemanaM(plan){ const asig = asignacionStock(plan), pl = plan || S.p
 function cajaSemana(plan){ return cajaSemanaM(plan).conocido; }   // el importe CONOCIDO (quien lo muestra usa cajaSemanaM)
 function comidaDS(d, f){
   const s = slot(d,f), rec = s ? receta(s.rec) : null; if(!rec) return null;
-  const c = calculaReceta(rec,null), por = n(s.porciones)||1, fac = por/(rec.porciones||1), hog = porcionesHogar();
+  const c = calculaReceta(rec,null), por = n(s.porciones)||1, fac = porcionesReceta(rec)==null ? 0 : por/porcionesReceta(rec), hog = porcionesHogar();   // R24-AUD-08: sin escala
   const ings = (rec.ing||[]).map(i=>{ const a = alimento(i.alim); return a ? {a, g: n(i.g)*fac} : null; })
     .filter(x=>x && x.g>=5 && x.a.cat!=="Condimentos" && x.a.cat!=="Aceites").sort((x,y)=>y.g-x.g).slice(0,5);
   const casa = [...new Set((rec.ing||[]).filter(i=>{ const a = alimento(i.alim); return a && a.cat!=="Condimentos" && (tengoEnCasa(i.alim).hay || parteDeMisHuevos(i.alim)); })
@@ -13338,11 +13371,12 @@ function conecta(){
   if($("#lista-compartir")) $("#lista-compartir").addEventListener("click", ()=>compartirTexto("Lista de compras", textoLista()));
   if($("#lista-imprimir")) $("#lista-imprimir").addEventListener("click", ()=>{ try { window.print(); } catch(e){ avisa("Este visor no permite imprimir. Usa «Compartir lista»."); } });
   if($("#rec-revisada")) $("#rec-revisada").addEventListener("click", ()=>{ const r = receta(RECETA_ABIERTA); if(!r) return; r.revisada = true; guardar("recetas"); render(); avisa("Listo: la marcaste como revisada en tus recetas."); });
-  if($("#por-menos")) $("#por-menos").addEventListener("click", ()=>{ const r=receta(RECETA_ABIERTA); PORCIONES_VISTA = Math.max(0.5,(PORCIONES_VISTA||r.porciones||1)-0.5); render(); });
-  if($("#por-mas")) $("#por-mas").addEventListener("click", ()=>{ const r=receta(RECETA_ABIERTA); PORCIONES_VISTA = (PORCIONES_VISTA||r.porciones||1)+0.5; render(); });
+  if($("#por-menos")) $("#por-menos").addEventListener("click", ()=>{ const r=receta(RECETA_ABIERTA); PORCIONES_VISTA = Math.max(0.5,(PORCIONES_VISTA||porcionesReceta(r)||1)-0.5); render(); });
+  if($("#por-mas")) $("#por-mas").addEventListener("click", ()=>{ const r=receta(RECETA_ABIERTA); PORCIONES_VISTA = (PORCIONES_VISTA||porcionesReceta(r)||1)+0.5; render(); });
   if($("#descuenta-desp")) $("#descuenta-desp").addEventListener("click", ()=>{
     const rec = receta(RECETA_ABIERTA); if(!rec) return;
-    const factor = (PORCIONES_VISTA || rec.porciones || 1)/(rec.porciones || 1);
+    if(porcionesReceta(rec)==null){ avisa("No descontado: la receta tiene porciones no válidas. Corrígelas primero."); return; }   // R24-AUD-08
+    const factor = (PORCIONES_VISTA || porcionesReceta(rec))/porcionesReceta(rec);
     const delPlan = comidaPlanCocinada(rec.id), hechos = descuentaReceta(rec, factor, hoyISO(), delPlan);
     guardar("despensa"); render();
     avisa((hechos.length ? "Descontado de tu despensa: " + hechos.join(", ") + (delPlan ? ` (para ${(S.prefs.franjas||[]).length > 1 ? delPlan.ref.split("|")[1].toLowerCase() + " del " : ""}${DIAS[+delPlan.ref.split("|")[0]].toLowerCase()} de tu plan${delPlan.pide!=null && (n(delPlan.hay) > 0 || (hechos.van!=null ? hechos.van : factor*(rec.porciones||1)) < delPlan.pide - 1e-6) ? `: van ${String(R6D(Math.min(hechos.van!=null ? hechos.van : delPlan.hay===Infinity ? delPlan.pide : n(delPlan.hay) + factor*(rec.porciones||1), 1e9))).replace(".",",")} de ${String(delPlan.pide).replace(".",",")} porciones` : ""}${hechos.parcial ? "; cocción incompleta: faltó descontar parte de los ingredientes, así que esa comida no queda cocinada entera" : ""}).` : " (fuera de tu plan de esta semana: no cubre lo que el plan pide).") : "Ningún ingrediente de tu despensa tiene cantidad en gramos o unidades; no se descontó nada.")
