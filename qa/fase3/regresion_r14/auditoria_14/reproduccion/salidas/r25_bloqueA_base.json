@@ -1,0 +1,56 @@
+{
+ "r": {
+  "premisa": {
+   "recetasSinDatosPropios": false,
+   "estado0": "vacia",
+   "diario": "listo",
+   "leido": true
+  },
+  "r25_09": {
+   "inyeccion": true,
+   "s": false,
+   "pre": {
+    "mem": [
+     {
+      "op": "myhaeckw5p3z0b6h6q68586b02-5",
+      "rev": 2,
+      "gen": "local"
+     }
+    ],
+    "ses": [
+     {
+      "op": "myhaeckw5p3z0b6h6q68586b02-5",
+      "rev": 2,
+      "gen": "local"
+     }
+    ],
+    "estado": "fallo"
+   },
+   "post": {
+    "mem": [],
+    "ses": [],
+    "cache": [],
+    "crudo": [],
+    "estado": "vacia"
+   },
+   "esperado": "pre: memoria y sesión con la op rev 2, estado fallo; post: la op rev 2 sigue en memoria o sesión (o bloqueo) y estado fallo; solo la rev 1 se limpia",
+   "reproduce": true
+  },
+  "r25_10": {
+   "inyeccion": true,
+   "estado": "vacia",
+   "fiable": true,
+   "esperado": "pendiente/bloqueado (no fiable) mientras no se lee el diario",
+   "reproduce": true
+  },
+  "r25_11": {
+   "estado": "fallo",
+   "revalida": {
+    "ok": true
+   },
+   "esperado": "estado fallo y revalidaContexto(c0).ok=false",
+   "reproduce": true
+  }
+ },
+ "errores": []
+}
