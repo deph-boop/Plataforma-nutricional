@@ -1,0 +1,21 @@
+== Regresión completa sobre el HTML final 68cf26cf (commit b0ab830; snapshot = git archive, app/ y worker/ idénticos con diff -rq).
+== matriz salida=0 134 s {}
+== ronda13 salida=0 153 s {"PASS":139,"NOT_RUN":1}
+== ronda3 salida=0 77 s {"PASS":100,"BLOCKED":1,"NOT_RUN":1}
+== ronda14 salida=0 317 s {"PASS":304,"NO_APLICA":1}
+== ronda11 salida=0 177 s {"PASS":65}
+== ronda14_antes salida=0 328 s {"FAIL":201,"PASS":103,"NO_APLICA":1}
+== ronda10 salida=0 327 s {"PASS":71}
+== ronda9 salida=0 231 s {"PASS":55}
+== ronda6 salida=0 55 s {"PASS":78,"NOT_RUN":1,"BLOCKED":2}
+== ronda12 salida=0 766 s {"PASS":159,"NO_APLICA":1}
+== ronda7 salida=0 93 s {"PASS":111,"BLOCKED":1}
+== ronda8 salida=0 437 s {"PASS":288,"NO_APLICA":3,"BLOCKED":1,"AUSENTE":1}
+== ronda5 salida=0 41 s {"PASS":53,"NOT_RUN":1,"BLOCKED":1}
+== ronda4 salida=0 68 s {"PASS":82,"NOT_RUN":4,"BLOCKED":1}
+== pytest
+FAILED tests/test_db.py::test_app_recetario_vitrina - OSError: [Errno 7] Argu...
+1 failed, 92 passed, 1 skipped in 318.91s (0:05:18) ← test_app_recetario_vitrina: «Argument list too long» (pytest_antes_9bacad6.log); corregido en 9bacad6
+== fin 1457 s
+== pytest repetido después de 9bacad6: 93 passed, 1 skipped in 307.87s (0:05:07)
+== HTML: 68cf26cf4002c0676812fa4dbe55c98a4760c88383809ebaede1a3465f49f33e 1124170 bytes

@@ -1,0 +1,331 @@
+{
+ "ronda": 12,
+ "auditoria": "11.ª auditoría independiente del PR #4 (4bcb714 + a57138e), R11-01 … R11-10",
+ "app": "app",
+ "app_es_repo": true,
+ "html_sha256": "19d1f96197fad801dac1b2f93b6843bacbc787c423feb0d185c2f81f578fc94f",
+ "html_bytes": 1350071,
+ "sw_sha256": "5308563abc264372a5a45e9b14a79dfea7aa5dfeb44e8306b12f15d67226ee89",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "../../../../tmp/ma-v-4bcb714-4K6QKz/app/Mi alimentacion v1.4.html",
+   "sha256": "f21ca98116df32a62588a5b63f056f96ef6d2427fc92b45f6925ee7d86d48a5e"
+  },
+  {
+   "archivo": "../../../../tmp/ma-v-4bcb714-4K6QKz/app/datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "../../../../tmp/ma-v-4bcb714-4K6QKz/app/datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  },
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "19d1f96197fad801dac1b2f93b6843bacbc787c423feb0d185c2f81f578fc94f"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "commit_repo": "4cfe46af96218c4fbb97b94e3a8037325e78ff86",
+ "html_igual_a_commit": false,
+ "worker": {
+  "archivo": "worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "3f97bcfa27cf5ea37f4ca6b25fe8a12424d301fa"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda12.mjs",
+   "sha256": "8bac1a19d011eacb39a8e09ed88ade0672b27af786c042e586dc8dc8227b63ac"
+  },
+  {
+   "archivo": "qa/fase3/r12/01_finanzas.mjs",
+   "sha256": "7c327c63a657d05190c584bdd53c6b65f4165eca75b2635a0f62416faa3842e9"
+  },
+  {
+   "archivo": "qa/fase3/r12/02_etiquetas.mjs",
+   "sha256": "610d9c50a0344fad96e66d4a0d5f1fc145514157dbe5e82780e5fb4d80ee4f2e"
+  },
+  {
+   "archivo": "qa/fase3/r12/03_privacidad.mjs",
+   "sha256": "406a3d16857c6ed3fb24e494972b8d35b3a686c2a9b66d8cb45a75383d278823"
+  },
+  {
+   "archivo": "qa/fase3/r12/04_pendientes.mjs",
+   "sha256": "84909db32c40e1119b04cd82e60d003d9c8c940222a1912965329f5d2eb25f22"
+  },
+  {
+   "archivo": "qa/fase3/r12/05_compras.mjs",
+   "sha256": "f75a977becdf7576e490733b0da8ed3dd4afbea13b2a7b2c836bc0595cee5608"
+  },
+  {
+   "archivo": "qa/fase3/r12/06_planificador.mjs",
+   "sha256": "214f43dec5f9e5b8e7e6f7e44cadc119d974cbcad0b63b941f1f7478975771bb"
+  },
+  {
+   "archivo": "qa/fase3/r12/07_eliminados.mjs",
+   "sha256": "bb2536a20a89494c8d839fc699c7740bda64a1a8f280a60586a234fab70c0519"
+  },
+  {
+   "archivo": "qa/fase3/r12/08_versiones.mjs",
+   "sha256": "532512bf64b21c391d785875477bcc7456bcdf72830cf3f349b73874b86ac78e"
+  },
+  {
+   "archivo": "qa/fase3/r12/09_perfiles.mjs",
+   "sha256": "4689ac284058cdd7b45c827c346c8b7745c153697f404ebcdda54c1c63bfa63d"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5796",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-31T15:15:26.942Z",
+  "fin": "2026-12-31T15:15:58.633Z"
+ },
+ "resumen": {
+  "NO_APLICA": 1
+ },
+ "comprobaciones": {
+  "total": 7,
+  "PASS": 6,
+  "NO_APLICA": 1
+ },
+ "grupos": [
+  {
+   "id": "VER-R12",
+   "status": "NO_APLICA",
+   "checks": [
+    {
+     "nombre": "H · el equipo «antiguo» corre de verdad otra versión (4bcb714) y el nuevo la de esta rama; ambos conectan al mismo código",
+     "ok": true,
+     "detalle": {
+      "nuevo": "2026-12-31-r15",
+      "antiguo": "2026-12-29-r11"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "H.1 · cliente antiguo con datos válidos y cliente nuevo: los gastos de cada uno llegan al otro, una vez, sin pérdidas",
+     "ok": true,
+     "detalle": {
+      "rA": [
+       "pago|QA12V|antiguo",
+       "pago|QA12V|nuevo"
+      ],
+      "rB": [
+       "pago|QA12V|antiguo",
+       "pago|QA12V|nuevo"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "H.2 · cliente antiguo SIN CONEXIÓN crea un gasto, el nuevo crea otro; al volver la conexión los dos quedan en ambos equipos",
+     "ok": true,
+     "detalle": {
+      "rA": [
+       "pago|QA12V|offline",
+       "pago|QA12V|online"
+      ],
+      "rB": [
+       "pago|QA12V|offline",
+       "pago|QA12V|online"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "H.3 · cliente antiguo intenta SOBRESCRIBIR un dato ya corregido: el nuevo anuló un compromiso de $8.000; el antiguo (sin conexión, con la versión vieja abierta) lo edita y sincroniza → sigue ANULADO en los dos y no se cobra",
+     "ok": true,
+     "detalle": {
+      "cA": {
+       "n": 1,
+       "anulados": 1,
+       "marcado": false,
+       "lotes": 0,
+       "msp": 0
+      },
+      "cB": {
+       "n": 1,
+       "anulados": 1,
+       "marcado": false,
+       "lotes": 0,
+       "msp": 0
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "H.4 · cliente antiguo con datos financieros DESACTUALIZADOS: vuelve a marcar «comprado» una compra ya anulada (lo que hace la versión 4bcb714 al importar un respaldo antiguo) → el equipo nuevo no la cobra, la deja sin marcar y la corrección llega también al antiguo",
+     "ok": true,
+     "detalle": {
+      "antiguoAntes": {
+       "n": 1,
+       "anulados": 1,
+       "marcado": true,
+       "lotes": 0,
+       "msp": 0
+      },
+      "nuevo": {
+       "n": 1,
+       "anulados": 1,
+       "marcado": false,
+       "lotes": 0,
+       "msp": 0
+      },
+      "tercerEquipoNuevo": {
+       "n": 1,
+       "anulados": 1,
+       "marcado": false,
+       "lotes": 0,
+       "msp": 0
+      },
+      "antiguoDespues": {
+       "n": 1,
+       "anulados": 1,
+       "marcado": false,
+       "lotes": 0,
+       "msp": 0
+      },
+      "limitacion": "el equipo con la versión anterior muestra lo que calcula su propio código hasta que se actualiza"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "H.5 · PESTAÑA ANTIGUA abierta (4bcb714) en el mismo navegador: vuelve a marcar «comprado» una compra que la pestaña nueva ya anuló → la pestaña antigua queda en SOLO LECTURA (vio datos de una versión más nueva) y no puede guardarlo; la pestaña nueva no la cobra, lo guardado queda sin marca y la pestaña antigua al recargar ve la corrección",
+     "ok": true,
+     "detalle": {
+      "versionAntigua": "2026-12-29-r11",
+      "compromisoVistoPorLaAntigua": 1,
+      "nueva": {
+       "n": 1,
+       "anulados": 1,
+       "marcado": false,
+       "lotes": 0,
+       "msp": 0
+      },
+      "guardadoConMarca": false,
+      "antiguaTrasRecargar": {
+       "n": 1,
+       "anulados": 1,
+       "marcado": false,
+       "lotes": 0,
+       "msp": 0
+      },
+      "escriturasEn3s": 0,
+      "antiguaEnMemoria": {
+       "n": 1,
+       "anulados": 1,
+       "marcado": true,
+       "lotes": 0,
+       "msp": 0
+      },
+      "diag": {
+       "antigua": {
+        "dueno": "local",
+        "pre": "ma_8/",
+        "solo": "2026-12-31-r15",
+        "claves": [
+         [
+          "ma_8/local/pestana_meta/compras",
+          0
+         ],
+         [
+          "ma_8/local/compras",
+          0
+         ]
+        ],
+        "err": []
+       },
+       "nueva": {
+        "dueno": "local",
+        "pre": "ma_8/"
+       }
+      },
+      "errV": [],
+      "limitacion": "mientras no se recarga, la pestaña antigua muestra lo que tiene en memoria su propio código"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "H · «HTML antiguo con módulo nuevo» entre 4bcb714 y esta rama",
+     "ok": null,
+     "detalle": "NO_APLICA: el módulo app/datos/incrustados.js es idéntico en 4bcb714 y en esta rama (SHA-256 52e9921b56463753…); los casos de módulo ausente, corrupto, caché antigua y actualización parcial están en ESQ-R8 (qa/fase3/r8/13_esquemas.mjs)",
+     "clase": "NO_APLICA"
+    }
+   ],
+   "actual": {
+    "h1": {
+     "vueltas": [
+      {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 1
+      },
+      {
+       "ok": true,
+       "bajadas": 1,
+       "subidas": 1
+      },
+      {
+       "ok": true,
+       "bajadas": 1,
+       "subidas": 1
+      },
+      {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 0
+      }
+     ],
+     "inicial": true,
+     "gastosA": [
+      "pago|QA12V|antiguo",
+      "pago|QA12V|nuevo"
+     ],
+     "gastosB": [
+      "pago|QA12V|antiguo",
+      "pago|QA12V|nuevo"
+     ],
+     "errA": [],
+     "errB": []
+    }
+   },
+   "ms": 31605
+  }
+ ]
+}

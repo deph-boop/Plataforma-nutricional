@@ -11,6 +11,7 @@ Uso: python3 scripts/fotos_faltantes.py        (lo corre también scripts/import
 """
 import csv, json, re, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent)); import datos_app  # noqa: E402  (7.ª ronda: datos en app/datos/incrustados.js)
 
 RAIZ = Path(__file__).resolve().parent.parent
 HTML = RAIZ / "app" / "Mi alimentacion v1.4.html"
@@ -43,7 +44,7 @@ def ultimo_entregado(carpeta=INDICES):
     return tope
 
 def calcula(html=HTML, prompts=PROMPTS, indices=INDICES):
-    s = Path(html).read_text(encoding="utf-8")
+    s = datos_app.archivo_datos(html).read_text(encoding="utf-8")
     i = s.index(MARCA) + len(MARCA); datos, _ = json.JSONDecoder().raw_decode(s, i)
     recetas = datos["recetario.json"]["recetas"]
     csv.field_size_limit(10**8)

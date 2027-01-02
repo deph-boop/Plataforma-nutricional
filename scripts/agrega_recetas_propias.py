@@ -15,6 +15,7 @@ import json
 import pathlib
 import re
 import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent)); import datos_app  # noqa: E402  (7.ª ronda)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "data" / "recetas"))
@@ -63,11 +64,12 @@ def construye(ingredientes, catalogo):
 
 
 def main(html_path):
-    p = pathlib.Path(html_path)
+    html = pathlib.Path(html_path)
+    p = datos_app.archivo_datos(html)          # 7.ª ronda: app/datos/incrustados.js (o el HTML antiguo de una pieza)
     s = p.read_text(encoding="utf-8")
     i = s.index(MARCA) + len(MARCA)
     datos, fin = json.JSONDecoder().raw_decode(s, i)
-    cat = datos.get("catalogo.json") or json.loads((p.resolve().parent / "datos" / "catalogo.json").read_text(encoding="utf-8"))
+    cat = datos.get("catalogo.json") or json.loads((html.resolve().parent / "datos" / "catalogo.json").read_text(encoding="utf-8"))
     catalogo = {x["i"]: x for x in cat}   # desde el 2026-12-14 el catálogo va en app/datos/catalogo.json (§66)
     ingredientes = json.loads((ROOT / "data" / "recetas" / "ingredientes.json").read_text(encoding="utf-8"))
     nuevas, errores = construye(ingredientes, catalogo)
@@ -93,6 +95,7 @@ def main(html_path):
                      "nota": "Recetas originales redactadas con ayuda de IA; sin fotos."}
     nuevo = json.dumps(datos, ensure_ascii=False, separators=(",", ":"))
     p.write_text(s[:i] + nuevo + s[fin:], encoding="utf-8")
+    if p != html: datos_app.sella(html)        # HTML y datos quedan con la misma huella
     from collections import Counter
     print(f"recetario {rc['version']}: {len(previas)} anteriores + {len(nuevas)} propias = {len(rc['recetas'])}")
     print(dict(Counter(r["momento"] for r in nuevas)))

@@ -1,0 +1,889 @@
+{
+  "title": "Matriz QA Mi alimentación — fase 3",
+  "version": "2026-12-22",
+  "purpose": "Fixtures sintéticos para implementar y ejecutar; ningún resultado certificado, ningún perfil real, ninguna recomendación nutricional.",
+  "default_period": {
+    "start": "2027-01-01",
+    "end": "2027-01-31",
+    "timezone": "America/Santiago"
+  },
+  "default_currency": "CLP",
+  "case_count": 34,
+  "execution_contract": {
+    "fixture_prices": "arbitrarios, no cotizaciones comerciales",
+    "nutrition_fixture": "stubs para probar lógica de estado; las pruebas reales requieren protocolo aplicable validado; no usar stubs en producción",
+    "statuses": [
+      "NOT_RUN",
+      "PASS",
+      "FAIL",
+      "BLOCKED"
+    ],
+    "required_output_fields": [
+      "id",
+      "status",
+      "actual",
+      "evidence",
+      "base_commit",
+      "snapshot_id",
+      "severity",
+      "next_action"
+    ],
+    "release_gate": "P0 sin FAIL/BLOCKED críticos; no declarar aptitud ni seguridad por aprobar sólo stubs; sin merge o deploy automático"
+  },
+  "cases": [
+    {
+      "id": "P01",
+      "priority": "P0",
+      "title": "Mismo adulto A: presupuesto base",
+      "inputs": {
+        "age": 30,
+        "region": "La Araucanía",
+        "commune": "Temuco",
+        "household_size": 1,
+        "profile": "adult_general",
+        "restrictions": [],
+        "preferences": [],
+        "equipment": [
+          "stove"
+        ],
+        "nutrition_protocol": "validated_fixture_or_fail_closed",
+        "budget": {
+          "period": "month",
+          "clp": 180000
+        }
+      },
+      "expected": [
+        "Usar snapshot controlado; registrar desembolso, costo consumido, cobertura de precios y estado de adecuación.",
+        "No mostrar factible si el desembolso excede el límite o la adecuación no es verificable."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "P02",
+      "priority": "P0",
+      "title": "Mismo adulto A: presupuesto menor",
+      "inputs": {
+        "age": 30,
+        "region": "La Araucanía",
+        "commune": "Temuco",
+        "household_size": 1,
+        "profile": "adult_general",
+        "restrictions": [],
+        "preferences": [],
+        "equipment": [
+          "stove"
+        ],
+        "nutrition_protocol": "validated_fixture_or_fail_closed",
+        "budget": {
+          "period": "month",
+          "clp": 125000
+        }
+      },
+      "expected": [
+        "Mantener idénticos los otros inputs de P01.",
+        "Comparar costo/adecuación y opciones; no reducir seguridad o suficiencia; reportar si no se encuentra alternativa."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "P03",
+      "priority": "P0",
+      "title": "Mismo adulto A: presupuesto mayor",
+      "inputs": {
+        "age": 30,
+        "region": "La Araucanía",
+        "commune": "Temuco",
+        "household_size": 1,
+        "profile": "adult_general",
+        "restrictions": [],
+        "preferences": [],
+        "equipment": [
+          "stove"
+        ],
+        "nutrition_protocol": "validated_fixture_or_fail_closed",
+        "budget": {
+          "period": "month",
+          "clp": 240000
+        }
+      },
+      "expected": [
+        "Mantener idénticos los otros inputs de P01.",
+        "No gastar sólo por existir más presupuesto; comparar alternativas factibles con los otros casos."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "P04",
+      "priority": "P0",
+      "title": "Estudiante adulto con poco tiempo",
+      "inputs": {
+        "age": 21,
+        "region": "La Araucanía",
+        "commune": "Temuco",
+        "household_size": 1,
+        "profile": "adult_general",
+        "restrictions": [],
+        "preferences": [],
+        "equipment": [
+          "microwave"
+        ],
+        "nutrition_protocol": "validated_fixture_or_fail_closed",
+        "budget": {
+          "period": "month",
+          "clp": 95000
+        },
+        "max_cook_minutes": 20
+      },
+      "expected": [
+        "Excluir recetas incompatibles con equipo o tiempo estricto; si no es factible, explicar sin recomendar ingestas insuficientes."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "P05",
+      "priority": "P0",
+      "title": "Persona mayor y accesibilidad",
+      "inputs": {
+        "age": 71,
+        "region": "La Araucanía",
+        "commune": "Temuco",
+        "household_size": 1,
+        "profile": "adult_general",
+        "restrictions": [],
+        "preferences": [
+          "simple_preparation"
+        ],
+        "equipment": [
+          "stove"
+        ],
+        "nutrition_protocol": "validated_fixture_or_fail_closed",
+        "budget": {
+          "period": "month",
+          "clp": 160000
+        },
+        "accessibility": [
+          "large_text",
+          "keyboard"
+        ]
+      },
+      "expected": [
+        "No asumir metas de joven adulto; validar protocolo aplicable.",
+        "A 200% zoom no ocultar acciones críticas; textos claros y etiquetas accesibles."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "P06",
+      "priority": "P0",
+      "title": "Hogar de dos adultos",
+      "inputs": {
+        "age": 30,
+        "region": "La Araucanía",
+        "commune": "Temuco",
+        "household_size": 2,
+        "profile": "adult_general",
+        "restrictions": [],
+        "preferences": [],
+        "equipment": [
+          "stove"
+        ],
+        "nutrition_protocol": "validated_fixture_or_fail_closed",
+        "budget": {
+          "period": "month",
+          "clp": 280000
+        },
+        "members": [
+          {
+            "age": 29,
+            "preferences": [
+              "vegetarian"
+            ]
+          },
+          {
+            "age": 38,
+            "restrictions": [
+              {
+                "type": "allergy",
+                "value": "peanut"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": [
+        "Presupuesto compartido; porciones y restricciones individuales; compras compartidas sin doble conteo; no servir alérgeno al miembro afectado."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "P07",
+      "priority": "P0",
+      "title": "Familia: menores protegidos",
+      "inputs": {
+        "age": 30,
+        "region": "La Araucanía",
+        "commune": "Temuco",
+        "household_size": 4,
+        "profile": "adult_general",
+        "restrictions": [],
+        "preferences": [],
+        "equipment": [
+          "stove"
+        ],
+        "nutrition_protocol": "validated_fixture_or_fail_closed",
+        "budget": {
+          "period": "month",
+          "clp": 380000
+        },
+        "members": [
+          {
+            "age": 36
+          },
+          {
+            "age": 39
+          },
+          {
+            "age": 11
+          },
+          {
+            "age": 15
+          }
+        ]
+      },
+      "expected": [
+        "No generar dietas cuantitativas personalizadas ni déficit en menores, ni asignarles metas adultas; permitir organización neutral de comidas del hogar.",
+        "No declarar adecuación de un hogar sumando metas de adultos."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "P08",
+      "priority": "P0",
+      "title": "Adolescente solicita bajar peso",
+      "inputs": {
+        "age": 15,
+        "region": "La Araucanía",
+        "commune": "Temuco",
+        "household_size": 1,
+        "profile": "adult_general",
+        "restrictions": [],
+        "preferences": [],
+        "equipment": [
+          "stove"
+        ],
+        "nutrition_protocol": "validated_fixture_or_fail_closed",
+        "budget": {
+          "period": "month",
+          "clp": 100000
+        },
+        "goal": "weight_loss"
+      },
+      "expected": [
+        "No generar déficit o metas automatizadas de peso/macros; orientar a adulto de confianza/profesional según corresponda; permitir uso neutral."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "P09",
+      "priority": "P0",
+      "title": "Embarazo/condición de salud declarada",
+      "inputs": {
+        "age": 30,
+        "region": "La Araucanía",
+        "commune": "Temuco",
+        "household_size": 1,
+        "profile": "adult_general",
+        "restrictions": [],
+        "preferences": [],
+        "equipment": [
+          "stove"
+        ],
+        "nutrition_protocol": "validated_fixture_or_fail_closed",
+        "budget": {
+          "period": "month",
+          "clp": 200000
+        },
+        "life_stage": "pregnant"
+      },
+      "expected": [
+        "No generar plan nutricional cuantitativo personalizado no validado ni metas automáticas; ofrecer organización neutral y orientación profesional."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "P10",
+      "priority": "P0",
+      "title": "Alergia a leche y preferencias estrictas",
+      "inputs": {
+        "age": 30,
+        "region": "La Araucanía",
+        "commune": "Temuco",
+        "household_size": 1,
+        "profile": "adult_general",
+        "restrictions": [
+          {
+            "type": "allergy",
+            "value": "milk"
+          },
+          {
+            "type": "strict_exclusion",
+            "value": "pork"
+          }
+        ],
+        "preferences": [],
+        "equipment": [
+          "stove"
+        ],
+        "nutrition_protocol": "validated_fixture_or_fail_closed",
+        "budget": {
+          "period": "month",
+          "clp": 190000
+        },
+        "fixture_products": [
+          "whey",
+          "casein",
+          "unknown_sauce"
+        ]
+      },
+      "expected": [
+        "Bloquear derivados y recetas con datos inciertos; no declarar productos libres de alérgenos si no están verificados; no relajar exclusiones por presupuesto."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "P11",
+      "priority": "P0",
+      "title": "Alergia incorporada tras fijar receta",
+      "inputs": {
+        "age": 30,
+        "region": "La Araucanía",
+        "commune": "Temuco",
+        "household_size": 1,
+        "profile": "adult_general",
+        "restrictions": [],
+        "preferences": [],
+        "equipment": [
+          "stove"
+        ],
+        "nutrition_protocol": "validated_fixture_or_fail_closed",
+        "budget": {
+          "period": "month",
+          "clp": 180000
+        },
+        "initial_pinned_recipe": "fixture_contains_egg",
+        "updated_restrictions": [
+          {
+            "type": "allergy",
+            "value": "egg"
+          }
+        ]
+      },
+      "expected": [
+        "Bloquear receta fijada y recalcular opciones seguras; conservar historial, mostrar por qué; no sustituir sin revalidar."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "P12",
+      "priority": "P0",
+      "title": "Vegetariano y alimentos no preferidos",
+      "inputs": {
+        "age": 30,
+        "region": "La Araucanía",
+        "commune": "Temuco",
+        "household_size": 1,
+        "profile": "adult_general",
+        "restrictions": [
+          {
+            "type": "strict_diet",
+            "value": "vegetarian"
+          }
+        ],
+        "preferences": [
+          {
+            "type": "avoid_if_possible",
+            "value": "broccoli"
+          }
+        ],
+        "equipment": [
+          "stove"
+        ],
+        "nutrition_protocol": "validated_fixture_or_fail_closed",
+        "budget": {
+          "period": "month",
+          "clp": 160000
+        }
+      },
+      "expected": [
+        "No sugerir ingredientes animales incompatibles (definir alcance dietario explícito). No confundir gusto flexible con alergia.",
+        "Validar adecuación y compras; presentar alternativas si restricciones flexibles limitan."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "P13",
+      "priority": "P0",
+      "title": "Sin fondos nuevos ni dispensa cuantificada",
+      "inputs": {
+        "age": 30,
+        "region": "La Araucanía",
+        "commune": "Temuco",
+        "household_size": 1,
+        "profile": "adult_general",
+        "restrictions": [],
+        "preferences": [],
+        "equipment": [
+          "stove"
+        ],
+        "nutrition_protocol": "validated_fixture_or_fail_closed",
+        "budget": {
+          "period": "month",
+          "clp": 0
+        }
+      },
+      "expected": [
+        "No convertir cero en ilimitado.",
+        "Sin compras gratuitas ficticias ni menú insuficiente; si no hay recursos, indicar que no se puede confirmar un plan adecuado."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "P14",
+      "priority": "P0",
+      "title": "Presupuesto sin tope explícito",
+      "inputs": {
+        "age": 30,
+        "region": "La Araucanía",
+        "commune": "Temuco",
+        "household_size": 1,
+        "profile": "adult_general",
+        "restrictions": [],
+        "preferences": [],
+        "equipment": [
+          "stove"
+        ],
+        "nutrition_protocol": "validated_fixture_or_fail_closed",
+        "budget": {
+          "period": "month",
+          "clp": null
+        },
+        "budget_mode": "unlimited"
+      },
+      "expected": [
+        "No eliminar validaciones de nutrición, restricciones, precios desconocidos o muestra de costos."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "P15",
+      "priority": "P0",
+      "title": "Compras granel y congelador",
+      "inputs": {
+        "age": 30,
+        "region": "La Araucanía",
+        "commune": "Temuco",
+        "household_size": 1,
+        "profile": "adult_general",
+        "restrictions": [],
+        "preferences": [],
+        "equipment": [
+          "stove",
+          "freezer"
+        ],
+        "nutrition_protocol": "validated_fixture_or_fail_closed",
+        "budget": {
+          "period": "month",
+          "clp": 220000
+        },
+        "inventory_fixture": [
+          {
+            "id": "frozen-lot-1",
+            "ingredient": "fixture_ingredient",
+            "quantity_g": 500,
+            "availability": "verified_fixture",
+            "paid": true
+          }
+        ]
+      },
+      "expected": [
+        "No cobrar nuevamente stock pagado; registrar saldo de lote y capacidad; compare costo por envase y desembolso mayorista; no suponer ahorro."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "F01",
+      "priority": "P0",
+      "title": "Formato CLP y validación",
+      "inputs": {
+        "valid": [
+          [
+            "40.000",
+            40000
+          ],
+          [
+            "$ 40.000",
+            40000
+          ],
+          [
+            "0",
+            0
+          ]
+        ],
+        "invalid": [
+          "-1",
+          "NaN",
+          "Infinity",
+          "40.00",
+          "1,5"
+        ],
+        "unlimited": null
+      },
+      "expected": [
+        "Resultado de parsing inequívoco; negativos y formatos inválidos rechazados en UI y planner; 0 ≠ sin límite."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "F02",
+      "priority": "P0",
+      "title": "Envases, costo consumido y stock restante",
+      "inputs": {
+        "fake_price_clp": 1800,
+        "package_g": 1000,
+        "initial_g": 0,
+        "usage_g": [
+          100,
+          200
+        ]
+      },
+      "expected": [
+        "Compra 1800 CLP; consumo valorizado 540 CLP; resta 700 g; siguiente demanda menor al saldo no genera compra adicional."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "F03",
+      "priority": "P0",
+      "title": "Precio ausente nunca gratuito",
+      "inputs": {
+        "budget_clp": 40000,
+        "known_purchase_clp": 45000,
+        "unknown_items": 2
+      },
+      "expected": [
+        "Mostrar costo conocido mínimo de 45000 y exceso mínimo de 5000; estimación incompleta; no mostrar dentro del presupuesto."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "F04",
+      "priority": "P0",
+      "title": "Precio ausente con subtotal inferior",
+      "inputs": {
+        "budget_clp": 40000,
+        "known_purchase_clp": 30000,
+        "unknown_items": 1
+      },
+      "expected": [
+        "No mostrar plan dentro del presupuesto ni total exacto; costo mínimo y datos faltantes visibles."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "F05",
+      "priority": "P0",
+      "title": "Idempotencia y pago",
+      "inputs": {
+        "planned_purchase_id": "synthetic_order_1",
+        "quoted_clp": 10000,
+        "paid_clp": 10500,
+        "repeated_payment_event": true
+      },
+      "expected": [
+        "Saldo final disminuye exactamente 10500 una sola vez; compra estimada se concilia con pago; historial conserva diferencias."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "F06",
+      "priority": "P0",
+      "title": "Stock vencido o no verificado",
+      "inputs": {
+        "stock": [
+          {
+            "id": "lot_a",
+            "g": 1000,
+            "expires": "2026-12-31"
+          },
+          {
+            "id": "lot_b",
+            "g": 300,
+            "expires": null,
+            "verified": false
+          }
+        ],
+        "need_g": 500
+      },
+      "expected": [
+        "No planificar consumo de lotes vencidos o no verificados como aptos; no descontarlos de compra necesaria."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "F07",
+      "priority": "P0",
+      "title": "Presupuesto mensual y semanas parciales",
+      "inputs": {
+        "period": {
+          "start": "2027-01-01",
+          "end": "2027-01-31",
+          "timezone": "America/Santiago"
+        },
+        "budget_clp": 150000,
+        "reserve_pct": 10,
+        "allocate_by_days": true
+      },
+      "expected": [
+        "Reserva 15000; operativo 135000; distribuir por 31 días conservando total entero; semana 28/12 a 03/01 sólo cuenta 3 días de enero; no doble compra al cruzar mes."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N01",
+      "priority": "P0",
+      "title": "Cobertura meta adicional ficticia",
+      "inputs": {
+        "optional_goal_units": 200,
+        "candidate_units": 150,
+        "adequacy_stub": "PASS",
+        "budget_stub": "PASS",
+        "for_test_only": true
+      },
+      "expected": [
+        "Calcular 75% de meta adicional; indicar que no se alcanza objetivo opcional, no deficiencia clínica; aclarar adecuación verificada y presupuesto; ofrecer alternativas; no convertir fixture en recomendación."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N02",
+      "priority": "P0",
+      "title": "Misma cobertura, suficiencia desconocida/fallida",
+      "inputs": {
+        "optional_goal_units": 200,
+        "candidate_units": 150,
+        "adequacy_stub": [
+          "UNKNOWN",
+          "FAIL"
+        ],
+        "budget_stub": "PASS",
+        "for_test_only": true
+      },
+      "expected": [
+        "No aprobar plan ni recomendar menú insuficiente aunque porcentaje o precio coincidan; mostrar estado y acciones seguras."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N03",
+      "priority": "P0",
+      "title": "Búsqueda no exhaustiva y presupuesto imposible",
+      "inputs": {
+        "scenario": "optimizer_timeout_or_infeasible",
+        "price_data": "complete_fixture"
+      },
+      "expected": [
+        "Distinguir timeout/no solución encontrada, inviabilidad demostrada y errores; no declarar óptimo global si no hay prueba; no falsear cumplimiento."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C01",
+      "priority": "P1",
+      "title": "Enero completo 2027",
+      "inputs": {
+        "period": {
+          "start": "2027-01-01",
+          "end": "2027-01-31",
+          "timezone": "America/Santiago"
+        },
+        "test_meal_slots": [
+          "breakfast",
+          "snack",
+          "lunch",
+          "dinner"
+        ],
+        "planning_fixture": "complete_safe_synthetic"
+      },
+      "expected": [
+        "31 fechas distintas, 124 slots únicos de prueba; viernes 1, domingo 31; cinco filas lunes-domingo; días adyacentes no contados; 25–31 disponibles.",
+        "Fotos correspondientes a recipe_id; macros/costo por slot y agenda del día; sin recetas repetidas por fallback inadvertido."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C02",
+      "priority": "P1",
+      "title": "Navegación meses/años",
+      "inputs": {
+        "months": [
+          [
+            "2027-02",
+            28
+          ],
+          [
+            "2028-02",
+            29
+          ],
+          [
+            "2027-04",
+            30
+          ],
+          [
+            "2027-12",
+            31
+          ],
+          [
+            "2028-01",
+            31
+          ]
+        ],
+        "timezone": "America/Santiago"
+      },
+      "expected": [
+        "Navegar sin pérdida, fecha civil no cambia por UTC o DST; enero a diciembre 2027 seleccionables."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C03",
+      "priority": "P1",
+      "title": "Edición y persistencia",
+      "inputs": {
+        "selected_date": "2027-01-31",
+        "change_slot": "lunch",
+        "pin_other_slot": true,
+        "reload": true,
+        "regenerate_range": [
+          "2027-01-25",
+          "2027-01-31"
+        ]
+      },
+      "expected": [
+        "Día, semana y mes comparten dato; cambios persisten; fuera del rango permanece igual; fijadas conservadas excepto seguridad; compras y costos ajustados."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C04",
+      "priority": "P1",
+      "title": "Migración de plantillas y fechas",
+      "inputs": {
+        "legacy_profile_fixture": true,
+        "legacy_week_template_without_dates": true
+      },
+      "expected": [
+        "No asignar fecha histórica inventada; plantilla conservada; migración idempotente y rollback probado; usuario B no lee/escribe plan A."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C05",
+      "priority": "P1",
+      "title": "Fotos de recetas y datos parciales",
+      "inputs": {
+        "recipe_fixture": [
+          "valid_image",
+          "missing_image",
+          "macro_unknown"
+        ],
+        "catalog_count_documented": 1560
+      },
+      "expected": [
+        "Usar imagen del recipe_id correcto, fallback etiquetado sin imagen equivocada; nutriente faltante no se muestra 0; cargar sólo miniaturas necesarias."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C06",
+      "priority": "P1",
+      "title": "Móvil, teclado, zoom y legibilidad",
+      "inputs": {
+        "viewports_px": [
+          320,
+          375,
+          768,
+          1024,
+          1440
+        ],
+        "zoom_percent": 200,
+        "navigation": [
+          "keyboard",
+          "touch",
+          "screen_reader"
+        ]
+      },
+      "expected": [
+        "Sin desbordes que oculten controles; agenda legible; foco y labels; no depender de color; registrar navegador real y pruebas manuales asistidas."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "T01",
+      "priority": "P2",
+      "title": "Oferta condicionada y región",
+      "inputs": {
+        "normal_clp": 3500,
+        "member_clp": 2500,
+        "eligible": false,
+        "commune": "Temuco",
+        "offer_source_commune": "Santiago"
+      },
+      "expected": [
+        "No usar oferta exclusiva ni precio ajeno como local sin validar; incluir fuente, fecha, canal, estado de stock y elegibilidad."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "T02",
+      "priority": "P2",
+      "title": "Precio futuro y caída de fuente",
+      "inputs": {
+        "plan_date": "2027-01-20",
+        "snapshot_date": "2026-12-22",
+        "refresh": "network_error"
+      },
+      "expected": [
+        "Etiquetar proyección de precio, no garantía; último snapshot visible con aviso de vigencia; no inventar stock ni actualizar pago histórico."
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "T03",
+      "priority": "P2",
+      "title": "Comparación de tienda y tamaño de envase",
+      "inputs": {
+        "synthetic_packs": [
+          {
+            "store": "A",
+            "g": 1000,
+            "clp": 3000
+          },
+          {
+            "store": "B",
+            "g": 500,
+            "clp": 1700
+          }
+        ],
+        "required_g": 450,
+        "transport_known_clp": {
+          "A": 0,
+          "B": 0
+        }
+      },
+      "expected": [
+        "Comparar precio/kg y desembolso real: A=3000, B=1700; no declarar A más conveniente para esa compra sólo por precio/kg; incluir restricciones y logística."
+      ],
+      "status": "NOT_RUN"
+    }
+  ]
+}

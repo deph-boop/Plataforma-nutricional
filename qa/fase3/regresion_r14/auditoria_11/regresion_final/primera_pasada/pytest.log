@@ -1,0 +1,21 @@
+.............s..................................................F....... [ 76%]
+......................                                                   [100%]
+=================================== FAILURES ===================================
+___ test_modo_seguro_no_deja_dias_muy_chicos_y_sin_presupuesto_no_es_exceso ____
+
+    def test_modo_seguro_no_deja_dias_muy_chicos_y_sin_presupuesto_no_es_exceso():
+        """ACTUALIZADA en QA fase 3 (el mandato de fase 3 prohíbe «un piso universal de kcal» y pide 0 ≠ ilimitado):
+        - modo seguro: SIN el piso REF_GENERAL de 2.000 kcal; porciones generales (factor 1) y solo se evita un plato
+          mucho más chico que la porción típica del recetario para esa comida (refFranja);
+        - «sin límite» solo si la persona lo elige (maximo null); 0 es un máximo real (sin dinero nuevo)."""
+        html = HTML.read_text(encoding="utf-8")
+        p = _bloque(html, "function planificaSemanaBase(modo, evita, opc = {}){", "function recetasDelDia(d)")
+        assert "REF_GENERAL" not in p and "const factorDia = kcal => seg ? 1 :" in p and "0.7*refFranja[f]" in p
+        t = _bloque(html, "function textoResumenPlan(u){", "/* §67 Vista")
+>       assert "const sinMax = u.maximo==null || u.sinLimite===true;" in t and "sin presupuesto" not in t
+E       assert ('const sinMax = u.maximo==null || u.sinLimite===true;' in 'function textoResumenPlan(u){\n  if(!u) return "";\n  const ef = estadoPlanActual(u);\n  /* auditoría 9 (R20-AUD-17):...rgin-top:.5rem">💰 Ver un menú simple de menor costo para tus metas estimadas</button>` : ""}` : ""}\n  </div>`;\n}\n\n')
+
+tests/test_qa_fase2.py:105: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_qa_fase2.py::test_modo_seguro_no_deja_dias_muy_chicos_y_sin_presupuesto_no_es_exceso
+1 failed, 92 passed, 1 skipped in 328.16s (0:05:28)

@@ -201,3 +201,17 @@ Una visita por sitio a robots.txt y portada desde GitHub Actions (run 4785230793
   Pendiente: cotejar con el texto oficial en BCN cuando haya acceso.
 - Datos usados: tabla de la ficha de Jumbo / Santa Isabel (x.et), etiquetas Open Food Facts y USDA FoodData Central
   del catálogo (m.az, m.sat, s, k). No se agregaron fuentes nuevas.
+
+## Pendiente de confirmar (piloto QA, 2026-12-17)
+- **Precios de Líder (revisado 2026-12-17, tarea 4.77).** Son 73 precios web de 72 alimentos (68 quedan vigentes en la
+  app; 51 alimentos solo tienen precio de Líder) en `super.json` versión super-2026-12-03d, "precios de venta online
+  consultados el 3 de diciembre de 2026", sin notas por producto. **Origen rastreado:** ya venían en el archivo original
+  del propietario (`backups/Mi_alimentacion_v1.4_original_2026-12-03.html`, idéntico en estos datos). El repositorio no
+  tiene ningún lector de Líder (su historial empieza el 2026-12-10), e IMPORT_STATUS y AUDITORIA los registran como
+  consulta **manual, sin automatización**. robots.txt limita a programas, no a una persona que mira el sitio.
+  **Sin confirmar:** quién los anotó y la zona (precio nacional online, no tienda de Temuco). Son una foto única: no se
+  actualizan. **No se hicieron nuevas lecturas de Líder.** La bienvenida decía "Líder: sin precios"; ahora dice "Solo
+  precios de referencia del 3 de diciembre". **Decisión del propietario (2026-12-17): se mantienen** como referencia antigua, mostrando su fecha.
+- **EAN de Unimarc y Alvi (corregido 2026-12-17, 4.76):** el lector (`scripts/lector_smu.py`) sí los trae; los borraba
+  `anexar_etiquetas` al anexar fichas de Jumbo/Santa Isabel. Ahora: Unimarc 7.158 de 7.177, Alvi 3.069 de 3.069;
+  7.809 EAN aparecen en 2 o más cadenas. Los 27 EAN con formatos distintos siguen sin unirse automáticamente.

@@ -1,0 +1,166 @@
+== ronda12 (06:09)
+   salida=0 555 s
+{"PASS":158,"NO_APLICA":1} 
+== ronda12_antes (06:18)
+   salida=0 534 s
+{"FAIL":103,"PASS":55,"NO_APLICA":1} 
+   FAIL: FIN-R12 · A3 envase completo: 1 kg a $5000, la receta usa 100 g (proporcional 500, desembolso 5000); máximo 1000 → exced
+   FAIL: FIN-R12 · A5 stock parcial: necesita 700 g, hay 300 g, envase 500 g a $3000 → desembolso 3000; máximo 4000 → «dentro»
+   FAIL: FIN-R12 · A5 sin el stock: 700 g → 2 envases = 6000; máximo 4000 → excede por 2000 (la caja proporcional 4200 excedía so
+   FAIL: FIN-R12 · A5 lote VENCIDO antes de la comida (300 g que vencen el 2027-01-03): no cuenta → 6000, excede por 2000
+   FAIL: FIN-R12 · A7 máximo $0 con una compra de $5.000 → excede por 5.000 (0 no es «sin límite»)
+   FAIL: FIN-R12 · A2 propietario: máximo 40000, pagado 30000, comprometido 8000, compra 5000 (envase de 1 kg; la receta usa 100 
+   FAIL: FIN-R12 · A2 con reserva 10 %: operativo 36000, total 43000 → exceso 7000 (la reserva se aparta UNA vez)
+   FAIL: FIN-R12 · A8 semana de enero con presupuesto mensual 31000 (reserva 0): máximo de la semana 7000; compra 5.000 → «dentro
+   FAIL: FIN-R12 · A9 solo hay envase de 5 kg a $15.000 (mayorista): la receta usa 100 g → desembolso 15.000; máximo 10.000 → exc
+   FAIL: FIN-R12 · A10 misma cotización: con el plan guardado, el total de la factibilidad del planificador = pagado + comprometi
+   FAIL: FIN-R12 · control: cotizar un plan CANDIDATO distinto del guardado no cambia el plan, la lista de compras, los marcados 
+   FAIL: FIN-R12 · planificador real: planificaSemana con una sola receta (100 g de un envase de 1 kg a $5.000): la factibilidad 
+   FAIL: FIN-R12 · A1 catálogo real (perfil de la matriz P01, máximo semanal 40.649): la factibilidad del planificador usa el pen
+   FAIL: ETQ-R12 · control positivo · revisión COMPLETA (procedencia, 300 g anotados) del producto EXACTO: receta compatible y el
+   FAIL: ETQ-R12 · control positivo · cambio SOLO de formato del nombre (mayúsculas y espacios dobles) tras una revisión completa
+   FAIL: ETQ-R12 · 1 · revisión CON procedencia pero SIN envase (el alimento no tenía tamaño): no da compatibilidad
+   FAIL: ETQ-R12 · 2 · revisión sin envase y DESPUÉS el alimento recibe un tamaño (300 g): la revisión no se completa con el dato
+   FAIL: ETQ-R12 · 3 · revisión de 300 g frente al producto de 500 g (publicado) y frente al alimento cambiado a 500 g: no vale
+   FAIL: ETQ-R12 · 4 · revisión de 300 g frente a un envase de 300 ml (otra unidad) y alimento cambiado a ml: g ≠ ml
+   FAIL: ETQ-R12 · 5 · revisión de UNA unidad frente a un paquete de 6 unidades
+   FAIL: ETQ-R12 · 12 · producto concreto SIN código ni URL pero claramente procesado («Salsa QA12 de tomate» de una boleta): es 
+   FAIL: ETQ-R12 · 13 · alimento MANUAL con composición desconocida (categoría Otros, sin ingredientes): no compatible con la ale
+   FAIL: ETQ-R12 · 15 · revisión ANTIGUA (11.ª ronda: envase numérico sin unidad) presente después de la migración: no vale
+   FAIL: ETQ-R12 · 16 · la revisión antigua vuelve desde un RESPALDO importado (botón real de importar): no vale, queda guardada
+   FAIL: ETQ-R12 · 17 · la revisión antigua llega por SINCRONIZACIÓN (sección «alimentos» aplicada): no vale
+   FAIL: ETQ-R12 · 18 · la revisión antigua vuelve al RESTAURAR desde «Eliminados por revisar»: no vale
+   FAIL: ETQ-R12 · B.3 · frescos: «Tomate granel kg» (verdura simple del catálogo) compatible; mezcla, marinado, condimentado, el
+   FAIL: ETQ-R12 · B.5 · revisión SIN presentación (1): el producto no se usa en NINGUNA de las seis rutas ni en recetario, seman
+   FAIL: ETQ-R12 · B.5 · revisión antigua de la 11.ª ronda (15): tampoco se usa en ninguna ruta
+   FAIL: ETQ-R12 · UI · el botón «Revisé el envase» de un alimento SIN tamaño pide la presentación; sin ella no guarda; con 300 g
+   FAIL: PRI-R12 · C.3 · A con bienvenida INCOMPLETA y verificación de sesión con error 500: no se abre la bienvenida ni ninguna 
+   FAIL: PRI-R12 · C.3 · A con bienvenida INCOMPLETA y verificación de sesión con error 503: no se abre la bienvenida ni ninguna 
+   FAIL: PRI-R12 · C.3 · A con bienvenida INCOMPLETA y verificación de sesión con respuesta HTML inválida: no se abre la bienveni
+   FAIL: PRI-R12 · C.3 · A con bienvenida INCOMPLETA y verificación de sesión con servidor inaccesible: no se abre la bienvenida 
+   FAIL: PRI-R12 · C.3 · cambio de cuenta con la BIENVENIDA de A ABIERTA (mostrando su resumen): se cierra; nada de A queda en el
+   FAIL: PRI-R12 · C.3 · cambio de cuenta con una VENTANA abierta que muestra datos de A (texto para copiar del perfil): se cierr
+   FAIL: PRI-R12 · C.3 · cambio de cuenta DURANTE una exportación de A (descarga en curso): no se entrega ningún archivo con dato
+   FAIL: PRI-R12 · C.3 · cambio de cuenta DURANTE la creación de un código de sincronización iniciada por A: no se crea código en
+   FAIL: PRI-R12 · C.3 · cambio de cuenta DURANTE la conexión con un código (A escribió un código con datos): la pestaña, ahora d
+   FAIL: PRI-R12 · C.3 · DOS pestañas: la 1 (A) tiene la bienvenida y una ventana con datos abiertas; la 2 entra como B: la 1 cie
+   FAIL: PRI-R12 · C.3 · respuesta ANTIGUA de autenticación (A, lenta) que llega DESPUÉS de una más nueva (B): manda la más nueva
+   FAIL: PRI-R12 · C.2 · un aviso o una ventana pedidos MIENTRAS la pestaña está bloqueada (p. ej. un aviso diferido) no se muest
+   FAIL: PEN-R12 · D.3 · CUOTA AGOTADA (todo el almacenamiento rechaza): el cambio no se presenta como guardado (estado «sin guar
+   FAIL: PEN-R12 · D.3 · fallo de UNA sola sección (prefs): las otras se guardan; la que falló queda pendiente y se escribe al re
+   FAIL: PEN-R12 · D.3 · fallo de VARIAS secciones (prefs y despensa): ninguna se da por guardada; ambas se escriben al recuperar
+   FAIL: PEN-R12 · D.3 · error al guardar PREFERENCIAS (una alergia nueva) y cambio de cuenta: la alergia queda en A (no en B), u
+   FAIL: PEN-R12 · D.3 · error al guardar COMPROMISOS y cambio de cuenta con el fallo activo: el compromiso no se pierde, queda s
+   FAIL: PEN-R12 · D.3 · error al guardar INVENTARIO (lote de despensa), cambio de cuenta y vuelta: el lote vuelve solo a A, una 
+   FAIL: PEN-R12 · D.3 · error al guardar una BOLETA y RECARGA ABRUPTA con el fallo activo: tras recargar, la boleta sigue (una v
+   FAIL: PEN-R12 · D.3 · CIERRE DE SESIÓN durante un guardado pendiente con el almacenamiento fallando: la pantalla deja de mostr
+   FAIL: PEN-R12 · D.3 · CAMBIO DE CUENTA con el almacenamiento LLENO: B no recibe el cambio de A; A lo conserva y lo recupera al
+   FAIL: PEN-R12 · D.3 · RECARGA ABRUPTA con todo el almacenamiento fallando (el cambio no alcanzó a escribirse): tras recargar s
+   FAIL: PEN-R12 · D.3 · CIERRE tras persistir solo PARTE de una operación (compra: lote guardado, gasto no) y recarga: al recupe
+   FAIL: PEN-R12 · D.3 · fallo ANTES de aplicar una sección sincronizada (B no puede escribir prefs): no se informa éxito; al rec
+   FAIL: COM-R12 · E.1 · caso principal: receta real con arroz → marcar comprado → compromiso → exportar → desmarcar → anular → i
+   FAIL: COM-R12 · E.2 · compra parcialmente CONSUMIDA después del respaldo: importar el respaldo antiguo no devuelve lo consumid
+   FAIL: COM-R12 · E.2 · lote AGOTADO después del respaldo: importar el respaldo antiguo no lo vuelve a llenar
+   FAIL: COM-R12 · E.2 · compra REPETIDA del mismo ingrediente (dos lotes, dos compromisos): un respaldo de antes de la segunda n
+   FAIL: COM-R12 · E.2 · compromiso ELIMINADO aquí (lápida de la sincronización) de una compra de la lista: el respaldo antiguo n
+   FAIL: COM-R12 · E.2 · respaldo interno («Recuperar lo que había en este equipo antes de conectarlo»): no revive una compra anu
+   FAIL: COM-R12 · E.2 · importación SIN CONEXIÓN y sincronización posterior; dos equipos importan versiones distintas; un TERCER
+   FAIL: COM-R12 · E.2 · marca «comprado» REVIVIDA por un equipo con versión anterior y recibida por sincronización: no se cobra 
+   FAIL: COM-R12 · E.2 · una versión ANTERIOR de la app, en este mismo navegador, dejó GUARDADA la marca «comprado» de una compra
+   FAIL: PLA-R12 · F.0a (informe) · el segundo intento informa sus comprobaciones INDEPENDIENTES (comidas, porciones, protegidos,
+   FAIL: PLA-R12 · F.2 · mejora el precio pero EMPEORA la cobertura (70 % de los nutrientes de la comida reemplazada; el resumen 
+   FAIL: PLA-R12 · F.4 · conserva la cobertura y es más barato pero EXCEDE el presupuesto ($1.000): se usa la opción más barata, 
+   FAIL: PLA-R12 · F.5 · tiene un ingrediente SIN PRECIO (no se toma como $0) → rechazado por costo real (más precios desconocido
+   FAIL: PLA-R12 · F.6 · tiene una PORCIÓN INVÁLIDA (−1) → rechazado por porciones
+   FAIL: PLA-R12 · F.7 · OMITE una comida obligatoria → rechazado (faltan comidas)
+   FAIL: PLA-R12 · F.7b · OMITE una comida obligatoria pero COMPENSA en otra comida del mismo día (misma cobertura, más barato): 
+   FAIL: PLA-R12 · F.8 · OMITE un día completo (domingo) → rechazado (faltan comidas)
+   FAIL: PLA-R12 · F.0b (informe) · con el integrante protegido, la comprobación independiente de su porción da sí en el control
+   FAIL: PLA-R12 · F.11 · PORCIONES INCORRECTAS de un integrante protegido (la comida trae 0,3 porciones y el menor necesita 0,6)
+   FAIL: PLA-R12 · F.12 · noAbarata usa el DESEMBOLSO real: un primer intento con la misma cobertura que dice costar $1 pero que 
+   FAIL: ELI-R12 · I.2 · 21 registros: se ven 20 (el más reciente primero) con «Mostrando 20 de 21»; «Ver 1 más» muestra el más a
+   FAIL: ELI-R12 · I.2 · 301 registros: se ven de a 20; «Ver todos» muestra los 301; lo guardado (memoria y teléfono) sigue siend
+   FAIL: ELI-R12 · I.2 · RESTAURAR un registro antiguo (el n.º 0 de 301, fuera de los 20 más recientes) y RECARGAR: vuelve a la d
+   FAIL: ELI-R12 · I.2 · TECLADO: con Tab se llega a «Ver 20 más», Enter muestra 20 más y el foco pasa al primero de los nuevos; 
+   FAIL: VER-R12 · H · el equipo «antiguo» corre de verdad otra versión (4bcb714) y el nuevo la de esta rama; ambos conectan al m
+   FAIL: VER-R12 · H.4 · cliente antiguo con datos financieros DESACTUALIZADOS: vuelve a marcar «comprado» una compra ya anulada 
+   FAIL: VER-R12 · H.5 · PESTAÑA ANTIGUA abierta (4bcb714) en el mismo navegador: vuelve a marcar «comprado» una compra que la pe
+   FAIL: SIM-R12 · G01 adulto con presupuesto amplio
+   FAIL: SIM-R12 · G02 adulto con presupuesto ajustado
+   FAIL: SIM-R12 · G03 adulto con presupuesto CERO (no es «sin límite»)
+   FAIL: SIM-R12 · G04 persona que eligió «sin límite» de presupuesto
+   FAIL: SIM-R12 · G22 presupuesto SIN INFORMAR (vacío: no es $0 ni «sin límite»)
+   FAIL: SIM-R12 · G05 adulto con meta opcional de proteína (entrenamiento de fuerza)
+   FAIL: SIM-R12 · G06 alergia a la leche
+   FAIL: SIM-R12 · G07 alergias múltiples (leche, huevo, maní, mariscos)
+   FAIL: SIM-R12 · G08 vegetariana
+   FAIL: SIM-R12 · G09 exclusiones (cebolla, cilantro)
+   FAIL: SIM-R12 · G10 hogar con dos adultos
+   FAIL: SIM-R12 · G11 hogar con adulto y menor
+   FAIL: SIM-R12 · G12 hogar con embarazo (titular)
+   FAIL: SIM-R12 · G13 hogar con restricciones DISTINTAS por integrante (adulto sin leche, menor sin huevo)
+   FAIL: SIM-R12 · G14 inventario abundante
+   FAIL: SIM-R12 · G15 sin inventario
+   FAIL: SIM-R12 · G16 compra a granel (stock en kilos)
+   FAIL: SIM-R12 · G17 congelador con varios lotes del mismo ingrediente
+   FAIL: SIM-R12 · G18 compra mayorista ya pagada ($60.000)
+   FAIL: SIM-R12 · G19 precio manual (más bajo que la referencia) de un ingrediente del plan
+   FAIL: SIM-R12 · G20 solo teléfono (pantalla 390 × 844)
+   FAIL: SIM-R12 · G21 COMBINADO: hogar con alergias, presupuesto ajustado, inventario parcial y una compra ya pagada
+== ronda11 (06:27)
+   salida=0 170 s
+{"PASS":65} 
+== ronda10 (06:30)
+   salida=0 304 s
+{"PASS":71} 
+== ronda9 (06:35)
+   salida=0 214 s
+{"PASS":55} 
+== ronda8 (06:39)
+   salida=0 408 s
+{"PASS":281,"FAIL":7,"NO_APLICA":5} 
+   FAIL: ALI-R8 · R7-02 (control) · cambio a la vez de algo que NO es composición (calorías): la revisión de la misma composición
+   FAIL: ALI-R8 · R7-02 · la persona elige la composición del envase (clic real) y después revisa la etiqueta (clic real): recién
+   FAIL: ALI-R8 · R7-03 · producto genérico «Bebida QA Clásica» con (control) nombre original «Bebida de arroz», etiqueta revisad
+   FAIL: ALI-R8 · R7-03 · producto genérico «Bebida QA Clásica» con (control) alérgeno «soya» con alergia a la leche, etiqueta re
+   FAIL: ALI-R8 · R7-03 · memoria (SEG_MEMO): cambiar SOLO el nombre original del alimento enlazado cambia el resultado del produ
+   FAIL: SIM-R8 · R7-20 · alergia: el costo de compra calculado aquí (envases de 1 kg menos la despensa) = el pendiente de la app
+   FAIL: PROP-R8 · propiedad S2 agregar un ingrediente con un alérgeno declarado invalida la compatibilidad anterior (24 casos, s
+== ronda7 (06:46)
+   salida=0 87 s
+{"PASS":11,"BLOCKED":1} 
+== ronda6 (06:47)
+   salida=0 51 s
+{"PASS":12,"BLOCKED":1} 
+== ronda5 (06:48)
+   salida=0 37 s
+{"NOT_RUN":1,"PASS":7,"BLOCKED":1} 
+== ronda4 (06:49)
+   salida=0 61 s
+{"PASS":2,"NOT_RUN":4,"BLOCKED":1} 
+== ronda3 (06:50)
+   salida=0 72 s
+{"PASS":7,"BLOCKED":1,"NOT_RUN":1} 
+== matriz (06:51)
+   salida=0 115 s
+{"PASS":26,"FAIL":2,"NOT_RUN":5,"BLOCKED":1} 
+   FAIL: C01
+   FAIL: C02
+== pytest
+FAILED tests/test_qa_fase2.py::test_precio_desconocido_no_se_muestra_como_cero
+FAILED tests/test_qa_perfiles.py::test_perfiles_de_punta_a_punta_en_navegador
+5 failed, 88 passed, 1 skipped in 271.08s (0:04:31)
+== integridad
+ "ok": true,
+  "integrity_html": "sha256-UumSG1ZGN1NP2QhY9CqB+bZkKuKHfnpWZjM7vcYJwbI=",
+  "integrity_real": "sha256-UumSG1ZGN1NP2QhY9CqB+bZkKuKHfnpWZjM7vcYJwbI="
+== tamano
+app/Mi alimentacion v1.4.html: 973.400 de 2.097.152 bytes (46.4 %) · quedan 1.123.752 · OK
+== ronda12 repeticion
+{"PASS":158,"NO_APLICA":1} 
+== ESQ repeticion
+{"PASS":11,"NO_APLICA":1} 
+== auditoria_app
+   salida=0
+{"lcp":600,"cls":0,"htmlMB":0.9,"contrasteMalo":0,"botones44":0,"letraBajo11":0,"errores":0}
+== fin 3484 s

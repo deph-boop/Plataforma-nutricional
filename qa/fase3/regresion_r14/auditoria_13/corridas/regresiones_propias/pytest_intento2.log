@@ -1,0 +1,267 @@
+.............s........FF................................................ [ 76%]
+......................                                                   [100%]
+=================================== FAILURES ===================================
+____________________ test_app_planner_respects_constraints _____________________
+
+    @pytest.mark.skipif(__import__("shutil").which("node") is None, reason="node no instalado")
+    def test_app_planner_respects_constraints():
+        """Planificador: nunca elige recetas con alérgenos, estilo o equipamiento incompatibles, respeta el presupuesto,
+        usa sobras en días sin cocina y da siempre el mismo resultado con los mismos datos."""
+        html = HTML.read_text(encoding="utf-8")
+        block = html[html.index("// PLANIFICADOR-INICIO"):html.index("// PLANIFICADOR-FIN")]
+        # auditoría 10 (R21-AUD-10): el planificador lee los nutrientes con nutDato (definida fuera del bloque): se usa la de la app
+        block = next(l for l in html.splitlines() if l.startswith("const nutDato =")) + "\n" + block
+        block = _porciones(html) + "\n" + block   # auditoría 13 (R24-NEW-12): porcionesReceta viene de la app
+        js = """
+    function vencidoDesp(){ return false; } function despensaUtil(){ return S.despensa||[]; }   // QA fase 2: lo vencido no cuenta (stub)
+    const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };
+    const sinTildes = t => String(t||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+    const DIAS = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+    const hoyISO = () => "2026-12-04";
+    const A = {pollo:{id:"pollo",nombre:"Pollo",cat:"Carnes"}, mani:{id:"mani",nombre:"Mantequilla de maní",cat:"Frutos secos"},
+      lenteja:{id:"lenteja",nombre:"Lentejas",cat:"Legumbres"}, avena:{id:"avena",nombre:"Avena",cat:"Cereales"},
+      berenjena:{id:"berenjena",nombre:"Berenjena",nombreOriginal:"Eggplant, raw",cat:"Verduras"}, arroz:{id:"arroz",nombre:"Arroz",cat:"Cereales"}};
+    const R = [];
+    const mk = (id, momento, ing, kcal, prot, costo, pasos, min) => R.push({id, nombre:id, momento, porciones:1, ing:ing.map(a=>({alim:a,g:100})),
+      pasos:pasos||["Mezcla."], minPrep:min||10, minCoc:0, _k:kcal, _p:prot, _c:costo});
+    for(let i=0;i<6;i++) mk("desayuno"+i, "desayuno", ["avena"], 450, 20, 600+i*50);
+    mk("desayuno-mani", "desayuno", ["avena","mani"], 600, 25, 300);
+    for(let i=0;i<8;i++) mk("plato"+i, i%2?"cena":"almuerzo", [i%3?"lenteja":"pollo","arroz"], 700, 40, 1500+i*120);
+    mk("plato-horno", "almuerzo", ["pollo"], 750, 55, 900, ["Hornea 40 minutos."]);
+    mk("plato-mani", "cena", ["pollo","mani"], 800, 50, 800);
+    mk("plato-berenjena", "almuerzo", ["berenjena","arroz"], 650, 15, 1400);
+    const S = {recetas:R, plan:{}, despensa:[],
+      prefs:{franjas:["Desayuno","Almuerzo","Cena"], alergias:["maní","huevo"], estilo:"", disgustos:[], equipos:["Microondas"],
+        diasCocina:[0,2,4,6], presupuesto:40000, reserva:10, minSemana:30, minFinde:60}};
+    const alimento = id => A[id];
+    const receta = id => R.find(r=>r.id===id);
+    const hogar = () => ({adultos:1, adolescentes:0, ninos:0});
+    const minutosReceta = r => (n(r.minPrep)||0)+(n(r.minCoc)||0) || null;
+    const despensaPorVencer = () => [];
+    const metas = () => ({kcal:2000, prot:110, fib:25});
+    const maxSemana = () => S.prefs.sinLimite ? null : Math.max(0, n(S.prefs.presupuesto));   // QA fase 3 (stub)
+    const reservaSemanal = () => S.prefs.reserva==null ? 10 : n(S.prefs.reserva);   // QA fase 3 (stub)
+    const margenPlanificador = reservaSemanal;   // 8.ª ronda: el planificador usa su meta (sin reserva elegida, 90 % del máximo), el mismo valor de antes (stub)
+    var F3 = {huellaPerfil: () => "{}"};   // QA fase 3 (stub: huella del perfil)
+    const calculaReceta = r => ({porPorcion:{kcal:r._k, prot:r._p, carb:50, fib:8}, costoPorcion:r._c, sinPrecio:[], faltan:[]});
+    """ + _globales_seguridad(html) + block + """
+    const a = planificaSemana("equilibrado"), b = planificaSemana("equilibrado"), e = planificaSemana("economico");
+    S.prefs.estilo = "vegetariana"; const v = planificaSemana("equilibrado");
+    console.log(JSON.stringify({a, igual: JSON.stringify(a.plan)===JSON.stringify(b.plan), eco: e.resumen.costo,
+      veg: Object.values(v.plan).map(s=>s.rec), compBerenjena: compatibilidad(receta("plato-berenjena")),
+      aprov: (()=>{ S.prefs.estilo = ""; const con = planificaSemana("economico").resumen.nCompra;
+        PLAN_PESOS.economico.aprov = 0; const sin = planificaSemana("economico").resumen.nCompra; return [con, sin]; })()}));"""
+>       r = json.loads(subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True).stdout)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_db.py:535: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = '\nfunction vencidoDesp(){ return false; } function despensaUtil(){ return S.despensa||[]; }   // QA fase 2: lo vencid... PLAN_PESOS.economico.aprov = 0; const sin = planificaSemana("economico").resumen.nCompra; return [con, sin]; })()}));'
+capture_output = True, timeout = None, check = True
+popenargs = (['node', '-'],)
+kwargs = {'text': True, 'stdin': -1, 'stdout': -1, 'stderr': -1}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['node', '-']' returned non-zero exit status 1.
+
+/usr/local/lib/python3.13/subprocess.py:578: CalledProcessError
+_______________ test_app_planner_almuerzo_con_ensalada_y_reparto _______________
+
+    @pytest.mark.skipif(__import__("shutil").which("node") is None, reason="node no instalado")
+    def test_app_planner_almuerzo_con_ensalada_y_reparto():
+        """§49: almuerzo = plato de fondo + ensalada (si el fondo ya trae ensalada, no se agrega otra); las ensaladas de
+        acompañamiento nunca ocupan el lugar del plato de fondo. §48: el almuerzo no queda chico (reparto por comida)."""
+        html = HTML.read_text(encoding="utf-8")
+        block = html[html.index("// PLANIFICADOR-INICIO"):html.index("// PLANIFICADOR-FIN")]
+        # auditoría 10 (R21-AUD-10): el planificador lee los nutrientes con nutDato (definida fuera del bloque): se usa la de la app
+        block = next(l for l in html.splitlines() if l.startswith("const nutDato =")) + "\n" + block
+        block = _porciones(html) + "\n" + block   # auditoría 13 (R24-NEW-12): porcionesReceta viene de la app
+        js = """
+    function vencidoDesp(){ return false; } function despensaUtil(){ return S.despensa||[]; }   // QA fase 2: lo vencido no cuenta (stub)
+    const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };
+    const sinTildes = t => String(t||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+    const DIAS = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+    const hoyISO = () => "2026-12-07";
+    const A = {pollo:{id:"pollo",nombre:"Pollo",cat:"Carnes"}, avena:{id:"avena",nombre:"Avena",cat:"Cereales"},
+      lechuga:{id:"lechuga",nombre:"Lechuga",cat:"Verduras"}, arroz:{id:"arroz",nombre:"Arroz",cat:"Cereales"}};
+    const R = [];
+    const mk = (id, nombre, momento, ing, kcal, prot, costo) => R.push({id, nombre, momento, porciones:1, ing:ing.map(a=>({alim:a,g:100})),
+      pasos:["Mezcla."], minPrep:10, minCoc:0, _k:kcal, _p:prot, _c:costo});
+    for(let i=0;i<7;i++) mk("des"+i, "Desayuno "+i, "desayuno", ["avena"], 450, 20, 500+i*10);
+    for(let i=0;i<7;i++) mk("chico"+i, "Plato chico "+i, "almuerzo", ["pollo"], 250, 18, 600+i*10);      // barato pero chico
+    for(let i=0;i<7;i++) mk("fondo"+i, "Plato de fondo "+i, "almuerzo", ["pollo","arroz"], 700, 40, 1300+i*10);
+    mk("fondo-ens", "Pollo con arroz y ensalada chilena", "almuerzo", ["pollo","arroz","lechuga"], 750, 42, 1250);
+    for(let i=0;i<7;i++) mk("cena"+i, "Cena "+i, "cena", ["pollo","arroz"], 600, 35, 1200+i*10);
+    for(let i=0;i<6;i++) mk("ens"+i, "Ensalada "+i, "ensalada", ["lechuga"], 60, 2, 250+i*10);
+    for(let i=0;i<4;i++) mk("sopa"+i, "Crema de zapallo "+i, "cena", ["lechuga"], 180, 6, 400+i*10);
+    for(let i=0;i<4;i++) mk("pos"+i, "Postre "+i, "postre", ["avena"], 90, 2, 200+i*10);
+    const S = {recetas:R, plan:{}, despensa:[], perfil:{peso:70},
+      prefs:{franjas:["Desayuno","Almuerzo","Ensalada","Cena"], alergias:[], estilo:"", disgustos:[], equipos:["Microondas"],
+        diasCocina:[0,1,2,3,4,5,6], presupuesto:60000, reserva:10, minSemana:30, minFinde:60}};
+    const alimento = id => A[id];
+    const receta = id => R.find(r=>r.id===id);
+    const hogar = () => ({adultos:1, adolescentes:0, ninos:0});
+    const minutosReceta = r => (n(r.minPrep)||0)+(n(r.minCoc)||0) || null;
+    const despensaPorVencer = () => [];
+    const metas = () => ({kcal:2000, prot:110, fib:25});
+    const maxSemana = () => S.prefs.sinLimite ? null : Math.max(0, n(S.prefs.presupuesto));   // QA fase 3 (stub)
+    const reservaSemanal = () => S.prefs.reserva==null ? 10 : n(S.prefs.reserva);   // QA fase 3 (stub)
+    const margenPlanificador = reservaSemanal;   // 8.ª ronda: el planificador usa su meta (sin reserva elegida, 90 % del máximo), el mismo valor de antes (stub)
+    var F3 = {huellaPerfil: () => "{}"};   // QA fase 3 (stub: huella del perfil)
+    const calculaReceta = r => ({porPorcion:{kcal:r._k, prot:r._p, carb:50, fib:8}, costoPorcion:r._c, sinPrecio:[], faltan:[]});
+    """ + _globales_seguridad(html) + block + """
+    const p1 = planificaSemana("equilibrado").plan;
+    S.prefs.franjas = ["Desayuno","Entrada","Almuerzo","Ensalada","Postre","Cena"]; S.prefs.sopaFrec = "aveces"; S.prefs.postreFrec = "todos";
+    console.log(JSON.stringify([p1, planificaSemana("equilibrado").plan]));"""
+>       plan, plan2 = json.loads(subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True).stdout)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_db.py:602: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = '\nfunction vencidoDesp(){ return false; } function despensaUtil(){ return S.despensa||[]; }   // QA fase 2: lo vencid...rec = "aveces"; S.prefs.postreFrec = "todos";\nconsole.log(JSON.stringify([p1, planificaSemana("equilibrado").plan]));'
+capture_output = True, timeout = None, check = True
+popenargs = (['node', '-'],)
+kwargs = {'text': True, 'stdin': -1, 'stdout': -1, 'stderr': -1}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['node', '-']' returned non-zero exit status 1.
+
+/usr/local/lib/python3.13/subprocess.py:578: CalledProcessError
+=========================== short test summary info ============================
+FAILED tests/test_db.py::test_app_planner_respects_constraints - subprocess.C...
+FAILED tests/test_db.py::test_app_planner_almuerzo_con_ensalada_y_reparto - s...
+2 failed, 91 passed, 1 skipped in 367.82s (0:06:07)

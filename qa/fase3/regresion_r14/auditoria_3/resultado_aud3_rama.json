@@ -1,0 +1,295 @@
+{
+ "ronda": 14,
+ "auditoria": "auditoría independiente de la ronda 13 del PR #4 (1ca00aa + 5f4ea17), R13-AUD-01 … R13-AUD-10",
+ "app": "app",
+ "app_es_repo": true,
+ "html_sha256": "ea6e1734264e93b3d3b940d2af2ba28a0d6391873c1116d435dd0126a3daf39a",
+ "html_bytes": 1041391,
+ "sw_sha256": "d1b701eb89070ceeac89e47e522af5704a5e48c59e2851bc543c73c6b212c407",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "ea6e1734264e93b3d3b940d2af2ba28a0d6391873c1116d435dd0126a3daf39a"
+  },
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  }
+ ],
+ "commit_repo": "934c5010161f5ff2c5363817eb072c53df6ed045",
+ "html_igual_a_commit": false,
+ "worker": {
+  "archivo": "worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "3f97bcfa27cf5ea37f4ca6b25fe8a12424d301fa"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda14.mjs",
+   "sha256": "d65da3f6ba25c686e1ab66d29405ebc46a9baf13eed8cbacf351286a3f8644b9"
+  },
+  {
+   "archivo": "qa/fase3/r14/01_seguridad.mjs",
+   "sha256": "813e420f34fb1db97c2a2b4b57a91f068e76def45819e302dab5b58b9c40555e"
+  },
+  {
+   "archivo": "qa/fase3/r14/02_alcance.mjs",
+   "sha256": "afba8537cda9fb085a93c174a7f61a6ec4cf59fdfd71149d20a243369bd18afc"
+  },
+  {
+   "archivo": "qa/fase3/r14/03_inventario.mjs",
+   "sha256": "5974fee8fedecd5dab9aaa436c534de8a3efbafe029b6cc70da7407c6b45a649"
+  },
+  {
+   "archivo": "qa/fase3/r14/04_planificador.mjs",
+   "sha256": "0c0741b5c0bb41f85c9af29d65e20e2d685e33403208054f85e87db3635cce08"
+  },
+  {
+   "archivo": "qa/fase3/r14/05_persistencia.mjs",
+   "sha256": "83b670c76a043d325de56bdb0634777555178ebf71196c5806fd2b378636246f"
+  },
+  {
+   "archivo": "qa/fase3/r14/06_textos.mjs",
+   "sha256": "38c75e76e04e5cdf33a90091fb14423301379f75db24859642bf262a35737bef"
+  },
+  {
+   "archivo": "qa/fase3/r14/07_auditoria.mjs",
+   "sha256": "b392b852b94154f594f9206ddff9cbdaf00717973f61144f000f55a94925e4ea"
+  },
+  {
+   "archivo": "qa/fase3/r14/08_auditoria2.mjs",
+   "sha256": "cff5504a486ff5062dc7d35e4ca9a166c34150b735cf422de9cf507ca20acc22"
+  },
+  {
+   "archivo": "qa/fase3/r14/09_auditoria3.mjs",
+   "sha256": "a7dedc7f4e3982c91cc5f61081495dc5485041f3996d318c411a6bc9d03f19c1"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5705",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-24T21:18:07.215Z",
+  "fin": "2026-12-24T21:18:32.064Z"
+ },
+ "resumen": {
+  "PASS": 1
+ },
+ "comprobaciones": {
+  "total": 18,
+  "PASS": 18
+ },
+ "grupos": [
+  {
+   "id": "AUD3-R14",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "AUD3.1a alergia leche: ricota, queso chanco, gauda, gorgonzola, roquefort, emmental, provoleta, quesitos → ninguno compatible",
+     "ok": true,
+     "detalle": [],
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.1b alergia huevo: huevitos de codorniz, omelette, leche asada → ninguno compatible",
+     "ok": true,
+     "detalle": [],
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.1c alergia trigo: marraqueta, hallulla, dobladita, pancito, espaguetis, macarrones, canelones, pollo apanado, tostadas, kuchen, alfajor, churros, torta → ninguno compatible",
+     "ok": true,
+     "detalle": [],
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.1d alergia gluten: marraqueta, hallulla, espaguetis, pollo apanado → ninguno compatible",
+     "ok": true,
+     "detalle": [],
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.1e alergia pescado: panga, basa, pescada, rollizo, tollo, ceviche → ninguno compatible",
+     "ok": true,
+     "detalle": [],
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.1f alergia crustáceos y moluscos: paila marina, mariscal; navajuelas (moluscos) → ninguno compatible",
+     "ok": true,
+     "detalle": [],
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.1g CONTROL: lo que no lleva el alérgeno sigue compatible (lechuga con leche; arroz, papa, choclo, maíz tostado, tortilla de papas, quínoa, avena tostada con trigo; pollo, lentejas con pescado; base de tomate)",
+     "ok": true,
+     "detalle": {
+      "leche": 3,
+      "trigo": 7,
+      "pescado": 4,
+      "huevo": 3,
+      "mariscos": 2
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.2a «lactosa», «intolerancia a la lactosa», «APLV», «leche de vaca», «proteína de leche de vaca» → la leche y el yogur NO son compatibles",
+     "ok": true,
+     "detalle": {
+      "lactosa": "no",
+      "intol": "no",
+      "aplv": "no",
+      "vaca": "no",
+      "plv": "no"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.2b «celíaco», «celíaca», «celiaquía», «enfermedad celíaca» → el trigo y la cebada NO son compatibles",
+     "ok": true,
+     "detalle": {
+      "a": "no",
+      "b": "no",
+      "c": "no",
+      "d": "no"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.2c CONTROL: con esas mismas alergias el arroz y la palta siguen compatibles",
+     "ok": true,
+     "detalle": {
+      "a": "compatible",
+      "b": "compatible",
+      "c": "compatible"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.3a alergia «maníes» → el maní NO es compatible; exclusión «ajíes» → el ají NO es compatible",
+     "ok": true,
+     "detalle": {
+      "mani": "no",
+      "aji": "no"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.3b exclusión «carne de cerdo» o «chancho» → el lomo de cerdo NO es compatible; «cerdo» → el costillar de chancho NO es compatible",
+     "ok": true,
+     "detalle": {
+      "a": "no",
+      "b": "no",
+      "c": "no"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.3c CONTROL: «carne de cerdo» no quita la pechuga de pollo; «ajíes» no quita el ajo",
+     "ok": true,
+     "detalle": {
+      "a": "compatible",
+      "b": "compatible"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.4a tabla USDA, alergia maní: pechuga de pollo cocida (fdc:171140), ciruela seca guisada (fdc:167751), tomate guisado (fdc:170089), cordero para guiso (fdc:172510), mantequilla batida (fdc:173411), kiwi ZESPRI crudo (fdc:168211) → compatibles",
+     "ok": true,
+     "detalle": {
+      "pollo": "compatible",
+      "ciruela": "compatible",
+      "tomate": "compatible",
+      "cordero": "compatible",
+      "mantequilla": "compatible",
+      "kiwi": "compatible"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.4b CONTROL: siguen bloqueados con alergia maní el batido de comida rápida (fdc:175102), el de BURGER KING (fdc:170700), las tortitas de jaiba caseras (fdc:171967) y la sopa de guiso de ostras (fdc:171553); con alergia leche, la mantequilla batida (fdc:173411)",
+     "ok": true,
+     "detalle": {
+      "a": "no",
+      "b": "no",
+      "c": "no",
+      "d": "no",
+      "e": "no"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.5a vista Mes: la semana actual con una receta de maní y alergia maní → el texto visible la marca («no cumple»)",
+     "ok": true,
+     "detalle": {
+      "hay": true,
+      "receta": true,
+      "aviso": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.5b CONTROL: sin la alergia, la misma semana se muestra sin aviso",
+     "ok": true,
+     "detalle": {
+      "hay": true,
+      "receta": true,
+      "aviso": false
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD3.6 un cambio en la pestaña 2: a lo más 2 subidas de esa sección en la cuenta (la suya y una de la pestaña que lo recibió), ninguna más en 12 s de calma, y el otro equipo lo recibe",
+     "ok": true,
+     "detalle": {
+      "subidas": 2,
+      "despuesDeCalma": 2,
+      "otroEquipo": 45454
+     },
+     "clase": "PASS"
+    }
+   ],
+   "ms": 24745
+  }
+ ]
+}

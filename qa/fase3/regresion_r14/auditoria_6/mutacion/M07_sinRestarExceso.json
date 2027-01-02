@@ -1,0 +1,776 @@
+{
+ "ronda": 14,
+ "auditoria": "auditoría independiente de la ronda 13 del PR #4 (1ca00aa + 5f4ea17), R13-AUD-01 … R13-AUD-10",
+ "app": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/r18/mutF/m/M07_sinRestarExceso/app",
+ "app_es_repo": false,
+ "html_sha256": "e31011ed41adb91b9a72563cd89f801d8321241d0594162e0c42d7f24356e00c",
+ "html_bytes": 1080056,
+ "sw_sha256": "d1b701eb89070ceeac89e47e522af5704a5e48c59e2851bc543c73c6b212c407",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "e31011ed41adb91b9a72563cd89f801d8321241d0594162e0c42d7f24356e00c"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  }
+ ],
+ "commit_repo": "b193616d021931ec1759399650c1c43afbe18dd9",
+ "html_igual_a_commit": false,
+ "worker": {
+  "archivo": "worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "3f97bcfa27cf5ea37f4ca6b25fe8a12424d301fa"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda14.mjs",
+   "sha256": "d65da3f6ba25c686e1ab66d29405ebc46a9baf13eed8cbacf351286a3f8644b9"
+  },
+  {
+   "archivo": "qa/fase3/r14/01_seguridad.mjs",
+   "sha256": "813e420f34fb1db97c2a2b4b57a91f068e76def45819e302dab5b58b9c40555e"
+  },
+  {
+   "archivo": "qa/fase3/r14/02_alcance.mjs",
+   "sha256": "afba8537cda9fb085a93c174a7f61a6ec4cf59fdfd71149d20a243369bd18afc"
+  },
+  {
+   "archivo": "qa/fase3/r14/03_inventario.mjs",
+   "sha256": "5974fee8fedecd5dab9aaa436c534de8a3efbafe029b6cc70da7407c6b45a649"
+  },
+  {
+   "archivo": "qa/fase3/r14/04_planificador.mjs",
+   "sha256": "0c0741b5c0bb41f85c9af29d65e20e2d685e33403208054f85e87db3635cce08"
+  },
+  {
+   "archivo": "qa/fase3/r14/05_persistencia.mjs",
+   "sha256": "83b670c76a043d325de56bdb0634777555178ebf71196c5806fd2b378636246f"
+  },
+  {
+   "archivo": "qa/fase3/r14/06_textos.mjs",
+   "sha256": "38c75e76e04e5cdf33a90091fb14423301379f75db24859642bf262a35737bef"
+  },
+  {
+   "archivo": "qa/fase3/r14/07_auditoria.mjs",
+   "sha256": "b392b852b94154f594f9206ddff9cbdaf00717973f61144f000f55a94925e4ea"
+  },
+  {
+   "archivo": "qa/fase3/r14/08_auditoria2.mjs",
+   "sha256": "cff5504a486ff5062dc7d35e4ca9a166c34150b735cf422de9cf507ca20acc22"
+  },
+  {
+   "archivo": "qa/fase3/r14/09_auditoria3.mjs",
+   "sha256": "a7dedc7f4e3982c91cc5f61081495dc5485041f3996d318c411a6bc9d03f19c1"
+  },
+  {
+   "archivo": "qa/fase3/r14/10_auditoria4.mjs",
+   "sha256": "562ab53efbed6fd4226d8c02159558f69ea4b6e2efcdc05f8a065ca96ec683ad"
+  },
+  {
+   "archivo": "qa/fase3/r14/11_auditoria5.mjs",
+   "sha256": "bec5074e70489f7fda92428e97c0063fd516daba071a2327e649da4f0dee87bd"
+  },
+  {
+   "archivo": "qa/fase3/r14/12_auditoria6.mjs",
+   "sha256": "78614b01a92c9b12d76aa53896b6269439f590a0dd75b4a2330111137f33c3b4"
+  },
+  {
+   "archivo": "qa/fase3/r14/13_auditoria6d.mjs",
+   "sha256": "92dd0283aa66a016c72b111e48e9ce07c581e99bee897d38ddbe4ca31522dcbb"
+  },
+  {
+   "archivo": "qa/fase3/r14/14_auditoria6f.mjs",
+   "sha256": "a342148bb7cbd2eba46d2f3c9d6c603d75081ea55061aa7799684f6f47774abd"
+  },
+  {
+   "archivo": "qa/fase3/r14/15_auditoria6g.mjs",
+   "sha256": "dadbabd799453fdbbb85db08043585c96de9aa3e318bb361127189bb0a728236"
+  },
+  {
+   "archivo": "qa/fase3/r14/16_auditoria6h.mjs",
+   "sha256": "1ab6e35434cd50c2cfc4a4a2017292121629975634910ab8be8aca5d3b06a9e1"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5796",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-28T14:49:38.103Z",
+  "fin": "2026-12-28T14:49:39.593Z"
+ },
+ "resumen": {
+  "FAIL": 1
+ },
+ "comprobaciones": {
+  "total": 8,
+  "FAIL": 2,
+  "PASS": 6
+ },
+ "grupos": [
+  {
+   "id": "AUD6D-R14",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "AUD6D.D1 (caso del mandato) lote de 100 g a $500; dos equipos sin conexión registran 100 g cada uno para dos comidas del plan; al sincronizar: NO se acreditan 200 g (falta 1 envase: pendiente $500 en lista, cotización y finanzas), se conservan los DOS eventos, el lote queda POR REVISAR, no se usa como stock y la despensa lo muestra",
+     "ok": false,
+     "detalle": {
+      "a": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para almuerzo del lunes de tu plan)."
+      },
+      "b": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para cena del lunes de tu plan)."
+      },
+      "evA": 1,
+      "evB": 1,
+      "r": {
+       "pendiente": 0,
+       "items": [
+        {
+         "g": 100,
+         "costo": 500,
+         "extra": false
+        }
+       ],
+       "cotiza": 0,
+       "finPendiente": 0,
+       "lotes": [
+        {
+         "cant": 0,
+         "exceso": 100,
+         "revisar": true,
+         "consumos": 2,
+         "planUsos": 2
+        }
+       ],
+       "stock": [],
+       "despensaDice": true
+      }
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6D.D1b lo mismo en el orden inverso de sincronización (B+A): mismo resultado ($500, dos eventos, por revisar)",
+     "ok": false,
+     "detalle": {
+      "a": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para almuerzo del lunes de tu plan)."
+      },
+      "b": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para cena del lunes de tu plan)."
+      },
+      "evA": 1,
+      "evB": 1,
+      "r": {
+       "pendiente": 0,
+       "items": [
+        {
+         "g": 100,
+         "costo": 500,
+         "extra": false
+        }
+       ],
+       "cotiza": 0,
+       "finPendiente": 0,
+       "lotes": [
+        {
+         "cant": 0,
+         "exceso": 100,
+         "revisar": true,
+         "consumos": 2,
+         "planUsos": 2
+        }
+       ],
+       "stock": [],
+       "despensaDice": true
+      }
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6D.D2 control SIN conflicto: el mismo lote de 100 g se cocina solo para el almuerzo y el plan también pide la cena (100 g): pendiente $500 (la cena), la despensa no dice «por revisar»",
+     "ok": true,
+     "detalle": {
+      "c": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para almuerzo del lunes de tu plan)."
+      },
+      "r": {
+       "pendiente": 500,
+       "items": [
+        {
+         "g": 100,
+         "costo": 500,
+         "extra": false
+        },
+        {
+         "g": 100,
+         "costo": 500,
+         "extra": true
+        }
+       ],
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lotes": [
+        {
+         "cant": 0,
+         "exceso": 0,
+         "revisar": false,
+         "consumos": 1,
+         "planUsos": 1
+        }
+       ],
+       "stock": [],
+       "despensaDice": false
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6D.D3 control (caso positivo del mandato): se compró 100 g a $500, se consumieron 100 g FUERA del plan y el plan vuelve a pedir 100 g → pendiente $500, no $0",
+     "ok": true,
+     "detalle": {
+      "c": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+      },
+      "r": {
+       "pendiente": 500,
+       "items": [
+        {
+         "g": 100,
+         "costo": 500,
+         "extra": false
+        },
+        {
+         "g": 100,
+         "costo": 500,
+         "extra": true
+        }
+       ],
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lotes": [
+        {
+         "cant": 0,
+         "exceso": 0,
+         "revisar": false,
+         "consumos": 1,
+         "planUsos": 0
+        }
+       ],
+       "stock": [],
+       "despensaDice": false
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6D.D4 control: el lote intacto cubre la comida ($0) y el almuerzo cocinado PARA el plan no se vuelve a pedir ($0)",
+     "ok": true,
+     "detalle": {
+      "r0": {
+       "pendiente": 0,
+       "items": [
+        {
+         "g": 100,
+         "costo": 500,
+         "extra": false
+        }
+       ],
+       "cotiza": 0,
+       "finPendiente": 0,
+       "lotes": [
+        {
+         "cant": 100,
+         "exceso": 0,
+         "revisar": false,
+         "consumos": 0,
+         "planUsos": 0
+        }
+       ],
+       "stock": [
+        100
+       ],
+       "despensaDice": false
+      },
+      "r": {
+       "c": {
+        "ok": true,
+        "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para almuerzo del lunes de tu plan)."
+       },
+       "r": {
+        "pendiente": 0,
+        "items": [
+         {
+          "g": 100,
+          "costo": 500,
+          "extra": false
+         }
+        ],
+        "cotiza": 0,
+        "finPendiente": 0,
+        "lotes": [
+         {
+          "cant": 0,
+          "exceso": 0,
+          "revisar": false,
+          "consumos": 1,
+          "planUsos": 1
+         }
+        ],
+        "stock": [],
+        "despensaDice": false
+       }
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6D.D5 receta REEMPLAZADA después de cocinar: se cocinó el almuerzo del plan (100 g) y después ese almuerzo se cambia por OTRA receta que también usa 100 g de arroz: el arroz ya está en el plato anterior → pendiente $500 (antes $0)",
+     "ok": true,
+     "detalle": {
+      "c": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para almuerzo del lunes de tu plan)."
+      },
+      "r": {
+       "pendiente": 500,
+       "items": [
+        {
+         "g": 100,
+         "costo": 500,
+         "extra": false
+        },
+        {
+         "g": 100,
+         "costo": 500,
+         "extra": true
+        }
+       ],
+       "cotiza": 500,
+       "finPendiente": 500,
+       "lotes": [
+        {
+         "cant": 0,
+         "exceso": 0,
+         "revisar": false,
+         "consumos": 1,
+         "planUsos": 1
+        }
+       ],
+       "stock": [],
+       "despensaDice": false
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6D.D5b control: cocinado para el plan y la MISMA receta sigue en ese almuerzo (solo se cambió y se volvió a poner): $0",
+     "ok": true,
+     "detalle": {
+      "c": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para almuerzo del lunes de tu plan)."
+      },
+      "r": {
+       "pendiente": 0,
+       "items": [
+        {
+         "g": 100,
+         "costo": 500,
+         "extra": false
+        }
+       ],
+       "cotiza": 0,
+       "finPendiente": 0,
+       "lotes": [
+        {
+         "cant": 0,
+         "exceso": 0,
+         "revisar": false,
+         "consumos": 1,
+         "planUsos": 1
+        }
+       ],
+       "stock": [],
+       "despensaDice": false
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6D.D6 ejemplo del propietario con el motor del período y el de la alternativa: $40.000, pagado $30.000, comprometido $8.000, alternativa $5.000 → usado 43000, exceso 3000, nunca «dentro»; presupuesto $0 con $1 de compra = excede (no es «sin límite»); sin presupuesto anotado = sin máximo (no «dentro»); precio desconocido = no exacto (nunca $0)",
+     "ok": true,
+     "detalle": {
+      "f": {
+       "total": 43000,
+       "exceso": 3000,
+       "estado": "excede",
+       "exacto": true
+      },
+      "alt": {
+       "total": 43000,
+       "exceso": 3000,
+       "estado": "excede",
+       "exacto": true
+      },
+      "cero": {
+       "total": 1,
+       "exceso": 1,
+       "estado": "excede",
+       "exacto": true
+      },
+      "sinMax": {
+       "total": 1000,
+       "exceso": null,
+       "estado": "sin_limite",
+       "exacto": true
+      },
+      "desc": {
+       "total": 1000,
+       "exceso": 0,
+       "estado": "incompleta",
+       "exacto": false
+      }
+     },
+     "clase": "PASS"
+    }
+   ],
+   "actual": {
+    "d1": {
+     "a": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para almuerzo del lunes de tu plan)."
+     },
+     "b": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para cena del lunes de tu plan)."
+     },
+     "evA": 1,
+     "evB": 1,
+     "r": {
+      "pendiente": 0,
+      "items": [
+       {
+        "g": 100,
+        "costo": 500,
+        "extra": false
+       }
+      ],
+      "cotiza": 0,
+      "finPendiente": 0,
+      "lotes": [
+       {
+        "cant": 0,
+        "exceso": 100,
+        "revisar": true,
+        "consumos": 2,
+        "planUsos": 2
+       }
+      ],
+      "stock": [],
+      "despensaDice": true
+     }
+    },
+    "d1b": {
+     "a": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para almuerzo del lunes de tu plan)."
+     },
+     "b": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para cena del lunes de tu plan)."
+     },
+     "evA": 1,
+     "evB": 1,
+     "r": {
+      "pendiente": 0,
+      "items": [
+       {
+        "g": 100,
+        "costo": 500,
+        "extra": false
+       }
+      ],
+      "cotiza": 0,
+      "finPendiente": 0,
+      "lotes": [
+       {
+        "cant": 0,
+        "exceso": 100,
+        "revisar": true,
+        "consumos": 2,
+        "planUsos": 2
+       }
+      ],
+      "stock": [],
+      "despensaDice": true
+     }
+    },
+    "d2": {
+     "c": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para almuerzo del lunes de tu plan)."
+     },
+     "r": {
+      "pendiente": 500,
+      "items": [
+       {
+        "g": 100,
+        "costo": 500,
+        "extra": false
+       },
+       {
+        "g": 100,
+        "costo": 500,
+        "extra": true
+       }
+      ],
+      "cotiza": 500,
+      "finPendiente": 500,
+      "lotes": [
+       {
+        "cant": 0,
+        "exceso": 0,
+        "revisar": false,
+        "consumos": 1,
+        "planUsos": 1
+       }
+      ],
+      "stock": [],
+      "despensaDice": false
+     }
+    },
+    "d3": {
+     "c": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (fuera de tu plan de esta semana: no cubre lo que el plan pide)."
+     },
+     "r": {
+      "pendiente": 500,
+      "items": [
+       {
+        "g": 100,
+        "costo": 500,
+        "extra": false
+       },
+       {
+        "g": 100,
+        "costo": 500,
+        "extra": true
+       }
+      ],
+      "cotiza": 500,
+      "finPendiente": 500,
+      "lotes": [
+       {
+        "cant": 0,
+        "exceso": 0,
+        "revisar": false,
+        "consumos": 1,
+        "planUsos": 0
+       }
+      ],
+      "stock": [],
+      "despensaDice": false
+     }
+    },
+    "d4": {
+     "r0": {
+      "pendiente": 0,
+      "items": [
+       {
+        "g": 100,
+        "costo": 500,
+        "extra": false
+       }
+      ],
+      "cotiza": 0,
+      "finPendiente": 0,
+      "lotes": [
+       {
+        "cant": 100,
+        "exceso": 0,
+        "revisar": false,
+        "consumos": 0,
+        "planUsos": 0
+       }
+      ],
+      "stock": [
+       100
+      ],
+      "despensaDice": false
+     },
+     "r": {
+      "c": {
+       "ok": true,
+       "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para almuerzo del lunes de tu plan)."
+      },
+      "r": {
+       "pendiente": 0,
+       "items": [
+        {
+         "g": 100,
+         "costo": 500,
+         "extra": false
+        }
+       ],
+       "cotiza": 0,
+       "finPendiente": 0,
+       "lotes": [
+        {
+         "cant": 0,
+         "exceso": 0,
+         "revisar": false,
+         "consumos": 1,
+         "planUsos": 1
+        }
+       ],
+       "stock": [],
+       "despensaDice": false
+      }
+     }
+    },
+    "d5": {
+     "c": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para almuerzo del lunes de tu plan)."
+     },
+     "r": {
+      "pendiente": 500,
+      "items": [
+       {
+        "g": 100,
+        "costo": 500,
+        "extra": false
+       },
+       {
+        "g": 100,
+        "costo": 500,
+        "extra": true
+       }
+      ],
+      "cotiza": 500,
+      "finPendiente": 500,
+      "lotes": [
+       {
+        "cant": 0,
+        "exceso": 0,
+        "revisar": false,
+        "consumos": 1,
+        "planUsos": 1
+       }
+      ],
+      "stock": [],
+      "despensaDice": false
+     }
+    },
+    "d5b": {
+     "c": {
+      "ok": true,
+      "aviso": "Descontado de tu despensa: 100 g de Arroz QA6D inventario (para almuerzo del lunes de tu plan)."
+     },
+     "r": {
+      "pendiente": 0,
+      "items": [
+       {
+        "g": 100,
+        "costo": 500,
+        "extra": false
+       }
+      ],
+      "cotiza": 0,
+      "finPendiente": 0,
+      "lotes": [
+       {
+        "cant": 0,
+        "exceso": 0,
+        "revisar": false,
+        "consumos": 1,
+        "planUsos": 1
+       }
+      ],
+      "stock": [],
+      "despensaDice": false
+     }
+    },
+    "d6": {
+     "f": {
+      "total": 43000,
+      "exceso": 3000,
+      "estado": "excede",
+      "exacto": true
+     },
+     "alt": {
+      "total": 43000,
+      "exceso": 3000,
+      "estado": "excede",
+      "exacto": true
+     },
+     "cero": {
+      "total": 1,
+      "exceso": 1,
+      "estado": "excede",
+      "exacto": true
+     },
+     "sinMax": {
+      "total": 1000,
+      "exceso": null,
+      "estado": "sin_limite",
+      "exacto": true
+     },
+     "desc": {
+      "total": 1000,
+      "exceso": 0,
+      "estado": "incompleta",
+      "exacto": false
+     }
+    }
+   },
+   "ms": 1418
+  }
+ ]
+}

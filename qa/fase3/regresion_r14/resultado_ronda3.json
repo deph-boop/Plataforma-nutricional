@@ -1,0 +1,3793 @@
+{
+ "ronda": 3,
+ "html_sha": "00ac087a6a9e",
+ "base_commit": "5f4ea17",
+ "html_igual_a_commit": false,
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "reloj": "2027-01-04T10:00:00-03:00",
+ "zona": "America/Santiago",
+ "navegador": "Chromium 158.0.8127.36",
+ "resumen": {
+  "PASS": 7,
+  "BLOCKED": 1,
+  "NOT_RUN": 1
+ },
+ "comprobaciones": {
+  "total": 102,
+  "PASS": 100,
+  "BLOCKED": 1,
+  "NOT_RUN": 1
+ },
+ "pruebas": [
+  {
+   "id": "r3_c1_regresion_40_30_20",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "control: sin pagos y compra $20.000 ≤ $40.000 con fixture PASS → «apto» en Inicio, Mi semana, Compras y Presupuesto",
+     "ok": true,
+     "detalle": [
+      [
+       "inicio",
+       "apto",
+       null
+      ],
+      [
+       "semana",
+       "apto",
+       {
+        "estado": "dentro",
+        "exceso": 0,
+        "pagado": 0,
+        "pendiente": 20000
+       }
+      ],
+      [
+       "compras",
+       "apto",
+       {
+        "estado": "dentro",
+        "exceso": 0,
+        "pagado": 0,
+        "pendiente": 20000
+       }
+      ],
+      [
+       "presupuesto",
+       "apto",
+       {
+        "estado": "dentro",
+        "exceso": 0,
+        "pagado": null,
+        "pendiente": null
+       }
+      ]
+     ]
+    },
+    {
+     "nombre": "cálculo: pagado 30.000 + pendiente 20.000 − máximo 40.000 = exceso 10.000 (motor F3.finanzas)",
+     "ok": true,
+     "detalle": null
+    },
+    {
+     "nombre": "ninguna pantalla declara factible la alternativa: Inicio, Mi semana, Compras y Presupuesto = «fuera de presupuesto» (fixture nutricional PASS)",
+     "ok": true,
+     "detalle": [
+      [
+       "inicio",
+       "fuera_presupuesto"
+      ],
+      [
+       "semana",
+       "fuera_presupuesto"
+      ],
+      [
+       "compras",
+       "fuera_presupuesto"
+      ],
+      [
+       "presupuesto",
+       "fuera_presupuesto"
+      ]
+     ]
+    },
+    {
+     "nombre": "Mi semana y Compras muestran el mismo desglose: pagado 30.000, pendiente 20.000, exceso 10.000",
+     "ok": true,
+     "detalle": {
+      "semana": {
+       "estado": "excede",
+       "exceso": 10000,
+       "pagado": 30000,
+       "pendiente": 20000
+      },
+      "compras": {
+       "estado": "excede",
+       "exceso": 10000,
+       "pagado": 30000,
+       "pendiente": 20000
+      }
+     }
+    },
+    {
+     "nombre": "Presupuesto: saldo disponible = −10.000 (mismo motor)",
+     "ok": true,
+     "detalle": -10000
+    },
+    {
+     "nombre": "resumen del plan: «fuera de presupuesto», exceso 10.000 y sin «Plan apto»",
+     "ok": true,
+     "detalle": {
+      "estado": "fuera_presupuesto",
+      "exceso": 10000,
+      "apto": false
+     }
+    },
+    {
+     "nombre": "menú de menor costo: con lo ya pagado no se declara factible si 30.000 + su compra > 40.000 (y el exceso coincide)",
+     "ok": true,
+     "detalle": {
+      "estado": "fuera_presupuesto",
+      "compra": 27805,
+      "exceso": 17805,
+      "excesoCalculado": 17805
+     }
+    },
+    {
+     "nombre": "menú por tienda: ninguna tienda «apto» si su compra + lo pagado supera el máximo; el exceso coincide fila por fila",
+     "ok": true,
+     "detalle": [
+      {
+       "tienda": "Jumbo",
+       "compra": 57538,
+       "estado": "fuera_presupuesto",
+       "exceso": 47538
+      },
+      {
+       "tienda": "Santa Isabel",
+       "compra": 31925,
+       "estado": "fuera_presupuesto",
+       "exceso": 21925
+      },
+      {
+       "tienda": "Unimarc",
+       "compra": 50290,
+       "estado": "fuera_presupuesto",
+       "exceso": 40290
+      },
+      {
+       "tienda": "Alvi",
+       "compra": 23930,
+       "estado": "fuera_presupuesto",
+       "exceso": 13930
+      }
+     ]
+    },
+    {
+     "nombre": "no mezcla costo consumido (19.600) con desembolso (pagado + pendiente = 50.000)",
+     "ok": true,
+     "detalle": {
+      "consumo": 19600,
+      "comprometido": 50000
+     }
+    },
+    {
+     "nombre": "tras recargar: sigue «fuera de presupuesto» con exceso 10.000",
+     "ok": true,
+     "detalle": [
+      [
+       "inicio",
+       "fuera_presupuesto"
+      ],
+      [
+       "semana",
+       "fuera_presupuesto"
+      ],
+      [
+       "compras",
+       "fuera_presupuesto"
+      ],
+      [
+       "presupuesto",
+       "fuera_presupuesto"
+      ]
+     ]
+    },
+    {
+     "nombre": "marcado como comprado sin pago anotado (marca antigua, sin cantidad): cuenta 20.000 una vez, no desaparece; sin cantidad no cubre el plan (sigue por comprar)",
+     "ok": true,
+     "detalle": {
+      "comprometido": 20000,
+      "marcadoSinPago": 0,
+      "pendiente": 20000
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "control": {
+     "inicio": {
+      "estado": "apto",
+      "version": "v1md2jlx-7",
+      "texto": "Plan apto fixture de prueba: no es una recomendación 🩺 Este plan mantiene tu presupuesto y los criterios de suficiencia verificados. Puedes comparar opciones. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo",
+      "fin": null
+     },
+     "semana": {
+      "estado": "apto",
+      "version": "v1md2jlx-7",
+      "texto": "Plan apto fixture de prueba: no es una recomendación 🩺 Este plan mantiene tu presupuesto y los criterios de suficiencia verificados. Puedes comparar opciones. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo",
+      "fin": {
+       "estado": "dentro",
+       "exceso": 0,
+       "pagado": 0,
+       "pendiente": 20000
+      }
+     },
+     "compras": {
+      "estado": "apto",
+      "version": "v1md2jlx-7",
+      "texto": "Plan apto fixture de prueba: no es una recomendación 🩺 Este plan mantiene tu presupuesto y los criterios de suficiencia verificados. Puedes comparar opciones. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo",
+      "fin": {
+       "estado": "dentro",
+       "exceso": 0,
+       "pagado": 0,
+       "pendiente": 20000
+      }
+     },
+     "presupuesto": {
+      "estado": "apto",
+      "version": "v1md2jlx-7",
+      "texto": "Plan apto fixture de prueba: no es una recomendación 🩺 Este plan mantiene tu presupuesto y los criterios de suficiencia verificados. Puedes comparar opciones. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo",
+      "fin": {
+       "estado": "dentro",
+       "exceso": 0,
+       "pagado": null,
+       "pendiente": null
+      },
+      "saldo": 20000
+     },
+     "resumen": {
+      "estado": "apto",
+      "exceso": null,
+      "apto": true
+     }
+    },
+    "regresion": {
+     "inicio": {
+      "estado": "fuera_presupuesto",
+      "version": "v1md2jlx-7",
+      "texto": "Fuera de tu presupuesto fixture de prueba: no es una recomendación 🩺 No encontré un plan adecuado dentro de tu presupuesto con esta búsqueda: la compra supera tu máximo en al menos $10.000 (no es prueba de que no exista). No bajo la suficiencia para cuadrar el precio; puedes comparar opciones. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína",
+      "fin": null
+     },
+     "semana": {
+      "estado": "fuera_presupuesto",
+      "version": "v1md2jlx-7",
+      "texto": "Fuera de tu presupuesto fixture de prueba: no es una recomendación 🩺 No encontré un plan adecuado dentro de tu presupuesto con esta búsqueda: la compra supera tu máximo en al menos $10.000 (no es prueba de que no exista). No bajo la suficiencia para cuadrar el precio; puedes comparar opciones. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína",
+      "fin": {
+       "estado": "excede",
+       "exceso": 10000,
+       "pagado": 30000,
+       "pendiente": 20000
+      }
+     },
+     "compras": {
+      "estado": "fuera_presupuesto",
+      "version": "v1md2jlx-7",
+      "texto": "Fuera de tu presupuesto fixture de prueba: no es una recomendación 🩺 No encontré un plan adecuado dentro de tu presupuesto con esta búsqueda: la compra supera tu máximo en al menos $10.000 (no es prueba de que no exista). No bajo la suficiencia para cuadrar el precio; puedes comparar opciones. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína",
+      "fin": {
+       "estado": "excede",
+       "exceso": 10000,
+       "pagado": 30000,
+       "pendiente": 20000
+      }
+     },
+     "presupuesto": {
+      "estado": "fuera_presupuesto",
+      "version": "v1md2jlx-7",
+      "texto": "Fuera de tu presupuesto fixture de prueba: no es una recomendación 🩺 No encontré un plan adecuado dentro de tu presupuesto con esta búsqueda: la compra supera tu máximo en al menos $10.000 (no es prueba de que no exista). No bajo la suficiencia para cuadrar el precio; puedes comparar opciones. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína",
+      "fin": {
+       "estado": "excede",
+       "exceso": 10000,
+       "pagado": null,
+       "pendiente": null
+      },
+      "saldo": -10000
+     },
+     "resumen": {
+      "estado": "fuera_presupuesto",
+      "exceso": 10000,
+      "apto": false
+     }
+    },
+    "menuBarato": {
+     "estado": "fuera_presupuesto",
+     "compra": 27805,
+     "exceso": 17805
+    },
+    "porTienda": [
+     {
+      "tienda": "Jumbo",
+      "compra": 57538,
+      "estado": "fuera_presupuesto",
+      "exceso": 47538
+     },
+     {
+      "tienda": "Santa Isabel",
+      "compra": 31925,
+      "estado": "fuera_presupuesto",
+      "exceso": 21925
+     },
+     {
+      "tienda": "Unimarc",
+      "compra": 50290,
+      "estado": "fuera_presupuesto",
+      "exceso": 40290
+     },
+     {
+      "tienda": "Alvi",
+      "compra": 23930,
+      "estado": "fuera_presupuesto",
+      "exceso": 13930
+     }
+    ],
+    "consumo": {
+     "consumo": 19600,
+     "comprometido": 50000
+    },
+    "trasRecargar": {
+     "inicio": {
+      "estado": "fuera_presupuesto",
+      "version": "v1md2jlx-7",
+      "texto": "Fuera de tu presupuesto fixture de prueba: no es una recomendación 🩺 No encontré un plan adecuado dentro de tu presupuesto con esta búsqueda: la compra supera tu máximo en al menos $10.000 (no es prueba de que no exista). No bajo la suficiencia para cuadrar el precio; puedes comparar opciones. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína",
+      "fin": null
+     },
+     "semana": {
+      "estado": "fuera_presupuesto",
+      "version": "v1md2jlx-7",
+      "texto": "Fuera de tu presupuesto fixture de prueba: no es una recomendación 🩺 No encontré un plan adecuado dentro de tu presupuesto con esta búsqueda: la compra supera tu máximo en al menos $10.000 (no es prueba de que no exista). No bajo la suficiencia para cuadrar el precio; puedes comparar opciones. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína",
+      "fin": {
+       "estado": "excede",
+       "exceso": 10000,
+       "pagado": 30000,
+       "pendiente": 20000
+      }
+     },
+     "compras": {
+      "estado": "fuera_presupuesto",
+      "version": "v1md2jlx-7",
+      "texto": "Fuera de tu presupuesto fixture de prueba: no es una recomendación 🩺 No encontré un plan adecuado dentro de tu presupuesto con esta búsqueda: la compra supera tu máximo en al menos $10.000 (no es prueba de que no exista). No bajo la suficiencia para cuadrar el precio; puedes comparar opciones. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína",
+      "fin": {
+       "estado": "excede",
+       "exceso": 10000,
+       "pagado": 30000,
+       "pendiente": 20000
+      }
+     },
+     "presupuesto": {
+      "estado": "fuera_presupuesto",
+      "version": "v1md2jlx-7",
+      "texto": "Fuera de tu presupuesto fixture de prueba: no es una recomendación 🩺 No encontré un plan adecuado dentro de tu presupuesto con esta búsqueda: la compra supera tu máximo en al menos $10.000 (no es prueba de que no exista). No bajo la suficiencia para cuadrar el precio; puedes comparar opciones. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína",
+      "fin": {
+       "estado": "excede",
+       "exceso": 10000,
+       "pagado": null,
+       "pendiente": null
+      },
+      "saldo": -10000
+     },
+     "resumen": {
+      "estado": "fuera_presupuesto",
+      "exceso": 10000,
+      "apto": false
+     },
+     "cambios": []
+    },
+    "marcado": {
+     "comprometido": 20000,
+     "marcadoSinPago": 0,
+     "pendiente": 20000
+    }
+   },
+   "ms": 7715
+  },
+  {
+   "id": "r3_c2_invalidacion",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "14 datos del perfil y del hogar (peso, estatura, actividad, objetivo, metas manuales, hogar, integrantes, restricciones, equipo, comidas, tiempo, sexo, fuerza): «no vigente» con el nombre del cambio; al volver, «apto»",
+     "ok": true,
+     "detalle": []
+    },
+    {
+     "nombre": "interfaz real: escribir peso 81 en Mi perfil → «no vigente» en Inicio, Mi semana, Compras y Presupuesto",
+     "ok": true,
+     "detalle": {
+      "peso": 81,
+      "estados": [
+       "no_vigente",
+       "no_vigente",
+       "no_vigente",
+       "no_vigente"
+      ]
+     }
+    },
+    {
+     "nombre": "el plan anterior queda como historial, sin cifras de recomendación vigente",
+     "ok": true,
+     "detalle": "Semana armada el 04/01historial Plan no vigente fixture de prueba: no es una recomendación 🩺 Tu perfil cambió (peso) después de armar este plan: queda en tu historial, pero ya no es una recomendación vigente. Vuelve a armar la semana. Qué puedes hacer: ↻ Volver a armar con mi perfil actual Revisar esta semana con mi perfil actual Revisar mi perfil Anotar lo que tengo"
+    },
+    {
+     "nombre": "tras recargar sigue «no vigente»",
+     "ok": true,
+     "detalle": "no_vigente"
+    },
+    {
+     "nombre": "botón «Revisar esta semana con mi perfil actual»: evaluación atada a la versión actual del plan y vuelve a «apto»",
+     "ok": true,
+     "detalle": {
+      "boton": true,
+      "estado": "apto",
+      "version": "v1md2jlx-7",
+      "evaluada": "v1md2jlx-7",
+      "revalidado": "perfil actual"
+     }
+    },
+    {
+     "nombre": "editar los gramos de una receta del plan cambia la versión y la evaluación se rehace sobre la nueva (aviso visible)",
+     "ok": true,
+     "detalle": {
+      "v0": "v1md2jlx-7",
+      "v1": "v1gbfrtq-7",
+      "cambio": true,
+      "aviso": true,
+      "estado": "apto",
+      "versionUI": "v1gbfrtq-7"
+     }
+    },
+    {
+     "nombre": "cambiar porciones cambia la versión",
+     "ok": true,
+     "detalle": {
+      "v0": "v1md2jlx-7",
+      "v1": "voyc3s2-7",
+      "cambio": true
+     }
+    },
+    {
+     "nombre": "receta editada con un alérgeno declarado → «no cumple tus restricciones» (no «apto»)",
+     "ok": true,
+     "detalle": {
+      "estado": "no_vigente",
+      "texto": "Tu perfil cambió (alergias) después de armar este plan: queda en tu historial, pero ya no es una recomendación vigente. Vuelve a armar la semana."
+     }
+    },
+    {
+     "nombre": "semana guardada recuperada por la interfaz: 7 comidas, evaluación nueva atada a su versión",
+     "ok": true,
+     "detalle": {
+      "boton": true,
+      "espacios": 7,
+      "revalidado": "semana guardada",
+      "evaluada": "v1md2jlx-7",
+      "actual": "v1md2jlx-7",
+      "igualALaGuardada": true,
+      "estado": "apto"
+     }
+    },
+    {
+     "nombre": "importar un respaldo con otro plan: la evaluación se rehace sobre el plan importado (aviso de cambio) y no queda «apto» (6 días vacíos)",
+     "ok": true,
+     "detalle": {
+      "porciones": 3,
+      "cambio": true,
+      "estado": "incompleto"
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "campos": [
+     {
+      "nombre": "peso",
+      "estado": "no_vigente",
+      "cambios": [
+       "peso"
+      ],
+      "alVolver": "apto"
+     },
+     {
+      "nombre": "estatura",
+      "estado": "no_vigente",
+      "cambios": [
+       "estatura"
+      ],
+      "alVolver": "apto"
+     },
+     {
+      "nombre": "actividad física",
+      "estado": "no_vigente",
+      "cambios": [
+       "actividad física"
+      ],
+      "alVolver": "apto"
+     },
+     {
+      "nombre": "objetivo",
+      "estado": "no_vigente",
+      "cambios": [
+       "objetivo"
+      ],
+      "alVolver": "apto"
+     },
+     {
+      "nombre": "metas fijadas a mano",
+      "estado": "no_vigente",
+      "cambios": [
+       "metas fijadas a mano"
+      ],
+      "alVolver": "apto"
+     },
+     {
+      "nombre": "composición del hogar",
+      "estado": "no_vigente",
+      "cambios": [
+       "composición del hogar"
+      ],
+      "alVolver": "apto"
+     },
+     {
+      "nombre": "integrantes del hogar",
+      "estado": "no_vigente",
+      "cambios": [
+       "integrantes del hogar"
+      ],
+      "alVolver": "apto"
+     },
+     {
+      "nombre": "alergias",
+      "estado": "no_vigente",
+      "cambios": [
+       "alergias"
+      ],
+      "alVolver": "apto"
+     },
+     {
+      "nombre": "dieta estricta",
+      "estado": "no_vigente",
+      "cambios": [
+       "dieta estricta"
+      ],
+      "alVolver": "apto"
+     },
+     {
+      "nombre": "equipamiento",
+      "estado": "no_vigente",
+      "cambios": [
+       "equipamiento"
+      ],
+      "alVolver": "apto"
+     },
+     {
+      "nombre": "comidas del día",
+      "estado": "no_vigente",
+      "cambios": [
+       "comidas del día"
+      ],
+      "alVolver": "apto"
+     },
+     {
+      "nombre": "tiempo de cocina",
+      "estado": "no_vigente",
+      "cambios": [
+       "tiempo de cocina"
+      ],
+      "alVolver": "apto"
+     },
+     {
+      "nombre": "sexo",
+      "estado": "no_vigente",
+      "cambios": [
+       "sexo"
+      ],
+      "alVolver": "apto"
+     },
+     {
+      "nombre": "entrenamiento de fuerza",
+      "estado": "no_vigente",
+      "cambios": [
+       "entrenamiento de fuerza"
+      ],
+      "alVolver": "apto"
+     }
+    ],
+    "ui": {
+     "peso": 81,
+     "pantallas": {
+      "inicio": {
+       "estado": "no_vigente",
+       "version": "v1md2jlx-7",
+       "texto": "Plan no vigente fixture de prueba: no es una recomendación 🩺 Tu perfil cambió (peso) después de armar este plan: queda en tu historial, pero ya no es una recomendación vigente. Vuelve a armar la semana. Qué puedes hacer: ↻ Volver a armar con mi perfil actual Revisar esta semana con mi perfil actual Revisar mi perfil Anotar lo que tengo",
+       "fin": null
+      },
+      "semana": {
+       "estado": "no_vigente",
+       "version": "v1md2jlx-7",
+       "texto": "Plan no vigente fixture de prueba: no es una recomendación 🩺 Tu perfil cambió (peso) después de armar este plan: queda en tu historial, pero ya no es una recomendación vigente. Vuelve a armar la semana. Qué puedes hacer: ↻ Volver a armar con mi perfil actual Revisar esta semana con mi perfil actual Revisar mi perfil Anotar lo que tengo",
+       "fin": {
+        "estado": "dentro",
+        "exceso": 0,
+        "pagado": 0,
+        "pendiente": 20000
+       }
+      },
+      "compras": {
+       "estado": "no_vigente",
+       "version": "v1md2jlx-7",
+       "texto": "Plan no vigente fixture de prueba: no es una recomendación 🩺 Tu perfil cambió (peso) después de armar este plan: queda en tu historial, pero ya no es una recomendación vigente. Vuelve a armar la semana. Qué puedes hacer: ↻ Volver a armar con mi perfil actual Revisar esta semana con mi perfil actual Revisar mi perfil Anotar lo que tengo",
+       "fin": {
+        "estado": "dentro",
+        "exceso": 0,
+        "pagado": 0,
+        "pendiente": 20000
+       }
+      },
+      "presupuesto": {
+       "estado": "no_vigente",
+       "version": "v1md2jlx-7",
+       "texto": "Plan no vigente fixture de prueba: no es una recomendación 🩺 Tu perfil cambió (peso) después de armar este plan: queda en tu historial, pero ya no es una recomendación vigente. Vuelve a armar la semana. Qué puedes hacer: ↻ Volver a armar con mi perfil actual Revisar esta semana con mi perfil actual Revisar mi perfil Anotar lo que tengo",
+       "fin": {
+        "estado": "dentro",
+        "exceso": 0,
+        "pagado": null,
+        "pendiente": null
+       },
+       "saldo": 80000
+      },
+      "resumen": {
+       "estado": "no_vigente",
+       "exceso": null,
+       "apto": false
+      }
+     }
+    },
+    "historial": "Semana armada el 04/01historial Plan no vigente fixture de prueba: no es una recomendación 🩺 Tu perfil cambió (peso) después de armar este plan: queda en tu historial, pero ya no es una recomendación vigente. Vuelve a armar la semana. Qué puedes hacer: ↻ Volver a armar con mi perfil actual Revisar esta semana con mi perfil actual Revisar mi perfil Anotar lo que tengo",
+    "trasRecargar": "no_vigente",
+    "revalida": {
+     "boton": true,
+     "estado": "apto",
+     "version": "v1md2jlx-7",
+     "evaluada": "v1md2jlx-7",
+     "revalidado": "perfil actual"
+    },
+    "receta": {
+     "v0": "v1md2jlx-7",
+     "v1": "v1gbfrtq-7",
+     "cambio": true,
+     "aviso": true,
+     "estado": "apto",
+     "versionUI": "v1gbfrtq-7"
+    },
+    "porciones": {
+     "v0": "v1md2jlx-7",
+     "v1": "voyc3s2-7",
+     "cambio": true
+    },
+    "choca": {
+     "estado": "no_vigente",
+     "texto": "Tu perfil cambió (alergias) después de armar este plan: queda en tu historial, pero ya no es una recomendación vigente. Vuelve a armar la semana."
+    },
+    "guardada": {
+     "boton": true,
+     "espacios": 7,
+     "revalidado": "semana guardada",
+     "evaluada": "v1md2jlx-7",
+     "actual": "v1md2jlx-7",
+     "igualALaGuardada": true,
+     "estado": "apto"
+    },
+    "importa": {
+     "porciones": 3,
+     "cambio": true,
+     "estado": "incompleto"
+    }
+   },
+   "ms": 2395
+  },
+  {
+   "id": "r3_c3_suficiencia_independiente",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "presión real (máximo $25.000/semana): la meta del cálculo independiente coincide con la de la app",
+     "ok": true,
+     "detalle": {
+      "app": [
+       2295,
+       94
+      ],
+      "indep": [
+       2295,
+       94
+      ]
+     }
+    },
+    {
+     "nombre": "presión real (máximo $25.000/semana): el cálculo independiente por día coincide con el del planificador (±1 kcal, ±1 g)",
+     "ok": true,
+     "detalle": {
+      "motor": [
+       [
+        2298,
+        145
+       ],
+       [
+        2338,
+        110
+       ],
+       [
+        2231,
+        170
+       ],
+       [
+        2255,
+        146
+       ],
+       [
+        2293,
+        152
+       ],
+       [
+        2308,
+        154
+       ],
+       [
+        2240,
+        120
+       ]
+      ],
+      "indep": [
+       [
+        2298,
+        145
+       ],
+       [
+        2338,
+        110
+       ],
+       [
+        2231,
+        170
+       ],
+       [
+        2255,
+        146
+       ],
+       [
+        2293,
+        152
+       ],
+       [
+        2308,
+        154
+       ],
+       [
+        2240,
+        120
+       ]
+      ]
+     }
+    },
+    {
+     "nombre": "presión real (máximo $25.000/semana): los 7 días (también los vacíos) cubren ≥ la semana sin presión − 2 pp de calorías y − 1 pp de proteína",
+     "ok": true,
+     "detalle": []
+    },
+    {
+     "nombre": "presión real (máximo $25.000/semana): cuando el motor vuelve a la semana sin presión, el plan es exactamente esa semana (misma versión)",
+     "ok": true,
+     "detalle": true
+    },
+    {
+     "nombre": "presión mínima (máximo $10.000.000: vuelve a la semana sin presión): la meta del cálculo independiente coincide con la de la app",
+     "ok": true,
+     "detalle": {
+      "app": [
+       2295,
+       94
+      ],
+      "indep": [
+       2295,
+       94
+      ]
+     }
+    },
+    {
+     "nombre": "presión mínima (máximo $10.000.000: vuelve a la semana sin presión): el cálculo independiente por día coincide con el del planificador (±1 kcal, ±1 g)",
+     "ok": true,
+     "detalle": {
+      "motor": [
+       [
+        2298,
+        145
+       ],
+       [
+        2338,
+        110
+       ],
+       [
+        2231,
+        170
+       ],
+       [
+        2255,
+        146
+       ],
+       [
+        2293,
+        152
+       ],
+       [
+        2308,
+        154
+       ],
+       [
+        2240,
+        120
+       ]
+      ],
+      "indep": [
+       [
+        2298,
+        145
+       ],
+       [
+        2338,
+        110
+       ],
+       [
+        2231,
+        170
+       ],
+       [
+        2255,
+        146
+       ],
+       [
+        2293,
+        152
+       ],
+       [
+        2308,
+        154
+       ],
+       [
+        2240,
+        120
+       ]
+      ]
+     }
+    },
+    {
+     "nombre": "presión mínima (máximo $10.000.000: vuelve a la semana sin presión): los 7 días (también los vacíos) cubren ≥ la semana sin presión − 2 pp de calorías y − 1 pp de proteína",
+     "ok": true,
+     "detalle": []
+    },
+    {
+     "nombre": "presión mínima (máximo $10.000.000: vuelve a la semana sin presión): cuando el motor vuelve a la semana sin presión, el plan es exactamente esa semana (misma versión)",
+     "ok": true,
+     "detalle": true
+    },
+    {
+     "nombre": "se ejecutó al menos una vez el caso en que el motor vuelve a la semana sin presión (la prueba no se omite)",
+     "ok": true,
+     "detalle": {
+      "presión real (máximo $25.000/semana)": true,
+      "presión mínima (máximo $10.000.000: vuelve a la semana sin presión)": true
+     }
+    },
+    {
+     "nombre": "tolerancias unificadas: 0,02 (kcal) y 0,01 (proteína) en la búsqueda y en la aceptación",
+     "ok": true,
+     "detalle": {
+      "tol": {
+       "kcal": 0.02,
+       "prot": 0.01
+      },
+      "fuente": true
+     }
+    },
+    {
+     "nombre": "control con fixture PASS y todo completo → «apto»",
+     "ok": true,
+     "detalle": "apto"
+    },
+    {
+     "nombre": "semana con un día vacío → «plan incompleto» (no apto como semana completa)",
+     "ok": true,
+     "detalle": "incompleto"
+    },
+    {
+     "nombre": "compra nula (no se pudo calcular) → no apto",
+     "ok": true,
+     "detalle": "presupuesto_no_confirmado"
+    },
+    {
+     "nombre": "precio desconocido → «presupuesto no confirmado»",
+     "ok": true,
+     "detalle": "presupuesto_no_confirmado"
+    },
+    {
+     "nombre": "error del evaluador → «no confirmado» con aviso",
+     "ok": true,
+     "detalle": {
+      "control": "apto",
+      "diaVacio": "incompleto",
+      "compraNula": "presupuesto_no_confirmado",
+      "sinPrecio": "presupuesto_no_confirmado",
+      "errorEvaluador": "no_confirmado",
+      "avisoError": true,
+      "datosIncompletos": "no_confirmado",
+      "avisoDatos": true,
+      "sinProtocolo": "no_confirmado",
+      "fail": "insuficiente",
+      "recetaBorrada": "no_confirmado"
+     }
+    },
+    {
+     "nombre": "dato nutricional desconocido (proteína null) → «no confirmado» con aviso",
+     "ok": true,
+     "detalle": {
+      "control": "apto",
+      "diaVacio": "incompleto",
+      "compraNula": "presupuesto_no_confirmado",
+      "sinPrecio": "presupuesto_no_confirmado",
+      "errorEvaluador": "no_confirmado",
+      "avisoError": true,
+      "datosIncompletos": "no_confirmado",
+      "avisoDatos": true,
+      "sinProtocolo": "no_confirmado",
+      "fail": "insuficiente",
+      "recetaBorrada": "no_confirmado"
+     }
+    },
+    {
+     "nombre": "sin protocolo → «no confirmado»; FAIL → «insuficiente»; receta borrada → no apto",
+     "ok": true,
+     "detalle": {
+      "control": "apto",
+      "diaVacio": "incompleto",
+      "compraNula": "presupuesto_no_confirmado",
+      "sinPrecio": "presupuesto_no_confirmado",
+      "errorEvaluador": "no_confirmado",
+      "avisoError": true,
+      "datosIncompletos": "no_confirmado",
+      "avisoDatos": true,
+      "sinProtocolo": "no_confirmado",
+      "fail": "insuficiente",
+      "recetaBorrada": "no_confirmado"
+     }
+    },
+    {
+     "nombre": "producción: PROTOCOLO_NUTRICIONAL = null al cargar y una sola asignación en el código (la declaración)",
+     "ok": true,
+     "detalle": {
+      "valor": null,
+      "asignaciones": 1
+     }
+    },
+    {
+     "nombre": "sin protocolo: menú de menor costo y menú por tienda nunca «apto» (no confirmado)",
+     "ok": true,
+     "detalle": {
+      "menuBarato": "no_confirmado",
+      "porTienda": [
+       "no_confirmado",
+       "no_confirmado",
+       "no_confirmado",
+       "no_confirmado"
+      ]
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "presión real (máximo $25.000/semana)": {
+     "dias": [
+      {
+       "d": 0,
+       "ck": 1,
+       "libreCk": 1,
+       "cp": 1,
+       "libreCp": 1,
+       "vacio": false,
+       "libreVacio": false
+      },
+      {
+       "d": 1,
+       "ck": 1,
+       "libreCk": 1,
+       "cp": 1,
+       "libreCp": 1,
+       "vacio": false,
+       "libreVacio": false
+      },
+      {
+       "d": 2,
+       "ck": 0.9725,
+       "libreCk": 0.9725,
+       "cp": 1,
+       "libreCp": 1,
+       "vacio": false,
+       "libreVacio": false
+      },
+      {
+       "d": 3,
+       "ck": 0.9827,
+       "libreCk": 0.9827,
+       "cp": 1,
+       "libreCp": 1,
+       "vacio": false,
+       "libreVacio": false
+      },
+      {
+       "d": 4,
+       "ck": 0.9991,
+       "libreCk": 0.9991,
+       "cp": 1,
+       "libreCp": 1,
+       "vacio": false,
+       "libreVacio": false
+      },
+      {
+       "d": 5,
+       "ck": 1,
+       "libreCk": 1,
+       "cp": 1,
+       "libreCp": 1,
+       "vacio": false,
+       "libreVacio": false
+      },
+      {
+       "d": 6,
+       "ck": 0.9762,
+       "libreCk": 0.9762,
+       "cp": 1,
+       "libreCp": 1,
+       "vacio": false,
+       "libreVacio": false
+      }
+     ],
+     "usada": true,
+     "versionIgualLibre": true,
+     "metaApp": [
+      2295,
+      94
+     ],
+     "metaIndep": [
+      2295,
+      94
+     ],
+     "motorPorDia": [
+      [
+       2298,
+       145
+      ],
+      [
+       2338,
+       110
+      ],
+      [
+       2231,
+       170
+      ],
+      [
+       2255,
+       146
+      ],
+      [
+       2293,
+       152
+      ],
+      [
+       2308,
+       154
+      ],
+      [
+       2240,
+       120
+      ]
+     ],
+     "indepPorDia": [
+      [
+       2298,
+       145
+      ],
+      [
+       2338,
+       110
+      ],
+      [
+       2231,
+       170
+      ],
+      [
+       2255,
+       146
+      ],
+      [
+       2293,
+       152
+      ],
+      [
+       2308,
+       154
+      ],
+      [
+       2240,
+       120
+      ]
+     ]
+    },
+    "presión mínima (máximo $10.000.000: vuelve a la semana sin presión)": {
+     "dias": [
+      {
+       "d": 0,
+       "ck": 1,
+       "libreCk": 1,
+       "cp": 1,
+       "libreCp": 1,
+       "vacio": false,
+       "libreVacio": false
+      },
+      {
+       "d": 1,
+       "ck": 1,
+       "libreCk": 1,
+       "cp": 1,
+       "libreCp": 1,
+       "vacio": false,
+       "libreVacio": false
+      },
+      {
+       "d": 2,
+       "ck": 0.9725,
+       "libreCk": 0.9725,
+       "cp": 1,
+       "libreCp": 1,
+       "vacio": false,
+       "libreVacio": false
+      },
+      {
+       "d": 3,
+       "ck": 0.9827,
+       "libreCk": 0.9827,
+       "cp": 1,
+       "libreCp": 1,
+       "vacio": false,
+       "libreVacio": false
+      },
+      {
+       "d": 4,
+       "ck": 0.9991,
+       "libreCk": 0.9991,
+       "cp": 1,
+       "libreCp": 1,
+       "vacio": false,
+       "libreVacio": false
+      },
+      {
+       "d": 5,
+       "ck": 1,
+       "libreCk": 1,
+       "cp": 1,
+       "libreCp": 1,
+       "vacio": false,
+       "libreVacio": false
+      },
+      {
+       "d": 6,
+       "ck": 0.9762,
+       "libreCk": 0.9762,
+       "cp": 1,
+       "libreCp": 1,
+       "vacio": false,
+       "libreVacio": false
+      }
+     ],
+     "usada": true,
+     "versionIgualLibre": true,
+     "metaApp": [
+      2295,
+      94
+     ],
+     "metaIndep": [
+      2295,
+      94
+     ],
+     "motorPorDia": [
+      [
+       2298,
+       145
+      ],
+      [
+       2338,
+       110
+      ],
+      [
+       2231,
+       170
+      ],
+      [
+       2255,
+       146
+      ],
+      [
+       2293,
+       152
+      ],
+      [
+       2308,
+       154
+      ],
+      [
+       2240,
+       120
+      ]
+     ],
+     "indepPorDia": [
+      [
+       2298,
+       145
+      ],
+      [
+       2338,
+       110
+      ],
+      [
+       2231,
+       170
+      ],
+      [
+       2255,
+       146
+      ],
+      [
+       2293,
+       152
+      ],
+      [
+       2308,
+       154
+      ],
+      [
+       2240,
+       120
+      ]
+     ]
+    },
+    "tol": {
+     "tol": {
+      "kcal": 0.02,
+      "prot": 0.01
+     },
+     "fuente": true
+    },
+    "neg": {
+     "control": "apto",
+     "diaVacio": "incompleto",
+     "compraNula": "presupuesto_no_confirmado",
+     "sinPrecio": "presupuesto_no_confirmado",
+     "errorEvaluador": "no_confirmado",
+     "avisoError": true,
+     "datosIncompletos": "no_confirmado",
+     "avisoDatos": true,
+     "sinProtocolo": "no_confirmado",
+     "fail": "insuficiente",
+     "recetaBorrada": "no_confirmado"
+    },
+    "prod": {
+     "valor": null,
+     "asignaciones": 1
+    },
+    "rutas": {
+     "menuBarato": "no_confirmado",
+     "porTienda": [
+      "no_confirmado",
+      "no_confirmado",
+      "no_confirmado",
+      "no_confirmado"
+     ]
+    }
+   },
+   "ms": 29293
+  },
+  {
+   "id": "r3_c4_boletas_y_pagos",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "misma boleta importada dos veces: 1 gasto ($3.000) y 2 precios (no se repiten)",
+     "ok": true,
+     "detalle": {
+      "A": {
+       "pregunta": false,
+       "gastos": 1,
+       "activos": 1,
+       "total": 3000,
+       "precios": 2,
+       "revision": 0,
+       "historial": [
+        [
+         "anotada:3000"
+        ]
+       ]
+      },
+      "A2": {
+       "pregunta": false,
+       "gastos": 1,
+       "activos": 1,
+       "total": 3000,
+       "precios": 2,
+       "revision": 0,
+       "historial": [
+        [
+         "anotada:3000"
+        ]
+       ]
+      },
+      "Areord": {
+       "pregunta": false,
+       "gastos": 1,
+       "activos": 1,
+       "total": 3000,
+       "precios": 2,
+       "revision": 0,
+       "historial": [
+        [
+         "anotada:3000"
+        ]
+       ]
+      },
+      "Acorr": {
+       "pregunta": false,
+       "gastos": 1,
+       "activos": 1,
+       "total": 3200,
+       "precios": 2,
+       "revision": 0,
+       "historial": [
+        [
+         "anotada:3000",
+         "corrección:200"
+        ]
+       ]
+      },
+      "B": {
+       "pregunta": false,
+       "gastos": 2,
+       "activos": 2,
+       "total": 6400,
+       "precios": 4,
+       "revision": 0,
+       "historial": [
+        [
+         "anotada:3000",
+         "corrección:200"
+        ],
+        [
+         "anotada:3200"
+        ]
+       ]
+      },
+      "SFluego": {
+       "pregunta": true,
+       "gastos": 2,
+       "activos": 2,
+       "total": 6400,
+       "precios": 4,
+       "revision": 1,
+       "historial": [
+        [
+         "anotada:3000",
+         "corrección:200"
+        ],
+        [
+         "anotada:3200"
+        ]
+       ]
+      },
+      "SFreord": {
+       "pregunta": false,
+       "gastos": 3,
+       "activos": 3,
+       "total": 9600,
+       "precios": 6,
+       "revision": 0,
+       "historial": [
+        [
+         "anotada:3000",
+         "corrección:200"
+        ],
+        [
+         "anotada:3200"
+        ],
+        [
+         "anotada:3200"
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "nombre": "misma boleta con las líneas en otro orden: sigue 1 gasto y 2 precios",
+     "ok": true,
+     "detalle": {
+      "pregunta": false,
+      "gastos": 1,
+      "activos": 1,
+      "total": 3000,
+      "precios": 2,
+      "revision": 0,
+      "historial": [
+       [
+        "anotada:3000"
+       ]
+      ]
+     }
+    },
+    {
+     "nombre": "misma boleta (mismo folio) con un precio corregido: sigue 1 gasto, ahora $3.200, historial «corrección +200» y el precio anterior guardado",
+     "ok": true,
+     "detalle": {
+      "monto": 3200,
+      "historial": [
+       {
+        "t": 1799067600298,
+        "ev": "myhaecoa3r5k2u2n0s0x6u2w03",
+        "l": 1,
+        "tipo": "anotada",
+        "monto": 3000
+       },
+       {
+        "ev": "myhaecyb4u6p0i233a3j2i1605",
+        "l": 2,
+        "prev": "myhaecoa3r5k2u2n0s0x6u2w03",
+        "t": 1799067600658,
+        "tipo": "corrección",
+        "antes": 3000,
+        "despues": 3200,
+        "diferencia": 200
+       }
+      ],
+      "precio": 2200,
+      "anteriores": [
+       {
+        "precio": 2000,
+        "t": 1799067600658
+       }
+      ]
+     }
+    },
+    {
+     "nombre": "otra boleta con el mismo importe ($3.200) y fecha pero otro folio: se suma (2 gastos, $6.400)",
+     "ok": true,
+     "detalle": {
+      "pregunta": false,
+      "gastos": 2,
+      "activos": 2,
+      "total": 6400,
+      "precios": 4,
+      "revision": 0,
+      "historial": [
+       [
+        "anotada:3000",
+        "corrección:200"
+       ],
+       [
+        "anotada:3200"
+       ]
+      ]
+     }
+    },
+    {
+     "nombre": "boleta SIN folio parecida a otra del mismo día y tienda (mismo total): la app pregunta; «decidir después» no la suma, la deja por revisar y el saldo deja de ser exacto",
+     "ok": true,
+     "detalle": {
+      "paso": {
+       "pregunta": true,
+       "gastos": 2,
+       "activos": 2,
+       "total": 6400,
+       "precios": 4,
+       "revision": 1,
+       "historial": [
+        [
+         "anotada:3000",
+         "corrección:200"
+        ],
+        [
+         "anotada:3200"
+        ]
+       ]
+      },
+      "revision": {
+       "tarjeta": true,
+       "pagado": 6400,
+       "estado": "incompleta",
+       "exacto": false,
+       "nPorRevisar": 1
+      }
+     }
+    },
+    {
+     "nombre": "al revisarla y elegir «es otra compra»: se suma una vez (3 gastos, $9.600) y sale de «por revisar»",
+     "ok": true,
+     "detalle": {
+      "gastos": 3,
+      "total": 9600,
+      "revision": 0
+     }
+    },
+    {
+     "nombre": "la boleta sin folio cargada otra vez con las líneas en otro orden: repetida (sigue en 3 gastos)",
+     "ok": true,
+     "detalle": {
+      "pregunta": false,
+      "gastos": 3,
+      "activos": 3,
+      "total": 9600,
+      "precios": 6,
+      "revision": 0,
+      "historial": [
+       [
+        "anotada:3000",
+        "corrección:200"
+       ],
+       [
+        "anotada:3200"
+       ],
+       [
+        "anotada:3200"
+       ]
+      ]
+     }
+    },
+    {
+     "nombre": "recarga inmediata tras guardar: 4 gastos ($10.834) y 6 precios de boleta, sin pérdidas ni duplicados",
+     "ok": true,
+     "detalle": {
+      "gastos": 4,
+      "total": 10834,
+      "precios": 6
+     }
+    },
+    {
+     "nombre": "conciliación: estimado 20.000, pagado 21.000 → gasto con cotización, pago y diferencia +1.000; pendiente 0; pagado 21.000 (sin doble conteo)",
+     "ok": true,
+     "detalle": {
+      "boton": true,
+      "antes": {
+       "pagado": 0,
+       "pendiente": 20000
+      },
+      "gasto": {
+       "monto": 21000,
+       "cotizado": 20000,
+       "diferencia": 1000,
+       "historial": [
+        "cotización",
+        "pago"
+       ]
+      },
+      "despues": {
+       "pagado": 21000,
+       "pendiente": 0,
+       "comprometido": 21000
+      },
+      "repetida": false,
+      "despensa": 1000
+     }
+    },
+    {
+     "nombre": "conciliar la misma compra otra vez: rechazado (no se duplica)",
+     "ok": true,
+     "detalle": false
+    },
+    {
+     "nombre": "anular: deja de contar 21.000; anular de nuevo no hace nada; restaurar: vuelve a contar una sola vez; un solo registro con su historial",
+     "ok": true,
+     "detalle": {
+      "p0": 21000,
+      "p1": 0,
+      "repetir": false,
+      "p2": 21000,
+      "registros": 1,
+      "historial": [
+       "cotización",
+       "pago",
+       "anulado",
+       "restaurado"
+      ]
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    },
+    {
+     "nombre": "sincronización (servidor real del repo, D1 en memoria): un gasto en cada equipo → los dos equipos tienen los 2, sin duplicar ($12.000)",
+     "ok": true,
+     "detalle": {
+      "sync": [
+       {
+        "ok": true
+       },
+       {
+        "ok": true
+       },
+       {
+        "ok": true
+       }
+      ],
+      "A": {
+       "refs": [
+        "qa-sync-A",
+        "qa-sync-B"
+       ],
+       "total": 12000
+      },
+      "B": {
+       "refs": [
+        "qa-sync-A",
+        "qa-sync-B"
+       ],
+       "total": 12000
+      }
+     }
+    },
+    {
+     "nombre": "anulado en A y borrado en B: después de sincronizar, en los dos queda solo el de A anulado ($0) y el borrado no vuelve",
+     "ok": true,
+     "detalle": {
+      "sync": [
+       {
+        "ok": true
+       },
+       {
+        "ok": true
+       },
+       {
+        "ok": true
+       }
+      ],
+      "A": {
+       "refs": [
+        "qa-sync-A"
+       ],
+       "total": 0
+      },
+      "B": {
+       "refs": [
+        "qa-sync-A"
+       ],
+       "total": 0
+      }
+     }
+    }
+   ],
+   "actual": {
+    "pasos": {
+     "A": {
+      "pregunta": false,
+      "gastos": 1,
+      "activos": 1,
+      "total": 3000,
+      "precios": 2,
+      "revision": 0,
+      "historial": [
+       [
+        "anotada:3000"
+       ]
+      ]
+     },
+     "A2": {
+      "pregunta": false,
+      "gastos": 1,
+      "activos": 1,
+      "total": 3000,
+      "precios": 2,
+      "revision": 0,
+      "historial": [
+       [
+        "anotada:3000"
+       ]
+      ]
+     },
+     "Areord": {
+      "pregunta": false,
+      "gastos": 1,
+      "activos": 1,
+      "total": 3000,
+      "precios": 2,
+      "revision": 0,
+      "historial": [
+       [
+        "anotada:3000"
+       ]
+      ]
+     },
+     "Acorr": {
+      "pregunta": false,
+      "gastos": 1,
+      "activos": 1,
+      "total": 3200,
+      "precios": 2,
+      "revision": 0,
+      "historial": [
+       [
+        "anotada:3000",
+        "corrección:200"
+       ]
+      ]
+     },
+     "B": {
+      "pregunta": false,
+      "gastos": 2,
+      "activos": 2,
+      "total": 6400,
+      "precios": 4,
+      "revision": 0,
+      "historial": [
+       [
+        "anotada:3000",
+        "corrección:200"
+       ],
+       [
+        "anotada:3200"
+       ]
+      ]
+     },
+     "SFluego": {
+      "pregunta": true,
+      "gastos": 2,
+      "activos": 2,
+      "total": 6400,
+      "precios": 4,
+      "revision": 1,
+      "historial": [
+       [
+        "anotada:3000",
+        "corrección:200"
+       ],
+       [
+        "anotada:3200"
+       ]
+      ]
+     },
+     "SFreord": {
+      "pregunta": false,
+      "gastos": 3,
+      "activos": 3,
+      "total": 9600,
+      "precios": 6,
+      "revision": 0,
+      "historial": [
+       [
+        "anotada:3000",
+        "corrección:200"
+       ],
+       [
+        "anotada:3200"
+       ],
+       [
+        "anotada:3200"
+       ]
+      ]
+     }
+    },
+    "correccion": {
+     "monto": 3200,
+     "historial": [
+      {
+       "t": 1799067600298,
+       "ev": "myhaecoa3r5k2u2n0s0x6u2w03",
+       "l": 1,
+       "tipo": "anotada",
+       "monto": 3000
+      },
+      {
+       "ev": "myhaecyb4u6p0i233a3j2i1605",
+       "l": 2,
+       "prev": "myhaecoa3r5k2u2n0s0x6u2w03",
+       "t": 1799067600658,
+       "tipo": "corrección",
+       "antes": 3000,
+       "despues": 3200,
+       "diferencia": 200
+      }
+     ],
+     "precio": 2200,
+     "anteriores": [
+      {
+       "precio": 2000,
+       "t": 1799067600658
+      }
+     ]
+    },
+    "revision": {
+     "tarjeta": true,
+     "pagado": 6400,
+     "estado": "incompleta",
+     "exacto": false,
+     "nPorRevisar": 1
+    },
+    "decide": {
+     "gastos": 3,
+     "total": 9600,
+     "revision": 0
+    },
+    "recarga": {
+     "gastos": 4,
+     "total": 10834,
+     "precios": 6
+    },
+    "concilia": {
+     "boton": true,
+     "antes": {
+      "pagado": 0,
+      "pendiente": 20000
+     },
+     "gasto": {
+      "monto": 21000,
+      "cotizado": 20000,
+      "diferencia": 1000,
+      "historial": [
+       "cotización",
+       "pago"
+      ]
+     },
+     "despues": {
+      "pagado": 21000,
+      "pendiente": 0,
+      "comprometido": 21000
+     },
+     "repetida": false,
+     "despensa": 1000
+    },
+    "anula": {
+     "p0": 21000,
+     "p1": 0,
+     "repetir": false,
+     "p2": 21000,
+     "registros": 1,
+     "historial": [
+      "cotización",
+      "pago",
+      "anulado",
+      "restaurado"
+     ]
+    },
+    "s1": {
+     "ok": true
+    },
+    "s2": {
+     "ok": true
+    },
+    "s3": [
+     {
+      "ok": true
+     },
+     {
+      "ok": true
+     },
+     {
+      "ok": true
+     }
+    ],
+    "sync1": {
+     "A": {
+      "refs": [
+       "qa-sync-A",
+       "qa-sync-B"
+      ],
+      "total": 12000
+     },
+     "B": {
+      "refs": [
+       "qa-sync-A",
+       "qa-sync-B"
+      ],
+      "total": 12000
+     }
+    },
+    "s4": [
+     {
+      "ok": true
+     },
+     {
+      "ok": true
+     },
+     {
+      "ok": true
+     }
+    ],
+    "sync2": {
+     "A": {
+      "refs": [
+       "qa-sync-A"
+      ],
+      "total": 0
+     },
+     "B": {
+      "refs": [
+       "qa-sync-A"
+      ],
+      "total": 0
+     }
+    }
+   },
+   "ms": 2922
+  },
+  {
+   "id": "r3_c5_stock_y_lotes",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "motor: tres estados de lote (verificado / no_verificado / desconocido)",
+     "ok": true,
+     "detalle": [
+      "verificado",
+      "no_verificado",
+      "desconocido"
+     ]
+    },
+    {
+     "nombre": "lote DESCONOCIDO (1 kg sin estado): no se descuenta solo — la lista pide 700 g, la caja cobra las 7 porciones ($1.400), Despensa lo marca «sin confirmar» con botón Confirmar, y cocinar no lo descuenta",
+     "ok": true,
+     "detalle": {
+      "lista": {
+       "comprarG": 700,
+       "porSlot": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "caja": 1400,
+       "cajaPorSlot": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+       ],
+       "pideArroz": true,
+       "pendiente": 2000,
+       "fechas": [
+        "2027-01-04:0",
+        "2027-01-05:0",
+        "2027-01-06:0",
+        "2027-01-07:0",
+        "2027-01-08:0",
+        "2027-01-09:0",
+        "2027-01-10:0"
+       ],
+       "saldos": {
+        "lote-0": 1000
+       },
+       "desconocidos": 1,
+       "noVerificados": 0,
+       "cajaVieja": 1400
+      },
+      "despensa": {
+       "aviso": true,
+       "pastilla": "desconocido",
+       "boton": true
+      },
+      "cocina": {
+       "hechos": 0,
+       "sinConfirmar": [
+        "Arroz QA"
+       ],
+       "queda": 1000
+      }
+     }
+    },
+    {
+     "nombre": "al tocar «Confirmar» en Despensa: el lote cuenta — no se compra nada, caja $0 y queda un saldo de 300 g en el lote",
+     "ok": true,
+     "detalle": {
+      "verificado": true,
+      "comprarG": 0,
+      "caja": 0,
+      "pideArroz": false,
+      "saldo": 300
+     }
+    },
+    {
+     "nombre": "lote NO VERIFICADO («no sé si sirve»): igual que desconocido, se compra y se cobra",
+     "ok": true,
+     "detalle": {
+      "comprarG": 700,
+      "porSlot": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "caja": 1400,
+      "cajaPorSlot": [
+       200,
+       200,
+       200,
+       200,
+       200,
+       200,
+       200
+      ],
+      "pideArroz": true,
+      "pendiente": 2000,
+      "fechas": [
+       "2027-01-04:0",
+       "2027-01-05:0",
+       "2027-01-06:0",
+       "2027-01-07:0",
+       "2027-01-08:0",
+       "2027-01-09:0",
+       "2027-01-10:0"
+      ],
+      "saldos": {
+       "lote-0": 1000
+      },
+      "desconocidos": 0,
+      "noVerificados": 1,
+      "cajaVieja": 1400
+     }
+    },
+    {
+     "nombre": "varios consumos y lotes que vencen en días distintos: 300 g (vence mié) cubren lun–mié, 200 g (vence dom) cubren jue–vie; se compran 200 g (sáb y dom) y la caja cobra solo esas 2 porciones",
+     "ok": true,
+     "detalle": {
+      "comprarG": 200,
+      "porSlot": [
+       100,
+       100,
+       100,
+       100,
+       100,
+       0,
+       0
+      ],
+      "caja": 400,
+      "cajaPorSlot": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       200,
+       200
+      ],
+      "pideArroz": true,
+      "pendiente": 2000,
+      "fechas": [
+       "2027-01-04:100",
+       "2027-01-05:100",
+       "2027-01-06:100",
+       "2027-01-07:100",
+       "2027-01-08:100",
+       "2027-01-09:0",
+       "2027-01-10:0"
+      ],
+      "saldos": {
+       "lote-0": 0,
+       "lote-1": 0
+      },
+      "desconocidos": 0,
+      "noVerificados": 0,
+      "cajaVieja": 0
+     }
+    },
+    {
+     "nombre": "cantidad parcial: 150 g cubren el lunes y la mitad del martes (caja del martes $100), se compran 550 g y la caja es $1.100",
+     "ok": true,
+     "detalle": {
+      "comprarG": 550,
+      "porSlot": [
+       100,
+       50,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "caja": 1100,
+      "cajaPorSlot": [
+       0,
+       100,
+       200,
+       200,
+       200,
+       200,
+       200
+      ],
+      "pideArroz": true,
+      "pendiente": 2000,
+      "fechas": [
+       "2027-01-04:100",
+       "2027-01-05:50",
+       "2027-01-06:0",
+       "2027-01-07:0",
+       "2027-01-08:0",
+       "2027-01-09:0",
+       "2027-01-10:0"
+      ],
+      "saldos": {
+       "lote-0": 0
+      },
+      "desconocidos": 0,
+      "noVerificados": 0,
+      "cajaVieja": 0
+     }
+    },
+    {
+     "nombre": "sin doble conteo: con 300 g la caja cobra 4 porciones ($800) y la lista pide 400 g (la fórmula anterior por receta daba esos 300 g por suficientes en cada una de las 7 comidas → $0)",
+     "ok": true,
+     "detalle": {
+      "comprarG": 400,
+      "porSlot": [
+       100,
+       100,
+       100,
+       0,
+       0,
+       0,
+       0
+      ],
+      "caja": 800,
+      "cajaPorSlot": [
+       0,
+       0,
+       0,
+       200,
+       200,
+       200,
+       200
+      ],
+      "pideArroz": true,
+      "pendiente": 2000,
+      "fechas": [
+       "2027-01-04:100",
+       "2027-01-05:100",
+       "2027-01-06:100",
+       "2027-01-07:0",
+       "2027-01-08:0",
+       "2027-01-09:0",
+       "2027-01-10:0"
+      ],
+      "saldos": {
+       "lote-0": 0
+      },
+      "desconocidos": 0,
+      "noVerificados": 0,
+      "cajaVieja": 0
+     }
+    },
+    {
+     "nombre": "compra futura (llega el viernes 8): cubre solo vie–dom; se compran 400 g para lun–jue",
+     "ok": true,
+     "detalle": {
+      "comprarG": 400,
+      "porSlot": [
+       0,
+       0,
+       0,
+       0,
+       100,
+       100,
+       100
+      ],
+      "caja": 800,
+      "cajaPorSlot": [
+       200,
+       200,
+       200,
+       200,
+       0,
+       0,
+       0
+      ],
+      "pideArroz": true,
+      "pendiente": 2000,
+      "fechas": [
+       "2027-01-04:0",
+       "2027-01-05:0",
+       "2027-01-06:0",
+       "2027-01-07:0",
+       "2027-01-08:100",
+       "2027-01-09:100",
+       "2027-01-10:100"
+      ],
+      "saldos": {
+       "lote-0": 400
+      },
+      "desconocidos": 0,
+      "noVerificados": 0,
+      "cajaVieja": 1400
+     }
+    },
+    {
+     "nombre": "reserva: de 700 g hay 500 g apartados para otra cosa → solo 200 g cuentan; se compran 500 g",
+     "ok": true,
+     "detalle": {
+      "comprarG": 500,
+      "porSlot": [
+       100,
+       100,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "caja": 1000,
+      "cajaPorSlot": [
+       0,
+       0,
+       200,
+       200,
+       200,
+       200,
+       200
+      ],
+      "pideArroz": true,
+      "pendiente": 2000,
+      "fechas": [
+       "2027-01-04:100",
+       "2027-01-05:100",
+       "2027-01-06:0",
+       "2027-01-07:0",
+       "2027-01-08:0",
+       "2027-01-09:0",
+       "2027-01-10:0"
+      ],
+      "saldos": {
+       "lote-0": 0
+      },
+      "desconocidos": 0,
+      "noVerificados": 0,
+      "cajaVieja": 0
+     }
+    },
+    {
+     "nombre": "consumo entre dos meses (semana lun 28 dic – dom 3 ene): el lote que vence el 31 de diciembre cubre solo lun–jue; se compran 300 g para 1–3 de enero",
+     "ok": true,
+     "detalle": {
+      "comprarG": 300,
+      "porSlot": [
+       100,
+       100,
+       100,
+       100,
+       0,
+       0,
+       0
+      ],
+      "caja": 600,
+      "cajaPorSlot": [
+       0,
+       0,
+       0,
+       0,
+       200,
+       200,
+       200
+      ],
+      "pideArroz": true,
+      "pendiente": 2000,
+      "fechas": [
+       "2026-12-28:100",
+       "2026-12-29:100",
+       "2026-12-30:100",
+       "2026-12-31:100",
+       "2027-01-01:0",
+       "2027-01-02:0",
+       "2027-01-03:0"
+      ],
+      "saldos": {
+       "lote-0": 600
+      },
+      "desconocidos": 0,
+      "noVerificados": 0,
+      "cajaVieja": 0
+     }
+    },
+    {
+     "nombre": "el planificador informa la caja con la MISMA asignación de lotes que la lista (resumen = asignación sobre el plan armado)",
+     "ok": true,
+     "detalle": {
+      "cajaResumen": 1500,
+      "cajaAsignada": 1500,
+      "cajaPlanificador": true
+     }
+    },
+    {
+     "nombre": "P15: lote congelado pagado y verificado no se vuelve a cobrar (lista y caja) y queda su saldo (300 g)",
+     "ok": true,
+     "detalle": {
+      "capAntes": "",
+      "capacidad": 20,
+      "capG": "20000",
+      "usoG": "500",
+      "pideArroz": false,
+      "caja": 0,
+      "saldo": 300
+     }
+    },
+    {
+     "nombre": "P15: capacidad del congelador registrada desde la interfaz (20 kg) y ocupación mostrada (500 g)",
+     "ok": true,
+     "detalle": {
+      "capAntes": "",
+      "capacidad": 20,
+      "capG": "20000",
+      "usoG": "500",
+      "pideArroz": false,
+      "caja": 0,
+      "saldo": 300
+     }
+    },
+    {
+     "nombre": "granel sin suponer ahorro: capacidad o consumo desconocidos → «no se puede confirmar»; no cabe o supera el presupuesto → no conviene; cabe, alcanza y sale más barato por lo usado → conviene",
+     "ok": true,
+     "detalle": {
+      "sinCapacidad": {
+       "desembolsoChico": 2000,
+       "desembolsoGrande": 8000,
+       "porKgChico": 2000,
+       "porKgGrande": 1600,
+       "sobraG": 4300,
+       "ventajaPrecio": null,
+       "conviene": null,
+       "factible": null,
+       "motivo": "no sé cuánto espacio libre tienes para guardarlo",
+       "dimensiones": {
+        "ventajaPrecio": null,
+        "desembolsoInicial": 8000,
+        "capacidad": "desconocida",
+        "demandaFutura": 100,
+        "vidaUtil": null,
+        "ahorroPotencial": null,
+        "factibilidadFinanciera": "factible",
+        "pendientes": [
+         "no sé cuánto espacio libre tienes para guardarlo"
+        ]
+       }
+      },
+      "noCabe": {
+       "desembolsoChico": 2000,
+       "desembolsoGrande": 8000,
+       "porKgChico": 2000,
+       "porKgGrande": 1600,
+       "sobraG": 4300,
+       "ventajaPrecio": null,
+       "conviene": false,
+       "factible": false,
+       "motivo": "lo que sobra no cabe donde lo guardas",
+       "dimensiones": {
+        "ventajaPrecio": null,
+        "desembolsoInicial": 8000,
+        "capacidad": "insuficiente",
+        "demandaFutura": 100,
+        "vidaUtil": null,
+        "ahorroPotencial": null,
+        "factibilidadFinanciera": "factible",
+        "pendientes": []
+       }
+      },
+      "sinPlata": {
+       "desembolsoChico": 2000,
+       "desembolsoGrande": 8000,
+       "porKgChico": 2000,
+       "porKgGrande": 1600,
+       "sobraG": 4300,
+       "ventajaPrecio": null,
+       "conviene": false,
+       "factible": false,
+       "motivo": "el envase grande no cabe en lo que queda de tu presupuesto",
+       "dimensiones": {
+        "ventajaPrecio": null,
+        "desembolsoInicial": 8000,
+        "capacidad": "suficiente",
+        "demandaFutura": 100,
+        "vidaUtil": null,
+        "ahorroPotencial": null,
+        "factibilidadFinanciera": "no_factible",
+        "pendientes": []
+       }
+      },
+      "sinConsumo": {
+       "desembolsoChico": 2000,
+       "desembolsoGrande": 8000,
+       "porKgChico": 2000,
+       "porKgGrande": 1600,
+       "sobraG": 4300,
+       "ventajaPrecio": null,
+       "conviene": null,
+       "factible": null,
+       "motivo": "no sé cuánto usas por día después de esta semana",
+       "dimensiones": {
+        "ventajaPrecio": null,
+        "desembolsoInicial": 8000,
+        "capacidad": "suficiente",
+        "demandaFutura": null,
+        "vidaUtil": null,
+        "ahorroPotencial": null,
+        "factibilidadFinanciera": "factible",
+        "pendientes": [
+         "no sé cuánto usas por día después de esta semana"
+        ]
+       }
+      },
+      "vence": {
+       "desembolsoChico": 2000,
+       "desembolsoGrande": 8000,
+       "porKgChico": 2000,
+       "porKgGrande": 1600,
+       "sobraG": 4300,
+       "ventajaPrecio": null,
+       "conviene": null,
+       "factible": null,
+       "motivo": "no sé cuánto espacio libre tienes para guardarlo",
+       "dimensiones": {
+        "ventajaPrecio": null,
+        "desembolsoInicial": 8000,
+        "capacidad": "desconocida",
+        "demandaFutura": 100,
+        "vidaUtil": 10,
+        "ahorroPotencial": null,
+        "factibilidadFinanciera": "factible",
+        "pendientes": [
+         "no sé cuánto espacio libre tienes para guardarlo"
+        ]
+       }
+      },
+      "conviene": {
+       "desembolsoChico": 2000,
+       "desembolsoGrande": 8000,
+       "porKgChico": 2000,
+       "porKgGrande": 1600,
+       "sobraG": 4300,
+       "usableG": 5000,
+       "conviene": true,
+       "factible": true,
+       "ventajaPrecio": true,
+       "ahorroSiSeUsa": 2000,
+       "motivo": "sale más barato por lo que alcanzas a usar, cabe y está dentro del presupuesto",
+       "dimensiones": {
+        "ventajaPrecio": true,
+        "desembolsoInicial": 8000,
+        "capacidad": "suficiente",
+        "demandaFutura": 100,
+        "vidaUtil": 90,
+        "ahorroPotencial": 2000,
+        "factibilidadFinanciera": "factible",
+        "pendientes": []
+       }
+      },
+      "masBarato": {
+       "desembolsoChico": 2000,
+       "desembolsoGrande": 1900,
+       "porKgChico": 2000,
+       "porKgGrande": 950,
+       "sobraG": 1300,
+       "ventajaPrecio": true,
+       "conviene": null,
+       "factible": null,
+       "motivo": "no hay un máximo para comparar el desembolso",
+       "dimensiones": {
+        "ventajaPrecio": true,
+        "desembolsoInicial": 1900,
+        "capacidad": "desconocida",
+        "demandaFutura": null,
+        "vidaUtil": null,
+        "ahorroPotencial": null,
+        "factibilidadFinanciera": "no_verificable",
+        "pendientes": [
+         "no hay un máximo para comparar el desembolso"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "nombre": "granel en la interfaz («¿Dónde comprar?»): compara costo por envase, por kilo y desembolso, da su veredicto con el motivo y advierte que más grande no siempre ahorra",
+     "ok": true,
+     "detalle": {
+      "estado": "no_confirmado",
+      "texto": "¿Y el envase más grande? Lo necesario: $2.000 ($2.000/kg) · envase grande: $8.000 ($1.600/kg), sobran 4300 g. No se puede confirmar que convenga: no sé cuánto espacio libre tienes para guardarlo. Comprar más grande no siempre ahorra."
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "estados": [
+     "verificado",
+     "no_verificado",
+     "desconocido"
+    ],
+    "desconocido": {
+     "comprarG": 700,
+     "porSlot": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "caja": 1400,
+     "cajaPorSlot": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "pideArroz": true,
+     "pendiente": 2000,
+     "fechas": [
+      "2027-01-04:0",
+      "2027-01-05:0",
+      "2027-01-06:0",
+      "2027-01-07:0",
+      "2027-01-08:0",
+      "2027-01-09:0",
+      "2027-01-10:0"
+     ],
+     "saldos": {
+      "lote-0": 1000
+     },
+     "desconocidos": 1,
+     "noVerificados": 0,
+     "cajaVieja": 1400
+    },
+    "despSin": {
+     "aviso": true,
+     "pastilla": "desconocido",
+     "boton": true
+    },
+    "cocina": {
+     "hechos": 0,
+     "sinConfirmar": [
+      "Arroz QA"
+     ],
+     "queda": 1000
+    },
+    "confirma": {
+     "verificado": true,
+     "comprarG": 0,
+     "caja": 0,
+     "pideArroz": false,
+     "saldo": 300
+    },
+    "noVer": {
+     "comprarG": 700,
+     "porSlot": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "caja": 1400,
+     "cajaPorSlot": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "pideArroz": true,
+     "pendiente": 2000,
+     "fechas": [
+      "2027-01-04:0",
+      "2027-01-05:0",
+      "2027-01-06:0",
+      "2027-01-07:0",
+      "2027-01-08:0",
+      "2027-01-09:0",
+      "2027-01-10:0"
+     ],
+     "saldos": {
+      "lote-0": 1000
+     },
+     "desconocidos": 0,
+     "noVerificados": 1,
+     "cajaVieja": 1400
+    },
+    "vencen": {
+     "comprarG": 200,
+     "porSlot": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      0,
+      0
+     ],
+     "caja": 400,
+     "cajaPorSlot": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      200,
+      200
+     ],
+     "pideArroz": true,
+     "pendiente": 2000,
+     "fechas": [
+      "2027-01-04:100",
+      "2027-01-05:100",
+      "2027-01-06:100",
+      "2027-01-07:100",
+      "2027-01-08:100",
+      "2027-01-09:0",
+      "2027-01-10:0"
+     ],
+     "saldos": {
+      "lote-0": 0,
+      "lote-1": 0
+     },
+     "desconocidos": 0,
+     "noVerificados": 0,
+     "cajaVieja": 0
+    },
+    "parcial": {
+     "comprarG": 550,
+     "porSlot": [
+      100,
+      50,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "caja": 1100,
+     "cajaPorSlot": [
+      0,
+      100,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "pideArroz": true,
+     "pendiente": 2000,
+     "fechas": [
+      "2027-01-04:100",
+      "2027-01-05:50",
+      "2027-01-06:0",
+      "2027-01-07:0",
+      "2027-01-08:0",
+      "2027-01-09:0",
+      "2027-01-10:0"
+     ],
+     "saldos": {
+      "lote-0": 0
+     },
+     "desconocidos": 0,
+     "noVerificados": 0,
+     "cajaVieja": 0
+    },
+    "dobleConteo": {
+     "comprarG": 400,
+     "porSlot": [
+      100,
+      100,
+      100,
+      0,
+      0,
+      0,
+      0
+     ],
+     "caja": 800,
+     "cajaPorSlot": [
+      0,
+      0,
+      0,
+      200,
+      200,
+      200,
+      200
+     ],
+     "pideArroz": true,
+     "pendiente": 2000,
+     "fechas": [
+      "2027-01-04:100",
+      "2027-01-05:100",
+      "2027-01-06:100",
+      "2027-01-07:0",
+      "2027-01-08:0",
+      "2027-01-09:0",
+      "2027-01-10:0"
+     ],
+     "saldos": {
+      "lote-0": 0
+     },
+     "desconocidos": 0,
+     "noVerificados": 0,
+     "cajaVieja": 0
+    },
+    "futura": {
+     "comprarG": 400,
+     "porSlot": [
+      0,
+      0,
+      0,
+      0,
+      100,
+      100,
+      100
+     ],
+     "caja": 800,
+     "cajaPorSlot": [
+      200,
+      200,
+      200,
+      200,
+      0,
+      0,
+      0
+     ],
+     "pideArroz": true,
+     "pendiente": 2000,
+     "fechas": [
+      "2027-01-04:0",
+      "2027-01-05:0",
+      "2027-01-06:0",
+      "2027-01-07:0",
+      "2027-01-08:100",
+      "2027-01-09:100",
+      "2027-01-10:100"
+     ],
+     "saldos": {
+      "lote-0": 400
+     },
+     "desconocidos": 0,
+     "noVerificados": 0,
+     "cajaVieja": 1400
+    },
+    "reserva": {
+     "comprarG": 500,
+     "porSlot": [
+      100,
+      100,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "caja": 1000,
+     "cajaPorSlot": [
+      0,
+      0,
+      200,
+      200,
+      200,
+      200,
+      200
+     ],
+     "pideArroz": true,
+     "pendiente": 2000,
+     "fechas": [
+      "2027-01-04:100",
+      "2027-01-05:100",
+      "2027-01-06:0",
+      "2027-01-07:0",
+      "2027-01-08:0",
+      "2027-01-09:0",
+      "2027-01-10:0"
+     ],
+     "saldos": {
+      "lote-0": 0
+     },
+     "desconocidos": 0,
+     "noVerificados": 0,
+     "cajaVieja": 0
+    },
+    "dosMeses": {
+     "comprarG": 300,
+     "porSlot": [
+      100,
+      100,
+      100,
+      100,
+      0,
+      0,
+      0
+     ],
+     "caja": 600,
+     "cajaPorSlot": [
+      0,
+      0,
+      0,
+      0,
+      200,
+      200,
+      200
+     ],
+     "pideArroz": true,
+     "pendiente": 2000,
+     "fechas": [
+      "2026-12-28:100",
+      "2026-12-29:100",
+      "2026-12-30:100",
+      "2026-12-31:100",
+      "2027-01-01:0",
+      "2027-01-02:0",
+      "2027-01-03:0"
+     ],
+     "saldos": {
+      "lote-0": 600
+     },
+     "desconocidos": 0,
+     "noVerificados": 0,
+     "cajaVieja": 0
+    },
+    "misma": {
+     "cajaResumen": 1500,
+     "cajaAsignada": 1500,
+     "cajaPlanificador": true
+    },
+    "p15": {
+     "capAntes": "",
+     "capacidad": 20,
+     "capG": "20000",
+     "usoG": "500",
+     "pideArroz": false,
+     "caja": 0,
+     "saldo": 300
+    },
+    "granel": {
+     "sinCapacidad": {
+      "desembolsoChico": 2000,
+      "desembolsoGrande": 8000,
+      "porKgChico": 2000,
+      "porKgGrande": 1600,
+      "sobraG": 4300,
+      "ventajaPrecio": null,
+      "conviene": null,
+      "factible": null,
+      "motivo": "no sé cuánto espacio libre tienes para guardarlo",
+      "dimensiones": {
+       "ventajaPrecio": null,
+       "desembolsoInicial": 8000,
+       "capacidad": "desconocida",
+       "demandaFutura": 100,
+       "vidaUtil": null,
+       "ahorroPotencial": null,
+       "factibilidadFinanciera": "factible",
+       "pendientes": [
+        "no sé cuánto espacio libre tienes para guardarlo"
+       ]
+      }
+     },
+     "noCabe": {
+      "desembolsoChico": 2000,
+      "desembolsoGrande": 8000,
+      "porKgChico": 2000,
+      "porKgGrande": 1600,
+      "sobraG": 4300,
+      "ventajaPrecio": null,
+      "conviene": false,
+      "factible": false,
+      "motivo": "lo que sobra no cabe donde lo guardas",
+      "dimensiones": {
+       "ventajaPrecio": null,
+       "desembolsoInicial": 8000,
+       "capacidad": "insuficiente",
+       "demandaFutura": 100,
+       "vidaUtil": null,
+       "ahorroPotencial": null,
+       "factibilidadFinanciera": "factible",
+       "pendientes": []
+      }
+     },
+     "sinPlata": {
+      "desembolsoChico": 2000,
+      "desembolsoGrande": 8000,
+      "porKgChico": 2000,
+      "porKgGrande": 1600,
+      "sobraG": 4300,
+      "ventajaPrecio": null,
+      "conviene": false,
+      "factible": false,
+      "motivo": "el envase grande no cabe en lo que queda de tu presupuesto",
+      "dimensiones": {
+       "ventajaPrecio": null,
+       "desembolsoInicial": 8000,
+       "capacidad": "suficiente",
+       "demandaFutura": 100,
+       "vidaUtil": null,
+       "ahorroPotencial": null,
+       "factibilidadFinanciera": "no_factible",
+       "pendientes": []
+      }
+     },
+     "sinConsumo": {
+      "desembolsoChico": 2000,
+      "desembolsoGrande": 8000,
+      "porKgChico": 2000,
+      "porKgGrande": 1600,
+      "sobraG": 4300,
+      "ventajaPrecio": null,
+      "conviene": null,
+      "factible": null,
+      "motivo": "no sé cuánto usas por día después de esta semana",
+      "dimensiones": {
+       "ventajaPrecio": null,
+       "desembolsoInicial": 8000,
+       "capacidad": "suficiente",
+       "demandaFutura": null,
+       "vidaUtil": null,
+       "ahorroPotencial": null,
+       "factibilidadFinanciera": "factible",
+       "pendientes": [
+        "no sé cuánto usas por día después de esta semana"
+       ]
+      }
+     },
+     "vence": {
+      "desembolsoChico": 2000,
+      "desembolsoGrande": 8000,
+      "porKgChico": 2000,
+      "porKgGrande": 1600,
+      "sobraG": 4300,
+      "ventajaPrecio": null,
+      "conviene": null,
+      "factible": null,
+      "motivo": "no sé cuánto espacio libre tienes para guardarlo",
+      "dimensiones": {
+       "ventajaPrecio": null,
+       "desembolsoInicial": 8000,
+       "capacidad": "desconocida",
+       "demandaFutura": 100,
+       "vidaUtil": 10,
+       "ahorroPotencial": null,
+       "factibilidadFinanciera": "factible",
+       "pendientes": [
+        "no sé cuánto espacio libre tienes para guardarlo"
+       ]
+      }
+     },
+     "conviene": {
+      "desembolsoChico": 2000,
+      "desembolsoGrande": 8000,
+      "porKgChico": 2000,
+      "porKgGrande": 1600,
+      "sobraG": 4300,
+      "usableG": 5000,
+      "conviene": true,
+      "factible": true,
+      "ventajaPrecio": true,
+      "ahorroSiSeUsa": 2000,
+      "motivo": "sale más barato por lo que alcanzas a usar, cabe y está dentro del presupuesto",
+      "dimensiones": {
+       "ventajaPrecio": true,
+       "desembolsoInicial": 8000,
+       "capacidad": "suficiente",
+       "demandaFutura": 100,
+       "vidaUtil": 90,
+       "ahorroPotencial": 2000,
+       "factibilidadFinanciera": "factible",
+       "pendientes": []
+      }
+     },
+     "masBarato": {
+      "desembolsoChico": 2000,
+      "desembolsoGrande": 1900,
+      "porKgChico": 2000,
+      "porKgGrande": 950,
+      "sobraG": 1300,
+      "ventajaPrecio": true,
+      "conviene": null,
+      "factible": null,
+      "motivo": "no hay un máximo para comparar el desembolso",
+      "dimensiones": {
+       "ventajaPrecio": true,
+       "desembolsoInicial": 1900,
+       "capacidad": "desconocida",
+       "demandaFutura": null,
+       "vidaUtil": null,
+       "ahorroPotencial": null,
+       "factibilidadFinanciera": "no_verificable",
+       "pendientes": [
+        "no hay un máximo para comparar el desembolso"
+       ]
+      }
+     }
+    },
+    "granelUI": {
+     "estado": "no_confirmado",
+     "texto": "¿Y el envase más grande? Lo necesario: $2.000 ($2.000/kg) · envase grande: $8.000 ($1.600/kg), sobran 4300 g. No se puede confirmar que convenga: no sé cuánto espacio libre tienes para guardarlo. Comprar más grande no siempre ahorra."
+    }
+   },
+   "ms": 767
+  },
+  {
+   "id": "r3_c6_presupuesto_civil",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "diciembre 2026: 31 días, reserva única 10 %, suma exacta; semanas lun 30 nov (6 días), 7, 14, 21 y 28 dic (4 días)",
+     "ok": true,
+     "detalle": {
+      "reserva": 15500,
+      "operativo": 139500,
+      "dias": 31,
+      "suma": 139500,
+      "enteros": true,
+      "semanas": [
+       "2026-11-30:6",
+       "2026-12-07:7",
+       "2026-12-14:7",
+       "2026-12-21:7",
+       "2026-12-28:4"
+      ],
+      "sumaSem": 139500
+     }
+    },
+    {
+     "nombre": "enero 2027: 31 días; la semana del 28 dic aporta 3 días (1–3 ene)",
+     "ok": true,
+     "detalle": {
+      "reserva": 15000,
+      "operativo": 135000,
+      "dias": 31,
+      "suma": 135000,
+      "enteros": true,
+      "semanas": [
+       "2026-12-28:3",
+       "2027-01-04:7",
+       "2027-01-11:7",
+       "2027-01-18:7",
+       "2027-01-25:7"
+      ],
+      "sumaSem": 135000
+     }
+    },
+    {
+     "nombre": "febrero 2027: 28 días, 4 semanas completas",
+     "ok": true,
+     "detalle": {
+      "reserva": 14000,
+      "operativo": 126000,
+      "dias": 28,
+      "suma": 126000,
+      "enteros": true,
+      "semanas": [
+       "2027-02-01:7",
+       "2027-02-08:7",
+       "2027-02-15:7",
+       "2027-02-22:7"
+      ],
+      "sumaSem": 126000
+     }
+    },
+    {
+     "nombre": "pagos por FECHA DE PAGO: el del 31 dic ($10.000) cuenta en diciembre y el del 1 ene ($7.000) en enero; la semana del 28 dic (cruza los dos meses) suma ambos ($17.000)",
+     "ok": true,
+     "detalle": {
+      "dic": {
+       "pagado": "10000",
+       "pendiente": "20000",
+       "marcado": null,
+       "saldo": "109500",
+       "consumo": "11200"
+      },
+      "ene": {
+       "pagado": "7000",
+       "pendiente": null,
+       "marcado": null,
+       "saldo": "128000",
+       "consumo": "8400"
+      },
+      "semana": {
+       "lunes": "2026-12-28",
+       "pagado": 17000,
+       "pendiente": 20000
+      }
+     }
+    },
+    {
+     "nombre": "compra PENDIENTE por la fecha en que se compra (hoy, 30 dic): $20.000 en diciembre y nada en enero; saldo dic = 155.000 − 15.500 − 10.000 − 20.000 = 109.500",
+     "ok": true,
+     "detalle": {
+      "dic": {
+       "pagado": "10000",
+       "pendiente": "20000",
+       "marcado": null,
+       "saldo": "109500",
+       "consumo": "11200"
+      },
+      "ene": {
+       "pagado": "7000",
+       "pendiente": null,
+       "marcado": null,
+       "saldo": "128000",
+       "consumo": "8400"
+      },
+      "semana": {
+       "lunes": "2026-12-28",
+       "pagado": 17000,
+       "pendiente": 20000
+      }
+     }
+    },
+    {
+     "nombre": "CONSUMO por la fecha de cada comida (no es pago): 4 almuerzos de $2.800 en diciembre ($11.200) y 3 en enero ($8.400)",
+     "ok": true,
+     "detalle": {
+      "dic": {
+       "pagado": "10000",
+       "pendiente": "20000",
+       "marcado": null,
+       "saldo": "109500",
+       "consumo": "11200"
+      },
+      "ene": {
+       "pagado": "7000",
+       "pendiente": null,
+       "marcado": null,
+       "saldo": "128000",
+       "consumo": "8400"
+      },
+      "semana": {
+       "lunes": "2026-12-28",
+       "pagado": 17000,
+       "pendiente": 20000
+      }
+     }
+    },
+    {
+     "nombre": "marcado como comprado sin pago anotado (aunque la semana ya tenga OTROS pagos, de $17.000): cuenta UNA vez en el mes ($20.000 como compromiso; saldo igual 109.500)",
+     "ok": true,
+     "detalle": {
+      "pagado": "10000",
+      "pendiente": "0",
+      "marcado": "20000",
+      "saldo": "109500"
+     }
+    },
+    {
+     "nombre": "«ya lo anoté como gasto» (interfaz de Presupuesto): el pago elegido cubre solo su monto (queda 20.000 − pago) y con la diferencia CONFIRMADA deja de contarse, sin borrar la marca",
+     "ok": true,
+     "detalle": {
+      "antes": 20000,
+      "montoElegido": 7000,
+      "parcial": 13000,
+      "confirmoDiferencia": true,
+      "despues": 0,
+      "sigueMarcado": true
+     }
+    },
+    {
+     "nombre": "al anotar su pago real vinculado a lo marcado ($21.000, pagado 30 dic, compra del 29 dic): deja de contarse como marcado, cuenta el pago (31.000 pagado) y el saldo baja solo por la diferencia (108.500); se ven las dos fechas",
+     "ok": true,
+     "detalle": {
+      "marcado": {
+       "pagado": "10000",
+       "pendiente": "0",
+       "marcado": "20000",
+       "saldo": "109500"
+      },
+      "declarado": {
+       "antes": 20000,
+       "montoElegido": 7000,
+       "parcial": 13000,
+       "confirmoDiferencia": true,
+       "despues": 0,
+       "sigueMarcado": true
+      },
+      "pagado": {
+       "pagado": "31000",
+       "pendiente": "0",
+       "marcado": null,
+       "saldo": "108500"
+      },
+      "fila": "$21.000 pagado 30/12 (compra del 29/12) · QA · compra de la lista Anular ✕"
+     }
+    },
+    {
+     "nombre": "reserva única: usar la semana del mes (7 días de enero = $30.484) como máximo semanal no vuelve a descontar reserva",
+     "ok": true,
+     "detalle": {
+      "monto": 30485,
+      "presupuesto": 30485,
+      "reservaSemana": 0,
+      "maximo": 30485
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "reparto": {
+     "dic": {
+      "reserva": 15500,
+      "operativo": 139500,
+      "dias": 31,
+      "suma": 139500,
+      "enteros": true,
+      "semanas": [
+       "2026-11-30:6",
+       "2026-12-07:7",
+       "2026-12-14:7",
+       "2026-12-21:7",
+       "2026-12-28:4"
+      ],
+      "sumaSem": 139500
+     },
+     "ene": {
+      "reserva": 15000,
+      "operativo": 135000,
+      "dias": 31,
+      "suma": 135000,
+      "enteros": true,
+      "semanas": [
+       "2026-12-28:3",
+       "2027-01-04:7",
+       "2027-01-11:7",
+       "2027-01-18:7",
+       "2027-01-25:7"
+      ],
+      "sumaSem": 135000
+     },
+     "feb": {
+      "reserva": 14000,
+      "operativo": 126000,
+      "dias": 28,
+      "suma": 126000,
+      "enteros": true,
+      "semanas": [
+       "2027-02-01:7",
+       "2027-02-08:7",
+       "2027-02-15:7",
+       "2027-02-22:7"
+      ],
+      "sumaSem": 126000
+     }
+    },
+    "pagos": {
+     "dic": {
+      "pagado": "10000",
+      "pendiente": "20000",
+      "marcado": null,
+      "saldo": "109500",
+      "consumo": "11200"
+     },
+     "ene": {
+      "pagado": "7000",
+      "pendiente": null,
+      "marcado": null,
+      "saldo": "128000",
+      "consumo": "8400"
+     },
+     "semana": {
+      "lunes": "2026-12-28",
+      "pagado": 17000,
+      "pendiente": 20000
+     }
+    },
+    "marca": {
+     "marcado": {
+      "pagado": "10000",
+      "pendiente": "0",
+      "marcado": "20000",
+      "saldo": "109500"
+     },
+     "declarado": {
+      "antes": 20000,
+      "montoElegido": 7000,
+      "parcial": 13000,
+      "confirmoDiferencia": true,
+      "despues": 0,
+      "sigueMarcado": true
+     },
+     "pagado": {
+      "pagado": "31000",
+      "pendiente": "0",
+      "marcado": null,
+      "saldo": "108500"
+     },
+     "fila": "$21.000 pagado 30/12 (compra del 29/12) · QA · compra de la lista Anular ✕"
+    },
+    "reserva": {
+     "monto": 30485,
+     "presupuesto": 30485,
+     "reservaSemana": 0,
+     "maximo": 30485
+    }
+   },
+   "ms": 1040
+  },
+  {
+   "id": "r3_c7_hogar_y_protegidos",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "integrantes agregados desde Perfil y conservados al recargar: tú + Ana (11, maní) + Beto (40, vegetariano); hogar = 2 adultos y 1 niño",
+     "ok": true,
+     "detalle": {
+      "miembros": [
+       "titular",
+       "Ana:11:maní:",
+       "Beto:40::vegetariana"
+      ],
+      "hogar": {
+       "adultos": 2,
+       "adolescentes": 0,
+       "ninos": 1
+      },
+      "personas": 3,
+      "tarjeta": 3,
+      "mani": [
+       "contiene maní (Ana)",
+       "producto envasado sin revisar (Maní tostado QA): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ],
+      "pollo": [
+       "no es vegetariana (Beto)"
+      ],
+      "metasAdulto": true,
+      "kcalMiembros": false
+     }
+    },
+    {
+     "nombre": "restricciones individuales aplicadas a las comidas compartidas y atribuidas: «contiene maní (Ana)», «no es vegetariana (Beto)»",
+     "ok": true,
+     "detalle": {
+      "mani": [
+       "contiene maní (Ana)",
+       "producto envasado sin revisar (Maní tostado QA): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ],
+      "pollo": [
+       "no es vegetariana (Beto)"
+      ]
+     }
+    },
+    {
+     "nombre": "sin metas para los integrantes (solo el titular adulto tiene metas estimadas)",
+     "ok": true,
+     "detalle": {
+      "miembros": [
+       "titular",
+       "Ana:11:maní:",
+       "Beto:40::vegetariana"
+      ],
+      "hogar": {
+       "adultos": 2,
+       "adolescentes": 0,
+       "ninos": 1
+      },
+      "personas": 3,
+      "tarjeta": 3,
+      "mani": [
+       "contiene maní (Ana)",
+       "producto envasado sin revisar (Maní tostado QA): revisa su etiqueta y las trazas y márcalo en Alimentos"
+      ],
+      "pollo": [
+       "no es vegetariana (Beto)"
+      ],
+      "metasAdulto": true,
+      "kcalMiembros": false
+     }
+    },
+    {
+     "nombre": "plan armado del hogar: sin maní ni carne, y el resumen dice que los menores reciben porciones generales sin metas",
+     "ok": true,
+     "detalle": {
+      "n": 28,
+      "conMani": [],
+      "conCarne": [],
+      "resumen": "✨ Semana armada · Equilibrado04/01 Plan generado: sí · Revisión del plan: la pasa · Presupuesto: sobre el máximo · Adecuación nutricional: sin confirmar (no hay un protocolo nutricional validado) Esta semana: $105.139 · objetivo $36.000 · máximo $40.000 sobre el máximo Pagas hoy (envases completos):"
+     }
+    },
+    {
+     "nombre": "integrante editado a «embarazo» por la interfaz y tras recargar: porciones generales, sin metas, orientación profesional, sin déficit; la huella del plan lo incluye",
+     "ok": true,
+     "detalle": {
+      "miembro": {
+       "id": "myhaedpz42096s6i2d00634b02",
+       "nombre": "Carla",
+       "edad": 31,
+       "etapa": "embarazo",
+       "alergias": [],
+       "estilo": "",
+       "excluye": []
+      },
+      "protegidos": true,
+      "deficit": false,
+      "huella": 3
+     }
+    },
+    {
+     "nombre": "titular de 15 años que pidió bajar de peso (edad cambiada en Perfil, tras recargar): modo seguro, sin metas ni déficit, orientación profesional, y la organización neutral de comidas sigue disponible",
+     "ok": true,
+     "detalle": {
+      "edad": 15,
+      "seguro": true,
+      "metasTxt": false,
+      "kcal": null,
+      "n": 26,
+      "deficit": false,
+      "orienta": true
+     }
+    },
+    {
+     "nombre": "titular en embarazo (selector de Perfil, tras recargar): modo seguro, sin metas automáticas, orientación profesional, organización neutral disponible",
+     "ok": true,
+     "detalle": {
+      "etapa": "embarazo",
+      "seguro": true,
+      "kcal": null,
+      "n": 26,
+      "orienta": true,
+      "deficit": false
+     }
+    },
+    {
+     "nombre": "quitar al último integrante por la interfaz: vuelve al hogar simple y su alergia deja de aplicarse",
+     "ok": true,
+     "detalle": {
+      "miembros": 0,
+      "mani": false
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "tras": {
+     "miembros": [
+      "titular",
+      "Ana:11:maní:",
+      "Beto:40::vegetariana"
+     ],
+     "hogar": {
+      "adultos": 2,
+      "adolescentes": 0,
+      "ninos": 1
+     },
+     "personas": 3,
+     "tarjeta": 3,
+     "mani": [
+      "contiene maní (Ana)",
+      "producto envasado sin revisar (Maní tostado QA): revisa su etiqueta y las trazas y márcalo en Alimentos"
+     ],
+     "pollo": [
+      "no es vegetariana (Beto)"
+     ],
+     "metasAdulto": true,
+     "kcalMiembros": false
+    },
+    "plan": {
+     "n": 28,
+     "conMani": [],
+     "conCarne": [],
+     "resumen": "✨ Semana armada · Equilibrado04/01 Plan generado: sí · Revisión del plan: la pasa · Presupuesto: sobre el máximo · Adecuación nutricional: sin confirmar (no hay un protocolo nutricional validado) Esta semana: $105.139 · objetivo $36.000 · máximo $40.000 sobre el máximo Pagas hoy (envases completos): $157.231 · lo que sobra queda en tu despensa · 28 recetas distintas · porciones ajustadas cada día a tu meta (hogar = 2,6 porciones) Tu estimación por día (adulto que usa la app): 2104 kcal (meta 2295, estimada) · 104 g proteína (meta 94) 👧 Menores del hogar: porciones generales de cada receta, sin metas personales; esta estimación de adulto no aplica a ellos ni suma metas del hogar. 💪 Proteína de la semana: 725 g de 655 g estimados (111 %; una estimación, no una certificación) 2 días quedan bajo tu meta de proteína sin pasarte de calorías. Agrega «Colación» a tus comidas para que la app la arme. 460 de 1562 recetas compatibles contigo · descartadas: no es vegetariana (Beto) (837) · necesita licuadora (122) · producto envasado sin revisar (Pan): revisa su etiqueta y las trazas y márcalo en Alimentos (113) · producto envasado sin revisar (Salsa de soya (tamari)): revisa su etiqueta y las trazas y márcalo en Alimentos (109). ♻ Aprovecha ingredientes entre recetas: tomates en 14, cebollas en 10, ajo en 9, jugo de limón en 8, leche en 8 · 33 ingredientes distintos por comprar. Lo pagado más lo pendiente supera tu máximo en $117.231 (pagado $0 + por comprar $157.231 de un máximo de $40.000). No encontré una semana que cumpla todo con esta búsqueda; no es prueba de que no exista. No recorté comidas para lograrlo. Opciones: anota en Despensa lo que ya tienes (sale de la lista), prueba el modo Económico (repite ingredientes y termina envases), compra a granel o en feria la cantidad justa, o agrega recetas más baratas. Plan no confirmado 🩺 No podemos confirmar que este plan cubra tus necesidades. Revisa los datos o las alternativas. Además, la compra supera tu máximo en al menos $117.231: no encontré un plan adecuado dentro de tu presupuesto con esta búsqueda (no es prueba de que no exista). No reduje las porciones para cuadrar el presupuesto. Qué puedes hacer: ↻ Volver a armar Revisar mi perfil Anotar lo que tengo Alimentos baratos con proteína Las calorías y proteínas son estimaciones generales para adultos (fórmula Mifflin-St Jeor), no una evaluación profesional ni un protocolo validado. Comparé una semana más económica (al menos $63.085 + 5 ingrediente(s) sin precio) con esta (al menos $157.231): con precios faltantes no se puede saber cuál cuesta menos, así que dejé esta. Pendiente: anota esos precios para comparar. Cobertura estimada: cerca del 92 % de tus calorías estimadas por persona al día (promedio de los 7 días). Es una estimación, no una certificación. No reduje las porciones para cuadrar el presupuesto. 💰 Ver un menú simple de menor costo para tus metas estimadas"
+    },
+    "embarazo": {
+     "miembro": {
+      "id": "myhaedpz42096s6i2d00634b02",
+      "nombre": "Carla",
+      "edad": 31,
+      "etapa": "embarazo",
+      "alergias": [],
+      "estilo": "",
+      "excluye": []
+     },
+     "protegidos": true,
+     "deficit": false,
+     "huella": 3
+    },
+    "adol": {
+     "edad": 15,
+     "seguro": true,
+     "metasTxt": false,
+     "kcal": null,
+     "n": 26,
+     "deficit": false,
+     "orienta": true
+    },
+    "emb": {
+     "etapa": "embarazo",
+     "seguro": true,
+     "kcal": null,
+     "n": 26,
+     "orienta": true,
+     "deficit": false
+    },
+    "quita": {
+     "miembros": 0,
+     "mani": false
+    }
+   },
+   "ms": 33916
+  },
+  {
+   "id": "r3_c8_accesibilidad",
+   "status": "BLOCKED",
+   "checks": [
+    {
+     "nombre": "semana llena de recetas para la prueba (28 espacios)",
+     "ok": true,
+     "detalle": {
+      "espacios": 28,
+      "conReceta": 28
+     }
+    },
+    {
+     "nombre": "zoom real 200 % (dpr 2, 640 px CSS) con la semana llena: sin scroll horizontal ni controles cortados en Inicio, Mi semana, Compras, Presupuesto y Perfil",
+     "ok": true,
+     "detalle": []
+    },
+    {
+     "nombre": "reflujo a 320 px CSS (≈ 400 %): sin scroll horizontal ni controles cortados en las 5 pantallas",
+     "ok": true,
+     "detalle": []
+    },
+    {
+     "nombre": "nombre accesible (calculado por el navegador) en todos los controles de las 5 pantallas",
+     "ok": true,
+     "detalle": {
+      "hoy": {
+       "controles": 21,
+       "sinNombre": 0,
+       "ejemplo": []
+      },
+      "semana": {
+       "controles": 40,
+       "sinNombre": 0,
+       "ejemplo": []
+      },
+      "compras": {
+       "controles": 104,
+       "sinNombre": 0,
+       "ejemplo": []
+      },
+      "presupuesto": {
+       "controles": 19,
+       "sinNombre": 0,
+       "ejemplo": []
+      },
+      "perfil": {
+       "controles": 130,
+       "sinNombre": 0,
+       "ejemplo": []
+      }
+     }
+    },
+    {
+     "nombre": "teclado: con Tab se alcanzan todos los controles visibles de Mi semana (semana llena), cada uno con foco visible",
+     "ok": true,
+     "detalle": {
+      "controles": 34,
+      "alcanzados": 34,
+      "sinFocoVisible": [],
+      "nSinFoco": 0
+     }
+    },
+    {
+     "nombre": "teclado: Enter abre «Armar semana», Tab y Mayús+Tab no se escapan de la ventana, Escape la cierra y el foco vuelve al botón",
+     "ok": true,
+     "detalle": {
+      "abre": true,
+      "escapa": false,
+      "cerrado": true,
+      "foco": "armar-semana"
+     }
+    },
+    {
+     "nombre": "lector de pantalla real (VoiceOver en iPhone / NVDA) y Safari",
+     "ok": null,
+     "detalle": "BLOCKED: no hay iPhone ni Windows en este entorno; queda como prueba manual pendiente (docs/QA_FASE_3.md)"
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "llena": {
+     "espacios": 28,
+     "conReceta": 28
+    },
+    "z200": [
+     {
+      "v": "hoy",
+      "ancho": 640,
+      "dpr": 2,
+      "hScroll": false,
+      "fuera": 0,
+      "ejemplo": []
+     },
+     {
+      "v": "semana",
+      "ancho": 640,
+      "dpr": 2,
+      "hScroll": false,
+      "fuera": 0,
+      "ejemplo": []
+     },
+     {
+      "v": "compras",
+      "ancho": 640,
+      "dpr": 2,
+      "hScroll": false,
+      "fuera": 0,
+      "ejemplo": []
+     },
+     {
+      "v": "presupuesto",
+      "ancho": 640,
+      "dpr": 2,
+      "hScroll": false,
+      "fuera": 0,
+      "ejemplo": []
+     },
+     {
+      "v": "perfil",
+      "ancho": 640,
+      "dpr": 2,
+      "hScroll": false,
+      "fuera": 0,
+      "ejemplo": []
+     }
+    ],
+    "z400": [
+     {
+      "v": "hoy",
+      "ancho": 320,
+      "dpr": 2,
+      "hScroll": false,
+      "fuera": 0,
+      "ejemplo": []
+     },
+     {
+      "v": "semana",
+      "ancho": 320,
+      "dpr": 2,
+      "hScroll": false,
+      "fuera": 0,
+      "ejemplo": []
+     },
+     {
+      "v": "compras",
+      "ancho": 320,
+      "dpr": 2,
+      "hScroll": false,
+      "fuera": 0,
+      "ejemplo": []
+     },
+     {
+      "v": "presupuesto",
+      "ancho": 320,
+      "dpr": 2,
+      "hScroll": false,
+      "fuera": 0,
+      "ejemplo": []
+     },
+     {
+      "v": "perfil",
+      "ancho": 320,
+      "dpr": 2,
+      "hScroll": false,
+      "fuera": 0,
+      "ejemplo": []
+     }
+    ],
+    "nombres": {
+     "hoy": {
+      "controles": 21,
+      "sinNombre": 0,
+      "ejemplo": []
+     },
+     "semana": {
+      "controles": 40,
+      "sinNombre": 0,
+      "ejemplo": []
+     },
+     "compras": {
+      "controles": 104,
+      "sinNombre": 0,
+      "ejemplo": []
+     },
+     "presupuesto": {
+      "controles": 19,
+      "sinNombre": 0,
+      "ejemplo": []
+     },
+     "perfil": {
+      "controles": 130,
+      "sinNombre": 0,
+      "ejemplo": []
+     }
+    },
+    "teclado": {
+     "controles": 34,
+     "alcanzados": 34,
+     "sinFocoVisible": [],
+     "nSinFoco": 0
+    },
+    "modal": {
+     "abre": true,
+     "escapa": false,
+     "cerrado": true,
+     "foco": "armar-semana"
+    }
+   },
+   "ms": 9664
+  },
+  {
+   "id": "r3_c4_d1_real",
+   "status": "NOT_RUN",
+   "checks": [
+    {
+     "nombre": "sincronización con el D1 real de Cloudflare entre dos equipos",
+     "ok": null,
+     "detalle": "NOT_RUN: este entorno no llega a Cloudflare; r3_c4_boletas_y_pagos usa el código real del servidor (worker/index.js) con una base SQLite en memoria"
+    }
+   ],
+   "actual": null,
+   "ms": 0
+  }
+ ]
+}

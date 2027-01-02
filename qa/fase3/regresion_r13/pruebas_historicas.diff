@@ -1,0 +1,356 @@
+diff --git a/qa/fase3/matriz.mjs b/qa/fase3/matriz.mjs
+index 99e0fcb..ef6e0bc 100644
+--- a/qa/fase3/matriz.mjs
++++ b/qa/fase3/matriz.mjs
+@@ -471,7 +471,7 @@ async function casoMotor(nav, base, c){
+       else cs.push(chk("motor: incompleta (no «dentro»), mínimo 30.000 visible", mot && mot.estado==="incompleta" && mot.minimo===30000, null));
+       const app = await pag.evaluate(i=>{
+         const k = i.known_purchase_clp;
+-        __alim({id:"qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:100, prot:5, carb:10, gras:1});
++        __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:100, prot:5, carb:10, gras:1});
+         __precio("qa-k", k, 1);
+         const ings = [{alim:"qa-k", g:1000}];
+         for(let j=0;j<i.unknown_items;j++){ __alim({id:"qa-u"+j, nombre:"Producto QA sin precio "+j, cat:"Verduras", kcal:20, prot:1, carb:3, gras:0}); S.precios = S.precios.filter(p=>p.alim!=="qa-u"+j); ings.push({alim:"qa-u"+j, g:100}); }
+@@ -592,7 +592,7 @@ async function casoMotor(nav, base, c){
+     if(["N01","N02","N03"].includes(c.id)){
+       // Plan sintético de 1 receta con precio conocido; el protocolo nutricional es un FIXTURE marcado «solo prueba»
+       const arma = (adecuacion, presupuesto) => pag.evaluate(async ([adecuacion, presupuesto, i])=>{
+-        __alim({id:"qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:100, prot:5, carb:10, gras:1}); __precio("qa-k", 5000, 1);
++        __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:100, prot:5, carb:10, gras:1}); __precio("qa-k", 5000, 1);
+         // 3.ª ronda: semana COMPLETA (7 almuerzos de 140 g → 1 envase de $5.000); la evaluación queda atada a esta versión del plan
+         __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:140}]);
+         S.despensa = []; S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"]; S.prefs.presupuesto = presupuesto; S.prefs.sinLimite = false; S.prefs.gastos = [];
+diff --git a/qa/fase3/r10/02_etiquetas.mjs b/qa/fase3/r10/02_etiquetas.mjs
+index 42de39a..4e26bd9 100644
+--- a/qa/fase3/r10/02_etiquetas.mjs
++++ b/qa/fase3/r10/02_etiquetas.mjs
+@@ -86,7 +86,8 @@ export default h => {
+     await paso(cs, "R9-06 · un precio guardado solo con CÓDIGO DE BARRAS (sin URL) de un producto enlazado que declara leche no se ofrece con alergia a la leche; el precio genérico del mismo alimento sí; sin la alergia, el del código vuelve (causalidad)", async ()=>{
+       const r = await P.evaluate(()=>{
+         const ts = S.tiendas.filter(t=>tiendaOk(t.nombre || t)).map(t=>t.nombre || t).slice(0, 2);
+-        S.alimentos = S.alimentos.filter(x=>!["qa10-yog","qa10-yogp"].includes(x.id)).concat({id:"qa10-yog", nombre:"Hojuelas QA10 de arroz", cat:"Cereales", kcal:120, prot:3, carb:25, gras:1, fib:0},
++        // 13.ª ronda (R12-02): el alimento base lleva su referencia de tabla (fdc:); sin ella, «Hojuelas QA10 de arroz» es de composición desconocida
++        S.alimentos = S.alimentos.filter(x=>!["qa10-yog","qa10-yogp"].includes(x.id)).concat({id:"qa10-yog", ref:"fdc:qa10-yog", nombre:"Hojuelas QA10 de arroz", cat:"Cereales", kcal:120, prot:3, carb:25, gras:1, fib:0},
+           {id:"qa10-yogp", ref:"ean:7800000010202", nombre:"Postre QA10 marca X", cat:"Cereales", kcal:120, prot:3, carb:25, gras:1, fib:0, alerg:"leche"});
+         S.precios = (S.precios||[]).filter(p=>p.alim!=="qa10-yog").concat(
+           {id:"qa10-pe", alim:"qa10-yog", tienda: ts[0], tipo:"pag", precio:800, cant:1, unidad:"kg", merma:0, mermaTipo:"pct", fecha:"2027-01-03", oferta:false, origen:"manual", ean:"7800000010202"},
+diff --git a/qa/fase3/r12/02_etiquetas.mjs b/qa/fase3/r12/02_etiquetas.mjs
+index 6d18f88..2bfaa1e 100644
+--- a/qa/fase3/r12/02_etiquetas.mjs
++++ b/qa/fase3/r12/02_etiquetas.mjs
+@@ -92,13 +92,16 @@ export default h => {
+       ()=>{ __prep12(); return {producto: __prod12({tienda:"Feria", nombre:"Salsa QA12 de tomate", precio:990, tam:250, u:"g"}),
+         manual: (()=>{ __alim({id:"qa12-salsa", nombre:"Salsa QA12 de tomate", cat:"Condimentos", kcal:80, prot:2}); __receta("qa12-rs", "Arroz QA12 con salsa", [{alim:"qa12-salsa", g:40}], "Almuerzo"); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
+           return compatibilidad(receta("qa12-rs")).estricta ? "no" : "compatible"; })()}; }, r=>r.producto==="no" && r.manual==="no");
+-    await caso("J.2 (R12-NEW-07) · un alimento SIMPLE anotado a mano cuyo nombre CONTIENE una palabra de proceso dentro de otra («Plátanos», «Pan amasado», «Durazno pelado»…) no pide etiqueta; uno de verdad procesado («Choclo en lata», «Arvejas precocidas», «Choclo enlatado», «Pollo asado») sí",
++    await caso("J.2 (R12-NEW-07) · un alimento SIMPLE anotado a mano cuyo nombre CONTIENE una palabra de proceso dentro de otra («Plátanos», «Pan amasado», «Durazno pelado»…) no pide etiqueta (13.ª ronda: «Pan amasado» sin ingredientes es de composición desconocida); uno de verdad procesado («Choclo en lata», «Arvejas precocidas», «Choclo enlatado», «Pollo asado») sí",
+       ()=>{ __prep12(); const L = [["qa12-pl","Plátanos QA12, crudo","Frutas"],["qa12-pa","Pan amasado QA12","Cereales"],["qa12-pe","Pera QA12 de estación","Frutas"],
+           ["qa12-ch","Choclo QA12 en lata","Verduras"],["qa12-ar","Arvejas QA12 precocidas","Legumbres"],["qa12-en","Choclo QA12 enlatado","Verduras"],["qa12-po","Pollo asado QA12","Carnes"]];
+         const r = {}; for(const [id, nombre, cat] of L){ __alim({id, nombre, cat, kcal:100, prot:3}); __receta("qa12-r-"+id, "Plato "+nombre, [{alim:id, g:80}], "Almuerzo"); }
+         if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
+         for(const [id] of L) r[id] = compatibilidad(receta("qa12-r-"+id)).estricta ? "no" : "compatible"; return r; },
+-      r=>r["qa12-pl"]==="compatible" && r["qa12-pa"]==="compatible" && r["qa12-pe"]==="compatible" && ["qa12-ch","qa12-ar","qa12-en","qa12-po"].every(k=>r[k]==="no"));
++      /* 13.ª ronda (R12-02): «Pan amasado» anotado a mano es una PREPARACIÓN sin ingredientes declarados (puede llevar manteca o
++         leche): ahora es de composición desconocida y, con la alergia a la leche, no se da por compatible. Lo que esta prueba
++         protege (R12-NEW-07: «plátano» no contiene «lata»; «pera» no pide etiqueta) no cambia. */
++      r=>r["qa12-pl"]==="compatible" && r["qa12-pa"]==="no" && r["qa12-pe"]==="compatible" && ["qa12-ch","qa12-ar","qa12-en","qa12-po"].every(k=>r[k]==="no"));
+     await caso("13 · alimento MANUAL con composición desconocida (categoría Otros, sin ingredientes): no compatible con la alergia",
+       ()=>{ __prep12(); __alim({id:"qa12-cas", nombre:"Producto QA12 casero", cat:"Otros", kcal:200, prot:5}); __receta("qa12-rc", "Plato QA12 casero", [{alim:"qa12-cas", g:50}], "Almuerzo"); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
+         return {receta: compatibilidad(receta("qa12-rc")).estricta ? "no" : "compatible"}; }, r=>r.receta==="no");
+diff --git a/qa/fase3/r12/09_perfiles.mjs b/qa/fase3/r12/09_perfiles.mjs
+index 1925dcb..689753f 100644
+--- a/qa/fase3/r12/09_perfiles.mjs
++++ b/qa/fase3/r12/09_perfiles.mjs
+@@ -71,7 +71,7 @@ export default h => {
+           version: versionPlan(S.plan), plan: JSON.stringify(S.plan)}; });
+       r.plan = {n: plan.n, estado: plan.estado, desembolso: plan.desembolso, sinPrecio: plan.sinPrecio, caja: plan.caja, cabe: plan.cabe};
+       // r1/r2 restricciones y recetas elegibles
+-      const prohib = (o.prohibidas || []).flatMap(k=>PAL[k] || []), choca = plan.ingNom.filter(nm=>prohib.some(w=>new RegExp("\\b" + w + "s?\\b").test(nm)));
++      const prohib = (o.prohibidas || []).flatMap(k=>PAL[k] || []), choca = plan.ingNom.filter(nm=>prohib.some(w=>new RegExp("\\b" + w + "(?:es|s)?\\b").test(nm)));   // 13.ª ronda: también plurales en -es («camarones», «jureles»)
+       const carne = o.vegetariana ? plan.cats.filter(c=>c==="Carnes" || c==="Pescados") : [];
+       r.r1 = plan.n > 0 && plan.compatibles && choca.length===0 && carne.length===0; r.r1det = {choca, carne};
+       r.r2 = plan.n > 0 && plan.existen && plan.compatibles;
+diff --git a/qa/fase3/r8/15_simulaciones.mjs b/qa/fase3/r8/15_simulaciones.mjs
+index 4347560..4524386 100644
+--- a/qa/fase3/r8/15_simulaciones.mjs
++++ b/qa/fase3/r8/15_simulaciones.mjs
+@@ -17,7 +17,9 @@ export default h => {
+        alimentos sintéticos son básicos (arroz, lentejas, pollo…): se anotan en su categoría real. En 4bcb714 la categoría no
+        cambiaba nada (se comprobó: SIM-R8 igual), así que la prueba no se debilita. */
+     const CAT_SIM = {"qa-s-lent":"Legumbres","qa-s-mani":"Legumbres","qa-s-pollo":"Carnes"};
+-    for(const [id, nombre, kcal, prot, precio] of U.alim){ __alim({id, nombre, cat: CAT_SIM[id] || "Cereales", kcal, prot, carb:null, gras:null, fib:null, alergenos: id==="qa-s-mani" ? ["maní"] : []}); if(precio!=null && !(o.sinPrecio||[]).includes(id)) __precio(id, precio, 1); }
++    /* 13.ª ronda (R12-02): un alimento anotado a mano cuyo nombre lleva palabras no identificables («QA sim») es ahora de composición
++       DESCONOCIDA. Estos son alimentos básicos de una tabla: llevan su referencia de tabla (fdc:), como «Arroz QA12» en la 12.ª ronda. */
++    for(const [id, nombre, kcal, prot, precio] of U.alim){ __alim({id, nombre, cat: CAT_SIM[id] || "Cereales", ref: "fdc:" + id, kcal, prot, carb:null, gras:null, fib:null, alergenos: id==="qa-s-mani" ? ["maní"] : []}); if(precio!=null && !(o.sinPrecio||[]).includes(id)) __precio(id, precio, 1); }
+     S.recetas = U.rec.map(([id, nombre, fr, ing])=>({id, nombre, porciones:1, ing: ing.map(([alim, g])=>({alim, g})), pasos:["x"], franja:[fr], momento: {Desayuno:"desayuno", Almuerzo:"almuerzo", Once:"colacion"}[fr]}));
+     S.prefs.franjas = ["Desayuno","Almuerzo","Once"]; S.plan = {}; S.despensa = o.despensa || []; S.compras = {marcados:[], quitados:[], compromisos:[]}; S.prefs.gastos = [];
+     S.prefs.alergias = o.alergias || []; S.prefs.miembros = o.miembros || []; if(typeof sincronizaHogar==="function") sincronizaHogar();
+diff --git a/qa/fase3/r8/16_propiedades.mjs b/qa/fase3/r8/16_propiedades.mjs
+index 31922c3..bc388fc 100644
+--- a/qa/fase3/r8/16_propiedades.mjs
++++ b/qa/fase3/r8/16_propiedades.mjs
+@@ -17,7 +17,9 @@ export default h => {
+     const ALIM = [["qa-p-arroz","Arroz QA prop"],["qa-p-lent","Lentejas QA prop"],["qa-p-zana","Zanahoria QA prop"], ...ALS.map((a, i)=>["qa-p-al"+i, ALERGENO_PAL[a][0] + " QA prop"])];
+     /* 12.ª ronda (R11-06): «Otros» es ahora una categoría de productos ELABORADOS (pide etiqueta con alergias); estos alimentos
+        sintéticos son básicos y se anotan en una categoría de alimentos simples. La relación que se prueba no cambia. */
+-    limpia(); ALIM.forEach(([id, nombre])=>__alim({id, nombre, cat: id==="qa-p-lent" ? "Legumbres" : id==="qa-p-zana" ? "Verduras" : "Cereales", kcal:100, prot:5}));
++    /* 13.ª ronda (R12-02): un alimento anotado a mano cuyo nombre lleva palabras no identificables («QA prop») es ahora de composición
++       DESCONOCIDA. Estos son alimentos básicos de una tabla: llevan su referencia de tabla (fdc:), como «Arroz QA12» en la 12.ª ronda. */
++    limpia(); ALIM.forEach(([id, nombre])=>__alim({id, nombre, cat: id==="qa-p-lent" ? "Legumbres" : id==="qa-p-zana" ? "Verduras" : "Cereales", ref: "fdc:" + id, kcal:100, prot:5}));
+     const receta = ids => ({id:"qa-p-r", nombre:"Plato QA prop", porciones:1, ing: ids.map(a=>({alim:a, g:50})), pasos:["x"]});
+     const compat = (rec, al) => { S.prefs.alergias = al; return compatibilidad(rec).ok; };
+     // ── seguridad alimentaria ──
+diff --git a/qa/fase3/r8/17_recorridos.mjs b/qa/fase3/r8/17_recorridos.mjs
+index 72d4e79..52d7f69 100644
+--- a/qa/fase3/r8/17_recorridos.mjs
++++ b/qa/fase3/r8/17_recorridos.mjs
+@@ -43,8 +43,9 @@ export default h => {
+     await recorrido(cs, "recorrido 2 · hogar con ALERGIAS: restricciones individuales → selecciona recetas → revisa etiquetas (trazas) → compara supermercados → intenta sustituir → sincroniza a otro equipo → corrige una composición en conflicto", async ()=>{
+       const ps = [];
+       const prep = () => { S.prefs.alergias = ["leche"]; S.prefs.miembros = [{id:"m-yo", titular:true}, {id:"m-ana", nombre:"Ana QA", edad:34, etapa:"", alergias:["maní"], estilo:"", excluye:[]}]; if(typeof sincronizaHogar==="function") sincronizaHogar();
+-        __alim({id:"qa-j2-arroz", nombre:"Arroz QA j2", cat:"Cereales", kcal:360, prot:7}); __alim({id:"qa-j2-avena", nombre:"Avena QA j2", cat:"Cereales", kcal:380, prot:13});
+-        __alim({id:"qa-j2-mani", nombre:"Maní QA j2", cat:"Cereales", kcal:590, prot:26}); __alim({id:"qa-j2-leche", nombre:"Leche QA j2", cat:"Lácteos", kcal:60, prot:3});
++        /* 13.ª ronda (R12-02): alimentos básicos con referencia de tabla (fdc:): sin ella, «Arroz QA j2» es de composición desconocida */
++        __alim({id:"qa-j2-arroz", ref:"fdc:qa-j2-arroz", nombre:"Arroz QA j2", cat:"Cereales", kcal:360, prot:7}); __alim({id:"qa-j2-avena", ref:"fdc:qa-j2-avena", nombre:"Avena QA j2", cat:"Cereales", kcal:380, prot:13});
++        __alim({id:"qa-j2-mani", ref:"fdc:qa-j2-mani", nombre:"Maní QA j2", cat:"Cereales", kcal:590, prot:26}); __alim({id:"qa-j2-leche", ref:"fdc:qa-j2-leche", nombre:"Leche QA j2", cat:"Lácteos", kcal:60, prot:3});
+         __alim({id:"qa-j2-gal", nombre:"Galletas QA j2", cat:"Cereales", kcal:450, prot:6, ingredientes:["harina de avena","azúcar"], alerg:"", trazas:"maní"});
+         __precio("qa-j2-arroz", 1500, 1); S.precios.push({id:"qa-j2-p2", alim:"qa-j2-arroz", tienda:"Jumbo", tipo:"pag", precio:1990, cant:1, unidad:"kg", fecha: hoyISO()});
+         __receta("qa-j2-r1", "Arroz QA j2", [{alim:"qa-j2-arroz", g:80}]); __receta("qa-j2-r2", "Arroz con leche QA j2", [{alim:"qa-j2-arroz", g:60}, {alim:"qa-j2-leche", g:200}]);
+diff --git a/qa/fase3/ronda10.mjs b/qa/fase3/ronda10.mjs
+index a560879..253be63 100644
+--- a/qa/fase3/ronda10.mjs
++++ b/qa/fase3/ronda10.mjs
+@@ -84,7 +84,7 @@ window.__adulto = () => { Object.assign(S.perfil, {edad:30, sexo:"H", estatura:1
+ // Semana sintética: 7 almuerzos de 140 g de un producto a $20.000 el kg (1 envase de 1 kg = $20.000 de compra pendiente)
+ window.__semana20 = () => {
+   __adulto();
+-  __alim({id:"qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
++  __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
+   __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:140}]);
+   S.despensa = []; S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"]; S.prefs.sinLimite = false; S.prefs.presOrigen = null;
+   S.plan = {}; for(let d=0; d<7; d++) S.plan[d+"|Almuerzo"] = {rec:"qa-rk", porciones:1};
+diff --git a/qa/fase3/ronda11.mjs b/qa/fase3/ronda11.mjs
+index 58ff925..dc25cf5 100644
+--- a/qa/fase3/ronda11.mjs
++++ b/qa/fase3/ronda11.mjs
+@@ -84,7 +84,7 @@ window.__adulto = () => { Object.assign(S.perfil, {edad:30, sexo:"H", estatura:1
+ // Semana sintética: 7 almuerzos de 140 g de un producto a $20.000 el kg (1 envase de 1 kg = $20.000 de compra pendiente)
+ window.__semana20 = () => {
+   __adulto();
+-  __alim({id:"qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
++  __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
+   __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:140}]);
+   S.despensa = []; S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"]; S.prefs.sinLimite = false; S.prefs.presOrigen = null;
+   S.plan = {}; for(let d=0; d<7; d++) S.plan[d+"|Almuerzo"] = {rec:"qa-rk", porciones:1};
+diff --git a/qa/fase3/ronda12.mjs b/qa/fase3/ronda12.mjs
+index f75b529..03713e6 100644
+--- a/qa/fase3/ronda12.mjs
++++ b/qa/fase3/ronda12.mjs
+@@ -84,7 +84,7 @@ window.__adulto = () => { Object.assign(S.perfil, {edad:30, sexo:"H", estatura:1
+ // Semana sintética: 7 almuerzos de 140 g de un producto a $20.000 el kg (1 envase de 1 kg = $20.000 de compra pendiente)
+ window.__semana20 = () => {
+   __adulto();
+-  __alim({id:"qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
++  __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
+   __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:140}]);
+   S.despensa = []; S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"]; S.prefs.sinLimite = false; S.prefs.presOrigen = null;
+   S.plan = {}; for(let d=0; d<7; d++) S.plan[d+"|Almuerzo"] = {rec:"qa-rk", porciones:1};
+diff --git a/qa/fase3/ronda3.mjs b/qa/fase3/ronda3.mjs
+index 12c53d6..cb40fea 100644
+--- a/qa/fase3/ronda3.mjs
++++ b/qa/fase3/ronda3.mjs
+@@ -67,7 +67,7 @@ window.__adulto = () => { Object.assign(S.perfil, {edad:30, sexo:"H", estatura:1
+ // Semana sintética: 7 almuerzos de 140 g de un producto a $20.000 el kg (1 envase de 1 kg = $20.000 de compra pendiente)
+ window.__semana20 = () => {
+   __adulto();
+-  __alim({id:"qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
++  __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
+   __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:140}]);
+   S.despensa = []; S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"]; S.prefs.sinLimite = false; S.prefs.presOrigen = null;
+   S.plan = {}; for(let d=0; d<7; d++) S.plan[d+"|Almuerzo"] = {rec:"qa-rk", porciones:1};
+diff --git a/qa/fase3/ronda4.mjs b/qa/fase3/ronda4.mjs
+index 83beae2..e112dc9 100644
+--- a/qa/fase3/ronda4.mjs
++++ b/qa/fase3/ronda4.mjs
+@@ -69,7 +69,7 @@ window.__adulto = () => { Object.assign(S.perfil, {edad:30, sexo:"H", estatura:1
+ // Semana sintética: 7 almuerzos de 140 g de un producto a $20.000 el kg (1 envase de 1 kg = $20.000 de compra pendiente)
+ window.__semana20 = () => {
+   __adulto();
+-  __alim({id:"qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
++  __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
+   __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:140}]);
+   S.despensa = []; S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"]; S.prefs.sinLimite = false; S.prefs.presOrigen = null;
+   S.plan = {}; for(let d=0; d<7; d++) S.plan[d+"|Almuerzo"] = {rec:"qa-rk", porciones:1};
+@@ -281,7 +281,7 @@ const PRUEBAS = {
+     const {ctx, pag, errores} = await abre(nav, base); const cs = [], act = {}, avisos = [];
+     await pag.evaluate(()=>{ __semana20(); S.prefs.presupuesto = 100000; __fixture("PASS");
+       __alim({id:"qa-mani", nombre:"Maní QA tostado", cat:"Frutos secos", kcal:600, prot:25, carb:15, gras:50}); __receta("qa-r-mani", "Arroz QA con maní", [{alim:"qa-mani", g:30}, {alim:"qa-k", g:100}]);
+-      __alim({id:"qa-pollo", nombre:"Pollo QA, pechuga", cat:"Carnes", kcal:165, prot:31, carb:0, gras:4}); __receta("qa-r-pollo", "Pollo QA", [{alim:"qa-pollo", g:150}]);
++      __alim({id:"qa-pollo", ref:"fdc:qa-pollo", nombre:"Pollo QA, pechuga", cat:"Carnes", kcal:165, prot:31, carb:0, gras:4}); __receta("qa-r-pollo", "Pollo QA", [{alim:"qa-pollo", g:150}]);
+       guardar("alimentos","precios","recetas","plan","prefs"); SUBVISTA = null; ir("perfil"); render(); });
+     const agrega = async (nombre, edad, etapa, alergias) => { await clic(pag, "#vista #miembro-nuevo"); await pag.fill("#mi-nombre", nombre); await pag.fill("#mi-edad", String(edad));
+       if(etapa) await pag.selectOption("#mi-etapa", etapa); if(alergias) await pag.fill("#mi-alergias", alergias); await clic(pag, "#mi-guarda"); await pag.waitForTimeout(60);
+@@ -444,7 +444,7 @@ const PRUEBAS = {
+     cs.push(chk("«¿Dónde comprar?»: sin presupuesto ni espacio libre el grande no se recomienda", act.ui.sinNada!=="si", act.ui));
+     cs.push(chk("control: con consumo anotado, espacio y presupuesto el grande sí se recomienda", act.ui.conConsumo==="si", act.ui));
+     // reservas: cocinar respeta lo reservado y dice lo que faltó
+-    act.cocina = await pag.evaluate(()=>{ __alim({id:"qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __receta("qa-r300", "Plato QA 300", [{alim:"qa-k", g:300}]);
++    act.cocina = await pag.evaluate(()=>{ __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __receta("qa-r300", "Plato QA 300", [{alim:"qa-k", g:300}]);
+       S.despensa = [{id:"lot-r", alim:"qa-k", nombre:"Producto QA", cantidad:1000, unidad:"g", reservadoG:800, verificado:true, vence:null}]; guardar("alimentos","recetas","despensa");
+       const h = descuentaReceta(receta("qa-r300"), 1), l = S.despensa.find(x=>x.id==="lot-r");
+       return {queda: l ? gramosDespensa(l) : null, reservado: l ? l.reservadoG : null, faltan: (h && h.faltan) || null}; });
+diff --git a/qa/fase3/ronda5.mjs b/qa/fase3/ronda5.mjs
+index f74eebf..0b6bb66 100644
+--- a/qa/fase3/ronda5.mjs
++++ b/qa/fase3/ronda5.mjs
+@@ -70,7 +70,7 @@ window.__adulto = () => { Object.assign(S.perfil, {edad:30, sexo:"H", estatura:1
+ // Semana sintética: 7 almuerzos de 140 g de un producto a $20.000 el kg (1 envase de 1 kg = $20.000 de compra pendiente)
+ window.__semana20 = () => {
+   __adulto();
+-  __alim({id:"qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
++  __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
+   __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:140}]);
+   S.despensa = []; S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"]; S.prefs.sinLimite = false; S.prefs.presOrigen = null;
+   S.plan = {}; for(let d=0; d<7; d++) S.plan[d+"|Almuerzo"] = {rec:"qa-rk", porciones:1};
+@@ -214,7 +214,7 @@ const PRUEBAS = {
+     cs.push(chk("control: quitar «gluten» en un solo equipo se respeta en los dos (la unión es solo para cambios simultáneos)", act.quita.A.join()==="maní,mariscos" && act.quita.B.join()==="maní,mariscos", act.quita));
+     // (4) R4-03 plan sincronizado: A agrega alergia a la soya mientras B pone en su plan una receta con soya
+     await A.pag.evaluate(()=>{ __alim({id:"qa-soya", nombre:"Soya QA texturizada", cat:"Legumbres", kcal:330, prot:50, carb:30, gras:1}); __receta("qa-r-soya", "Guiso QA de soya", [{alim:"qa-soya", g:80}]);
+-      __alim({id:"qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:140}]); guardar("alimentos","recetas"); });
++      __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:140}]); guardar("alimentos","recetas"); });
+     await espera(400); await sync(A.pag); await sync(B.pag);
+     await A.pag.evaluate(()=>{ S.prefs.alergias = (S.prefs.alergias||[]).concat("soya"); guardar("prefs"); });
+     await B.pag.evaluate(()=>{ S.plan["2|Almuerzo"] = {rec:"qa-r-soya", porciones:1}; S.plan["3|Almuerzo"] = {rec:"qa-rk", porciones:1}; guardar("plan"); });
+diff --git a/qa/fase3/ronda6.mjs b/qa/fase3/ronda6.mjs
+index 9dc00d3..2d00d46 100644
+--- a/qa/fase3/ronda6.mjs
++++ b/qa/fase3/ronda6.mjs
+@@ -72,7 +72,7 @@ window.__adulto = () => { Object.assign(S.perfil, {edad:30, sexo:"H", estatura:1
+ // Semana sintética: 7 almuerzos de 140 g de un producto a $20.000 el kg (1 envase de 1 kg = $20.000 de compra pendiente)
+ window.__semana20 = () => {
+   __adulto();
+-  __alim({id:"qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
++  __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
+   __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:140}]);
+   S.despensa = []; S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"]; S.prefs.sinLimite = false; S.prefs.presOrigen = null;
+   S.plan = {}; for(let d=0; d<7; d++) S.plan[d+"|Almuerzo"] = {rec:"qa-rk", porciones:1};
+diff --git a/qa/fase3/ronda7.mjs b/qa/fase3/ronda7.mjs
+index d738370..853b3c0 100644
+--- a/qa/fase3/ronda7.mjs
++++ b/qa/fase3/ronda7.mjs
+@@ -68,7 +68,7 @@ window.__adulto = () => { Object.assign(S.perfil, {edad:30, sexo:"H", estatura:1
+ // Semana sintética: 7 almuerzos de 140 g de un producto a $20.000 el kg (1 envase de 1 kg = $20.000 de compra pendiente)
+ window.__semana20 = () => {
+   __adulto();
+-  __alim({id:"qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
++  __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
+   __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:140}]);
+   S.despensa = []; S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"]; S.prefs.sinLimite = false; S.prefs.presOrigen = null;
+   S.plan = {}; for(let d=0; d<7; d++) S.plan[d+"|Almuerzo"] = {rec:"qa-rk", porciones:1};
+@@ -283,7 +283,7 @@ const PRUEBAS = {
+   async "PLA-R7"(nav, base){
+     const cs = [], act = {};
+     const prep = ()=>{ __alim({id:"qa-mani", nombre:"Maní QA tostado", cat:"Frutos secos", kcal:580, prot:25, carb:16, gras:49, fib:8});
+-      __alim({id:"qa-sem", nombre:"Semillas de zapallo QA", cat:"Frutos secos", kcal:560, prot:30, carb:10, gras:45, fib:6});
++      __alim({id:"qa-sem", ref:"fdc:qa-sem", nombre:"Semillas de zapallo QA", cat:"Frutos secos", kcal:560, prot:30, carb:10, gras:45, fib:6});
+       __receta("qa-r-ens", "Ensalada QA crocante", [{alim:"qa-mani", g:30}]); __receta("qa-r-ens2", "Ensalada QA con maní", [{alim:"qa-mani", g:30}]);
+       S.prefs.franjas = ["Almuerzo"]; S.plan = {"2|Almuerzo": {rec:"qa-r-ens", porciones:1}, "3|Almuerzo": {rec:"qa-r-ens2", porciones:1}}; };
+     const E = await dosEquipos(nav, base, prep); const {A, B} = E;
+@@ -358,14 +358,14 @@ const PRUEBAS = {
+       const r = await compat(["maní"], {etiquetaOk:{alergias:["maní"], fecha:"2027-01-02"}}); act.limpia = r; return {ok: r.ok===true && r.entra===true && r.producto===null, det: r}; });
+     // R6-05: la tienda tiene un producto barato que NO cumple y uno más caro que sí; el más barato no puede elegirse
+     const compra = (alergias, soloMalo) => pag.evaluate(([al, soloMalo])=>{ S.prefs.alergias = al; guardar("prefs");
+-      __alim({id:"qa-av5", nombre:"Avena QA", cat:"Cereales", kcal:380, prot:13, ref:"qa:avena-r7"});
++      __alim({id:"qa-av5", nombre:"Avena QA", cat:"Cereales", kcal:380, prot:13, ref:"fdc:qa-avena-r7"});
+       __alim({id:"qa-av5-et", nombre:"Avena QA 500 g (etiqueta)", cat:"Cereales", kcal:380, prot:13, ref:"ean:7800000000128", etiquetaOk:{alergias:["maní"], fecha:"2027-01-02"}});
+       { const g = alimento("qa-av5-et"); if(typeof versionComposicion==="function") g.etiquetaOk.version = versionComposicion(g);   // 8.ª ronda (R7-02)
+         if(typeof equipoSync==="function") Object.assign(g.etiquetaOk, {alimento: g.id, ref: g.ref || "", equipo: equipoSync(), envase: 500});
+         /* 12.ª ronda (R11-02): la revisión se crea como el botón «Revisé el envase» (revisionEtiqueta, con la presentación revisada); una revisión hecha a mano sin presentación ya no vale para un envasado */
+         if(typeof revisionEtiqueta==="function" && typeof presentacionDe==="function"){ if(!presentacionDe(g)) g.envase = {cant: 500, u: "g"}; const f = g.etiquetaOk.fecha; g.etiquetaOk = Object.assign(revisionEtiqueta(g, g.etiquetaOk.alergias), {fecha: f}); } }   // 11.ª ronda (R10-02/R10-03): con su procedencia (equipo y producto) y el envase revisado, como la deja el botón «Revisé el envase»
+       S.precios = S.precios.filter(p=>p.alim!=="qa-av5").concat({id:"qa-p-av5", alim:"qa-av5", tienda:"Jumbo", tipo:"ref", precio:2500, cant:1, unidad:"kg", fecha:hoyISO(), origen:"superweb"});
+-      const it = (nombre, precio, ean) => ({tienda:"Jumbo", url:"https://www.jumbo.cl/"+ean+"/p", nombre, marca:"QA", precio, tam:500, u:"g", disp:1, al:"qa:avena-r7", ean, pk: precio*2});
++      const it = (nombre, precio, ean) => ({tienda:"Jumbo", url:"https://www.jumbo.cl/"+ean+"/p", nombre, marca:"QA", precio, tam:500, u:"g", disp:1, al:"fdc:qa-avena-r7", ean, pk: precio*2});
+       const items = [it("Avena QA con trozos de maní 500 g", 1000, "7800000000111")].concat(soloMalo ? [] : [it("Avena QA 500 g", 1500, "7800000000128")]);
+       SW = {items, tiendas:{Jumbo:{fecha:hoyISO()}}, generado:"qa"}; SW_ESTADO = "listo"; COMPRA_MEMO = null; if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
+       const o = opcionesCompra("qa-av5", 400).filter(x=>x.tienda==="Jumbo"); aplicaSuperWeb(alimento("qa-av5"));
+@@ -972,7 +972,13 @@ const PRUEBAS = {
+       const json = await L.pag.evaluate(()=>{ __adulto(); S.prefs.presupuesto = 45678; S.prefs.alergias = ["maní"]; S.registro = [{id:"qa-l1", fecha:hoyISO(), franja:"Almuerzo", nombre:"Registro QA L", nut:{kcal:321}}]; guardar("perfil","prefs","registro");
+         const d = {}; CLAVES.forEach(k=>{ d[k] = S[k]; }); return JSON.stringify({datos: d}); });
+       await L.ctx.close(); const M = await abre(nav, base); await M.pag.evaluate(()=>{ SUBVISTA = null; ir("perfil"); render(); });
+-      await M.pag.setInputFiles("#archivo-import", {name:"respaldo-qa.json", mimeType:"application/json", buffer: Buffer.from(json)}); if(await M.pag.locator("#cf-si").count()) await clic(M.pag, "#cf-si"); await M.pag.waitForTimeout(300);
++      await M.pag.setInputFiles("#archivo-import", {name:"respaldo-qa.json", mimeType:"application/json", buffer: Buffer.from(json)});
++      /* 13.ª ronda: el archivo se lee de forma asíncrona; antes, si la confirmación aparecía después de mirar UNA vez, no se
++         confirmaba y la prueba fallaba de forma intermitente con mucha carga. Se espera la confirmación (o la importación ya
++         aplicada) hasta 8 s; el esperado no cambia. */
++      for(let i = 0; i < 80; i++){ if(await M.pag.locator("#cf-si").count()){ await clic(M.pag, "#cf-si"); break; }
++        if(await M.pag.evaluate(()=>S.prefs.presupuesto===45678)) break; await M.pag.waitForTimeout(100); }
++      await M.pag.waitForTimeout(300);
+       await recarga(M.pag); act.L = await M.pag.evaluate(()=>({pres: S.prefs.presupuesto, alergias: S.prefs.alergias, reg: (S.registro||[]).filter(r=>r.id==="qa-l1").length}));
+       cs.push(chk("L · respaldo exportado e importado en un equipo nuevo (clic real) y tras recargar: presupuesto 45.678, alergia al maní y el registro siguen (la actualización del service worker se prueba en SW-R7)", act.L.pres===45678 && act.L.alergias.includes("maní") && act.L.reg===1, act.L));
+       await M.ctx.close(); }
+diff --git a/qa/fase3/ronda8.mjs b/qa/fase3/ronda8.mjs
+index d4d0511..92a752e 100644
+--- a/qa/fase3/ronda8.mjs
++++ b/qa/fase3/ronda8.mjs
+@@ -75,7 +75,7 @@ window.__adulto = () => { Object.assign(S.perfil, {edad:30, sexo:"H", estatura:1
+ // Semana sintética: 7 almuerzos de 140 g de un producto a $20.000 el kg (1 envase de 1 kg = $20.000 de compra pendiente)
+ window.__semana20 = () => {
+   __adulto();
+-  __alim({id:"qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
++  __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
+   __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:140}]);
+   S.despensa = []; S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"]; S.prefs.sinLimite = false; S.prefs.presOrigen = null;
+   S.plan = {}; for(let d=0; d<7; d++) S.plan[d+"|Almuerzo"] = {rec:"qa-rk", porciones:1};
+diff --git a/qa/fase3/ronda9.mjs b/qa/fase3/ronda9.mjs
+index e9cc1ab..7cc213e 100644
+--- a/qa/fase3/ronda9.mjs
++++ b/qa/fase3/ronda9.mjs
+@@ -74,7 +74,7 @@ window.__adulto = () => { Object.assign(S.perfil, {edad:30, sexo:"H", estatura:1
+ // Semana sintética: 7 almuerzos de 140 g de un producto a $20.000 el kg (1 envase de 1 kg = $20.000 de compra pendiente)
+ window.__semana20 = () => {
+   __adulto();
+-  __alim({id:"qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
++  __alim({id:"qa-k", ref:"fdc:qa-k", nombre:"Producto QA con precio", cat:"Cereales", kcal:360, prot:12, carb:70, gras:2, fib:3}); __precio("qa-k", 20000, 1);
+   __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:140}]);
+   S.despensa = []; S.compras = {marcados:[], quitados:[]}; S.prefs.franjas = ["Almuerzo"]; S.prefs.sinLimite = false; S.prefs.presOrigen = null;
+   S.plan = {}; for(let d=0; d<7; d++) S.plan[d+"|Almuerzo"] = {rec:"qa-rk", porciones:1};
+diff --git a/tests/test_db.py b/tests/test_db.py
+index 2c23b34..5f169bc 100644
+--- a/tests/test_db.py
++++ b/tests/test_db.py
+@@ -137,7 +137,10 @@ ODEPA_HEADER = ('"Anio","Mes","Semana","Fecha inicio","Fecha termino","ID region
+ def _globales_seguridad(html):
+     """12.ª ronda (R11-06): la regla de «envasado» del bloque del planificador usa constantes globales de la app (PROCESADO,
+     PROCESO_EXTRA, CAT_PROCESADA) y el reparto por integrante usa miembrosHogar(); se toman tal cual del HTML (no son stubs)."""
+-    pref = ("const PROCESADO =", "const PROCESO_EXTRA =", "const CAT_PROCESADA =", "function miembrosHogar(){")
++    # 13.ª ronda (R12-02): la clasificación de composición usa también PALABRAS_CANTIDAD (palabras neutras de cantidad)
++    # 13.ª ronda (R12-08): la regla de proceso es una sola, por palabra (palabraProceso / muestraProceso), para lo manual y la tienda
++    pref = ("const PROCESADO =", "const PROCESO_EXTRA =", "const CAT_PROCESADA =", "const PALABRAS_CANTIDAD =", "function miembrosHogar(){",
++            "let PROC_PAL =", "const palabraProceso =", "const muestraProceso =")
+     lineas = html.splitlines()   # en versiones anteriores (4bcb714) alguna no existe: se omite
+     return "\n".join(l for l in (next((l for l in lineas if l.startswith(x)), None) for x in pref) if l) + "\n"
+ 
+@@ -527,7 +530,11 @@ console.log(JSON.stringify({a, igual: JSON.stringify(a.plan)===JSON.stringify(b.
+     sobras = {k: s for k, s in plan.items() if s.get("sobraDe") is not None}
+     assert {k.split("|")[0] for k in sobras} == {"1", "3", "5"}                    # martes, jueves y sábado comen sobras
+     assert all(plan[f'{s["sobraDe"]}|{k.split("|")[1]}']["rec"] == s["rec"] for k, s in sobras.items())
+-    assert res["descartes"] == {"contiene maní": 2, "necesita horno": 1}
++    # 13.ª ronda (R12-02): «Mantequilla de maní» anotada a mano (sin ingredientes) es además de composición DESCONOCIDA: las 2
++    # recetas con maní suman ese motivo; los demás descartes no cambian.
++    desc = {k: v for k, v in res["descartes"].items() if k.startswith("composición desconocida (Mantequilla de maní)")}
++    assert {k: v for k, v in res["descartes"].items() if k not in desc} == {"contiene maní": 2, "necesita horno": 1}
++    assert list(desc.values()) == [2]
+     assert r["aprov"][0] <= r["aprov"][1]                                          # §22: menos ingredientes distintos
+     assert all(x.startswith(("desayuno", "plato")) and "pollo" not in x for x in r["veg"]) and \
+         not set(r["veg"]) & {"plato0", "plato3", "plato6"}                         # vegetariana: sin recetas con pollo
+@@ -1524,7 +1531,9 @@ const sinTildes = t => String(t==null?"":t).toLowerCase().normalize("NFD").repla
+ const S = {prefs:{alergias:[], equipos:["Horno"]}};
+ """ + _globales_seguridad(html) + next(l for l in html.splitlines() if l.startswith("const n = v =>")) + "\n" + tr("const ALERGENO_PAL", "const CARNE_PAL") + "const ESTILO_EXCLUYE = {};" + tr("const EQUIPO_PASOS", "function porcionesHogar") + tr("function hashTxt(t){", "function equipoSync(){") + """
+ const A = {}; let nA = 0;   // 12.ª ronda: el contador ya no se llama «n» (la regla de presentación usa n() de la app)
+-const rec = (nombre, ...ing) => ({nombre, pasos:[], ing: ing.map(x=>{ const id = "a"+(nA++); A[id] = typeof x === "string" ? {nombre:x} : x; return {alim:id}; })});
++// 13.ª ronda (R12-02): un nombre de tabla («Plátanos, crudo», «Abadejo de Alaska, crudo») es un alimento de TABLA de composición:
++// lleva su referencia (fdc:). Sin ella, sin categoría ni ingredientes, la app lo trata ahora como composición desconocida.
++const rec = (nombre, ...ing) => ({nombre, pasos:[], ing: ing.map(x=>{ const id = "a"+(nA++); A[id] = typeof x === "string" ? {nombre:x, ref:"fdc:"+id} : x; return {alim:id}; })});
+ const prueba = (al, r) => { S.prefs.alergias = [al]; return compatibilidad(r, id=>A[id]); };
+ const casos = {
+   pescado: prueba("pescado", rec("Pescado al horno", "Abadejo de Alaska, crudo")).ok,

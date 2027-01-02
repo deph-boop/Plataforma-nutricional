@@ -12,6 +12,7 @@ import csv
 import json
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent)); import datos_app  # noqa: E402  (7.ª ronda: datos en app/datos/incrustados.js)
 
 MARCA = "window.__DATOS="
 CAMPOS = [("k", "kcal"), ("p", "proteina_g"), ("h", "carbohidratos_g"), ("g", "grasa_g"), ("fi", "fibra_g"), ("s", "sodio_mg")]
@@ -19,7 +20,7 @@ MOMENTO = {"desayuno": "Desayuno", "almuerzo": "Almuerzo", "cena": "Cena", "cola
 
 
 def main(html, salida, solo_fitness):
-    s = open(html, encoding="utf-8").read()
+    s = datos_app.archivo_datos(html).read_text(encoding="utf-8")
     i = s.index(MARCA) + len(MARCA)
     datos, _ = json.JSONDecoder().raw_decode(s, i)
     lista = datos.get("catalogo.json") or json.loads((Path(html).resolve().parent / "datos" / "catalogo.json").read_text(encoding="utf-8"))

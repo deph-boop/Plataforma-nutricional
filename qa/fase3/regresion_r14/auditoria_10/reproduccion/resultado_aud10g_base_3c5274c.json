@@ -1,0 +1,963 @@
+{
+ "ronda": 14,
+ "auditoria": "auditoría independiente de la ronda 13 del PR #4 (1ca00aa + 5f4ea17), R13-AUD-01 … R13-AUD-10",
+ "app": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/r21/base/app",
+ "app_es_repo": false,
+ "html_sha256": "13e8e3a2be718dbc47c4c5930c273bde051350b8fd041bbf34c447f1b401d87a",
+ "html_bytes": 1178996,
+ "sw_sha256": "d1b701eb89070ceeac89e47e522af5704a5e48c59e2851bc543c73c6b212c407",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "13e8e3a2be718dbc47c4c5930c273bde051350b8fd041bbf34c447f1b401d87a"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  }
+ ],
+ "commit_repo": "7c7322319259cb4b4ede44c9457bef2e903a8665",
+ "html_igual_a_commit": false,
+ "worker": {
+  "archivo": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/r21/base/worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "copia externa (ver archivo)"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda14.mjs",
+   "sha256": "d65da3f6ba25c686e1ab66d29405ebc46a9baf13eed8cbacf351286a3f8644b9"
+  },
+  {
+   "archivo": "qa/fase3/r14/01_seguridad.mjs",
+   "sha256": "813e420f34fb1db97c2a2b4b57a91f068e76def45819e302dab5b58b9c40555e"
+  },
+  {
+   "archivo": "qa/fase3/r14/02_alcance.mjs",
+   "sha256": "afba8537cda9fb085a93c174a7f61a6ec4cf59fdfd71149d20a243369bd18afc"
+  },
+  {
+   "archivo": "qa/fase3/r14/03_inventario.mjs",
+   "sha256": "e8d519379c03a67cc51837fdbbdaeea22551be1032367be496f7b46d9b1b9e12"
+  },
+  {
+   "archivo": "qa/fase3/r14/04_planificador.mjs",
+   "sha256": "0c0741b5c0bb41f85c9af29d65e20e2d685e33403208054f85e87db3635cce08"
+  },
+  {
+   "archivo": "qa/fase3/r14/05_persistencia.mjs",
+   "sha256": "b8d4182b7e347bbb1b864777bd0696c3bc19e71c7aa983005dcbc6a60869f04f"
+  },
+  {
+   "archivo": "qa/fase3/r14/06_textos.mjs",
+   "sha256": "f5f707f403fa870de4435774c04f5be9e142ce1d7d6d9e1c3c4d53272f110562"
+  },
+  {
+   "archivo": "qa/fase3/r14/07_auditoria.mjs",
+   "sha256": "d5de44034eaf9c75e0080d47ed6cd2c5321d06d47bd86e22ef67bf07a2432484"
+  },
+  {
+   "archivo": "qa/fase3/r14/08_auditoria2.mjs",
+   "sha256": "36a1923467c79680c5c3b171060d27e0168bbc3e1917ad6d15ec4aef2ccd8e92"
+  },
+  {
+   "archivo": "qa/fase3/r14/09_auditoria3.mjs",
+   "sha256": "2a7a5e36e7842ff634615c57cf006815e0292e587a69caa55e3879bec658c940"
+  },
+  {
+   "archivo": "qa/fase3/r14/10_auditoria4.mjs",
+   "sha256": "ba147d0b85d6bf36aac9d65e307335100b716d1a3d49be67fc22a376ea1e5882"
+  },
+  {
+   "archivo": "qa/fase3/r14/11_auditoria5.mjs",
+   "sha256": "7c2f64becdd79a1809add0d244301bf0500ceb4e4f15bd3fb749bd9ac86cd400"
+  },
+  {
+   "archivo": "qa/fase3/r14/12_auditoria6.mjs",
+   "sha256": "331b9aad26cadd8b05f0f96ba2e875f0c9850a65bd3f999f7c747e2eda3eecc9"
+  },
+  {
+   "archivo": "qa/fase3/r14/13_auditoria6d.mjs",
+   "sha256": "92dd0283aa66a016c72b111e48e9ce07c581e99bee897d38ddbe4ca31522dcbb"
+  },
+  {
+   "archivo": "qa/fase3/r14/14_auditoria6f.mjs",
+   "sha256": "9e9ebe93976536134f3565b4f32f4165c75ef79b6345fa4ef92e5619824a19b1"
+  },
+  {
+   "archivo": "qa/fase3/r14/15_auditoria6g.mjs",
+   "sha256": "dadbabd799453fdbbb85db08043585c96de9aa3e318bb361127189bb0a728236"
+  },
+  {
+   "archivo": "qa/fase3/r14/16_auditoria6h.mjs",
+   "sha256": "c3c7be704459673cddf027ebc474ced1e7be01bc8f80e296321455a67098e236"
+  },
+  {
+   "archivo": "qa/fase3/r14/17_auditoria7a.mjs",
+   "sha256": "6094bdcae822dba0c8f48e8fdfde881f3e61734eeb47ee38a9e8f811182c5b53"
+  },
+  {
+   "archivo": "qa/fase3/r14/18_auditoria7bc.mjs",
+   "sha256": "a89e573cb7135580f302b252298e3990a031db6f8988b7ee1fc882ce7d52ae4f"
+  },
+  {
+   "archivo": "qa/fase3/r14/19_auditoria7fg.mjs",
+   "sha256": "bfc2122e024e0509cd58130140fb8009f6f34e468f26da487e815e7676c78d28"
+  },
+  {
+   "archivo": "qa/fase3/r14/20_auditoria7d.mjs",
+   "sha256": "38210f54516dcf34f091043c5a2bc967dd9e08662cf8c8552a459819ed03eda6"
+  },
+  {
+   "archivo": "qa/fase3/r14/21_auditoria9a.mjs",
+   "sha256": "d7620a1327f9655f573e6505aece7e368947f89572ab4f31d6729bbbba79a74f"
+  },
+  {
+   "archivo": "qa/fase3/r14/22_auditoria9b.mjs",
+   "sha256": "6d821e2637804e8af3afd218ea5d3b5fa1f6c77175b2a646c42cf27adcf58b1e"
+  },
+  {
+   "archivo": "qa/fase3/r14/23_auditoria9c.mjs",
+   "sha256": "e05f56b34c2d5fd9ac271f935fbf24cb0a87b05866ac66adde6d9523fbf1dea0"
+  },
+  {
+   "archivo": "qa/fase3/r14/24_auditoria9d.mjs",
+   "sha256": "4cd257b9e066475d5be0643cdf2a968537d046b5f21cce1546f318f0d54b1a5c"
+  },
+  {
+   "archivo": "qa/fase3/r14/25_auditoria9e.mjs",
+   "sha256": "02e49ac819425a04f7d74d1bc29199423c885c14bd9ca72b1644d6a69b743830"
+  },
+  {
+   "archivo": "qa/fase3/r14/26_auditoria10a.mjs",
+   "sha256": "3fb552f58ff10a8135cdb29c59c09b91321f9a60ddb4a058b09be2ebf5a9c261"
+  },
+  {
+   "archivo": "qa/fase3/r14/27_auditoria10b.mjs",
+   "sha256": "3ed305bb348f4abda344c8b7bba1c1597629c694087e70ce997dc2fff9a0a0e4"
+  },
+  {
+   "archivo": "qa/fase3/r14/28_auditoria10c.mjs",
+   "sha256": "6987ee2b71bfd66255d61a60f2b27fb583c5129218f6b18ba0edbaa73163f08a"
+  },
+  {
+   "archivo": "qa/fase3/r14/29_auditoria10d.mjs",
+   "sha256": "15eeab2e3082e447192c28b626f404a8a1a689be15241edaeab16e38d32a966c"
+  },
+  {
+   "archivo": "qa/fase3/r14/30_auditoria10e.mjs",
+   "sha256": "f08802225cab251cc59f81d1c0a3486aeb45396a8d923b8b9dfa105ee4432126"
+  },
+  {
+   "archivo": "qa/fase3/r14/31_auditoria10f.mjs",
+   "sha256": "1e3f9fc9613a584f77bf12362802bf175c051ea3c89aac5a43056d6fe6414895"
+  },
+  {
+   "archivo": "qa/fase3/r14/32_auditoria10g.mjs",
+   "sha256": "e171f92a6e065b9152270f4dc5cdb0840c630b43e7dbaa4ba32aacfc828c5a9a"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5796",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-29T21:30:37.783Z",
+  "fin": "2026-12-29T21:30:57.411Z"
+ },
+ "resumen": {
+  "FAIL": 1
+ },
+ "comprobaciones": {
+  "total": 15,
+  "PASS": 9,
+  "FAIL": 6
+ },
+ "grupos": [
+  {
+   "id": "AUD10G-R14",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "AUD10G.15a (R21-AUD-15, caso del auditor) lunes 4 de enero de 2027: comida de 100 g de arroz el lunes, lote de 100 g que vence el domingo 10, envase de reposición $500: compra $0. La pestaña queda dormida hasta el lunes 11 (otra semana: la comida del lunes es el 11 y el lote venció). Esperado: $500 en la compra estimada, en la lista dibujada y en el cálculo nuevo tras recargar",
+     "ok": true,
+     "detalle": {
+      "nombre": "15a",
+      "d0": "2027-01-04",
+      "c0": {
+       "total": 0,
+       "pendiente": 0,
+       "sinPrecio": 0
+      },
+      "d1": "2027-01-11",
+      "c1": {
+       "total": 500,
+       "pendiente": 500,
+       "sinPrecio": 0
+      },
+      "v1": {
+       "lista": 500,
+       "tLista": "Lista de compras Mi semana 1 productos por comprar · comprando cada cosa donde sale más barato: $500 de $80.000 Pagado más pendiente dentro de tu máximo · te quedan $79.500 Máximo de la semana $80.000",
+       "compra": 500,
+       "finCompra": {
+        "minimo": 500,
+        "exacto": true,
+        "desconocidos": 0,
+        "cobertura": null,
+        "excesoMin": 0,
+        "saldoMax": 79500,
+        "estado": "dentro"
+       },
+       "hoy": "2027-01-11",
+       "FECHA": "2027-01-11"
+      },
+      "oraculo": {
+       "total": 500,
+       "pendiente": 500,
+       "sinPrecio": 0
+      },
+      "vence": "2027-01-10",
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10G.15h (R21-AUD-15, sin aviso de «despertar») lo mismo que 15a, pero la primera consulta del lunes 11 llega SIN que la pantalla se vuelva a dibujar (la pestaña siguió a la vista y nada avisó del cambio de día: un temporizador o un botón de otra ventana pide la compra). Esperado: $500, igual que el cálculo nuevo tras recargar",
+     "ok": false,
+     "detalle": {
+      "c0": {
+       "total": 0,
+       "pendiente": 0,
+       "sinPrecio": 0
+      },
+      "d1": "2027-01-11",
+      "c1": {
+       "total": 0,
+       "pendiente": 0,
+       "sinPrecio": 0
+      },
+      "oraculo": {
+       "total": 500,
+       "pendiente": 500,
+       "sinPrecio": 0
+      }
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD10G.15b (R21-AUD-15, cambio de mes) domingo 31 de enero: comida del domingo, lote que vence el 31: $0. Despierta el lunes 1 de febrero (semana nueva: la comida del domingo es el 7 de febrero). Esperado: $500 (memoria y cálculo nuevo)",
+     "ok": true,
+     "detalle": {
+      "nombre": "15b",
+      "d0": "2027-01-31",
+      "c0": {
+       "total": 0,
+       "pendiente": 0,
+       "sinPrecio": 0
+      },
+      "d1": "2027-02-01",
+      "c1": {
+       "total": 500,
+       "pendiente": 500,
+       "sinPrecio": 0
+      },
+      "v1": {
+       "lista": 500,
+       "tLista": "Lista de compras Mi semana 1 productos por comprar · comprando cada cosa donde sale más barato: $500 de $80.000 Pagado más pendiente dentro de tu máximo · te quedan $79.500 Máximo de la semana $80.000",
+       "compra": 500,
+       "finCompra": {
+        "minimo": 500,
+        "exacto": true,
+        "desconocidos": 0,
+        "cobertura": null,
+        "excesoMin": 0,
+        "saldoMax": 79500,
+        "estado": "dentro"
+       },
+       "hoy": "2027-02-01",
+       "FECHA": "2027-02-01"
+      },
+      "oraculo": {
+       "total": 500,
+       "pendiente": 500,
+       "sinPrecio": 0
+      },
+      "vence": "2027-01-31",
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10G.15c (R21-AUD-15, cambio de hora de Chile) domingo 4 de abril de 2027 a las 23:30 (el día tuvo 25 horas): comida del domingo, lote que vence el 4: $0 (sigue siendo domingo aunque pasaron más de 24 horas desde la medianoche). A las 00:30 del lunes 5 (semana nueva): $500",
+     "ok": true,
+     "detalle": {
+      "nombre": "15c",
+      "d0": "2027-04-04",
+      "c0": {
+       "total": 0,
+       "pendiente": 0,
+       "sinPrecio": 0
+      },
+      "d1": "2027-04-05",
+      "c1": {
+       "total": 500,
+       "pendiente": 500,
+       "sinPrecio": 0
+      },
+      "v1": {
+       "lista": 500,
+       "tLista": "Lista de compras Mi semana 1 productos por comprar · comprando cada cosa donde sale más barato: $500 de $80.000 Pagado más pendiente dentro de tu máximo · te quedan $79.500 Máximo de la semana $80.000",
+       "compra": 500,
+       "finCompra": {
+        "minimo": 500,
+        "exacto": true,
+        "desconocidos": 0,
+        "cobertura": null,
+        "excesoMin": 0,
+        "saldoMax": 79500,
+        "estado": "dentro"
+       },
+       "hoy": "2027-04-05",
+       "FECHA": "2027-04-05"
+      },
+      "oraculo": {
+       "total": 500,
+       "pendiente": 500,
+       "sinPrecio": 0
+      },
+      "vence": "2027-04-04",
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10G.15d (R21-AUD-15, el diario mira otro día) lunes 4 de enero, lote que vence el 10, comida del lunes: con el diario en «hoy» $0; la persona va al lunes 11 con «Siguiente ›» (la semana que mira es la del 11): $500; vuelve a hoy: $0. ",
+     "ok": false,
+     "detalle": {
+      "c0": 0,
+      "fecha1": "2027-01-11",
+      "c1": 0,
+      "fecha2": "2027-01-04",
+      "c2": 0
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD10G.15e (R21-AUD-15, cambio remoto) dos pestañas el lunes 4; el lote sirve ($0); la otra pestaña marca el lote como agotado (cantidad 0). Esperado: la primera muestra $500 sin recargar",
+     "ok": true,
+     "detalle": {
+      "c0": {
+       "total": 0,
+       "pendiente": 0,
+       "sinPrecio": 0
+      },
+      "c1": {
+       "total": 500,
+       "pendiente": 500,
+       "sinPrecio": 0
+      },
+      "cant": 0
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10G.15f (R21-AUD-15, control) lote CONGELADO sin fecha de vencimiento: $0 el lunes 4 y $0 al despertar el lunes 11 (no se le inventa una fecha de vencimiento; sigue sin fecha)",
+     "ok": true,
+     "detalle": {
+      "nombre": "15f",
+      "d0": "2027-01-04",
+      "c0": {
+       "total": 0,
+       "pendiente": 0,
+       "sinPrecio": 0
+      },
+      "d1": "2027-01-11",
+      "c1": {
+       "total": 0,
+       "pendiente": 0,
+       "sinPrecio": 0
+      },
+      "v1": {
+       "lista": 0,
+       "tLista": "Lista de compras Mi semana 0 productos por comprar · 1 ya en casa · comprando cada cosa donde sale más barato: $0 de $80.000 Pagado más pendiente dentro de tu máximo · te quedan $80.000 Máximo de la s",
+       "compra": 0,
+       "finCompra": {
+        "minimo": 0,
+        "exacto": true,
+        "desconocidos": 0,
+        "cobertura": null,
+        "excesoMin": 0,
+        "saldoMax": 80000,
+        "estado": "dentro"
+       },
+       "hoy": "2027-01-11",
+       "FECHA": "2027-01-11"
+      },
+      "oraculo": {
+       "total": 0,
+       "pendiente": 0,
+       "sinPrecio": 0
+      },
+      "vence": null,
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10G.15g (R21-AUD-15, control) mismo estado y mismo día: la segunda consulta usa la memoria (el mismo resultado, sin recalcular); el martes 5 a mediodía (misma semana, lote vigente) sigue en $0",
+     "ok": true,
+     "detalle": {
+      "a": {
+       "mismo": true,
+       "total": 0
+      },
+      "b": {
+       "total": 0,
+       "pendiente": 0,
+       "sinPrecio": 0
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10G.16a (R21-AUD-16) el formulario «Agregar lo que comí» se abre el lunes 4 de enero a las 23:58 con el diario en «hoy»; se guarda a las 00:05 del martes 5 sin elegir fecha. Esperado: no se guarda en silencio con el día 4: se pregunta (o muestra) antes; al elegir «hoy» queda UN registro del martes 5, también tras recargar",
+     "ok": false,
+     "detalle": {
+      "a": {
+       "ok": true,
+       "FECHA": "2027-01-04"
+      },
+      "r1": [
+       "2027-01-04"
+      ],
+      "m1": null,
+      "eligio": false,
+      "r2": [
+       "2027-01-04"
+      ],
+      "m2": null,
+      "r3": [
+       "2027-01-04"
+      ],
+      "hoy": "2027-01-05",
+      "errores": []
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD10G.16b (R21-AUD-16, fin de año) se abre el jueves 31 de diciembre de 2026 a las 23:58 en «hoy» y se guarda el 1 de enero de 2027 a las 00:05; la persona elige el día en que lo abrió. Esperado: UN registro del 31 de diciembre (lo eligió ella), sin duplicar",
+     "ok": false,
+     "detalle": {
+      "a": {
+       "ok": true,
+       "FECHA": "2026-12-31"
+      },
+      "r1": [
+       "2026-12-31"
+      ],
+      "m1": null,
+      "eligio": false,
+      "r2": [
+       "2026-12-31"
+      ],
+      "m2": null,
+      "r3": [
+       "2026-12-31"
+      ],
+      "hoy": "2027-01-01",
+      "errores": []
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD10G.16c (R21-AUD-16, control: fecha ELEGIDA) la persona fue al sábado 2 de enero con «‹ Anterior» (dos veces) y abre el formulario el lunes 4 a las 23:58; guarda a las 00:05 del 5. Esperado: UN registro del sábado 2, sin preguntar",
+     "ok": true,
+     "detalle": {
+      "a": {
+       "ok": true,
+       "FECHA": "2027-01-02"
+      },
+      "r1": [
+       "2027-01-02"
+      ],
+      "m1": null,
+      "eligio": null,
+      "r2": [
+       "2027-01-02"
+      ],
+      "m2": null,
+      "r3": [
+       "2027-01-02"
+      ],
+      "hoy": "2027-01-05",
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10G.16d (R21-AUD-16, cambio de hora de Chile) se abre el sábado 3 de abril de 2027 a las 23:58 (UTC-3) y se guarda 7 minutos después: el reloj volvió a las 23:05 (UTC-4) y SIGUE siendo sábado 3. Esperado: UN registro del sábado 3, sin preguntar",
+     "ok": true,
+     "detalle": {
+      "a": {
+       "ok": true,
+       "FECHA": "2027-04-03"
+      },
+      "r1": [
+       "2027-04-03"
+      ],
+      "m1": null,
+      "eligio": null,
+      "r2": [
+       "2027-04-03"
+      ],
+      "m2": null,
+      "r3": [
+       "2027-04-03"
+      ],
+      "hoy": "2027-04-03",
+      "errores": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10G.16e (R21-AUD-16, gasto con la fecha a la vista) «Anotar gasto» se abre el domingo 31 de enero a las 23:58 en «hoy» (fecha 31-01 en el campo) y se guarda a las 00:05 del 1 de febrero sin tocar la fecha. Esperado: no se guarda en silencio: se pregunta; al elegir el 31, UN pago del 31 de enero que cuenta en enero y no en febrero",
+     "ok": false,
+     "detalle": {
+      "a": {
+       "ok": true,
+       "campo": "2027-01-31"
+      },
+      "g1": [
+       "2027-01-31"
+      ],
+      "m1": null,
+      "eligio": false,
+      "g2": [
+       "2027-01-31"
+      ],
+      "meses": {
+       "ene": 4500,
+       "feb": 0
+      }
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD10G.16f (R21-AUD-16, pago vs consumo, sin medianoche) domingo 31 de enero a las 22:30 (01:30 del 1 de febrero en UTC) se anota un pago de $3.000 con la fecha que propone el formulario; el lunes 1 de febrero se anota un consumo. Esperado: el pago es del 31 de enero y cuenta en enero ($3.000), no en febrero ($0); el consumo es del 1 de febrero y no cambia el mes del pago",
+     "ok": true,
+     "detalle": {
+      "a": {
+       "campo": "2027-01-31",
+       "pagos": [
+        "2027-01-31"
+       ]
+      },
+      "c": {
+       "ok": true,
+       "FECHA": "2027-02-01"
+      },
+      "r": {
+       "reg": [
+        "2027-02-01"
+       ],
+       "pagos": [
+        "2027-01-31"
+       ],
+       "ene": 3000,
+       "feb": 0
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD10G.16g (R21-AUD-16, pantalla del diario que quedó en «Hoy») el diario se dibuja el lunes 4 a las 23:58 («Hoy»); a las 00:05 del martes 5, sin recargar ni volver a la pestaña, se toca «Agregar lo que comí». Esperado: lo que se anote no queda en silencio en el lunes 4 (la pantalla pasa a hoy o se pregunta); al guardar queda UN registro del martes 5",
+     "ok": false,
+     "detalle": {
+      "a": {
+       "abierto": true,
+       "FECHA": "2027-01-04"
+      },
+      "r1": [
+       "2027-01-04"
+      ],
+      "r2": [
+       "2027-01-04"
+      ]
+     },
+     "clase": "FAIL"
+    }
+   ],
+   "actual": {
+    "15a": {
+     "nombre": "15a",
+     "d0": "2027-01-04",
+     "c0": {
+      "total": 0,
+      "pendiente": 0,
+      "sinPrecio": 0
+     },
+     "d1": "2027-01-11",
+     "c1": {
+      "total": 500,
+      "pendiente": 500,
+      "sinPrecio": 0
+     },
+     "v1": {
+      "lista": 500,
+      "tLista": "Lista de compras Mi semana 1 productos por comprar · comprando cada cosa donde sale más barato: $500 de $80.000 Pagado más pendiente dentro de tu máximo · te quedan $79.500 Máximo de la semana $80.000",
+      "compra": 500,
+      "finCompra": {
+       "minimo": 500,
+       "exacto": true,
+       "desconocidos": 0,
+       "cobertura": null,
+       "excesoMin": 0,
+       "saldoMax": 79500,
+       "estado": "dentro"
+      },
+      "hoy": "2027-01-11",
+      "FECHA": "2027-01-11"
+     },
+     "oraculo": {
+      "total": 500,
+      "pendiente": 500,
+      "sinPrecio": 0
+     },
+     "vence": "2027-01-10",
+     "errores": []
+    },
+    "15h": {
+     "c0": {
+      "total": 0,
+      "pendiente": 0,
+      "sinPrecio": 0
+     },
+     "d1": "2027-01-11",
+     "c1": {
+      "total": 0,
+      "pendiente": 0,
+      "sinPrecio": 0
+     },
+     "oraculo": {
+      "total": 500,
+      "pendiente": 500,
+      "sinPrecio": 0
+     }
+    },
+    "15b": {
+     "nombre": "15b",
+     "d0": "2027-01-31",
+     "c0": {
+      "total": 0,
+      "pendiente": 0,
+      "sinPrecio": 0
+     },
+     "d1": "2027-02-01",
+     "c1": {
+      "total": 500,
+      "pendiente": 500,
+      "sinPrecio": 0
+     },
+     "v1": {
+      "lista": 500,
+      "tLista": "Lista de compras Mi semana 1 productos por comprar · comprando cada cosa donde sale más barato: $500 de $80.000 Pagado más pendiente dentro de tu máximo · te quedan $79.500 Máximo de la semana $80.000",
+      "compra": 500,
+      "finCompra": {
+       "minimo": 500,
+       "exacto": true,
+       "desconocidos": 0,
+       "cobertura": null,
+       "excesoMin": 0,
+       "saldoMax": 79500,
+       "estado": "dentro"
+      },
+      "hoy": "2027-02-01",
+      "FECHA": "2027-02-01"
+     },
+     "oraculo": {
+      "total": 500,
+      "pendiente": 500,
+      "sinPrecio": 0
+     },
+     "vence": "2027-01-31",
+     "errores": []
+    },
+    "15c": {
+     "nombre": "15c",
+     "d0": "2027-04-04",
+     "c0": {
+      "total": 0,
+      "pendiente": 0,
+      "sinPrecio": 0
+     },
+     "d1": "2027-04-05",
+     "c1": {
+      "total": 500,
+      "pendiente": 500,
+      "sinPrecio": 0
+     },
+     "v1": {
+      "lista": 500,
+      "tLista": "Lista de compras Mi semana 1 productos por comprar · comprando cada cosa donde sale más barato: $500 de $80.000 Pagado más pendiente dentro de tu máximo · te quedan $79.500 Máximo de la semana $80.000",
+      "compra": 500,
+      "finCompra": {
+       "minimo": 500,
+       "exacto": true,
+       "desconocidos": 0,
+       "cobertura": null,
+       "excesoMin": 0,
+       "saldoMax": 79500,
+       "estado": "dentro"
+      },
+      "hoy": "2027-04-05",
+      "FECHA": "2027-04-05"
+     },
+     "oraculo": {
+      "total": 500,
+      "pendiente": 500,
+      "sinPrecio": 0
+     },
+     "vence": "2027-04-04",
+     "errores": []
+    },
+    "15d": {
+     "c0": 0,
+     "fecha1": "2027-01-11",
+     "c1": 0,
+     "fecha2": "2027-01-04",
+     "c2": 0
+    },
+    "15e": {
+     "c0": {
+      "total": 0,
+      "pendiente": 0,
+      "sinPrecio": 0
+     },
+     "c1": {
+      "total": 500,
+      "pendiente": 500,
+      "sinPrecio": 0
+     },
+     "cant": 0
+    },
+    "15f": {
+     "nombre": "15f",
+     "d0": "2027-01-04",
+     "c0": {
+      "total": 0,
+      "pendiente": 0,
+      "sinPrecio": 0
+     },
+     "d1": "2027-01-11",
+     "c1": {
+      "total": 0,
+      "pendiente": 0,
+      "sinPrecio": 0
+     },
+     "v1": {
+      "lista": 0,
+      "tLista": "Lista de compras Mi semana 0 productos por comprar · 1 ya en casa · comprando cada cosa donde sale más barato: $0 de $80.000 Pagado más pendiente dentro de tu máximo · te quedan $80.000 Máximo de la s",
+      "compra": 0,
+      "finCompra": {
+       "minimo": 0,
+       "exacto": true,
+       "desconocidos": 0,
+       "cobertura": null,
+       "excesoMin": 0,
+       "saldoMax": 80000,
+       "estado": "dentro"
+      },
+      "hoy": "2027-01-11",
+      "FECHA": "2027-01-11"
+     },
+     "oraculo": {
+      "total": 0,
+      "pendiente": 0,
+      "sinPrecio": 0
+     },
+     "vence": null,
+     "errores": []
+    },
+    "15g": {
+     "a": {
+      "mismo": true,
+      "total": 0
+     },
+     "b": {
+      "total": 0,
+      "pendiente": 0,
+      "sinPrecio": 0
+     }
+    },
+    "16a": {
+     "a": {
+      "ok": true,
+      "FECHA": "2027-01-04"
+     },
+     "r1": [
+      "2027-01-04"
+     ],
+     "m1": null,
+     "eligio": false,
+     "r2": [
+      "2027-01-04"
+     ],
+     "m2": null,
+     "r3": [
+      "2027-01-04"
+     ],
+     "hoy": "2027-01-05",
+     "errores": []
+    },
+    "16b": {
+     "a": {
+      "ok": true,
+      "FECHA": "2026-12-31"
+     },
+     "r1": [
+      "2026-12-31"
+     ],
+     "m1": null,
+     "eligio": false,
+     "r2": [
+      "2026-12-31"
+     ],
+     "m2": null,
+     "r3": [
+      "2026-12-31"
+     ],
+     "hoy": "2027-01-01",
+     "errores": []
+    },
+    "16c": {
+     "a": {
+      "ok": true,
+      "FECHA": "2027-01-02"
+     },
+     "r1": [
+      "2027-01-02"
+     ],
+     "m1": null,
+     "eligio": null,
+     "r2": [
+      "2027-01-02"
+     ],
+     "m2": null,
+     "r3": [
+      "2027-01-02"
+     ],
+     "hoy": "2027-01-05",
+     "errores": []
+    },
+    "16d": {
+     "a": {
+      "ok": true,
+      "FECHA": "2027-04-03"
+     },
+     "r1": [
+      "2027-04-03"
+     ],
+     "m1": null,
+     "eligio": null,
+     "r2": [
+      "2027-04-03"
+     ],
+     "m2": null,
+     "r3": [
+      "2027-04-03"
+     ],
+     "hoy": "2027-04-03",
+     "errores": []
+    },
+    "16e": {
+     "a": {
+      "ok": true,
+      "campo": "2027-01-31"
+     },
+     "g1": [
+      "2027-01-31"
+     ],
+     "m1": null,
+     "eligio": false,
+     "g2": [
+      "2027-01-31"
+     ],
+     "meses": {
+      "ene": 4500,
+      "feb": 0
+     }
+    },
+    "16f": {
+     "a": {
+      "campo": "2027-01-31",
+      "pagos": [
+       "2027-01-31"
+      ]
+     },
+     "c": {
+      "ok": true,
+      "FECHA": "2027-02-01"
+     },
+     "r": {
+      "reg": [
+       "2027-02-01"
+      ],
+      "pagos": [
+       "2027-01-31"
+      ],
+      "ene": 3000,
+      "feb": 0
+     }
+    },
+    "16g": {
+     "a": {
+      "abierto": true,
+      "FECHA": "2027-01-04"
+     },
+     "r1": [
+      "2027-01-04"
+     ],
+     "r2": [
+      "2027-01-04"
+     ]
+    }
+   },
+   "ms": 19543
+  }
+ ]
+}

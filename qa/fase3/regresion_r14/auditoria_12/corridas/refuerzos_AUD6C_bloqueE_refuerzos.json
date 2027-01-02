@@ -1,0 +1,549 @@
+{
+ "ronda": 14,
+ "auditoria": "auditoría independiente de la ronda 13 del PR #4 (1ca00aa + 5f4ea17), R13-AUD-01 … R13-AUD-10",
+ "app": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/r23/wC/app",
+ "app_es_repo": false,
+ "html_sha256": "164b8708a157da0132b576dc3076b2540eb48fe731da8fcdb8a21d50bbb4bdbe",
+ "html_bytes": 1349808,
+ "sw_sha256": "9ad377e0c08be7d5092a01854ae51cfc2889d2d950f91203cdaeaf89bf3d2198",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "164b8708a157da0132b576dc3076b2540eb48fe731da8fcdb8a21d50bbb4bdbe"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "commit_repo": "ef947850ca8bd7b3500a5d27a9c8c66ffd12cc3f",
+ "html_igual_a_commit": false,
+ "worker": {
+  "archivo": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/r23/wC/worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "copia externa (ver archivo)"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda14.mjs",
+   "sha256": "85efb28656184ef5656df9f73ba8eee719ac2e9b54f5774a8d545a2d8d46b289"
+  },
+  {
+   "archivo": "qa/fase3/r14/01_seguridad.mjs",
+   "sha256": "813e420f34fb1db97c2a2b4b57a91f068e76def45819e302dab5b58b9c40555e"
+  },
+  {
+   "archivo": "qa/fase3/r14/02_alcance.mjs",
+   "sha256": "afba8537cda9fb085a93c174a7f61a6ec4cf59fdfd71149d20a243369bd18afc"
+  },
+  {
+   "archivo": "qa/fase3/r14/03_inventario.mjs",
+   "sha256": "e8d519379c03a67cc51837fdbbdaeea22551be1032367be496f7b46d9b1b9e12"
+  },
+  {
+   "archivo": "qa/fase3/r14/04_planificador.mjs",
+   "sha256": "0c0741b5c0bb41f85c9af29d65e20e2d685e33403208054f85e87db3635cce08"
+  },
+  {
+   "archivo": "qa/fase3/r14/05_persistencia.mjs",
+   "sha256": "b8d4182b7e347bbb1b864777bd0696c3bc19e71c7aa983005dcbc6a60869f04f"
+  },
+  {
+   "archivo": "qa/fase3/r14/06_textos.mjs",
+   "sha256": "12435e30bb5542b9a3f75dc35d6b9755bdabbb49de5fb5a3c266656e5e3f5952"
+  },
+  {
+   "archivo": "qa/fase3/r14/07_auditoria.mjs",
+   "sha256": "d5de44034eaf9c75e0080d47ed6cd2c5321d06d47bd86e22ef67bf07a2432484"
+  },
+  {
+   "archivo": "qa/fase3/r14/08_auditoria2.mjs",
+   "sha256": "36a1923467c79680c5c3b171060d27e0168bbc3e1917ad6d15ec4aef2ccd8e92"
+  },
+  {
+   "archivo": "qa/fase3/r14/09_auditoria3.mjs",
+   "sha256": "2a7a5e36e7842ff634615c57cf006815e0292e587a69caa55e3879bec658c940"
+  },
+  {
+   "archivo": "qa/fase3/r14/10_auditoria4.mjs",
+   "sha256": "ba147d0b85d6bf36aac9d65e307335100b716d1a3d49be67fc22a376ea1e5882"
+  },
+  {
+   "archivo": "qa/fase3/r14/11_auditoria5.mjs",
+   "sha256": "7c2f64becdd79a1809add0d244301bf0500ceb4e4f15bd3fb749bd9ac86cd400"
+  },
+  {
+   "archivo": "qa/fase3/r14/12_auditoria6.mjs",
+   "sha256": "4ddf4f7050d5cb30469e321b1e340cf397ef903df3d8b6e7c3ce55e9ab7d6fd8"
+  },
+  {
+   "archivo": "qa/fase3/r14/13_auditoria6d.mjs",
+   "sha256": "92dd0283aa66a016c72b111e48e9ce07c581e99bee897d38ddbe4ca31522dcbb"
+  },
+  {
+   "archivo": "qa/fase3/r14/14_auditoria6f.mjs",
+   "sha256": "9e9ebe93976536134f3565b4f32f4165c75ef79b6345fa4ef92e5619824a19b1"
+  },
+  {
+   "archivo": "qa/fase3/r14/15_auditoria6g.mjs",
+   "sha256": "dadbabd799453fdbbb85db08043585c96de9aa3e318bb361127189bb0a728236"
+  },
+  {
+   "archivo": "qa/fase3/r14/16_auditoria6h.mjs",
+   "sha256": "c3c7be704459673cddf027ebc474ced1e7be01bc8f80e296321455a67098e236"
+  },
+  {
+   "archivo": "qa/fase3/r14/17_auditoria7a.mjs",
+   "sha256": "6094bdcae822dba0c8f48e8fdfde881f3e61734eeb47ee38a9e8f811182c5b53"
+  },
+  {
+   "archivo": "qa/fase3/r14/18_auditoria7bc.mjs",
+   "sha256": "a89e573cb7135580f302b252298e3990a031db6f8988b7ee1fc882ce7d52ae4f"
+  },
+  {
+   "archivo": "qa/fase3/r14/19_auditoria7fg.mjs",
+   "sha256": "4c9c41b3af3f3f338d7ea61949ee95dce65482207d3c5940c7e46792618cceb8"
+  },
+  {
+   "archivo": "qa/fase3/r14/20_auditoria7d.mjs",
+   "sha256": "38210f54516dcf34f091043c5a2bc967dd9e08662cf8c8552a459819ed03eda6"
+  },
+  {
+   "archivo": "qa/fase3/r14/21_auditoria9a.mjs",
+   "sha256": "d7620a1327f9655f573e6505aece7e368947f89572ab4f31d6729bbbba79a74f"
+  },
+  {
+   "archivo": "qa/fase3/r14/22_auditoria9b.mjs",
+   "sha256": "daec94c86e3ca26442adb6f90deef97a54375ac9f53475b3699f9b9a5d1f3031"
+  },
+  {
+   "archivo": "qa/fase3/r14/23_auditoria9c.mjs",
+   "sha256": "e05f56b34c2d5fd9ac271f935fbf24cb0a87b05866ac66adde6d9523fbf1dea0"
+  },
+  {
+   "archivo": "qa/fase3/r14/24_auditoria9d.mjs",
+   "sha256": "56c9384935324b82f3d87701ae374c35923d51162409549994051ef72648d123"
+  },
+  {
+   "archivo": "qa/fase3/r14/25_auditoria9e.mjs",
+   "sha256": "02e49ac819425a04f7d74d1bc29199423c885c14bd9ca72b1644d6a69b743830"
+  },
+  {
+   "archivo": "qa/fase3/r14/26_auditoria10a.mjs",
+   "sha256": "3d70d480555c30eaea4a71b1a12942a0546fc25a95df8c986f8e217c2f7fbbcd"
+  },
+  {
+   "archivo": "qa/fase3/r14/27_auditoria10b.mjs",
+   "sha256": "892de54ccfc2c5be51d000a617ea5f5ec5729c5fb64afa79b4fb6af042e0ff7e"
+  },
+  {
+   "archivo": "qa/fase3/r14/28_auditoria10c.mjs",
+   "sha256": "6987ee2b71bfd66255d61a60f2b27fb583c5129218f6b18ba0edbaa73163f08a"
+  },
+  {
+   "archivo": "qa/fase3/r14/29_auditoria10d.mjs",
+   "sha256": "15eeab2e3082e447192c28b626f404a8a1a689be15241edaeab16e38d32a966c"
+  },
+  {
+   "archivo": "qa/fase3/r14/30_auditoria10e.mjs",
+   "sha256": "f08802225cab251cc59f81d1c0a3486aeb45396a8d923b8b9dfa105ee4432126"
+  },
+  {
+   "archivo": "qa/fase3/r14/31_auditoria10f.mjs",
+   "sha256": "e85f2a409ea94b77e084068e48d5e702d23a24c6f077de205835cf8161c64110"
+  },
+  {
+   "archivo": "qa/fase3/r14/32_auditoria10g.mjs",
+   "sha256": "e171f92a6e065b9152270f4dc5cdb0840c630b43e7dbaa4ba32aacfc828c5a9a"
+  },
+  {
+   "archivo": "qa/fase3/r14/33_auditoria10h.mjs",
+   "sha256": "7964d4faf6bb228dbb0f936870959b0169432272d238299b4abf6e5a79a6171e"
+  },
+  {
+   "archivo": "qa/fase3/r14/34_auditoria10i.mjs",
+   "sha256": "5663e93eacfd46c96c60289482f58372d2fb0b6808227e44aa3451040585eaeb"
+  },
+  {
+   "archivo": "qa/fase3/r14/35_auditoria11a.mjs",
+   "sha256": "092f13c6ff2d2571925e79f6b71d10839107fa9834716acde7afac96ec7bc7a9"
+  },
+  {
+   "archivo": "qa/fase3/r14/36_auditoria11b.mjs",
+   "sha256": "4f740e33cd6ccb18af4ae97f0ab268e6a30c44292cef4e7b6a4a752a3b863df8"
+  },
+  {
+   "archivo": "qa/fase3/r14/37_auditoria11c.mjs",
+   "sha256": "bb549d2504a9f4fd9cf037786ddaac782189ebc8be6c446c72e0b78cab131ad5"
+  },
+  {
+   "archivo": "qa/fase3/r14/38_auditoria11d.mjs",
+   "sha256": "6920aa08556c46ed187447eec7994572e6a8f08c3603bc36c84c42ae946e3ca6"
+  },
+  {
+   "archivo": "qa/fase3/r14/39_auditoria11e.mjs",
+   "sha256": "07b5c6d4cc12fff74cecb1455270f2d7da6b2ae7d645cbb904eebb9d0bce4ae0"
+  },
+  {
+   "archivo": "qa/fase3/r14/40_auditoria12a.mjs",
+   "sha256": "d78c44db8e77c1e2204c1d87a9d5e68de53a38c4148edfa24f2f6d9b88ca27f7"
+  },
+  {
+   "archivo": "qa/fase3/r14/41_auditoria12b.mjs",
+   "sha256": "0eeb1ba620cc873fb556211aa528af5131e9adf79c42238719ca9cd290b2cd74"
+  },
+  {
+   "archivo": "qa/fase3/r14/42_auditoria12c.mjs",
+   "sha256": "a47a547dd42b299c31bbf66b7877ed245f2fe1969cc6a4164ef773d99d892532"
+  },
+  {
+   "archivo": "qa/fase3/r14/43_auditoria12d.mjs",
+   "sha256": "b30c23a47e04e609a1c8d3cd309098cbd66daf1348898408b493a640bfc09e6b"
+  },
+  {
+   "archivo": "qa/fase3/r14/44_auditoria12e.mjs",
+   "sha256": "9d3dff4594c870505f4aa0097f6fd81d9abe6cb61071373e223b1b0849beff5e"
+  },
+  {
+   "archivo": "qa/fase3/r14/45_auditoria12f.mjs",
+   "sha256": "39e1c54d49704012ef88648cbb17c5f19a18ab0d1d0c65fe967dccc2c6b8e87a"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5796",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-31T14:59:06.758Z",
+  "fin": "2026-12-31T14:59:07.602Z"
+ },
+ "resumen": {
+  "PASS": 1
+ },
+ "comprobaciones": {
+  "total": 10,
+  "PASS": 10
+ },
+ "grupos": [
+  {
+   "id": "AUD6C-R14",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "AUD6C.C1 revisión hecha con el envase de 500 g; el producto cambia a 1.000 g: deja de ofrecerse en las 6 rutas, también cuando la tienda NO publica el tamaño (y con el tamaño publicado). Control: antes del cambio se ofrece en las 6",
+     "ok": true,
+     "detalle": {
+      "antes": {
+       "directo": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true,
+       "sustituto": true
+      },
+      "sinTam": {
+       "directo": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false,
+       "sustituto": false
+      },
+      "conTam": {
+       "directo": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false,
+       "sustituto": false
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6C.C1c la FICHA del producto (lo que reciben todas las rutas) no lleva la revisión de 500 g cuando hoy es de 1.000 g: no la copia y dice por qué (sin depender de que otra capa la vuelva a revisar). Control: antes del cambio sí la lleva",
+     "ok": true,
+     "detalle": {
+      "antes": true,
+      "despues": false,
+      "motivo": "otra presentación (tamaño o unidad del envase)"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6C.C2 galletas con VARIEDAD «con maní» (y etiqueta revisada para maní, que no puede borrar lo que dice la variedad): bloqueadas en las 6 rutas y el motivo de la tarjeta nombra el maní. Control: la misma con variedad «con avena» se ofrece en las 6",
+     "ok": true,
+     "detalle": {
+      "conMani": {
+       "directo": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false,
+       "sustituto": false
+      },
+      "motivo": "contiene maní",
+      "control": {
+       "directo": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true,
+       "sustituto": true
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6C.C2d (R22-AUD-13) la misma oferta «con maní» CON envase de 500 g (unidad g), composición declarada y el mismo precio y tienda que el control: bloqueada en las 6 rutas y CADA ruta con motivo nombra el maní; el control «con avena» con esos mismos datos se ofrece en las 6",
+     "ok": true,
+     "detalle": {
+      "conMani": {
+       "directo": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false,
+       "sustituto": false
+      },
+      "motivos": {
+       "directo": "contiene mani",
+       "tarjeta": "contiene mani",
+       "filtro": "contiene mani",
+       "ficha": "contiene mani"
+      },
+      "control": {
+       "directo": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true,
+       "sustituto": true
+      },
+      "envaseA": {
+       "cant": 500,
+       "u": "g"
+      },
+      "envaseB": {
+       "cant": 500,
+       "u": "g"
+      },
+      "ingA": "avena, azúcar, harina de trigo",
+      "ingB": "avena, azúcar, harina de trigo"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6C.C2e (R23-AUD-11, refuerzo de C2d) la oferta «con maní» de C2d: en cada ruta que da motivo, el motivo nombra el maní y NINGÚN otro bloqueo (envase, tamaño, composición o etiqueta sin revisar, dato desconocido); en las rutas sí/no, quitar la alergia al maní (y nada más) la deja ofrecida",
+     "ok": true,
+     "detalle": {
+      "motivos": {
+       "directo": [
+        "contiene mani"
+       ],
+       "tarjeta": [
+        "contiene mani"
+       ],
+       "filtro": [
+        "contiene mani"
+       ],
+       "ficha": [
+        "contiene mani"
+       ]
+      },
+      "conMani": {
+       "directo": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false,
+       "sustituto": false
+      },
+      "sinAlergia": {
+       "directo": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true,
+       "sustituto": true
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6C.C2b cambiar la VARIEDAD después de revisar («sabor vainilla» → «sabor frutos rojos») deja la revisión sin valor (otra composición); un cambio solo de formato («Sabor Vainilla») no",
+     "ok": true,
+     "detalle": {
+      "v0": true,
+      "vFormato": true,
+      "vOtra": false,
+      "motivo": "otra composición"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6C.C2c control de compatibilidad: un alimento SIN variedad revisado con la regla anterior sigue vigente (la huella no cambia para quien no tiene variedad: no se invalidan revisiones en bloque)",
+     "ok": true,
+     "detalle": {
+      "igualAntes": true,
+      "vigente": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6C.C3 unión de A (500 g, revisión vigente de 500 g) con B (ya es de 1.000 g y conserva la revisión ANTIGUA de 500 g): en los DOS órdenes no queda revisión vigente y el producto no se ofrece en ninguna ruta",
+     "ok": true,
+     "detalle": {
+      "ab": {
+       "rev": false,
+       "vigente": false,
+       "rutas": {
+        "directo": false,
+        "tarjeta": false,
+        "filtro": false,
+        "compra": false,
+        "ficha": false,
+        "sustituto": false
+       }
+      },
+      "ba": {
+       "rev": false,
+       "vigente": false,
+       "rutas": {
+        "directo": false,
+        "tarjeta": false,
+        "filtro": false,
+        "compra": false,
+        "ficha": false,
+        "sustituto": false
+       }
+      },
+      "mismaRev": true,
+      "versiones": [
+       null,
+       null
+      ],
+      "origen": [
+       "1yvprld1a1wplq",
+       "1yvprld1a1wplq"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6C.C3b control: A y B de 500 g con revisiones vigentes de 500 g (maní) → en los dos órdenes queda la MISMA revisión vigente y se ofrece en las 6 rutas",
+     "ok": true,
+     "detalle": {
+      "ab": {
+       "rev": true,
+       "vigente": true,
+       "rutas": {
+        "directo": true,
+        "tarjeta": true,
+        "filtro": true,
+        "compra": true,
+        "ficha": true,
+        "sustituto": true
+       }
+      },
+      "ba": {
+       "rev": true,
+       "vigente": true,
+       "rutas": {
+        "directo": true,
+        "tarjeta": true,
+        "filtro": true,
+        "compra": true,
+        "ficha": true,
+        "sustituto": true
+       }
+      },
+      "mismaRev": true,
+      "versiones": [
+       "t370m21gi534k",
+       "t370m21gi534k"
+      ],
+      "origen": [
+       "t370m21gi534k",
+       "t370m21gi534k"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6C.C3c la unión NO recalcula la huella: las dos revisiones valen solo por la versión normalizada (el nombre cambió de mayúsculas después de revisar); la revisión unida conserva la huella que se revisó, no la del texto de hoy",
+     "ok": true,
+     "detalle": {
+      "ab": {
+       "rev": true,
+       "vigente": true,
+       "rutas": {
+        "directo": true,
+        "tarjeta": true,
+        "filtro": true,
+        "compra": true,
+        "ficha": true,
+        "sustituto": true
+       }
+      },
+      "ba": {
+       "rev": true,
+       "vigente": true,
+       "rutas": {
+        "directo": true,
+        "tarjeta": true,
+        "filtro": true,
+        "compra": true,
+        "ficha": true,
+        "sustituto": true
+       }
+      },
+      "mismaRev": true,
+      "versiones": [
+       "zi0uafwh2l6m",
+       "zi0uafwh2l6m"
+      ],
+      "origen": [
+       "zi0uafwh2l6m",
+       "zi0uafwh2l6m"
+      ],
+      "hoy": "i0b5zs14mr0aq"
+     },
+     "clase": "PASS"
+    }
+   ],
+   "ms": 782
+  }
+ ]
+}

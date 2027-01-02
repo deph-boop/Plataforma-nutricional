@@ -1,0 +1,178 @@
+{
+ "sondas": [
+  "qa/fase3/regresion_r14/auditoria_6/sonda_rendimiento.mjs (PI, sin cambios)",
+  "qa/fase3/regresion_r14/auditoria_9/rendimiento/sonda_explorar.mjs (PX)"
+ ],
+ "metodo": "5 corridas por versión, alternadas (9bacad6, final, 9bacad6, final…), de a una, en el mismo contenedor (4 núcleos, sin otras pruebas corriendo). PI: 3 pasadas de compatibilidad() sobre 1.560 recetas con un hogar de 7 personas y 6 frases de restricciones, y 2 planificaSemana. PX: Explorar recetas en frío, en tibio y después de guardar; vista de Explorar; envase más barato de 200 alimentos.",
+ "base_9bacad6": {
+  "html_sha256": "68cf26cf4002c0676812fa4dbe55c98a4760c88383809ebaede1a3465f49f33e",
+  "html_bytes": 1124170,
+  "incompatibles": 1206,
+  "compat_ms": [
+   2508,
+   2280,
+   2329,
+   2576,
+   2349,
+   2315,
+   2586,
+   2302,
+   2253,
+   2558,
+   2405,
+   2344,
+   2887,
+   2428,
+   2449
+  ],
+  "primera_pasada_ms": [
+   2508,
+   2576,
+   2586,
+   2558,
+   2887
+  ],
+  "semana_ms": [
+   7048,
+   6575,
+   6994,
+   6574,
+   6787,
+   6597,
+   7258,
+   7893,
+   8665,
+   7908
+  ],
+  "explorar_fria_ms": [
+   884,
+   999,
+   909,
+   975,
+   1005
+  ],
+  "explorar_tras_guardar_ms": [
+   0,
+   0,
+   1,
+   0,
+   1
+  ],
+  "vista_explorar_ms": [
+   5,
+   5,
+   5,
+   5,
+   5
+  ],
+  "envaseMin_200_ms": [
+   2,
+   0,
+   3,
+   0,
+   2,
+   0,
+   3,
+   0,
+   2,
+   0
+  ],
+  "compat_mediana": 2405,
+  "primera_mediana": 2576,
+  "semana_mediana": 7021,
+  "explorar_fria_mediana": 975,
+  "explorar_tras_guardar_mediana": 0,
+  "vista_mediana": 5
+ },
+ "final_3c5274c": {
+  "html_sha256": "13e8e3a2be718dbc47c4c5930c273bde051350b8fd041bbf34c447f1b401d87a",
+  "html_bytes": 1178996,
+  "incompatibles": 1204,
+  "compat_ms": [
+   2853,
+   2590,
+   2576,
+   3395,
+   4271,
+   4685,
+   2912,
+   2629,
+   2627,
+   2972,
+   2885,
+   3357,
+   4065,
+   4137,
+   3108
+  ],
+  "primera_pasada_ms": [
+   2853,
+   3395,
+   2912,
+   2972,
+   4065
+  ],
+  "semana_ms": [
+   7617,
+   7474,
+   8742,
+   7363,
+   7719,
+   7256,
+   8467,
+   8858,
+   7690,
+   7352
+  ],
+  "explorar_fria_ms": [
+   1081,
+   1106,
+   1069,
+   1146,
+   1085
+  ],
+  "explorar_tras_guardar_ms": [
+   888,
+   949,
+   870,
+   909,
+   1022
+  ],
+  "vista_explorar_ms": [
+   5,
+   5,
+   5,
+   5,
+   6
+  ],
+  "envaseMin_200_ms": [
+   2,
+   0,
+   3,
+   0,
+   2,
+   0,
+   3,
+   0,
+   2,
+   0
+  ],
+  "compat_mediana": 2972,
+  "primera_mediana": 2972,
+  "semana_mediana": 7654,
+  "explorar_fria_mediana": 1085,
+  "explorar_tras_guardar_mediana": 909,
+  "vista_mediana": 5
+ },
+ "comparacion": {
+  "compat_mediana_pct": 23.6,
+  "primera_pasada_pct": 15.4,
+  "semana_mediana_pct": 9,
+  "explorar_fria_pct": 11.3,
+  "explorar_tras_guardar_ms": [
+   0,
+   909
+  ]
+ },
+ "incompatibles_nota": "9bacad6 1206 y final 1204 recetas bloqueadas con este hogar. Las 2 que cambian son «Crema de lentejas rojas y zanahoria» y «Crema de zanahoria y naranja»: su lista completa (del recetario) no tiene lácteos y sus pasos no agregan crema; en 9bacad6 las bloqueaba solo el nombre «Crema». Es lo pedido por R20-AUD-05 (lo declarado manda; control AUD9.A5a creD). Ver diferencia_incompatibles.json."
+}

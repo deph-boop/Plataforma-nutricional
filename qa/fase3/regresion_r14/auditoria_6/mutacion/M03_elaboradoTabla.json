@@ -1,0 +1,229 @@
+{
+ "ronda": 14,
+ "auditoria": "auditoría independiente de la ronda 13 del PR #4 (1ca00aa + 5f4ea17), R13-AUD-01 … R13-AUD-10",
+ "app": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/r18/mutF/m/M03_elaboradoTabla/app",
+ "app_es_repo": false,
+ "html_sha256": "49655c2fd56ba07a27be01ff391ee6ded5e427f017a4633e9d1fa37df67703c6",
+ "html_bytes": 1080039,
+ "sw_sha256": "d1b701eb89070ceeac89e47e522af5704a5e48c59e2851bc543c73c6b212c407",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "49655c2fd56ba07a27be01ff391ee6ded5e427f017a4633e9d1fa37df67703c6"
+  },
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "commit_repo": "b193616d021931ec1759399650c1c43afbe18dd9",
+ "html_igual_a_commit": false,
+ "worker": {
+  "archivo": "worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "3f97bcfa27cf5ea37f4ca6b25fe8a12424d301fa"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda14.mjs",
+   "sha256": "d65da3f6ba25c686e1ab66d29405ebc46a9baf13eed8cbacf351286a3f8644b9"
+  },
+  {
+   "archivo": "qa/fase3/r14/01_seguridad.mjs",
+   "sha256": "813e420f34fb1db97c2a2b4b57a91f068e76def45819e302dab5b58b9c40555e"
+  },
+  {
+   "archivo": "qa/fase3/r14/02_alcance.mjs",
+   "sha256": "afba8537cda9fb085a93c174a7f61a6ec4cf59fdfd71149d20a243369bd18afc"
+  },
+  {
+   "archivo": "qa/fase3/r14/03_inventario.mjs",
+   "sha256": "5974fee8fedecd5dab9aaa436c534de8a3efbafe029b6cc70da7407c6b45a649"
+  },
+  {
+   "archivo": "qa/fase3/r14/04_planificador.mjs",
+   "sha256": "0c0741b5c0bb41f85c9af29d65e20e2d685e33403208054f85e87db3635cce08"
+  },
+  {
+   "archivo": "qa/fase3/r14/05_persistencia.mjs",
+   "sha256": "83b670c76a043d325de56bdb0634777555178ebf71196c5806fd2b378636246f"
+  },
+  {
+   "archivo": "qa/fase3/r14/06_textos.mjs",
+   "sha256": "38c75e76e04e5cdf33a90091fb14423301379f75db24859642bf262a35737bef"
+  },
+  {
+   "archivo": "qa/fase3/r14/07_auditoria.mjs",
+   "sha256": "b392b852b94154f594f9206ddff9cbdaf00717973f61144f000f55a94925e4ea"
+  },
+  {
+   "archivo": "qa/fase3/r14/08_auditoria2.mjs",
+   "sha256": "cff5504a486ff5062dc7d35e4ca9a166c34150b735cf422de9cf507ca20acc22"
+  },
+  {
+   "archivo": "qa/fase3/r14/09_auditoria3.mjs",
+   "sha256": "a7dedc7f4e3982c91cc5f61081495dc5485041f3996d318c411a6bc9d03f19c1"
+  },
+  {
+   "archivo": "qa/fase3/r14/10_auditoria4.mjs",
+   "sha256": "562ab53efbed6fd4226d8c02159558f69ea4b6e2efcdc05f8a065ca96ec683ad"
+  },
+  {
+   "archivo": "qa/fase3/r14/11_auditoria5.mjs",
+   "sha256": "bec5074e70489f7fda92428e97c0063fd516daba071a2327e649da4f0dee87bd"
+  },
+  {
+   "archivo": "qa/fase3/r14/12_auditoria6.mjs",
+   "sha256": "78614b01a92c9b12d76aa53896b6269439f590a0dd75b4a2330111137f33c3b4"
+  },
+  {
+   "archivo": "qa/fase3/r14/13_auditoria6d.mjs",
+   "sha256": "92dd0283aa66a016c72b111e48e9ce07c581e99bee897d38ddbe4ca31522dcbb"
+  },
+  {
+   "archivo": "qa/fase3/r14/14_auditoria6f.mjs",
+   "sha256": "a342148bb7cbd2eba46d2f3c9d6c603d75081ea55061aa7799684f6f47774abd"
+  },
+  {
+   "archivo": "qa/fase3/r14/15_auditoria6g.mjs",
+   "sha256": "dadbabd799453fdbbb85db08043585c96de9aa3e318bb361127189bb0a728236"
+  },
+  {
+   "archivo": "qa/fase3/r14/16_auditoria6h.mjs",
+   "sha256": "1ab6e35434cd50c2cfc4a4a2017292121629975634910ab8be8aca5d3b06a9e1"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5796",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-28T14:49:34.773Z",
+  "fin": "2026-12-28T14:49:36.998Z"
+ },
+ "resumen": {
+  "FAIL": 1
+ },
+ "comprobaciones": {
+  "total": 5,
+  "FAIL": 2,
+  "PASS": 3
+ },
+ "grupos": [
+  {
+   "id": "AUD6B-R14",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "AUD6.B1 tabla USDA, alergia maní: kielbasa frita en sartén, pepperoni de pavo Hormel, mortadela y salame Oscar Mayer, muffins Thomas, panqueques Van's, croissant, pudín de arroz, bratwurst, carne curada, salame, pepperoni → NO compatibles por «producto envasado sin revisar» (12)",
+     "ok": false,
+     "detalle": {
+      "fdc:173878": [],
+      "fdc:174593": [],
+      "fdc:174589": [],
+      "fdc:172947": [],
+      "fdc:167515": [],
+      "fdc:167601": [],
+      "fdc:174988": [],
+      "fdc:168782": [],
+      "fdc:171620": [],
+      "fdc:170200": [],
+      "fdc:172935": [],
+      "fdc:174575": []
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6.B1b más de la misma clase: carne de cerdo «with added solution» (fdc:169184), pavo ahumado (fdc:167709), waffles (fdc:175038), mayonesa (fdc:168115), mantequilla de maní con alergia a soya (fdc:2262072), leche de soya (fdc:172456) con alergia a leche, dulces (fdc:167991), salchicha «beerwurst» (fdc:172961) → NO compatibles (8)",
+     "ok": false,
+     "detalle": {
+      "a": [],
+      "b": [],
+      "c": [],
+      "d": [],
+      "e": [],
+      "f": [],
+      "g": [
+       "puede contener mani (los chocolates y dulces suelen llevar leche, soya o trazas de mani y frutos secos; revisa la etiqueta)"
+      ],
+      "h": []
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD6.B2 CONTROL, alergia maní: chuleta de cerdo frita en sartén (fdc:168293), pollo molido dorado (fdc:171117), vacuno molido dorado (fdc:169473), bife NY strip (fdc:2727572), trigo KAMUT (fdc:169744), kiwi ZESPRI (fdc:168211), manteca de cerdo (fdc:171401), azúcar granulada (fdc:169655), chirimoya «custard-apple» (fdc:171723?), repollo «danish» (fdc:169975) → compatibles",
+     "ok": true,
+     "detalle": {
+      "fdc:168293": [],
+      "fdc:171117": [],
+      "fdc:169473": [],
+      "fdc:2727572": [],
+      "fdc:169744": [],
+      "fdc:168211": [],
+      "fdc:171401": [],
+      "fdc:169655": [],
+      "fdc:171725": [],
+      "fdc:169335": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6.B3 catálogo SIN cargar: alimento «Bocaditos dorados» con ref fdc:999999999 y fuente «… FDC 999999999», alergia maní → NO compatible (no se puede comprobar la procedencia); con el catálogo cargado, el bife NY strip real sigue compatible",
+     "ok": true,
+     "detalle": {
+      "falso": [
+       "producto envasado sin revisar (bocaditos dorados): revisa su etiqueta y las trazas y marcalo en alimentos"
+      ],
+      "real": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD6.B4 al terminar de cargar el catálogo se vacía la memoria de seguridad (un resultado calculado sin catálogo no queda guardado)",
+     "ok": true,
+     "detalle": {
+      "queda": false,
+      "estado": "listo"
+     },
+     "clase": "PASS"
+    }
+   ],
+   "ms": 2147
+  }
+ ]
+}

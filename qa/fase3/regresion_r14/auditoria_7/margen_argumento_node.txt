@@ -1,0 +1,28 @@
+# Tamaño en bytes del código que cada prueba de tests/ pasa a «node -e» (HTML 68cf26cf). Límite de Linux para UN argumento: 131.072 bytes.
+# test_app_recetario_vitrina no aparece: ahora pasa su código por archivo. Con el HTML final su código pasaba el límite (127.975 bytes solo de la app + el código de la prueba).
+21 ?
+335 test_precio_desconocido_no_se_muestra_como_cero
+393 test_presupuesto_escrito_a_la_chilena
+1548 test_sobras_en_casa_no_rompen_armar_semana
+2033 test_donde_compras_filtra_precios_de_referencia
+48090 test_f01_monto_clp_valido_e_invalido
+48137 test_f02_envases_enteros_desembolso_vs_consumido
+48147 test_f02_envases_enteros_desembolso_vs_consumido
+48149 test_f02_envases_enteros_desembolso_vs_consumido
+48163 test_c01_c02_mes_civil
+48166 test_f07_presupuesto_mensual_civil_suma_exacta
+48174 test_c01_c02_mes_civil
+48178 test_f01_monto_clp_valido_e_invalido
+48234 test_f06_lote_no_verificado_o_vencido_no_cuenta
+48276 test_perfiles_protegidos_sin_metas
+48306 test_f06_lote_no_verificado_o_vencido_no_cuenta
+48390 test_f05_pagos_idempotentes
+48453 test_f03_f04_estado_compra_nunca_dentro_con_faltantes
+48540 test_estado_plan_no_confirma_sin_protocolo
+50962 test_metas_modo_seguro_y_sin_piso_universal
+51147 test_metas_adultos_coinciden_con_formula_a_mano
+51181 test_menor_de_18_sin_ningun_calculo_biometrico
+51478 test_edad_sin_dato_o_invalida_no_habilita_flujo_adulto
+66536 test_vencido_no_cuenta_como_disponible
+109663 test_alergias_trigo_oculto_y_puede_contener
+109692 test_no_me_gusta_pescado_excluye_todas_las_especies

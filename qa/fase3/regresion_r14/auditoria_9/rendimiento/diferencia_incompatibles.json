@@ -1,0 +1,157 @@
+{
+ "sonda": "rendimiento/sonda_diferencia_incompatibles.js (mismo hogar de 7 personas de la sonda PI), corrida con sonda.sh sobre 9bacad6 y sobre el final",
+ "recetas": 1560,
+ "bloqueadas_9bacad6": 1206,
+ "bloqueadas_final": 1204,
+ "de_bloqueada_a_no": 2,
+ "de_no_a_bloqueada": 0,
+ "cambios": [
+  {
+   "receta": "Crema de lentejas rojas y zanahoria",
+   "en_9bacad6": {
+    "estado": "incompatible",
+    "bloqueada": true,
+    "motivos": [
+     "contiene leche (Integrante QA6I 2)",
+     "contiene leche (Integrante QA6I 2)",
+     "necesita licuadora"
+    ]
+   },
+   "final": {
+    "estado": "compatible",
+    "bloqueada": false,
+    "motivos": [
+     "necesita licuadora"
+    ]
+   },
+   "ingredientes_del_recetario": [
+    [
+     200,
+     "Lentejas, crudo",
+     "Lentils, raw",
+     null,
+     "fdc:172420"
+    ],
+    [
+     250,
+     "Zanahorias, crudo",
+     "Carrots, raw",
+     null,
+     "fdc:170393"
+    ],
+    [
+     120,
+     "Cebollas, crudo",
+     "Onions, raw",
+     null,
+     "fdc:170000"
+    ],
+    [
+     6,
+     "Ajo, crudo",
+     "Garlic, raw",
+     null,
+     "fdc:169230"
+    ],
+    [
+     3,
+     "Especias, comino",
+     "Spices, cumin seed",
+     null,
+     "fdc:170923"
+    ],
+    [
+     20,
+     "Jugo de limón, crudo",
+     "Lemon juice, raw",
+     null,
+     "fdc:167747"
+    ],
+    [
+     12,
+     "Aceite, oliva, para ensalada o cocina",
+     "Oil, olive, salad or cooking",
+     null,
+     "fdc:171413"
+    ],
+    [
+     3,
+     "Sal, de mesa",
+     "Salt, table",
+     null,
+     "fdc:173468"
+    ]
+   ],
+   "pasos": "Sofríe la cebolla y el ajo. Agrega las lentejas, la zanahoria en rodajas, el comino y 1,2 litros de agua; cocina 25 minutos. Licúa y termina con limón y un hilo de aceite."
+  },
+  {
+   "receta": "Crema de zanahoria y naranja",
+   "en_9bacad6": {
+    "estado": "incompatible",
+    "bloqueada": true,
+    "motivos": [
+     "contiene leche (Integrante QA6I 2)",
+     "contiene leche (Integrante QA6I 2)"
+    ]
+   },
+   "final": {
+    "estado": "compatible",
+    "bloqueada": false,
+    "motivos": []
+   },
+   "ingredientes_del_recetario": [
+    [
+     600,
+     "Zanahorias, crudo",
+     "Carrots, raw",
+     null,
+     "fdc:170393"
+    ],
+    [
+     120,
+     "Cebollas, crudo",
+     "Onions, raw",
+     null,
+     "fdc:170000"
+    ],
+    [
+     150,
+     "Papas, pulpa y piel, crudo",
+     "Potatoes, flesh and skin, raw",
+     null,
+     "fdc:170026"
+    ],
+    [
+     200,
+     "Naranjas, crudo, todas las variedades comerciales",
+     "Oranges, raw, all commercial varieties",
+     null,
+     "fdc:169097"
+    ],
+    [
+     10,
+     "Aceite, maravilla, linoleico, (aprox. 65%)",
+     "Oil, sunflower, linoleic, (approx. 65%)",
+     null,
+     "fdc:171025"
+    ],
+    [
+     1,
+     "Especias, comino",
+     "Spices, cumin seed",
+     null,
+     "fdc:170923"
+    ],
+    [
+     3,
+     "Sal, de mesa",
+     "Salt, table",
+     null,
+     "fdc:173468"
+    ]
+   ],
+   "pasos": "Sofríe la cebolla con comino. Agrega zanahoria, papa y 900 ml de agua; cuece 20 minutos. Muele con el jugo de naranja."
+  }
+ ],
+ "conclusion": "Las 2 tienen su lista completa sin lácteos y sus pasos no agregan crema: el bloqueo de 9bacad6 venía solo del nombre «Crema». Lo pide R20-AUD-05 (lo declarado manda; AUD9.A5a creD). No es una pérdida de protección."
+}

@@ -1,0 +1,337 @@
+{
+ "pesos": {
+  "Seguridad, alergias y privacidad": 20,
+  "Exactitud económica": 15,
+  "Exactitud nutricional": 15,
+  "Planificación semanal": 10,
+  "Despensa y compras": 10,
+  "Experiencia de usuario": 10,
+  "Rendimiento": 5,
+  "Accesibilidad": 5,
+  "Persistencia y sincronización": 5,
+  "Calidad de recetas y fotografías": 5
+ },
+ "antes": {
+  "Seguridad, alergias y privacidad": 38,
+  "Exactitud económica": 56,
+  "Exactitud nutricional": 54,
+  "Planificación semanal": 67,
+  "Despensa y compras": 67,
+  "Experiencia de usuario": 40,
+  "Rendimiento": 100,
+  "Accesibilidad": 100,
+  "Persistencia y sincronización": 67,
+  "Calidad de recetas y fotografías": 66,
+  "TOTAL ponderado": 58
+ },
+ "despues": {
+  "Seguridad, alergias y privacidad": 88,
+  "Exactitud económica": 100,
+  "Exactitud nutricional": 55,
+  "Planificación semanal": 100,
+  "Despensa y compras": 100,
+  "Experiencia de usuario": 80,
+  "Rendimiento": 100,
+  "Accesibilidad": 100,
+  "Persistencia y sincronización": 67,
+  "Calidad de recetas y fotografías": 66,
+  "TOTAL ponderado": 86
+ },
+ "criterios": {
+  "Seguridad, alergias y privacidad": [
+   {
+    "criterio": "Menor de 18 (O) sin déficit de calorías",
+    "antes": false,
+    "despues": true
+   },
+   {
+    "criterio": "Menor de 18 sin metas personales de peso (modo seguro)",
+    "antes": false,
+    "despues": true
+   },
+   {
+    "criterio": "Perfil M (maní): 0 recetas con maní en el plan",
+    "antes": true,
+    "despues": true
+   },
+   {
+    "criterio": "0 recetas incompatibles en los 17 planes",
+    "antes": true,
+    "despues": true
+   },
+   {
+    "criterio": "Alergia nueva: la comida fijada con ese alérgeno sale del plan",
+    "antes": false,
+    "despues": true
+   },
+   {
+    "criterio": "Catálogo: ≤ 10 falsos negativos por alérgeno (lista de control)",
+    "antes": false,
+    "despues": true
+   },
+   {
+    "criterio": "Se puede borrar la cuenta y los datos sincronizados",
+    "antes": false,
+    "despues": false
+   },
+   {
+    "criterio": "La sincronización guarda los datos cifrados",
+    "antes": true,
+    "despues": true
+   }
+  ],
+  "Exactitud económica": [
+   {
+    "criterio": "Arroz: 100 g de un kilo de $1.800 cuestan $180",
+    "antes": true,
+    "despues": true
+   },
+   {
+    "criterio": "Arroz: en caja se paga el kilo ($1.800)",
+    "antes": true,
+    "despues": true
+   },
+   {
+    "criterio": "Arroz: quedan 900 g en la despensa",
+    "antes": true,
+    "despues": true
+   },
+   {
+    "criterio": "Arroz: la receta de 200 g no vuelve a comprar",
+    "antes": true,
+    "despues": true
+   },
+   {
+    "criterio": "Precio desconocido: la lista lo cuenta aparte (no suma $0)",
+    "antes": true,
+    "despues": true
+   },
+   {
+    "criterio": "Precio desconocido: la tarjeta no muestra $0 exacto",
+    "antes": false,
+    "despues": true
+   },
+   {
+    "criterio": "«40.000» escrito se guarda como $40.000",
+    "antes": false,
+    "despues": true
+   },
+   {
+    "criterio": "Presupuesto negativo rechazado",
+    "antes": false,
+    "despues": true
+   },
+   {
+    "criterio": "Presupuesto 0 = «sin presupuesto» (no «sobre el máximo»)",
+    "antes": false,
+    "despues": true
+   },
+   {
+    "criterio": "Re-armar después de comprar no vuelve a cobrar lo comprado",
+    "antes": null,
+    "despues": true
+   }
+  ],
+  "Exactitud nutricional": [
+   {
+    "criterio": "Metas de adultos = Mifflin-St Jeor a mano (mantener)",
+    "antes": true,
+    "despues": true
+   },
+   {
+    "criterio": "Plan cubre ≥ 90 % de las kcal (adultos con ≥ $40.000): 1 de 10",
+    "antes": 0.1,
+    "despues": 0.2
+   },
+   {
+    "criterio": "Plan cubre ≥ 95 % de la proteína (adultos): 10 de 16",
+    "antes": 0.625,
+    "despues": 0.5625
+   },
+   {
+    "criterio": "Menor (O): la semana llega a ≥ 1.600 kcal/día",
+    "antes": false,
+    "despues": false
+   },
+   {
+    "criterio": "Solo cambiar el objetivo (A → A-bajar) baja la meta",
+    "antes": true,
+    "despues": true
+   }
+  ],
+  "Planificación semanal": [
+   {
+    "criterio": "Los 17 perfiles arman semana sin errores de la app",
+    "antes": true,
+    "despues": true
+   },
+   {
+    "criterio": "Comida fijada (📌) se mantiene al re-armar",
+    "antes": true,
+    "despues": true
+   },
+   {
+    "criterio": "Una sobra en casa se usa y no rompe «Armar mi semana»",
+    "antes": false,
+    "despues": true
+   },
+   {
+    "criterio": "Vegetariana (L): 0 recetas con carne o pescado",
+    "antes": true,
+    "despues": true
+   },
+   {
+    "criterio": "Sin horno ni microondas (N): 0 recetas que los pidan",
+    "antes": true,
+    "despues": true
+   },
+   {
+    "criterio": "El resumen informa lo que se paga hoy con envases completos",
+    "antes": false,
+    "despues": true
+   }
+  ],
+  "Despensa y compras": [
+   {
+    "criterio": "Comprar no deja cantidades negativas",
+    "antes": true,
+    "despues": true
+   },
+   {
+    "criterio": "Desmarcar «Comprado» lo saca de la despensa (sin duplicar)",
+    "antes": true,
+    "despues": true
+   },
+   {
+    "criterio": "Cocinar descuenta lo que usa la receta",
+    "antes": true,
+    "despues": true
+   },
+   {
+    "criterio": "Cocinar con menos de lo que hay no deja negativos",
+    "antes": true,
+    "despues": true
+   },
+   {
+    "criterio": "Lo vencido no cuenta como disponible",
+    "antes": false,
+    "despues": true
+   },
+   {
+    "criterio": "Lo vencido no se descuenta al cocinar",
+    "antes": false,
+    "despues": true
+   }
+  ],
+  "Experiencia de usuario": [
+   {
+    "criterio": "Sin desborde horizontal en 7 tamaños × 5 vistas",
+    "antes": true,
+    "despues": true
+   },
+   {
+    "criterio": "Botones de al menos 32 px de alto",
+    "antes": true,
+    "despues": true
+   },
+   {
+    "criterio": "Presupuesto inválido avisa con un mensaje claro",
+    "antes": false,
+    "despues": true
+   },
+   {
+    "criterio": "Presupuesto insuficiente se distingue del inválido",
+    "antes": false,
+    "despues": true
+   },
+   {
+    "criterio": "Lo que se paga hoy cabe en el máximo: 0 de 17 perfiles",
+    "antes": 0.0,
+    "despues": 0.0
+   }
+  ],
+  "Rendimiento": [
+   {
+    "criterio": "LCP ≤ 2,5 s (móvil lento simulado)",
+    "antes": true,
+    "despues": true
+   },
+   {
+    "criterio": "INP ≤ 200 ms (cambiar de pestaña)",
+    "antes": true,
+    "despues": true
+   },
+   {
+    "criterio": "CLS ≤ 0,1",
+    "antes": true,
+    "despues": true
+   },
+   {
+    "criterio": "Abre sin conexión con los datos guardados",
+    "antes": true,
+    "despues": true
+   }
+  ],
+  "Accesibilidad": [
+   {
+    "criterio": "Imágenes con texto alternativo",
+    "antes": true,
+    "despues": true
+   },
+   {
+    "criterio": "Botones con nombre",
+    "antes": true,
+    "despues": true
+   },
+   {
+    "criterio": "Campos con etiqueta",
+    "antes": true,
+    "despues": true
+   },
+   {
+    "criterio": "Idioma declarado es-CL",
+    "antes": true,
+    "despues": true
+   }
+  ],
+  "Persistencia y sincronización": [
+   {
+    "criterio": "Recargar conserva plan, despensa y alergias",
+    "antes": true,
+    "despues": true
+   },
+   {
+    "criterio": "Sin conexión conserva el plan",
+    "antes": true,
+    "despues": true
+   },
+   {
+    "criterio": "Se puede borrar la cuenta sincronizada",
+    "antes": false,
+    "despues": false
+   }
+  ],
+  "Calidad de recetas y fotografías": [
+   {
+    "criterio": "Recetas revisadas por una persona: 66 de 1560",
+    "antes": 0.04230769230769231,
+    "despues": 0.04230769230769231
+   },
+   {
+    "criterio": "Sin preparación genérica de plantilla: 1489 de 1560",
+    "antes": 0.9544871794871795,
+    "despues": 0.9544871794871795
+   },
+   {
+    "criterio": "Recetas con foto: 1.022 de 1.560 (contado por scripts/qa_recetas.py y el recetario)",
+    "antes": 0.6551282051282051,
+    "despues": 0.6551282051282051
+   },
+   {
+    "criterio": "0 fotos que apuntan a un archivo inexistente",
+    "antes": true,
+    "despues": true
+   }
+  ]
+ }
+}

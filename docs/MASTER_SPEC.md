@@ -1261,3 +1261,40 @@ Pedido: "quiero empezar a crear todas las imágenes… por tandas… ChatGPT va 
   el del §74: indice_2026-12-21_1020_a_1459.csv).
 - Resultado: 1.560 de 1.560 recetas con foto propia, 0 rutas rotas, 1.560 archivos distintos. Solo cambiaron img y
   credito de esas 98 recetas; los bloques de app/datos/recetas_detalle se reordenan (mismo contenido).
+## 73. QA FASE 2: AUDITORÍA DEL CONSUMIDOR (2026-12-21, rama qa/auditoria-consumidor-fase-2)
+- Hallazgos, perfiles, pruebas y puntaje: docs/QA_FASE_2.md, QA_HALLAZGOS.md, QA_PERFILES.md, QA_REGRESION.md.
+- Reglas nuevas (obligatorias):
+  1. Una alergia manda sobre una comida fijada (📌) o una sobra: si choca, sale del plan y el resumen avisa.
+  2. Lo vencido se muestra («N vencidos») pero no cuenta como disponible: ni lista, ni costo en caja, ni cocina.
+  3. Un costo con un precio faltante se muestra «≥ $X» o «sin precio», nunca como exacto ni $0.
+  4. Montos en pesos «40.000» = cuarenta mil. Negativo o 0 personas no se guardan; presupuesto 0 = «sin presupuesto».
+  5. Producto envasado (supermercado/OFF) con alergias: no es seguro hasta que la persona revise el envase y lo marque.
+  6. Modo seguro (menores): sin metas personales; si el día queda bajo la referencia general de 2.000 kcal de las
+     etiquetas, las porciones se agrandan (hasta 1,5), nunca se achican. (Pendiente de confirmación del propietario.)
+     → REEMPLAZADO en §76 (QA fase 3): sin piso universal; porciones generales de cada receta.
+  7. Al re-armar después de marcar compras, «Te falta comprar» cuenta lo marcado como ya en la despensa.
+
+## 76. QA FASE 3 · P0 (2026-12-22, rama qa/fase-3-p0, PR borrador)
+Detalle, evidencia y resultados: docs/QA_FASE_3.md. Reglas nuevas:
+  1. Pesos chilenos = enteros, un solo validador (F3.leeCLP): «40.000», «$ 40.000», «40000» y «0» válidos; negativo,
+     NaN, Infinity, decimales y texto inválidos (no se guardan, se avisa). «Sin límite» = casilla explícita (null).
+     0 = sin dinero nuevo: nunca ilimitado; con $0 el plan no se abarata hasta quedar insuficiente y se avisa que no
+     se puede confirmar un plan adecuado.
+  2. Compra (desembolso, envases enteros, sin lo de la despensa verificada y vigente) ≠ costo consumido. El estado
+     frente al máximo sale del desembolso, nunca se topa con el máximo, y con precios faltantes es «≥» / «estimación
+     incompleta» (jamás «dentro»).
+  3. Presupuesto del mes = mes civil; reserva % aparte; reparto diario en enteros que suman exacto; las semanas que
+     cruzan de mes suman solo sus días.
+  4. Gastos con referencia (boletas) son idempotentes. Un lote con verificado:false no cuenta como disponible.
+  5. Modo seguro (sin metas, sin déficit, porciones generales, orientación profesional): menor de 18, sin edad válida,
+     embarazo, lactancia, condición de salud con control o antecedente de TCA (campo opcional «Situación de salud»).
+  6. Sin protocolo nutricional validado el plan nunca se declara suficiente (texto NO_CONFIRMA). «No encontrado» no
+     es «no existe».
+  7. «Tiempo estricto» = límite de minutos duro. «Evitar si se puede» = preferencia flexible (no es alergia).
+
+### §76 addendum — 2.ª ronda (2026-12-22)
+- Decisión del propietario: suficiencia y seguridad obligatorias; presupuesto obligatorio para lo que se declare
+  factible; si no hay plan que cumpla ambos, «no encontré un plan adecuado». Detalle en docs/QA_FASE_3.md §8.
+- Estado efectivo único (`estadoPlanActual`) en todas las pantallas; huella del perfil protegido invalida el plan.
+- Dinero: `saneaDinero`, `F3.refBoleta`, `pagosConfirmados`, `F3.saldoPeriodo`, `S.prefs.presMeses`, `reservaSemanal`.
+- Stock: `F3.asignaLotes` por fecha de consumo; sin cantidad = se compra (reemplaza §67).

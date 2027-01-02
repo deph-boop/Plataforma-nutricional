@@ -1,0 +1,413 @@
+diff --git a/qa/fase3/r10/01_union.mjs b/qa/fase3/r10/01_union.mjs
+index 88df0b2..f4f3aa8 100644
+--- a/qa/fase3/r10/01_union.mjs
++++ b/qa/fase3/r10/01_union.mjs
+@@ -18,7 +18,9 @@ export default h => {
+     r.miembro = m ? {alergias: [...(m.alergias||[])].sort(), peso: m.peso ?? null, protegido: F3.perfilProtegido(personaSeg(m)).protegido} : null;
+     r.etapa = S.perfil.etapa || ""; r.peso = S.perfil.peso ?? null; r.etapaConf = !!(S.perfil.etapaConflicto && S.perfil.etapaConflicto.estado==="pendiente");
+     r.protegido = F3.perfilProtegido(personaSeg({titular:true})).protegido; r.avisos = avisosSeguridad().length; return r; };
+-  const PREP = `S.alimentos = S.alimentos.filter(x=>x.id!=="qa10-gal").concat({id:"qa10-gal", nombre:"Zapallo QA10 en cubos", cat:"Verduras", kcal:450, prot:7, carb:70, gras:15, fib:4, ingredientes:["zapallo"], alerg:"soya", trazas:"maní"});
++  // 12.ª ronda (R11-06): «en cubos» es una palabra de PROCESO (corte envasado): un alimento manual así ahora exige su etiqueta
++  // revisada con alergias. Esta prueba es de UNIÓN de campos (no de envasados): el alimento pasa a ser el zapallo simple.
++  const PREP = `S.alimentos = S.alimentos.filter(x=>x.id!=="qa10-gal").concat({id:"qa10-gal", nombre:"Zapallo QA10", cat:"Verduras", kcal:450, prot:7, carb:70, gras:15, fib:4, ingredientes:["zapallo"], alerg:"soya", trazas:"maní"});
+     S.recetas = S.recetas.filter(r=>r.id!=="qa10-r").concat({id:"qa10-r", nombre:"Colación QA10", porciones:1, ing:[{alim:"qa10-gal", g:40}], pasos:["Servir."], franja:["Colación"]});
+     S.prefs.miembros = [{id:"qa10-m", nombre:"Tomi", edad:9, sexo:"H", peso:30, alergias:["huevo"], excluye:[]}]; sincronizaHogar(); S.perfil.etapa = "embarazo";`;
+   const CONFLICTO = `{ const a = alimento("qa10-gal"); const v1 = composicionDe(a), v2 = composicionDe(Object.assign({}, a, {alerg:"soya, leche"}));
+diff --git a/qa/fase3/r11/02_etiquetas.mjs b/qa/fase3/r11/02_etiquetas.mjs
+index 2f99cf7..4a9d09a 100644
+--- a/qa/fase3/r11/02_etiquetas.mjs
++++ b/qa/fase3/r11/02_etiquetas.mjs
+@@ -92,9 +92,14 @@ export default h => {
+     await paso(cs, "R10-03 · revisión que NO dice qué envase se revisó (producto sin tamaño anotado) frente a un envase publicado de 500 g: la revisión no se puede demostrar para ese producto (queda por revisar, no compatible)", async ()=>{
+       const r = await pg.evaluate(()=>{ __prep11(); const a = alimento("qa11-env"); delete a.gramosPorUnidad; a.etiquetaOk = revisionEtiqueta(a, ["leche"]); guardar("alimentos"); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
+         const x = __sw11({tam:500, nombre:"Galleta QA11 de arroz 500 g"}), s = seguridadDe(productoComoAlimento({nombre:"Galleta de arroz", cat:"Cereales"}, x));
++        /* 12.ª ronda (R11-02): antes el control esperaba «compatible» para la MISMA revisión sin envase frente a un producto que
++           tampoco informa tamaño: eso es justamente el error R11-02 (una revisión que no dice qué presentación se revisó
++           valía). Ahora ese caso queda por revisar, y el control positivo es una revisión COMPLETA (envase de 500 g anotado). */
+         const ctl = seguridadDe(productoComoAlimento({nombre:"Galleta de arroz", cat:"Cereales"}, __sw11({tam:null, u:null, nombre:"Galleta QA11 de arroz"})));
+-        return {estado: s.estado, envaseRevisado: a.etiquetaOk.envase, control: ctl.estado}; });
+-      act.envaseDesconocido = r; return {ok: r.estado!=="compatible" && r.envaseRevisado==null && r.control==="compatible", det: r}; });
++        const env0 = a.etiquetaOk.envase; a.gramosPorUnidad = 500; a.unidadMedida = "g"; a.etiquetaOk = revisionEtiqueta(a, ["leche"]); guardar("alimentos"); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
++        const pos = seguridadDe(productoComoAlimento({nombre:"Galleta de arroz", cat:"Cereales"}, __sw11({tam:500, nombre:"Galleta QA11 de arroz 500 g"})));
++        return {estado: s.estado, envaseRevisado: env0, control: ctl.estado, positivo: pos.estado}; });
++      act.envaseDesconocido = r; return {ok: r.estado!=="compatible" && r.envaseRevisado==null && r.control!=="compatible" && r.positivo==="compatible", det: r}; });
+ 
+     // ── R10-06: precio manual de un producto CONCRETO sin URL ni código ──
+     await paso(cs, "R10-06 · precio MANUAL de un producto concreto sin URL ni código («Manjar QA11», marca declarada, alérgenos «leche»): no se ofrece con alergia a la leche; el precio genérico (sin identidad) del mismo alimento sí; sin la alergia, el concreto vuelve (causalidad)", async ()=>{
+diff --git a/qa/fase3/r11/04_dinero.mjs b/qa/fase3/r11/04_dinero.mjs
+index 6366fba..232ad79 100644
+--- a/qa/fase3/r11/04_dinero.mjs
++++ b/qa/fase3/r11/04_dinero.mjs
+@@ -89,27 +89,30 @@ export default h => {
+       guardar("prefs","compras","plan","despensa"); COMPRA_MEMO = null; if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
+       const r = planificaSemana("economico"), f = r.resumen.factibilidad || null, recs = Object.values(r.plan||{}).filter(s=>s && s.rec).map(s=>s.rec);
+       S.plan = r.plan; guardar("plan"); revalidaPlan("qa11"); const d = document.createElement("div"); d.innerHTML = textoResumenPlan(S.prefs.ultimoPlan);
+-      const out = {caja: r.resumen.caja, cabe: r.resumen.cabeEnMaximo ?? null, estado: f && f.estado, total: f && f.totalComprometido, exceso: f && f.exceso, desconocidos: f && f.desconocidos, motor: f && f.motor,
++      /* 12.ª ronda (R11-01): la compra REAL del plan entregado = pendiente de la lista de Compras (envases completos), leída aquí
++         de la lista que ve la persona; antes el esperado usaba la caja PROPORCIONAL del planificador (el error R11-01) */
++      COMPRA_MEMO = null; const lc = compraEstimadaSemana(), compra = lc && isFinite(lc.pendiente) ? Math.round(lc.pendiente) : null;
++      const out = {caja: r.resumen.caja, compra, cabe: r.resumen.cabeEnMaximo ?? null, estado: f && f.estado, total: f && f.totalComprometido, exceso: f && f.exceso, desconocidos: f && f.desconocidos, motor: f && f.motor,
+         segundo: r.resumen.segundoIntento || null, n: recs.length, seguras: recs.every(id=>receta(id) && !compatibilidad(receta(id)).estricta), avisoSinPlan: /no encontré un plan adecuado dentro de tu presupuesto/.test(d.textContent || "")};
+       if(o.sinPrecios) S.precios = window.__preciosQA11; return out; };`;
+     await pag.addScriptTag({content: PLAN});
+     const plan = o => pag.evaluate(o=>__plan11(o), o);
+     const coherente = r => r.cabe===(r.estado==="dentro" ? true : r.estado==="excede" ? false : null);
+-    await paso(cs, "R10-09 · caso del propietario en el PLANIFICADOR: máximo 40.000, pagado 30.000, compromisos 8.000: la semana planificada (costo real > 2.000) EXCEDE (nunca «cabe»), total = 38.000 + costo real, con el aviso de que no hay plan adecuado dentro del presupuesto", async ()=>{
++    await paso(cs, "R10-09 · caso del propietario en el PLANIFICADOR: máximo 40.000, pagado 30.000, compromisos 8.000: la semana planificada (compra real > 2.000) EXCEDE (nunca «cabe»), total = 38.000 + compra real en envases (lista de Compras), con el aviso de que no hay plan adecuado dentro del presupuesto", async ()=>{
+       const r = await plan({presupuesto:40000, pagado:30000, comp:8000}); act.p1 = r;
+-      return {ok: r.caja > 2000 && r.estado==="excede" && r.cabe===false && r.total===38000 + Math.round(r.caja) && r.exceso===38000 + Math.round(r.caja) - 40000 && r.motor==="F3.finanzasAlternativa" && r.avisoSinPlan, det: r}; });
++      return {ok: r.compra > 2000 && r.estado==="excede" && r.cabe===false && r.total===38000 + r.compra && r.exceso===38000 + r.compra - 40000   /* 12.ª ronda: compra real (lista), no la caja proporcional */ && r.motor==="F3.finanzasAlternativa" && r.avisoSinPlan, det: r}; });
+     await paso(cs, "R10-09 (control) · presupuesto NORMAL (200.000, sin pagos ni compromisos): la semana cabe (motor central «dentro», cabe = true) y no aparece el aviso", async ()=>{
+       const r = await plan({presupuesto:200000}); act.p2 = r; return {ok: r.estado==="dentro" && r.cabe===true && !r.avisoSinPlan && coherente(r), det: r}; });
+     await paso(cs, "R10-09 · presupuesto REDUCIDO (1.000): excede, cabe = false, aviso; la suficiencia no se rebaja (mismo número de comidas que con presupuesto normal) y todas las recetas son seguras", async ()=>{
+       const r = await plan({presupuesto:1000}); act.p3 = r; return {ok: r.estado==="excede" && r.cabe===false && r.avisoSinPlan && r.n===act.p2.n && r.seguras, det: r}; });
+     await paso(cs, "R10-09 · presupuesto CERO (sin dinero nuevo): nunca «cabe» si la semana cuesta algo", async ()=>{
+-      const r = await plan({presupuesto:0}); act.p4 = r; return {ok: (r.caja > 0 ? r.cabe===false && r.estado==="excede" : true) && coherente(r), det: r}; });
++      const r = await plan({presupuesto:0}); act.p4 = r; return {ok: (r.compra > 0 ? r.cabe===false && r.estado==="excede" : true) && coherente(r), det: r}; });
+     await paso(cs, "R10-09 · presupuesto DESCONOCIDO / sin límite: cabe = null (no se puede afirmar que cabe ni que excede)", async ()=>{
+       const r = await plan({presupuesto:null}); act.p5 = r; return {ok: r.cabe===null && /^sin_limite/.test(String(r.estado)) && coherente(r), det: r}; });
+     await paso(cs, "R10-09 · ingredientes SIN PRECIO: el costo desconocido no se cuenta como $0: nunca «cabe» (cabe = null o false) aunque el máximo sea amplio", async ()=>{
+       const r = await plan({presupuesto:200000, sinPrecios:true}); act.p6 = r; return {ok: r.cabe!==true && r.estado!=="dentro" && coherente(r), det: r}; });
+     await paso(cs, "R10-09 · compromisos PENDIENTES solos (máximo 40.000, sin pagos, comprometido 39.000): la semana planificada excede", async ()=>{
+-      const r = await plan({presupuesto:40000, comp:39000}); act.p7 = r; return {ok: (r.caja > 1000 ? r.estado==="excede" && r.cabe===false : coherente(r)), det: r}; });
++      const r = await plan({presupuesto:40000, comp:39000}); act.p7 = r; return {ok: (r.compra > 1000 ? r.estado==="excede" && r.cabe===false : coherente(r)), det: r}; });
+     await paso(cs, "R10-09 · hogar con alergia a la leche: toda receta del plan es compatible (seguridad revisada en el plan final) y la factibilidad sigue saliendo del motor central", async ()=>{
+       const r = await plan({presupuesto:200000, alergias:["leche"]}); act.p8 = r; return {ok: r.seguras && r.n>0 && r.motor==="F3.finanzasAlternativa" && coherente(r), det: r}; });
+     /* el segundo intento no se fuerza a mano: se BUSCA un presupuesto con el que el planificador real lo use (adulto de
+diff --git a/qa/fase3/r8/02_alimentos.mjs b/qa/fase3/r8/02_alimentos.mjs
+index b6199b1..88baceb 100644
+--- a/qa/fase3/r8/02_alimentos.mjs
++++ b/qa/fase3/r8/02_alimentos.mjs
+@@ -4,11 +4,15 @@ export default h => {
+   const {abre, recarga, chk, paso, pasoReq, ronda, cierra, dosEquipos, ayuda7, clic} = h;
+   const AL = String.raw`
+   window.__aliBase = (campos) => { S.alimentos = S.alimentos.filter(x=>x.id!=="qa-gal8").concat(Object.assign({id:"qa-gal8", nombre:"Galletas QA", cat:"Cereales", kcal:450, prot:7, carb:70, gras:15, fib:4,
+-      ref:"ean:7800000000888", ingredientes:["harina de avena","azúcar"], alerg:"", trazas:""}, campos||{}));
++      ref:"ean:7800000000888", ingredientes:["harina de avena","azúcar"], alerg:"", trazas:"",
++      gramosPorUnidad:200, unidadMedida:"g"}, campos||{}));   // 12.ª ronda (R11-02): el envase revisado (200 g) queda anotado: una revisión sin presentación no vale
+     S.recetas = S.recetas.filter(r=>r.id!=="qa-r-gal8").concat({id:"qa-r-gal8", nombre:"Colación QA galletas", porciones:1, ing:[{alim:"qa-gal8", g:40}], pasos:["Servir."], franja:["Colación"]});
+     guardar("alimentos","recetas"); };
+   window.__revisa = (al) => { const a = alimento("qa-gal8"); a.etiquetaOk = {alergias: al, fecha: hoyISO(), version: typeof versionComposicion==="function" ? versionComposicion(a) : undefined}; if(a.etiquetaOk.version===undefined) delete a.etiquetaOk.version;
+-    if(typeof equipoSync==="function") Object.assign(a.etiquetaOk, {alimento: a.id, ref: a.ref || "", equipo: equipoSync()}); guardar("alimentos"); };   // 11.ª ronda (R10-02): con su procedencia, como el botón
++    if(typeof equipoSync==="function") Object.assign(a.etiquetaOk, {alimento: a.id, ref: a.ref || "", equipo: equipoSync()});
++    /* 12.ª ronda (R11-02): la revisión se crea como el botón «Revisé el envase» (revisionEtiqueta, con la presentación revisada); una revisión hecha a mano sin presentación ya no vale para un envasado */
++    if(typeof revisionEtiqueta==="function" && typeof presentacionDe==="function" && presentacionDe(a)){ const f = a.etiquetaOk.fecha; a.etiquetaOk = Object.assign(revisionEtiqueta(a, al), {fecha: f}); }
++    guardar("alimentos"); };   // 11.ª ronda (R10-02): con su procedencia, como el botón
+   window.__estAli = (alergias) => { S.prefs.alergias = alergias; S.prefs.miembros = []; if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear(); const a = alimento("qa-gal8") || {}; const c = compatibilidad(receta("qa-r-gal8"));
+     return {ok: c.ok, estricta: c.estricta, motivos: c.motivosEstrictos, entra: puedeEntrarAlPlan("qa-r-gal8").ok, ingredientes: a.ingredientes, alerg: a.alerg, trazas: a.trazas, nombre: a.nombre, marca: a.marca,
+       etiqueta: a.etiquetaOk || null, vigente: typeof etiquetaVigente==="function" ? etiquetaVigente(a) : null, conflicto: a.composicionConflicto || null}; };`;
+@@ -85,7 +89,11 @@ export default h => {
+       if(!hay) return {ok:false, det:"la tarjeta del conflicto no aparece en la ficha del alimento"};
+       await clic(B.pag, `[data-comp-elige="qa-gal8|${sinSuero}"]`); await B.pag.waitForTimeout(150);
+       const tras = await B.pag.evaluate(()=>__estAli(["leche"]));
+-      await clic(B.pag, '[data-etiqueta-ok="qa-gal8"]'); await B.pag.waitForSelector("#cf-si", {timeout:4000}); await clic(B.pag, "#cf-si"); await B.pag.waitForTimeout(150);
++      await clic(B.pag, '[data-etiqueta-ok="qa-gal8"]');
++      /* 12.ª ronda (R11-02): revisar el envase abre un formulario que ANOTA la presentación revisada (#re-si); antes era una confirmación (#cf-si) */
++      await B.pag.waitForSelector("#cf-si, #re-si", {timeout:4000});
++      if(await B.pag.$("#re-si")){ if(await B.pag.$eval("#re-cant", e=>!e.readOnly)){ await B.pag.fill("#re-cant", "200"); await B.pag.selectOption("#re-u", "g"); } await clic(B.pag, "#re-si"); }
++      else await clic(B.pag, "#cf-si"); await B.pag.waitForTimeout(150);
+       const rev = await B.pag.evaluate(()=>__estAli(["leche"]));
+       await ronda([B.pag, A.pag, B.pag, A.pag]); const enA = await A.pag.evaluate(()=>__estAli(["leche"]));
+       act.resuelve = {tras, rev, enA};
+@@ -101,7 +109,9 @@ export default h => {
+       S.alimentos = S.alimentos.filter(x=>!/^qa-beb/.test(x.id)).concat(Object.assign({id:"qa-beb", nombre:"Bebida QA Clásica", cat:"Bebidas", kcal:60, prot:3, carb:5, gras:3, ref, ingredientes:"", alerg:"", trazas:"", nombreOriginal:""}, campos),
+         {id:"qa-beb2", nombre:"Bebida QA Alternativa", cat:"Bebidas", kcal:50, prot:1, carb:9, gras:1, ref:"qa:beb2"});
+       const a = alimento("qa-beb"); a.etiquetaOk = {alergias: alergias, fecha: hoyISO()}; if(typeof versionComposicion==="function") a.etiquetaOk.version = versionComposicion(a);
+-      if(typeof equipoSync==="function") Object.assign(a.etiquetaOk, {alimento: a.id, ref: a.ref || "", equipo: equipoSync(), envase: 1000});   // 11.ª ronda (R10-02/R10-03): con su procedencia y el envase revisado (1 L, el que publica la tienda)
++      if(typeof equipoSync==="function") Object.assign(a.etiquetaOk, {alimento: a.id, ref: a.ref || "", equipo: equipoSync(), envase: 1000});
++      /* 12.ª ronda (R11-02): la bebida es de 1 L en ml (como la publica la tienda) y la revisión se crea como el botón, con esa presentación; antes g y ml se igualaban y la presentación no se exigía */
++      if(typeof revisionEtiqueta==="function" && typeof presentacionDe==="function"){ a.gramosPorUnidad = 1000; a.unidadMedida = "ml"; const f = a.etiquetaOk.fecha; a.etiquetaOk = Object.assign(revisionEtiqueta(a, alergias), {fecha: f}); }   // 11.ª ronda (R10-02/R10-03): con su procedencia y el envase revisado (1 L, el que publica la tienda)
+       ["Desayuno","Almuerzo","Once"].forEach((f,i)=>{ S.alimentos = S.alimentos.filter(x=>x.id!=="qa-arroz8").concat({id:"qa-arroz8", nombre:"Arroz QA", cat:"Cereales", kcal:360, prot:7, carb:78, gras:1, fib:1}); });
+       S.recetas = S.recetas.filter(r=>!/^qa-r-(beb|ok8)/.test(r.id)).concat(["Desayuno","Almuerzo","Once"].flatMap(f=>[1,2,3].map(j=>({id:"qa-r-ok8-"+f+j, nombre:"Arroz QA "+f+" "+j, porciones:1, ing:[{alim:"qa-arroz8", g:60+10*j}], pasos:["Cocer."], franja:[f]}))));
+       S.recetas = S.recetas.concat({id:"qa-r-beb", nombre:"Desayuno QA bebida", porciones:1, ing:[{alim:"qa-beb", g:200}], pasos:["Servir en vaso."], franja:["Desayuno"], origen:"importada"});
+diff --git a/qa/fase3/r8/13_esquemas.mjs b/qa/fase3/r8/13_esquemas.mjs
+index 5b03c35..511dbf8 100644
+--- a/qa/fase3/r8/13_esquemas.mjs
++++ b/qa/fase3/r8/13_esquemas.mjs
+@@ -145,6 +145,14 @@ export default h => {
+     act.F = {borrado, sinModulo, ...F, datosIntactos: JSON.stringify(lsE)===JSON.stringify(lsF), alVolver: F2};
+     cs.push(chk("R7-24 F · el teléfono pierde parte de la caché (el módulo de datos) y sin internet: aviso recuperable, no arranca a medias, los datos no cambian ni un byte; con internet vuelve con todo",
+       borrado > 0 && sinModulo && sinModulo.enCache===false && sinModulo.porRed===false && F.aviso && act.F.datosIntactos && mismasIds(E0, F2), act.F));
++    /* 12.ª ronda (R11-09): afirmación EXPLÍCITA y separada de que la app NO arrancó a medias (antes solo se exigía el aviso; en
++       la primera pasada de la 11.ª ronda el detalle mostró «aviso:false, appArranco:true» porque el módulo llegó por la red del
++       service worker; eso lo corrigió el entorno de la 11.ª ronda, E.falta, que se conserva). Se exige: el módulo no estaba en
++       caché ni llegó por red, el arranque quedó BLOQUEADO con su motivo, el estado de la app (S) NO existe, hay aviso recuperable,
++       los datos no cambiaron y, con conexión, la app vuelve a funcionar con los mismos datos. */
++    cs.push(chk("R11-09 · sin el módulo indispensable (ni en caché ni por red) la app NO arranca parcialmente: arranque bloqueado con motivo, sin estado de la app, aviso recuperable, datos intactos y vuelve a funcionar al recuperar la conexión",
++      !!sinModulo && sinModulo.enCache===false && sinModulo.porRed===false && F.appArranco===false && !!F.bloqueado && F.aviso===true && act.F.datosIntactos===true && mismasIds(E0, F2) && !(F2 && F2.error),
++      {enCache: sinModulo && sinModulo.enCache, porRed: sinModulo && sinModulo.porRed, appArranco: F.appArranco, bloqueado: F.bloqueado, aviso: F.aviso, datosIntactos: act.F.datosIntactos, vuelveConConexion: mismasIds(E0, F2)}));
+     await cE.close();
+ 
+     // ── I) reconexión con operaciones pendientes ──
+diff --git a/qa/fase3/r8/15_simulaciones.mjs b/qa/fase3/r8/15_simulaciones.mjs
+index 36f7c72..4347560 100644
+--- a/qa/fase3/r8/15_simulaciones.mjs
++++ b/qa/fase3/r8/15_simulaciones.mjs
+@@ -13,7 +13,11 @@ export default h => {
+       ["qa-sr-6","Pan con maní QA","Once",[["qa-s-pan",60],["qa-s-mani",25]]], ["qa-sr-7","Pan solo QA","Once",[["qa-s-pan",80]]], ["qa-sr-8","Quinoa QA","Almuerzo",[["qa-s-raro",90]]],
+       ["qa-sr-9","Avena con semillas QA","Desayuno",[["qa-s-avena",50],["qa-s-nn",10]]]] };
+   const PREP = ([U, o]) => { __adulto(); Object.assign(S.perfil, o.perfil || {}); S.alimentos = S.alimentos.filter(a=>!/^qa-s-/.test(a.id)); S.precios = S.precios.filter(p=>!/^qa-s-/.test(p.alim));
+-    for(const [id, nombre, kcal, prot, precio] of U.alim){ __alim({id, nombre, cat:"Otros", kcal, prot, carb:null, gras:null, fib:null, alergenos: id==="qa-s-mani" ? ["maní"] : []}); if(precio!=null && !(o.sinPrecio||[]).includes(id)) __precio(id, precio, 1); }
++    /* 12.ª ronda (R11-06): «Otros» es ahora una categoría de productos ELABORADOS (pide su etiqueta con alergias). Estos
++       alimentos sintéticos son básicos (arroz, lentejas, pollo…): se anotan en su categoría real. En 4bcb714 la categoría no
++       cambiaba nada (se comprobó: SIM-R8 igual), así que la prueba no se debilita. */
++    const CAT_SIM = {"qa-s-lent":"Legumbres","qa-s-mani":"Legumbres","qa-s-pollo":"Carnes"};
++    for(const [id, nombre, kcal, prot, precio] of U.alim){ __alim({id, nombre, cat: CAT_SIM[id] || "Cereales", kcal, prot, carb:null, gras:null, fib:null, alergenos: id==="qa-s-mani" ? ["maní"] : []}); if(precio!=null && !(o.sinPrecio||[]).includes(id)) __precio(id, precio, 1); }
+     S.recetas = U.rec.map(([id, nombre, fr, ing])=>({id, nombre, porciones:1, ing: ing.map(([alim, g])=>({alim, g})), pasos:["x"], franja:[fr], momento: {Desayuno:"desayuno", Almuerzo:"almuerzo", Once:"colacion"}[fr]}));
+     S.prefs.franjas = ["Desayuno","Almuerzo","Once"]; S.plan = {}; S.despensa = o.despensa || []; S.compras = {marcados:[], quitados:[], compromisos:[]}; S.prefs.gastos = [];
+     S.prefs.alergias = o.alergias || []; S.prefs.miembros = o.miembros || []; if(typeof sincronizaHogar==="function") sincronizaHogar();
+diff --git a/qa/fase3/r8/16_propiedades.mjs b/qa/fase3/r8/16_propiedades.mjs
+index 590cbc4..31922c3 100644
+--- a/qa/fase3/r8/16_propiedades.mjs
++++ b/qa/fase3/r8/16_propiedades.mjs
+@@ -15,7 +15,9 @@ export default h => {
+     // alimentos sintéticos: el nombre lleva la palabra que la app reconoce como alérgeno (o ninguna)
+     const ALS = Object.keys(ALERGENO_PAL).slice(0, 8);
+     const ALIM = [["qa-p-arroz","Arroz QA prop"],["qa-p-lent","Lentejas QA prop"],["qa-p-zana","Zanahoria QA prop"], ...ALS.map((a, i)=>["qa-p-al"+i, ALERGENO_PAL[a][0] + " QA prop"])];
+-    limpia(); ALIM.forEach(([id, nombre])=>__alim({id, nombre, cat:"Otros", kcal:100, prot:5}));
++    /* 12.ª ronda (R11-06): «Otros» es ahora una categoría de productos ELABORADOS (pide etiqueta con alergias); estos alimentos
++       sintéticos son básicos y se anotan en una categoría de alimentos simples. La relación que se prueba no cambia. */
++    limpia(); ALIM.forEach(([id, nombre])=>__alim({id, nombre, cat: id==="qa-p-lent" ? "Legumbres" : id==="qa-p-zana" ? "Verduras" : "Cereales", kcal:100, prot:5}));
+     const receta = ids => ({id:"qa-p-r", nombre:"Plato QA prop", porciones:1, ing: ids.map(a=>({alim:a, g:50})), pasos:["x"]});
+     const compat = (rec, al) => { S.prefs.alergias = al; return compatibilidad(rec).ok; };
+     // ── seguridad alimentaria ──
+diff --git a/qa/fase3/r9/02_etiquetas.mjs b/qa/fase3/r9/02_etiquetas.mjs
+index 538c656..cd91b42 100644
+--- a/qa/fase3/r9/02_etiquetas.mjs
++++ b/qa/fase3/r9/02_etiquetas.mjs
+@@ -7,7 +7,8 @@ export default h => {
+   const EAN = "7800000000889", REF = "ean:" + EAN;
+   const AL = String.raw`
+   window.__aliBase = (campos) => { S.alimentos = S.alimentos.filter(x=>x.id!=="qa-gal9").concat(Object.assign({id:"qa-gal9", nombre:"Galletas QA9", cat:"Cereales", kcal:450, prot:7, carb:70, gras:15, fib:4,
+-      ref:"${REF}", ingredientes:["harina de avena","azúcar"], alerg:"", trazas:""}, campos||{}));
++      ref:"${REF}", ingredientes:["harina de avena","azúcar"], alerg:"", trazas:"",
++      gramosPorUnidad:200, unidadMedida:"g"}, campos||{}));   // 12.ª ronda (R11-02): el envase revisado (200 g) queda anotado: una revisión sin presentación no vale
+     S.recetas = S.recetas.filter(r=>r.id!=="qa-r-gal9").concat({id:"qa-r-gal9", nombre:"Colación QA9", porciones:1, ing:[{alim:"qa-gal9", g:40}], pasos:["Servir."], franja:["Colación"]});
+     guardar("alimentos","recetas"); };
+   // 11.ª ronda (R10-02): la revisión de la persona se crea por la vía REAL (revisionEtiqueta: con su procedencia) cuando la
+@@ -97,7 +98,12 @@ export default h => {
+       if(sel) await clic(A.pag, '[data-comp-elige="qa-gal9|0"]'); await espera(300);
+       const tras = await A.pag.evaluate(()=>__est(["maní"], null));
+       await A.pag.evaluate(()=>{ ALIM_ABIERTO = "qa-gal9"; ir("alimentos"); render(); });
+-      const btn = await A.pag.$("[data-etiqueta-ok]"); if(btn){ await clic(A.pag, "[data-etiqueta-ok]"); await A.pag.waitForSelector("#cf-si", {timeout:5000}); await clic(A.pag, "#cf-si"); await espera(300); }
++      const btn = await A.pag.$("[data-etiqueta-ok]"); if(btn){ await clic(A.pag, "[data-etiqueta-ok]");
++        /* 12.ª ronda (R11-02): desde 4bcb714+1 revisar el envase abre un formulario que ANOTA la presentación revisada (#re-si); si el
++           alimento no la tiene registrada, se indica aquí (envase de 500 g del ejemplo). Antes era una confirmación (#cf-si). */
++        await A.pag.waitForSelector("#cf-si, #re-si", {timeout:5000});
++        if(await A.pag.$("#re-si")){ if(await A.pag.$eval("#re-cant", e=>!e.readOnly)){ await A.pag.fill("#re-cant", "500"); await A.pag.selectOption("#re-u", "g"); } await clic(A.pag, "#re-si"); }
++        else await clic(A.pag, "#cf-si"); await espera(300); }
+       await ronda([A.pag, B.pag, A.pag, B.pag]); const fin = await lee(["maní"]);
+       const et = fin.A.etiqueta || {};
+       act.c10 = {boton: sel, botonRevisar: !!btn, trasResolver: tras, fin};
+diff --git a/qa/fase3/r9/03_rutas.mjs b/qa/fase3/r9/03_rutas.mjs
+index 62ad9d2..6f9284e 100644
+--- a/qa/fase3/r9/03_rutas.mjs
++++ b/qa/fase3/r9/03_rutas.mjs
+@@ -15,7 +15,8 @@ export default h => {
+     S.alimentos = S.alimentos.filter(x=>!/^qa9-/.test(x.id)).concat(sec, {id:"qa9-alt", nombre:"Jugo QA9 Alternativo", cat:"Bebidas", kcal:50, prot:1, carb:9, gras:1, ref:"qa:alt9"},
+       {id:"qa9-arroz", nombre:"Arroz QA9", cat:"Cereales", kcal:360, prot:7, carb:78, gras:1, fib:1});
+     // 11.ª ronda: revisión por la vía real (con procedencia y con el envase revisado, 1 L) si la versión probada la tiene
+-    const a = alimento("qa9-x"); if(a.ref){ a.gramosPorUnidad = 1000; a.etiquetaOk = typeof revisionEtiqueta==="function" ? revisionEtiqueta(a, alergias) : {alergias, fecha: hoyISO(), version: versionComposicion(a), ref: a.ref}; }
++    const a = alimento("qa9-x"); if(a.ref){ a.gramosPorUnidad = 1000; a.unidadMedida = "ml";   /* 12.ª ronda (R11-02): la bebida es de 1 L (ml), como la publica la tienda; antes g y ml se igualaban */
++      a.etiquetaOk = typeof revisionEtiqueta==="function" ? revisionEtiqueta(a, alergias) : {alergias, fecha: hoyISO(), version: versionComposicion(a), ref: a.ref}; }
+     S.recetas = S.recetas.filter(r=>!/^qa9-/.test(r.id)).concat(["Desayuno","Almuerzo","Once"].flatMap(f=>[1,2,3].map(j=>({id:"qa9-ok-"+f+j, nombre:"Arroz QA9 "+f+" "+j, porciones:1, ing:[{alim:"qa9-arroz", g:60+10*j}], pasos:["Cocer."], franja:[f]}))),
+       {id:"qa9-r", nombre:"Desayuno QA9", porciones:1, ing:[{alim:"qa9-x", g:200}], pasos:["Servir en vaso."], franja:["Desayuno"], origen:"importada"});
+     S.despensa = (S.despensa||[]).filter(x=>x.alim!=="qa9-x").concat({id:"qa9-lote", alim:"qa9-x", nombre:a.nombre, g:1000, fecha: hoyISO(), ubic:"despensa"});
+@@ -52,7 +53,7 @@ export default h => {
+   window.__concreto9 = (alergias, declara) => {
+     __prep9("bebidaOk", alergias);
+     S.alimentos = S.alimentos.filter(x=>x.id!=="qa9-x2").concat({id:"qa9-x2", nombre:"Bebida QA9 Clásica", cat:"Bebidas", kcal:60, prot:1, carb:9, gras:1, ref:"ean:7800000009992", ingredientes:["agua","arroz"], alerg:"", trazas:""});
+-    const b = alimento("qa9-x2"); b.gramosPorUnidad = 1000; b.etiquetaOk = typeof revisionEtiqueta==="function" ? revisionEtiqueta(b, alergias) : {alergias, fecha: hoyISO(), version: versionComposicion(b), ref: b.ref};   // 11.ª ronda: vía real
++    const b = alimento("qa9-x2"); b.gramosPorUnidad = 1000; b.unidadMedida = "ml"; /* 12.ª ronda (R11-02): 1 L en ml */ b.etiquetaOk = typeof revisionEtiqueta==="function" ? revisionEtiqueta(b, alergias) : {alergias, fecha: hoyISO(), version: versionComposicion(b), ref: b.ref};   // 11.ª ronda: vía real
+     if(!SW) SW = {items:[], tiendas:{}}; SW.items = (SW.items||[]).filter(y=>!/qa\.invalid/.test(y.url||"")).concat(
+       {tienda:"Alvi", url:"https://qa.invalid/9992-5l", ean:"7800000009993", nombre:"Bebida QA9 Clásica 5 L", alerg: declara, trazas:"", precio:5000, tam:5000, u:"ml", disp:1, pk:1000},
+       {tienda:"Jumbo", url:"https://qa.invalid/9992", ean:"7800000009992", nombre:"Bebida QA9 Clásica 1 L", alerg:"", trazas:"", precio:1500, tam:1000, u:"ml", disp:1, pk:1500});
+diff --git a/qa/fase3/ronda6.mjs b/qa/fase3/ronda6.mjs
+index 76574a2..9dc00d3 100644
+--- a/qa/fase3/ronda6.mjs
++++ b/qa/fase3/ronda6.mjs
+@@ -344,12 +344,19 @@ const PRUEBAS = {
+     await paso(cs, "R5-05 · revisar la etiqueta en la interfaz cubre las alergias de TODO el hogar (también las de Ana), no solo las tuyas", async ()=>{
+       await pag.evaluate(()=>{ S.alimentos.find(a=>a.id==="qa-gal").nombreOriginal = ""; delete S.alimentos.find(a=>a.id==="qa-gal").etiquetaOk; guardar("alimentos"); SUBVISTA = null; ir("alimentos"); ALIM_ABIERTO = "qa-gal"; render(); });
+       const hay = await pag.locator('#vista [data-etiqueta-ok="qa-gal"]').count();
+-      await clic(pag, '[data-etiqueta-ok="qa-gal"]'); await pag.waitForTimeout(60); if(await pag.locator("#cf-si").count()) await clic(pag, "#cf-si"); await pag.waitForTimeout(60);
++      await clic(pag, '[data-etiqueta-ok="qa-gal"]'); await pag.waitForTimeout(60); if(await pag.locator("#cf-si").count()) await clic(pag, "#cf-si");
++      /* 12.ª ronda (R11-02): desde 4bcb714+1 revisar el envase abre un formulario que ANOTA la presentación revisada (#re-si); el
++         alimento no la tiene registrada, así que se indica la del producto (300 g). Antes era una confirmación (#cf-si). */
++      if(await pag.locator("#re-si").count()){ if(await pag.$eval("#re-cant", e=>!e.readOnly)){ await pag.fill("#re-cant", "300"); await pag.selectOption("#re-u", "g"); } await clic(pag, "#re-si"); }
++      await pag.waitForTimeout(60);
+       act.etq = await pag.evaluate(()=>(S.alimentos.find(a=>a.id==="qa-gal").etiquetaOk||{}).alergias || null); return {ok: Array.isArray(act.etq) && act.etq.includes("maní"), det: act.etq}; });
+     await paso(cs, "R5-05 (control, sin sobre-bloqueo) · etiqueta revisada que cubre «maní» y sin trazas: el producto vale en las cuatro rutas", async ()=>{
+       await pag.evaluate(()=>{ const g = S.alimentos.find(a=>a.id==="qa-gal"); g.etiquetaOk = {alergias:["maní"], fecha: hoyISO()};
+         if(typeof versionComposicion==="function") g.etiquetaOk.version = versionComposicion(g);
+-        if(typeof equipoSync==="function") Object.assign(g.etiquetaOk, {alimento: g.id, ref: g.ref || "", equipo: equipoSync()}); guardar("alimentos"); });   // 8.ª ronda (R7-02): atada a la composición · 11.ª (R10-02): con su procedencia
++        if(typeof equipoSync==="function") Object.assign(g.etiquetaOk, {alimento: g.id, ref: g.ref || "", equipo: equipoSync()});
++        /* 12.ª ronda (R11-02): la revisión se crea como el botón «Revisé el envase» (revisionEtiqueta, con la presentación revisada); una revisión hecha a mano sin presentación ya no vale para un envasado */
++        if(typeof revisionEtiqueta==="function" && typeof presentacionDe==="function"){ if(!presentacionDe(g)) g.envase = {cant: 300, u: "g"}; g.etiquetaOk = revisionEtiqueta(g, ["maní"]); }
++        guardar("alimentos"); });   // 8.ª ronda (R7-02): atada a la composición · 11.ª (R10-02): con su procedencia
+       act.ok = await evalua(""); return {ok: !act.ok.menu && !act.ok.producto && act.ok.receta===false && act.ok.planificador===true, det: act.ok}; });
+     await paso(cs, "R5-05 (control) · verdura fresca de un solo ingrediente del supermercado no necesita etiqueta (su alérgeno estaría en el nombre)", async ()=>{
+       act.fresco = await pag.evaluate(async ()=>{ if(!CATALOGO) await new Promise(ok=>cargaCatalogo(ok)); const c = (CATALOGO||[]).find(z=>z.c==="Verduras" && /^Tomate/i.test(z.n)) || (CATALOGO||[]).find(z=>z.c==="Verduras");
+diff --git a/qa/fase3/ronda7.mjs b/qa/fase3/ronda7.mjs
+index 49fdc95..d738370 100644
+--- a/qa/fase3/ronda7.mjs
++++ b/qa/fase3/ronda7.mjs
+@@ -338,7 +338,9 @@ const PRUEBAS = {
+       __alim(Object.assign({id:"qa-gal7", nombre:"Galletas QA de avena", nombreOriginal:"", cat:"Cereales", kcal:450, prot:7, carb:70, gras:15, fib:4, ref:"ean:7800000000555"}, campos));
+       /* 8.ª ronda (R7-02): la revisión se ata a la composición, como lo hace el botón «Revisé el envase» */
+       { const g = alimento("qa-gal7"); if(g.etiquetaOk && typeof versionComposicion==="function") g.etiquetaOk.version = versionComposicion(g);
+-        if(g.etiquetaOk && typeof equipoSync==="function") Object.assign(g.etiquetaOk, {alimento: g.id, ref: g.ref || "", equipo: equipoSync()}); }   // 11.ª ronda (R10-02/R10-03): con su procedencia (equipo y producto) y el envase revisado, como la deja el botón «Revisé el envase»
++        if(g.etiquetaOk && typeof equipoSync==="function") Object.assign(g.etiquetaOk, {alimento: g.id, ref: g.ref || "", equipo: equipoSync()});
++        /* 12.ª ronda (R11-02): la revisión se crea como el botón «Revisé el envase» (revisionEtiqueta, con la presentación revisada); una revisión hecha a mano sin presentación ya no vale para un envasado */
++        if(g.etiquetaOk && typeof revisionEtiqueta==="function" && typeof presentacionDe==="function"){ if(!presentacionDe(g)) g.envase = {cant: 300, u: "g"}; const f = g.etiquetaOk.fecha; g.etiquetaOk = Object.assign(revisionEtiqueta(g, g.etiquetaOk.alergias), {fecha: f}); } }   // 11.ª ronda (R10-02/R10-03): con su procedencia (equipo y producto) y el envase revisado, como la deja el botón «Revisé el envase»
+       __receta("qa-r-gal7", "Colación QA de galletas", [{alim:"qa-gal7", g:40}], "Colación");
+       const c = compatibilidad(receta("qa-r-gal7")), e = puedeEntrarAlPlan("qa-r-gal7");
+       const p = restriccionProductoMenu({k:"qa", nombre:"Galletas"}, {nombre:"Galletas QA de avena 300 g", url:"https://www.jumbo.cl/qa-gal7/p", ean:"7800000000555"});
+@@ -359,7 +361,9 @@ const PRUEBAS = {
+       __alim({id:"qa-av5", nombre:"Avena QA", cat:"Cereales", kcal:380, prot:13, ref:"qa:avena-r7"});
+       __alim({id:"qa-av5-et", nombre:"Avena QA 500 g (etiqueta)", cat:"Cereales", kcal:380, prot:13, ref:"ean:7800000000128", etiquetaOk:{alergias:["maní"], fecha:"2027-01-02"}});
+       { const g = alimento("qa-av5-et"); if(typeof versionComposicion==="function") g.etiquetaOk.version = versionComposicion(g);   // 8.ª ronda (R7-02)
+-        if(typeof equipoSync==="function") Object.assign(g.etiquetaOk, {alimento: g.id, ref: g.ref || "", equipo: equipoSync(), envase: 500}); }   // 11.ª ronda (R10-02/R10-03): con su procedencia (equipo y producto) y el envase revisado, como la deja el botón «Revisé el envase»
++        if(typeof equipoSync==="function") Object.assign(g.etiquetaOk, {alimento: g.id, ref: g.ref || "", equipo: equipoSync(), envase: 500});
++        /* 12.ª ronda (R11-02): la revisión se crea como el botón «Revisé el envase» (revisionEtiqueta, con la presentación revisada); una revisión hecha a mano sin presentación ya no vale para un envasado */
++        if(typeof revisionEtiqueta==="function" && typeof presentacionDe==="function"){ if(!presentacionDe(g)) g.envase = {cant: 500, u: "g"}; const f = g.etiquetaOk.fecha; g.etiquetaOk = Object.assign(revisionEtiqueta(g, g.etiquetaOk.alergias), {fecha: f}); } }   // 11.ª ronda (R10-02/R10-03): con su procedencia (equipo y producto) y el envase revisado, como la deja el botón «Revisé el envase»
+       S.precios = S.precios.filter(p=>p.alim!=="qa-av5").concat({id:"qa-p-av5", alim:"qa-av5", tienda:"Jumbo", tipo:"ref", precio:2500, cant:1, unidad:"kg", fecha:hoyISO(), origen:"superweb"});
+       const it = (nombre, precio, ean) => ({tienda:"Jumbo", url:"https://www.jumbo.cl/"+ean+"/p", nombre, marca:"QA", precio, tam:500, u:"g", disp:1, al:"qa:avena-r7", ean, pk: precio*2});
+       const items = [it("Avena QA con trozos de maní 500 g", 1000, "7800000000111")].concat(soloMalo ? [] : [it("Avena QA 500 g", 1500, "7800000000128")]);
+@@ -724,7 +728,9 @@ const PRUEBAS = {
+             if(/man[ií]|cacahuate/i.test(c.x.nombre)) return;
+             S.alimentos.push({id:"qa-et-"+(n++), nombre:c.x.nombre, cat:it.cat || "", ref, ingredientes:"ingredientes revisados en el envase, sin los alérgenos del hogar", etiquetaOk:{alergias:["maní"], fecha:hoyISO()}});
+             { const g = S.alimentos[S.alimentos.length-1]; if(typeof versionComposicion==="function") g.etiquetaOk.version = versionComposicion(g);
+-              if(typeof equipoSync==="function") Object.assign(g.etiquetaOk, {alimento: g.id, ref: g.ref || "", equipo: equipoSync(), envase: (c.x.u==="g" || c.x.u==="ml") && c.x.tam > 0 ? Number(c.x.tam) : null}); } }); });   // 8.ª ronda (R7-02) · 11.ª (R10-02/R10-03): procedencia y envase revisado
++              if(typeof equipoSync==="function") Object.assign(g.etiquetaOk, {alimento: g.id, ref: g.ref || "", equipo: equipoSync(), envase: (c.x.u==="g" || c.x.u==="ml") && c.x.tam > 0 ? Number(c.x.tam) : null});
++              /* 12.ª ronda (R11-02): la revisión se crea como el botón «Revisé el envase» (revisionEtiqueta, con la presentación revisada); una revisión hecha a mano sin presentación ya no vale para un envasado */
++              if(typeof revisionEtiqueta==="function" && typeof presentacionDe==="function" && ["g","ml","un"].includes(c.x.u) && c.x.tam > 0){ g.envase = {cant: Number(c.x.tam), u: c.x.u}; g.etiquetaOk = revisionEtiqueta(g, ["maní"]); } } }); });   // 8.ª ronda (R7-02) · 11.ª (R10-02/R10-03): procedencia y envase revisado
+           guardar("alimentos"); }
+         ok({n, SW_ESTADO, CAT_ESTADO, prot: protegidosHogar().map(nombreMiembro), porcProt: porcionesProtegidas()}); }, 100); }), verifica);
+     const abreMenu = async () => { const plan0 = await pag.evaluate(()=>{ cierraModal(); return JSON.stringify(S.plan); }); await pag.evaluate(()=>modalMenuBarato());
+diff --git a/tests/qa_perfiles_prueba.mjs b/tests/qa_perfiles_prueba.mjs
+index fb17e35..73208ba 100644
+--- a/tests/qa_perfiles_prueba.mjs
++++ b/tests/qa_perfiles_prueba.mjs
+@@ -129,7 +129,10 @@ async function evaluaPerfil(navegador, base, p){
+     cajaGuardadaEnResumen: r.cajaApp, estadoApp: r.estadoApp,
+     // QA fase 3 (decisión del propietario): si cuadrar el precio exigía bajar la suficiencia, se conserva la semana sin
+     // presión de precio y el estado dice que no se encontró un plan adecuado dentro del presupuesto
+-    suficienciaProtegida: !!resumen.suficienciaProtegida, estadoPlan: r.estadoPlan};
++    suficienciaProtegida: !!resumen.suficienciaProtegida, estadoPlan: r.estadoPlan,
++    // 12.ª ronda (R11-07): se quedó la semana SIN presión de precio porque la semana con presión no era más barata con
++    // certeza (su desembolso real no bajaba o tenía MÁS ingredientes sin precio: lo desconocido no se da por barato)
++    semanaSinPresion: !!(resumen.referenciaLibre && resumen.referenciaLibre.usada)};
+   if(m.seguro) return {
+     id: p.id, entrada: {id:p.id, menor:true, presupuesto:p.presupuesto}, errores,
+     recetas: {cargadas: r.nRecetas, compatibles: r.nCompat, elegidas: r.nElegidas, espacios: r.nEspacios},
+diff --git a/tests/test_db.py b/tests/test_db.py
+index 02386a6..2c23b34 100644
+--- a/tests/test_db.py
++++ b/tests/test_db.py
+@@ -134,6 +134,14 @@ ODEPA_HEADER = ('"Anio","Mes","Semana","Fecha inicio","Fecha termino","ID region
+                 '"Tipo de punto monitoreo","Grupo","Producto","Unidad","Precio minimo","Precio maximo","Precio promedio"\n')
+ 
+ 
++def _globales_seguridad(html):
++    """12.ª ronda (R11-06): la regla de «envasado» del bloque del planificador usa constantes globales de la app (PROCESADO,
++    PROCESO_EXTRA, CAT_PROCESADA) y el reparto por integrante usa miembrosHogar(); se toman tal cual del HTML (no son stubs)."""
++    pref = ("const PROCESADO =", "const PROCESO_EXTRA =", "const CAT_PROCESADA =", "function miembrosHogar(){")
++    lineas = html.splitlines()   # en versiones anteriores (4bcb714) alguna no existe: se omite
++    return "\n".join(l for l in (next((l for l in lineas if l.startswith(x)), None) for x in pref) if l) + "\n"
++
++
+ def _odepa_csv(path, rows):
+     path.write_text(ODEPA_HEADER + "".join(
+         ",".join(f'"{v}"' for v in r) + "\n" for r in rows), encoding="utf-8-sig")
+@@ -502,7 +510,7 @@ const reservaSemanal = () => S.prefs.reserva==null ? 10 : n(S.prefs.reserva);
+ const margenPlanificador = reservaSemanal;   // 8.ª ronda: el planificador usa su meta (sin reserva elegida, 90 % del máximo), el mismo valor de antes (stub)
+ var F3 = {huellaPerfil: () => "{}"};   // QA fase 3 (stub: huella del perfil)
+ const calculaReceta = r => ({porPorcion:{kcal:r._k, prot:r._p, carb:50, fib:8}, costoPorcion:r._c, sinPrecio:[], faltan:[]});
+-""" + block + """
++""" + _globales_seguridad(html) + block + """
+ const a = planificaSemana("equilibrado"), b = planificaSemana("equilibrado"), e = planificaSemana("economico");
+ S.prefs.estilo = "vegetariana"; const v = planificaSemana("equilibrado");
+ console.log(JSON.stringify({a, igual: JSON.stringify(a.plan)===JSON.stringify(b.plan), eco: e.resumen.costo,
+@@ -565,7 +573,7 @@ const reservaSemanal = () => S.prefs.reserva==null ? 10 : n(S.prefs.reserva);
+ const margenPlanificador = reservaSemanal;   // 8.ª ronda: el planificador usa su meta (sin reserva elegida, 90 % del máximo), el mismo valor de antes (stub)
+ var F3 = {huellaPerfil: () => "{}"};   // QA fase 3 (stub: huella del perfil)
+ const calculaReceta = r => ({porPorcion:{kcal:r._k, prot:r._p, carb:50, fib:8}, costoPorcion:r._c, sinPrecio:[], faltan:[]});
+-""" + block + """
++""" + _globales_seguridad(html) + block + """
+ const p1 = planificaSemana("equilibrado").plan;
+ S.prefs.franjas = ["Desayuno","Entrada","Almuerzo","Ensalada","Postre","Cena"]; S.prefs.sopaFrec = "aveces"; S.prefs.postreFrec = "todos";
+ console.log(JSON.stringify([p1, planificaSemana("equilibrado").plan]));"""
+@@ -1514,9 +1522,9 @@ def test_alergias_sin_falsos_negativos_conocidos():
+     js = """
+ const sinTildes = t => String(t==null?"":t).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+ const S = {prefs:{alergias:[], equipos:["Horno"]}};
+-""" + tr("const ALERGENO_PAL", "const CARNE_PAL") + "const ESTILO_EXCLUYE = {};" + tr("const EQUIPO_PASOS", "function porcionesHogar") + tr("function hashTxt(t){", "function equipoSync(){") + """
+-const A = {}; let n = 0;
+-const rec = (nombre, ...ing) => ({nombre, pasos:[], ing: ing.map(x=>{ const id = "a"+(n++); A[id] = typeof x === "string" ? {nombre:x} : x; return {alim:id}; })});
++""" + _globales_seguridad(html) + next(l for l in html.splitlines() if l.startswith("const n = v =>")) + "\n" + tr("const ALERGENO_PAL", "const CARNE_PAL") + "const ESTILO_EXCLUYE = {};" + tr("const EQUIPO_PASOS", "function porcionesHogar") + tr("function hashTxt(t){", "function equipoSync(){") + """
++const A = {}; let nA = 0;   // 12.ª ronda: el contador ya no se llama «n» (la regla de presentación usa n() de la app)
++const rec = (nombre, ...ing) => ({nombre, pasos:[], ing: ing.map(x=>{ const id = "a"+(nA++); A[id] = typeof x === "string" ? {nombre:x} : x; return {alim:id}; })});
+ const prueba = (al, r) => { S.prefs.alergias = [al]; return compatibilidad(r, id=>A[id]); };
+ const casos = {
+   pescado: prueba("pescado", rec("Pescado al horno", "Abadejo de Alaska, crudo")).ok,
+@@ -1530,7 +1538,7 @@ const casos = {
+   envasado: prueba("maní", rec("Colación", {nombre:"Barra Quinoa Cacao", ref:"ean:7801234567890"})).motivos.join(" "),
+   // 8.ª ronda (R7-02): la revisión de la etiqueta queda atada a la composición revisada (como el botón «Revisé el envase»)
+   // 11.ª ronda (R10-02): y lleva su procedencia (equipo y producto), como la deja ese botón (revisionEtiqueta)
+-  envasadoRevisado: prueba("maní", rec("Colación", ((x)=>{ if(typeof versionComposicion==="function") x.etiquetaOk.version = versionComposicion(x); if(typeof procedenciaRevision==="function") Object.assign(x.etiquetaOk, {alimento: x.id || null, ref: x.ref || "", equipo: typeof equipoSync==="function" ? equipoSync() : "e-qa-equipo-de-prueba"}); return x; })({nombre:"Barra Quinoa Cacao", ref:"ean:7801234567891", etiquetaOk:{alergias:["maní"], fecha:"2026-12-21"}}))).ok,
++  envasadoRevisado: prueba("maní", rec("Colación", ((x)=>{ if(typeof versionComposicion==="function") x.etiquetaOk.version = versionComposicion(x); if(typeof procedenciaRevision==="function") Object.assign(x.etiquetaOk, {alimento: x.id || null, ref: x.ref || "", equipo: typeof equipoSync==="function" ? equipoSync() : "e-qa-equipo-de-prueba"}); /* 12.ª ronda (R11-02): con la presentación revisada (200 g), como la anota el botón */ if(typeof presentacionRevisada==="function") Object.assign(x.etiquetaOk, {envase: 200, envaseU: "g"}); return x; })({nombre:"Barra Quinoa Cacao", ref:"ean:7801234567891", gramosPorUnidad: 200, etiquetaOk:{alergias:["maní"], fecha:"2026-12-21"}}))).ok,
+   revisadoOtraAlergia: prueba("leche", rec("Colación", {nombre:"Barra Quinoa Cacao", ref:"ean:7801234567892", etiquetaOk:{alergias:["maní"]}})).ok,
+   tamarindo: prueba("soya", rec("Jugo", "Tamarindos, crudo")).ok,
+   sinAlergia: (S.prefs.alergias = [], compatibilidad(rec("Colación", {nombre:"Barra", ref:"ean:1"}), id=>A[id]).ok)
+diff --git a/tests/test_qa_fase2.py b/tests/test_qa_fase2.py
+index 5edd181..6d470d6 100644
+--- a/tests/test_qa_fase2.py
++++ b/tests/test_qa_fase2.py
+@@ -128,4 +128,10 @@ def test_precio_desconocido_no_se_muestra_como_cero():
+ console.log(JSON.stringify([clpMin(0, 1), clpMin(1500, 2), clpMin(1500, 0), clpMin(0, 0)]));"""
+     assert _node(js) == ["sin precio", "≥ $1.500", "$1.500", "$0"]
+     a = _bloque(html, "function anotaCaja(u){", "function textoResumenPlan(u){")
+-    assert "S.compras.marcados = []" in a and "finally{ if(marc.length) S.compras.marcados = marc; }" in a
++    # 12.ª ronda (R11-01): «lo ya comprado no se vuelve a pagar» ya no se logra vaciando los marcados un momento y tomando el
++    # total de la lista (otra cifra para lo mismo): anotaCaja usa el contrato único cotizaPlan, cuyo desembolso es lo
++    # PENDIENTE de la lista (lo marcado como comprado no se cobra otra vez). Lo comprueban por comportamiento FIN-R12 (A10)
++    # y SIM-R12 (r5: desembolso = pendiente de la lista en 22 perfiles).
++    assert "cotizaPlan(S.plan)" in a and "u.compra = c.desembolso" in a
++    c = _bloque(html, "function cotizaPlan(plan){", "function anotaCaja(u){")
++    assert "out.desembolso = Math.round(l.pendiente)" in c
+diff --git a/tests/test_qa_perfiles.py b/tests/test_qa_perfiles.py
+index 1eccc5c..5e620c2 100644
+--- a/tests/test_qa_perfiles.py
++++ b/tests/test_qa_perfiles.py
+@@ -4,6 +4,7 @@
+ - Prueba de punta a punta: tests/qa_perfiles_prueba.mjs en Chromium (se omite si Playwright no está instalado).
+ """
+ import json
++import math
+ import shutil
+ import subprocess
+ from pathlib import Path
+@@ -134,7 +135,10 @@ def test_perfiles_de_punta_a_punta_en_navegador():
+         assert p["presupuesto"]["objetivo"] == pytest.approx(p["presupuesto"]["maximo"] * 0.9)
+         b = p["presupuesto"]
+         # QA fase 3: o el consumo cabe en el máximo, o la app conservó la suficiencia y lo dice (nunca «apto» sin protocolo)
+-        assert b["consumoDentroMaximo"] or (b["suficienciaProtegida"] and b["estadoPlan"]["compra"] == "excede"
++        # 12.ª ronda (R11-01/R11-07): el costo que decide es el desembolso real; si la semana con presión de precio no es más
++        # barata con certeza (p. ej. el perfil J: $34.063 + 1 ingrediente SIN precio frente a $53.650 con todo cotizado), se
++        # queda la semana sin presión (no se reducen porciones) y el estado dice igual que no cabe. Nunca «dentro».
++        assert b["consumoDentroMaximo"] or ((b["suficienciaProtegida"] or b.get("semanaSinPresion")) and b["estadoPlan"]["compra"] == "excede"
+                                            and "no encontré un plan adecuado dentro de tu presupuesto" in b["estadoPlan"]["texto"]), p["id"]
+         assert b["estadoPlan"] and b["estadoPlan"]["aprobado"] is False, p["id"]
+         # con precios faltantes o caja sobre el máximo, el presupuesto NO se da por confirmado
+@@ -176,7 +180,9 @@ def test_perfiles_de_punta_a_punta_en_navegador():
+     assert "Jumbo" not in dc["soloLider"]["tiendas"] and "Líder" in dc["soloLider"]["tiendas"]
+     for p in d["perfiles"]:     # la app confirma el presupuesto por caja y avisa si no cabe
+         b = p["presupuesto"]
+-        assert b["cajaGuardadaEnResumen"] == pytest.approx(b["pagasHoy"])
++        # 12.ª ronda (R11-01): lo guardado es el desembolso de cotizaPlan, en pesos ENTEROS (el CLP no tiene centavos); se exige
++        # igualdad EXACTA con el total de la lista redondeado al peso (o el total sin redondear, como en versiones anteriores)
++        assert b["cajaGuardadaEnResumen"] in (b["pagasHoy"], math.floor(b["pagasHoy"] + 0.5)), p["id"]
+         if not b["cajaDentroMaximo"]:
+             assert b["estadoApp"]["pastilla"] == "sobre el máximo" and b["estadoApp"]["avisoMaximo"], p["id"]
+         elif b["nSinPrecio"] or b["sinPrecioLista"]:

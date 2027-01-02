@@ -1,0 +1,327 @@
+.............s............................................F............. [ 76%]
+...........F..F.......                                                   [100%]
+=================================== FAILURES ===================================
+_________________ test_alergias_sin_falsos_negativos_conocidos _________________
+
+    def test_alergias_sin_falsos_negativos_conocidos():
+        """§73 QA fase 2: nombres que llevan el alérgeno aunque no lo digan (especies de pescado, «Moluscos, …», hummus,
+        pesto, lasaña, mayonnaise…) se detectan; los platos compuestos se buscan en los ingredientes y no en el nombre de una
+        receta casera; un producto envasado no se da por seguro hasta revisar su etiqueta; «tamari» no calza con «tamarindo»."""
+        html = HTML.read_text(encoding="utf-8")
+        tr = lambda a, b: html[html.index(a):html.index(b, html.index(a))]
+        js = """
+    const sinTildes = t => String(t==null?"":t).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+    const S = {prefs:{alergias:[], equipos:["Horno"]}};
+    """ + _globales_seguridad(html) + next(l for l in html.splitlines() if l.startswith("const n = v =>")) + "\n" + tr("const ALERGENO_PAL", "const CARNE_PAL") + "const ESTILO_EXCLUYE = {};" + tr("const EQUIPO_PASOS", "function porcionesHogar") + tr("function hashTxt(t){", "function equipoSync(){") + """
+    const A = {}; let nA = 0;   // 12.ª ronda: el contador ya no se llama «n» (la regla de presentación usa n() de la app)
+    // auditoría 6 (R18-AUD-10): la fuente anotada ya NO prueba la procedencia; la prueba es la entrada del catálogo (como en la app,
+    // donde desdeCatalogo crea el alimento desde esa entrada). Cada alimento de tabla de esta prueba queda en el catálogo de prueba.
+    let CATALOGO = [], CAT_ID = null; """ + next(l for l in html.splitlines() if l.startswith("const catPorId =")) + """
+    const enCatalogo = x => { CATALOGO.push({i:x.ref, n:x.nombre, o:x.nombreOriginal||""}); CAT_ID = null; return x; };
+    // 13.ª ronda (R12-02): un nombre de tabla («Plátanos, crudo», «Abadejo de Alaska, crudo») es un alimento de TABLA de composición:
+    // lleva su referencia (fdc:). Sin ella, sin categoría ni ingredientes, la app lo trata ahora como composición desconocida.
+    // 14.ª ronda (R13-AUD A.3): el prefijo fdc: ya no basta; un alimento copiado de la tabla lleva su fuente (como lo deja
+    // desdeCatalogo: «… · FDC <id>»), que es lo que se verifica cuando el catálogo no está cargado.
+    const rec = (nombre, ...ing) => ({nombre, pasos:[], ing: ing.map(x=>{ const id = "a"+(nA++); A[id] = typeof x === "string" ? enCatalogo({nombre:x, ref:"fdc:"+id, fuente:"USDA FoodData Central (prueba) · FDC "+id}) : x; return {alim:id}; })});
+    const prueba = (al, r) => { S.prefs.alergias = [al]; return compatibilidad(r, id=>A[id]); };
+    const casos = {
+      pescado: prueba("pescado", rec("Pescado al horno", "Abadejo de Alaska, crudo")).ok,
+      moluscos: prueba("moluscos", rec("Salteado", "Moluscos, jibia, especies mixtas, crudo")).ok,
+      mariscos: prueba("crustáceos", rec("Arroz", "Surtido de mariscos al agua")).ok,
+      hummus: prueba("sésamo", rec("Tostada", "Hummus, comercial")).ok,
+      pesto: prueba("frutos secos", rec("Fideos", "Pesto, listo para servir")).ok,
+      lasana: prueba("trigo", rec("Almuerzo", "Lasaña vegetal, congelado")).ok,
+      mayo: prueba("huevo", rec("Sándwich", {nombre:"Aderezo", nombreOriginal:"Real Mayo Mayonnaise"})).ok,
+      panqueCasero: prueba("trigo", rec("Panqueques de avena y plátano", "Avena", "Plátanos, crudo", "Huevo, entero, crudo")).ok,
+      envasado: prueba("maní", rec("Colación", {nombre:"Barra Quinoa Cacao", ref:"ean:7801234567890"})).motivos.join(" "),
+      // 8.ª ronda (R7-02): la revisión de la etiqueta queda atada a la composición revisada (como el botón «Revisé el envase»)
+      // 11.ª ronda (R10-02): y lleva su procedencia (equipo y producto), como la deja ese botón (revisionEtiqueta)
+      envasadoRevisado: prueba("maní", rec("Colación", ((x)=>{ if(typeof versionComposicion==="function") x.etiquetaOk.version = versionComposicion(x); if(typeof procedenciaRevision==="function") Object.assign(x.etiquetaOk, {alimento: x.id || null, ref: x.ref || "", equipo: typeof equipoSync==="function" ? equipoSync() : "e-qa-equipo-de-prueba"}); /* 12.ª ronda (R11-02): con la presentación revisada (200 g), como la anota el botón */ if(typeof presentacionRevisada==="function") Object.assign(x.etiquetaOk, {envase: 200, envaseU: "g"}); return x; })({nombre:"Barra Quinoa Cacao", ref:"ean:7801234567891", gramosPorUnidad: 200, etiquetaOk:{alergias:["maní"], fecha:"2026-12-21"}}))).ok,
+      revisadoOtraAlergia: prueba("leche", rec("Colación", {nombre:"Barra Quinoa Cacao", ref:"ean:7801234567892", etiquetaOk:{alergias:["maní"]}})).ok,
+      tamarindo: prueba("soya", rec("Jugo", "Tamarindos, crudo")).ok,
+      sinAlergia: (S.prefs.alergias = [], compatibilidad(rec("Colación", {nombre:"Barra", ref:"ean:1"}), id=>A[id]).ok),
+      // auditoría 6 (R18-AUD-10): la MISMA receta, con la misma fuente anotada, mientras el catálogo NO está cargado: no se da por
+      // segura (antes la fuente «… · FDC <id>» bastaba). Va al final: deja el catálogo sin cargar.
+      panqueSinCatalogo: (()=>{ const r = rec("Panqueques de avena y plátano", "Avena", "Plátanos, crudo", "Huevo, entero, crudo");
+        CATALOGO = null; CAT_ID = null; return prueba("trigo", r).ok; })()
+    };
+    console.log(JSON.stringify(casos));"""
+>       r = json.loads(subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True).stdout)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_db.py:1599: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = '\nconst sinTildes = t => String(t==null?"":t).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");\nconst...do");\n    CATALOGO = null; CAT_ID = null; return prueba("trigo", r).ok; })()\n};\nconsole.log(JSON.stringify(casos));'
+capture_output = True, timeout = None, check = True
+popenargs = (['node', '-'],)
+kwargs = {'text': True, 'stdin': -1, 'stdout': -1, 'stderr': -1}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['node', '-']' returned non-zero exit status 1.
+
+/usr/local/lib/python3.13/subprocess.py:578: CalledProcessError
+_____________ test_no_me_gusta_pescado_excluye_todas_las_especies ______________
+
+    @pytest.mark.skipif(NODE is None, reason="node no instalado")
+    def test_no_me_gusta_pescado_excluye_todas_las_especies():
+        html = HTML.read_text(encoding="utf-8")
+        lines = html.splitlines()
+        helpers = [next(l for l in lines if l.startswith(s)) for s in ("function sinTildes(",)]
+        pal = _bloque(html, "const ALERGENO_PAL = {", "function porcionesHogar(")
+        fn = ""
+        recetas = ["Merluza a la plancha", "Jurel con salsa de tomate", "Caldillo de congrio", "Porotos con riendas",
+                   "Pastel de choclo", "Arroz con camarones", "Atún con arroz"]
+        js = "\n".join(helpers) + "\n" + pal + "\n" + fn + f"""
+    let S = {{prefs:{{}}}};
+    const R = {json.dumps(recetas)}.map(x => ({{nombre:x, ing:[], pasos:[]}}));
+    const corre = d => {{ S.prefs = {{disgustos:d, alergias:[], equipos:[]}}; return R.map(r => compatibilidad(r, ()=>null)); }};
+    console.log(JSON.stringify({{pescado: corre(["pescado"]), mariscos: corre(["mariscos"]), cilantro: corre(["cilantro"])}}));"""
+>       r = json.loads(subprocess.run([NODE, "-"], input=js, check=True, capture_output=True, text=True).stdout)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_qa_perfiles.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = 'function sinTildes(t){ return String(t||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f\\u00ad\\u200b-\\...sole.log(JSON.stringify({pescado: corre(["pescado"]), mariscos: corre(["mariscos"]), cilantro: corre(["cilantro"])}));'
+capture_output = True, timeout = None, check = True
+popenargs = (['/opt/node22/bin/node', '-'],)
+kwargs = {'text': True, 'stdin': -1, 'stdout': -1, 'stderr': -1}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['/opt/node22/bin/node', '-']' returned non-zero exit status 1.
+
+/usr/local/lib/python3.13/subprocess.py:578: CalledProcessError
+_________________ test_alergias_trigo_oculto_y_puede_contener __________________
+
+    @pytest.mark.skipif(NODE is None, reason="node no instalado")
+    def test_alergias_trigo_oculto_y_puede_contener():
+        """Bulgur es trigo; la salsa de soya y los embutidos sin etiqueta no se dan por seguros con alergia."""
+        html = HTML.read_text(encoding="utf-8")
+        helpers = [next(l for l in html.splitlines() if l.startswith("function sinTildes("))]
+        pal = _bloque(html, "const ALERGENO_PAL = {", "function porcionesHogar(")
+        recetas = ["Ensalada de bulgur", "Pollo salteado con salsa de soya", "Sándwich de jamón", "Arroz con verduras",
+                   "Ensalada de quínoa"]
+        js = "\n".join(helpers) + "\n" + pal + f"""
+    let S = {{prefs:{{}}}};
+    const R = {json.dumps(recetas)}.map(x => ({{nombre:x, ing:[], pasos:[]}}));
+    const corre = a => {{ S.prefs = {{alergias:a, disgustos:[], equipos:[]}}; return R.map(r => compatibilidad(r, ()=>null)); }};
+    console.log(JSON.stringify({{gluten: corre(["gluten"]), leche: corre(["leche"]), mani: corre(["maní"]), nada: corre([])}}));"""
+>       r = json.loads(subprocess.run([NODE, "-"], input=js, check=True, capture_output=True, text=True).stdout)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_qa_perfiles.py:237: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = 'function sinTildes(t){ return String(t||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f\\u00ad\\u200b-\\...ole.log(JSON.stringify({gluten: corre(["gluten"]), leche: corre(["leche"]), mani: corre(["maní"]), nada: corre([])}));'
+capture_output = True, timeout = None, check = True
+popenargs = (['/opt/node22/bin/node', '-'],)
+kwargs = {'text': True, 'stdin': -1, 'stdout': -1, 'stderr': -1}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['/opt/node22/bin/node', '-']' returned non-zero exit status 1.
+
+/usr/local/lib/python3.13/subprocess.py:578: CalledProcessError
+=========================== short test summary info ============================
+FAILED tests/test_db.py::test_alergias_sin_falsos_negativos_conocidos - subpr...
+FAILED tests/test_qa_perfiles.py::test_no_me_gusta_pescado_excluye_todas_las_especies
+FAILED tests/test_qa_perfiles.py::test_alergias_trigo_oculto_y_puede_contener
+3 failed, 90 passed, 1 skipped in 351.86s (0:05:51)

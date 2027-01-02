@@ -1,0 +1,16 @@
+diff --git a/tests/test_db.py b/tests/test_db.py
+index 7145825..a37f1dc 100644
+--- a/tests/test_db.py
++++ b/tests/test_db.py
+@@ -1102,7 +1102,10 @@ const cs2 = listaExplorar().lista.map(y=>y.x.sinPrecio.length ? null : y.x.costo
+ out.mismoConPA = JSON.stringify(cs2) === JSON.stringify(cs);
+ console.log(JSON.stringify(out));
+ """
+-    r = json.loads(subprocess.run(["node", "-e", js, str(tmp_path)], check=True, capture_output=True, text=True).stdout)
++    # Auditoría 7: el código armado pasó los 128 KiB que Linux acepta en UN argumento («Argument list too long»). Se entrega
++    # por archivo y se evalúa igual que con «-e»: mismo código, mismas aserciones, mismo process.argv[1] (la carpeta temporal).
++    (tmp_path / "prueba.js").write_text(js, encoding="utf-8")
++    r = json.loads(subprocess.run(["node", "-e", 'eval(require("fs").readFileSync(process.argv[1] + "/prueba.js", "utf8"))', str(tmp_path)], check=True, capture_output=True, text=True).stdout)
+     assert r["total"] == len(datos["recetario.json"]["recetas"]) >= 1500
+     assert r["primeras"] and r["conFoto"] >= 1 and r["sinPrecios"]          # sin precios cargados: costo NULL, no $0
+     assert r["compatAuto"] is True and r["huevoFiltrado"] == []              # alergia: filtro automático y sin huevo

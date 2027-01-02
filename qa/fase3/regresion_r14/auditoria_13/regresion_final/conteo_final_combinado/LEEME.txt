@@ -1,0 +1,9 @@
+Conteo final combinado de la auditoría 13 (HTML final 5224d679…): los resultados de ../segunda_pasada/ salvo resultado_ronda14.json y
+resultado_ronda14_antes.json, que vienen de ../tercera_pasada_ronda14/ (mismo HTML, con el grupo AUD13H-R24 agregado después de la
+mutación). Las copias de los JSON no se guardan aquí (serían duplicados). Para reconstruir la carpeta y repetir el conteo:
+
+  Q=qa/fase3/regresion_r14/auditoria_13/regresion_final; C=/tmp/conteo_a13; mkdir -p $C
+  cp $Q/segunda_pasada/resultado_*.json $C/; cp $Q/tercera_pasada_ronda14/resultado_ronda14*.json $C/
+  node qa/fase3/regresion_r14/auditoria_12/herramientas/conteo_por_id.mjs $C --json=$C/conteos_por_id.json
+
+Resultado (conteos_por_id.txt): PASS 2005 · FAIL 2 · NOT_RUN 13 · BLOCKED 8 · NO_APLICA 5 · AUSENTE 1 · n = 2034 · higiene = 9.

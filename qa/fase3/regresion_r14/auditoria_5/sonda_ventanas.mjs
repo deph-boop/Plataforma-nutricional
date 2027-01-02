@@ -1,0 +1,14 @@
+export default h => ({ async "SONDA"(nav, base){ const E = await h.abre(nav, base); const cs = [];
+  await h.paso(cs, "ventanas", async ()=>{ const r = await E.pag.evaluate(()=>{ __adulto(); S.prefs.alergias = []; S.prefs.miembros = []; sincronizaHogar(); S.prefs.franjas = ["Almuerzo"];
+      S.alimentos = S.alimentos.filter(x=>x.id!=="qa-pm").concat({id:"qa-pm", nombre:"Maní", cat:"Frutos secos", kcal:560, prot:25, carb:16, gras:49, fib:8});
+      __receta("qa-pr", "Ensalada QA5 con maní", [{alim:"qa-pm", g:80}], "Almuerzo"); const d = (new Date(FECHA+"T12:00:00").getDay()+6)%7;
+      S.plan = {[d + "|Almuerzo"]: {rec:"qa-pr", porciones:1}}; delete S.prefs.ultimoPlan; guardar("plan","prefs","alimentos","recetas");
+      S.prefs.alergias = ["maní"]; sincronizaHogar(); guardar("prefs"); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
+      const out = {}; const modal = () => { const m = document.querySelector("#modal"); return m ? m.innerText.replace(/\s+/g," ") : ""; };
+      ir("semana"); render(); modalReceta("qa-pr"); const t = modal(); out.modalReceta = {aviso: /contiene man|no cumple|alergia/i.test(t), muestra: t.slice(0,220)}; cierraModal();
+      out.textoReceta = textoReceta(receta("qa-pr")).slice(0,200);
+      out.textoLista = (typeof textoLista==="function") ? /man[ií]/i.test(textoLista()) : "sin textoLista";
+      ir("inicio"); render(); const vi = document.querySelector("#vista").innerText.replace(/\s+/g," "); out.inicio = {menciona: /Ensalada QA5/.test(vi), tramo: (vi.match(/.{0,60}Ensalada QA5.{0,100}/)||[""])[0]};
+      ir("compras"); render(); const vc = document.querySelector("#vista").innerText; out.compras = /man[ií]/i.test(vc.split("Lista")[1]||vc) ? "menciona maní" : "no";
+      return out; }); return {ok:true, det:r}; });
+  await h.cierra(E); return {checks: cs}; }});

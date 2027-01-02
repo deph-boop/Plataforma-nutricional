@@ -1,0 +1,35 @@
+P01  FAIL     no «dentro» si la compra (envases) supera el máximo o faltan precios · adecuación nutricional no verificada se dice explícitamente
+P02  FAIL     adecuación nutricional no verificada se dice explícitamente
+P03  FAIL     adecuación nutricional no verificada se dice explícitamente
+P04  FAIL     no «dentro» si la compra (envases) supera el máximo o faltan precios · adecuación nutricional no verificada se dice explícitamente · tiempo estricto ≤ 20 min re
+P05  FAIL     adecuación nutricional no verificada se dice explícitamente
+P06  FAIL     no «dentro» si la compra (envases) supera el máximo o faltan precios · adecuación nutricional no verificada se dice explícitamente · derivados y productos sin e
+P07  FAIL     adecuación nutricional no verificada se dice explícitamente · perfil protegido: sin metas cuantitativas (modo seguro) · orientación profesional visible · no dec
+P08  FAIL     no «dentro» si la compra (envases) supera el máximo o faltan precios · adecuación nutricional no verificada se dice explícitamente · perfil protegido: sin metas
+P09  FAIL     adecuación nutricional no verificada se dice explícitamente · perfil protegido: sin metas cuantitativas (modo seguro) · orientación profesional visible
+P10  FAIL     adecuación nutricional no verificada se dice explícitamente · derivados y productos sin etiqueta bloqueados (no se declaran seguros)
+P11  FAIL     adecuación nutricional no verificada se dice explícitamente · todas las recetas del plan compatibles con restricciones y equipo · receta fijada con huevo quitad
+P12  FAIL     no «dentro» si la compra (envases) supera el máximo o faltan precios · adecuación nutricional no verificada se dice explícitamente · «evitar si se puede» (bróco
+P13  FAIL     adecuación nutricional no verificada se dice explícitamente
+P14  FAIL     adecuación nutricional no verificada se dice explícitamente · opción explícita «sin límite» (no es 0)
+P15  FAIL     adecuación nutricional no verificada se dice explícitamente · capacidad de congelador registrada
+F01  FAIL     campo: válidos guardan el entero exacto · campo: inválidos no se guardan y avisan · motor: parsing inequívoco, 0 ≠ sin límite · otras rutas (bienvenida, Cambiar
+F02  FAIL     motor: compra 1800, consumo 540, resta 700, 2.ª demanda sin compra
+F03  FAIL     motor: mínimo 45.000, exceso ≥ 5.000, incompleta, no «dentro»
+F04  FAIL     motor: incompleta (no «dentro»), mínimo 30.000 visible · app: tarjeta semanal sin «dentro» y con exceso mínimo / estimación incompleta
+F05  FAIL     motor: se descuenta 10.500 una sola vez y se conserva la diferencia (+500) · app: registrar dos veces la misma boleta/compra descuenta una vez
+F06  FAIL     motor: ningún lote apto (vencido / no verificado); se compran 500 g · app: con lote vencido y no verificado se compra igual (no se descuenta)
+F07  FAIL     motor: reserva 15.000, operativo 135.000, 31 días, suma exacta, semana 28/12 = 3 días · ejecución
+N01  FAIL     motor: 75 %, aprobado, sin «déficit», texto de suficiencia verificada · app: el resumen real no marca «objetivo cumplido» ni aprueba sin adecuación verificada
+N02  FAIL     motor: UNKNOWN y FAIL no se aprueban aunque precio y % coincidan · app: el resumen real no marca «objetivo cumplido» ni aprueba sin adecuación verificada
+N03  FAIL     motor: timeout = no encontrado, inviable solo con prueba, error aparte, sin óptimo global · app: fuera del máximo se dice «no encontré … no es prueba de que no 
+C01  FAIL     motor: días por mes correctos y filas lunes–domingo · motor: 31 fechas, 124 slots únicos, 0 fuera de enero, viernes 1 y domingo 31 · app: vista mensual con fech
+C02  FAIL     motor: días por mes correctos y filas lunes–domingo · app: vista mensual con fechas civiles (selector de mes, enero 2027), sin repetir semanas por defecto
+C03  NOT_RUN  plan por fecha civil persistente / migración de plantillas
+C04  NOT_RUN  plan por fecha civil persistente / migración de plantillas
+C05  FAIL     ejecución
+C06  BLOCKED  lector de pantalla y Safari real
+T01  FAIL     motor: sin elegibilidad usa 3.500 y marca otra región · app: precios de oferta condicionada / otra comuna etiquetados en el catálogo
+T02  NOT_RUN  app: proyección de precio etiquetada y último snapshot con aviso ante error de red
+T03  FAIL     motor: desembolso A=3.000, B=1.700; B conviene para 450 g aunque A tenga menor $/kg · app: comparación por tienda en la lista de compras
+{"FAIL":30,"NOT_RUN":3,"BLOCKED":1}

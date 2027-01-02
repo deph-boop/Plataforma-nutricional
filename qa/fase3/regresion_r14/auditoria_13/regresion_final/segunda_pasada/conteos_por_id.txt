@@ -1,0 +1,30 @@
+suite | prueba | n.º | comprobación | estado de la prueba | ok/clase literal | clase contada | higiene
+matriz | C03 | - | caso | NOT_RUN | null/- | NOT_RUN | 
+matriz | C04 | - | caso | NOT_RUN | null/- | NOT_RUN | 
+matriz | C06 | - | caso | BLOCKED | null/- | BLOCKED | 
+matriz | T01 | - | caso | NOT_RUN | null/- | NOT_RUN | 
+matriz | T02 | - | caso | NOT_RUN | null/- | NOT_RUN | 
+matriz | T03 | - | caso | NOT_RUN | null/- | NOT_RUN | 
+ronda12 | VER-R12 | 6 | H · «HTML antiguo con módulo nuevo» entre 4bcb714 y esta rama | NO_APLICA | null/NO_APLICA | NO_APLICA | 
+ronda13 | PRO-R13 | 7 | D1 real de Cloudflare (entorno de prueba independiente) | NOT_RUN | null/NOT_RUN | NOT_RUN | 
+ronda14 | AUD2-R14 | 32 | AUD2.4g D14-02 sin cambio: exclusión «leche» + «Queso» se sigue rigiendo por la decisión p | NO_APLICA | null/NO_APLICA | NO_APLICA | 
+ronda3 | r3_c8_accesibilidad | 6 | lector de pantalla real (VoiceOver en iPhone / NVDA) y Safari | BLOCKED | null/- | BLOCKED | 
+ronda3 | r3_c4_d1_real | 0 | sincronización con el D1 real de Cloudflare entre dos equipos | NOT_RUN | null/- | NOT_RUN | 
+ronda4 | HOG-R4 | 5 | menú de menor costo con integrantes protegidos: no se pasa a la semana | NOT_RUN | null/- | NOT_RUN | 
+ronda4 | SYNC-R4 | 15 | sincronización con el D1 REAL de Cloudflare entre dos equipos | NOT_RUN | null/- | NOT_RUN | 
+ronda4 | INV-R4 | 9 | asignación acumulada entre semanas (lo de una semana no se vuelve a usar en la siguiente) | NOT_RUN | null/- | NOT_RUN | 
+ronda4 | CAL-R4 | 8 | calendario completo (mes/año por fecha civil) | NOT_RUN | null/- | NOT_RUN | 
+ronda4 | A11Y-R4 | 9 | lector de pantalla real (VoiceOver / TalkBack / NVDA) y Safari de iPhone | BLOCKED | null/- | BLOCKED | 
+ronda5 | SYNC-R5 | 9 | sincronización con el D1 REAL de Cloudflare entre dos equipos | NOT_RUN | null/- | NOT_RUN | 
+ronda5 | A11Y-R5 | 4 | lector de pantalla real (VoiceOver / TalkBack / NVDA) y Safari de iPhone | BLOCKED | null/- | BLOCKED | 
+ronda6 | A11Y-R6 | 2 | zoom con Ctrl + en un navegador con ventana (no automatizable sin interfaz) | BLOCKED | null/- | NOT_RUN | 
+ronda6 | A11Y-R6 | 7 | Safari de iPhone (WebKit) | BLOCKED | null/- | BLOCKED | 
+ronda6 | A11Y-R6 | 8 | lector de pantalla real (VoiceOver / TalkBack / NVDA) y teléfonos reales | BLOCKED | null/- | BLOCKED | 
+ronda7 | SIM-R7 | 15 | K · lector de pantalla real (VoiceOver / TalkBack / NVDA) y Safari de iPhone | BLOCKED | null/- | BLOCKED | 
+ronda8 | ESQ-R8 | 11 | R7-24 G · restauración después de una actualización fallida: se prueba en INT-R8 (casos 7  | NO_APLICA | null/NO_APLICA | NO_APLICA | 
+ronda8 | A11Y-R8 | 8 | lectores de pantalla reales (VoiceOver / TalkBack / NVDA), Safari/WebKit, teléfonos físico | BLOCKED | null/BLOCKED | BLOCKED | 
+ronda8 | PROP-R8 | 15 | propiedades de arquitectura (actualización fallida sin vaciar datos; copia incompleta que  | NO_APLICA | null/NO_APLICA | NO_APLICA | 
+ronda8 | REC-R8 | 0 | recorrido 1 · paso «registra ingresos disponibles»: la app no tiene registro de ingresos;  | AUSENTE | null/AUSENTE | AUSENTE | 
+ronda8 | REC-R8 | 7 | recorrido 7 · actualización de la aplicación (versión antigua REAL abierta → actualización | AUSENTE | null/NO_APLICA | NO_APLICA | 
+TOTAL (no PASS ni FAIL) {"NOT_RUN":13,"BLOCKED":8,"NO_APLICA":5,"AUSENTE":1}
+TOTAL (todas las comprobaciones) {"PASS":2002,"FAIL":2,"NOT_RUN":13,"BLOCKED":8,"NO_APLICA":5,"AUSENTE":1} · n = 2031 · higiene = 9

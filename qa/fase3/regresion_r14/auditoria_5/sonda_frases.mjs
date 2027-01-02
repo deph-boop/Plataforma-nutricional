@@ -1,0 +1,22 @@
+export default h => ({ async "SONDA"(nav, base){ const E = await h.abre(nav, base); const cs = [];
+  await h.paso(cs, "frases", async ()=>{ const r = await E.pag.evaluate(()=>{
+    const V = (alim, o) => { __adulto(); S.prefs.alergias = o.al||[]; S.prefs.estilo = ""; S.prefs.disgustos = o.dis||[]; S.prefs.miembros = o.ex ? [{id:"m", nombre:"QA", edad:35, sexo:"M", peso:60, alergias:[], estilo:"", excluye:o.ex}] : []; sincronizaHogar();
+      S.alimentos = S.alimentos.filter(x=>x.id!=="qa-a").concat(Object.assign({id:"qa-a", cat:"Otros", kcal:150, prot:8, carb:10, gras:5, fib:1}, alim)); __receta("qa-r", "Plato", [{alim:"qa-a", g:80}], "Almuerzo");
+      if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear(); const c = compatibilidad(receta("qa-r")); return c.estricta ? "NO: " + (c.motivosEstrictos||[])[0].slice(0,40) : "SI"; };
+    const P = p => ({nombre:"Preparación casera QA5", origen:"personal", ingredientes: p});
+    const M = {nombre:"Maní", cat:"Frutos secos"}, L = {nombre:"Leche entera", cat:"Lácteos"}, K = {nombre:"Kiwi", cat:"Frutas"}, PA = {nombre:"Palta", cat:"Verduras"};
+    const o = {};
+    o["al frutos secos (maní) / Maní"] = V(M, {al:["frutos secos (maní)"]}); o["al alergia (maní) / Maní"] = V(M, {al:["alergia (maní)"]}); o["al nueces (y maní) / Maní"] = V(M, {al:["nueces (y maní)"]});
+    o["al huevo (crudo) / Jamón crudo"] = V({nombre:"Jamón crudo", cat:"Carnes"}, {al:["huevo (crudo)"]});
+    o["al alergia severa al kiwi / Kiwi"] = V(K, {al:["alergia severa al kiwi"]}); o["al alergia al kiwi"] = V(K, {al:["alergia al kiwi"]}); o["al intolerancia al kiwi"] = V(K, {al:["intolerancia al kiwi"]});
+    o["al alérgica a las frutillas / Frutilla"] = V({nombre:"Frutilla", cat:"Frutas"}, {al:["alérgica a las frutillas"]}); o["al 🥜 / Maní"] = V(M, {al:["🥜"]}); o["al maní 🥜"] = V(M, {al:["maní 🥜"]});
+    o["al maní-nueces / Maní"] = V(M, {al:["maní-nueces"]}); o["al maní | nueces / Nueces"] = V({nombre:"Nueces", cat:"Frutos secos"}, {al:["maní | nueces"]}); o["al 1. maní 2. leche / Leche"] = V(L, {al:["1. maní 2. leche"]});
+    o["al ALÉRGICO AL MANÍ"] = V(M, {al:["ALÉRGICO AL MANÍ"]}); o["al no es alérgico al maní"] = V(M, {al:["no es alérgico al maní"]});
+    o["ex palta: no / Palta"] = V(PA, {ex:["palta: no"]}); o["ex palta no"] = V(PA, {ex:["palta no"]}); o["ex me carga la palta"] = V(PA, {ex:["me carga la palta"]}); o["ex detesto la palta"] = V(PA, {ex:["detesto la palta"]});
+    o["ex nunca come palta"] = V(PA, {ex:["nunca come palta"]}); o["ex no soporta la palta"] = V(PA, {ex:["no soporta la palta"]}); o["ex no come palta"] = V(PA, {ex:["no come palta"]}); o["ex palta (no le gusta)"] = V(PA, {ex:["palta (no le gusta)"]});
+    o["dis me cargan los pepinos / Pepino"] = V({nombre:"Pepino", cat:"Verduras"}, {dis:["me cargan los pepinos"]}); o["dis no me gustan las paltas / Palta"] = V(PA, {dis:["no me gustan las paltas"]});
+    o["ex arroz con leche / Leche entera (debería SI)"] = V(L, {ex:["arroz con leche"]}); o["ex salsa de soya / Tofu? (Porotos de soya)"] = V({nombre:"Porotos de soya", cat:"Legumbres"}, {ex:["salsa de soya"]});
+    o["ex huevos revueltos / Huevo (¿SI?)"] = V({nombre:"Huevo", cat:"Huevos"}, {ex:["huevos revueltos"]}); o["dis leche asada / Leche entera (¿SI?)"] = V(L, {dis:["leche asada"]});
+    o["ex arroz con leche / prep arroz con leche (NO)"] = V(P("arroz con leche"), {ex:["arroz con leche"]});
+    return o; }); return {ok:true, det:r}; });
+  await h.cierra(E); return {checks: cs}; }});

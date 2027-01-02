@@ -1,0 +1,164 @@
+{
+ "ronda": 14,
+ "auditoria": "auditoría independiente de la ronda 13 del PR #4 (1ca00aa + 5f4ea17), R13-AUD-01 … R13-AUD-10",
+ "app": "app",
+ "app_es_repo": true,
+ "html_sha256": "7087a4b7643a188401dfc91e2cbdb466de7d51d064da79ed92b6a1c556910482",
+ "html_bytes": 1044967,
+ "sw_sha256": "d1b701eb89070ceeac89e47e522af5704a5e48c59e2851bc543c73c6b212c407",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "7087a4b7643a188401dfc91e2cbdb466de7d51d064da79ed92b6a1c556910482"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "commit_repo": "69f92ca0c0b6b9ee5924ac961d39337d692ccace",
+ "html_igual_a_commit": true,
+ "worker": {
+  "archivo": "worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "3f97bcfa27cf5ea37f4ca6b25fe8a12424d301fa"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda14.mjs",
+   "sha256": "d65da3f6ba25c686e1ab66d29405ebc46a9baf13eed8cbacf351286a3f8644b9"
+  },
+  {
+   "archivo": "qa/fase3/r14/01_seguridad.mjs",
+   "sha256": "813e420f34fb1db97c2a2b4b57a91f068e76def45819e302dab5b58b9c40555e"
+  },
+  {
+   "archivo": "qa/fase3/r14/02_alcance.mjs",
+   "sha256": "afba8537cda9fb085a93c174a7f61a6ec4cf59fdfd71149d20a243369bd18afc"
+  },
+  {
+   "archivo": "qa/fase3/r14/03_inventario.mjs",
+   "sha256": "5974fee8fedecd5dab9aaa436c534de8a3efbafe029b6cc70da7407c6b45a649"
+  },
+  {
+   "archivo": "qa/fase3/r14/04_planificador.mjs",
+   "sha256": "0c0741b5c0bb41f85c9af29d65e20e2d685e33403208054f85e87db3635cce08"
+  },
+  {
+   "archivo": "qa/fase3/r14/05_persistencia.mjs",
+   "sha256": "83b670c76a043d325de56bdb0634777555178ebf71196c5806fd2b378636246f"
+  },
+  {
+   "archivo": "qa/fase3/r14/06_textos.mjs",
+   "sha256": "38c75e76e04e5cdf33a90091fb14423301379f75db24859642bf262a35737bef"
+  },
+  {
+   "archivo": "qa/fase3/r14/07_auditoria.mjs",
+   "sha256": "b392b852b94154f594f9206ddff9cbdaf00717973f61144f000f55a94925e4ea"
+  },
+  {
+   "archivo": "qa/fase3/r14/08_auditoria2.mjs",
+   "sha256": "cff5504a486ff5062dc7d35e4ca9a166c34150b735cf422de9cf507ca20acc22"
+  },
+  {
+   "archivo": "qa/fase3/r14/09_auditoria3.mjs",
+   "sha256": "a7dedc7f4e3982c91cc5f61081495dc5485041f3996d318c411a6bc9d03f19c1"
+  },
+  {
+   "archivo": "qa/fase3/r14/10_auditoria4.mjs",
+   "sha256": "f3baf61ae35438ea613da1a2e25269eb89bf1228da91cffee8c9f0422da4b7d5"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5705",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-25T10:12:22.744Z",
+  "fin": "2026-12-25T10:12:27.349Z"
+ },
+ "resumen": {
+  "PASS": 1
+ },
+ "comprobaciones": {
+  "total": 1,
+  "PASS": 1
+ },
+ "grupos": [
+  {
+   "id": "SONDA",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "frases",
+     "ok": true,
+     "detalle": {
+      "al frutos secos (maní) / Maní": "SI",
+      "al alergia (maní) / Maní": "SI",
+      "al nueces (y maní) / Maní": "SI",
+      "al huevo (crudo) / Jamón crudo": "NO: producto envasado sin revisar (Jamón cru",
+      "al alergia severa al kiwi / Kiwi": "SI",
+      "al alergia al kiwi": "NO: contiene kiwi",
+      "al intolerancia al kiwi": "SI",
+      "al alérgica a las frutillas / Frutilla": "NO: contiene frutillas",
+      "al 🥜 / Maní": "SI",
+      "al maní 🥜": "NO: contiene mani",
+      "al maní-nueces / Maní": "SI",
+      "al maní | nueces / Nueces": "SI",
+      "al 1. maní 2. leche / Leche": "NO: contiene leche",
+      "al ALÉRGICO AL MANÍ": "NO: contiene MANÍ",
+      "al no es alérgico al maní": "NO: contiene mani",
+      "ex palta: no / Palta": "SI",
+      "ex palta no": "SI",
+      "ex me carga la palta": "SI",
+      "ex detesto la palta": "SI",
+      "ex nunca come palta": "SI",
+      "ex no soporta la palta": "SI",
+      "ex no come palta": "NO: tiene palta (QA no lo come)",
+      "ex palta (no le gusta)": "NO: tiene palta (QA no lo come)",
+      "dis me cargan los pepinos / Pepino": "SI",
+      "dis no me gustan las paltas / Palta": "NO: tiene paltas (no te gusta)",
+      "ex arroz con leche / Leche entera (debería SI)": "NO: tiene leche (QA no lo come)",
+      "ex salsa de soya / Tofu? (Porotos de soya)": "NO: tiene soya (QA no lo come)",
+      "ex huevos revueltos / Huevo (¿SI?)": "NO: tiene huevos (QA no lo come)",
+      "dis leche asada / Leche entera (¿SI?)": "NO: tiene leche (no te gusta)",
+      "ex arroz con leche / prep arroz con leche (NO)": "NO: tiene arroz con leche (QA no lo come)"
+     },
+     "clase": "PASS"
+    }
+   ],
+   "ms": 1456
+  }
+ ]
+}

@@ -14,6 +14,7 @@ import pytest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import build_db  # noqa: E402
+import datos_app  # noqa: E402  (7.ª ronda: los datos incrustados viven en app/datos/incrustados.js)
 
 HTML = ROOT / "app" / "Mi alimentacion v1.4.html"
 
@@ -35,6 +36,12 @@ def built(tmp_path_factory):
 def catalog(extracted):
     return json.loads((extracted / "catalogo.json").read_text(encoding="utf-8"))
 
+
+
+def _porciones(html):
+    """auditoría 13 (R24-AUD-08 / R24-NEW-09): el cálculo y la compatibilidad validan las porciones con porcionesReceta (definida fuera de
+    los bloques que copian estas pruebas): se usa la de la app, como nutDato. Solo cambia el texto que se extrae, no las aserciones."""
+    return html[html.index("const PORC_MAX = 1000;"):html.index("function calculaReceta(")]
 
 def test_all_catalog_items_imported(built):
     con, stats, extracted = built
@@ -133,6 +140,20 @@ ODEPA_HEADER = ('"Anio","Mes","Semana","Fecha inicio","Fecha termino","ID region
                 '"Tipo de punto monitoreo","Grupo","Producto","Unidad","Precio minimo","Precio maximo","Precio promedio"\n')
 
 
+def _globales_seguridad(html):
+    """12.ª ronda (R11-06): la regla de «envasado» del bloque del planificador usa constantes globales de la app (PROCESADO,
+    PROCESO_EXTRA, CAT_PROCESADA) y el reparto por integrante usa miembrosHogar(); se toman tal cual del HTML (no son stubs)."""
+    # 13.ª ronda (R12-02): la clasificación de composición usa también PALABRAS_CANTIDAD (palabras neutras de cantidad)
+    # 13.ª ronda (R12-08): la regla de proceso es una sola, por palabra (palabraProceso / muestraProceso), para lo manual y la tienda
+    pref = ("const PROCESADO =", "const PROCESO_EXTRA =", "const CAT_PROCESADA =", "const PALABRAS_CANTIDAD =", "function miembrosHogar(){",
+            "let PROC_PAL =", "const palabraProceso =", "const muestraProceso =")
+    lineas = html.splitlines()   # en versiones anteriores (4bcb714) alguna no existe: se omite
+    # auditoría 13 (R24-NEW-12): compatibilidad valida las porciones con porcionesReceta (varias líneas, fuera de los tramos copiados):
+    # se toma el bloque de la app si existe (no existe en versiones anteriores a la auditoría 13). No cambia ninguna aserción.
+    porc = _porciones(html) if "const PORC_MAX = 1000;" in html else ""
+    return "\n".join(l for l in (next((l for l in lineas if l.startswith(x)), None) for x in pref) if l) + "\n" + porc + "\n"
+
+
 def _odepa_csv(path, rows):
     path.write_text(ODEPA_HEADER + "".join(
         ",".join(f'"{v}"' for v in r) + "\n" for r in rows), encoding="utf-8-sig")
@@ -221,7 +242,7 @@ const x = nutrientesPorGramos({kcal:100, prot:"5,5", carb:20, gras:1, fib:null, 
 const y = escalaNut(sumaNut(x, nutrientesPorGramos({kcal:50,prot:1,carb:1,gras:1,fib:2,sod:10}, 100)), 0.5);
 const ok = sumaNut(nutCero(), nutrientesPorGramos({kcal:0,prot:0,carb:0,gras:0,fib:0,sod:0}, 100));
 console.log(JSON.stringify({x, y, ok}));"""
-    out = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    out = json.loads(subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True).stdout)
     assert out["x"]["kcal"] == 200 and out["x"]["prot"] == 11
     assert sorted(out["x"]["falta"]) == ["fib", "sod"]
     assert out["y"]["fib"] == 1 and sorted(out["y"]["falta"]) == ["fib", "sod"]   # la marca sobrevive a sumas y porciones
@@ -250,7 +271,7 @@ const foods = [{{id:"leche",nombre:"Leche entera"}},{{id:"pan",nombre:"Pan marra
 r.sugeridos = r.items.map(i => adivinaAlimento(i.desc, foods, {{}}));
 r.conAlias = adivinaAlimento("YOGHURT NATURAL 125 G", foods, {{"yoghurt natural 125 g":"leche"}});
 console.log(JSON.stringify(r));"""
-    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    r = json.loads(subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True).stdout)
     assert (r["tienda"], r["fecha"], r["total"]) == ("Líder", "2026-11-28", 8981)
     got = [(i["desc"], i["precio"], i["cant"], i["unidad"]) for i in r["items"]]
     assert got == [("LECHE ENTERA 1L", 1090, 1, "l"), ("PAN MARRAQUETA", 1290, 1, "un"),
@@ -439,6 +460,10 @@ def test_supermarket_product_page_label(built, tmp_path):
     assert fila["ean"] == "7807910006596"
     assert fila["etiqueta"] == [363, 6.4, 79.7, None, None, None, None, 1250, 50, 20]
     assert data["p"][1][-1] is None and data["p"][2][-2:] == [None, None]
+    # QA 4.76: las filas de tiendas sin lector de fichas (Unimarc, Alvi) conservan su código de barras
+    data["p"].append(["Unimarc", "/u/p", "U", "7801234567890", None])
+    X.anexar_etiquetas(data, a)
+    assert data["p"][3][data["campos"].index("ean")] == "7801234567890"
 
     # carga a la base
     _, _, extracted = built
@@ -465,7 +490,10 @@ def test_app_planner_respects_constraints():
     usa sobras en días sin cocina y da siempre el mismo resultado con los mismos datos."""
     html = HTML.read_text(encoding="utf-8")
     block = html[html.index("// PLANIFICADOR-INICIO"):html.index("// PLANIFICADOR-FIN")]
+    # auditoría 10 (R21-AUD-10): el planificador lee los nutrientes con nutDato (definida fuera del bloque): se usa la de la app
+    block = next(l for l in html.splitlines() if l.startswith("const nutDato =")) + "\n" + block
     js = """
+function vencidoDesp(){ return false; } function despensaUtil(){ return S.despensa||[]; }   // QA fase 2: lo vencido no cuenta (stub)
 const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };
 const sinTildes = t => String(t||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
 const DIAS = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
@@ -474,7 +502,7 @@ const A = {pollo:{id:"pollo",nombre:"Pollo",cat:"Carnes"}, mani:{id:"mani",nombr
   lenteja:{id:"lenteja",nombre:"Lentejas",cat:"Legumbres"}, avena:{id:"avena",nombre:"Avena",cat:"Cereales"},
   berenjena:{id:"berenjena",nombre:"Berenjena",nombreOriginal:"Eggplant, raw",cat:"Verduras"}, arroz:{id:"arroz",nombre:"Arroz",cat:"Cereales"}};
 const R = [];
-const mk = (id, momento, ing, kcal, prot, costo, pasos, min) => R.push({id, nombre:id, momento, ing:ing.map(a=>({alim:a,g:100})),
+const mk = (id, momento, ing, kcal, prot, costo, pasos, min) => R.push({id, nombre:id, momento, porciones:1, ing:ing.map(a=>({alim:a,g:100})),
   pasos:pasos||["Mezcla."], minPrep:min||10, minCoc:0, _k:kcal, _p:prot, _c:costo});
 for(let i=0;i<6;i++) mk("desayuno"+i, "desayuno", ["avena"], 450, 20, 600+i*50);
 mk("desayuno-mani", "desayuno", ["avena","mani"], 600, 25, 300);
@@ -491,15 +519,19 @@ const hogar = () => ({adultos:1, adolescentes:0, ninos:0});
 const minutosReceta = r => (n(r.minPrep)||0)+(n(r.minCoc)||0) || null;
 const despensaPorVencer = () => [];
 const metas = () => ({kcal:2000, prot:110, fib:25});
+const maxSemana = () => S.prefs.sinLimite ? null : Math.max(0, n(S.prefs.presupuesto));   // QA fase 3 (stub)
+const reservaSemanal = () => S.prefs.reserva==null ? 10 : n(S.prefs.reserva);   // QA fase 3 (stub)
+const margenPlanificador = reservaSemanal;   // 8.ª ronda: el planificador usa su meta (sin reserva elegida, 90 % del máximo), el mismo valor de antes (stub)
+var F3 = {huellaPerfil: () => "{}"};   // QA fase 3 (stub: huella del perfil)
 const calculaReceta = r => ({porPorcion:{kcal:r._k, prot:r._p, carb:50, fib:8}, costoPorcion:r._c, sinPrecio:[], faltan:[]});
-""" + block + """
+""" + _globales_seguridad(html) + block + """
 const a = planificaSemana("equilibrado"), b = planificaSemana("equilibrado"), e = planificaSemana("economico");
 S.prefs.estilo = "vegetariana"; const v = planificaSemana("equilibrado");
 console.log(JSON.stringify({a, igual: JSON.stringify(a.plan)===JSON.stringify(b.plan), eco: e.resumen.costo,
   veg: Object.values(v.plan).map(s=>s.rec), compBerenjena: compatibilidad(receta("plato-berenjena")),
   aprov: (()=>{ S.prefs.estilo = ""; const con = planificaSemana("economico").resumen.nCompra;
     PLAN_PESOS.economico.aprov = 0; const sin = planificaSemana("economico").resumen.nCompra; return [con, sin]; })()}));"""
-    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    r = json.loads(subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True).stdout)
     plan, res = r["a"]["plan"], r["a"]["resumen"]
     elegidas = {s["rec"] for s in plan.values()}
     assert not elegidas & {"desayuno-mani", "plato-mani", "plato-horno"}          # alergia y horno: nunca
@@ -509,7 +541,11 @@ console.log(JSON.stringify({a, igual: JSON.stringify(a.plan)===JSON.stringify(b.
     sobras = {k: s for k, s in plan.items() if s.get("sobraDe") is not None}
     assert {k.split("|")[0] for k in sobras} == {"1", "3", "5"}                    # martes, jueves y sábado comen sobras
     assert all(plan[f'{s["sobraDe"]}|{k.split("|")[1]}']["rec"] == s["rec"] for k, s in sobras.items())
-    assert res["descartes"] == {"contiene maní": 2, "necesita horno": 1}
+    # 13.ª ronda (R12-02): «Mantequilla de maní» anotada a mano (sin ingredientes) es además de composición DESCONOCIDA: las 2
+    # recetas con maní suman ese motivo; los demás descartes no cambian.
+    desc = {k: v for k, v in res["descartes"].items() if k.startswith("composición desconocida (Mantequilla de maní)")}
+    assert {k: v for k, v in res["descartes"].items() if k not in desc} == {"contiene maní": 2, "necesita horno": 1}
+    assert list(desc.values()) == [2]
     assert r["aprov"][0] <= r["aprov"][1]                                          # §22: menos ingredientes distintos
     assert all(x.startswith(("desayuno", "plato")) and "pollo" not in x for x in r["veg"]) and \
         not set(r["veg"]) & {"plato0", "plato3", "plato6"}                         # vegetariana: sin recetas con pollo
@@ -522,7 +558,10 @@ def test_app_planner_almuerzo_con_ensalada_y_reparto():
     acompañamiento nunca ocupan el lugar del plato de fondo. §48: el almuerzo no queda chico (reparto por comida)."""
     html = HTML.read_text(encoding="utf-8")
     block = html[html.index("// PLANIFICADOR-INICIO"):html.index("// PLANIFICADOR-FIN")]
+    # auditoría 10 (R21-AUD-10): el planificador lee los nutrientes con nutDato (definida fuera del bloque): se usa la de la app
+    block = next(l for l in html.splitlines() if l.startswith("const nutDato =")) + "\n" + block
     js = """
+function vencidoDesp(){ return false; } function despensaUtil(){ return S.despensa||[]; }   // QA fase 2: lo vencido no cuenta (stub)
 const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };
 const sinTildes = t => String(t||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
 const DIAS = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
@@ -530,7 +569,7 @@ const hoyISO = () => "2026-12-07";
 const A = {pollo:{id:"pollo",nombre:"Pollo",cat:"Carnes"}, avena:{id:"avena",nombre:"Avena",cat:"Cereales"},
   lechuga:{id:"lechuga",nombre:"Lechuga",cat:"Verduras"}, arroz:{id:"arroz",nombre:"Arroz",cat:"Cereales"}};
 const R = [];
-const mk = (id, nombre, momento, ing, kcal, prot, costo) => R.push({id, nombre, momento, ing:ing.map(a=>({alim:a,g:100})),
+const mk = (id, nombre, momento, ing, kcal, prot, costo) => R.push({id, nombre, momento, porciones:1, ing:ing.map(a=>({alim:a,g:100})),
   pasos:["Mezcla."], minPrep:10, minCoc:0, _k:kcal, _p:prot, _c:costo});
 for(let i=0;i<7;i++) mk("des"+i, "Desayuno "+i, "desayuno", ["avena"], 450, 20, 500+i*10);
 for(let i=0;i<7;i++) mk("chico"+i, "Plato chico "+i, "almuerzo", ["pollo"], 250, 18, 600+i*10);      // barato pero chico
@@ -549,12 +588,16 @@ const hogar = () => ({adultos:1, adolescentes:0, ninos:0});
 const minutosReceta = r => (n(r.minPrep)||0)+(n(r.minCoc)||0) || null;
 const despensaPorVencer = () => [];
 const metas = () => ({kcal:2000, prot:110, fib:25});
+const maxSemana = () => S.prefs.sinLimite ? null : Math.max(0, n(S.prefs.presupuesto));   // QA fase 3 (stub)
+const reservaSemanal = () => S.prefs.reserva==null ? 10 : n(S.prefs.reserva);   // QA fase 3 (stub)
+const margenPlanificador = reservaSemanal;   // 8.ª ronda: el planificador usa su meta (sin reserva elegida, 90 % del máximo), el mismo valor de antes (stub)
+var F3 = {huellaPerfil: () => "{}"};   // QA fase 3 (stub: huella del perfil)
 const calculaReceta = r => ({porPorcion:{kcal:r._k, prot:r._p, carb:50, fib:8}, costoPorcion:r._c, sinPrecio:[], faltan:[]});
-""" + block + """
+""" + _globales_seguridad(html) + block + """
 const p1 = planificaSemana("equilibrado").plan;
 S.prefs.franjas = ["Desayuno","Entrada","Almuerzo","Ensalada","Postre","Cena"]; S.prefs.sopaFrec = "aveces"; S.prefs.postreFrec = "todos";
 console.log(JSON.stringify([p1, planificaSemana("equilibrado").plan]));"""
-    plan, plan2 = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    plan, plan2 = json.loads(subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True).stdout)
     for d in range(7):                                                             # §49.2 sopa algunos días, postre todos
         assert (f"{d}|Entrada" in plan2) == (d in (0, 2, 4)), d
         assert d not in (0, 2, 4) or plan2[f"{d}|Entrada"]["rec"].startswith("sopa")
@@ -624,7 +667,7 @@ console.log(JSON.stringify({nombre:r.nombre, porciones:r.porciones, pasos:r.paso
   ing:r.ing.map(x=>[x.enc ? (x.enc.a ? x.enc.a.id : x.enc.x.i) : null, x.g, x.aprox]),
   min:[minutosEnPaso("Cocina 8 minutos destapado."), minutosEnPaso("Hornea 25 a 30 min."), minutosEnPaso("Sirve."), minutosEnPaso("Deja 600 minutos")]}));
 """
-    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    r = json.loads(subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True).stdout)
     assert r["nombre"] == "Arroz con huevo" and r["porciones"] == 3
     assert r["pasos"] == ["Cuece el arroz 18 minutos.", "Fríe los huevos."]
     assert r["ing"] == [["a", 200, False], ["h", 150, True], ["c1", 15, True], ["l", 100, True],
@@ -645,7 +688,7 @@ const sin = {id:"s", nombre:"Sin datos", micro:null};
 const ap = aportesMicros([{a:zan, g:100, donde:"almuerzo"}, {a:len, g:200, donde:"cena"}, {a:sin, g:500, donde:"cena"}]);
 console.log(JSON.stringify(ap.map(x => [x.k, Math.round(x.pct), x.a.id, x.donde])));
 """
-    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    r = json.loads(subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True).stdout)
     assert r[0] == ["va", 93, "z", "almuerzo"]      # 835/900, ordenado de mayor a menor
     assert r[1] == ["fol", 91, "l", "cena"]         # 181·2/400
     d = {k: (p, a) for k, p, a, _ in r}
@@ -672,7 +715,7 @@ console.log(JSON.stringify({
   s: [sumaPlazo("2026-12-04", {n:5, u:"d"}), sumaPlazo("2026-12-04", {n:2, u:"m"})],
   filas: Object.keys(CONSERVA).length}));
 """
-    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    r = json.loads(subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True).stdout)
     assert r["c"] == ["huevo_cascara", "huevo_cascara", "huevo_duro", "ave_presas", "ave_entera", "molida",
                       None, "conserva_mar_abierta", "pescado_graso", "pescado_magro", "jamon_laminas", "vienesas_abierto",
                       "chuletas", "bistec", None, None, "ave_presas", "fiambre_cerrado", None, "tocino", "sopa_guiso"]
@@ -692,7 +735,7 @@ def test_recetas_fitness():
     assert len(R) == 500 and len({r[1] for r in R}) == 500 and len({r[0] for r in R}) == 500
     assert all(p.split(":")[0].strip() in ing for r in R for p in r[7].split(","))
     assert all(r[6] == "fitness" and r[8] for r in R)
-    html = (raiz / "app" / "Mi alimentacion v1.4.html").read_text(encoding="utf-8")
+    html = datos_app.archivo_datos(raiz / "app" / "Mi alimentacion v1.4.html").read_text(encoding="utf-8")   # 7.ª ronda: datos aparte
     assert html.count('"id":"casa:fit-') == 500
 
 
@@ -706,7 +749,7 @@ def test_recetas_fitness2():
     ing = json.loads((raiz / "data" / "recetas" / "ingredientes.json").read_text(encoding="utf-8"))
     assert len(R2) == 500 and len({r[1] for r in R1 + R2}) == 1000 and len({r[0] for r in R1 + R2}) == 1000
     assert all(p.split(":")[0].strip() in ing for r in R2 for p in r[7].split(","))
-    html = (raiz / "app" / "Mi alimentacion v1.4.html").read_text(encoding="utf-8")
+    html = datos_app.archivo_datos(raiz / "app" / "Mi alimentacion v1.4.html").read_text(encoding="utf-8")   # 7.ª ronda: datos aparte
     assert html.count('"id":"casa:fit2-') == 500
 
 
@@ -825,7 +868,7 @@ Almuerzo: 230 g de garbanzos y 1 yogur
 cena 2 huevos`, "Once");
 console.log(JSON.stringify(f.map(x => [x.franja, x.enc ? x.enc.a.id : null, x.g, x.pieza])));
 """
-    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    r = json.loads(subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True).stdout)
     assert r == [["Desayuno", "h", 120, False], ["Desayuno", "p", None, True], ["Desayuno", "l", 100, False],
                  ["Desayuno", "c", None, True],                                    # no 2 × 360 g de lechuga
                  ["Almuerzo", "g", 230, False], ["Almuerzo", "y", None, False],
@@ -847,7 +890,7 @@ const u = colocaSobras(plan, [{id:"s1", rec:"porotos", porciones:5, vence:"2026-
   ["Desayuno","Almuerzo","Cena"], 2, "2026-12-07", 2);
 console.log(JSON.stringify({plan: Object.fromEntries(Object.entries(plan).map(([k,s]) => [k, [s.rec, s.porciones || null, !!s.sobraCasa]])), u}));
 """
-    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    r = json.loads(subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True).stdout)
     # hoy = miércoles 9 (2); el almuerzo del miércoles está fijado → porotos a la cena; vencen el viernes 11 (último día)
     assert r["plan"] == {"2|Almuerzo": ["fijada", None, False], "2|Cena": ["porotos", 2, True], "3|Almuerzo": ["porotos", 2, True],
                          "4|Almuerzo": ["porotos", 1, True], "3|Cena": ["cazuela", 1, True]}
@@ -872,7 +915,7 @@ console.log(JSON.stringify({
   iconos: [iconoProducto("Huevos"), iconoProducto("Pechuga de pollo"), iconoProducto("Lentejas"), iconoProducto("Palta hass"),
            iconoProducto("Cosa rara"), iconoProducto("Cosa rara","x"), iconoProducto("Pan de molde"), iconoProducto("Papas")]}));
 """
-    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    r = json.loads(subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True).stdout)
     assert r["mitad"] == 0.5 and r["lleno"] == 1 and r["pasa"] is True and r["sinMeta"] == 0
     assert r["textos"] == ["te quedan 500 kcal", "200 kcal sobre la meta", "¡meta cumplida!", "hoy no tienes rutina"]
     assert r["iconos"] == ["🥚", "🍗", "🫘", "🥑", None, "🐟", "🍞", "🥔"]
@@ -885,6 +928,8 @@ def test_app_menu_mas_barato():
     html = HTML.read_text(encoding="utf-8")
     pm = html[html.index("function porMedida(x){"):html.index("// MENU-BARATO-INICIO")]
     bloque = html[html.index("// MENU-BARATO-INICIO"):html.index("// MENU-BARATO-FIN")]
+    # auditoría 12 (R23-AUD-09): el menú más barato lee los nutrientes con nutDato (definida fuera del bloque): se usa la de la app, como arriba
+    bloque = next(l for l in html.splitlines() if l.startswith("const nutDato =")) + "\n" + bloque
     js = """
 const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };
 const normaliza = s => String(s||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim();
@@ -922,7 +967,7 @@ out.imposible = armaMenuBarato({kcal:1200, prot:400, fib:10}, filas);
 out.semana = compraSemanaMenu({g:50, c:c("atun")[0], it:MENU_BASE.find(i=>i.k==="atun")}, 7);
 console.log(JSON.stringify(out));
 """
-    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    r = json.loads(subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True).stdout)
     assert r["leche"] == 1000 and r["normal"] == 2490
     assert abs(r["huevo"] - 3190/12) < 0.01 and abs(r["granel"] - 4000*4041/3600) < 0.01
     assert r["lp"] == [1.6, 1.2] and r["lp2"] is None
@@ -947,7 +992,7 @@ def test_importa_fotos_del_propietario(tmp_path):
     import importa_fotos as imp
     html = tmp_path / "app.html"
     # copia de la app sin foto en las 3 recetas de la prueba (puede que ya la tengan de verdad) y con foto en "Avena caliente"
-    s0 = (ROOT / "app" / "Mi alimentacion v1.4.html").read_text(encoding="utf-8"); i0 = s0.index(imp.MARCA) + len(imp.MARCA)
+    s0 = datos_app.archivo_datos(ROOT / "app" / "Mi alimentacion v1.4.html").read_text(encoding="utf-8"); i0 = s0.index(imp.MARCA) + len(imp.MARCA)
     d0, f0 = json.JSONDecoder().raw_decode(s0, i0)
     for x in d0["recetario.json"]["recetas"]:
         if x["nombre"] in ("Arroz caldoso con huevo y cebollín", "Avena cocida con pera y canela", "Avena cocida con plátano y canela"):
@@ -1017,14 +1062,19 @@ def test_app_recetario_vitrina(tmp_path):
     """Recetas como vitrina (estudio A1): filtro de alergias sobre los ingredientes del recetario, rápidas ≤ 20 min,
     destacadas = con foto primero, precio por gramo = mediana sin tarjeta, y costo NULL mientras no hay precios."""
     html = HTML.read_text(encoding="utf-8")
-    ini = html.index("window.__DATOS=") + len("window.__DATOS=")
-    datos = json.loads(html[ini:html.index("};\n", ini) + 1])
+    datos = datos_app.lee(HTML)[0]   # 7.ª ronda: datos en app/datos/incrustados.js
     (tmp_path / "cat.json").write_text((ROOT / "app" / "datos" / "catalogo.json").read_text(encoding="utf-8"), encoding="utf-8")
     (tmp_path / "rec.json").write_text(json.dumps(datos["recetario.json"]), encoding="utf-8")
     compat = html[html.index("const ALERGENO_PAL = {"):html.index("function compatibilidad(")]
     fin = html.index("\n}\n", html.index("function compatibilidad("))
     compat += html[html.index("function compatibilidad("):fin + 2]
+    # auditoría 13 (R24-NEW-12): la lectura de pasos (R24-AUD-03, compradoTras) usa palabraNeutra, que lee PALABRAS_CANTIDAD (definida
+    # fuera del tramo copiado): se toma la línea de la app. Solo cambia el texto que se extrae, no las aserciones.
+    compat = next(l for l in html.splitlines() if l.startswith("const PALABRAS_CANTIDAD =")) + "\n" + compat
     bloque = html[html.index("/* ---------- EXPLORAR-INICIO"):html.index("/* ---------- EXPLORAR-FIN")]
+    # auditoría 12 (R23-AUD-09): Explorar (baseExp) lee los nutrientes con nutDato (definida fuera del bloque): se usa la de la app, como arriba
+    bloque = next(l for l in html.splitlines() if l.startswith("const nutDato =")) + "\n" + bloque
+    bloque = _porciones(html) + "\n" + bloque   # auditoría 13 (R24-NEW-12): porcionesReceta viene de la app
     js = """
 const fs = require("fs");
 const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };
@@ -1061,19 +1111,22 @@ out.pgArroz = precioGramoRef(arroz.i); out.pgHuevo = precioGramoRef(hv.i) * hv.u
 // todos los ingredientes con precio salvo la carne de vacuno → esas recetas quedan al final ("≥")
 const refs = [...new Set(RECETARIO.recetas.flatMap(r=>r.ing.map(i=>i.ref)))].filter(i=>i!==arroz.i && i!==hv.i);
 SW.items.push(...refs.filter(i=>!/^(carne de )?vacuno|^beef/i.test((catPorId(i)||{}).n||"")).map((i,k)=>({al:i, pk:1000 + (k%7)*500, u:"g"})));
-SW._pa = null; EXP_CLAVE = "";
+SW._pa = null;   // auditoría 10 (R21-AUD-18): ya no se vacía la memoria de Explorar a mano (EXP_CLAVE no existe): el cambio de precios la invalida sola
 EXP_ORDEN = "barata";
 const cs = listaExplorar().lista.map(y=>y.x.sinPrecio.length ? null : y.x.costo);
 const conPrecio = cs.filter(c=>c != null);
 out.barataOrden = conPrecio.every((c,i)=>!i || conPrecio[i-1] <= c) && cs.indexOf(null) >= conPrecio.length;
 out.nConPrecio = conPrecio.length; out.nSinPrecio = cs.length - conPrecio.length;
 // §63: el archivo liviano (PA) da los mismos costos que la lista completa de supermercados (SW)
-PA = {p: preciosPorAlimento(SW.items)}; PA_ESTADO = "listo"; SW = null; SW_ESTADO = "sin cargar"; EXP_CLAVE = "";
+PA = {p: preciosPorAlimento(SW.items)}; PA_ESTADO = "listo"; SW = null; SW_ESTADO = "sin cargar";   // (R21-AUD-18: sin vaciar la memoria a mano)
 const cs2 = listaExplorar().lista.map(y=>y.x.sinPrecio.length ? null : y.x.costo);
 out.mismoConPA = JSON.stringify(cs2) === JSON.stringify(cs);
 console.log(JSON.stringify(out));
 """
-    r = json.loads(subprocess.run(["node", "-e", js, str(tmp_path)], check=True, capture_output=True, text=True).stdout)
+    # Auditoría 7: el código armado pasó los 128 KiB que Linux acepta en UN argumento («Argument list too long»). Se entrega
+    # por archivo y se evalúa igual que con «-e»: mismo código, mismas aserciones, mismo process.argv[1] (la carpeta temporal).
+    (tmp_path / "prueba.js").write_text(js, encoding="utf-8")
+    r = json.loads(subprocess.run(["node", "-e", 'eval(require("fs").readFileSync(process.argv[1] + "/prueba.js", "utf8"))', str(tmp_path)], check=True, capture_output=True, text=True).stdout)
     assert r["total"] == len(datos["recetario.json"]["recetas"]) >= 1500
     assert r["primeras"] and r["conFoto"] >= 1 and r["sinPrecios"]          # sin precios cargados: costo NULL, no $0
     assert r["compatAuto"] is True and r["huevoFiltrado"] == []              # alergia: filtro automático y sin huevo
@@ -1097,7 +1150,7 @@ BV_MODO = "completa"; out.completa = ids().length;
 out.modos = [modoBV({}), modoBV({paso:5}), modoBV({paso:2, modo:"corta"}), modoBV({modo:"afinar"})];
 console.log(JSON.stringify(out));
 """
-    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    r = json.loads(subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True).stdout)
     assert r["corta"] == ["super", "personas", "alergias", "presupuesto", "resumen"]
     assert len(r["afinar"]) == 12 and r["afinar"][-1] == "resumen" and "alergias" not in r["afinar"]
     assert r["completa"] == 16
@@ -1122,8 +1175,8 @@ def test_app_escala_de_letra():
     y los números son tabulares."""
     import re
     html = HTML.read_text(encoding="utf-8")
-    i = html.index("window.__DATOS="); j = html.index("};\n", i)
-    codigo = html[:i] + html[j:]
+    codigo = html                    # 7.ª ronda: los datos ya no van dentro del HTML (app/datos/incrustados.js)
+    assert "window.__DATOS=" not in codigo
     tamanos = set(re.findall(r'font-size:\s*([^;}"]+)', codigo))
     assert tamanos <= {f"var(--t{k})" for k in range(1, 9)} | {".5rem"}, tamanos
     assert "--t1:.6875rem" in codigo and "font-variant-numeric:tabular-nums" in codigo
@@ -1186,7 +1239,7 @@ def test_importa_fotos_por_indice(tmp_path):
     Image = pytest.importorskip("PIL.Image")
     sys.path.insert(0, str(ROOT / "scripts"))
     import importa_fotos as imp
-    s0 = (ROOT / "app" / "Mi alimentacion v1.4.html").read_text(encoding="utf-8"); i0 = s0.index(imp.MARCA) + len(imp.MARCA)
+    s0 = datos_app.archivo_datos(ROOT / "app" / "Mi alimentacion v1.4.html").read_text(encoding="utf-8"); i0 = s0.index(imp.MARCA) + len(imp.MARCA)
     d0, f0 = json.JSONDecoder().raw_decode(s0, i0)
     rs = d0["recetario.json"]["recetas"]
     sin = ([x for x in rs if not str(x.get("img", "")).startswith("datos/fotos_propias/")] + rs)[:4]   # todas con foto: se quita a 4
@@ -1227,8 +1280,8 @@ def test_catalogo_fuera_del_html(tmp_path):
     """§66: el catálogo de alimentos ya no va dentro del HTML (5,3 → 1,6 MB); la app lo baja de datos/catalogo.json y los
     scripts que lo leían del HTML lo toman de ese archivo."""
     html = HTML.read_text(encoding="utf-8")
-    ini = html.index("window.__DATOS=") + len("window.__DATOS=")
-    datos = json.JSONDecoder().raw_decode(html, ini)[0]
+    datos = datos_app.lee(HTML)[0]   # 7.ª ronda: app/datos/incrustados.js, con la misma huella que el HTML
+    assert datos_app.verifica(HTML) and 'id="datos-app" src="datos/incrustados.js?v=' in html and "window.__DATOS=" not in html
     assert "catalogo.json" not in datos and {"recetario.json", "odepa.json", "super.json"} <= set(datos)
     assert HTML.stat().st_size < 2 * 1024 * 1024
     carga = html[html.index("function cargaCatalogo("):html.index("const palabrasDe")]
@@ -1259,6 +1312,8 @@ def test_app_instalable_y_sin_internet():
     assert 'url.pathname.startsWith("/api/")' in sw and 'url.pathname === "/ingresar"' in sw and 'req.method !== "GET"' in sw
     assert "!r.redirected" in sw and 'r.type === "basic"' in sw and "r.status === 200" in sw
     assert "k !== VERSION" in sw                                   # versiones viejas se borran al activar
+    # 7.ª ronda (R6-31): el HTML y sus módulos se guardan como conjunto y un módulo se busca por su URL exacta
+    assert "guardaConjunto" in sw and "modulosDe" in sw and 'url.searchParams.has("v")' in sw
     subprocess.run(["node", "--check", str(ROOT / "app" / "sw.js")], check=True)
 
 
@@ -1281,7 +1336,7 @@ const S = {alimentos: AL, recetas: [{ing:[{alim:"hv"},{alim:"pv"},{alim:"pv"},{a
 """ + block + """
 console.log(JSON.stringify(leeDespensaTexto("Tengo 160 huevos, 2 kilos de lentejas, medio kilo de arroz, 1,5 litros de leche, comino y porotos. Pimienta\\nuna docena de huevos")
   .map(f=>[f.nombre, f.cantidad, f.unidad, f.enc ? f.enc.a.id : null])));"""
-    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    r = json.loads(subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True).stdout)
     assert r == [["huevos", 160, "un", "hv"], ["lentejas", 2, "kg", "le"], ["arroz", 0.5, "kg", "ar"], ["leche", 1.5, "l", "lc"],
                  ["comino", None, "un", "co"], ["porotos", None, "un", "pn"], ["pimienta", None, "un", "pi"], ["huevos", 12, "un", "hv"]]
 
@@ -1292,7 +1347,11 @@ def test_colacion_de_proteina_y_costo_en_caja():
     en la despensa cuenta $0), sin pasar las calorías del día en más de 5 %; el resumen informa lo que pagas en caja."""
     html = HTML.read_text(encoding="utf-8")
     block = html[html.index("// PLANIFICADOR-INICIO"):html.index("// PLANIFICADOR-FIN")]
+    # auditoría 10 (R21-AUD-10): el planificador lee los nutrientes con nutDato (definida fuera del bloque): se usa la de la app
+    block = next(l for l in html.splitlines() if l.startswith("const nutDato =")) + "\n" + block
+    block = _porciones(html) + "\n" + block   # auditoría 13 (R24-NEW-12): porcionesReceta viene de la app
     js = """
+function vencidoDesp(){ return false; } function despensaUtil(){ return S.despensa||[]; }   // QA fase 2: lo vencido no cuenta (stub)
 const n = v => { const x = parseFloat(String(v).replace(",",".")); return isFinite(x) ? x : 0; };
 const sinTildes = t => String(t||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
 const DIAS = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
@@ -1318,15 +1377,21 @@ const hogar = () => ({adultos:1, adolescentes:0, ninos:0});
 const minutosReceta = r => (n(r.minPrep)||0)+(n(r.minCoc)||0) || null;
 const despensaPorVencer = () => [];
 const metas = () => ({kcal:2300, prot:150, fib:25});
+const maxSemana = () => S.prefs.sinLimite ? null : Math.max(0, n(S.prefs.presupuesto));   // QA fase 3 (stub)
+const reservaSemanal = () => S.prefs.reserva==null ? 10 : n(S.prefs.reserva);   // QA fase 3 (stub)
+const margenPlanificador = reservaSemanal;   // 8.ª ronda: el planificador usa su meta (sin reserva elegida, 90 % del máximo), el mismo valor de antes (stub)
+var F3 = {huellaPerfil: () => "{}"};   // QA fase 3 (stub: huella del perfil)
 const calculaReceta = r => ({porPorcion:{kcal:r._k, prot:r._p, carb:50, fib:8}, costoPorcion:r._c, sinPrecio:[], faltan:[]});
 const costoElegido = id => PRECIO[id];
 const tengoEnCasa = id => { const x = S.despensa.find(d=>d.alim===id); return {hay: !!x, g: x ? x.g : null}; };
 """ + block + """
 const a = planificaSemana("equilibrado");
-S.despensa = [{alim:"huevo", g:null}];
+S.despensa = [{alim:"huevo", g:5000}];   // QA fase 3: solo el stock con cantidad conocida se descuenta de la caja
 const b = planificaSemana("equilibrado");
-console.log(JSON.stringify({a, b}));"""
-    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+S.despensa = [{alim:"huevo", g:null}];
+const c = planificaSemana("equilibrado");
+console.log(JSON.stringify({a, b, c}));"""
+    r = json.loads(subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True).stdout)
     for k in ("a", "b"):
         plan, res = r[k]["plan"], r[k]["resumen"]
         cols = [plan[f"{d}|Colación"] for d in range(7)]
@@ -1342,12 +1407,22 @@ console.log(JSON.stringify({a, b}));"""
     assert r["a"]["resumen"]["caja"] == pytest.approx(r["a"]["resumen"]["costo"])  # sin despensa: caja = valor
     rb = r["b"]["resumen"]
     assert rb["caja"] < rb["costo"] - 7 * 150                                      # tus huevos no se vuelven a pagar
+    rc = r["c"]["resumen"]
+    assert rc["caja"] == pytest.approx(rc["costo"])                                # sin cantidad anotada no es gratis
 
 
-def test_despensa_sin_cantidad_no_se_compra():
-    """§67 Lo anotado en la despensa sin cantidad ("tengo avena") cuenta como que lo tienes: no va a la lista de compras."""
+def test_despensa_sin_cantidad_se_compra_y_se_avisa():
+    """QA fase 3 (auditoría, reemplaza la regla §67 anterior): solo se descuenta stock CUANTIFICADO, verificado y apto en la
+    fecha del consumo. Lo anotado sin cantidad ("tengo avena") ya no se da por tenido: se compra y la lista lo avisa."""
     html = HTML.read_text(encoding="utf-8")
-    assert html.count("if(t.hay && t.g==null)") == 2                                # lista de compras y resumen de la compra
+    assert "if(t.hay && t.g==null)" not in html                                      # la regla antigua ya no está
+    # 14.ª ronda (R13-AUD B.12): lista y resumen de la compra usan asignaInventario (lo cocinado para el plan + tengoEnCasaPara
+    # sobre lo que queda). Antes eran 3 llamadas directas a tengoEnCasaPara.
+    # Auditoría 7 (R19-AUD-14): la caja (asignacionStock) también usa asignaInventario: una sola fuente. Antes quedaba 1 llamada
+    # directa a tengoEnCasaPara en la caja, que volvía a cobrar lo ya cocinado (prueba AUD7D.H14b). Ahora son 3 y 0.
+    assert html.count("asignaInventario(id, demandasDe(id, mapa[id]))") == 3 and html.count("tengoEnCasaPara(id, demandasDe(id, mapa[id]))") == 0
+    assert "Object.assign({}, tengoEnCasaPara(id, resto), {cocinadoG, cocinadoPorRef})" in html                  # la misma regla de lotes por debajo
+    assert "data-sin-cantidad" in html
     assert 'id="dicta-desp"' in html and 'id="ver-diario"' in html
 
 
@@ -1387,6 +1462,7 @@ def test_claras_desde_huevos_de_la_despensa():
     html = HTML.read_text(encoding="utf-8")
     block = html[html.index("// HUEVOS-INICIO"):html.index("// HUEVOS-FIN")]
     js = """
+function vencidoDesp(){ return false; } function despensaUtil(){ return S.despensa||[]; }   // QA fase 2: lo vencido no cuenta (stub)
 const plano = t => String(t==null?"":t).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
 const A = {h:{id:"h", nombre:"Huevo, entero, crudo, fresco", cat:"Huevos", gramosPorUnidad:44}, c:{id:"c", nombre:"Huevos, grado A, grande, clara", cat:"Huevos"},
   y:{id:"y", nombre:"Huevo, yema, crudo, fresco", cat:"Huevos"}, d:{id:"d", nombre:"Huevo, entero, deshidratado", cat:"Huevos"}, p:{id:"p", nombre:"Pollo", cat:"Carnes"}};
@@ -1399,7 +1475,7 @@ const sin = conHuevosEnCasa(mapa);
 S.despensa = [{alim:"h", g: 2000}]; const con = conHuevosEnCasa(mapa);
 S.despensa = [{alim:"h", g: 1000}]; const poco = conHuevosEnCasa(mapa);
 console.log(JSON.stringify({sin, con, poco, partes: ["c","y","d","p"].map(i=>parteDeHuevo(A[i])), entero: ["h","d"].map(i=>esHuevoEntero(A[i]))}));"""
-    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    r = json.loads(subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True).stdout)
     assert r["sin"]["mapa"] == {"h": 500, "c": 660, "p": 300} and r["sin"]["desde"] == {}
     assert "c" not in r["con"]["mapa"] and r["con"]["mapa"]["h"] == pytest.approx(500 + 660 / (1 - 17 / 50.3))
     assert r["poco"]["mapa"] == {"h": 500, "c": 660, "p": 300}                    # 1 kg no alcanza: se compran claras
@@ -1431,7 +1507,7 @@ console.log(JSON.stringify({
   ensalada: sellosRecetario({nombre:"Ensalada de tomate", ing:[{ref:"t", g:200}], pasos:["Corta"]}),
   arroz: sellosRecetario({nombre:"Arroz", ing:[{ref:"a", g:80}, {ref:"t", g:20}], pasos:["Cuece el arroz en agua"]})
 }));"""
-    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    r = json.loads(subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True).stdout)
     assert r["galleta"] == {"altos": ["sat", "s", "k"], "sinDato": []}
     assert r["bebida"]["altos"] == ["az"]                     # líquido por el «1,5 L»: límite 5 g, 70 kcal
     assert r["sinAz"] == {"altos": ["k"], "sinDato": []}     # 8 g de hidratos: el azúcar no puede pasar de 10
@@ -1449,6 +1525,8 @@ def test_menu_barato_minimos_y_reparto_en_la_semana():
     cada alimento cae en su comida; si la persona no usa «Once», va a la comida más cercana (almuerzo)."""
     html = HTML.read_text(encoding="utf-8")
     block = html[html.index("// MENU-BARATO-INICIO"):html.index("// MENU-BARATO-FIN")]
+    # auditoría 12 (R23-AUD-09): el menú más barato lee los nutrientes con nutDato (definida fuera del bloque): se usa la de la app, como arriba
+    block = next(l for l in html.splitlines() if l.startswith("const nutDato =")) + "\n" + block
     i = html.index("const REPARTO_MENU")
     reparto = html[i:html.index("\n", html.index("]];", i))]
     js = reparto + """
@@ -1466,7 +1544,7 @@ const lineas = ["huevo","avena","lentejas","pan","pollo","aceite"].map(k=>({it:{
 const rep = f => Object.fromEntries(Object.entries(repartoMenuSemana(lineas, f)).map(([c, ls])=>[c, ls.map(x=>x.l.it.k+":"+x.g)]));
 console.log(JSON.stringify({huevoLibre:g(libre,"huevo"), huevoMin:g(conMin,"huevo"), platanoMin:g(conMin,"platano"), costoLibre:libre.costo, costoMin:conMin.costo,
   protMin:conMin.prot, todas:rep(["Desayuno","Almuerzo","Once","Cena"]), sinOnce:rep(["Desayuno","Almuerzo","Ensalada","Cena"]), nada:repartoMenuSemana(lineas, ["Ensalada"])}));"""
-    r = json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
+    r = json.loads(subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True).stdout)
     assert r["huevoMin"] >= 150 - 1e-6 and r["huevoMin"] > r["huevoLibre"]
     assert abs(r["platanoMin"] - 300) < 1e-6                       # un mínimo mayor que el tope queda en el tope
     assert r["costoMin"] >= r["costoLibre"] - 1e-9 and r["protMin"] >= 80 - 1e-6
@@ -1474,3 +1552,67 @@ console.log(JSON.stringify({huevoLibre:g(libre,"huevo"), huevoMin:g(conMin,"huev
                           "Once": ["pan:100"], "Cena": ["pollo:100", "aceite:50"]}
     assert r["sinOnce"]["Almuerzo"] == ["lentejas:100", "pan:100", "aceite:50"] and "Once" not in r["sinOnce"]
     assert r["nada"] is None
+
+
+def test_alergias_sin_falsos_negativos_conocidos():
+    """§73 QA fase 2: nombres que llevan el alérgeno aunque no lo digan (especies de pescado, «Moluscos, …», hummus,
+    pesto, lasaña, mayonnaise…) se detectan; los platos compuestos se buscan en los ingredientes y no en el nombre de una
+    receta casera; un producto envasado no se da por seguro hasta revisar su etiqueta; «tamari» no calza con «tamarindo»."""
+    html = HTML.read_text(encoding="utf-8")
+    tr = lambda a, b: html[html.index(a):html.index(b, html.index(a))]
+    js = """
+const sinTildes = t => String(t==null?"":t).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+const S = {prefs:{alergias:[], equipos:["Horno"]}};
+""" + _globales_seguridad(html) + next(l for l in html.splitlines() if l.startswith("const n = v =>")) + "\n" + tr("const ALERGENO_PAL", "const CARNE_PAL") + "const ESTILO_EXCLUYE = {};" + tr("const EQUIPO_PASOS", "function porcionesHogar") + tr("function hashTxt(t){", "function equipoSync(){") + """
+const A = {}; let nA = 0;   // 12.ª ronda: el contador ya no se llama «n» (la regla de presentación usa n() de la app)
+// auditoría 6 (R18-AUD-10): la fuente anotada ya NO prueba la procedencia; la prueba es la entrada del catálogo (como en la app,
+// donde desdeCatalogo crea el alimento desde esa entrada). Cada alimento de tabla de esta prueba queda en el catálogo de prueba.
+let CATALOGO = [], CAT_ID = null; """ + next(l for l in html.splitlines() if l.startswith("const catPorId =")) + """
+const enCatalogo = x => { CATALOGO.push({i:x.ref, n:x.nombre, o:x.nombreOriginal||""}); CAT_ID = null; return x; };
+// 13.ª ronda (R12-02): un nombre de tabla («Plátanos, crudo», «Abadejo de Alaska, crudo») es un alimento de TABLA de composición:
+// lleva su referencia (fdc:). Sin ella, sin categoría ni ingredientes, la app lo trata ahora como composición desconocida.
+// 14.ª ronda (R13-AUD A.3): el prefijo fdc: ya no basta; un alimento copiado de la tabla lleva su fuente (como lo deja
+// desdeCatalogo: «… · FDC <id>»), que es lo que se verifica cuando el catálogo no está cargado.
+const rec = (nombre, ...ing) => ({nombre, pasos:[], ing: ing.map(x=>{ const id = "a"+(nA++); A[id] = typeof x === "string" ? enCatalogo({nombre:x, ref:"fdc:"+id, fuente:"USDA FoodData Central (prueba) · FDC "+id}) : x; return {alim:id}; })});
+const prueba = (al, r) => { S.prefs.alergias = [al]; return compatibilidad(r, id=>A[id]); };
+const casos = {
+  pescado: prueba("pescado", rec("Pescado al horno", "Abadejo de Alaska, crudo")).ok,
+  moluscos: prueba("moluscos", rec("Salteado", "Moluscos, jibia, especies mixtas, crudo")).ok,
+  mariscos: prueba("crustáceos", rec("Arroz", "Surtido de mariscos al agua")).ok,
+  hummus: prueba("sésamo", rec("Tostada", "Hummus, comercial")).ok,
+  pesto: prueba("frutos secos", rec("Fideos", "Pesto, listo para servir")).ok,
+  lasana: prueba("trigo", rec("Almuerzo", "Lasaña vegetal, congelado")).ok,
+  mayo: prueba("huevo", rec("Sándwich", {nombre:"Aderezo", nombreOriginal:"Real Mayo Mayonnaise"})).ok,
+  panqueCasero: prueba("trigo", rec("Panqueques de avena y plátano", "Avena", "Plátanos, crudo", "Huevo, entero, crudo")).ok,
+  envasado: prueba("maní", rec("Colación", {nombre:"Barra Quinoa Cacao", ref:"ean:7801234567890"})).motivos.join(" "),
+  // 8.ª ronda (R7-02): la revisión de la etiqueta queda atada a la composición revisada (como el botón «Revisé el envase»)
+  // 11.ª ronda (R10-02): y lleva su procedencia (equipo y producto), como la deja ese botón (revisionEtiqueta)
+  envasadoRevisado: prueba("maní", rec("Colación", ((x)=>{ if(typeof versionComposicion==="function") x.etiquetaOk.version = versionComposicion(x); if(typeof procedenciaRevision==="function") Object.assign(x.etiquetaOk, {alimento: x.id || null, ref: x.ref || "", equipo: typeof equipoSync==="function" ? equipoSync() : "e-qa-equipo-de-prueba"}); /* 12.ª ronda (R11-02): con la presentación revisada (200 g), como la anota el botón */ if(typeof presentacionRevisada==="function") Object.assign(x.etiquetaOk, {envase: 200, envaseU: "g"}); return x; })({nombre:"Barra Quinoa Cacao", ref:"ean:7801234567891", gramosPorUnidad: 200, etiquetaOk:{alergias:["maní"], fecha:"2026-12-21"}}))).ok,
+  revisadoOtraAlergia: prueba("leche", rec("Colación", {nombre:"Barra Quinoa Cacao", ref:"ean:7801234567892", etiquetaOk:{alergias:["maní"]}})).ok,
+  tamarindo: prueba("soya", rec("Jugo", "Tamarindos, crudo")).ok,
+  sinAlergia: (S.prefs.alergias = [], compatibilidad(rec("Colación", {nombre:"Barra", ref:"ean:1"}), id=>A[id]).ok),
+  // auditoría 6 (R18-AUD-10): la MISMA receta, con la misma fuente anotada, mientras el catálogo NO está cargado: no se da por
+  // segura (antes la fuente «… · FDC <id>» bastaba). Va al final: deja el catálogo sin cargar.
+  panqueSinCatalogo: (()=>{ const r = rec("Panqueques de avena y plátano", "Avena", "Plátanos, crudo", "Huevo, entero, crudo");
+    CATALOGO = null; CAT_ID = null; return prueba("trigo", r).ok; })()
+};
+console.log(JSON.stringify(casos));"""
+    r = json.loads(subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True).stdout)
+    for k in ["pescado", "moluscos", "mariscos", "hummus", "pesto", "lasana", "mayo", "revisadoOtraAlergia"]:
+        assert r[k] is False, k
+    assert r["panqueCasero"] is True and r["tamarindo"] is True and r["envasadoRevisado"] is True and r["sinAlergia"] is True
+    assert r["panqueSinCatalogo"] is False   # auditoría 6 (R18-AUD-10)
+    assert "producto envasado sin revisar" in r["envasado"]
+
+
+def test_integridad_conjunto_r8():
+    """8.ª ronda (R7-22): al construir, el HTML exige integrity (SRI) de los bytes reales del módulo de datos y
+    app/integridad.json corresponde a los archivos actuales (scripts/integridad.mjs --verificar)."""
+    import shutil
+    import subprocess
+    if not shutil.which("node"):
+        import pytest
+        pytest.skip("sin node")
+    r = subprocess.run(["node", str(ROOT / "scripts" / "integridad.mjs"), "--verificar"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert datos_app.verifica(ROOT / "app" / "Mi alimentacion v1.4.html")

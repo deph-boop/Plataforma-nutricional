@@ -1,0 +1,30 @@
+13a14,16
+> //      CORREGIDA en la auditoría 7 (R19-AUD-02): la versión anterior EXIGÍA que, al aparecer un alimento «Lehce QA6H», «lehce»
+> //      dejara de leerse como leche (leido1 vacío): eso es justamente el defecto (el catálogo editable quitaba en silencio la
+> //      protección de la leche). Ahora se mide la compatibilidad REAL de la leche antes, durante y después del cambio.
+37,38c40,44
+<   window.__ir6 = () => { __adulto(); S.alimentos = S.alimentos.filter(a=>a.id!=="qa6h-lehce"); guardar("alimentos");
+<     const r0 = interpretaRestriccion("lehce", "alergia"); const leido0 = r0.leidas.map(l=>l.leido), partes0 = r0.partes.slice();
+---
+>   window.__ir6 = () => { __adulto(); S.prefs.miembros = []; S.prefs.alergias = ["lehce"]; S.prefs.estilo = ""; S.prefs.disgustos = []; sincronizaHogar(); guardar("prefs");
+>     S.alimentos = S.alimentos.filter(a=>a.id!=="qa6h-lehce" && a.id!=="qa6h-leche").concat({id:"qa6h-leche", nombre:"Leche entera", cat:"Lácteos", kcal:61, prot:3.2}); guardar("alimentos");
+>     __receta("qa6h-rl", "Leche QA6H", [{alim:"qa6h-leche", g:200}], "Once"); guardar("recetas");
+>     const leche = () => { if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear(); const c = compatibilidad(receta("qa6h-rl")); return c.estricta && c.motivosEstrictos.some(m=>/^contiene leche/.test(sinTildes(m))); };
+>     const r0 = interpretaRestriccion("lehce", "alergia"); const leido0 = r0.leidas.map(l=>l.leido), partes0 = r0.partes.slice(), bloq0 = leche();
+41,43c47,50
+<     const r1 = interpretaRestriccion("lehce", "alergia"); S.alimentos = S.alimentos.filter(a=>a.id!=="qa6h-lehce"); guardar("alimentos");
+<     const r2 = interpretaRestriccion("lehce", "alergia");
+<     return {leido0, partes0, mutable, partesTras: r0.partes.length, leido1: r1.leidas.map(l=>l.leido), leido2: r2.leidas.map(l=>l.leido)}; };
+---
+>     const r1 = interpretaRestriccion("lehce", "alergia"), bloq1 = leche(); S.alimentos = S.alimentos.filter(a=>a.id!=="qa6h-lehce"); guardar("alimentos");
+>     const r2 = interpretaRestriccion("lehce", "alergia"), bloq2 = leche();
+>     S.prefs.alergias = []; sincronizaHogar(); guardar("prefs");
+>     return {leido0, partes0, mutable, partesTras: r0.partes.length, leido1: r1.leidas.map(l=>l.leido), leido2: r2.leidas.map(l=>l.leido), bloq0, bloq1, bloq2}; };
+78c85
+<     await paso(cs, "AUD6H.H3 la lectura guardada de una frase no queda vieja: «lehce» se lee como «leche»; si el vocabulario cambia (aparece un alimento «Lehce»), se vuelve a leer (ya no es un error de tipeo); al quitarlo, vuelve a «leche». Nadie puede modificar la lectura guardada",
+---
+>     await paso(cs, "AUD6H.H3 (corregida en la auditoría 7, R19-AUD-02) «lehce» protege la leche ANTES, DURANTE y DESPUÉS de que aparezca un alimento «Lehce QA6H»: la receta con leche entera queda bloqueada «contiene leche» las tres veces y la lectura sigue siendo «leche»; nadie puede modificar la lectura guardada",
+80c87
+<         && r.leido1.length===0 && JSON.stringify(r.leido2)===JSON.stringify(["leche"]), det: r}; });
+---
+>         && JSON.stringify(r.leido1)===JSON.stringify(["leche"]) && JSON.stringify(r.leido2)===JSON.stringify(["leche"]) && r.bloq0===true && r.bloq1===true && r.bloq2===true, det: r}; });

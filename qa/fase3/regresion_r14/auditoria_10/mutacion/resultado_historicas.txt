@@ -1,0 +1,92 @@
+# Mutantes HISTÓRICOS (auditorías 6, 7 y 9), sin cambiarlos, contra el HTML final y sus grupos originales (sin cambios)
+# HTML: SHA-256 840442c9208f1965f2a4ebc56dc2f238f3c41cd0b80f0bd8325414d0d370c650 · inicio 2026-12-29T22:47:26Z · comando: bash qa/fase3/regresion_r14/auditoria_10/mutacion/historicas.sh <tmp> 3
+# Sobrevivientes y su análisis: LEEME.md y cruces.txt
+
+## auditoria_6
+M01_marcaNoLeidas AUD6A-R14 DETECTADO AUD6.A5,AUD6.A5c
+M02_tablaSinCatalogo AUD6B-R14 DETECTADO AUD6.B3
+M03_elaboradoTabla AUD6B-R14 DETECTADO AUD6.B1,AUD6.B1b
+M04_fichaSinEvidencia AUD6C-R14 SOBREVIVE ninguna falla
+M07_sinRestarExceso - NO_APLICA el texto aparece 0 veces
+M05_variedadFuera AUD6C-R14 DETECTADO AUD6C.C2
+M06_unionSinEvidencia AUD6C-R14 DETECTADO AUD6C.C3
+M08_creditoOtraReceta - NO_APLICA el texto aparece 0 veces
+M09_semanaVaciaValida AUD6E-R14 DETECTADO AUD6E.E1
+M10_protegidoSoloKcal - NO_APLICA el texto aparece 0 veces
+M11_falloPisado - NO_APLICA el texto aparece 0 veces
+M12_saltaSinContenido - NO_APLICA el texto aparece 0 veces
+M14_parserApagado AUD6A-R14 DETECTADO AUD6.A1,AUD6.A3,AUD6.A3b,AUD6.A5
+M13_recetaSinAviso AUD6G-R14 DETECTADO AUD6G.G2
+M15_memoSinVocabulario AUD6H-R14 SOBREVIVE ninguna falla
+M16_memoModificable - NO_APLICA el texto aparece 0 veces
+M17_coberturaIncompleta - NO_APLICA el texto aparece 0 veces
+# Resumen: 17 mutantes; DETECTADO 8; SOBREVIVE 2; ERROR_EJECUCION 0; NO_APLICA 7
+## auditoria_7
+M18_sinConfirmarApagado AUD7A-R19 DETECTADO AUD7.A1d,AUD7.A1e,AUD7.A2,AUD7.A3a,AUD7.A3b,AUD7.A3c
+M19_catalogoQuitaTipeo AUD7A-R19 DETECTADO AUD7.A2
+M20_listaSinDuda - NO_APLICA el texto aparece 0 veces
+M21_personalSinSenal AUD7A-R19 DETECTADO AUD7.A5
+M22_sinDesambiguar - NO_APLICA el texto aparece 0 veces
+M23_formuladoSimple AUD7BC-R19 DETECTADO AUD7.B1,AUD7.B2,AUD7.B3
+M24_variedadIgnorada - NO_APLICA el texto aparece 0 veces
+M25_presentacionDesconocida AUD7BC-R19 DETECTADO AUD7.C2
+M26_lapidaFalsa - NO_APLICA el texto aparece 0 veces
+M27_confirmacionAntigua - NO_APLICA el texto aparece 0 veces
+M28_memoPorCantidad AUD7FG-R19 DETECTADO AUD7.H21
+M30_cajaSinCocinado AUD7D-R19 DETECTADO AUD7D.H14b,AUD7D.H14c
+M29_textoConMotivo AUD7FG-R19 DETECTADO AUD7.G20
+# Resumen: 13 mutantes; DETECTADO 8; SOBREVIVE 0; ERROR_EJECUCION 0; NO_APLICA 5
+## auditoria_9
+M31_palabraDesconocidaConocida - NO_APLICA el texto aparece 0 veces
+M32_parentesisCodicioso AUD9A-R20 DETECTADO AUD9.A2a,AUD9.A2c
+M32a_soloUnaCapa AUD9A-R20 SOBREVIVE ninguna falla
+M33_desambiguaBorraChoclo AUD9A-R20 DETECTADO AUD9.A3a,AUD9.A3b
+M33a_reglaRedundante AUD9A-R20 SOBREVIVE ninguna falla
+M34_codigosSinNormalizar AUD9A-R20 DETECTADO AUD9.A4a
+M35_platoSobreDeclarado AUD9A-R20 DETECTADO AUD9.A5a
+M36_listaApagaAviso AUD9A-R20 DETECTADO AUD9.A11
+M37_refComercialEstricta AUD9A-R20 DETECTADO AUD9.A6a,AUD9.A6b
+M38_frescoIgnoraEnvase - NO_APLICA el texto aparece 0 veces
+M39_aditivoIncierto AUD9A-R20 DETECTADO AUD9.A8
+M40_cargaPierdeCampos AUD9A-R20 DETECTADO AUD9.A9a
+M41_envaseIlegibleBorrado AUD9A-R20 DETECTADO AUD9.A9a,AUD9.A9b
+M42_numeroLaxo AUD9A-R20 DETECTADO AUD9.A9c
+M43_uneLoteSinBaseApagado AUD9B-R20 DETECTADO AUD9B.11a,AUD9B.11b,AUD9B.11d
+M44_sinDisputa - NO_APLICA el texto aparece 0 veces
+M45_sinConfirmarCantidad AUD9B-R20 DETECTADO AUD9B.10c,AUD9B.10f
+M46_unaCoccionCompleta - NO_APLICA el texto aparece 0 veces
+M47_despensaSinTresVias AUD9B-R20 DETECTADO AUD9B.11e
+M47a_tresViasCopiaInventario AUD9B-R20 SOBREVIVE ninguna falla
+M47b_nuloEsCambio AUD9B-R20 DETECTADO AUD9B.11e
+M48_sinPrecioEsCero AUD9B-R20 DETECTADO AUD9B.13c,AUD9B.13d
+M49_recetaSinIncompleto - NO_APLICA el texto aparece 0 veces
+M50_formatoIgnoraIncompleto AUD9B-R20 DETECTADO AUD9B.13a,AUD9B.13b,AUD9B.13c,AUD9B.13d,AUD9B.13f,AUD9B.14d
+M51_topeDiarioCrudo AUD9B-R20 DETECTADO AUD9B.14c
+M52_diarioIgnoraSemana AUD9B-R20 DETECTADO AUD9B.14a,AUD9B.14f
+M53_inicioSoloPendiente AUD9B-R20 DETECTADO AUD9B.14a,AUD9B.14b,AUD9B.14e,AUD9B.14f
+M54_revalidaPierdeSinPrecio AUD9B-R20 SOBREVIVE ninguna falla
+M55_subtituloCrudo AUD9B-R20 DETECTADO AUD9B.14c
+M56_mismoDaCobertura - NO_APLICA el texto aparece 1 veces
+M57_sinIntegrantesProtegidos - NO_APLICA el texto aparece 0 veces
+M58_resumenConCifrasGuardadas AUD9C-R20 DETECTADO AUD9C.17e,AUD9C.17g
+M59_estimacionGuardada AUD9C-R20 DETECTADO AUD9C.17f
+M60_referenciaSiempreVigente AUD9C-R20 DETECTADO AUD9C.17d
+M61_costosSiempreVigentes AUD9C-R20 DETECTADO AUD9C.17g
+M62_costosConVerDatos AUD9C-R20 DETECTADO AUD9C.17g
+M63_menuConProtegidos AUD9C-R20 DETECTADO AUD9C.16d
+M64_momentoCero - NO_APLICA el texto aparece 0 veces
+M65_intencionIgnorada AUD9D-R20 DETECTADO AUD9D.18a,AUD9D.18b,AUD9D.18d
+M66_intencionNoSeAnota - NO_APLICA el texto aparece 0 veces
+M67_faltanteNoVuelve AUD9D-R20 DETECTADO AUD9D.18c
+M67a_atajoSinFaltantes AUD9D-R20 DETECTADO AUD9D.18c
+M68_baseNoViaja AUD9D-R20 DETECTADO AUD9D.19a
+M69_textoRevelaProtegidos AUD9D-R20 DETECTADO AUD9D.20f
+M70_explorarSoloTitular - NO_APLICA el texto aparece 0 veces
+M71_filtroSoloTitular AUD9E-R20 DETECTADO AUD9E.21a,AUD9E.21b
+M72_envasePorCantidad AUD9E-R20 DETECTADO AUD9E.21c,AUD9E.21d
+M73_seguridadSinVocabulario AUD9E-R20 DETECTADO AUD9E.21e
+M74_diarioSinAlinearFecha - NO_APLICA el texto aparece 0 veces
+M75_codigoTiendaEsEnvase AUD9A-R20 DETECTADO AUD9.A7b
+M76_codigoFabricaNoEsEnvase AUD9A-R20 DETECTADO AUD9.A7,AUD9.A7b
+M77_otraPresentacionAnula AUD9A-R20 DETECTADO AUD9.A9d
+# Resumen: 52 mutantes; DETECTADO 37; SOBREVIVE 4; ERROR_EJECUCION 0; NO_APLICA 11

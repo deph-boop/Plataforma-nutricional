@@ -1,0 +1,3180 @@
+{
+ "ronda": 11,
+ "auditoria": "10.ª auditoría independiente del PR #4 (ec45a95 + 86cc3d4), R10-01 … R10-10",
+ "app": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/snapL/app",
+ "app_es_repo": false,
+ "html_sha256": "ea6e1734264e93b3d3b940d2af2ba28a0d6391873c1116d435dd0126a3daf39a",
+ "html_bytes": 1041391,
+ "sw_sha256": "d1b701eb89070ceeac89e47e522af5704a5e48c59e2851bc543c73c6b212c407",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "ea6e1734264e93b3d3b940d2af2ba28a0d6391873c1116d435dd0126a3daf39a"
+  },
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  }
+ ],
+ "commit_repo": "934c5010161f5ff2c5363817eb072c53df6ed045",
+ "html_igual_a_commit": false,
+ "worker": {
+  "archivo": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/snapL/worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "copia externa (ver archivo)"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda11.mjs",
+   "sha256": "f0dab63d7b4e5065a0826e6920bbf093d1548b0803c0b03fe83e0cb85b43375e"
+  },
+  {
+   "archivo": "qa/fase3/r11/01_cuentas.mjs",
+   "sha256": "f35da799f31a54c6e84286be33d38581bf8b076b6bbfbbd460a4cbbb85b1446f"
+  },
+  {
+   "archivo": "qa/fase3/r11/02_etiquetas.mjs",
+   "sha256": "90814274651be21a3d94aff3bbe502df06acee549637723615d0e9ca0dd759d0"
+  },
+  {
+   "archivo": "qa/fase3/r11/03_cola.mjs",
+   "sha256": "d1c27a348d805fb60ca40655c54f5ccfda2f407a943481eee58336c9dd775fd8"
+  },
+  {
+   "archivo": "qa/fase3/r11/04_dinero.mjs",
+   "sha256": "08cb7927083330a2ab91ae7c747c1eb5fd1bb86b777319ca5b31c452f400a141"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5705",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-24T20:55:22.899Z",
+  "fin": "2026-12-24T20:58:26.132Z"
+ },
+ "resumen": {
+  "PASS": 4
+ },
+ "comprobaciones": {
+  "total": 65,
+  "PASS": 65
+ },
+ "grupos": [
+  {
+   "id": "CTA-R11",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "R10-01 · A entra, anota datos y PIERDE su sesión (cookie vencida); B entra DIRECTO (sin una apertura sin sesión entre medio): B no ve, no recibe copia ni sube nada de A (pantalla, almacenamiento y peticiones); A conserva todo y lo recupera al volver",
+     "ok": true,
+     "detalle": {
+      "espA": "c-13nk9m81tlgz32",
+      "b": {
+       "dueno": "a-1qeqm9q1lf6olc",
+       "alergias": [],
+       "pres": 40000,
+       "pantalla": false,
+       "visto": false,
+       "bloq": false,
+       "verificando": false,
+       "fueraDeA": [],
+       "enA": true,
+       "sync": null
+      },
+      "b2": {
+       "dueno": "a-1qeqm9q1lf6olc",
+       "alergias": [],
+       "pres": 40000,
+       "pantalla": false,
+       "visto": false,
+       "bloq": false,
+       "verificando": false,
+       "fueraDeA": [],
+       "enA": true,
+       "sync": null
+      },
+      "sincB": null,
+      "redB": 0,
+      "a2": {
+       "dueno": "c-13nk9m81tlgz32",
+       "alergias": [
+        "Zorquiluma"
+       ],
+       "pres": 41111,
+       "pantalla": false,
+       "visto": false,
+       "bloq": false,
+       "verificando": false,
+       "fueraDeA": [],
+       "enA": true,
+       "sync": "BDKZY-YDMB5-EY38M-8GNJN"
+      },
+      "codigoA": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-01 · dos pestañas de A en el mismo teléfono; la pestaña 2 cambia DIRECTO a la cuenta B: la pestaña 1 deja de mostrar datos (su cambio pendiente queda en A); la pestaña 2 no ve ni copia nada de A",
+     "ok": true,
+     "detalle": {
+      "espA": "local",
+      "t1": {
+       "dueno": "local",
+       "bloq": true
+      },
+      "t2": {
+       "dueno": "a-1vy6n321rxccxs",
+       "alergias": [],
+       "pres": 40000,
+       "pantalla": false,
+       "visto": false,
+       "bloq": false,
+       "verificando": false,
+       "fueraDeA": [],
+       "enA": true,
+       "sync": null
+      },
+      "presA": 42222
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-07 · cambio de cuenta en la MISMA pestaña con una escritura pendiente (A cambió algo hace 50 ms y la sesión pasa a B): lo pendiente queda en A, nada de A en B",
+     "ok": true,
+     "detalle": {
+      "espA": "local",
+      "b": {
+       "dueno": "a-11ou13r1qiifc1",
+       "alergias": [],
+       "pres": 40000,
+       "pantalla": false,
+       "visto": false,
+       "bloq": false,
+       "verificando": false,
+       "fueraDeA": [],
+       "enA": true,
+       "sync": null
+      },
+      "presA": 43333,
+      "presB": null
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-07 · cambio de cuenta durante la sincronización (GET de A retenido en curso): la vuelta se cancela, ninguna petición empieza después del cambio, nada de A queda en B y lo de A sigue en A",
+     "ok": true,
+     "detalle": {
+      "espA": "c-1vjnu7gx0omfm",
+      "visto": 1,
+      "fin": {
+       "ok": false,
+       "cancelada": true,
+       "e": "La sincronización se canceló porque cambió la cuenta o el código."
+      },
+      "despues": [],
+      "b": {
+       "dueno": "a-y5jyxigti8c8",
+       "alergias": [],
+       "pres": 40000,
+       "pantalla": false,
+       "visto": false,
+       "bloq": false,
+       "verificando": false,
+       "fueraDeA": [],
+       "enA": true,
+       "sync": null
+      },
+      "presA": 44444
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-07 · cambio de cuenta durante la sincronización (PUT de A retenido en curso): la vuelta se cancela, ninguna petición empieza después del cambio, nada de A queda en B y lo de A sigue en A",
+     "ok": true,
+     "detalle": {
+      "espA": "c-m0ymnf1tcaukd",
+      "visto": 1,
+      "fin": {
+       "ok": false,
+       "cancelada": true,
+       "e": "La sincronización se canceló porque cambió la cuenta o el código."
+      },
+      "despues": [],
+      "b": {
+       "dueno": "a-zqn3mv1bo4grt",
+       "alergias": [],
+       "pres": 40000,
+       "pantalla": false,
+       "visto": false,
+       "bloq": false,
+       "verificando": false,
+       "fueraDeA": [],
+       "enA": true,
+       "sync": null
+      },
+      "presA": 44444
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-07 · cambio de cuenta MIENTRAS se lee un respaldo elegido en la cuenta A (lectura del archivo en curso): no se importa nada en B ni en A",
+     "ok": true,
+     "detalle": {
+      "espA": "local",
+      "pregunta": false,
+      "b": {
+       "dueno": "a-ji9bvtvd88hj",
+       "alergias": [],
+       "pres": 40000,
+       "pantalla": false,
+       "visto": false,
+       "bloq": false,
+       "verificando": false,
+       "fueraDeA": [],
+       "enA": true,
+       "sync": null
+      },
+      "presB": 40000,
+      "presA": 41111
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-07 · cambio de cuenta con la pregunta «¿reemplazar con el respaldo?» ABIERTA (elegido en A) y la persona confirma después: no se importa nada en B",
+     "ok": true,
+     "detalle": {
+      "espA": "local",
+      "hayBoton": false,
+      "b": {
+       "dueno": "a-1w8q591wzyxvf",
+       "alergias": [],
+       "pres": 40000,
+       "pantalla": false,
+       "visto": false,
+       "bloq": false,
+       "verificando": true,
+       "fueraDeA": [],
+       "enA": true,
+       "sync": null
+      },
+      "presB": 40000
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-07 · al abrir, la verificación de sesión recibe error 500: no se muestra NADA del espacio de A (ni un instante), no sincroniza y los datos de A siguen intactos (A sin código de sincronización)",
+     "ok": true,
+     "detalle": {
+      "espA": "local",
+      "f": {
+       "dueno": "local",
+       "alergias": [
+        "Zorquiluma"
+       ],
+       "pres": 41111,
+       "pantalla": false,
+       "visto": false,
+       "bloq": true,
+       "verificando": false,
+       "fueraDeA": [],
+       "enA": true,
+       "sync": null
+      },
+      "s": null,
+      "redN": 0,
+      "vuelta": {
+       "dueno": "local",
+       "alergias": [
+        "Zorquiluma"
+       ]
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-07 · al abrir, la verificación de sesión recibe error 503: no se muestra NADA del espacio de A (ni un instante), no sincroniza y los datos de A siguen intactos (A sin código de sincronización)",
+     "ok": true,
+     "detalle": {
+      "espA": "local",
+      "f": {
+       "dueno": "local",
+       "alergias": [
+        "Zorquiluma"
+       ],
+       "pres": 41111,
+       "pantalla": false,
+       "visto": false,
+       "bloq": true,
+       "verificando": false,
+       "fueraDeA": [],
+       "enA": true,
+       "sync": null
+      },
+      "s": null,
+      "redN": 0,
+      "vuelta": {
+       "dueno": "local",
+       "alergias": [
+        "Zorquiluma"
+       ]
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-07 · al abrir, la verificación de sesión recibe una respuesta inválida (HTML): no se muestra NADA del espacio de A (ni un instante), no sincroniza y los datos de A siguen intactos (A sin código de sincronización)",
+     "ok": true,
+     "detalle": {
+      "espA": "local",
+      "f": {
+       "dueno": "local",
+       "alergias": [
+        "Zorquiluma"
+       ],
+       "pres": 41111,
+       "pantalla": false,
+       "visto": false,
+       "bloq": true,
+       "verificando": false,
+       "fueraDeA": [],
+       "enA": true,
+       "sync": null
+      },
+      "s": null,
+      "redN": 0,
+      "vuelta": {
+       "dueno": "local",
+       "alergias": [
+        "Zorquiluma"
+       ]
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-07 · al abrir, la verificación de sesión recibe servidor inaccesible (conexión rechazada, con internet): no se muestra NADA del espacio de A (ni un instante), no sincroniza y los datos de A siguen intactos (A sin código de sincronización)",
+     "ok": true,
+     "detalle": {
+      "espA": "local",
+      "f": {
+       "dueno": "local",
+       "alergias": [
+        "Zorquiluma"
+       ],
+       "pres": 41111,
+       "pantalla": false,
+       "visto": false,
+       "bloq": true,
+       "verificando": false,
+       "fueraDeA": [],
+       "enA": true,
+       "sync": null
+      },
+      "s": null,
+      "redN": 0,
+      "vuelta": {
+       "dueno": "local",
+       "alergias": [
+        "Zorquiluma"
+       ]
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-07 · al abrir, la verificación de sesión recibe error 500: no se muestra NADA del espacio de A (ni un instante), no sincroniza y los datos de A siguen intactos (A CON código de sincronización)",
+     "ok": true,
+     "detalle": {
+      "espA": "c-1gpuln5188sdp3",
+      "f": {
+       "dueno": "c-1gpuln5188sdp3",
+       "alergias": [
+        "Zorquiluma"
+       ],
+       "pres": 41111,
+       "pantalla": false,
+       "visto": false,
+       "bloq": true,
+       "verificando": false,
+       "fueraDeA": [],
+       "enA": true,
+       "sync": "SMXJX-ZE3N7-XSLSL-CNJ3R"
+      },
+      "s": null,
+      "redN": 0,
+      "vuelta": {
+       "dueno": "c-1gpuln5188sdp3",
+       "alergias": [
+        "Zorquiluma"
+       ]
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-07 · al abrir, la verificación de sesión recibe error 503: no se muestra NADA del espacio de A (ni un instante), no sincroniza y los datos de A siguen intactos (A CON código de sincronización)",
+     "ok": true,
+     "detalle": {
+      "espA": "c-1e40wv6sryc18",
+      "f": {
+       "dueno": "c-1e40wv6sryc18",
+       "alergias": [
+        "Zorquiluma"
+       ],
+       "pres": 41111,
+       "pantalla": false,
+       "visto": false,
+       "bloq": true,
+       "verificando": false,
+       "fueraDeA": [],
+       "enA": true,
+       "sync": "8TGY2-URVSS-PE5HZ-JM237"
+      },
+      "s": null,
+      "redN": 0,
+      "vuelta": {
+       "dueno": "c-1e40wv6sryc18",
+       "alergias": [
+        "Zorquiluma"
+       ]
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-07 · al abrir, la verificación de sesión recibe una respuesta inválida (HTML): no se muestra NADA del espacio de A (ni un instante), no sincroniza y los datos de A siguen intactos (A CON código de sincronización)",
+     "ok": true,
+     "detalle": {
+      "espA": "c-1i12fyirrqox0",
+      "f": {
+       "dueno": "c-1i12fyirrqox0",
+       "alergias": [
+        "Zorquiluma"
+       ],
+       "pres": 41111,
+       "pantalla": false,
+       "visto": false,
+       "bloq": true,
+       "verificando": false,
+       "fueraDeA": [],
+       "enA": true,
+       "sync": "V4LB9-5QFXS-PWBDA-8L83C"
+      },
+      "s": null,
+      "redN": 0,
+      "vuelta": {
+       "dueno": "c-1i12fyirrqox0",
+       "alergias": [
+        "Zorquiluma"
+       ]
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-07 · al abrir, la verificación de sesión recibe servidor inaccesible (conexión rechazada, con internet): no se muestra NADA del espacio de A (ni un instante), no sincroniza y los datos de A siguen intactos (A CON código de sincronización)",
+     "ok": true,
+     "detalle": {
+      "espA": "c-sdw64miaav4o",
+      "f": {
+       "dueno": "c-sdw64miaav4o",
+       "alergias": [
+        "Zorquiluma"
+       ],
+       "pres": 41111,
+       "pantalla": false,
+       "visto": false,
+       "bloq": true,
+       "verificando": false,
+       "fueraDeA": [],
+       "enA": true,
+       "sync": "M34CL-REGSC-4ZZVG-3PDQH"
+      },
+      "s": null,
+      "redN": 0,
+      "vuelta": {
+       "dueno": "c-sdw64miaav4o",
+       "alergias": [
+        "Zorquiluma"
+       ]
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-07 (control positivo) · sin internet (navigator.onLine = false y sin respuesta): sigue la última sesión NO cerrada de A en este teléfono, pero no sincroniza hasta confirmarla",
+     "ok": true,
+     "detalle": {
+      "espA": "c-odnztn1518ajx",
+      "f": {
+       "dueno": "c-odnztn1518ajx",
+       "alergias": [
+        "Zorquiluma"
+       ],
+       "bloq": false
+      },
+      "s": null,
+      "redN": 0
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-07 · A cierra sesión y el aviso al servidor FALLA (la cookie sobrevive); al volver a abrir: no se reabre la cuenta de A, la sesión queda cerrada en el servidor y A recupera todo al ingresar de nuevo",
+     "ok": true,
+     "detalle": {
+      "espA": "local",
+      "cookieSobrevivio": true,
+      "f": {
+       "dueno": "sin_sesion",
+       "alergias": [],
+       "pantalla": false,
+       "visto": false
+      },
+      "yo1": 401,
+      "a2": {
+       "dueno": "local",
+       "alergias": [
+        "Zorquiluma"
+       ],
+       "pres": 41111
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-07 · lo que escribió una versión antigua SIN propietario demostrable (cuarentena sin candidato): la administración del sitio NO ve su contenido (solo que existe); nada se borra",
+     "ok": true,
+     "detalle": {
+      "admin": true,
+      "boton": false,
+      "contenido": false,
+      "ajena": "1",
+      "guardado": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-07 · cuarentena con candidato «local» mientras la sesión NO está confirmada (sin internet, última sesión de A no cerrada): no se abre su contenido hasta confirmar; con la sesión confirmada, A sí lo ve (control positivo)",
+     "ok": true,
+     "detalle": {
+      "espA": "local",
+      "sinConf": {
+       "dueno": "local",
+       "boton": false,
+       "contenido": false
+      },
+      "conf": {
+       "dueno": "local",
+       "boton": true,
+       "contenido": true
+      }
+     },
+     "clase": "PASS"
+    }
+   ],
+   "actual": {
+    "r1001": {
+     "espA": "c-13nk9m81tlgz32",
+     "b": {
+      "dueno": "a-1qeqm9q1lf6olc",
+      "alergias": [],
+      "pres": 40000,
+      "pantalla": false,
+      "visto": false,
+      "bloq": false,
+      "verificando": false,
+      "fueraDeA": [],
+      "enA": true,
+      "sync": null
+     },
+     "b2": {
+      "dueno": "a-1qeqm9q1lf6olc",
+      "alergias": [],
+      "pres": 40000,
+      "pantalla": false,
+      "visto": false,
+      "bloq": false,
+      "verificando": false,
+      "fueraDeA": [],
+      "enA": true,
+      "sync": null
+     },
+     "sincB": null,
+     "redB": 0,
+     "a2": {
+      "dueno": "c-13nk9m81tlgz32",
+      "alergias": [
+       "Zorquiluma"
+      ],
+      "pres": 41111,
+      "pantalla": false,
+      "visto": false,
+      "bloq": false,
+      "verificando": false,
+      "fueraDeA": [],
+      "enA": true,
+      "sync": "BDKZY-YDMB5-EY38M-8GNJN"
+     },
+     "codigoA": true
+    }
+   },
+   "ms": 90791
+  },
+  {
+   "id": "ETQ-R11",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "R10-02 · IMPORTAR un respaldo cuya revisión antigua tiene la huella correcta pero NO tiene procedencia (llega con la migración ya terminada): no da compatibilidad con la alergia a la leche; la revisión se conserva (pendiente) y la pantalla pide revisar",
+     "ok": true,
+     "detalle": {
+      "vigente": false,
+      "comp": "no",
+      "guardada": true,
+      "fecha": "2026-10-01",
+      "pantalla": {
+       "aviso": true,
+       "boton": true
+      },
+      "marca": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-02 · la misma revisión sin procedencia llega por SINCRONIZACIÓN (se aplica la sección «alimentos» recibida de otro equipo): no da compatibilidad",
+     "ok": true,
+     "detalle": {
+      "vigente": false,
+      "comp": "no",
+      "guardada": true,
+      "fecha": "2026-10-01"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-02 · la misma revisión vuelve al RESTAURAR un registro desde «Eliminados por revisar»: no da compatibilidad",
+     "ok": true,
+     "detalle": {
+      "restaurado": true,
+      "vigente": false,
+      "comp": "no",
+      "guardada": true,
+      "fecha": "2026-10-01"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-02 · la revisión sin procedencia queda guardada por EDICIÓN directa y se RECARGA la app (la migración no vuelve a correr): sigue sin dar compatibilidad",
+     "ok": true,
+     "detalle": {
+      "vigente": false,
+      "comp": "no",
+      "guardada": true,
+      "fecha": "2026-10-01",
+      "marca": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-02 · una revisión con procedencia de OTRO producto (otro id de alimento) no se aplica a éste",
+     "ok": true,
+     "detalle": {
+      "vigente": false,
+      "comp": "no",
+      "guardada": true,
+      "fecha": "2027-01-04"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-02 (control positivo) · la persona revisa el envase en ESTE equipo (botón «Revisé el envase»): compatible, y sigue compatible al recargar",
+     "ok": true,
+     "detalle": {
+      "boton": true,
+      "r1": {
+       "vigente": true,
+       "comp": "compatible",
+       "guardada": true,
+       "fecha": "2027-01-04"
+      },
+      "r2": {
+       "vigente": true,
+       "comp": "compatible",
+       "guardada": true,
+       "fecha": "2027-01-04"
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-03 · producto del catálogo → precio guardado → SIN conexión y tras RECARGAR (composición): misma marca, mismo código y envase; la tienda publica ingredientes con «leche en polvo». En línea, guardado sin conexión y tras recargar, el precio NO se ofrece con alergia a la leche",
+     "ok": true,
+     "detalle": {
+      "enLinea": false,
+      "sinRed": false,
+      "guardado": {
+       "ean": "7800000011101",
+       "marca": "Marca QA11",
+       "ingredientes": "arroz, sal, leche en polvo",
+       "envase": 300
+      },
+      "tras": false
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-03 · producto del catálogo → precio guardado → SIN conexión y tras RECARGAR (alérgenos): la tienda publica el campo «alergenos» con leche. En línea, guardado sin conexión y tras recargar, el precio NO se ofrece con alergia a la leche",
+     "ok": true,
+     "detalle": {
+      "enLinea": false,
+      "sinRed": false,
+      "guardado": {
+       "ean": "7800000011101",
+       "marca": "Marca QA11",
+       "alergenos": "leche",
+       "envase": 300
+      },
+      "tras": false
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-03 · producto del catálogo → precio guardado → SIN conexión y tras RECARGAR (trazas): la tienda publica «puede contener leche» en trazas. En línea, guardado sin conexión y tras recargar, el precio NO se ofrece con alergia a la leche",
+     "ok": true,
+     "detalle": {
+      "enLinea": false,
+      "sinRed": false,
+      "guardado": {
+       "ean": "7800000011101",
+       "marca": "Marca QA11",
+       "trazas": "leche",
+       "envase": 300
+      },
+      "tras": false
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-03 · producto del catálogo → precio guardado → SIN conexión y tras RECARGAR (marca): la tienda publica OTRA marca que la declarada en el producto revisado. En línea, guardado sin conexión y tras recargar, el precio NO se ofrece con alergia a la leche",
+     "ok": true,
+     "detalle": {
+      "enLinea": false,
+      "sinRed": false,
+      "guardado": {
+       "ean": "7800000011101",
+       "marca": "Marca Distinta QA11",
+       "envase": 300
+      },
+      "tras": false
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-03 · producto del catálogo → precio guardado → SIN conexión y tras RECARGAR (envase): el mismo código, pero un envase de 500 g (se revisó el de 300 g). En línea, guardado sin conexión y tras recargar, el precio NO se ofrece con alergia a la leche",
+     "ok": true,
+     "detalle": {
+      "enLinea": false,
+      "sinRed": false,
+      "guardado": {
+       "ean": "7800000011101",
+       "marca": "Marca QA11",
+       "envase": 500
+      },
+      "tras": false
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-03 (control positivo) · EXACTAMENTE el producto revisado (mismo código, marca, 300 g, sin datos nuevos): se ofrece en línea, sin conexión y tras recargar",
+     "ok": true,
+     "detalle": {
+      "enLinea": true,
+      "sinRed": true,
+      "tras": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-03 · revisión que NO dice qué envase se revisó (producto sin tamaño anotado) frente a un envase publicado de 500 g: la revisión no se puede demostrar para ese producto (queda por revisar, no compatible)",
+     "ok": true,
+     "detalle": {
+      "estado": "incompatible",
+      "envaseRevisado": null,
+      "control": "incompatible",
+      "positivo": "compatible"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-06 · precio MANUAL de un producto concreto sin URL ni código («Manjar QA11», marca declarada, alérgenos «leche»): no se ofrece con alergia a la leche; el precio genérico (sin identidad) del mismo alimento sí; sin la alergia, el concreto vuelve (causalidad)",
+     "ok": true,
+     "detalle": {
+      "tiendas": [
+       "Líder",
+       "Jumbo"
+      ],
+      "con": [
+       {
+        "tienda": "Jumbo",
+        "id": "qa11-pg",
+        "costo": 1200
+       }
+      ],
+      "sin": [
+       {
+        "tienda": "Líder",
+        "id": "qa11-pm",
+        "costo": 700
+       },
+       {
+        "tienda": "Jumbo",
+        "id": "qa11-pg",
+        "costo": 1200
+       }
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-06 · un precio de referencia GENÉRICO (ODEPA / mediana online: solo su nota) sigue disponible con la alergia y NO certifica ningún producto (no es «concreto»)",
+     "ok": true,
+     "detalle": {
+      "odepa": false,
+      "mediana": false,
+      "manual": false,
+      "concreto": true,
+      "seguroGen": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-02 · seis rutas (menú barato, menú por tienda, sustituciones, lista de compras, mayorista, granel) con revisión antigua SIN procedencia: el producto se excluye en todas",
+     "ok": true,
+     "detalle": {
+      "menuBarato": true,
+      "menuPorTienda": true,
+      "sustituciones": true,
+      "listaCompras": true,
+      "mayorista": true,
+      "granel": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-02 · seis rutas (menú barato, menú por tienda, sustituciones, lista de compras, mayorista, granel) con (control) revisión legítima de este equipo: el producto se acepta en todas",
+     "ok": true,
+     "detalle": {
+      "menuBarato": false,
+      "menuPorTienda": false,
+      "sustituciones": false,
+      "listaCompras": false,
+      "mayorista": false,
+      "granel": false
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "Perfiles protegidos · edad desconocida, embarazo, lactancia y un integrante de 9 años: ninguna meta calórica ni déficit (objetivo «bajar» no da kcal) y el menor queda protegido; control: adulto de 30 años sin etapa sí recibe metas",
+     "ok": true,
+     "detalle": {
+      "edadDesconocida": {
+       "seguro": true,
+       "kcal": null,
+       "prot": null
+      },
+      "embarazo": {
+       "seguro": true,
+       "kcal": null,
+       "prot": null
+      },
+      "lactancia": {
+       "seguro": true,
+       "kcal": null,
+       "prot": null
+      },
+      "menor": {
+       "protegidos": 1
+      },
+      "control": {
+       "seguro": false,
+       "kcal": 1835.625,
+       "prot": 115.2
+      }
+     },
+     "clase": "PASS"
+    }
+   ],
+   "actual": {
+    "migracionTerminada": true,
+    "importa": {
+     "vigente": false,
+     "comp": "no",
+     "guardada": true,
+     "fecha": "2026-10-01",
+     "pantalla": {
+      "aviso": true,
+      "boton": true
+     },
+     "marca": true
+    },
+    "sync": {
+     "vigente": false,
+     "comp": "no",
+     "guardada": true,
+     "fecha": "2026-10-01"
+    },
+    "restaura": {
+     "restaurado": true,
+     "vigente": false,
+     "comp": "no",
+     "guardada": true,
+     "fecha": "2026-10-01"
+    },
+    "edita": {
+     "vigente": false,
+     "comp": "no",
+     "guardada": true,
+     "fecha": "2026-10-01",
+     "marca": true
+    },
+    "otroProducto": {
+     "vigente": false,
+     "comp": "no",
+     "guardada": true,
+     "fecha": "2027-01-04"
+    },
+    "control": {
+     "boton": true,
+     "r1": {
+      "vigente": true,
+      "comp": "compatible",
+      "guardada": true,
+      "fecha": "2027-01-04"
+     },
+     "r2": {
+      "vigente": true,
+      "comp": "compatible",
+      "guardada": true,
+      "fecha": "2027-01-04"
+     }
+    },
+    "r1003-composición": {
+     "enLinea": false,
+     "sinRed": false,
+     "guardado": {
+      "ean": "7800000011101",
+      "marca": "Marca QA11",
+      "ingredientes": "arroz, sal, leche en polvo",
+      "envase": 300
+     },
+     "tras": false
+    },
+    "r1003-alérgenos": {
+     "enLinea": false,
+     "sinRed": false,
+     "guardado": {
+      "ean": "7800000011101",
+      "marca": "Marca QA11",
+      "alergenos": "leche",
+      "envase": 300
+     },
+     "tras": false
+    },
+    "r1003-trazas": {
+     "enLinea": false,
+     "sinRed": false,
+     "guardado": {
+      "ean": "7800000011101",
+      "marca": "Marca QA11",
+      "trazas": "leche",
+      "envase": 300
+     },
+     "tras": false
+    },
+    "r1003-marca": {
+     "enLinea": false,
+     "sinRed": false,
+     "guardado": {
+      "ean": "7800000011101",
+      "marca": "Marca Distinta QA11",
+      "envase": 300
+     },
+     "tras": false
+    },
+    "r1003-envase": {
+     "enLinea": false,
+     "sinRed": false,
+     "guardado": {
+      "ean": "7800000011101",
+      "marca": "Marca QA11",
+      "envase": 500
+     },
+     "tras": false
+    },
+    "controlFicha": {
+     "enLinea": true,
+     "sinRed": true,
+     "tras": true
+    },
+    "envaseDesconocido": {
+     "estado": "incompatible",
+     "envaseRevisado": null,
+     "control": "incompatible",
+     "positivo": "compatible"
+    },
+    "r1006": {
+     "tiendas": [
+      "Líder",
+      "Jumbo"
+     ],
+     "con": [
+      {
+       "tienda": "Jumbo",
+       "id": "qa11-pg",
+       "costo": 1200
+      }
+     ],
+     "sin": [
+      {
+       "tienda": "Líder",
+       "id": "qa11-pm",
+       "costo": 700
+      },
+      {
+       "tienda": "Jumbo",
+       "id": "qa11-pg",
+       "costo": 1200
+      }
+     ]
+    },
+    "generico": {
+     "odepa": false,
+     "mediana": false,
+     "manual": false,
+     "concreto": true,
+     "seguroGen": true
+    },
+    "rutas-vieja": {
+     "menuBarato": true,
+     "menuPorTienda": true,
+     "sustituciones": true,
+     "listaCompras": true,
+     "mayorista": true,
+     "granel": true
+    },
+    "rutas-control": {
+     "menuBarato": false,
+     "menuPorTienda": false,
+     "sustituciones": false,
+     "listaCompras": false,
+     "mayorista": false,
+     "granel": false
+    },
+    "protegidos": {
+     "edadDesconocida": {
+      "seguro": true,
+      "kcal": null,
+      "prot": null
+     },
+     "embarazo": {
+      "seguro": true,
+      "kcal": null,
+      "prot": null
+     },
+     "lactancia": {
+      "seguro": true,
+      "kcal": null,
+      "prot": null
+     },
+     "menor": {
+      "protegidos": 1
+     },
+     "control": {
+      "seguro": false,
+      "kcal": 1835.625,
+      "prot": 115.2
+     }
+    }
+   },
+   "ms": 10398
+  },
+  {
+   "id": "COL-R11",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "R10-04 #1 · espacio LLENO en B durante toda la sincronización (ninguna escritura entra) y B se cierra: no se da nada por aplicado; con espacio, la copia de $1.500 queda una vez en A, B (también tras dos recargas) y un equipo nuevo",
+     "ok": true,
+     "detalle": {
+      "red": [],
+      "s": {
+       "ok": false,
+       "error": "No pude guardar en este teléfono la copia de un registro eliminado (prefs): no apliqué ni subí ese cambio para no perderla. Libera espacio y vuelve a sincronizar."
+      },
+      "durante": {
+       "dueno": "c-17a2gfp1wimc3f",
+       "vivo": [
+        1500
+       ],
+       "rev": [],
+       "guardadoRev": 0,
+       "cola": 0,
+       "mem": 1,
+       "error": "No pude guardar en este teléfono la copia de un registro eliminado (prefs): no apliqué ni subí ese cambio para no perderla. Libera espacio y vuelve a sincronizar.",
+       "fallas": 4
+      },
+      "trasCerrar": {
+       "dueno": "c-17a2gfp1wimc3f",
+       "vivo": [
+        1500
+       ],
+       "rev": [],
+       "guardadoRev": 0,
+       "cola": 0,
+       "mem": 0,
+       "error": null,
+       "fallas": 1
+      },
+      "B": {
+       "dueno": "c-17a2gfp1wimc3f",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 1,
+       "cola": 0,
+       "mem": 0,
+       "error": null,
+       "fallas": 1
+      },
+      "A": {
+       "dueno": "c-17a2gfp1wimc3f",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 1,
+       "cola": 0,
+       "mem": 0,
+       "error": null,
+       "fallas": 0
+      },
+      "Brec": {
+       "dueno": "c-17a2gfp1wimc3f",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 1,
+       "cola": 0,
+       "mem": 0,
+       "error": null,
+       "fallas": 0
+      },
+      "Brec2": {
+       "dueno": "c-17a2gfp1wimc3f",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 1,
+       "cola": 0,
+       "mem": 0,
+       "error": null,
+       "fallas": 0
+      },
+      "C": {
+       "dueno": "c-17a2gfp1wimc3f",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 1,
+       "cola": 0,
+       "mem": 0,
+       "error": null,
+       "fallas": 0
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-04 #2 · falla guardar la COLA la primera vez (una sola escritura rechazada): se reintenta y la copia no se pierde",
+     "ok": true,
+     "detalle": {
+      "red": [],
+      "s": {
+       "ok": true,
+       "bajadas": 1,
+       "subidas": 1
+      },
+      "durante": {
+       "dueno": "c-gl1ptbs9te35",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 1,
+       "cola": 0,
+       "mem": 0,
+       "error": null,
+       "fallas": 1
+      },
+      "B": {
+       "dueno": "c-gl1ptbs9te35",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 1,
+       "cola": 0,
+       "mem": 0,
+       "error": null,
+       "fallas": 1
+      },
+      "A": {
+       "dueno": "c-gl1ptbs9te35",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 1,
+       "cola": 0,
+       "mem": 0,
+       "error": null,
+       "fallas": 0
+      },
+      "Brec": {
+       "dueno": "c-gl1ptbs9te35",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 1,
+       "cola": 0,
+       "mem": 0,
+       "error": null,
+       "fallas": 0
+      },
+      "Brec2": {
+       "dueno": "c-gl1ptbs9te35",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 1,
+       "cola": 0,
+       "mem": 0,
+       "error": null,
+       "fallas": 0
+      },
+      "C": {
+       "dueno": "c-gl1ptbs9te35",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 1,
+       "cola": 0,
+       "mem": 0,
+       "error": null,
+       "fallas": 0
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-04 #3 · la COLA no se puede guardar (siempre) y la pestaña se CIERRA con la subida en curso (después de anotar la copia, antes de volcarla): al volver la copia está, una vez",
+     "ok": true,
+     "detalle": {
+      "red": [
+       "GET prefs"
+      ],
+      "durante": {
+       "dueno": "c-1mb7gun1f7iqup",
+       "vivo": [
+        1500
+       ],
+       "rev": [],
+       "guardadoRev": 0,
+       "cola": 0,
+       "mem": 1,
+       "error": "No pude guardar en este teléfono la copia de un registro eliminado (prefs): no apliqué ni subí ese cambio para no perderla. Libera espacio y vuelve a sincronizar.",
+       "fallas": 3
+      },
+      "trasCerrar": {
+       "dueno": "c-1mb7gun1f7iqup",
+       "vivo": [
+        1500
+       ],
+       "rev": [],
+       "guardadoRev": 0,
+       "cola": 0,
+       "mem": 0,
+       "error": "No pude guardar en este teléfono la copia de un registro eliminado (prefs): no apliqué ni subí ese cambio para no perderla. Libera espacio y vuelve a sincronizar.",
+       "fallas": 0
+      },
+      "s": null,
+      "B": {
+       "dueno": "c-1mb7gun1f7iqup",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 1,
+       "cola": 0,
+       "mem": 0,
+       "error": null,
+       "fallas": 3
+      },
+      "A": {
+       "dueno": "c-1mb7gun1f7iqup",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 1,
+       "cola": 0,
+       "mem": 0,
+       "error": null,
+       "fallas": 0
+      },
+      "Brec": {
+       "dueno": "c-1mb7gun1f7iqup",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 1,
+       "cola": 0,
+       "mem": 0,
+       "error": null,
+       "fallas": 0
+      },
+      "Brec2": {
+       "dueno": "c-1mb7gun1f7iqup",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 1,
+       "cola": 0,
+       "mem": 0,
+       "error": null,
+       "fallas": 0
+      },
+      "C": {
+       "dueno": "c-1mb7gun1f7iqup",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 1,
+       "cola": 0,
+       "mem": 0,
+       "error": null,
+       "fallas": 0
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-04 #4 · falla escribir «Eliminados por revisar» (sección prefs) al VOLCAR la copia y la pestaña se cierra: la operación sigue en la cola y se vuelca después (exactamente una vez)",
+     "ok": true,
+     "detalle": {
+      "red": [],
+      "s": {
+       "ok": true,
+       "bajadas": 1,
+       "subidas": 1
+      },
+      "durante": {
+       "dueno": "c-11yv4me5bo1bs",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 0,
+       "cola": 1,
+       "mem": 1,
+       "error": null,
+       "fallas": 2
+      },
+      "trasCerrar": {
+       "dueno": "c-11yv4me5bo1bs",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 0,
+       "cola": 1,
+       "mem": 1,
+       "error": null,
+       "fallas": 2
+      },
+      "B": {
+       "dueno": "c-11yv4me5bo1bs",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 1,
+       "cola": 0,
+       "mem": 0,
+       "error": null,
+       "fallas": 2
+      },
+      "A": {
+       "dueno": "c-11yv4me5bo1bs",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 1,
+       "cola": 0,
+       "mem": 0,
+       "error": null,
+       "fallas": 0
+      },
+      "Brec": {
+       "dueno": "c-11yv4me5bo1bs",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 1,
+       "cola": 0,
+       "mem": 0,
+       "error": null,
+       "fallas": 0
+      },
+      "Brec2": {
+       "dueno": "c-11yv4me5bo1bs",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 1,
+       "cola": 0,
+       "mem": 0,
+       "error": null,
+       "fallas": 0
+      },
+      "C": {
+       "dueno": "c-11yv4me5bo1bs",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 1,
+       "cola": 0,
+       "mem": 0,
+       "error": null,
+       "fallas": 0
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-04 #5 · error 500 al subir con el espacio lleno a la vez: nada se pierde; al reintentar con red y espacio, una copia",
+     "ok": true,
+     "detalle": {
+      "red": [
+       "GET prefs"
+      ],
+      "s": {
+       "ok": false,
+       "error": "No pude guardar en este teléfono la copia de un registro eliminado (prefs): no apliqué ni subí ese cambio para no perderla. Libera espacio y vuelve a sincronizar."
+      },
+      "durante": {
+       "dueno": "c-eh3vsxiolghb",
+       "vivo": [
+        1500
+       ],
+       "rev": [],
+       "guardadoRev": 0,
+       "cola": 0,
+       "mem": 1,
+       "error": "No pude guardar en este teléfono la copia de un registro eliminado (prefs): no apliqué ni subí ese cambio para no perderla. Libera espacio y vuelve a sincronizar.",
+       "fallas": 3
+      },
+      "trasCerrar": {
+       "dueno": "c-eh3vsxiolghb",
+       "vivo": [
+        1500
+       ],
+       "rev": [],
+       "guardadoRev": 0,
+       "cola": 0,
+       "mem": 0,
+       "error": "No pude guardar en este teléfono la copia de un registro eliminado (prefs): no apliqué ni subí ese cambio para no perderla. Libera espacio y vuelve a sincronizar.",
+       "fallas": 0
+      },
+      "B": {
+       "dueno": "c-eh3vsxiolghb",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 1,
+       "cola": 0,
+       "mem": 0,
+       "error": null,
+       "fallas": 0
+      },
+      "A": {
+       "dueno": "c-eh3vsxiolghb",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 1,
+       "cola": 0,
+       "mem": 0,
+       "error": null,
+       "fallas": 0
+      },
+      "Brec": {
+       "dueno": "c-eh3vsxiolghb",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 1,
+       "cola": 0,
+       "mem": 0,
+       "error": null,
+       "fallas": 0
+      },
+      "Brec2": {
+       "dueno": "c-eh3vsxiolghb",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 1,
+       "cola": 0,
+       "mem": 0,
+       "error": null,
+       "fallas": 0
+      },
+      "C": {
+       "dueno": "c-eh3vsxiolghb",
+       "vivo": [],
+       "rev": [
+        1500
+       ],
+       "guardadoRev": 1,
+       "cola": 0,
+       "mem": 0,
+       "error": null,
+       "fallas": 0
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-04 #6 · dos cuentas en el mismo navegador con el MISMO registro y la misma versión: los ids de sus operaciones no chocan; volcar en una no saca de la cola guardada la operación de la otra",
+     "ok": true,
+     "detalle": {
+      "idY": "br-1lc67wc1dyjbaj",
+      "idX": "br-poeuf310etrp",
+      "revX": 1,
+      "colaY": 0,
+      "memY": 0,
+      "revY": 1,
+      "revXfinal": 1
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-04 #7 · dos PESTAÑAS del mismo propietario sobre la misma cola: lo que vuelca una no borra la operación pendiente de la otra",
+     "ok": true,
+     "detalle": {
+      "cola": [
+       "l:gastos:i:g-t1"
+      ],
+      "rev": [
+       "l:gastos:i:g-t2"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-04 #8 · cierre DESPUÉS de aplicar la sección y ANTES de volcar (la operación quedó «aplicada» en la cola guardada): al recargar dos veces la copia queda una sola vez y la cola queda vacía",
+     "ok": true,
+     "detalle": {
+      "r1": {
+       "rev": 1,
+       "cola": 0
+      },
+      "r2": {
+       "rev": 1,
+       "cola": 0
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-04 #9 · la persona cambia su presupuesto con el espacio LLENO: la pantalla avisa que no se pudo guardar, el cambio sigue pendiente y se guarda solo cuando vuelve el espacio (sin otra acción); control: sin fallo se guarda a la primera",
+     "ok": true,
+     "detalle": {
+      "r0": {
+       "aviso": true,
+       "pendiente": true,
+       "guardado": null
+      },
+      "r1": {
+       "pendiente": false,
+       "guardado": 51111
+      },
+      "r2": 51111,
+      "control": 52222
+     },
+     "clase": "PASS"
+    }
+   ],
+   "actual": {
+    "cuentas": {
+     "idY": "br-1lc67wc1dyjbaj",
+     "idX": "br-poeuf310etrp",
+     "revX": 1,
+     "colaY": 0,
+     "memY": 0,
+     "revY": 1,
+     "revXfinal": 1
+    },
+    "pestanas": {
+     "cola": [
+      "l:gastos:i:g-t1"
+     ],
+     "rev": [
+      "l:gastos:i:g-t2"
+     ]
+    },
+    "recupera": {
+     "r1": {
+      "rev": 1,
+      "cola": 0
+     },
+     "r2": {
+      "rev": 1,
+      "cola": 0
+     }
+    },
+    "presupuesto": {
+     "r0": {
+      "aviso": true,
+      "pendiente": true,
+      "guardado": null
+     },
+     "r1": {
+      "pendiente": false,
+      "guardado": 51111
+     },
+     "r2": 51111,
+     "control": 52222
+    }
+   },
+   "ms": 47289
+  },
+  {
+   "id": "DIN-R11",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "R10-05 · compromiso de $8.000 → exportar → desmarcar (anulado) → importar ese respaldo: el compromiso NO vuelve; presupuesto antes 43.000/exceso 3.000, tras anular 35.000/0, tras importar 35.000/0 en las 6 rutas",
+     "ok": true,
+     "detalle": {
+      "r0": {
+       "semana": {
+        "estado": "excede",
+        "exceso": 3000,
+        "total": 43000
+       },
+       "compras": {
+        "estado": "excede",
+        "exceso": 3000,
+        "total": 43000
+       },
+       "presupuesto": {
+        "estado": "excede",
+        "exceso": 3000,
+        "total": 43000
+       },
+       "resumen": {
+        "exceso": 3000
+       },
+       "menuBarato": {
+        "estado": "no_confirmado",
+        "exceso": 3000,
+        "total": 43000
+       },
+       "menuTienda": {
+        "estado": "no_confirmado",
+        "exceso": 3000,
+        "total": 43000
+       },
+       "compActivos": 8000,
+       "pagado": 30000
+      },
+      "r1": {
+       "semana": {
+        "estado": "dentro",
+        "exceso": 0,
+        "total": 35000
+       },
+       "compras": {
+        "estado": "dentro",
+        "exceso": 0,
+        "total": 35000
+       },
+       "presupuesto": {
+        "estado": "dentro",
+        "exceso": 0,
+        "total": 35000
+       },
+       "resumen": {
+        "exceso": 0
+       },
+       "menuBarato": {
+        "estado": "no_confirmado",
+        "exceso": 0,
+        "total": 35000
+       },
+       "menuTienda": {
+        "estado": "no_confirmado",
+        "exceso": 0,
+        "total": 35000
+       },
+       "compActivos": 0,
+       "pagado": 30000
+      },
+      "r2": {
+       "semana": {
+        "estado": "dentro",
+        "exceso": 0,
+        "total": 35000
+       },
+       "compras": {
+        "estado": "dentro",
+        "exceso": 0,
+        "total": 35000
+       },
+       "presupuesto": {
+        "estado": "dentro",
+        "exceso": 0,
+        "total": 35000
+       },
+       "resumen": {
+        "exceso": 0
+       },
+       "menuBarato": {
+        "estado": "no_confirmado",
+        "exceso": 0,
+        "total": 35000
+       },
+       "menuTienda": {
+        "estado": "no_confirmado",
+        "exceso": 0,
+        "total": 35000
+       },
+       "compActivos": 0,
+       "pagado": 30000
+      },
+      "r3": {
+       "semana": {
+        "estado": "dentro",
+        "exceso": 0,
+        "total": 35000
+       },
+       "compras": {
+        "estado": "dentro",
+        "exceso": 0,
+        "total": 35000
+       },
+       "presupuesto": {
+        "estado": "dentro",
+        "exceso": 0,
+        "total": 35000
+       },
+       "resumen": {
+        "exceso": 0
+       },
+       "menuBarato": {
+        "estado": "no_confirmado",
+        "exceso": 0,
+        "total": 35000
+       },
+       "menuTienda": {
+        "estado": "no_confirmado",
+        "exceso": 0,
+        "total": 35000
+       },
+       "compActivos": 0,
+       "pagado": 30000
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-05 · lo mismo SIN CONEXIÓN (el teléfono sin internet al importar): el compromiso anulado no vuelve",
+     "ok": true,
+     "detalle": {
+      "semana": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 35000
+      },
+      "compras": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 35000
+      },
+      "presupuesto": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 35000
+      },
+      "resumen": {
+       "exceso": 0
+      },
+      "menuBarato": {
+       "estado": "no_confirmado",
+       "exceso": 0,
+       "total": 35000
+      },
+      "menuTienda": {
+       "estado": "no_confirmado",
+       "exceso": 0,
+       "total": 35000
+      },
+      "compActivos": 0,
+      "pagado": 30000
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-05 · con la LISTA LOCAL VACÍA (el compromiso se eliminó y la sincronización dejó su lápida): importar el respaldo antiguo no lo revive",
+     "ok": true,
+     "detalle": {
+      "r1": {
+       "semana": {
+        "estado": "dentro",
+        "exceso": 0,
+        "total": 35000
+       },
+       "compras": {
+        "estado": "dentro",
+        "exceso": 0,
+        "total": 35000
+       },
+       "presupuesto": {
+        "estado": "dentro",
+        "exceso": 0,
+        "total": 35000
+       },
+       "resumen": {
+        "exceso": 0
+       },
+       "menuBarato": {
+        "estado": "no_confirmado",
+        "exceso": 0,
+        "total": 35000
+       },
+       "menuTienda": {
+        "estado": "no_confirmado",
+        "exceso": 0,
+        "total": 35000
+       },
+       "compActivos": 0,
+       "pagado": 30000
+      },
+      "r2": {
+       "semana": {
+        "estado": "dentro",
+        "exceso": 0,
+        "total": 35000
+       },
+       "compras": {
+        "estado": "dentro",
+        "exceso": 0,
+        "total": 35000
+       },
+       "presupuesto": {
+        "estado": "dentro",
+        "exceso": 0,
+        "total": 35000
+       },
+       "resumen": {
+        "exceso": 0
+       },
+       "menuBarato": {
+        "estado": "no_confirmado",
+        "exceso": 0,
+        "total": 35000
+       },
+       "menuTienda": {
+        "estado": "no_confirmado",
+        "exceso": 0,
+        "total": 35000
+       },
+       "compActivos": 0,
+       "pagado": 30000
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-05 (control) · lista local vacía SIN lápida (nada dice que se eliminó): importar sí trae el compromiso de $8.000 del respaldo (43.000 / exceso 3.000)",
+     "ok": true,
+     "detalle": {
+      "semana": {
+       "estado": "excede",
+       "exceso": 3000,
+       "total": 43000
+      },
+      "compras": {
+       "estado": "excede",
+       "exceso": 3000,
+       "total": 43000
+      },
+      "presupuesto": {
+       "estado": "excede",
+       "exceso": 3000,
+       "total": 43000
+      },
+      "resumen": {
+       "exceso": 3000
+      },
+      "menuBarato": {
+       "estado": "no_confirmado",
+       "exceso": 3000,
+       "total": 43000
+      },
+      "menuTienda": {
+       "estado": "no_confirmado",
+       "exceso": 3000,
+       "total": 43000
+      },
+      "compActivos": 8000,
+      "pagado": 30000
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-05 · con OTROS compromisos: después del respaldo se anula el de $8.000 y se crea uno nuevo de $2.000; importar: el de 8.000 sigue anulado y el de 2.000 se conserva (37.000 / 0)",
+     "ok": true,
+     "detalle": {
+      "semana": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 37000
+      },
+      "compras": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 37000
+      },
+      "presupuesto": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 37000
+      },
+      "resumen": {
+       "exceso": 0
+      },
+      "menuBarato": {
+       "estado": "no_confirmado",
+       "exceso": 0,
+       "total": 37000
+      },
+      "menuTienda": {
+       "estado": "no_confirmado",
+       "exceso": 0,
+       "total": 37000
+      },
+      "compActivos": 2000,
+      "pagado": 30000
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-05 · pagos ANULADOS y RESTAURADOS: el respaldo tiene el pago de $30.000 anulado y aquí se restauró después → cuenta una vez (43.000); al revés (respaldo con el pago vigente, aquí anulado después) → sigue anulado (13.000)",
+     "ok": true,
+     "detalle": {
+      "ra": {
+       "semana": {
+        "estado": "excede",
+        "exceso": 3000,
+        "total": 43000
+       },
+       "compras": {
+        "estado": "excede",
+        "exceso": 3000,
+        "total": 43000
+       },
+       "presupuesto": {
+        "estado": "excede",
+        "exceso": 3000,
+        "total": 43000
+       },
+       "resumen": {
+        "exceso": 3000
+       },
+       "menuBarato": {
+        "estado": "no_confirmado",
+        "exceso": 3000,
+        "total": 43000
+       },
+       "menuTienda": {
+        "estado": "no_confirmado",
+        "exceso": 3000,
+        "total": 43000
+       },
+       "compActivos": 8000,
+       "pagado": 30000
+      },
+      "rb": {
+       "semana": {
+        "estado": "dentro",
+        "exceso": 0,
+        "total": 13000
+       },
+       "compras": {
+        "estado": "dentro",
+        "exceso": 0,
+        "total": 13000
+       },
+       "presupuesto": {
+        "estado": "dentro",
+        "exceso": 0,
+        "total": 13000
+       },
+       "resumen": {
+        "exceso": 0
+       },
+       "menuBarato": {
+        "estado": "no_confirmado",
+        "exceso": 0,
+        "total": 13000
+       },
+       "menuTienda": {
+        "estado": "no_confirmado",
+        "exceso": 0,
+        "total": 13000
+       },
+       "compActivos": 8000,
+       "pagado": 0
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-05 · movimientos legítimamente NUEVOS del respaldo (un pago de $1.234 que este equipo no tiene ni eliminó) se importan; un pago que aquí se ELIMINÓ (lista de eliminados) no revive",
+     "ok": true,
+     "detalle": {
+      "r": {
+       "semana": {
+        "estado": "excede",
+        "exceso": 4234,
+        "total": 44234
+       },
+       "compras": {
+        "estado": "excede",
+        "exceso": 4234,
+        "total": 44234
+       },
+       "presupuesto": {
+        "estado": "excede",
+        "exceso": 4234,
+        "total": 44234
+       },
+       "resumen": {
+        "exceso": 4234
+       },
+       "menuBarato": {
+        "estado": "no_confirmado",
+        "exceso": 4234,
+        "total": 44234
+       },
+       "menuTienda": {
+        "estado": "no_confirmado",
+        "exceso": 4234,
+        "total": 44234
+       },
+       "compActivos": 8000,
+       "pagado": 31234
+      },
+      "refs": [
+       "pago|QA11|N",
+       "pago|QA11|P"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-08 · RECUPERAR el respaldo interno previo a la sincronización: un pago eliminado aquí (lista de eliminados) y el compromiso de $8.000 anulado aquí NO reviven; un pago que solo está en el respaldo (legítimo) sí vuelve; el presupuesto se recalcula",
+     "ok": true,
+     "detalle": {
+      "antes": {
+       "semana": {
+        "estado": "dentro",
+        "exceso": 0,
+        "total": 35000
+       },
+       "compras": {
+        "estado": "dentro",
+        "exceso": 0,
+        "total": 35000
+       },
+       "presupuesto": {
+        "estado": "dentro",
+        "exceso": 0,
+        "total": 35000
+       },
+       "resumen": {
+        "exceso": 0
+       },
+       "menuBarato": {
+        "estado": "no_confirmado",
+        "exceso": 0,
+        "total": 35000
+       },
+       "menuTienda": {
+        "estado": "no_confirmado",
+        "exceso": 0,
+        "total": 35000
+       },
+       "compActivos": 0,
+       "pagado": 30000
+      },
+      "despues": {
+       "semana": {
+        "estado": "dentro",
+        "exceso": 0,
+        "total": 35600
+       },
+       "compras": {
+        "estado": "dentro",
+        "exceso": 0,
+        "total": 35600
+       },
+       "presupuesto": {
+        "estado": "dentro",
+        "exceso": 0,
+        "total": 35600
+       },
+       "resumen": {
+        "exceso": 0
+       },
+       "menuBarato": {
+        "estado": "no_confirmado",
+        "exceso": 0,
+        "total": 35600
+       },
+       "menuTienda": {
+        "estado": "no_confirmado",
+        "exceso": 0,
+        "total": 35600
+       },
+       "compActivos": 0,
+       "pagado": 30600
+      },
+      "cuenta": {
+       "gastos": 1
+      },
+      "refs": [
+       "pago|QA11|GS",
+       "pago|QA11|P"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-09 · caso del propietario en el PLANIFICADOR: máximo 40.000, pagado 30.000, compromisos 8.000: la semana planificada (compra real > 2.000) EXCEDE (nunca «cabe»), total = 38.000 + compra real en envases (lista de Compras), con el aviso de que no hay plan adecuado dentro del presupuesto",
+     "ok": true,
+     "detalle": {
+      "caja": 7350,
+      "compra": 10000,
+      "cabe": false,
+      "estado": "excede",
+      "total": 48000,
+      "exceso": 8000,
+      "desconocidos": 0,
+      "motor": "F3.finanzasAlternativa",
+      "segundo": null,
+      "n": 7,
+      "seguras": true,
+      "avisoSinPlan": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-09 (control) · presupuesto NORMAL (200.000, sin pagos ni compromisos): la semana cabe (motor central «dentro», cabe = true) y no aparece el aviso",
+     "ok": true,
+     "detalle": {
+      "caja": 7350,
+      "compra": 10000,
+      "cabe": true,
+      "estado": "dentro",
+      "total": 10000,
+      "exceso": 0,
+      "desconocidos": 0,
+      "motor": "F3.finanzasAlternativa",
+      "segundo": null,
+      "n": 7,
+      "seguras": true,
+      "avisoSinPlan": false
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-09 · presupuesto REDUCIDO (1.000): excede, cabe = false, aviso; la suficiencia no se rebaja (mismo número de comidas que con presupuesto normal) y todas las recetas son seguras",
+     "ok": true,
+     "detalle": {
+      "caja": 7350,
+      "compra": 10000,
+      "cabe": false,
+      "estado": "excede",
+      "total": 10000,
+      "exceso": 9000,
+      "desconocidos": 0,
+      "motor": "F3.finanzasAlternativa",
+      "segundo": null,
+      "n": 7,
+      "seguras": true,
+      "avisoSinPlan": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-09 · presupuesto CERO (sin dinero nuevo): nunca «cabe» si la semana cuesta algo",
+     "ok": true,
+     "detalle": {
+      "caja": 7350,
+      "compra": 10000,
+      "cabe": false,
+      "estado": "excede",
+      "total": 10000,
+      "exceso": 10000,
+      "desconocidos": 0,
+      "motor": "F3.finanzasAlternativa",
+      "segundo": null,
+      "n": 7,
+      "seguras": true,
+      "avisoSinPlan": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-09 · presupuesto DESCONOCIDO / sin límite: cabe = null (no se puede afirmar que cabe ni que excede)",
+     "ok": true,
+     "detalle": {
+      "caja": 7350,
+      "compra": 10000,
+      "cabe": null,
+      "estado": "sin_limite",
+      "total": 10000,
+      "exceso": null,
+      "desconocidos": 0,
+      "motor": "F3.finanzasAlternativa",
+      "segundo": null,
+      "n": 7,
+      "seguras": true,
+      "avisoSinPlan": false
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-09 · ingredientes SIN PRECIO: el costo desconocido no se cuenta como $0: nunca «cabe» (cabe = null o false) aunque el máximo sea amplio",
+     "ok": true,
+     "detalle": {
+      "caja": 0,
+      "compra": 0,
+      "cabe": null,
+      "estado": "incompleta",
+      "total": 0,
+      "exceso": 0,
+      "desconocidos": 1,
+      "motor": "F3.finanzasAlternativa",
+      "segundo": null,
+      "n": 7,
+      "seguras": true,
+      "avisoSinPlan": false
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-09 · compromisos PENDIENTES solos (máximo 40.000, sin pagos, comprometido 39.000): la semana planificada excede",
+     "ok": true,
+     "detalle": {
+      "caja": 7350,
+      "compra": 10000,
+      "cabe": false,
+      "estado": "excede",
+      "total": 49000,
+      "exceso": 9000,
+      "desconocidos": 0,
+      "motor": "F3.finanzasAlternativa",
+      "segundo": null,
+      "n": 7,
+      "seguras": true,
+      "avisoSinPlan": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-09 · hogar con alergia a la leche: toda receta del plan es compatible (seguridad revisada en el plan final) y la factibilidad sigue saliendo del motor central",
+     "ok": true,
+     "detalle": {
+      "caja": 7350,
+      "compra": 10000,
+      "cabe": true,
+      "estado": "dentro",
+      "total": 10000,
+      "exceso": 0,
+      "desconocidos": 0,
+      "motor": "F3.finanzasAlternativa",
+      "segundo": null,
+      "n": 7,
+      "seguras": true,
+      "avisoSinPlan": false
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-09 · el segundo intento (pisoEstricto) SE EJECUTA de verdad: se buscan presupuestos hasta que el planificador lo usa (catálogo completo de recetas, adulto de prueba, cuatro comidas al día, como la matriz P01/P02); quedan anotadas las TRES comprobaciones (seguridad, cobertura, costo real) y el resultado las respeta: si las tres son verdaderas se acepta (suficiencia no protegida), si alguna falla se queda la semana sin presión; el plan final es seguro y su costo real anotado es coherente",
+     "ok": true,
+     "detalle": {
+      "probados": [
+       {
+        "modo": "equilibrado",
+        "p": 28229,
+        "segundo": true,
+        "motivo": null,
+        "caja": 28179,
+        "cajaLibre": 51642,
+        "recetas": 1561
+       }
+      ],
+      "hallado": {
+       "modo": "equilibrado",
+       "presupuesto": 28229,
+       "s": {
+        "seguridad": true,
+        "cobertura": true,
+        "costoReal": true,
+        "comidas": true,
+        "porciones": true,
+        "protegidos": true,
+        "coberturaResumen": true,
+        "coberturaRecalculada": true,
+        "presupuesto": "excede",
+        "motivos": [],
+        "caja": 52258,
+        "cajaSinPresion": 77913,
+        "desembolso": 52258,
+        "desembolsoSinPresion": 77913,
+        "sinPrecio": 0,
+        "sinPrecioSinPresion": 0,
+        "nut": [
+         {
+          "k": 2336,
+          "p": 129.3
+         },
+         {
+          "k": 2216,
+          "p": 95.4
+         },
+         {
+          "k": 2268,
+          "p": 120
+         },
+         {
+          "k": 2331,
+          "p": 113.2
+         },
+         {
+          "k": 2304,
+          "p": 116.5
+         },
+         {
+          "k": 2309,
+          "p": 149.3
+         },
+         {
+          "k": 2386,
+          "p": 116.6
+         }
+        ]
+       },
+       "protegida": false,
+       "seguras": true,
+       "n": 28
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-09 · segundo intento del planificador (pisoEstricto): si se ejecutó, se anotan las TRES comprobaciones independientes (seguridad, cobertura, costo real) y solo se aceptó con las tres",
+     "ok": true,
+     "detalle": {
+      "ejecutado": 1,
+      "detalle": [
+       {
+        "seguridad": true,
+        "cobertura": true,
+        "costoReal": true,
+        "comidas": true,
+        "porciones": true,
+        "protegidos": true,
+        "coberturaResumen": true,
+        "coberturaRecalculada": true,
+        "presupuesto": "excede",
+        "motivos": [],
+        "caja": 52258,
+        "cajaSinPresion": 77913,
+        "desembolso": 52258,
+        "desembolsoSinPresion": 77913,
+        "sinPrecio": 0,
+        "sinPrecioSinPresion": 0,
+        "nut": [
+         {
+          "k": 2336,
+          "p": 129.3
+         },
+         {
+          "k": 2216,
+          "p": 95.4
+         },
+         {
+          "k": 2268,
+          "p": 120
+         },
+         {
+          "k": 2331,
+          "p": 113.2
+         },
+         {
+          "k": 2304,
+          "p": 116.5
+         },
+         {
+          "k": 2309,
+          "p": 149.3
+         },
+         {
+          "k": 2386,
+          "p": 116.6
+         }
+        ]
+       }
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R10-05 · importar y DESPUÉS sincronizar: A tenía el compromiso de $8.000 sincronizado, exporta, lo anula, sincroniza, importa el respaldo y sincroniza; B y un equipo nuevo ven 0 comprometido",
+     "ok": true,
+     "detalle": {
+      "A": 0,
+      "B": 0,
+      "C": 0
+     },
+     "clase": "PASS"
+    }
+   ],
+   "actual": {
+    "d1": {
+     "r0": {
+      "semana": {
+       "estado": "excede",
+       "exceso": 3000,
+       "total": 43000
+      },
+      "compras": {
+       "estado": "excede",
+       "exceso": 3000,
+       "total": 43000
+      },
+      "presupuesto": {
+       "estado": "excede",
+       "exceso": 3000,
+       "total": 43000
+      },
+      "resumen": {
+       "exceso": 3000
+      },
+      "menuBarato": {
+       "estado": "no_confirmado",
+       "exceso": 3000,
+       "total": 43000
+      },
+      "menuTienda": {
+       "estado": "no_confirmado",
+       "exceso": 3000,
+       "total": 43000
+      },
+      "compActivos": 8000,
+      "pagado": 30000
+     },
+     "r1": {
+      "semana": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 35000
+      },
+      "compras": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 35000
+      },
+      "presupuesto": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 35000
+      },
+      "resumen": {
+       "exceso": 0
+      },
+      "menuBarato": {
+       "estado": "no_confirmado",
+       "exceso": 0,
+       "total": 35000
+      },
+      "menuTienda": {
+       "estado": "no_confirmado",
+       "exceso": 0,
+       "total": 35000
+      },
+      "compActivos": 0,
+      "pagado": 30000
+     },
+     "r2": {
+      "semana": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 35000
+      },
+      "compras": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 35000
+      },
+      "presupuesto": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 35000
+      },
+      "resumen": {
+       "exceso": 0
+      },
+      "menuBarato": {
+       "estado": "no_confirmado",
+       "exceso": 0,
+       "total": 35000
+      },
+      "menuTienda": {
+       "estado": "no_confirmado",
+       "exceso": 0,
+       "total": 35000
+      },
+      "compActivos": 0,
+      "pagado": 30000
+     },
+     "r3": {
+      "semana": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 35000
+      },
+      "compras": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 35000
+      },
+      "presupuesto": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 35000
+      },
+      "resumen": {
+       "exceso": 0
+      },
+      "menuBarato": {
+       "estado": "no_confirmado",
+       "exceso": 0,
+       "total": 35000
+      },
+      "menuTienda": {
+       "estado": "no_confirmado",
+       "exceso": 0,
+       "total": 35000
+      },
+      "compActivos": 0,
+      "pagado": 30000
+     }
+    },
+    "d1sinRed": {
+     "semana": {
+      "estado": "dentro",
+      "exceso": 0,
+      "total": 35000
+     },
+     "compras": {
+      "estado": "dentro",
+      "exceso": 0,
+      "total": 35000
+     },
+     "presupuesto": {
+      "estado": "dentro",
+      "exceso": 0,
+      "total": 35000
+     },
+     "resumen": {
+      "exceso": 0
+     },
+     "menuBarato": {
+      "estado": "no_confirmado",
+      "exceso": 0,
+      "total": 35000
+     },
+     "menuTienda": {
+      "estado": "no_confirmado",
+      "exceso": 0,
+      "total": 35000
+     },
+     "compActivos": 0,
+     "pagado": 30000
+    },
+    "d2": {
+     "r1": {
+      "semana": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 35000
+      },
+      "compras": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 35000
+      },
+      "presupuesto": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 35000
+      },
+      "resumen": {
+       "exceso": 0
+      },
+      "menuBarato": {
+       "estado": "no_confirmado",
+       "exceso": 0,
+       "total": 35000
+      },
+      "menuTienda": {
+       "estado": "no_confirmado",
+       "exceso": 0,
+       "total": 35000
+      },
+      "compActivos": 0,
+      "pagado": 30000
+     },
+     "r2": {
+      "semana": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 35000
+      },
+      "compras": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 35000
+      },
+      "presupuesto": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 35000
+      },
+      "resumen": {
+       "exceso": 0
+      },
+      "menuBarato": {
+       "estado": "no_confirmado",
+       "exceso": 0,
+       "total": 35000
+      },
+      "menuTienda": {
+       "estado": "no_confirmado",
+       "exceso": 0,
+       "total": 35000
+      },
+      "compActivos": 0,
+      "pagado": 30000
+     }
+    },
+    "d2control": {
+     "semana": {
+      "estado": "excede",
+      "exceso": 3000,
+      "total": 43000
+     },
+     "compras": {
+      "estado": "excede",
+      "exceso": 3000,
+      "total": 43000
+     },
+     "presupuesto": {
+      "estado": "excede",
+      "exceso": 3000,
+      "total": 43000
+     },
+     "resumen": {
+      "exceso": 3000
+     },
+     "menuBarato": {
+      "estado": "no_confirmado",
+      "exceso": 3000,
+      "total": 43000
+     },
+     "menuTienda": {
+      "estado": "no_confirmado",
+      "exceso": 3000,
+      "total": 43000
+     },
+     "compActivos": 8000,
+     "pagado": 30000
+    },
+    "d3": {
+     "semana": {
+      "estado": "dentro",
+      "exceso": 0,
+      "total": 37000
+     },
+     "compras": {
+      "estado": "dentro",
+      "exceso": 0,
+      "total": 37000
+     },
+     "presupuesto": {
+      "estado": "dentro",
+      "exceso": 0,
+      "total": 37000
+     },
+     "resumen": {
+      "exceso": 0
+     },
+     "menuBarato": {
+      "estado": "no_confirmado",
+      "exceso": 0,
+      "total": 37000
+     },
+     "menuTienda": {
+      "estado": "no_confirmado",
+      "exceso": 0,
+      "total": 37000
+     },
+     "compActivos": 2000,
+     "pagado": 30000
+    },
+    "d4": {
+     "ra": {
+      "semana": {
+       "estado": "excede",
+       "exceso": 3000,
+       "total": 43000
+      },
+      "compras": {
+       "estado": "excede",
+       "exceso": 3000,
+       "total": 43000
+      },
+      "presupuesto": {
+       "estado": "excede",
+       "exceso": 3000,
+       "total": 43000
+      },
+      "resumen": {
+       "exceso": 3000
+      },
+      "menuBarato": {
+       "estado": "no_confirmado",
+       "exceso": 3000,
+       "total": 43000
+      },
+      "menuTienda": {
+       "estado": "no_confirmado",
+       "exceso": 3000,
+       "total": 43000
+      },
+      "compActivos": 8000,
+      "pagado": 30000
+     },
+     "rb": {
+      "semana": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 13000
+      },
+      "compras": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 13000
+      },
+      "presupuesto": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 13000
+      },
+      "resumen": {
+       "exceso": 0
+      },
+      "menuBarato": {
+       "estado": "no_confirmado",
+       "exceso": 0,
+       "total": 13000
+      },
+      "menuTienda": {
+       "estado": "no_confirmado",
+       "exceso": 0,
+       "total": 13000
+      },
+      "compActivos": 8000,
+      "pagado": 0
+     }
+    },
+    "d5": {
+     "r": {
+      "semana": {
+       "estado": "excede",
+       "exceso": 4234,
+       "total": 44234
+      },
+      "compras": {
+       "estado": "excede",
+       "exceso": 4234,
+       "total": 44234
+      },
+      "presupuesto": {
+       "estado": "excede",
+       "exceso": 4234,
+       "total": 44234
+      },
+      "resumen": {
+       "exceso": 4234
+      },
+      "menuBarato": {
+       "estado": "no_confirmado",
+       "exceso": 4234,
+       "total": 44234
+      },
+      "menuTienda": {
+       "estado": "no_confirmado",
+       "exceso": 4234,
+       "total": 44234
+      },
+      "compActivos": 8000,
+      "pagado": 31234
+     },
+     "refs": [
+      "pago|QA11|N",
+      "pago|QA11|P"
+     ]
+    },
+    "d7": {
+     "antes": {
+      "semana": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 35000
+      },
+      "compras": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 35000
+      },
+      "presupuesto": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 35000
+      },
+      "resumen": {
+       "exceso": 0
+      },
+      "menuBarato": {
+       "estado": "no_confirmado",
+       "exceso": 0,
+       "total": 35000
+      },
+      "menuTienda": {
+       "estado": "no_confirmado",
+       "exceso": 0,
+       "total": 35000
+      },
+      "compActivos": 0,
+      "pagado": 30000
+     },
+     "despues": {
+      "semana": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 35600
+      },
+      "compras": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 35600
+      },
+      "presupuesto": {
+       "estado": "dentro",
+       "exceso": 0,
+       "total": 35600
+      },
+      "resumen": {
+       "exceso": 0
+      },
+      "menuBarato": {
+       "estado": "no_confirmado",
+       "exceso": 0,
+       "total": 35600
+      },
+      "menuTienda": {
+       "estado": "no_confirmado",
+       "exceso": 0,
+       "total": 35600
+      },
+      "compActivos": 0,
+      "pagado": 30600
+     },
+     "cuenta": {
+      "gastos": 1
+     },
+     "refs": [
+      "pago|QA11|GS",
+      "pago|QA11|P"
+     ]
+    },
+    "p1": {
+     "caja": 7350,
+     "compra": 10000,
+     "cabe": false,
+     "estado": "excede",
+     "total": 48000,
+     "exceso": 8000,
+     "desconocidos": 0,
+     "motor": "F3.finanzasAlternativa",
+     "segundo": null,
+     "n": 7,
+     "seguras": true,
+     "avisoSinPlan": true
+    },
+    "p2": {
+     "caja": 7350,
+     "compra": 10000,
+     "cabe": true,
+     "estado": "dentro",
+     "total": 10000,
+     "exceso": 0,
+     "desconocidos": 0,
+     "motor": "F3.finanzasAlternativa",
+     "segundo": null,
+     "n": 7,
+     "seguras": true,
+     "avisoSinPlan": false
+    },
+    "p3": {
+     "caja": 7350,
+     "compra": 10000,
+     "cabe": false,
+     "estado": "excede",
+     "total": 10000,
+     "exceso": 9000,
+     "desconocidos": 0,
+     "motor": "F3.finanzasAlternativa",
+     "segundo": null,
+     "n": 7,
+     "seguras": true,
+     "avisoSinPlan": true
+    },
+    "p4": {
+     "caja": 7350,
+     "compra": 10000,
+     "cabe": false,
+     "estado": "excede",
+     "total": 10000,
+     "exceso": 10000,
+     "desconocidos": 0,
+     "motor": "F3.finanzasAlternativa",
+     "segundo": null,
+     "n": 7,
+     "seguras": true,
+     "avisoSinPlan": true
+    },
+    "p5": {
+     "caja": 7350,
+     "compra": 10000,
+     "cabe": null,
+     "estado": "sin_limite",
+     "total": 10000,
+     "exceso": null,
+     "desconocidos": 0,
+     "motor": "F3.finanzasAlternativa",
+     "segundo": null,
+     "n": 7,
+     "seguras": true,
+     "avisoSinPlan": false
+    },
+    "p6": {
+     "caja": 0,
+     "compra": 0,
+     "cabe": null,
+     "estado": "incompleta",
+     "total": 0,
+     "exceso": 0,
+     "desconocidos": 1,
+     "motor": "F3.finanzasAlternativa",
+     "segundo": null,
+     "n": 7,
+     "seguras": true,
+     "avisoSinPlan": false
+    },
+    "p7": {
+     "caja": 7350,
+     "compra": 10000,
+     "cabe": false,
+     "estado": "excede",
+     "total": 49000,
+     "exceso": 9000,
+     "desconocidos": 0,
+     "motor": "F3.finanzasAlternativa",
+     "segundo": null,
+     "n": 7,
+     "seguras": true,
+     "avisoSinPlan": true
+    },
+    "p8": {
+     "caja": 7350,
+     "compra": 10000,
+     "cabe": true,
+     "estado": "dentro",
+     "total": 10000,
+     "exceso": 0,
+     "desconocidos": 0,
+     "motor": "F3.finanzasAlternativa",
+     "segundo": null,
+     "n": 7,
+     "seguras": true,
+     "avisoSinPlan": false
+    },
+    "p9": {
+     "segundo": {
+      "seguridad": true,
+      "cobertura": true,
+      "costoReal": true,
+      "comidas": true,
+      "porciones": true,
+      "protegidos": true,
+      "coberturaResumen": true,
+      "coberturaRecalculada": true,
+      "presupuesto": "excede",
+      "motivos": [],
+      "caja": 52258,
+      "cajaSinPresion": 77913,
+      "desembolso": 52258,
+      "desembolsoSinPresion": 77913,
+      "sinPrecio": 0,
+      "sinPrecioSinPresion": 0,
+      "nut": [
+       {
+        "k": 2336,
+        "p": 129.3
+       },
+       {
+        "k": 2216,
+        "p": 95.4
+       },
+       {
+        "k": 2268,
+        "p": 120
+       },
+       {
+        "k": 2331,
+        "p": 113.2
+       },
+       {
+        "k": 2304,
+        "p": 116.5
+       },
+       {
+        "k": 2309,
+        "p": 149.3
+       },
+       {
+        "k": 2386,
+        "p": 116.6
+       }
+      ]
+     }
+    },
+    "p9busqueda": [
+     {
+      "modo": "equilibrado",
+      "p": 28229,
+      "segundo": true,
+      "motivo": null,
+      "caja": 28179,
+      "cajaLibre": 51642,
+      "recetas": 1561
+     }
+    ],
+    "d8": {
+     "A": 0,
+     "B": 0,
+     "C": 0
+    }
+   },
+   "ms": 34649
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-# Auditoría automática de la app (2026-12-22)
+# Auditoría automática de la app (2026-12-24)
 
 Generado por `node scripts/auditoria_app.mjs` (iPhone 13 simulado, CPU 4× más lenta, sin datos del usuario).
 No editar a mano: se reescribe en cada corrida. Umbrales y fuentes: docs/ESTUDIO_EFICIENCIA_VISUAL.md.
@@ -6,27 +6,27 @@ No editar a mano: se reescribe en cada corrida. Umbrales y fuentes: docs/ESTUDIO
 ## 1. Velocidad de carga
 | Medida | Valor | Meta | |
 |---|---|---|---|
-| Tamaño de la página (HTML con datos) | 1.8 MB | lo menor posible | 🟡 |
-| Lista para usar (DOMContentLoaded) | 1557 ms | — | |
-| Pintura principal (LCP) | 1668 ms | ≤ 2.500 ms | 🟢 |
+| Tamaño de la página (HTML con datos) | 0.9 MB | lo menor posible | 🟢 |
+| Lista para usar (DOMContentLoaded) | 478 ms | — | |
+| Pintura principal (LCP) | 664 ms | ≤ 2.500 ms | 🟢 |
 | Saltos de diseño (CLS) | 0 | ≤ 0,1 | 🟢 |
 | Memoria JavaScript | 10 MB | — | |
-| Archivos extra cargados | 3 (26 KB) | — | |
+| Archivos extra cargados | 5 (1332 KB) | — | |
 
 ## 2. Por pantalla (tema claro; contraste también en oscuro)
 | Pantalla | Cambio de pestaña | Elementos | Textos | Letra < 16 px | Contraste malo (claro) | Contraste malo (oscuro) | Botones < 44 px | Campos < 16 px (zoom iPhone) | Colores distintos |
 |---|---|---|---|---|---|---|---|---|---|
-| Inicio | 52 ms 🟢 | 374 | 87 | 61 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 20 (0 < 24) | 0 | 9 |
-| Mi semana | 60 ms 🟢 | 156 | 62 | 45 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 30 (0 < 24) | 0 | 10 |
-| Recetas | 50 ms 🟢 | 233 | 123 | 120 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 49 (0 < 24) | 0 | 10 |
-| Compras | 34 ms 🟢 | 47 | 13 | 9 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 9 (0 < 24) | 0 | 7 |
-| Despensa | 23 ms 🟢 | 51 | 14 | 10 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 9 (0 < 24) | 0 | 6 |
-| Mi perfil | 136 ms 🟢 | 463 | 260 | 230 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 133 (0 < 24) | 0 | 9 |
-| Ficha de receta | 154 ms 🟢 | 132 | 54 | 36 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 12 (0 < 24) | 0 | 9 |
+| Inicio | 42 ms 🟢 | 375 | 87 | 61 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 20 (0 < 24) | 0 | 9 |
+| Mi semana | 85 ms 🟢 | 176 | 75 | 48 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 30 (0 < 24) | 0 | 10 |
+| Recetas | 44 ms 🟢 | 234 | 123 | 120 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 49 (0 < 24) | 0 | 10 |
+| Compras | 31 ms 🟢 | 48 | 13 | 9 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 9 (0 < 24) | 0 | 7 |
+| Despensa | 23 ms 🟢 | 56 | 16 | 12 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 10 (0 < 24) | 0 | 6 |
+| Mi perfil | 85 ms 🟢 | 487 | 271 | 239 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 138 (0 < 24) | 0 | 9 |
+| Ficha de receta | 92 ms 🟢 | 133 | 54 | 36 (0 < 11 px) | 0 🟢 | 0 🟢 | 0 / 12 (0 < 24) | 0 | 9 |
 
 ## 3. Tipografía
-- Familias: -apple-system (613).
-- Tamaños en pantalla (px → cantidad de textos): 11: 72 · 13: 400 · 15: 39 · 16: 64 · 18: 8 · 22: 21 · 26: 9.
+- Familias: -apple-system (639).
+- Tamaños en pantalla (px → cantidad de textos): 11: 72 · 13: 414 · 15: 39 · 16: 76 · 18: 8 · 22: 21 · 26: 9.
 - Tamaños distintos escritos en el CSS: 9 (escala ordenada: 6–8).
 - Altura de línea mediana: Inicio 1.45 · Mi semana 1.45 · Recetas 1.45 · Compras 1.45 · Despensa 1.45 · Mi perfil 1.45 · Ficha de receta 1.45 (cuerpo de texto: 1,4–1,5).
 - Números tabulares (precios alineados): 2 regla(s) en el CSS.

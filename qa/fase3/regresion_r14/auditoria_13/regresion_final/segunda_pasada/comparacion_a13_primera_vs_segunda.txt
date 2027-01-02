@@ -1,0 +1,50 @@
+matriz   A 34 · B 34 · iguales 34 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda3   A 102 · B 102 · iguales 102 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda4   A 87 · B 87 · iguales 87 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda5   A 55 · B 55 · iguales 55 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda6   A 83 · B 83 · iguales 77 · clase distinta 6 · solo en A 0 · solo en B 0
+   DISTINTA  INV-R6 · R5-08 · desmarcar una compra cuyo lote se consumió ENTERO no borra su compromiso financiero (sigue contando su monto): A FAIL → B PASS
+   DISTINTA  INV-R6 · R5-08 · el historial del lote se conserva (cantidad inicial y consumos) y no aparece como disponible: A FAIL → B PASS
+   DISTINTA  INV-R6 · R5-11 · consumos de 300 g (A) y 400 g (B) del mismo lote, sincronizando A primero: los dos equipos terminan en 300 g: A FAIL → B PASS
+   DISTINTA  INV-R6 · R5-11 · lo mismo sincronizando B primero: 300 g en los dos (el orden no cambia el resultado): A FAIL → B PASS
+   DISTINTA  INV-R6 · R5-11 · una corrección A MANO de la cantidad (500 g) empieza una base nueva: el siguiente consumo de 100 g deja 400 g (no se recalcula desde la base antigua): A FAIL → B PASS
+   DISTINTA  IND-R6 · inventario: lote de 1.000 g − 300 g − 400 g = 300 g (Node) = lo que queda en la despensa de la app: A FAIL → B PASS
+ronda7   A 114 · B 114 · iguales 114 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda8   A 294 · B 294 · iguales 293 · clase distinta 1 · solo en A 0 · solo en B 0
+   DISTINTA  REC-R8 · recorrido 4 · CONGELADOR e inventario: compra anticipada → lotes con fechas distintas → reservas → consumo parcial → corrección de cantidad → consumo en otro equipo → agotamiento → revisión de un conflicto: A FAIL → B PASS
+ronda9   A 56 · B 56 · iguales 56 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda10  A 71 · B 71 · iguales 71 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda11  A 65 · B 65 · iguales 65 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda12  A 160 · B 160 · iguales 159 · clase distinta 1 · solo en A 0 · solo en B 0
+   DISTINTA  COM-R12 · E.2 · una versión ANTERIOR de la app, en este mismo navegador, dejó GUARDADA la marca «comprado» de una compra ya anulada: al abrir con esta versión no se cobra (marcado sin pago = 0), el arroz vuelve a la compra pendiente y no queda lote: A FAIL → B
+ronda13  A 140 · B 140 · iguales 140 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda14  A 770 · B 770 · iguales 755 · clase distinta 2 · solo en A 13 · solo en B 13
+   DISTINTA  AUD10F-R14 · AUD10F.13c (R21-AUD-13) fallo en una sección SIN marca previa y no se puede guardar ninguna marca (almacenamiento lleno para la marca). Esperado: la sección queda «fallo» en esa pestaña, la persona ve un aviso que dice que no se pudo guardar y que
+   DISTINTA  AUD12D-R23 · AUD12.D6j (R23-AUD-06, mutante M109c) A tiene un fallo de «recetas» (rev 1) y la copia que lo cubre; mientras A limpia, otra pestaña sin espacio quita el sello y A no puede volver a escribir el registro (espacio lleno): el fallo queda en la memori
+   SOLO A    SWR-R22 · SWR.2 con aafe390 abierta se publica el candidato: la pestaña nueva arranca 2027-01-01-r16 completa con los datos (45.678, el registro y el fallo de «recetas» pasado a su registro); la anterior queda «solo para mirar» y NO escribe = PASS
+   SOLO A    SWR-R22 · SWR.3 recargar y abrir SIN internet: arranca 2027-01-01-r16 completa con los mismos datos y el fallo de «recetas» sigue = PASS
+   SOLO A    SWR-R22 · SWR.4 el módulo de datos llega ALTERADO (no calza integrity) o FALTA (404): la app no arranca a medias (aviso recuperable) y no cambia los datos; con el módulo de vuelta arranca 2027-01-01-r16 con los datos = PASS
+   SOLO A    SWR-R22 · SWR.5 volver atrás (se publica otra vez aafe390): arranca 2026-12-30-r12 con los datos y el fallo de «recetas» SIGUE (lee el espejo por el lado seguro); otra vez el candidato: arranca 2027-01-01-r16 y no se perdió nada = PASS
+   SOLO A    SWR-R23 · SWR.2 con 6b12c20 abierta se publica el candidato: la pestaña nueva arranca 2027-01-01-r16 completa con los datos (45.678, el registro y el fallo de «recetas» pasado a su registro); la anterior queda «solo para mirar» y NO escribe = PASS
+   SOLO A    SWR-R23 · SWR.3 recargar y abrir SIN internet: arranca 2027-01-01-r16 completa con los mismos datos y el fallo de «recetas» sigue = PASS
+   SOLO A    SWR-R23 · SWR.4 el módulo de datos llega ALTERADO (no calza integrity) o FALTA (404): la app no arranca a medias (aviso recuperable) y no cambia los datos; con el módulo de vuelta arranca 2027-01-01-r16 con los datos = PASS
+   SOLO A    SWR-R23 · SWR.5 volver atrás (se publica otra vez 6b12c20): arranca 2026-12-30-r14 con los datos y el fallo de «recetas» SIGUE (lee el espejo por el lado seguro); otra vez el candidato: arranca 2027-01-01-r16 y no se perdió nada = PASS
+   SOLO A    AUD13D-R24 · AUD13.C11b.3 (R24-AUD-11) se cierra A justo después de la escritura durable 3 de 8 («set <cuenta>/borrar_int/prefs/l%3AborradosRevisar%3Ai%3Abr-lddiny1mzr798/bmyhaeizl3s485q42381i4f2o02-2»); C nueva sincroniza primero, luego B; C recargada. Espera
+   SOLO A    SWR-R24 · SWR.2 con d3c7f79 abierta se publica el candidato: la pestaña nueva arranca 2027-01-01-r16 completa con los datos (45.678, el registro y el fallo de «recetas» pasado a su registro); la anterior queda «solo para mirar» y NO escribe = PASS
+   SOLO A    SWR-R24 · SWR.3 recargar y abrir SIN internet: arranca 2027-01-01-r16 completa con los mismos datos y el fallo de «recetas» sigue = PASS
+   SOLO A    SWR-R24 · SWR.4 el módulo de datos llega ALTERADO (no calza integrity) o FALTA (404): la app no arranca a medias (aviso recuperable) y no cambia los datos; con el módulo de vuelta arranca 2027-01-01-r16 con los datos = PASS
+   SOLO A    SWR-R24 · SWR.5 volver atrás (se publica otra vez d3c7f79): arranca 2026-12-31-r15 con los datos y el fallo de «recetas» SIGUE (lee el espejo por el lado seguro); otra vez el candidato: arranca 2027-01-01-r16 y no se perdió nada = PASS
+   SOLO B    SWR-R22 · SWR.2 con aafe390 abierta se publica el candidato: la pestaña nueva arranca 2027-01-01-r17 completa con los datos (45.678, el registro y el fallo de «recetas» pasado a su registro); la anterior queda «solo para mirar» y NO escribe = PASS
+   SOLO B    SWR-R22 · SWR.3 recargar y abrir SIN internet: arranca 2027-01-01-r17 completa con los mismos datos y el fallo de «recetas» sigue = PASS
+   SOLO B    SWR-R22 · SWR.4 el módulo de datos llega ALTERADO (no calza integrity) o FALTA (404): la app no arranca a medias (aviso recuperable) y no cambia los datos; con el módulo de vuelta arranca 2027-01-01-r17 con los datos = PASS
+   SOLO B    SWR-R22 · SWR.5 volver atrás (se publica otra vez aafe390): arranca 2026-12-30-r12 con los datos y el fallo de «recetas» SIGUE (lee el espejo por el lado seguro); otra vez el candidato: arranca 2027-01-01-r17 y no se perdió nada = PASS
+   SOLO B    SWR-R23 · SWR.2 con 6b12c20 abierta se publica el candidato: la pestaña nueva arranca 2027-01-01-r17 completa con los datos (45.678, el registro y el fallo de «recetas» pasado a su registro); la anterior queda «solo para mirar» y NO escribe = PASS
+   SOLO B    SWR-R23 · SWR.3 recargar y abrir SIN internet: arranca 2027-01-01-r17 completa con los mismos datos y el fallo de «recetas» sigue = PASS
+   SOLO B    SWR-R23 · SWR.4 el módulo de datos llega ALTERADO (no calza integrity) o FALTA (404): la app no arranca a medias (aviso recuperable) y no cambia los datos; con el módulo de vuelta arranca 2027-01-01-r17 con los datos = PASS
+   SOLO B    SWR-R23 · SWR.5 volver atrás (se publica otra vez 6b12c20): arranca 2026-12-30-r14 con los datos y el fallo de «recetas» SIGUE (lee el espejo por el lado seguro); otra vez el candidato: arranca 2027-01-01-r17 y no se perdió nada = PASS
+   SOLO B    AUD13D-R24 · AUD13.C11b.3 (R24-AUD-11) se cierra A justo después de la escritura durable 3 de 8 («set <cuenta>/borrar_int/prefs/l%3AborradosRevisar%3Ai%3Abr-1xt8q6zzgipkp/bmyhaeivy0x5m4v210a6r534702-2»); C nueva sincroniza primero, luego B; C recargada. Espera
+   SOLO B    SWR-R24 · SWR.2 con d3c7f79 abierta se publica el candidato: la pestaña nueva arranca 2027-01-01-r17 completa con los datos (45.678, el registro y el fallo de «recetas» pasado a su registro); la anterior queda «solo para mirar» y NO escribe = PASS
+   SOLO B    SWR-R24 · SWR.3 recargar y abrir SIN internet: arranca 2027-01-01-r17 completa con los mismos datos y el fallo de «recetas» sigue = PASS
+   SOLO B    SWR-R24 · SWR.4 el módulo de datos llega ALTERADO (no calza integrity) o FALTA (404): la app no arranca a medias (aviso recuperable) y no cambia los datos; con el módulo de vuelta arranca 2027-01-01-r17 con los datos = PASS
+   SOLO B    SWR-R24 · SWR.5 volver atrás (se publica otra vez d3c7f79): arranca 2026-12-31-r15 con los datos y el fallo de «recetas» SIGUE (lee el espejo por el lado seguro); otra vez el candidato: arranca 2027-01-01-r17 y no se perdió nada = PASS
+TOTAL {"iguales":2008,"distintas":10,"soloA":13,"soloB":13,"ausentes":0}

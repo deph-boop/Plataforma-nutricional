@@ -1,0 +1,19 @@
+(node:27409) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27409) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/pn-p0/worker/index.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/user/pn-p0/package.json.
+[dbg] 15:27:10 SWR.0 (R23-AUD-12) las marcas de versión true {"M":{"1":{"app":"2026-12-30-r14","sw":"ma-2026-12-30-r14"},"2":{"app":"2026-12-31-r15","sw":"ma-2026-12-31-r15"},"3":{"app":"2026-12-30-r14","sw":"ma-2026-12-30-r14"}},"mod":"datos/incrustados.js"}
+[dbg] esperaSW ma-2026-12-30-r14 15:27:11
+[dbg] 15:27:12 SWR.1 se instala 6b12c20 (service worker true {"sw":true,"estado":{"bloqueado":null,"app":true,"version":"2026-12-30-r14","soloLectura":null,"aviso":false,"controla":true,"pres":45678,"reg":1,"fallo":"fallo"},"caches":["ma-2026-12-30-r14"]}
+[dbg] esperaSW ma-2026-12-31-r15 15:27:13
+[dbg] 15:27:21 SWR.2 con 6b12c20 abierta se publica el  true {"sw":true,"A":{"bloqueado":null,"app":true,"version":"2026-12-30-r14","soloLectura":"2026-12-31-r15","aviso":false,"controla":true,"pres":45678,"reg":1,"fallo":"fallo"},"B":{"bloqueado":null,"app":true,"version":"2026-12-31-r15","soloLectura":null,"aviso":false,"controla":true,"pres":45678,"reg":1,"fallo":"fallo"},"caches":["ma-2026-12-30-r14","ma-2026-12-31-r15"],"escribeA":false,"registros":2}
+[dbg] 15:27:24 SWR.3 recargar y abrir SIN internet: arr true {"recargas":[],"a1":{"sw":true,"estado":{"bloqueado":null,"app":true,"version":"2026-12-30-r14","soloLectura":null,"aviso":false,"controla":true,"pres":45678,"reg":1,"fallo":"fallo"},"caches":["ma-2026-12-30-r14"]},"b2":{"sw":true,"A":{"bloqueado":null,"app":true,"version":"2026-12-30-r14","soloLectura":"2026-12-31-r15","aviso":false,"controla":true,"pres":45678,"reg":1,"fallo":"fallo"},"B":{"bloqueado":null,"app":true,"version":"2026-12-31-r15","soloLectura":null,"aviso":false,"controla":true,"pres":45678,"reg":1,"fallo":"fallo"},"caches":["ma-2026-12-30-r14","ma-2026-12-31-r15"],"escribeA":f
+[dbg] 15:27:33 SWR.4 el módulo de datos llega ALTERADO  true {"alterado":{"estado":{"bloqueado":"faltan","app":false,"version":null,"soloLectura":null,"aviso":true,"controla":true,"pres":null,"reg":null,"fallo":null},"err":["arranque bloqueado: faltan"]},"falta":{"estado":{"bloqueado":"faltan","app":false,"version":null,"soloLectura":null,"aviso":true,"controla":true,"pres":null,"reg":null,"fallo":null},"err":["arranque bloqueado: faltan"]},"vuelve":{"bloqueado":null,"app":true,"version":"2026-12-31-r15","soloLectura":null,"aviso":false,"controla":true,"pres":45678,"reg":1,"fallo":"fallo"},"lsIgual":true}
+[dbg] esperaSW ma-2026-12-30-r14 15:27:34
+[dbg] esperaSW ma-2026-12-31-r15 15:27:36
+[dbg] 15:27:37 SWR.5 volver atrás (se publica otra vez  true {"sw":true,"atras":{"bloqueado":null,"app":true,"version":"2026-12-30-r14","soloLectura":null,"aviso":false,"controla":true,"pres":45678,"reg":1,"fallo":"fallo"},"adelante":{"bloqueado":null,"app":true,"version":"2026-12-31-r15","soloLectura":null,"aviso":false,"controla":true,"pres":45678,"reg":1,"fallo":"fallo"}}
+[dbg] esperaSW ma-2026-12-30-r14 15:27:38
+[dbg] 15:27:47 SWR.6 (REPRODUCCIÓN del defecto sin rota true {"A":{"bloqueado":null,"app":true,"version":"2026-12-30-r14","soloLectura":null,"aviso":false,"controla":true,"pres":45678,"reg":0,"fallo":"pendiente"},"B":{"bloqueado":null,"app":true,"version":"2026-12-30-r14","soloLectura":null,"aviso":false,"controla":true,"pres":45678,"reg":0,"fallo":"pendiente"},"nuevoB":true,"viejoA":false}
+SWR-R23    PASS      7/7 
+{"PASS":1} {"total":7,"PASS":7}

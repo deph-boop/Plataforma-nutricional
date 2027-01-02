@@ -1,0 +1,10 @@
+__adulto(); S.prefs.franjas = ["Desayuno","Almuerzo","Once","Cena"]; S.prefs.bienvenida = {hecho:true};
+S.prefs.equipos = ["Cocina a gas","Sartén","Olla","Refrigerador","Hervidor","Horno","Congelador"];
+await new Promise(ok=>preparaPlanificador(ok));
+const frases = [["Alergia al kiwi (y frutilla)","No como palta ni tampoco kiwi"],["Alergia al maní"],["No comer nada con leche"],["Evitar alimentos con huevo","Sin productos de cerdo"],["Alergia (kiwi)"],["No comer arroz"]];
+S.prefs.miembros = frases.map((f,i)=>({id:"qa6i-"+i, nombre:"Integrante QA6I "+i, edad:30+i, sexo:i%2?"M":"F", peso:60, alergias:f}));
+S.prefs.alergias = ["Alérgico/a al kiwi"]; sincronizaHogar(); guardar("prefs");
+if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
+const out = {};
+S.recetas.forEach(rc=>{ const c = compatibilidad(rc); out[rc.id] = {n: rc.nombre, e: c.estado, s: !!c.estricta, m: (c.motivosEstrictos||[]).slice(0,3).concat((c.motivos||[]).slice(0,3)).map(x=>String(x).slice(0,160))}; });
+return out;

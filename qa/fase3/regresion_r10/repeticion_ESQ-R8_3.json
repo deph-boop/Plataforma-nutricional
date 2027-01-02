@@ -1,0 +1,737 @@
+{
+ "ronda": 8,
+ "auditoria": "7.ª auditoría independiente del PR #4 (b8e3b22 + 44ba7bd), R7-01 a R7-24 y R6 reabiertos",
+ "app": "app",
+ "app_es_repo": true,
+ "html_sha256": "efbe77f24a98d639cbfa2accfa462e72cb4e2b3fb9dc2bf68059161a1552fa04",
+ "html_bytes": 910827,
+ "sw_sha256": "4e08131020439f384161cafdd7edeaacf4dbb89626b70c62d7e92ead53e98838",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "efbe77f24a98d639cbfa2accfa462e72cb4e2b3fb9dc2bf68059161a1552fa04"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "commit_repo": "b08d6b70911684d69d5c2f2a5be0cae904d31f6d",
+ "html_igual_a_commit": false,
+ "worker": {
+  "archivo": "worker/index.js",
+  "sha256": "84ec9a54d7dc257178050a1252fc60d5fb30179e750a7fb6780e3b3236971949",
+  "commit": "580a378f6d0f0c2996aa7b77937aa26a7212e2bc"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda8.mjs",
+   "sha256": "d17023d286f253b181ed766cb16c1adbf1b29018a3cf01bbf50c5810de371d9c"
+  },
+  {
+   "archivo": "qa/fase3/r8/01_perfiles.mjs",
+   "sha256": "f623fa1dbd3a37e6612e31855c214266009c576f03aa42557b4ef389650cc9c5"
+  },
+  {
+   "archivo": "qa/fase3/r8/02_alimentos.mjs",
+   "sha256": "ec228d1b593693ce83ebaa06fb641f4048c5b3eefff88df90ce18119c0bcaf83"
+  },
+  {
+   "archivo": "qa/fase3/r8/03_cuentas.mjs",
+   "sha256": "3b255578ff32f0562b492642aad26cb016d0bec862125900b6658c35d2ea329f"
+  },
+  {
+   "archivo": "qa/fase3/r8/04_versiones.mjs",
+   "sha256": "4273d325ea6de1bf5fa1178f9695bb27571072869651451ec73854edbe261e7e"
+  },
+  {
+   "archivo": "qa/fase3/r8/05_borrados.mjs",
+   "sha256": "721317636834654dfcab0afcc6d1e4475de4b17e965efe24a26400be80a532aa"
+  },
+  {
+   "archivo": "qa/fase3/r8/06_cuarentena.mjs",
+   "sha256": "495386401874d0631491efad6a40de6dbeafcfd148a349548c97a9b33106b55e"
+  },
+  {
+   "archivo": "qa/fase3/r8/07_finanzas.mjs",
+   "sha256": "36836b704156f3e88005f0b9cda83cb598a6769469e220899fec482c2e416f40"
+  },
+  {
+   "archivo": "qa/fase3/r8/08_precios_boletas.mjs",
+   "sha256": "f51d216c29df8343ffab9378871e149808d02ee8b9b7967c135f411e512b19e4"
+  },
+  {
+   "archivo": "qa/fase3/r8/09_inventario.mjs",
+   "sha256": "696c06ed3fdef9f10971fbaf93d0e645e30cf4e1a1125320398058d2029c612a"
+  },
+  {
+   "archivo": "qa/fase3/r8/10_integracion.mjs",
+   "sha256": "36dddec4c15c19961d95325e41f0005bfa009ff612d811b8f8777367f2728ffb"
+  },
+  {
+   "archivo": "qa/fase3/r8/11_integridad.mjs",
+   "sha256": "5f4348e4f26506c7cb522d931210f33302f32b64a48368bf270fdc7ad18b326e"
+  },
+  {
+   "archivo": "qa/fase3/r8/12_copia.mjs",
+   "sha256": "6add92c9554d43497df19241e6032a0b127e04de8c29f69ecc84cc7072ea847a"
+  },
+  {
+   "archivo": "qa/fase3/r8/13_esquemas.mjs",
+   "sha256": "fd3f7f195cff9309f50fe9cf9ab7081687e883ccc1e4dfdae4f09add25f97afa"
+  },
+  {
+   "archivo": "qa/fase3/r8/14_a11y.mjs",
+   "sha256": "6dc2cb6b8b9dd1f39fb021a83dc357f57b5bc149e19067dd55613a86b038abe7"
+  },
+  {
+   "archivo": "qa/fase3/r8/15_simulaciones.mjs",
+   "sha256": "864b7125bdf7b136d49f404195647ba358c71d1ee17d7a44063f70183a9b69a9"
+  },
+  {
+   "archivo": "qa/fase3/r8/16_propiedades.mjs",
+   "sha256": "d3b6224b33631cbddee0723848fed04810cea36b94eadc2fad0dc7a7967eda30"
+  },
+  {
+   "archivo": "qa/fase3/r8/17_recorridos.mjs",
+   "sha256": "70af2f8c67cc59e267d7ed2652aa2b0bfe81db09a692d0b1abb4cdd0cfb3c1a6"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5705",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-23T21:48:04.276Z",
+  "fin": "2026-12-23T21:48:50.476Z"
+ },
+ "resumen": {
+  "NO_APLICA": 1
+ },
+ "comprobaciones": {
+  "total": 11,
+  "PASS": 10,
+  "NO_APLICA": 1
+ },
+ "grupos": [
+  {
+   "id": "ESQ-R8",
+   "status": "NO_APLICA",
+   "checks": [
+    {
+     "nombre": "R7-24 A · migración 6ea7441 → nueva: perfil, alergias (maní), integrantes (Nina con huevo), presupuesto, pagos y boleta, compromiso, lote con su consumo, registro y cuarentena llegan con las MISMAS identidades; las claves antiguas quedan intactas",
+     "ok": true,
+     "detalle": {
+      "antes": {
+       "pres": 40000,
+       "alergias": [
+        "maní"
+       ],
+       "miembros": [
+        "m-nina",
+        "m-yo"
+       ],
+       "ninaAlergia": [
+        "huevo"
+       ],
+       "gastos": [
+        "my0nz93scm2y3",
+        "my0nz93tvoc3t"
+       ],
+       "refs": [
+        "boleta|QA|ESQ2",
+        "pago|QA|ESQ1"
+       ],
+       "nGastos": 2,
+       "lote": {
+        "cant": 850,
+        "consumos": [
+         "my0nz93tkvue3"
+        ]
+       },
+       "registro": 1,
+       "cuarentena": [
+        "qa-cuar-esq"
+       ]
+      },
+      "despues": {
+       "pres": 40000,
+       "alergias": [
+        "maní"
+       ],
+       "miembros": [
+        "m-nina",
+        "m-yo"
+       ],
+       "ninaAlergia": [
+        "huevo"
+       ],
+       "gastos": [
+        "my0nz93scm2y3",
+        "my0nz93tvoc3t"
+       ],
+       "refs": [
+        "boleta|QA|ESQ2",
+        "pago|QA|ESQ1"
+       ],
+       "nGastos": 2,
+       "lote": {
+        "cant": 850,
+        "consumos": [
+         "my0nz93tkvue3"
+        ]
+       },
+       "registro": 1,
+       "cuarentena": [
+        "qa-cuar-esq"
+       ]
+      },
+      "viejasIntactas": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R7-24 A · abrir de nuevo (migración repetida) no duplica registros",
+     "ok": true,
+     "detalle": {
+      "A1": 2,
+      "A2": 2
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R7-24 D · al abrir la versión anterior real (b8e3b22) y editar, NO pisa los datos de la nueva (ma_8 idéntico byte a byte)",
+     "ok": true,
+     "detalle": {
+      "intacto8": true,
+      "vieja": {
+       "pres": 40000,
+       "version": "2026-12-24-r7"
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R7-24 D · al volver a la nueva: siguen sus datos ($55.555 y el pago nuevo una vez) y lo que cambió la versión anterior ($11.111) quedó GUARDADO APARTE con aviso, sin mezclarse ni perderse; reabrir no lo duplica",
+     "ok": true,
+     "detalle": {
+      "vieja": {
+       "pres": 40000,
+       "version": "2026-12-24-r7"
+      },
+      "intacto8": true,
+      "nueva": {
+       "pres": 55555,
+       "nueva": 1,
+       "aparte": [
+        {
+         "clave": "prefs",
+         "tiene11111": true
+        }
+       ]
+      },
+      "avisoD": true,
+      "aparteTrasReabrir": 1
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R7-24 · datos con un esquema POSTERIOR (versión 99): la app queda solo para mirar, lo avisa y no escribe nada",
+     "ok": true,
+     "detalle": {
+      "solo": "esquema-99",
+      "aviso": true,
+      "sinEscrituras": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R7-24 B-C · la migración se CORTA a mitad (error al escribir) y se recarga dos veces: termina sin perder ni duplicar (mismas identidades) y sin tocar las claves antiguas",
+     "ok": true,
+     "detalle": {
+      "corte": {
+       "error": "corte simulado",
+       "marca": false
+      },
+      "ids": {
+       "pres": 40000,
+       "alergias": [
+        "maní"
+       ],
+       "miembros": [
+        "m-nina",
+        "m-yo"
+       ],
+       "ninaAlergia": [
+        "huevo"
+       ],
+       "gastos": [
+        "my0nzhoqtrned",
+        "my0nzhor2sy74"
+       ],
+       "refs": [
+        "boleta|QA|ESQ2",
+        "pago|QA|ESQ1"
+       ],
+       "nGastos": 2,
+       "lote": {
+        "cant": 850,
+        "consumos": [
+         "my0nzhoru00vr"
+        ]
+       },
+       "registro": 1,
+       "cuarentena": [
+        "qa-cuar-esq"
+       ]
+      },
+      "viejasIntactas": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R7-24 H · con la versión nueva abierta, una pestaña de la versión anterior real (b8e3b22) queda solo para mirar y no escribe",
+     "ok": true,
+     "detalle": {
+      "solo": "2026-12-28-r10",
+      "sinEscrituras": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R7-24 E · sin conexión la versión nueva abre desde la caché con los MISMOS datos migrados",
+     "ok": true,
+     "detalle": {
+      "swOk": true,
+      "ids": {
+       "pres": 40000,
+       "alergias": [
+        "maní"
+       ],
+       "miembros": [
+        "m-nina",
+        "m-yo"
+       ],
+       "ninaAlergia": [
+        "huevo"
+       ],
+       "gastos": [
+        "my0nzze8h9fcc",
+        "my0nzze9klyl8"
+       ],
+       "refs": [
+        "boleta|QA|ESQ2",
+        "pago|QA|ESQ1"
+       ],
+       "nGastos": 2,
+       "lote": {
+        "cant": 850,
+        "consumos": [
+         "my0nzze972e6a"
+        ]
+       },
+       "registro": 1,
+       "cuarentena": [
+        "qa-cuar-esq"
+       ]
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R7-24 F · el teléfono pierde parte de la caché (el módulo de datos) y sin internet: aviso recuperable, no arranca a medias, los datos no cambian ni un byte; con internet vuelve con todo",
+     "ok": true,
+     "detalle": {
+      "borrado": 1,
+      "bloqueado": "faltan",
+      "aviso": true,
+      "appArranco": false,
+      "datosIntactos": true,
+      "alVolver": {
+       "pres": 40000,
+       "alergias": [
+        "maní"
+       ],
+       "miembros": [
+        "m-nina",
+        "m-yo"
+       ],
+       "ninaAlergia": [
+        "huevo"
+       ],
+       "gastos": [
+        "my0nzze8h9fcc",
+        "my0nzze9klyl8"
+       ],
+       "refs": [
+        "boleta|QA|ESQ2",
+        "pago|QA|ESQ1"
+       ],
+       "nGastos": 2,
+       "lote": {
+        "cant": 850,
+        "consumos": [
+         "my0nzze972e6a"
+        ]
+       },
+       "registro": 1,
+       "cuarentena": [
+        "qa-cuar-esq"
+       ]
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R7-24 I · migrada desde 6ea7441 y con un pago hecho SIN conexión: al reconectar sube una sola vez; un equipo nuevo ve ese pago una vez, los pagos antiguos con sus mismas referencias y la alergia de Nina",
+     "ok": true,
+     "detalle": {
+      "s1": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 1
+      },
+      "s2": {
+       "ok": false
+      },
+      "s3": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 1
+      },
+      "tercero": {
+       "pend": 1,
+       "refs": [
+        "boleta|QA|ESQ2",
+        "pago|QA|ESQ1",
+        "pago|QA|PEND"
+       ],
+       "nina": [
+        "huevo"
+       ]
+      },
+      "antes": [
+       "boleta|QA|ESQ2",
+       "pago|QA|ESQ1"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "R7-24 G · restauración después de una actualización fallida: se prueba en INT-R8 (casos 7 y 8) y SW-R7 (2) con versiones armadas desde la probada; no con un commit real anterior con service worker distinto",
+     "ok": null,
+     "detalle": "NO_APLICA aquí: cubierto en INT-R8 / SW-R7",
+     "clase": "NO_APLICA"
+    }
+   ],
+   "actual": {
+    "antigua": {
+     "ids": {
+      "pres": 40000,
+      "alergias": [
+       "maní"
+      ],
+      "miembros": [
+       "m-nina",
+       "m-yo"
+      ],
+      "ninaAlergia": [
+       "huevo"
+      ],
+      "gastos": [
+       "my0nz93scm2y3",
+       "my0nz93tvoc3t"
+      ],
+      "refs": [
+       "boleta|QA|ESQ2",
+       "pago|QA|ESQ1"
+      ],
+      "nGastos": 2,
+      "lote": {
+       "cant": 850,
+       "consumos": [
+        "my0nz93tkvue3"
+       ]
+      },
+      "registro": 1,
+      "cuarentena": [
+       "qa-cuar-esq"
+      ]
+     },
+     "claves": [
+      "ma_alimentos",
+      "ma_compras",
+      "ma_despensa",
+      "ma_perfil",
+      "ma_plan",
+      "ma_plan_cuarentena",
+      "ma_precios",
+      "ma_prefs",
+      "ma_recetas",
+      "ma_registro",
+      "ma_tiendas"
+     ]
+    },
+    "A": {
+     "ids": {
+      "pres": 40000,
+      "alergias": [
+       "maní"
+      ],
+      "miembros": [
+       "m-nina",
+       "m-yo"
+      ],
+      "ninaAlergia": [
+       "huevo"
+      ],
+      "gastos": [
+       "my0nz93scm2y3",
+       "my0nz93tvoc3t"
+      ],
+      "refs": [
+       "boleta|QA|ESQ2",
+       "pago|QA|ESQ1"
+      ],
+      "nGastos": 2,
+      "lote": {
+       "cant": 850,
+       "consumos": [
+        "my0nz93tkvue3"
+       ]
+      },
+      "registro": 1,
+      "cuarentena": [
+       "qa-cuar-esq"
+      ]
+     },
+     "ma8": [
+      "ma_8/dueno",
+      "ma_8/esquema",
+      "ma_8/local/alimentos",
+      "ma_8/local/compras",
+      "ma_8/local/despensa",
+      "ma_8/local/etq_v10",
+      "ma_8/local/etq_v8",
+      "ma_8/local/perfil",
+      "ma_8/local/pestana_meta/precios",
+      "ma_8/local/pestana_meta/prefs",
+      "ma_8/local/pestana_meta/tiendas",
+      "ma_8/local/plan",
+      "ma_8/local/plan_cuarentena",
+      "ma_8/local/precios",
+      "ma_8/local/prefs",
+      "ma_8/local/recetas",
+      "ma_8/local/registro",
+      "ma_8/local/tiendas"
+     ],
+     "viejasIntactas": true,
+     "errores": []
+    },
+    "D": {
+     "vieja": {
+      "pres": 40000,
+      "version": "2026-12-24-r7"
+     },
+     "intacto8": true,
+     "nueva": {
+      "pres": 55555,
+      "nueva": 1,
+      "aparte": [
+       {
+        "clave": "prefs",
+        "tiene11111": true
+       }
+      ]
+     },
+     "avisoD": true,
+     "aparteTrasReabrir": 1
+    },
+    "posterior": {
+     "solo": "esquema-99",
+     "aviso": true,
+     "sinEscrituras": true
+    },
+    "B": {
+     "corte": {
+      "error": "corte simulado",
+      "marca": false
+     },
+     "ids": {
+      "pres": 40000,
+      "alergias": [
+       "maní"
+      ],
+      "miembros": [
+       "m-nina",
+       "m-yo"
+      ],
+      "ninaAlergia": [
+       "huevo"
+      ],
+      "gastos": [
+       "my0nzhoqtrned",
+       "my0nzhor2sy74"
+      ],
+      "refs": [
+       "boleta|QA|ESQ2",
+       "pago|QA|ESQ1"
+      ],
+      "nGastos": 2,
+      "lote": {
+       "cant": 850,
+       "consumos": [
+        "my0nzhoru00vr"
+       ]
+      },
+      "registro": 1,
+      "cuarentena": [
+       "qa-cuar-esq"
+      ]
+     },
+     "viejasIntactas": true
+    },
+    "H": {
+     "solo": "2026-12-28-r10",
+     "sinEscrituras": true
+    },
+    "E": {
+     "swOk": true,
+     "ids": {
+      "pres": 40000,
+      "alergias": [
+       "maní"
+      ],
+      "miembros": [
+       "m-nina",
+       "m-yo"
+      ],
+      "ninaAlergia": [
+       "huevo"
+      ],
+      "gastos": [
+       "my0nzze8h9fcc",
+       "my0nzze9klyl8"
+      ],
+      "refs": [
+       "boleta|QA|ESQ2",
+       "pago|QA|ESQ1"
+      ],
+      "nGastos": 2,
+      "lote": {
+       "cant": 850,
+       "consumos": [
+        "my0nzze972e6a"
+       ]
+      },
+      "registro": 1,
+      "cuarentena": [
+       "qa-cuar-esq"
+      ]
+     }
+    },
+    "F": {
+     "borrado": 1,
+     "bloqueado": "faltan",
+     "aviso": true,
+     "appArranco": false,
+     "datosIntactos": true,
+     "alVolver": {
+      "pres": 40000,
+      "alergias": [
+       "maní"
+      ],
+      "miembros": [
+       "m-nina",
+       "m-yo"
+      ],
+      "ninaAlergia": [
+       "huevo"
+      ],
+      "gastos": [
+       "my0nzze8h9fcc",
+       "my0nzze9klyl8"
+      ],
+      "refs": [
+       "boleta|QA|ESQ2",
+       "pago|QA|ESQ1"
+      ],
+      "nGastos": 2,
+      "lote": {
+       "cant": 850,
+       "consumos": [
+        "my0nzze972e6a"
+       ]
+      },
+      "registro": 1,
+      "cuarentena": [
+       "qa-cuar-esq"
+      ]
+     }
+    },
+    "I": {
+     "s1": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 1
+     },
+     "s2": {
+      "ok": false
+     },
+     "s3": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 1
+     },
+     "tercero": {
+      "pend": 1,
+      "refs": [
+       "boleta|QA|ESQ2",
+       "pago|QA|ESQ1",
+       "pago|QA|PEND"
+      ],
+      "nina": [
+       "huevo"
+      ]
+     },
+     "antes": [
+      "boleta|QA|ESQ2",
+      "pago|QA|ESQ1"
+     ]
+    }
+   },
+   "ms": 46141
+  }
+ ]
+}

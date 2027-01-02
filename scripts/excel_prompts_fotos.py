@@ -8,6 +8,7 @@ Uso: python3 scripts/excel_prompts_fotos.py salida.xlsx
 import csv, json, re, sys, unicodedata
 from pathlib import Path
 from openpyxl import Workbook
+sys.path.insert(0, str(Path(__file__).resolve().parent)); import datos_app  # noqa: E402  (7.ª ronda: datos en app/datos/incrustados.js)
 from openpyxl.styles import Alignment, Font, PatternFill
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -33,7 +34,7 @@ def main(salida):
     csv.field_size_limit(10**8)
     with PROMPTS.open(encoding="utf-8-sig", newline="") as f:
         filas = list(csv.DictReader(f, delimiter=";"))
-    s = HTML.read_text(encoding="utf-8"); i = s.index(MARCA) + len(MARCA)
+    s = datos_app.archivo_datos(HTML).read_text(encoding="utf-8"); i = s.index(MARCA) + len(MARCA)
     rec = {r["nombre"].strip(): r for r in json.JSONDecoder().raw_decode(s, i)[0]["recetario.json"]["recetas"]}
     lista = lambda r: str(r.get("img", "")).startswith("datos/fotos_propias/")
     wb = Workbook(); B = Font(bold=True); W = Alignment(wrap_text=True, vertical="top"); H = PatternFill("solid", fgColor="DDEBDA")

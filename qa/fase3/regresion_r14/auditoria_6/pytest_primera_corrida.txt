@@ -1,0 +1,7 @@
+            if issubclass(child_exception_type, OSError) and hex_errno:
+E                   OSError: [Errno 7] Argument list too long: 'node'
+/usr/local/lib/python3.13/subprocess.py:1992: OSError
+tests/test_db.py:1564: AssertionError
+FAILED tests/test_db.py::test_app_planner_respects_constraints - OSError: [Er...
+FAILED tests/test_db.py::test_alergias_sin_falsos_negativos_conocidos - asser...
+2 failed, 91 passed, 1 skipped in 258.74s (0:04:18)

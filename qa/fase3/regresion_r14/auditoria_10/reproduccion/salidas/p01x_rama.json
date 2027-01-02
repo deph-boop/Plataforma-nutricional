@@ -1,0 +1,238 @@
+{
+ "r": {
+  "negLecheDeCoco": {
+   "difs": [
+    "ingredientes",
+    "alérgenos declarados"
+   ],
+   "valida": false,
+   "rutas": {
+    "directo": false,
+    "tarjeta": false,
+    "filtro": false,
+    "compra": false,
+    "ficha": false,
+    "sustituto": false
+   }
+  },
+  "negTrazas": {
+   "difs": [
+    "trazas"
+   ],
+   "valida": false,
+   "rutas": {
+    "directo": false,
+    "tarjeta": false,
+    "filtro": false,
+    "compra": false,
+    "ficha": false,
+    "sustituto": false
+   }
+  },
+  "negIngredienteNuevo": {
+   "difs": [
+    "ingredientes"
+   ],
+   "valida": false,
+   "rutas": {
+    "directo": false,
+    "tarjeta": false,
+    "filtro": false,
+    "compra": false,
+    "ficha": false,
+    "sustituto": false
+   }
+  },
+  "negIngredienteMenos": {
+   "difs": [
+    "ingredientes"
+   ],
+   "valida": false,
+   "rutas": {
+    "directo": false,
+    "tarjeta": false,
+    "filtro": false,
+    "compra": false,
+    "ficha": false,
+    "sustituto": false
+   }
+  },
+  "negContradiccion": {
+   "difs": [
+    "declaración «sin»",
+    "contradicción entre «sin» y «contiene» o «puede contener»"
+   ],
+   "valida": false,
+   "rutas": {
+    "directo": false,
+    "tarjeta": false,
+    "filtro": false,
+    "compra": false,
+    "ficha": false,
+    "sustituto": false
+   }
+  },
+  "negContradiccionInterna": {
+   "difs": [
+    "trazas",
+    "declaración «sin»",
+    "contradicción entre «sin» y «contiene» o «puede contener»"
+   ],
+   "valida": false,
+   "rutas": {
+    "directo": false,
+    "tarjeta": false,
+    "filtro": false,
+    "compra": false,
+    "ficha": false,
+    "sustituto": false
+   }
+  },
+  "negMarca": {
+   "difs": [
+    "marca"
+   ],
+   "valida": false,
+   "rutas": {
+    "directo": false,
+    "tarjeta": false,
+    "filtro": false,
+    "compra": false,
+    "ficha": false,
+    "sustituto": false
+   }
+  },
+  "negVariante": {
+   "difs": [
+    "variedad"
+   ],
+   "valida": false,
+   "rutas": {
+    "directo": false,
+    "tarjeta": false,
+    "filtro": false,
+    "compra": false,
+    "ficha": false,
+    "sustituto": false
+   }
+  },
+  "negProcedencia": {
+   "difs": [
+    "procedencia"
+   ],
+   "valida": false,
+   "rutas": {
+    "directo": false,
+    "tarjeta": false,
+    "filtro": false,
+    "compra": false,
+    "ficha": false,
+    "sustituto": false
+   }
+  },
+  "negSinNuevo": {
+   "difs": [
+    "declaración «sin»"
+   ],
+   "valida": false,
+   "rutas": {
+    "directo": false,
+    "tarjeta": false,
+    "filtro": false,
+    "compra": false,
+    "ficha": false,
+    "sustituto": false
+   }
+  },
+  "posFormato": {
+   "difs": [],
+   "valida": true,
+   "rutas": {
+    "directo": true,
+    "tarjeta": true,
+    "filtro": true,
+    "compra": true,
+    "ficha": true,
+    "sustituto": true
+   }
+  },
+  "posOrden": {
+   "difs": [],
+   "valida": true,
+   "rutas": {
+    "directo": true,
+    "tarjeta": true,
+    "filtro": true,
+    "compra": true,
+    "ficha": true,
+    "sustituto": true
+   }
+  },
+  "posTrazasMayus": {
+   "difs": [],
+   "valida": true,
+   "rutas": {
+    "directo": true,
+    "tarjeta": true,
+    "filtro": true,
+    "compra": true,
+    "ficha": true,
+    "sustituto": true
+   }
+  },
+  "posIgual": {
+   "difs": [],
+   "valida": true,
+   "rutas": {
+    "directo": true,
+    "tarjeta": true,
+    "filtro": true,
+    "compra": true,
+    "ficha": true,
+    "sustituto": true
+   }
+  },
+  "posAusencia": {
+   "difs": [],
+   "valida": true,
+   "rutas": {
+    "directo": true,
+    "tarjeta": true,
+    "filtro": true,
+    "compra": true,
+    "ficha": true,
+    "sustituto": true
+   }
+  },
+  "dosOfertas": {
+   "valida": false,
+   "rutasX1": {
+    "directo": false,
+    "tarjeta": false,
+    "filtro": false,
+    "compra": false,
+    "ficha": false,
+    "sustituto": false
+   },
+   "rutasX2": {
+    "directo": false,
+    "tarjeta": false,
+    "filtro": false,
+    "compra": false,
+    "ficha": false,
+    "sustituto": false
+   }
+  },
+  "precioViejo": {
+   "compra": false,
+   "ficha": {
+    "conf": true,
+    "ing": "arroz, leche"
+   }
+  },
+  "precioViejoSinHoy": {
+   "compra": true
+  }
+ },
+ "errores": []
+}

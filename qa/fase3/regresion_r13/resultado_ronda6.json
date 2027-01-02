@@ -1,0 +1,2555 @@
+{
+ "ronda": 6,
+ "auditoria": "5.ª auditoría independiente del PR #4 (ced9c81), R5-01 a R5-19",
+ "app": "app",
+ "html_sha": "2f44715795cd",
+ "base_commit": "1ca00aa",
+ "html_igual_a_commit": true,
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "reloj": "2027-01-04T10:00:00-03:00",
+ "zona": "America/Santiago",
+ "navegador": "Chromium 158.0.8127.36",
+ "resumen": {
+  "PASS": 12,
+  "BLOCKED": 1
+ },
+ "comprobaciones": {
+  "total": 81,
+  "PASS": 78,
+  "NOT_RUN": 1,
+  "BLOCKED": 2
+ },
+ "pruebas": [
+  {
+   "id": "SYNC-R6",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "preparación: dos equipos con el servidor de sincronización del repositorio; B recibió el lote L1 (500 g)",
+     "ok": true,
+     "detalle": {
+      "s0": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 10
+      },
+      "s1": {
+       "ok": true,
+       "bajadas": 10,
+       "subidas": 0
+      }
+     }
+    },
+    {
+     "nombre": "R5-01 · cambio DENTRO de un registro existente durante la bajada (GET): A conserva 321 g, recibe L2 de B y B termina con 321 g",
+     "ok": true,
+     "detalle": {
+      "sync": {
+       "ok": true,
+       "bajadas": 1,
+       "subidas": 1
+      },
+      "gancho": true,
+      "A": 321,
+      "B": 321,
+      "AL2": 50
+     }
+    },
+    {
+     "nombre": "R5-01 · cambio DENTRO de un registro existente durante la subida (PUT): no se da por subido; se vuelve a subir y B termina con 222 g (y L2 = 60)",
+     "ok": true,
+     "detalle": {
+      "sync": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 2
+      },
+      "sucio": [
+       "despensa"
+      ],
+      "gancho": true,
+      "A": 222,
+      "B": 222,
+      "BL2": 60
+     }
+    },
+    {
+     "nombre": "R5-01 · recuperación: el cambio hecho durante la subida, con la red cortada y la página recargada, queda pendiente y llega a B (111 g)",
+     "ok": true,
+     "detalle": {
+      "sync": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 2
+      },
+      "sucio": [
+       "despensa"
+      ],
+      "L1": 111,
+      "B": 111,
+      "BL2": 70
+     }
+    },
+    {
+     "nombre": "R5-01 · primera conexión: lo agregado MIENTRAS se baja la cuenta no se pisa (C conserva LC y recibe L1/L2) y llega a A",
+     "ok": true,
+     "detalle": {
+      "sync": {
+       "ok": true,
+       "bajadas": 10,
+       "subidas": 1
+      },
+      "gancho": true,
+      "C": [
+       "L1",
+       "L2",
+       "LC"
+      ],
+      "A": [
+       "L1",
+       "L2",
+       "LC"
+      ]
+     }
+    },
+    {
+     "nombre": "R5-03 · la alergia llegó y una petición POSTERIOR falló: igual la receta con maní sale del plan en ese momento y queda anotada; no puede volver a entrar",
+     "ok": true,
+     "detalle": {
+      "alergias": [
+       "maní"
+      ],
+      "d2": null,
+      "bloqueada": true,
+      "puede": false,
+      "sync": {
+       "ok": false,
+       "error": "Failed to fetch"
+      }
+     }
+    }
+   ],
+   "actual": {
+    "get": {
+     "sync": {
+      "ok": true,
+      "bajadas": 1,
+      "subidas": 1
+     },
+     "gancho": true,
+     "A": 321,
+     "B": 321,
+     "AL2": 50
+    },
+    "put0": {
+     "sucio": [
+      "despensa"
+     ],
+     "gancho": true
+    },
+    "put": {
+     "sync": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 2
+     },
+     "sucio": [
+      "despensa"
+     ],
+     "gancho": true,
+     "A": 222,
+     "B": 222,
+     "BL2": 60
+    },
+    "recarga0": {
+     "sucio": [
+      "despensa"
+     ],
+     "L1": 111
+    },
+    "recarga": {
+     "sync": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 2
+     },
+     "sucio": [
+      "despensa"
+     ],
+     "L1": 111,
+     "B": 111,
+     "BL2": 70
+    },
+    "inicial": {
+     "sync": {
+      "ok": true,
+      "bajadas": 10,
+      "subidas": 1
+     },
+     "gancho": true,
+     "C": [
+      "L1",
+      "L2",
+      "LC"
+     ],
+     "A": [
+      "L1",
+      "L2",
+      "LC"
+     ]
+    },
+    "r503": {
+     "alergias": [
+      "maní"
+     ],
+     "d2": null,
+     "bloqueada": true,
+     "puede": false,
+     "sync": {
+      "ok": false,
+      "error": "Failed to fetch"
+     }
+    }
+   },
+   "ms": 10566
+  },
+  {
+   "id": "SEG-R6",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "preparación: perfil, integrantes y un producto envasado iguales en los dos equipos",
+     "ok": true,
+     "detalle": {
+      "s0": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 10
+      },
+      "s1": {
+       "ok": true,
+       "bajadas": 10,
+       "subidas": 0
+      }
+     }
+    },
+    {
+     "nombre": "R5-02 · edad desconocida en un equipo frente a 31 en otro: queda DESCONOCIDA (protegida, sin metas) en los dos, no 31",
+     "ok": true,
+     "detalle": {
+      "A": null,
+      "B": null
+     }
+    },
+    {
+     "nombre": "R5-02 · integrante con edad desconocida frente a 9: queda desconocida en los dos",
+     "ok": true,
+     "detalle": {
+      "A": null,
+      "B": null
+     }
+    },
+    {
+     "nombre": "R5-02 · dos situaciones protegidas distintas a la vez (embarazo / lactancia): queda una protegida, la MISMA en los dos",
+     "ok": true,
+     "detalle": {
+      "A": "embarazo",
+      "B": "embarazo"
+     }
+    },
+    {
+     "nombre": "R5-02 · lo unido «por si acaso» queda PENDIENTE DE REVISIÓN (edad y situación) en los dos equipos",
+     "ok": true,
+     "detalle": {
+      "A": [
+       "edad distinta entre versiones: una versión no tiene una edad válida",
+       "edad de un integrante distinta entre versiones: una versión dice que es menor de 18 años",
+       "situación de un integrante distinta entre versiones",
+       "se quitó «etiquetaOk» en un lugar mientras en otro se cambiaba el mismo registro: se conserva la protección hasta que lo confirmes"
+      ],
+      "B": [
+       "edad distinta entre versiones: una versión no tiene una edad válida",
+       "edad de un integrante distinta entre versiones: una versión dice que es menor de 18 años",
+       "situación de un integrante distinta entre versiones"
+      ]
+     }
+    },
+    {
+     "nombre": "R5-02 · etiqueta revisada en un equipo mientras el otro anotaba «contiene maní»: se conservan los alérgenos y la etiqueta deja de contar como revisada; la receta con el producto queda bloqueada",
+     "ok": true,
+     "detalle": {
+      "A": {
+       "alerg": "contiene maní",
+       "conflicto": "",
+       "etiqueta": null,
+       "estricta": true
+      },
+      "B": {
+       "alerg": "contiene maní",
+       "conflicto": "",
+       "etiqueta": null,
+       "estricta": true
+      }
+     }
+    },
+    {
+     "nombre": "R5-02 · la persona lo ve en Perfil (aviso «revisa edad, situación y alergias»)",
+     "ok": true,
+     "detalle": "⚠️ Al sincronizar dejé protegido lo que cambió en dos equipos a la vez (edad distinta entre versiones: una versión no tiene una edad válida; edad de un integrante distinta entre versiones: una versión"
+    }
+   ],
+   "actual": {
+    "A": {
+     "edad": null,
+     "protegido": true,
+     "ana": null,
+     "eva": "embarazo",
+     "alerg": "contiene maní",
+     "etiqueta": null,
+     "estricta": true,
+     "alergConf": "",
+     "revisar": [
+      "edad distinta entre versiones: una versión no tiene una edad válida",
+      "edad de un integrante distinta entre versiones: una versión dice que es menor de 18 años",
+      "situación de un integrante distinta entre versiones",
+      "se quitó «etiquetaOk» en un lugar mientras en otro se cambiaba el mismo registro: se conserva la protección hasta que lo confirmes"
+     ],
+     "union": 4
+    },
+    "B": {
+     "edad": null,
+     "protegido": true,
+     "ana": null,
+     "eva": "embarazo",
+     "alerg": "contiene maní",
+     "etiqueta": null,
+     "estricta": true,
+     "alergConf": "",
+     "revisar": [
+      "edad distinta entre versiones: una versión no tiene una edad válida",
+      "edad de un integrante distinta entre versiones: una versión dice que es menor de 18 años",
+      "situación de un integrante distinta entre versiones"
+     ],
+     "union": 0
+    }
+   },
+   "ms": 3263
+  },
+  {
+   "id": "F3-R6",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "R5-04 · F3.estadoPlan con adecuación PASS y compra null/undefined/desconocida: aprobado false",
+     "ok": true,
+     "detalle": [
+      {
+       "compra": null,
+       "aprobado": false,
+       "estado": "presupuesto_no_confirmado"
+      },
+      {
+       "compra": "undefined",
+       "aprobado": false,
+       "estado": "presupuesto_no_confirmado"
+      },
+      {
+       "compra": {
+        "estado": "no_verificable"
+       },
+       "aprobado": false,
+       "estado": "presupuesto_no_confirmado"
+      },
+      {
+       "compra": {
+        "estado": "incompleta"
+       },
+       "aprobado": false,
+       "estado": "presupuesto_no_confirmado"
+      },
+      {
+       "compra": {
+        "estado": "sin_limite_incompleta"
+       },
+       "aprobado": false,
+       "estado": "presupuesto_no_confirmado"
+      }
+     ]
+    },
+    {
+     "nombre": "R5-04 (control) · con compra «dentro» y adecuación PASS sí se aprueba (la regla no bloquea todo)",
+     "ok": true,
+     "detalle": {
+      "aprobado": true,
+      "estado": "apto",
+      "pct": null,
+      "texto": "Este plan mantiene tu presupuesto y los criterios de suficiencia verificados. Puedes comparar opciones."
+     }
+    },
+    {
+     "nombre": "R5-04 · ninguna ruta aprueba una compra desconocida: estadoEfectivo y estadoAlternativa (con evaluador PASS de prueba) sin monto → no aprobado",
+     "ok": true,
+     "detalle": {
+      "alt": [
+       false,
+       "presupuesto_no_confirmado"
+      ],
+      "altNaN": [
+       false,
+       "presupuesto_no_confirmado"
+      ],
+      "efectivo": [
+       false,
+       "presupuesto_no_confirmado"
+      ]
+     }
+    },
+    {
+     "nombre": "R5-10 · un solo validador de precios (F3.leePrecio): «1.990» = 1990, true NO es 1, formatos ambiguos («1,99», «1.99», «1,990») se rechazan",
+     "ok": true,
+     "detalle": {
+      "malos": [],
+      "todos": [
+       1990,
+       1990,
+       1990,
+       12500,
+       1990,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ]
+     }
+    },
+    {
+     "nombre": "R5-10 · reproducción del error: un precio guardado como «1.990» se leía 1,99 y true como 1; al abrir la app «1.990» queda 1990 y true/«1,99» se apartan (no se suman)",
+     "ok": true,
+     "detalle": {
+      "p1": 1990,
+      "p2": "ausente",
+      "p3": "ausente",
+      "p4": "ausente",
+      "apartados": [
+       "qa-p2",
+       "qa-p3",
+       "qa-p4"
+      ]
+     }
+    },
+    {
+     "nombre": "R5-10 · cálculo con un precio ambiguo: compraConStock y evaluaGranel no convierten «1.990»/true en un número inventado",
+     "ok": true,
+     "detalle": {
+      "texto": {
+       "pasos": [],
+       "envases": null,
+       "desembolso": null,
+       "consumido": null,
+       "stock": null,
+       "sinPrecio": false,
+       "invalido": true,
+       "motivo": "demanda inválida"
+      },
+      "bool": {
+       "pasos": [],
+       "envases": null,
+       "desembolso": null,
+       "consumido": null,
+       "stock": null,
+       "sinPrecio": true,
+       "invalido": true,
+       "motivo": "demanda inválida"
+      },
+      "granel": null
+     }
+    },
+    {
+     "nombre": "R5-09 · motor financiero: lo marcado sin pago con monto desconocido (NaN) NO es $0: hay un desconocido y lo disponible no se calcula",
+     "ok": true,
+     "detalle": {
+      "estado": "incompleta",
+      "desconocidos": 1,
+      "disponible": null
+     }
+    },
+    {
+     "nombre": "R5-09 · alternativa SIN LÍMITE con compromisos por revisar o desconocidos (NaN): «sin límite · incompleta», nunca «sin límite» limpio",
+     "ok": true,
+     "detalle": [
+      {
+       "estado": "sin_limite_incompleta",
+       "desconocidos": 0
+      },
+      {
+       "estado": "sin_limite_incompleta",
+       "desconocidos": 1
+      },
+      {
+       "estado": "sin_limite_incompleta",
+       "desconocidos": 0
+      }
+     ]
+    },
+    {
+     "nombre": "R5-09 · boleta por revisar con un monto DESCONOCIDO (null): se cuenta como desconocido, no como diferencia $0; la alternativa queda incompleta",
+     "ok": true,
+     "detalle": {
+      "porRevisar": 0,
+      "desconocidas": 1,
+      "nPorRevisar": 1,
+      "alt": "incompleta"
+     }
+    }
+   ],
+   "actual": {
+    "ep": [
+     {
+      "compra": null,
+      "aprobado": false,
+      "estado": "presupuesto_no_confirmado"
+     },
+     {
+      "compra": "undefined",
+      "aprobado": false,
+      "estado": "presupuesto_no_confirmado"
+     },
+     {
+      "compra": {
+       "estado": "no_verificable"
+      },
+      "aprobado": false,
+      "estado": "presupuesto_no_confirmado"
+     },
+     {
+      "compra": {
+       "estado": "incompleta"
+      },
+      "aprobado": false,
+      "estado": "presupuesto_no_confirmado"
+     },
+     {
+      "compra": {
+       "estado": "sin_limite_incompleta"
+      },
+      "aprobado": false,
+      "estado": "presupuesto_no_confirmado"
+     }
+    ],
+    "rutas": {
+     "alt": [
+      false,
+      "presupuesto_no_confirmado"
+     ],
+     "altNaN": [
+      false,
+      "presupuesto_no_confirmado"
+     ],
+     "efectivo": [
+      false,
+      "presupuesto_no_confirmado"
+     ]
+    },
+    "lp": [
+     1990,
+     1990,
+     1990,
+     12500,
+     1990,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "precios": {
+     "p1": 1990,
+     "p2": "ausente",
+     "p3": "ausente",
+     "p4": "ausente",
+     "apartados": [
+      "qa-p2",
+      "qa-p3",
+      "qa-p4"
+     ]
+    },
+    "cc": {
+     "texto": {
+      "pasos": [],
+      "envases": null,
+      "desembolso": null,
+      "consumido": null,
+      "stock": null,
+      "sinPrecio": false,
+      "invalido": true,
+      "motivo": "demanda inválida"
+     },
+     "bool": {
+      "pasos": [],
+      "envases": null,
+      "desembolso": null,
+      "consumido": null,
+      "stock": null,
+      "sinPrecio": true,
+      "invalido": true,
+      "motivo": "demanda inválida"
+     },
+     "granel": null
+    },
+    "f": {
+     "estado": "incompleta",
+     "desconocidos": 1,
+     "disponible": null
+    },
+    "fa": [
+     {
+      "estado": "sin_limite_incompleta",
+      "desconocidos": 0
+     },
+     {
+      "estado": "sin_limite_incompleta",
+      "desconocidos": 1
+     },
+     {
+      "estado": "sin_limite_incompleta",
+      "desconocidos": 0
+     }
+    ],
+    "bol": {
+     "porRevisar": 0,
+     "desconocidas": 1,
+     "nPorRevisar": 1,
+     "alt": "incompleta"
+    }
+   },
+   "ms": 1118
+  },
+  {
+   "id": "ALE-R6",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "R5-05 · etiqueta SIN REVISAR con alergia de un integrante: el producto se bloquea igual en menú barato, producto por tienda, receta y planificador",
+     "ok": true,
+     "detalle": {
+      "menu": "puede contener maní (galletas, barras y cereales suelen llevar trigo, leche o trazas de frutos secos; revisa la etiqueta) (Ana)",
+      "producto": "puede contener maní (galletas, barras y cereales suelen llevar trigo, leche o trazas de frutos secos; revisa la etiqueta) (Ana)",
+      "receta": true,
+      "planificador": false
+     }
+    },
+    {
+     "nombre": "R5-05 · «puede contener maní» en las trazas del producto: bloqueado en las cuatro rutas",
+     "ok": true,
+     "detalle": {
+      "menu": "contiene maní (Ana)",
+      "producto": "contiene maní (Ana)",
+      "receta": true,
+      "planificador": false
+     }
+    },
+    {
+     "nombre": "R5-05 · revisar la etiqueta en la interfaz cubre las alergias de TODO el hogar (también las de Ana), no solo las tuyas",
+     "ok": true,
+     "detalle": [
+      "maní"
+     ]
+    },
+    {
+     "nombre": "R5-05 (control, sin sobre-bloqueo) · etiqueta revisada que cubre «maní» y sin trazas: el producto vale en las cuatro rutas",
+     "ok": true,
+     "detalle": {
+      "menu": null,
+      "producto": null,
+      "receta": false,
+      "planificador": true
+     }
+    },
+    {
+     "nombre": "R5-05 (control) · verdura fresca de un solo ingrediente del supermercado no necesita etiqueta (su alérgeno estaría en el nombre)",
+     "ok": true,
+     "detalle": {
+      "cat": "Tomate, pasta, en conserva, sin sal añadida",
+      "r": null
+     }
+    }
+   ],
+   "actual": {
+    "sin": {
+     "menu": "puede contener maní (galletas, barras y cereales suelen llevar trigo, leche o trazas de frutos secos; revisa la etiqueta) (Ana)",
+     "producto": "puede contener maní (galletas, barras y cereales suelen llevar trigo, leche o trazas de frutos secos; revisa la etiqueta) (Ana)",
+     "receta": true,
+     "planificador": false
+    },
+    "trazas": {
+     "menu": "contiene maní (Ana)",
+     "producto": "contiene maní (Ana)",
+     "receta": true,
+     "planificador": false
+    },
+    "etq": [
+     "maní"
+    ],
+    "ok": {
+     "menu": null,
+     "producto": null,
+     "receta": false,
+     "planificador": true
+    },
+    "fresco": {
+     "cat": "Tomate, pasta, en conserva, sin sal añadida",
+     "r": null
+    }
+   },
+   "ms": 1071
+  },
+  {
+   "id": "PAG-R6",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "R5-06 · un pago de $1000 vinculado desde la interfaz NO cierra dos compromisos de $8.000: falta 15000",
+     "ok": true,
+     "detalle": {
+      "antes": 16000,
+      "falta": 15000,
+      "botones": 1,
+      "asign": [
+       {
+        "id": "cm-1",
+        "pagos": [
+         {
+          "ref": "qa-p1000",
+          "monto": 1000
+         }
+        ]
+       },
+       {
+        "id": "cm-2",
+        "pagos": []
+       }
+      ]
+     }
+    },
+    {
+     "nombre": "R5-06 · la asignación es identificable: cm-1 tiene {pago qa-p1000, $1.000}; cm-2 no tiene pago (el pago no alcanzaba)",
+     "ok": true,
+     "detalle": [
+      {
+       "id": "cm-1",
+       "pagos": [
+        {
+         "ref": "qa-p1000",
+         "monto": 1000
+        }
+       ]
+      },
+      {
+       "id": "cm-2",
+       "pagos": []
+      }
+     ]
+    },
+    {
+     "nombre": "R5-06 · diferencia CONFIRMADA de forma expresa (botón) solo para cm-1: falta 8000",
+     "ok": true,
+     "detalle": 8000
+    },
+    {
+     "nombre": "R5-06 · anular el pago (interfaz): cm-1 vuelve a contar y queda por revisar → falta 16000; restaurarlo: falta 8000",
+     "ok": true,
+     "detalle": {
+      "anulado": 16000,
+      "restaurado": 8000
+     }
+    },
+    {
+     "nombre": "R5-06 · persistencia: tras recargar sigue faltando $8.000",
+     "ok": true,
+     "detalle": 8000
+    }
+   ],
+   "actual": {
+    "antes": 16000,
+    "vinc": {
+     "falta": 15000,
+     "botones": 1,
+     "asign": [
+      {
+       "id": "cm-1",
+       "pagos": [
+        {
+         "ref": "qa-p1000",
+         "monto": 1000
+        }
+       ]
+      },
+      {
+       "id": "cm-2",
+       "pagos": []
+      }
+     ]
+    },
+    "conf": 8000,
+    "anulado": 16000,
+    "restaurado": 8000
+   },
+   "ms": 2475
+  },
+  {
+   "id": "BOL-R6",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "preparación: la boleta de $10.000 está en los dos equipos",
+     "ok": true,
+     "detalle": {
+      "gid": "myhaecq8211j5t2r2n4o1x5u02"
+     }
+    },
+    {
+     "nombre": "R5-07 · anular en A y corregir a $12.000 en B a la vez: no se pierde ninguno (anulada Y con monto 12.000, historial con los dos eventos) en los dos equipos",
+     "ok": true,
+     "detalle": {
+      "A": {
+       "monto": 12000,
+       "anulado": true,
+       "revisar": [],
+       "hist": [
+        "anotada",
+        "corrección",
+        "anulado"
+       ],
+       "n": 1
+      },
+      "B": {
+       "monto": 12000,
+       "anulado": true,
+       "revisar": [],
+       "hist": [
+        "anotada",
+        "corrección",
+        "anulado"
+       ],
+       "n": 1
+      }
+     }
+    },
+    {
+     "nombre": "R5-07 · restaurar en B: A la ve restaurada con $12.000",
+     "ok": true,
+     "detalle": {
+      "A": {
+       "monto": 12000,
+       "anulado": false,
+       "revisar": [],
+       "hist": [
+        "anotada",
+        "corrección",
+        "anulado",
+        "restaurado"
+       ],
+       "n": 1
+      },
+      "B": {
+       "monto": 12000,
+       "anulado": false,
+       "revisar": [],
+       "hist": [
+        "anotada",
+        "corrección",
+        "anulado",
+        "restaurado"
+       ],
+       "n": 1
+      }
+     }
+    },
+    {
+     "nombre": "R5-07 · correcciones SIMULTÁNEAS distintas (13.000 y 14.000): las dos quedan por revisar en los dos equipos (no gana una en silencio)",
+     "ok": true,
+     "detalle": {
+      "A": {
+       "monto": 13000,
+       "anulado": false,
+       "revisar": [
+        13000,
+        14000
+       ],
+       "hist": [
+        "anotada",
+        "corrección",
+        "anulado",
+        "restaurado",
+        "corrección",
+        "corrección"
+       ],
+       "n": 1
+      },
+      "B": {
+       "monto": 13000,
+       "anulado": false,
+       "revisar": [
+        13000,
+        14000
+       ],
+       "hist": [
+        "anotada",
+        "corrección",
+        "anulado",
+        "restaurado",
+        "corrección",
+        "corrección"
+       ],
+       "n": 1
+      }
+     }
+    },
+    {
+     "nombre": "R5-07 · la persona elige 13.000 en la interfaz de A; tras sincronizar B queda en 13.000 sin revisión pendiente",
+     "ok": true,
+     "detalle": {
+      "A": {
+       "monto": 13000,
+       "anulado": false,
+       "revisar": [],
+       "hist": [
+        "anotada",
+        "corrección",
+        "anulado",
+        "restaurado",
+        "corrección",
+        "corrección",
+        "corrección"
+       ],
+       "n": 1
+      },
+      "B": {
+       "monto": 13000,
+       "anulado": false,
+       "revisar": [],
+       "hist": [
+        "anotada",
+        "corrección",
+        "anulado",
+        "restaurado",
+        "corrección",
+        "corrección",
+        "corrección"
+       ],
+       "n": 1
+      }
+     }
+    },
+    {
+     "nombre": "R5-07 · corrección POSTERIOR (15.000 en B) después de resolver: llega a A y no se descarta por estar «ya resuelta»",
+     "ok": true,
+     "detalle": {
+      "A": {
+       "monto": 15000,
+       "anulado": false,
+       "revisar": [],
+       "hist": [
+        "anotada",
+        "corrección",
+        "anulado",
+        "restaurado",
+        "corrección",
+        "corrección",
+        "corrección",
+        "corrección"
+       ],
+       "n": 1
+      },
+      "B": {
+       "monto": 15000,
+       "anulado": false,
+       "revisar": [],
+       "hist": [
+        "anotada",
+        "corrección",
+        "anulado",
+        "restaurado",
+        "corrección",
+        "corrección",
+        "corrección",
+        "corrección"
+       ],
+       "n": 1
+      }
+     }
+    },
+    {
+     "nombre": "R5-07 · boleta duplicada (dos ids) ya resuelta: una corrección POSTERIOR de la otra copia (22.000) no se descarta por tener un id «ya resuelto»",
+     "ok": true,
+     "detalle": {
+      "conflicto": [
+       20000,
+       21000
+      ],
+      "resuelto": "g-dupA",
+      "quedan": [
+       {
+        "id": "g-dupA",
+        "monto": 20000,
+        "revisar": [
+         20000,
+         22000
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "actual": {
+    "c1": {
+     "A": {
+      "monto": 12000,
+      "anulado": true,
+      "revisar": [],
+      "hist": [
+       "anotada",
+       "corrección",
+       "anulado"
+      ],
+      "n": 1
+     },
+     "B": {
+      "monto": 12000,
+      "anulado": true,
+      "revisar": [],
+      "hist": [
+       "anotada",
+       "corrección",
+       "anulado"
+      ],
+      "n": 1
+     }
+    },
+    "c2": {
+     "A": {
+      "monto": 12000,
+      "anulado": false,
+      "revisar": [],
+      "hist": [
+       "anotada",
+       "corrección",
+       "anulado",
+       "restaurado"
+      ],
+      "n": 1
+     },
+     "B": {
+      "monto": 12000,
+      "anulado": false,
+      "revisar": [],
+      "hist": [
+       "anotada",
+       "corrección",
+       "anulado",
+       "restaurado"
+      ],
+      "n": 1
+     }
+    },
+    "c3": {
+     "A": {
+      "monto": 13000,
+      "anulado": false,
+      "revisar": [
+       13000,
+       14000
+      ],
+      "hist": [
+       "anotada",
+       "corrección",
+       "anulado",
+       "restaurado",
+       "corrección",
+       "corrección"
+      ],
+      "n": 1
+     },
+     "B": {
+      "monto": 13000,
+      "anulado": false,
+      "revisar": [
+       13000,
+       14000
+      ],
+      "hist": [
+       "anotada",
+       "corrección",
+       "anulado",
+       "restaurado",
+       "corrección",
+       "corrección"
+      ],
+      "n": 1
+     }
+    },
+    "c3b": {
+     "A": {
+      "monto": 13000,
+      "anulado": false,
+      "revisar": [],
+      "hist": [
+       "anotada",
+       "corrección",
+       "anulado",
+       "restaurado",
+       "corrección",
+       "corrección",
+       "corrección"
+      ],
+      "n": 1
+     },
+     "B": {
+      "monto": 13000,
+      "anulado": false,
+      "revisar": [],
+      "hist": [
+       "anotada",
+       "corrección",
+       "anulado",
+       "restaurado",
+       "corrección",
+       "corrección",
+       "corrección"
+      ],
+      "n": 1
+     }
+    },
+    "c4": {
+     "A": {
+      "monto": 15000,
+      "anulado": false,
+      "revisar": [],
+      "hist": [
+       "anotada",
+       "corrección",
+       "anulado",
+       "restaurado",
+       "corrección",
+       "corrección",
+       "corrección",
+       "corrección"
+      ],
+      "n": 1
+     },
+     "B": {
+      "monto": 15000,
+      "anulado": false,
+      "revisar": [],
+      "hist": [
+       "anotada",
+       "corrección",
+       "anulado",
+       "restaurado",
+       "corrección",
+       "corrección",
+       "corrección",
+       "corrección"
+      ],
+      "n": 1
+     }
+    },
+    "c5": {
+     "conflicto": [
+      20000,
+      21000
+     ],
+     "resuelto": "g-dupA",
+     "quedan": [
+      {
+       "id": "g-dupA",
+       "monto": 20000,
+       "revisar": [
+        20000,
+        22000
+       ]
+      }
+     ]
+    }
+   },
+   "ms": 9381
+  },
+  {
+   "id": "INV-R6",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "R5-08 · desmarcar una compra cuyo lote se consumió ENTERO no borra su compromiso financiero (sigue contando su monto)",
+     "ok": true,
+     "detalle": {
+      "marcado": {
+       "c": {
+        "id": "cm-myhaecsl4d1q0e3d29263z2d02",
+        "monto": 1000
+       },
+       "lote": {
+        "id": "myhaecsk1t4l6q630660095k01",
+        "cantidad": 1000,
+        "unidad": "g"
+       }
+      },
+      "consumido": [
+       {
+        "id": "myhaecsk1t4l6q630660095k01",
+        "cantidad": 0,
+        "agotado": true
+       }
+      ],
+      "c": {
+       "anulado": false,
+       "monto": 1000
+      },
+      "marcadoSinPago": 1000,
+      "lote": [
+       {
+        "cantidad": 0,
+        "agotado": true,
+        "inicial": 1000
+       }
+      ],
+      "aviso": "Esa compra ya se usó: queda en tu despensa y en tus gastos. Si compras más, márcalo de nuevo y será otra compra.Entendido"
+     }
+    },
+    {
+     "nombre": "R5-08 · el historial del lote se conserva (cantidad inicial y consumos) y no aparece como disponible",
+     "ok": true,
+     "detalle": {
+      "existe": true,
+      "inicial": 1000,
+      "consumos": 1000,
+      "disponible": null
+     }
+    },
+    {
+     "nombre": "preparación: dos lotes de 1.000 g en los dos equipos",
+     "ok": true,
+     "detalle": {
+      "s0": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 10
+      },
+      "s1": {
+       "ok": true,
+       "bajadas": 10,
+       "subidas": 0
+      }
+     }
+    },
+    {
+     "nombre": "R5-11 · consumos de 300 g (A) y 400 g (B) del mismo lote, sincronizando A primero: los dos equipos terminan en 300 g",
+     "ok": true,
+     "detalle": {
+      "A": 300,
+      "B": 300
+     }
+    },
+    {
+     "nombre": "R5-11 · lo mismo sincronizando B primero: 300 g en los dos (el orden no cambia el resultado)",
+     "ok": true,
+     "detalle": {
+      "A": 300,
+      "B": 300
+     }
+    },
+    {
+     "nombre": "R5-11 · una corrección A MANO de la cantidad (500 g) empieza una base nueva: el siguiente consumo de 100 g deja 400 g (no se recalcula desde la base antigua)",
+     "ok": true,
+     "detalle": 400
+    }
+   ],
+   "actual": {
+    "marcado": {
+     "c": {
+      "id": "cm-myhaecsl4d1q0e3d29263z2d02",
+      "monto": 1000
+     },
+     "lote": {
+      "id": "myhaecsk1t4l6q630660095k01",
+      "cantidad": 1000,
+      "unidad": "g"
+     }
+    },
+    "consumido": [
+     {
+      "id": "myhaecsk1t4l6q630660095k01",
+      "cantidad": 0,
+      "agotado": true
+     }
+    ],
+    "desmarca": {
+     "c": {
+      "anulado": false,
+      "monto": 1000
+     },
+     "marcadoSinPago": 1000,
+     "lote": [
+      {
+       "cantidad": 0,
+       "agotado": true,
+       "inicial": 1000
+      }
+     ],
+     "aviso": "Esa compra ya se usó: queda en tu despensa y en tus gastos. Si compras más, márcalo de nuevo y será otra compra.Entendido"
+    },
+    "orden1": {
+     "A": 300,
+     "B": 300
+    },
+    "orden2": {
+     "A": 300,
+     "B": 300
+    }
+   },
+   "ms": 6251
+  },
+  {
+   "id": "MEN-R6",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "R5-12 · un lote que VENCE a mitad de semana cubre solo los días antes de vencer: 3 × 100 g = 300 g (no los 700 g de la semana)",
+     "ok": true,
+     "detalle": {
+      "una": 300,
+      "dos": 600
+     }
+    },
+    {
+     "nombre": "R5-12 · un lote RESERVADO entero no cubre nada del menú (0 g)",
+     "ok": true,
+     "detalle": {
+      "una": 0,
+      "dos": 0
+     }
+    },
+    {
+     "nombre": "R5-12 · un alimento usado en DOS comidas del menú: el lote (700 g) se reparte una sola vez (700 g en total, no 1.400 g)",
+     "ok": true,
+     "detalle": {
+      "una": 700,
+      "dos": 700
+     }
+    },
+    {
+     "nombre": "R5-12 (control) · lote sin vencimiento y suficiente: cubre la semana entera (700 g)",
+     "ok": true,
+     "detalle": {
+      "una": 700,
+      "dos": 1400
+     }
+    },
+    {
+     "nombre": "R5-13 · la lista aplicada por la interfaz (Compras) es EXACTAMENTE la cotización de Jumbo: total 80366 y 4 sin precio; sin forzar TIENDA_SOLO",
+     "ok": true,
+     "detalle": {
+      "fila": {
+       "i": 0,
+       "tienda": "Jumbo",
+       "compra": "80366",
+       "sinPrecio": 4
+      },
+      "lista": {
+       "total": 80366,
+       "sinPrecio": 4,
+       "tiendaSolo": null,
+       "solo": "Jumbo",
+       "texto": "solo con precios de Jumbo (el menú que elegiste; lo que no tiene precio ahí queda sin precio)"
+      }
+     }
+    },
+    {
+     "nombre": "R5-13 · tras recargar la lista sigue siendo la de esa tienda",
+     "ok": true,
+     "detalle": {
+      "antes": "80366",
+      "despues": 80366
+     }
+    }
+   ],
+   "actual": {
+    "vence": {
+     "una": 300,
+     "dos": 600
+    },
+    "res": {
+     "una": 0,
+     "dos": 0
+    },
+    "dos": {
+     "una": 700,
+     "dos": 700
+    },
+    "ctl": {
+     "una": 700,
+     "dos": 1400
+    },
+    "mt": [
+     {
+      "i": 0,
+      "tienda": "Jumbo",
+      "compra": "80366",
+      "sinPrecio": 4
+     },
+     {
+      "i": 1,
+      "tienda": "Santa Isabel",
+      "compra": "51997",
+      "sinPrecio": 16
+     },
+     {
+      "i": 2,
+      "tienda": "Unimarc",
+      "compra": "59434",
+      "sinPrecio": 25
+     },
+     {
+      "i": 3,
+      "tienda": "Alvi",
+      "compra": "31680",
+      "sinPrecio": 29
+     }
+    ],
+    "lista": {
+     "total": 80366,
+     "sinPrecio": 4,
+     "tiendaSolo": null,
+     "solo": "Jumbo",
+     "texto": "solo con precios de Jumbo (el menú que elegiste; lo que no tiene precio ahí queda sin precio)"
+    }
+   },
+   "ms": 10169
+  },
+  {
+   "id": "POR-R6",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "R5-14 · comida editada a mano con 2 porciones: la suma del reparto ≤ lo preparado; cada protegido recibe ≤ lo que necesita y lo que falta queda dicho",
+     "ok": true,
+     "detalle": {
+      "r": [
+       {
+        "n": "tú",
+        "p": 0,
+        "prot": false,
+        "falta": 0
+       },
+       {
+        "n": "Ana",
+        "p": 0.6,
+        "prot": true,
+        "falta": 0
+       },
+       {
+        "n": "Carla",
+        "p": 1,
+        "prot": true,
+        "falta": 0
+       },
+       {
+        "n": "Dani",
+        "p": 0.4,
+        "prot": true,
+        "falta": 0.6
+       }
+      ],
+      "suma": 2,
+      "alcanza": false
+     }
+    },
+    {
+     "nombre": "R5-14 · comida fijada con 1,5 porciones: la suma del reparto ≤ lo preparado; cada protegido recibe ≤ lo que necesita y lo que falta queda dicho",
+     "ok": true,
+     "detalle": {
+      "r": [
+       {
+        "n": "tú",
+        "p": 0,
+        "prot": false,
+        "falta": 0
+       },
+       {
+        "n": "Ana",
+        "p": 0.6,
+        "prot": true,
+        "falta": 0
+       },
+       {
+        "n": "Carla",
+        "p": 0.9,
+        "prot": true,
+        "falta": 0.1
+       },
+       {
+        "n": "Dani",
+        "p": 0,
+        "prot": true,
+        "falta": 1
+       }
+      ],
+      "suma": 1.5,
+      "alcanza": false
+     }
+    },
+    {
+     "nombre": "R5-14 · comida importada con porciones ilegibles: la suma del reparto ≤ lo preparado; cada protegido recibe ≤ lo que necesita y lo que falta queda dicho",
+     "ok": true,
+     "detalle": {
+      "r": [
+       {
+        "n": "tú",
+        "p": 0,
+        "prot": false,
+        "falta": 0
+       },
+       {
+        "n": "Ana",
+        "p": 0,
+        "prot": true,
+        "falta": 0.6
+       },
+       {
+        "n": "Carla",
+        "p": 0,
+        "prot": true,
+        "falta": 1
+       },
+       {
+        "n": "Dani",
+        "p": 0,
+        "prot": true,
+        "falta": 1
+       }
+      ],
+      "suma": 0,
+      "alcanza": null
+     }
+    },
+    {
+     "nombre": "R5-14 · comida normal (3,6): la suma del reparto ≤ lo preparado; cada protegido recibe ≤ lo que necesita y lo que falta queda dicho",
+     "ok": true,
+     "detalle": {
+      "r": [
+       {
+        "n": "tú",
+        "p": 1,
+        "prot": false,
+        "falta": 0
+       },
+       {
+        "n": "Ana",
+        "p": 0.6,
+        "prot": true,
+        "falta": 0
+       },
+       {
+        "n": "Carla",
+        "p": 1,
+        "prot": true,
+        "falta": 0
+       },
+       {
+        "n": "Dani",
+        "p": 1,
+        "prot": true,
+        "falta": 0
+       }
+      ],
+      "suma": 3.6,
+      "alcanza": true
+     }
+    },
+    {
+     "nombre": "R5-14 · colación (individual): solo la persona que la planificó recibe su porción; la suma = lo preparado",
+     "ok": true,
+     "detalle": {
+      "r": [
+       {
+        "n": "tú",
+        "p": 1,
+        "prot": false,
+        "falta": 0
+       },
+       {
+        "n": "Ana",
+        "p": 0,
+        "prot": true,
+        "falta": 0
+       },
+       {
+        "n": "Carla",
+        "p": 0,
+        "prot": true,
+        "falta": 0
+       },
+       {
+        "n": "Dani",
+        "p": 0,
+        "prot": true,
+        "falta": 0
+       }
+      ],
+      "suma": 1,
+      "alcanza": true
+     }
+    }
+   ],
+   "actual": {
+    "editada a mano con 2 porciones": {
+     "r": [
+      {
+       "n": "tú",
+       "p": 0,
+       "prot": false,
+       "falta": 0
+      },
+      {
+       "n": "Ana",
+       "p": 0.6,
+       "prot": true,
+       "falta": 0
+      },
+      {
+       "n": "Carla",
+       "p": 1,
+       "prot": true,
+       "falta": 0
+      },
+      {
+       "n": "Dani",
+       "p": 0.4,
+       "prot": true,
+       "falta": 0.6
+      }
+     ],
+     "suma": 2,
+     "alcanza": false
+    },
+    "fijada con 1,5 porciones": {
+     "r": [
+      {
+       "n": "tú",
+       "p": 0,
+       "prot": false,
+       "falta": 0
+      },
+      {
+       "n": "Ana",
+       "p": 0.6,
+       "prot": true,
+       "falta": 0
+      },
+      {
+       "n": "Carla",
+       "p": 0.9,
+       "prot": true,
+       "falta": 0.1
+      },
+      {
+       "n": "Dani",
+       "p": 0,
+       "prot": true,
+       "falta": 1
+      }
+     ],
+     "suma": 1.5,
+     "alcanza": false
+    },
+    "importada con porciones ilegibles": {
+     "r": [
+      {
+       "n": "tú",
+       "p": 0,
+       "prot": false,
+       "falta": 0
+      },
+      {
+       "n": "Ana",
+       "p": 0,
+       "prot": true,
+       "falta": 0.6
+      },
+      {
+       "n": "Carla",
+       "p": 0,
+       "prot": true,
+       "falta": 1
+      },
+      {
+       "n": "Dani",
+       "p": 0,
+       "prot": true,
+       "falta": 1
+      }
+     ],
+     "suma": 0,
+     "alcanza": null
+    },
+    "normal (3,6)": {
+     "r": [
+      {
+       "n": "tú",
+       "p": 1,
+       "prot": false,
+       "falta": 0
+      },
+      {
+       "n": "Ana",
+       "p": 0.6,
+       "prot": true,
+       "falta": 0
+      },
+      {
+       "n": "Carla",
+       "p": 1,
+       "prot": true,
+       "falta": 0
+      },
+      {
+       "n": "Dani",
+       "p": 1,
+       "prot": true,
+       "falta": 0
+      }
+     ],
+     "suma": 3.6,
+     "alcanza": true
+    },
+    "colacion": {
+     "r": [
+      {
+       "n": "tú",
+       "p": 1,
+       "prot": false,
+       "falta": 0
+      },
+      {
+       "n": "Ana",
+       "p": 0,
+       "prot": true,
+       "falta": 0
+      },
+      {
+       "n": "Carla",
+       "p": 0,
+       "prot": true,
+       "falta": 0
+      },
+      {
+       "n": "Dani",
+       "p": 0,
+       "prot": true,
+       "falta": 0
+      }
+     ],
+     "suma": 1,
+     "alcanza": true
+    }
+   },
+   "ms": 220
+  },
+  {
+   "id": "GRA-R6",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "R5-15 · congelar NO es duración ilimitada: sin plazo de congelador (null, 0, NaN, texto) el envase grande no «conviene»",
+     "ok": true,
+     "detalle": [
+      {
+       "v": "null",
+       "conviene": null,
+       "motivo": "no sé cuánto dura en el congelador"
+      },
+      {
+       "v": "0",
+       "conviene": null,
+       "motivo": "no sé cuánto dura en el congelador"
+      },
+      {
+       "v": "NaN",
+       "conviene": null,
+       "motivo": "no sé cuánto dura en el congelador"
+      },
+      {
+       "v": "90",
+       "conviene": null,
+       "motivo": "no sé cuánto dura en el congelador"
+      },
+      {
+       "v": "-5",
+       "conviene": null,
+       "motivo": "no sé cuánto dura en el congelador"
+      }
+     ]
+    },
+    {
+     "nombre": "R5-15 · sin congelar: vida útil 0 o consumo como TEXTO («100») no permiten recomendarlo",
+     "ok": true,
+     "detalle": {
+      "vida0": null,
+      "consumoTexto": null
+     }
+    },
+    {
+     "nombre": "R5-15 (control) · con plazo de congelador conocido (90 días) sí conviene",
+     "ok": true,
+     "detalle": true
+    },
+    {
+     "nombre": "control: carne molida (congelador 3–4 meses según la tabla FDA de la app), consumo anotado, espacio y presupuesto → se recomienda",
+     "ok": true,
+     "detalle": "si"
+    },
+    {
+     "nombre": "R5-15 · pan SIN plazo de congelador en la tabla: el envase grande no se recomienda",
+     "ok": true,
+     "detalle": "no_confirmado"
+    },
+    {
+     "nombre": "R5-15 · fecha del precio INVÁLIDA (2027-02-30): el envase grande no se recomienda",
+     "ok": true,
+     "detalle": null
+    },
+    {
+     "nombre": "R5-15 · fecha del precio FUTURA (2027-06-01): el envase grande no se recomienda",
+     "ok": true,
+     "detalle": null
+    },
+    {
+     "nombre": "R5-15 · consumo anotado ambiguo («100abc»): el envase grande no se recomienda",
+     "ok": true,
+     "detalle": "no_confirmado"
+    },
+    {
+     "nombre": "R5-15 · consumo anotado booleano (true): el envase grande no se recomienda",
+     "ok": true,
+     "detalle": "no_confirmado"
+    }
+   ],
+   "actual": {
+    "f3": [
+     {
+      "v": "null",
+      "conviene": null,
+      "motivo": "no sé cuánto dura en el congelador"
+     },
+     {
+      "v": "0",
+      "conviene": null,
+      "motivo": "no sé cuánto dura en el congelador"
+     },
+     {
+      "v": "NaN",
+      "conviene": null,
+      "motivo": "no sé cuánto dura en el congelador"
+     },
+     {
+      "v": "90",
+      "conviene": null,
+      "motivo": "no sé cuánto dura en el congelador"
+     },
+     {
+      "v": "-5",
+      "conviene": null,
+      "motivo": "no sé cuánto dura en el congelador"
+     }
+    ],
+    "f3b": {
+     "vida0": null,
+     "consumoTexto": null
+    },
+    "control": "si",
+    "pan SIN plazo de congelador en la tabla": "no_confirmado",
+    "fecha del precio INVÁLIDA (2027-02-30)": null,
+    "fecha del precio FUTURA (2027-06-01)": null,
+    "consumo anotado ambiguo («100abc»)": "no_confirmado",
+    "consumo anotado booleano (true)": "no_confirmado"
+   },
+   "ms": 390
+  },
+  {
+   "id": "FEC-R6",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "R5-16 · equipo en UTC, cambios de hora de Chile 2027: la fecha de la app (Santiago) y su lunes coinciden con Intl de Node en los 6 instantes",
+     "ok": true,
+     "detalle": [
+      {
+       "t": "2027-04-04T02:30:00Z",
+       "app": {
+        "hoy": "2027-04-03",
+        "lunes": "2027-03-29"
+       },
+       "esperado": {
+        "hoy": "2027-04-03",
+        "lunes": "2027-03-29"
+       }
+      },
+      {
+       "t": "2027-04-04T03:30:00Z",
+       "app": {
+        "hoy": "2027-04-03",
+        "lunes": "2027-03-29"
+       },
+       "esperado": {
+        "hoy": "2027-04-03",
+        "lunes": "2027-03-29"
+       }
+      },
+      {
+       "t": "2027-04-04T04:30:00Z",
+       "app": {
+        "hoy": "2027-04-04",
+        "lunes": "2027-03-29"
+       },
+       "esperado": {
+        "hoy": "2027-04-04",
+        "lunes": "2027-03-29"
+       }
+      },
+      {
+       "t": "2027-09-05T03:30:00Z",
+       "app": {
+        "hoy": "2027-09-04",
+        "lunes": "2027-08-30"
+       },
+       "esperado": {
+        "hoy": "2027-09-04",
+        "lunes": "2027-08-30"
+       }
+      },
+      {
+       "t": "2027-09-05T04:30:00Z",
+       "app": {
+        "hoy": "2027-09-05",
+        "lunes": "2027-08-30"
+       },
+       "esperado": {
+        "hoy": "2027-09-05",
+        "lunes": "2027-08-30"
+       }
+      },
+      {
+       "t": "2027-09-05T05:30:00Z",
+       "app": {
+        "hoy": "2027-09-05",
+        "lunes": "2027-08-30"
+       },
+       "esperado": {
+        "hoy": "2027-09-05",
+        "lunes": "2027-08-30"
+       }
+      }
+     ]
+    },
+    {
+     "nombre": "R5-16 · sumar días cruzando el cambio de hora (abr y sep) da la fecha civil correcta (esperado calculado en UTC puro)",
+     "ok": true,
+     "detalle": [
+      "2027-04-04",
+      "2027-09-05",
+      "2027-05-01",
+      "2027-09-06",
+      "2027-04-04"
+     ]
+    },
+    {
+     "nombre": "R5-16 · marcar una compra el sábado 3 abr 23:30 (Chile) la deja con fecha contable 2027-04-03 y en la semana del 29 mar; meses después sigue igual",
+     "ok": true,
+     "detalle": {
+      "a": "2027-04-03",
+      "b": {
+       "fecha": "2027-04-03",
+       "lunes": "2027-03-29",
+       "cuentaAbril": 20000,
+       "cuentaJunio": 0,
+       "hoy": "2027-06-15"
+      }
+     }
+    },
+    {
+     "nombre": "R5-16 · presupuesto mensual de abril (30 días) y marzo (31): días civiles del mes correctos",
+     "ok": true,
+     "detalle": [
+      {
+       "ini": "2027-04-01",
+       "fin": "2027-04-30",
+       "dias": 30
+      },
+      {
+       "ini": "2027-03-01",
+       "fin": "2027-03-31",
+       "dias": 31
+      },
+      {
+       "ini": "2027-09-01",
+       "fin": "2027-09-30",
+       "dias": 30
+      }
+     ]
+    }
+   ],
+   "actual": {
+    "inst": [
+     {
+      "t": "2027-04-04T02:30:00Z",
+      "app": {
+       "hoy": "2027-04-03",
+       "lunes": "2027-03-29"
+      },
+      "esperado": {
+       "hoy": "2027-04-03",
+       "lunes": "2027-03-29"
+      }
+     },
+     {
+      "t": "2027-04-04T03:30:00Z",
+      "app": {
+       "hoy": "2027-04-03",
+       "lunes": "2027-03-29"
+      },
+      "esperado": {
+       "hoy": "2027-04-03",
+       "lunes": "2027-03-29"
+      }
+     },
+     {
+      "t": "2027-04-04T04:30:00Z",
+      "app": {
+       "hoy": "2027-04-04",
+       "lunes": "2027-03-29"
+      },
+      "esperado": {
+       "hoy": "2027-04-04",
+       "lunes": "2027-03-29"
+      }
+     },
+     {
+      "t": "2027-09-05T03:30:00Z",
+      "app": {
+       "hoy": "2027-09-04",
+       "lunes": "2027-08-30"
+      },
+      "esperado": {
+       "hoy": "2027-09-04",
+       "lunes": "2027-08-30"
+      }
+     },
+     {
+      "t": "2027-09-05T04:30:00Z",
+      "app": {
+       "hoy": "2027-09-05",
+       "lunes": "2027-08-30"
+      },
+      "esperado": {
+       "hoy": "2027-09-05",
+       "lunes": "2027-08-30"
+      }
+     },
+     {
+      "t": "2027-09-05T05:30:00Z",
+      "app": {
+       "hoy": "2027-09-05",
+       "lunes": "2027-08-30"
+      },
+      "esperado": {
+       "hoy": "2027-09-05",
+       "lunes": "2027-08-30"
+      }
+     }
+    ],
+    "suma": [
+     "2027-04-04",
+     "2027-09-05",
+     "2027-05-01",
+     "2027-09-06",
+     "2027-04-04"
+    ],
+    "contable": {
+     "a": "2027-04-03",
+     "b": {
+      "fecha": "2027-04-03",
+      "lunes": "2027-03-29",
+      "cuentaAbril": 20000,
+      "cuentaJunio": 0,
+      "hoy": "2027-06-15"
+     }
+    },
+    "mes": [
+     {
+      "ini": "2027-04-01",
+      "fin": "2027-04-30",
+      "dias": 30
+     },
+     {
+      "ini": "2027-03-01",
+      "fin": "2027-03-31",
+      "dias": 31
+     },
+     {
+      "ini": "2027-09-01",
+      "fin": "2027-09-30",
+      "dias": 30
+     }
+    ]
+   },
+   "ms": 2491
+  },
+  {
+   "id": "A11Y-R6",
+   "status": "BLOCKED",
+   "checks": [
+    {
+     "nombre": "zoom 400 % (1280 px → 320 px CSS, densidad 4): ninguna de las 6 vistas principales necesita desplazamiento lateral",
+     "ok": true,
+     "detalle": []
+    },
+    {
+     "nombre": "zoom 200 % (1280 px → 640 px CSS, densidad 2): ninguna de las 6 vistas principales necesita desplazamiento lateral",
+     "ok": true,
+     "detalle": []
+    },
+    {
+     "nombre": "zoom con Ctrl + en un navegador con ventana (no automatizable sin interfaz)",
+     "ok": null,
+     "detalle": "NOT_RUN: Chromium sin interfaz no tiene el zoom de la ventana; se usó el equivalente (ancho CSS y densidad)"
+    },
+    {
+     "nombre": "teclado completo: en las 6 vistas, Tab alcanza TODOS los controles visibles (botones, enlaces, campos)",
+     "ok": true,
+     "detalle": [
+      {
+       "v": "hoy",
+       "total": 15,
+       "alcanzados": 15,
+       "no": []
+      },
+      {
+       "v": "semana",
+       "total": 30,
+       "alcanzados": 30,
+       "no": []
+      },
+      {
+       "v": "compras",
+       "total": 14,
+       "alcanzados": 14,
+       "no": []
+      },
+      {
+       "v": "presupuesto",
+       "total": 15,
+       "alcanzados": 15,
+       "no": []
+      },
+      {
+       "v": "perfil",
+       "total": 130,
+       "alcanzados": 130,
+       "no": []
+      },
+      {
+       "v": "despensa",
+       "total": 10,
+       "alcanzados": 10,
+       "no": []
+      }
+     ]
+    },
+    {
+     "nombre": "foco visible: cada control enfocado con Tab muestra un contorno o sombra (estilo calculado del navegador)",
+     "ok": true,
+     "detalle": [
+      {
+       "v": "hoy",
+       "n": 0,
+       "ej": []
+      },
+      {
+       "v": "semana",
+       "n": 0,
+       "ej": []
+      },
+      {
+       "v": "compras",
+       "n": 0,
+       "ej": []
+      },
+      {
+       "v": "presupuesto",
+       "n": 0,
+       "ej": []
+      },
+      {
+       "v": "perfil",
+       "n": 0,
+       "ej": []
+      },
+      {
+       "v": "despensa",
+       "n": 0,
+       "ej": []
+      }
+     ]
+    },
+    {
+     "nombre": "árbol de accesibilidad (Chromium, CDP): ningún control sin nombre accesible y hay región principal y navegación en las 6 vistas",
+     "ok": true,
+     "detalle": [
+      {
+       "v": "hoy",
+       "sinNombre": 0,
+       "ejemplos": [],
+       "main": true,
+       "nav": true
+      },
+      {
+       "v": "semana",
+       "sinNombre": 0,
+       "ejemplos": [],
+       "main": true,
+       "nav": true
+      },
+      {
+       "v": "compras",
+       "sinNombre": 0,
+       "ejemplos": [],
+       "main": true,
+       "nav": true
+      },
+      {
+       "v": "presupuesto",
+       "sinNombre": 0,
+       "ejemplos": [],
+       "main": true,
+       "nav": true
+      },
+      {
+       "v": "perfil",
+       "sinNombre": 0,
+       "ejemplos": [],
+       "main": true,
+       "nav": true
+      },
+      {
+       "v": "despensa",
+       "sinNombre": 0,
+       "ejemplos": [],
+       "main": true,
+       "nav": true
+      }
+     ]
+    },
+    {
+     "nombre": "Android Chrome EMULADO (Pixel 7, táctil, densidad 2,6): sin desplazamiento lateral en las 6 vistas (emulación, no un teléfono real)",
+     "ok": true,
+     "detalle": {
+      "malos": [],
+      "errores": []
+     }
+    },
+    {
+     "nombre": "Safari de iPhone (WebKit)",
+     "ok": null,
+     "detalle": "BLOCKED: WebKit no está instalado en este entorno (solo Chromium)"
+    },
+    {
+     "nombre": "lector de pantalla real (VoiceOver / TalkBack / NVDA) y teléfonos reales",
+     "ok": null,
+     "detalle": "BLOCKED: no hay lector de pantalla ni dispositivos reales en este entorno"
+    }
+   ],
+   "actual": {
+    "teclado": [
+     {
+      "v": "hoy",
+      "total": 15,
+      "alcanzados": 15,
+      "noAlcanzados": [],
+      "sinFocoVisible": [],
+      "nSinFoco": 0
+     },
+     {
+      "v": "semana",
+      "total": 30,
+      "alcanzados": 30,
+      "noAlcanzados": [],
+      "sinFocoVisible": [],
+      "nSinFoco": 0
+     },
+     {
+      "v": "compras",
+      "total": 14,
+      "alcanzados": 14,
+      "noAlcanzados": [],
+      "sinFocoVisible": [],
+      "nSinFoco": 0
+     },
+     {
+      "v": "presupuesto",
+      "total": 15,
+      "alcanzados": 15,
+      "noAlcanzados": [],
+      "sinFocoVisible": [],
+      "nSinFoco": 0
+     },
+     {
+      "v": "perfil",
+      "total": 130,
+      "alcanzados": 130,
+      "noAlcanzados": [],
+      "sinFocoVisible": [],
+      "nSinFoco": 0
+     },
+     {
+      "v": "despensa",
+      "total": 10,
+      "alcanzados": 10,
+      "noAlcanzados": [],
+      "sinFocoVisible": [],
+      "nSinFoco": 0
+     }
+    ],
+    "arbol": [
+     {
+      "v": "hoy",
+      "sinNombre": 0,
+      "ejemplos": [],
+      "main": true,
+      "nav": true
+     },
+     {
+      "v": "semana",
+      "sinNombre": 0,
+      "ejemplos": [],
+      "main": true,
+      "nav": true
+     },
+     {
+      "v": "compras",
+      "sinNombre": 0,
+      "ejemplos": [],
+      "main": true,
+      "nav": true
+     },
+     {
+      "v": "presupuesto",
+      "sinNombre": 0,
+      "ejemplos": [],
+      "main": true,
+      "nav": true
+     },
+     {
+      "v": "perfil",
+      "sinNombre": 0,
+      "ejemplos": [],
+      "main": true,
+      "nav": true
+     },
+     {
+      "v": "despensa",
+      "sinNombre": 0,
+      "ejemplos": [],
+      "main": true,
+      "nav": true
+     }
+    ]
+   },
+   "ms": 2582
+  },
+  {
+   "id": "IND-R6",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "nutrición: kcal y proteína por día calculadas en Node (140 g × 360/100 = 504 kcal; 16.8 g) = las de la app",
+     "ok": true,
+     "detalle": {
+      "app": [
+       {
+        "k": 503.99999999999994,
+        "p": 16.799999999999997
+       },
+       {
+        "k": 503.99999999999994,
+        "p": 16.799999999999997
+       },
+       {
+        "k": 503.99999999999994,
+        "p": 16.799999999999997
+       },
+       {
+        "k": 503.99999999999994,
+        "p": 16.799999999999997
+       },
+       {
+        "k": 503.99999999999994,
+        "p": 16.799999999999997
+       },
+       {
+        "k": 503.99999999999994,
+        "p": 16.799999999999997
+       },
+       {
+        "k": 503.99999999999994,
+        "p": 16.799999999999997
+       }
+      ],
+      "node": [
+       {
+        "k": 504,
+        "p": 16.8
+       },
+       {
+        "k": 504,
+        "p": 16.8
+       },
+       {
+        "k": 504,
+        "p": 16.8
+       },
+       {
+        "k": 504,
+        "p": 16.8
+       },
+       {
+        "k": 504,
+        "p": 16.8
+       },
+       {
+        "k": 504,
+        "p": 16.8
+       },
+       {
+        "k": 504,
+        "p": 16.8
+       }
+      ]
+     }
+    },
+    {
+     "nombre": "dinero: pagado de la semana = 17000 (sin el anulado ni el de otra semana) y compra pendiente = 1 envase × 20000 = 20000, calculados en Node = lo que muestra Compras (desglose)",
+     "ok": true,
+     "detalle": {
+      "app": {
+       "pagado": 17000,
+       "pendiente": 20000
+      },
+      "node": {
+       "pagado": 17000,
+       "pendiente": 20000
+      }
+     }
+    },
+    {
+     "nombre": "inventario: lote de 1.000 g − 300 g − 400 g = 300 g (Node) = lo que queda en la despensa de la app",
+     "ok": true,
+     "detalle": {
+      "app": 300,
+      "node": 300
+     }
+    }
+   ],
+   "actual": {
+    "nut": {
+     "app": [
+      {
+       "k": 503.99999999999994,
+       "p": 16.799999999999997
+      },
+      {
+       "k": 503.99999999999994,
+       "p": 16.799999999999997
+      },
+      {
+       "k": 503.99999999999994,
+       "p": 16.799999999999997
+      },
+      {
+       "k": 503.99999999999994,
+       "p": 16.799999999999997
+      },
+      {
+       "k": 503.99999999999994,
+       "p": 16.799999999999997
+      },
+      {
+       "k": 503.99999999999994,
+       "p": 16.799999999999997
+      },
+      {
+       "k": 503.99999999999994,
+       "p": 16.799999999999997
+      }
+     ],
+     "node": [
+      {
+       "k": 504,
+       "p": 16.8
+      },
+      {
+       "k": 504,
+       "p": 16.8
+      },
+      {
+       "k": 504,
+       "p": 16.8
+      },
+      {
+       "k": 504,
+       "p": 16.8
+      },
+      {
+       "k": 504,
+       "p": 16.8
+      },
+      {
+       "k": 504,
+       "p": 16.8
+      },
+      {
+       "k": 504,
+       "p": 16.8
+      }
+     ]
+    },
+    "din": {
+     "app": {
+      "pagado": 17000,
+      "pendiente": 20000
+     },
+     "node": {
+      "pagado": 17000,
+      "pendiente": 20000
+     }
+    },
+    "inv": {
+     "app": 300,
+     "node": 300
+    }
+   },
+   "ms": 271
+  }
+ ]
+}

@@ -1,0 +1,1277 @@
+{
+ "ronda": 8,
+ "auditoria": "7.ª auditoría independiente del PR #4 (b8e3b22 + 44ba7bd), R7-01 a R7-24 y R6 reabiertos",
+ "app": "app",
+ "app_es_repo": true,
+ "html_sha256": "5224d679ef54ba4505053f6f2ff41c9f69a96f7bfc0cdc492eb74f1c158216e9",
+ "html_bytes": 1385611,
+ "sw_sha256": "f0abc8833e07239bb1445cc36f18d958d841ef38248ea70060d4898febace3c0",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "5224d679ef54ba4505053f6f2ff41c9f69a96f7bfc0cdc492eb74f1c158216e9"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  }
+ ],
+ "commit_repo": "c2a8c35398c3034036b5dfef588f1a9c7db5dd93",
+ "html_igual_a_commit": false,
+ "worker": {
+  "archivo": "worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "3f97bcfa27cf5ea37f4ca6b25fe8a12424d301fa"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda8.mjs",
+   "sha256": "6d54bb8bb6635ec3dcf5241bb18b8d28a0b5b8621768d6b73baa4134adc655fd"
+  },
+  {
+   "archivo": "qa/fase3/r8/01_perfiles.mjs",
+   "sha256": "f623fa1dbd3a37e6612e31855c214266009c576f03aa42557b4ef389650cc9c5"
+  },
+  {
+   "archivo": "qa/fase3/r8/02_alimentos.mjs",
+   "sha256": "6d7b6cf02830b461e78a9a584cd80b2edaf4ef0051523c1b4b797d73fed0f76d"
+  },
+  {
+   "archivo": "qa/fase3/r8/03_cuentas.mjs",
+   "sha256": "3b255578ff32f0562b492642aad26cb016d0bec862125900b6658c35d2ea329f"
+  },
+  {
+   "archivo": "qa/fase3/r8/04_versiones.mjs",
+   "sha256": "4273d325ea6de1bf5fa1178f9695bb27571072869651451ec73854edbe261e7e"
+  },
+  {
+   "archivo": "qa/fase3/r8/05_borrados.mjs",
+   "sha256": "721317636834654dfcab0afcc6d1e4475de4b17e965efe24a26400be80a532aa"
+  },
+  {
+   "archivo": "qa/fase3/r8/06_cuarentena.mjs",
+   "sha256": "495386401874d0631491efad6a40de6dbeafcfd148a349548c97a9b33106b55e"
+  },
+  {
+   "archivo": "qa/fase3/r8/07_finanzas.mjs",
+   "sha256": "36836b704156f3e88005f0b9cda83cb598a6769469e220899fec482c2e416f40"
+  },
+  {
+   "archivo": "qa/fase3/r8/08_precios_boletas.mjs",
+   "sha256": "f51d216c29df8343ffab9378871e149808d02ee8b9b7967c135f411e512b19e4"
+  },
+  {
+   "archivo": "qa/fase3/r8/09_inventario.mjs",
+   "sha256": "696c06ed3fdef9f10971fbaf93d0e645e30cf4e1a1125320398058d2029c612a"
+  },
+  {
+   "archivo": "qa/fase3/r8/10_integracion.mjs",
+   "sha256": "36dddec4c15c19961d95325e41f0005bfa009ff612d811b8f8777367f2728ffb"
+  },
+  {
+   "archivo": "qa/fase3/r8/11_integridad.mjs",
+   "sha256": "5f4348e4f26506c7cb522d931210f33302f32b64a48368bf270fdc7ad18b326e"
+  },
+  {
+   "archivo": "qa/fase3/r8/12_copia.mjs",
+   "sha256": "6add92c9554d43497df19241e6032a0b127e04de8c29f69ecc84cc7072ea847a"
+  },
+  {
+   "archivo": "qa/fase3/r8/13_esquemas.mjs",
+   "sha256": "fa7e4f8706f3efcce2ad068f975623cf888bcf0858196c257a1b7ccc7ce7e13d"
+  },
+  {
+   "archivo": "qa/fase3/r8/14_a11y.mjs",
+   "sha256": "6dc2cb6b8b9dd1f39fb021a83dc357f57b5bc149e19067dd55613a86b038abe7"
+  },
+  {
+   "archivo": "qa/fase3/r8/15_simulaciones.mjs",
+   "sha256": "5cc530baa2a7c7cc00431fd71840039dc0df41303e73a348d21b05959a0a6670"
+  },
+  {
+   "archivo": "qa/fase3/r8/16_propiedades.mjs",
+   "sha256": "3d42b114b1c798149a4521357be01d156c27204ed97f3dd6a0399400fc9b9234"
+  },
+  {
+   "archivo": "qa/fase3/r8/17_recorridos.mjs",
+   "sha256": "b4b63a911f9ad6a3816a4ad931e26f1bb07d7716d911764b4694c9c806581746"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5796",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2027-01-01T22:23:29.413Z",
+  "fin": "2027-01-01T22:23:57.780Z"
+ },
+ "resumen": {
+  "AUSENTE": 1
+ },
+ "comprobaciones": {
+  "total": 8,
+  "AUSENTE": 1,
+  "PASS": 6,
+  "NO_APLICA": 1
+ },
+ "grupos": [
+  {
+   "id": "REC-R8",
+   "status": "AUSENTE",
+   "checks": [
+    {
+     "nombre": "recorrido 1 · paso «registra ingresos disponibles»: la app no tiene registro de ingresos; no se agrega (prohibido añadir funcionalidades en esta ronda)",
+     "ok": null,
+     "detalle": "AUSENTE: no existe la función de ingresos",
+     "clase": "AUSENTE"
+    },
+    {
+     "nombre": "recorrido 1 · adulto con presupuesto MENSUAL: define presupuesto y reserva del mes → planifica → consulta precios → registra una compra → modifica una receta → comprueba el saldo (con recarga) → cambia de mes",
+     "ok": true,
+     "detalle": {
+      "fallan": [],
+      "ausentes": [],
+      "pasos": [
+       {
+        "nombre": "define presupuesto y reserva del mes",
+        "ok": true,
+        "det": {
+         "max": 19530,
+         "esperado": 19530,
+         "rs": 0
+        }
+       },
+       {
+        "nombre": "planifica: 7 almuerzos × 140 g = 980 g → 1 envase de 1 kg a $5.000 pendiente",
+        "ok": true,
+        "det": {
+         "pend": 5000
+        }
+       },
+       {
+        "nombre": "consulta precios: la opción de compra para 980 g cuesta $5.000",
+        "ok": true,
+        "det": [
+         {
+          "t": "Feria (prom. Temuco)",
+          "c": 5000
+         }
+        ]
+       },
+       {
+        "nombre": "registra una compra (boleta $4.800): pagado 4.800 + pendiente 5.000 = 9.800 → saldo 19.530 − 9.800 = 9.730, exacto",
+        "ok": true,
+        "det": {
+         "pag": 4800,
+         "pend": 5000,
+         "saldo": 9730,
+         "estado": "dentro"
+        }
+       },
+       {
+        "nombre": "modifica la receta (140 → 300 g): 2.100 g → 3 envases = $15.000 pendiente → 19.800 > 19.530: excede en 270",
+        "ok": true,
+        "det": {
+         "pend": 15000,
+         "estado": "excede",
+         "exceso": 270
+        }
+       },
+       {
+        "nombre": "comprueba el saldo después de recargar: mismos valores (pagado 4.800, pendiente 15.000, excede 270)",
+        "ok": true,
+        "det": {
+         "pag": 4800,
+         "pend": 15000,
+         "exceso": 270
+        }
+       },
+       {
+        "nombre": "cambia de mes (lunes 1-feb): el máximo es el de febrero (19.600, sin reserva), la boleta de enero NO cuenta en esta semana pero sigue en el historial",
+        "ok": true,
+        "det": {
+         "max": 19600,
+         "pag": 0
+        }
+       }
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "recorrido 2 · hogar con ALERGIAS: restricciones individuales → selecciona recetas → revisa etiquetas (trazas) → compara supermercados → intenta sustituir → sincroniza a otro equipo → corrige una composición en conflicto",
+     "ok": true,
+     "detalle": {
+      "fallan": [],
+      "ausentes": [],
+      "pasos": [
+       {
+        "nombre": "restricciones individuales + selección de recetas: solo «Arroz» es apta (leche del titular, maní de Ana, trazas de maní en las galletas)",
+        "ok": true,
+        "det": {
+         "qa-j2-r1": true,
+         "qa-j2-r2": false,
+         "qa-j2-r3": false,
+         "qa-j2-r4": false
+        }
+       },
+       {
+        "nombre": "compara supermercados: para 1 kg de arroz aparecen Feria $1.500 y Jumbo $1.990, ordenadas de la más barata a la más cara",
+        "ok": true,
+        "det": [
+         {
+          "t": "Feria (prom. Temuco)",
+          "c": 1500
+         },
+         {
+          "t": "Jumbo",
+          "c": 1990
+         }
+        ]
+       },
+       {
+        "nombre": "intenta sustituir el arroz: ninguna alternativa propuesta tiene maní ni trazas de maní",
+        "ok": true,
+        "det": [
+         "qa-j2-avena"
+        ]
+       },
+       {
+        "nombre": "sincroniza al otro equipo: B tiene las restricciones de los dos integrantes y la misma selección",
+        "ok": true,
+        "det": {
+         "r": {
+          "qa-j2-r1": true,
+          "qa-j2-r2": false,
+          "qa-j2-r3": false,
+          "qa-j2-r4": false
+         },
+         "al": [
+          "leche",
+          "maní"
+         ]
+        }
+       },
+       {
+        "nombre": "composición en conflicto (A anota trazas de maní a la avena, B cambia sus calorías a la vez): en los dos equipos la avena queda incompatible para maní (seguridad, no el último que escribió)",
+        "ok": true,
+        "det": {
+         "A": false,
+         "B": false
+        }
+       }
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "recorrido 3 · hogar con PROTEGIDOS (niño de 8, adulta embarazada): comidas compartidas → porciones individuales → cambios de perfil → plan guardado → importación → recarga → sincronización; sin metas indebidas ni restricciones perdidas",
+     "ok": true,
+     "detalle": {
+      "fallan": [],
+      "ausentes": [],
+      "pasos": [
+       {
+        "nombre": "comidas compartidas y porciones individuales: 2,6 porciones → Tomi 0,6 y Sofía 1 completas (protegidos primero), el titular 1",
+        "ok": true,
+        "det": {
+         "prot": [
+          "m-sofi",
+          "m-tomi"
+         ],
+         "al": [
+          "huevo"
+         ],
+         "metas": 2294.53125,
+         "seguro": false,
+         "rep": [
+          {
+           "id": "m-yo",
+           "porcion": 1,
+           "falta": null
+          },
+          {
+           "id": "m-tomi",
+           "porcion": 0.6,
+           "falta": null
+          },
+          {
+           "id": "m-sofi",
+           "porcion": 1,
+           "falta": null
+          }
+         ]
+        }
+       },
+       {
+        "nombre": "cambios de perfil: Tomi cumple 9 y el titular cambia el presupuesto → siguen protegidos; el titular adulto conserva metas; nadie protegido recibe metas automáticas",
+        "ok": true,
+        "det": {
+         "pr": [
+          "m-sofi",
+          "m-tomi"
+         ],
+         "kcal": 2294.53125
+        }
+       },
+       {
+        "nombre": "plan guardado: se guarda la semana; luego Tomi agrega alergia a «trigo»; usar la semana guardada con una receta de pan NO la pone en el plan",
+        "ok": true,
+        "det": {
+         "boton": true,
+         "panEnPlan": false,
+         "comidas": 6
+        }
+       },
+       {
+        "nombre": "importación de un respaldo antiguo sin alergias: Tomi conserva huevo y trigo; Sofía (embarazo) no desaparece como protegida",
+        "ok": true,
+        "det": {
+         "prot": [
+          "m-sofi",
+          "m-tomi"
+         ],
+         "al": [
+          "huevo",
+          "trigo"
+         ],
+         "metas": 2294.53125,
+         "seguro": false,
+         "rep": [
+          {
+           "id": "m-yo",
+           "porcion": 1,
+           "falta": null
+          },
+          {
+           "id": "m-tomi",
+           "porcion": 0.6,
+           "falta": null
+          },
+          {
+           "id": "m-sofi",
+           "porcion": 1,
+           "falta": null
+          }
+         ]
+        }
+       },
+       {
+        "nombre": "recarga: lo mismo",
+        "ok": true,
+        "det": {
+         "prot": [
+          "m-sofi",
+          "m-tomi"
+         ],
+         "al": [
+          "huevo",
+          "trigo"
+         ],
+         "metas": 2294.53125,
+         "seguro": false,
+         "rep": [
+          {
+           "id": "m-yo",
+           "porcion": 1,
+           "falta": null
+          },
+          {
+           "id": "m-tomi",
+           "porcion": 0.6,
+           "falta": null
+          },
+          {
+           "id": "m-sofi",
+           "porcion": 1,
+           "falta": null
+          }
+         ]
+        }
+       },
+       {
+        "nombre": "sincronización: el otro equipo tiene los dos protegidos y las alergias huevo + trigo",
+        "ok": true,
+        "det": {
+         "prot": [
+          "m-sofi",
+          "m-tomi"
+         ],
+         "al": [
+          "huevo",
+          "trigo"
+         ],
+         "metas": 2294.53125,
+         "seguro": false,
+         "rep": [
+          {
+           "id": "m-yo",
+           "porcion": 1,
+           "falta": null
+          },
+          {
+           "id": "m-tomi",
+           "porcion": 0.6,
+           "falta": null
+          },
+          {
+           "id": "m-sofi",
+           "porcion": 1,
+           "falta": null
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "recorrido 4 · CONGELADOR e inventario: compra anticipada → lotes con fechas distintas → reservas → consumo parcial → corrección de cantidad → consumo en otro equipo → agotamiento → revisión de un conflicto",
+     "ok": true,
+     "detalle": {
+      "fallan": [],
+      "ausentes": [],
+      "pasos": [
+       {
+        "nombre": "compra anticipada y lotes con fechas distintas: el lunes solo sirve el lote A (500 g); el sábado (A vencido) solo el lote B, que ya llegó (400 g)",
+        "ok": true,
+        "det": {
+         "lu": 500,
+         "sa": 400
+        }
+       },
+       {
+        "nombre": "reservas: con 300 g del lote A reservados, cocinar 400 g usa solo 200 g de A (lo reservado no se toca)",
+        "ok": true,
+        "det": {
+         "quedaA": 300,
+         "r": [
+          "200 g de Pollo QA j4"
+         ]
+        }
+       },
+       {
+        "nombre": "consumo parcial en A (100 g) y en B (50 g) del mismo lote, sin verse: al sincronizar quedan 150 g menos en los dos (300 → 150), cada consumo una vez",
+        "ok": true,
+        "det": {
+         "A": {
+          "c": 150,
+          "n": 3
+         },
+         "B": {
+          "c": 150,
+          "n": 3
+         }
+        }
+       },
+       {
+        "nombre": "corrección de cantidad en A (lote B: 400 → 350) y consumo de 30 g en B a la vez: gana la corrección MÁS el consumo de B → 320 en los dos",
+        "ok": true,
+        "det": {
+         "A": 320,
+         "B": 320
+        }
+       },
+       {
+        "nombre": "agotamiento: consumir los 150 g restantes del lote A deja 0 y «agotado», en los dos equipos",
+        "ok": true,
+        "det": {
+         "A": {
+          "c": 0,
+          "ag": true
+         },
+         "B": {
+          "c": 0,
+          "ag": true
+         }
+        }
+       },
+       {
+        "nombre": "conflicto: A y B corrigen el lote B a la vez con cantidades distintas (300 / 280): no se elige solo; queda «por revisar» con las dos cantidades y no cuenta como stock confirmado",
+        "ok": true,
+        "det": {
+         "A": {
+          "rev": [
+           280,
+           300
+          ],
+          "usa": 0
+         },
+         "B": {
+          "rev": [
+           280,
+           300
+          ],
+          "usa": 0
+         }
+        }
+       }
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "recorrido 5 · BOLETAS: compra estimada → precio pagado distinto → pago parcial → compromiso pendiente → boleta duplicada → corrección → anulación → restauración → cambio de mes",
+     "ok": true,
+     "detalle": {
+      "fallan": [],
+      "ausentes": [],
+      "pasos": [
+       {
+        "nombre": "compra estimada: 1 envase de $5.000 pendiente; saldo 25.000",
+        "ok": true,
+        "det": {
+         "estado": "dentro",
+         "exacto": true,
+         "pag": 0,
+         "pend": 5000,
+         "saldo": 25000,
+         "exceso": 0,
+         "max": 30000
+        }
+       },
+       {
+        "nombre": "precio pagado distinto: lo marco comprado (compromiso $5.000) y la boleta dice $5.600 → pagado 5.600, pendiente 0, saldo 24.400; queda anotada la diferencia +600",
+        "ok": true,
+        "det": {
+         "f": {
+          "estado": "dentro",
+          "exacto": true,
+          "pag": 5600,
+          "pend": 0,
+          "saldo": 24400,
+          "exceso": 0,
+          "max": 30000
+         },
+         "e": "pagado"
+        }
+       },
+       {
+        "nombre": "pago parcial + compromiso pendiente: otro producto marcado ($8.000) con un pago de $3.000 → el compromiso queda «parcial» y sigue contando lo que falta (5.000): saldo 30.000 − 5.600 − 3.000 − 5.000 = 16.400",
+        "ok": true,
+        "det": {
+         "e": "parcial",
+         "f": {
+          "estado": "dentro",
+          "exacto": true,
+          "pag": 8600,
+          "pend": 0,
+          "saldo": 16400,
+          "exceso": 0,
+          "max": 30000
+         }
+        }
+       },
+       {
+        "nombre": "boleta duplicada (la misma boleta otra vez): no se suma; queda anotada como repetida",
+        "ok": true,
+        "det": {
+         "ok": false,
+         "f": {
+          "estado": "dentro",
+          "exacto": true,
+          "pag": 8600,
+          "pend": 0,
+          "saldo": 16400,
+          "exceso": 0,
+          "max": 30000
+         }
+        }
+       },
+       {
+        "nombre": "corrección: la boleta era $5.400 → pagado baja 200, saldo 16.600; el historial guarda la corrección",
+        "ok": true,
+        "det": {
+         "f": {
+          "estado": "dentro",
+          "exacto": true,
+          "pag": 8400,
+          "pend": 0,
+          "saldo": 16600,
+          "exceso": 0,
+          "max": 30000
+         },
+         "monto": 5400
+        }
+       },
+       {
+        "nombre": "anulación: la boleta deja de contar; su compromiso de $5.000 vuelve a contar como por revisar → no «dentro» exacto",
+        "ok": true,
+        "det": {
+         "estado": "incompleta",
+         "exacto": false,
+         "pag": 3000,
+         "pend": 0,
+         "saldo": 17000,
+         "exceso": 0,
+         "max": 30000
+        }
+       },
+       {
+        "nombre": "restauración (después de recargar), dos veces: vuelve a contar UNA vez → saldo 16.600 de nuevo",
+        "ok": true,
+        "det": {
+         "a": true,
+         "b": false,
+         "f": {
+          "estado": "dentro",
+          "exacto": true,
+          "pag": 8400,
+          "pend": 0,
+          "saldo": 16600,
+          "exceso": 0,
+          "max": 30000
+         }
+        }
+       },
+       {
+        "nombre": "cambio de mes: en la semana del 1-feb no hay pagos de enero; las boletas siguen en el historial con su fecha",
+        "ok": true,
+        "det": {
+         "pag": 0
+        }
+       }
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "recorrido 6 · DOS USUARIOS en el mismo teléfono: A entra y anota → deja cambios sin sincronizar → sale → B entra y modifica → A vuelve y recupera lo suyo; nada de A visible ni modificable desde B",
+     "ok": true,
+     "detalle": {
+      "fallan": [],
+      "ausentes": [],
+      "pasos": [
+       {
+        "nombre": "B entra (por la interfaz): ve lo suyo (52.000, soya, su gasto) y nada de A (presupuesto, alergia ni gasto)",
+        "ok": true,
+        "det": {
+         "pres": 52000,
+         "al": [
+          "soya"
+         ],
+         "gastos": [
+          "Tienda de B"
+         ],
+         "dueno": "c-52b79zc110oh"
+        }
+       },
+       {
+        "nombre": "B modifica y sincroniza: el servidor de B tiene el cambio de B y nada de A",
+        "ok": true,
+        "det": {
+         "pres": 52500,
+         "al": [
+          "soya"
+         ],
+         "gastos": [
+          "Tienda de B",
+          "Tienda de B 2"
+         ]
+        }
+       },
+       {
+        "nombre": "A vuelve (por la interfaz): recupera lo suyo, incluido el cambio que no alcanzó a sincronizar (41.500); nada de B",
+        "ok": true,
+        "det": {
+         "pres": 41500,
+         "al": [
+          "maní"
+         ],
+         "gastos": [
+          "Tienda de A"
+         ],
+         "dueno": "c-1brlmq61ll94a8"
+        }
+       },
+       {
+        "nombre": "después de recargar sigue en A con lo de A",
+        "ok": true,
+        "det": {
+         "pres": 41500,
+         "al": [
+          "maní"
+         ],
+         "gastos": [
+          "Tienda de A"
+         ],
+         "dueno": "c-1brlmq61ll94a8"
+        }
+       }
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "recorrido 7 · actualización de la aplicación (versión antigua REAL abierta → actualización → pestaña antigua y nueva → cambio de datos → sin conexión → recuperación → recarga → sincronización): se corre con los commits reales 6ea7441 y b8e3b22 en ESQ-R8 (pasos A, D, H, E, F, B-C, I); no se repite aquí",
+     "ok": null,
+     "detalle": "NO_APLICA: es ESQ-R8 (mismos pasos, versiones reales)",
+     "clase": "NO_APLICA"
+    }
+   ],
+   "actual": {
+    "r1": [
+     {
+      "nombre": "define presupuesto y reserva del mes",
+      "ok": true,
+      "det": {
+       "max": 19530,
+       "esperado": 19530,
+       "rs": 0
+      }
+     },
+     {
+      "nombre": "planifica: 7 almuerzos × 140 g = 980 g → 1 envase de 1 kg a $5.000 pendiente",
+      "ok": true,
+      "det": {
+       "pend": 5000
+      }
+     },
+     {
+      "nombre": "consulta precios: la opción de compra para 980 g cuesta $5.000",
+      "ok": true,
+      "det": [
+       {
+        "t": "Feria (prom. Temuco)",
+        "c": 5000
+       }
+      ]
+     },
+     {
+      "nombre": "registra una compra (boleta $4.800): pagado 4.800 + pendiente 5.000 = 9.800 → saldo 19.530 − 9.800 = 9.730, exacto",
+      "ok": true,
+      "det": {
+       "pag": 4800,
+       "pend": 5000,
+       "saldo": 9730,
+       "estado": "dentro"
+      }
+     },
+     {
+      "nombre": "modifica la receta (140 → 300 g): 2.100 g → 3 envases = $15.000 pendiente → 19.800 > 19.530: excede en 270",
+      "ok": true,
+      "det": {
+       "pend": 15000,
+       "estado": "excede",
+       "exceso": 270
+      }
+     },
+     {
+      "nombre": "comprueba el saldo después de recargar: mismos valores (pagado 4.800, pendiente 15.000, excede 270)",
+      "ok": true,
+      "det": {
+       "pag": 4800,
+       "pend": 15000,
+       "exceso": 270
+      }
+     },
+     {
+      "nombre": "cambia de mes (lunes 1-feb): el máximo es el de febrero (19.600, sin reserva), la boleta de enero NO cuenta en esta semana pero sigue en el historial",
+      "ok": true,
+      "det": {
+       "max": 19600,
+       "pag": 0
+      }
+     }
+    ],
+    "r2": [
+     {
+      "nombre": "restricciones individuales + selección de recetas: solo «Arroz» es apta (leche del titular, maní de Ana, trazas de maní en las galletas)",
+      "ok": true,
+      "det": {
+       "qa-j2-r1": true,
+       "qa-j2-r2": false,
+       "qa-j2-r3": false,
+       "qa-j2-r4": false
+      }
+     },
+     {
+      "nombre": "compara supermercados: para 1 kg de arroz aparecen Feria $1.500 y Jumbo $1.990, ordenadas de la más barata a la más cara",
+      "ok": true,
+      "det": [
+       {
+        "t": "Feria (prom. Temuco)",
+        "c": 1500
+       },
+       {
+        "t": "Jumbo",
+        "c": 1990
+       }
+      ]
+     },
+     {
+      "nombre": "intenta sustituir el arroz: ninguna alternativa propuesta tiene maní ni trazas de maní",
+      "ok": true,
+      "det": [
+       "qa-j2-avena"
+      ]
+     },
+     {
+      "nombre": "sincroniza al otro equipo: B tiene las restricciones de los dos integrantes y la misma selección",
+      "ok": true,
+      "det": {
+       "r": {
+        "qa-j2-r1": true,
+        "qa-j2-r2": false,
+        "qa-j2-r3": false,
+        "qa-j2-r4": false
+       },
+       "al": [
+        "leche",
+        "maní"
+       ]
+      }
+     },
+     {
+      "nombre": "composición en conflicto (A anota trazas de maní a la avena, B cambia sus calorías a la vez): en los dos equipos la avena queda incompatible para maní (seguridad, no el último que escribió)",
+      "ok": true,
+      "det": {
+       "A": false,
+       "B": false
+      }
+     }
+    ],
+    "r3": [
+     {
+      "nombre": "comidas compartidas y porciones individuales: 2,6 porciones → Tomi 0,6 y Sofía 1 completas (protegidos primero), el titular 1",
+      "ok": true,
+      "det": {
+       "prot": [
+        "m-sofi",
+        "m-tomi"
+       ],
+       "al": [
+        "huevo"
+       ],
+       "metas": 2294.53125,
+       "seguro": false,
+       "rep": [
+        {
+         "id": "m-yo",
+         "porcion": 1,
+         "falta": null
+        },
+        {
+         "id": "m-tomi",
+         "porcion": 0.6,
+         "falta": null
+        },
+        {
+         "id": "m-sofi",
+         "porcion": 1,
+         "falta": null
+        }
+       ]
+      }
+     },
+     {
+      "nombre": "cambios de perfil: Tomi cumple 9 y el titular cambia el presupuesto → siguen protegidos; el titular adulto conserva metas; nadie protegido recibe metas automáticas",
+      "ok": true,
+      "det": {
+       "pr": [
+        "m-sofi",
+        "m-tomi"
+       ],
+       "kcal": 2294.53125
+      }
+     },
+     {
+      "nombre": "plan guardado: se guarda la semana; luego Tomi agrega alergia a «trigo»; usar la semana guardada con una receta de pan NO la pone en el plan",
+      "ok": true,
+      "det": {
+       "boton": true,
+       "panEnPlan": false,
+       "comidas": 6
+      }
+     },
+     {
+      "nombre": "importación de un respaldo antiguo sin alergias: Tomi conserva huevo y trigo; Sofía (embarazo) no desaparece como protegida",
+      "ok": true,
+      "det": {
+       "prot": [
+        "m-sofi",
+        "m-tomi"
+       ],
+       "al": [
+        "huevo",
+        "trigo"
+       ],
+       "metas": 2294.53125,
+       "seguro": false,
+       "rep": [
+        {
+         "id": "m-yo",
+         "porcion": 1,
+         "falta": null
+        },
+        {
+         "id": "m-tomi",
+         "porcion": 0.6,
+         "falta": null
+        },
+        {
+         "id": "m-sofi",
+         "porcion": 1,
+         "falta": null
+        }
+       ]
+      }
+     },
+     {
+      "nombre": "recarga: lo mismo",
+      "ok": true,
+      "det": {
+       "prot": [
+        "m-sofi",
+        "m-tomi"
+       ],
+       "al": [
+        "huevo",
+        "trigo"
+       ],
+       "metas": 2294.53125,
+       "seguro": false,
+       "rep": [
+        {
+         "id": "m-yo",
+         "porcion": 1,
+         "falta": null
+        },
+        {
+         "id": "m-tomi",
+         "porcion": 0.6,
+         "falta": null
+        },
+        {
+         "id": "m-sofi",
+         "porcion": 1,
+         "falta": null
+        }
+       ]
+      }
+     },
+     {
+      "nombre": "sincronización: el otro equipo tiene los dos protegidos y las alergias huevo + trigo",
+      "ok": true,
+      "det": {
+       "prot": [
+        "m-sofi",
+        "m-tomi"
+       ],
+       "al": [
+        "huevo",
+        "trigo"
+       ],
+       "metas": 2294.53125,
+       "seguro": false,
+       "rep": [
+        {
+         "id": "m-yo",
+         "porcion": 1,
+         "falta": null
+        },
+        {
+         "id": "m-tomi",
+         "porcion": 0.6,
+         "falta": null
+        },
+        {
+         "id": "m-sofi",
+         "porcion": 1,
+         "falta": null
+        }
+       ]
+      }
+     }
+    ],
+    "r4": [
+     {
+      "nombre": "compra anticipada y lotes con fechas distintas: el lunes solo sirve el lote A (500 g); el sábado (A vencido) solo el lote B, que ya llegó (400 g)",
+      "ok": true,
+      "det": {
+       "lu": 500,
+       "sa": 400
+      }
+     },
+     {
+      "nombre": "reservas: con 300 g del lote A reservados, cocinar 400 g usa solo 200 g de A (lo reservado no se toca)",
+      "ok": true,
+      "det": {
+       "quedaA": 300,
+       "r": [
+        "200 g de Pollo QA j4"
+       ]
+      }
+     },
+     {
+      "nombre": "consumo parcial en A (100 g) y en B (50 g) del mismo lote, sin verse: al sincronizar quedan 150 g menos en los dos (300 → 150), cada consumo una vez",
+      "ok": true,
+      "det": {
+       "A": {
+        "c": 150,
+        "n": 3
+       },
+       "B": {
+        "c": 150,
+        "n": 3
+       }
+      }
+     },
+     {
+      "nombre": "corrección de cantidad en A (lote B: 400 → 350) y consumo de 30 g en B a la vez: gana la corrección MÁS el consumo de B → 320 en los dos",
+      "ok": true,
+      "det": {
+       "A": 320,
+       "B": 320
+      }
+     },
+     {
+      "nombre": "agotamiento: consumir los 150 g restantes del lote A deja 0 y «agotado», en los dos equipos",
+      "ok": true,
+      "det": {
+       "A": {
+        "c": 0,
+        "ag": true
+       },
+       "B": {
+        "c": 0,
+        "ag": true
+       }
+      }
+     },
+     {
+      "nombre": "conflicto: A y B corrigen el lote B a la vez con cantidades distintas (300 / 280): no se elige solo; queda «por revisar» con las dos cantidades y no cuenta como stock confirmado",
+      "ok": true,
+      "det": {
+       "A": {
+        "rev": [
+         280,
+         300
+        ],
+        "usa": 0
+       },
+       "B": {
+        "rev": [
+         280,
+         300
+        ],
+        "usa": 0
+       }
+      }
+     }
+    ],
+    "r5": [
+     {
+      "nombre": "compra estimada: 1 envase de $5.000 pendiente; saldo 25.000",
+      "ok": true,
+      "det": {
+       "estado": "dentro",
+       "exacto": true,
+       "pag": 0,
+       "pend": 5000,
+       "saldo": 25000,
+       "exceso": 0,
+       "max": 30000
+      }
+     },
+     {
+      "nombre": "precio pagado distinto: lo marco comprado (compromiso $5.000) y la boleta dice $5.600 → pagado 5.600, pendiente 0, saldo 24.400; queda anotada la diferencia +600",
+      "ok": true,
+      "det": {
+       "f": {
+        "estado": "dentro",
+        "exacto": true,
+        "pag": 5600,
+        "pend": 0,
+        "saldo": 24400,
+        "exceso": 0,
+        "max": 30000
+       },
+       "e": "pagado"
+      }
+     },
+     {
+      "nombre": "pago parcial + compromiso pendiente: otro producto marcado ($8.000) con un pago de $3.000 → el compromiso queda «parcial» y sigue contando lo que falta (5.000): saldo 30.000 − 5.600 − 3.000 − 5.000 = 16.400",
+      "ok": true,
+      "det": {
+       "e": "parcial",
+       "f": {
+        "estado": "dentro",
+        "exacto": true,
+        "pag": 8600,
+        "pend": 0,
+        "saldo": 16400,
+        "exceso": 0,
+        "max": 30000
+       }
+      }
+     },
+     {
+      "nombre": "boleta duplicada (la misma boleta otra vez): no se suma; queda anotada como repetida",
+      "ok": true,
+      "det": {
+       "ok": false,
+       "f": {
+        "estado": "dentro",
+        "exacto": true,
+        "pag": 8600,
+        "pend": 0,
+        "saldo": 16400,
+        "exceso": 0,
+        "max": 30000
+       }
+      }
+     },
+     {
+      "nombre": "corrección: la boleta era $5.400 → pagado baja 200, saldo 16.600; el historial guarda la corrección",
+      "ok": true,
+      "det": {
+       "f": {
+        "estado": "dentro",
+        "exacto": true,
+        "pag": 8400,
+        "pend": 0,
+        "saldo": 16600,
+        "exceso": 0,
+        "max": 30000
+       },
+       "monto": 5400
+      }
+     },
+     {
+      "nombre": "anulación: la boleta deja de contar; su compromiso de $5.000 vuelve a contar como por revisar → no «dentro» exacto",
+      "ok": true,
+      "det": {
+       "estado": "incompleta",
+       "exacto": false,
+       "pag": 3000,
+       "pend": 0,
+       "saldo": 17000,
+       "exceso": 0,
+       "max": 30000
+      }
+     },
+     {
+      "nombre": "restauración (después de recargar), dos veces: vuelve a contar UNA vez → saldo 16.600 de nuevo",
+      "ok": true,
+      "det": {
+       "a": true,
+       "b": false,
+       "f": {
+        "estado": "dentro",
+        "exacto": true,
+        "pag": 8400,
+        "pend": 0,
+        "saldo": 16600,
+        "exceso": 0,
+        "max": 30000
+       }
+      }
+     },
+     {
+      "nombre": "cambio de mes: en la semana del 1-feb no hay pagos de enero; las boletas siguen en el historial con su fecha",
+      "ok": true,
+      "det": {
+       "pag": 0
+      }
+     }
+    ],
+    "r6": [
+     {
+      "nombre": "B entra (por la interfaz): ve lo suyo (52.000, soya, su gasto) y nada de A (presupuesto, alergia ni gasto)",
+      "ok": true,
+      "det": {
+       "pres": 52000,
+       "al": [
+        "soya"
+       ],
+       "gastos": [
+        "Tienda de B"
+       ],
+       "dueno": "c-52b79zc110oh"
+      }
+     },
+     {
+      "nombre": "B modifica y sincroniza: el servidor de B tiene el cambio de B y nada de A",
+      "ok": true,
+      "det": {
+       "pres": 52500,
+       "al": [
+        "soya"
+       ],
+       "gastos": [
+        "Tienda de B",
+        "Tienda de B 2"
+       ]
+      }
+     },
+     {
+      "nombre": "A vuelve (por la interfaz): recupera lo suyo, incluido el cambio que no alcanzó a sincronizar (41.500); nada de B",
+      "ok": true,
+      "det": {
+       "pres": 41500,
+       "al": [
+        "maní"
+       ],
+       "gastos": [
+        "Tienda de A"
+       ],
+       "dueno": "c-1brlmq61ll94a8"
+      }
+     },
+     {
+      "nombre": "después de recargar sigue en A con lo de A",
+      "ok": true,
+      "det": {
+       "pres": 41500,
+       "al": [
+        "maní"
+       ],
+       "gastos": [
+        "Tienda de A"
+       ],
+       "dueno": "c-1brlmq61ll94a8"
+      }
+     }
+    ]
+   },
+   "ms": 28275
+  }
+ ]
+}

@@ -1,0 +1,214 @@
+{
+ "ronda": 14,
+ "auditoria": "auditoría independiente de la ronda 13 del PR #4 (1ca00aa + 5f4ea17), R13-AUD-01 … R13-AUD-10",
+ "app": "app",
+ "app_es_repo": true,
+ "html_sha256": "c9ed1a533f2c1e896ee788be8cf9d5c68b6e1a6dd32b2df20481603a31134e8f",
+ "html_bytes": 1036670,
+ "sw_sha256": "d1b701eb89070ceeac89e47e522af5704a5e48c59e2851bc543c73c6b212c407",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "c9ed1a533f2c1e896ee788be8cf9d5c68b6e1a6dd32b2df20481603a31134e8f"
+  },
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "commit_repo": "0a9ad582184e43613dfbeada92ee68e32d6c2994",
+ "html_igual_a_commit": false,
+ "worker": {
+  "archivo": "worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "3f97bcfa27cf5ea37f4ca6b25fe8a12424d301fa"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda14.mjs",
+   "sha256": "d65da3f6ba25c686e1ab66d29405ebc46a9baf13eed8cbacf351286a3f8644b9"
+  },
+  {
+   "archivo": "qa/fase3/r14/01_seguridad.mjs",
+   "sha256": "813e420f34fb1db97c2a2b4b57a91f068e76def45819e302dab5b58b9c40555e"
+  },
+  {
+   "archivo": "qa/fase3/r14/02_alcance.mjs",
+   "sha256": "afba8537cda9fb085a93c174a7f61a6ec4cf59fdfd71149d20a243369bd18afc"
+  },
+  {
+   "archivo": "qa/fase3/r14/03_inventario.mjs",
+   "sha256": "5974fee8fedecd5dab9aaa436c534de8a3efbafe029b6cc70da7407c6b45a649"
+  },
+  {
+   "archivo": "qa/fase3/r14/04_planificador.mjs",
+   "sha256": "0c0741b5c0bb41f85c9af29d65e20e2d685e33403208054f85e87db3635cce08"
+  },
+  {
+   "archivo": "qa/fase3/r14/05_persistencia.mjs",
+   "sha256": "83b670c76a043d325de56bdb0634777555178ebf71196c5806fd2b378636246f"
+  },
+  {
+   "archivo": "qa/fase3/r14/06_textos.mjs",
+   "sha256": "38c75e76e04e5cdf33a90091fb14423301379f75db24859642bf262a35737bef"
+  },
+  {
+   "archivo": "qa/fase3/r14/07_auditoria.mjs",
+   "sha256": "b392b852b94154f594f9206ddff9cbdaf00717973f61144f000f55a94925e4ea"
+  },
+  {
+   "archivo": "qa/fase3/r14/08_auditoria2.mjs",
+   "sha256": "703bb8922e0761bed7f5b9091d8bcc8aece47f7fd5157529ffe375af16cf7fb1"
+  },
+  {
+   "archivo": "qa/fase3/r14/98_sonda.mjs",
+   "sha256": "b1006de302aac2fda53cad288eb9697742c05f001f538620b41a0939e2560cc7"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5705",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-24T19:05:21.125Z",
+  "fin": "2026-12-24T19:05:21.958Z"
+ },
+ "resumen": {
+  "PASS": 1
+ },
+ "comprobaciones": {
+  "total": 1,
+  "PASS": 1
+ },
+ "grupos": [
+  {
+   "id": "SONDA",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "cat",
+     "ok": true,
+     "detalle": {
+      "leche": {
+       "n": 1022,
+       "compatibles": 12,
+       "muestra": [
+        "fdc:173769 Bebida de soya (todos los sabores), bajo en grasa, | Soymilk (All flavors), lowfat, with adde",
+        "fdc:175216 Bebida de soya (todos los sabores), descremado, co | Soymilk (all flavors), nonfat, with adde",
+        "fdc:173765 Bebida de soya (todos los sabores), mejorado | Soymilk (All flavors), enhanced",
+        "fdc:175215 Bebida de soya (todos los sabores), sin azúcar, co | Soymilk (all flavors), unsweetened, with",
+        "fdc:172456 Bebida de soya, original y vainilla, con calcio añ | Soymilk, original and vanilla, with adde",
+        "fdc:173766 Bebida de soya, original y vainilla, light, con ca | Soymilk, original and vanilla, light, wi",
+        "fdc:173768 Bebida de soya, original y vainilla, light, sin az | Soymilk, original and vanilla, light, un",
+        "fdc:172446 Bebida de soya, original y vainilla, sin fortifica | Soymilk, original and vanilla, unfortifi",
+        "fdc:175214 Vitasoy, Vitasoy Light Vanilla Soymilk | Vitasoy USA, Vitasoy Light Vanilla Soymi",
+        "fdc:175213 Vitasoy, Vitasoy Organic Classic Original Soymilk | Vitasoy USA, Vitasoy Organic Classic Ori",
+        "fdc:171995 Pescado, sabalote, cocido, calor seco | Fish, milkfish, cooked, dry heat",
+        "fdc:173675 Pescado, sabalote, crudo | Fish, milkfish, raw"
+       ]
+      },
+      "huevo": {
+       "n": 148,
+       "compatibles": 5,
+       "muestra": [
+        "fdc:2685577 Berenjena, crudo | Eggplant, raw",
+        "fdc:169352 Berenjena, cocido, hervido, escurrido, con sal | Eggplant, cooked, boiled, drained, with ",
+        "fdc:169229 Berenjena, cocido, hervido, escurrido, sin sal | Eggplant, cooked, boiled, drained, witho",
+        "fdc:169892 Berenjena, encurtido | Eggplant, pickled",
+        "fdc:169228 Berenjena, crudo | Eggplant, raw"
+       ]
+      },
+      "trigo": {
+       "n": 974,
+       "compatibles": 4,
+       "muestra": [
+        "fdc:174445 Cordero, Nueva Zelanda, importado, mollejas, cocid | Lamb, New Zealand, imported, sweetbread,",
+        "fdc:174446 Cordero, Nueva Zelanda, importado, mollejas, crudo | Lamb, New Zealand, imported, sweetbread,",
+        "fdc:173092 Vacuno, Nueva Zelanda, importado, mollejas, cocido | Beef, New Zealand, imported, sweetbread,",
+        "fdc:173093 Vacuno, Nueva Zelanda, importado, mollejas, crudo | Beef, New Zealand, imported, sweetbread,"
+       ]
+      },
+      "maní": {
+       "n": 91,
+       "compatibles": 0,
+       "muestra": []
+      },
+      "frutos secos": {
+       "n": 118,
+       "compatibles": 0,
+       "muestra": []
+      },
+      "soya": {
+       "n": 171,
+       "compatibles": 0,
+       "muestra": []
+      },
+      "pescado": {
+       "n": 287,
+       "compatibles": 3,
+       "muestra": [
+        "fdc:169096 Aceitunas, encurtido, en conserva o embotellado, v | Olives, pickled, canned or bottled, gree",
+        "fdc:169095 Aceitunas, maduro, en conserva (extra grande) | Olives, ripe, canned (jumbo-super coloss",
+        "fdc:169094 Aceitunas, maduro, en conserva (chica a grande) | Olives, ripe, canned (small-extra large)"
+       ]
+      },
+      "crustáceos": {
+       "n": 42,
+       "compatibles": 1,
+       "muestra": [
+        "fdc:171721 Manzanas silvestres, crudo | Crabapples, raw"
+       ]
+      },
+      "moluscos": {
+       "n": 64,
+       "compatibles": 0,
+       "muestra": []
+      },
+      "sésamo": {
+       "n": 31,
+       "compatibles": 0,
+       "muestra": []
+      }
+     },
+     "clase": "PASS"
+    }
+   ],
+   "ms": 723
+  }
+ ]
+}

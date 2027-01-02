@@ -1,0 +1,173 @@
+{
+ "ronda": "8 · mutaciones",
+ "commit": "aa6fb3a",
+ "fecha": "2026-12-23T14:50:23.614Z",
+ "minutos": 4.81,
+ "resumen": {
+  "total": 10,
+  "detectadas": 10,
+  "no_detectadas": [],
+  "no_aplicadas": []
+ },
+ "mutaciones": [
+  {
+   "id": "M1",
+   "mutacion": "desactivar el filtro de alergias",
+   "grupos": [
+    "ALI-R8",
+    "SIM-R8"
+   ],
+   "aplicada": true,
+   "detectada": true,
+   "fallos": 2,
+   "ejemplos": [
+    "ALI-R8 · ejecución",
+    "SIM-R8 · ejecución"
+   ],
+   "error": null
+  },
+  {
+   "id": "M2",
+   "mutacion": "convertir NULL en 0 (precio desconocido = $0)",
+   "grupos": [
+    "PRE-R8",
+    "FIN-R8"
+   ],
+   "aplicada": true,
+   "detectada": true,
+   "fallos": 1,
+   "ejemplos": [
+    "FIN-R8 · R7-10 · A (0 + gratis) = costo conocido $0 · B (0 sin gratis) = desconocido · C (null) = desconocido · D (grat"
+   ],
+   "error": null
+  },
+  {
+   "id": "M3",
+   "mutacion": "omitir la reserva",
+   "grupos": [
+    "FIN-R8",
+    "COH-R8"
+   ],
+   "aplicada": true,
+   "detectada": true,
+   "fallos": 8,
+   "ejemplos": [
+    "FIN-R8 · R7-08 · caso 2: bruto 40000, reserva 10 % = 4000, operativo 36000, pagos 30000, alternativa 7000 → total 37000",
+    "FIN-R8 · R7-08 · reserva 100 %: bruto 40000, pagado 0, alternativa 1",
+    "FIN-R8 · R7-08 · reserva desconocida (texto ilegible): bruto 40000, pagado 0, alternativa 1000"
+   ],
+   "error": null
+  },
+  {
+   "id": "M4",
+   "mutacion": "duplicar un pago",
+   "grupos": [
+    "BOL-R8",
+    "FIN-R8",
+    "COH-R8"
+   ],
+   "aplicada": true,
+   "detectada": true,
+   "fallos": 1,
+   "ejemplos": [
+    "FIN-R8 · R7-08 · compromiso vinculado a una boleta ANULADA: no cuenta como pagado; vuelve a ser compromiso por revisar "
+   ],
+   "error": null
+  },
+  {
+   "id": "M5",
+   "mutacion": "ignorar una lápida (borrado remoto)",
+   "grupos": [
+    "BOR-R8"
+   ],
+   "aplicada": true,
+   "detectada": true,
+   "fallos": 7,
+   "ejemplos": [
+    "BOR-R8 · R7-06 · 5.100 gastos eliminados en A; B estuvo desconectado y vuelve 401 días después (A también siguió 401 dí",
+    "BOR-R8 · R7-06 · A borra un gasto y luego su hora queda adelantada 2 años (sigue usando la app); B, con una copia anter",
+    "BOR-R8 · R7-06 · A elimina un gasto mientras B (sin internet) le cambia el monto a 1.500: en los dos órdenes de sincron"
+   ],
+   "error": null
+  },
+  {
+   "id": "M6",
+   "mutacion": "omitir la protección por edad",
+   "grupos": [
+    "PER-R8",
+    "SIM-R8"
+   ],
+   "aplicada": true,
+   "detectada": true,
+   "fallos": 28,
+   "ejemplos": [
+    "PER-R8 · R7-01 A · dos equipos a la vez: edad 30 en A y 9 en B → protegido en A, B y en un 3.er equipo (servidor): sin ",
+    "PER-R8 · R7-01 B · dos equipos a la vez: edad 9 en A y 30 en B → protegido en A, B y en un 3.er equipo (servidor): sin ",
+    "PER-R8 · R7-01 C · dos equipos a la vez: edad 30 en A y null en B → protegido en A, B y en un 3.er equipo (servidor): s"
+   ],
+   "error": null
+  },
+  {
+   "id": "M7",
+   "mutacion": "sustituir la fecha efectiva por FECHA",
+   "grupos": [
+    "INV-R8"
+   ],
+   "aplicada": true,
+   "detectada": true,
+   "fallos": 6,
+   "ejemplos": [
+    "INV-R8 · R7-14 · caso obligatorio: lote de 500 g que vence el miércoles 6, 100 g diarios → se usan 300 g (lun, mar, mié",
+    "INV-R8 · R7-14 · compra que llega el jueves 7 (desde): sirve del jueves al domingo",
+    "INV-R8 · R7-14 · semana que cruza dos meses (lun 28-dic a dom 3-ene), lote que vence el 31-dic: 4 días (28, 29, 30, 31)"
+   ],
+   "error": null
+  },
+  {
+   "id": "M8",
+   "mutacion": "permitir que un módulo incorrecto cargue (sin integrity ni comprobación de huella)",
+   "grupos": [
+    "INT-R8"
+   ],
+   "aplicada": true,
+   "detectada": true,
+   "fallos": 6,
+   "ejemplos": [
+    "INT-R8 · R7-22 · módulo de OTRA versión (huella distinta): la app NO arranca (aviso recuperable) y no escribe datos",
+    "INT-R8 · R7-22 · módulo MODIFICADO que CONSERVA la huella declarada (una receta alterada): la app NO arranca (aviso rec",
+    "INT-R8 · R7-22 · HTML actualizado con el módulo ANTIGUO (HTML v2 + módulo v1): la app NO arranca (aviso recuperable) y "
+   ],
+   "error": null
+  },
+  {
+   "id": "M9",
+   "mutacion": "cambiar un resultado esperado por un valor incorrecto (en la PRUEBA: exceso esperado + 1)",
+   "grupos": [
+    "COH-R8"
+   ],
+   "aplicada": true,
+   "detectada": true,
+   "fallos": 1,
+   "ejemplos": [
+    "COH-R8 · R7-19 · escenario único: presupuesto 40000, pagado 30000, compromisos 8000, compra del plan = alternativa = 50"
+   ],
+   "error": null
+  },
+  {
+   "id": "M10",
+   "mutacion": "eliminar la comprobación de conflictos de boletas",
+   "grupos": [
+    "BOL-R8"
+   ],
+   "aplicada": true,
+   "detectada": true,
+   "fallos": 3,
+   "ejemplos": [
+    "BOL-R8 · R7-13 · 5 anular y restaurar SIN orden causal → CONFLICTO explícito (no gana la hora ni el último en llegar); ",
+    "BOL-R8 · R7-13 · 9 recarga: la boleta en conflicto sigue en conflicto (no suma, el período no es exacto); el botón «Est",
+    "BOL-R8 · R7-13 · 10 dos teléfonos reales + un tercero: A anula; B sin internet anula y restaura; al sincronizar A, B y "
+   ],
+   "error": null
+  }
+ ]
+}

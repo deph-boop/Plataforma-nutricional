@@ -1,0 +1,850 @@
+{
+ "ronda": 14,
+ "auditoria": "auditoría independiente de la ronda 13 del PR #4 (1ca00aa + 5f4ea17), R13-AUD-01 … R13-AUD-10",
+ "app": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/r22/mchk/M109e_sueltaSinSelloNiLimpieza/app",
+ "app_es_repo": false,
+ "html_sha256": "bef9b64c584f69e07c179640dbe10d9604a78c3998e28c16cb23ece8178e8c2c",
+ "html_bytes": 1315171,
+ "sw_sha256": "9ad377e0c08be7d5092a01854ae51cfc2889d2d950f91203cdaeaf89bf3d2198",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "bef9b64c584f69e07c179640dbe10d9604a78c3998e28c16cb23ece8178e8c2c"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "commit_repo": "5022e40b37e82f8b034e703725dc2ffc57ddb120",
+ "html_igual_a_commit": false,
+ "worker": {
+  "archivo": "worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "3f97bcfa27cf5ea37f4ca6b25fe8a12424d301fa"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda14.mjs",
+   "sha256": "85efb28656184ef5656df9f73ba8eee719ac2e9b54f5774a8d545a2d8d46b289"
+  },
+  {
+   "archivo": "qa/fase3/r14/01_seguridad.mjs",
+   "sha256": "813e420f34fb1db97c2a2b4b57a91f068e76def45819e302dab5b58b9c40555e"
+  },
+  {
+   "archivo": "qa/fase3/r14/02_alcance.mjs",
+   "sha256": "afba8537cda9fb085a93c174a7f61a6ec4cf59fdfd71149d20a243369bd18afc"
+  },
+  {
+   "archivo": "qa/fase3/r14/03_inventario.mjs",
+   "sha256": "e8d519379c03a67cc51837fdbbdaeea22551be1032367be496f7b46d9b1b9e12"
+  },
+  {
+   "archivo": "qa/fase3/r14/04_planificador.mjs",
+   "sha256": "0c0741b5c0bb41f85c9af29d65e20e2d685e33403208054f85e87db3635cce08"
+  },
+  {
+   "archivo": "qa/fase3/r14/05_persistencia.mjs",
+   "sha256": "b8d4182b7e347bbb1b864777bd0696c3bc19e71c7aa983005dcbc6a60869f04f"
+  },
+  {
+   "archivo": "qa/fase3/r14/06_textos.mjs",
+   "sha256": "12435e30bb5542b9a3f75dc35d6b9755bdabbb49de5fb5a3c266656e5e3f5952"
+  },
+  {
+   "archivo": "qa/fase3/r14/07_auditoria.mjs",
+   "sha256": "d5de44034eaf9c75e0080d47ed6cd2c5321d06d47bd86e22ef67bf07a2432484"
+  },
+  {
+   "archivo": "qa/fase3/r14/08_auditoria2.mjs",
+   "sha256": "36a1923467c79680c5c3b171060d27e0168bbc3e1917ad6d15ec4aef2ccd8e92"
+  },
+  {
+   "archivo": "qa/fase3/r14/09_auditoria3.mjs",
+   "sha256": "2a7a5e36e7842ff634615c57cf006815e0292e587a69caa55e3879bec658c940"
+  },
+  {
+   "archivo": "qa/fase3/r14/10_auditoria4.mjs",
+   "sha256": "ba147d0b85d6bf36aac9d65e307335100b716d1a3d49be67fc22a376ea1e5882"
+  },
+  {
+   "archivo": "qa/fase3/r14/11_auditoria5.mjs",
+   "sha256": "7c2f64becdd79a1809add0d244301bf0500ceb4e4f15bd3fb749bd9ac86cd400"
+  },
+  {
+   "archivo": "qa/fase3/r14/12_auditoria6.mjs",
+   "sha256": "e6b8936ef024f5b59f8230c4aabcc61c69f5c4c748c985f2c8df6ddad2c9c35d"
+  },
+  {
+   "archivo": "qa/fase3/r14/13_auditoria6d.mjs",
+   "sha256": "92dd0283aa66a016c72b111e48e9ce07c581e99bee897d38ddbe4ca31522dcbb"
+  },
+  {
+   "archivo": "qa/fase3/r14/14_auditoria6f.mjs",
+   "sha256": "9e9ebe93976536134f3565b4f32f4165c75ef79b6345fa4ef92e5619824a19b1"
+  },
+  {
+   "archivo": "qa/fase3/r14/15_auditoria6g.mjs",
+   "sha256": "dadbabd799453fdbbb85db08043585c96de9aa3e318bb361127189bb0a728236"
+  },
+  {
+   "archivo": "qa/fase3/r14/16_auditoria6h.mjs",
+   "sha256": "c3c7be704459673cddf027ebc474ced1e7be01bc8f80e296321455a67098e236"
+  },
+  {
+   "archivo": "qa/fase3/r14/17_auditoria7a.mjs",
+   "sha256": "6094bdcae822dba0c8f48e8fdfde881f3e61734eeb47ee38a9e8f811182c5b53"
+  },
+  {
+   "archivo": "qa/fase3/r14/18_auditoria7bc.mjs",
+   "sha256": "a89e573cb7135580f302b252298e3990a031db6f8988b7ee1fc882ce7d52ae4f"
+  },
+  {
+   "archivo": "qa/fase3/r14/19_auditoria7fg.mjs",
+   "sha256": "4c9c41b3af3f3f338d7ea61949ee95dce65482207d3c5940c7e46792618cceb8"
+  },
+  {
+   "archivo": "qa/fase3/r14/20_auditoria7d.mjs",
+   "sha256": "38210f54516dcf34f091043c5a2bc967dd9e08662cf8c8552a459819ed03eda6"
+  },
+  {
+   "archivo": "qa/fase3/r14/21_auditoria9a.mjs",
+   "sha256": "d7620a1327f9655f573e6505aece7e368947f89572ab4f31d6729bbbba79a74f"
+  },
+  {
+   "archivo": "qa/fase3/r14/22_auditoria9b.mjs",
+   "sha256": "daec94c86e3ca26442adb6f90deef97a54375ac9f53475b3699f9b9a5d1f3031"
+  },
+  {
+   "archivo": "qa/fase3/r14/23_auditoria9c.mjs",
+   "sha256": "e05f56b34c2d5fd9ac271f935fbf24cb0a87b05866ac66adde6d9523fbf1dea0"
+  },
+  {
+   "archivo": "qa/fase3/r14/24_auditoria9d.mjs",
+   "sha256": "56c9384935324b82f3d87701ae374c35923d51162409549994051ef72648d123"
+  },
+  {
+   "archivo": "qa/fase3/r14/25_auditoria9e.mjs",
+   "sha256": "02e49ac819425a04f7d74d1bc29199423c885c14bd9ca72b1644d6a69b743830"
+  },
+  {
+   "archivo": "qa/fase3/r14/26_auditoria10a.mjs",
+   "sha256": "e4ab4da13e19822f6e20c6c0e83d2c5ed4e5e38ff61cb6f89e6437dea019db6f"
+  },
+  {
+   "archivo": "qa/fase3/r14/27_auditoria10b.mjs",
+   "sha256": "892de54ccfc2c5be51d000a617ea5f5ec5729c5fb64afa79b4fb6af042e0ff7e"
+  },
+  {
+   "archivo": "qa/fase3/r14/28_auditoria10c.mjs",
+   "sha256": "6987ee2b71bfd66255d61a60f2b27fb583c5129218f6b18ba0edbaa73163f08a"
+  },
+  {
+   "archivo": "qa/fase3/r14/29_auditoria10d.mjs",
+   "sha256": "15eeab2e3082e447192c28b626f404a8a1a689be15241edaeab16e38d32a966c"
+  },
+  {
+   "archivo": "qa/fase3/r14/30_auditoria10e.mjs",
+   "sha256": "f08802225cab251cc59f81d1c0a3486aeb45396a8d923b8b9dfa105ee4432126"
+  },
+  {
+   "archivo": "qa/fase3/r14/31_auditoria10f.mjs",
+   "sha256": "e85f2a409ea94b77e084068e48d5e702d23a24c6f077de205835cf8161c64110"
+  },
+  {
+   "archivo": "qa/fase3/r14/32_auditoria10g.mjs",
+   "sha256": "e171f92a6e065b9152270f4dc5cdb0840c630b43e7dbaa4ba32aacfc828c5a9a"
+  },
+  {
+   "archivo": "qa/fase3/r14/33_auditoria10h.mjs",
+   "sha256": "7964d4faf6bb228dbb0f936870959b0169432272d238299b4abf6e5a79a6171e"
+  },
+  {
+   "archivo": "qa/fase3/r14/34_auditoria10i.mjs",
+   "sha256": "5663e93eacfd46c96c60289482f58372d2fb0b6808227e44aa3451040585eaeb"
+  },
+  {
+   "archivo": "qa/fase3/r14/35_auditoria11a.mjs",
+   "sha256": "1855f86174c571fbaa2ba2e44f149b33427402b07bdbe7aebd26bf0a4e28c92b"
+  },
+  {
+   "archivo": "qa/fase3/r14/36_auditoria11b.mjs",
+   "sha256": "4f740e33cd6ccb18af4ae97f0ab268e6a30c44292cef4e7b6a4a752a3b863df8"
+  },
+  {
+   "archivo": "qa/fase3/r14/37_auditoria11c.mjs",
+   "sha256": "bb549d2504a9f4fd9cf037786ddaac782189ebc8be6c446c72e0b78cab131ad5"
+  },
+  {
+   "archivo": "qa/fase3/r14/38_auditoria11d.mjs",
+   "sha256": "83838ee81abe90f1ae6860702d26a9afc3aee283e85c2e316ff24275ab8de846"
+  },
+  {
+   "archivo": "qa/fase3/r14/39_auditoria11e.mjs",
+   "sha256": "07b5c6d4cc12fff74cecb1455270f2d7da6b2ae7d645cbb904eebb9d0bce4ae0"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5796",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-30T18:06:34.693Z",
+  "fin": "2026-12-30T18:07:35.736Z"
+ },
+ "resumen": {
+  "FAIL": 1
+ },
+ "comprobaciones": {
+  "total": 8,
+  "FAIL": 2,
+  "PASS": 6
+ },
+ "grupos": [
+  {
+   "id": "AUD11B-R22",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "AUD11.B9f (R22-AUD-09, M109d) marcar un fallo guarda su registro y su sello; soltarlo con una copia recibida y guardada quita LOS DOS: no queda en el teléfono ningún sello sin su registro. Se repite 5 veces y el almacenamiento de la marca vuelve a quedar vacío",
+     "ok": false,
+     "detalle": {
+      "vueltas": [
+       {
+        "marcado": 2,
+        "sellos": 1,
+        "suelta": true,
+        "despues": [
+         "ma_8/local/fallo_sec/precios/myhaecp44m17170610214h6g01-1/s"
+        ]
+       },
+       {
+        "marcado": 3,
+        "sellos": 2,
+        "suelta": true,
+        "despues": [
+         "ma_8/local/fallo_sec/precios/myhaecp44m17170610214h6g01-1/s",
+         "ma_8/local/fallo_sec/precios/myhaecp5041q3r1u5e5s6f3a03-5/s"
+        ]
+       },
+       {
+        "marcado": 4,
+        "sellos": 3,
+        "suelta": true,
+        "despues": [
+         "ma_8/local/fallo_sec/precios/myhaecp44m17170610214h6g01-1/s",
+         "ma_8/local/fallo_sec/precios/myhaecp5041q3r1u5e5s6f3a03-5/s",
+         "ma_8/local/fallo_sec/precios/myhaecp6113r3n1m2q1k364o05-9/s"
+        ]
+       },
+       {
+        "marcado": 5,
+        "sellos": 4,
+        "suelta": true,
+        "despues": [
+         "ma_8/local/fallo_sec/precios/myhaecp44m17170610214h6g01-1/s",
+         "ma_8/local/fallo_sec/precios/myhaecp5041q3r1u5e5s6f3a03-5/s",
+         "ma_8/local/fallo_sec/precios/myhaecp6113r3n1m2q1k364o05-9/s",
+         "ma_8/local/fallo_sec/precios/myhaecp64i5l6r365y0u232v07-d/s"
+        ]
+       },
+       {
+        "marcado": 6,
+        "sellos": 5,
+        "suelta": true,
+        "despues": [
+         "ma_8/local/fallo_sec/precios/myhaecp44m17170610214h6g01-1/s",
+         "ma_8/local/fallo_sec/precios/myhaecp5041q3r1u5e5s6f3a03-5/s",
+         "ma_8/local/fallo_sec/precios/myhaecp6113r3n1m2q1k364o05-9/s",
+         "ma_8/local/fallo_sec/precios/myhaecp64i5l6r365y0u232v07-d/s",
+         "ma_8/local/fallo_sec/precios/myhaecp65v570a6r3a5d6p3l09-h/s"
+        ]
+       }
+      ],
+      "est": "vacia"
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD11.B10j (R22-AUD-10, M110b, escritura de datos que no llega) la subida de A empezó antes del borrado (su copia tiene r1) y su respuesta queda detenida; A2 borra r1: la intención se guarda, pero la escritura de la receta NO llega al teléfono (la pestaña se corta antes). Al soltar la respuesta, A todavía tiene r1 en su copia. Esperado: esa presencia no cierra la intención; al abrir de nuevo y sincronizar, r1 no vuelve (ni en A ni en B) y la intención se cierra",
+     "ok": true,
+     "detalle": {
+      "det": true,
+      "int0": [
+       "i:qa22-r1"
+      ],
+      "enA": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "enDisco": true,
+      "s1": {
+       "ok": false,
+       "error": "Failed to fetch"
+      },
+      "int1": [
+       "i:qa22-r1"
+      ],
+      "a0": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "fA": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "fB": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "intF": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.B10k (R22-AUD-10, M110a, el ACK de un acto anterior no confirma uno NUEVO del mismo registro) A borra r1 (acto 1) y su subida, con la lápida de ese acto, queda con la respuesta detenida; en A2 se importa un respaldo que trae r1, se sincroniza (r1 queda «por revisar»), la persona lo RESTAURA a propósito (vuelve a la cuenta) y lo borra OTRA VEZ (acto 2, sin subir). Se corta la red, se suelta la respuesta de A y se cierran las pestañas. Esperado: el ACK del acto 1 no cierra el acto 2; al abrir de nuevo y sincronizar, r1 no vuelve (ni en A ni en B)",
+     "ok": true,
+     "detalle": {
+      "op1": [
+       "bmyhaeg41531d1r5l3t0c4x4201-1"
+      ],
+      "det": true,
+      "sA2": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 1
+      },
+      "id": "br-5lfzibtaa7uv",
+      "rest": true,
+      "sA2b": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 1
+      },
+      "conR1": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "op2": [
+       "bmyhaei6f5x565k6q3v6p2l6n01-1"
+      ],
+      "s1": {
+       "ok": false,
+       "error": "Failed to fetch"
+      },
+      "int1": [
+       "i:qa22-r1"
+      ],
+      "fA": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "fB": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "intF": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.B10l (R22-AUD-10, M110c, restauración con el borrado aún abierto) r1 se borra sin conexión; se importa un respaldo que lo trae; al sincronizar, el servidor responde 500 a la subida de las recetas (r1 queda «por revisar» y el acto de borrarlo sigue abierto); la persona RESTAURA r1. Esperado: la restauración cancela ESE acto: tras dos sincronizaciones y una recarga, r1 está una sola vez en A y en B y no queda intención de borrarlo",
+     "ok": true,
+     "detalle": {
+      "int0": [
+       "i:qa22-r1"
+      ],
+      "n500": 1,
+      "s500": {
+       "ok": false,
+       "error": "error QA22"
+      },
+      "int500": [
+       "i:qa22-r1"
+      ],
+      "id": "br-1mrg0qv14em0qr",
+      "rest": true,
+      "gA": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "gB": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "hA": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "hB": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "intF": []
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.B10m (R22-AUD-10, restauración con otra pestaña abierta) como B10f, pero con la segunda pestaña A2 ABIERTA: r1 se borra sin conexión, se importa un respaldo que lo trae, se sincroniza (r1 queda «por revisar») y la persona lo RESTAURA en A; la PRIMERA en sincronizar después es A2. Esperado: la restauración expresa no se confunde con revivir: r1 queda una sola vez en A, A2 y B, también tras recargar A2",
+     "ok": true,
+     "detalle": {
+      "fA": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "fA2": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "fB": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "id": "br-hfvodv66hw6m",
+      "rest": true,
+      "gA": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "gA2": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "gB": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "hA2": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "hB": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "revA": 0
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.B10n (R22-AUD-10, M110d, sin copia para reponer) la receta r1 está solo en la memoria de la pestaña (ninguna copia guardada, leída ni reciente la trae) y el teléfono no deja guardar la intención de borrarla: al borrarla, la app avisa que no pudo anotar el borrado, el acto queda en la memoria de la pestaña y el navegador PREGUNTA antes de cerrar (estado bloqueado: no se da el borrado por anotado). Control: con espacio, el mismo borrado se anota, no avisa y no pregunta",
+     "ok": true,
+     "detalle": {
+      "sinEsp": {
+       "c": "i:qa22-r1",
+       "copia": false,
+       "ok": true,
+       "enS": false,
+       "mem": [
+        "i:qa22-r1"
+       ],
+       "guardada": [],
+       "pregunta": true,
+       "avisos": [
+        "No pude anotar en este teléfono que borraste un registro (espacio lleno o el navegador no lo permite). No cierres ni recargues esta pestaña: si se cierra, puede"
+       ],
+       "soloMem": [],
+       "fallos": []
+      },
+      "conEsp": {
+       "c": "i:qa22-r1",
+       "copia": false,
+       "ok": true,
+       "enS": false,
+       "mem": [],
+       "guardada": [
+        "i:qa22-r1"
+       ],
+       "pregunta": false,
+       "avisos": [],
+       "soloMem": [],
+       "fallos": []
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.B10o (R22-AUD-10, M110a, montaje en la página) el registro r está borrado con el acto 1, que quedó SELLADO en la lápida que se subió; aparece un acto 2 del MISMO registro; llega el ACK de esa subida. Esperado: se confirma SOLO el acto 1 y el acto 2 sigue. (Hoy ninguna ruta de la app crea un segundo acto mientras hay uno: anotaIntencionBorrado no anota un registro que ya tiene intención; B10k recorre la ruta real con un acto nuevo después de restaurar. Este montaje prueba la regla de identidad por si eso cambia)",
+     "ok": true,
+     "detalle": {
+      "c": "i:qa22-r10",
+      "antes": [
+       "qa22-acto1",
+       "qa22-acto2"
+      ],
+      "despues": [
+       "qa22-acto2"
+      ]
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD11.B10p (R22-AUD-10, la restauración no queda vigente) r1 se restaura a propósito (como B10f) y se sincroniza; DESPUÉS la persona lo borra otra vez y se sincroniza; luego se importa el respaldo antiguo que trae r1. Esperado: la restauración anterior no sirve para revivir esta copia: r1 no vuelve en silencio (queda «por revisar») y no está en A ni en B",
+     "ok": false,
+     "detalle": {
+      "id": "br-1oduossc3o5lx",
+      "rest": true,
+      "gA": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "gB": [
+       "qa22-r1",
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "bA": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "bB": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "n0": 0,
+      "n1": 0,
+      "fA": [
+       "qa22-r2",
+       "qa22-r3"
+      ],
+      "fB": [
+       "qa22-r2",
+       "qa22-r3"
+      ]
+     },
+     "clase": "FAIL"
+    }
+   ],
+   "actual": {
+    "B9f": {
+     "vueltas": [
+      {
+       "marcado": 2,
+       "sellos": 1,
+       "suelta": true,
+       "despues": [
+        "ma_8/local/fallo_sec/precios/myhaecp44m17170610214h6g01-1/s"
+       ]
+      },
+      {
+       "marcado": 3,
+       "sellos": 2,
+       "suelta": true,
+       "despues": [
+        "ma_8/local/fallo_sec/precios/myhaecp44m17170610214h6g01-1/s",
+        "ma_8/local/fallo_sec/precios/myhaecp5041q3r1u5e5s6f3a03-5/s"
+       ]
+      },
+      {
+       "marcado": 4,
+       "sellos": 3,
+       "suelta": true,
+       "despues": [
+        "ma_8/local/fallo_sec/precios/myhaecp44m17170610214h6g01-1/s",
+        "ma_8/local/fallo_sec/precios/myhaecp5041q3r1u5e5s6f3a03-5/s",
+        "ma_8/local/fallo_sec/precios/myhaecp6113r3n1m2q1k364o05-9/s"
+       ]
+      },
+      {
+       "marcado": 5,
+       "sellos": 4,
+       "suelta": true,
+       "despues": [
+        "ma_8/local/fallo_sec/precios/myhaecp44m17170610214h6g01-1/s",
+        "ma_8/local/fallo_sec/precios/myhaecp5041q3r1u5e5s6f3a03-5/s",
+        "ma_8/local/fallo_sec/precios/myhaecp6113r3n1m2q1k364o05-9/s",
+        "ma_8/local/fallo_sec/precios/myhaecp64i5l6r365y0u232v07-d/s"
+       ]
+      },
+      {
+       "marcado": 6,
+       "sellos": 5,
+       "suelta": true,
+       "despues": [
+        "ma_8/local/fallo_sec/precios/myhaecp44m17170610214h6g01-1/s",
+        "ma_8/local/fallo_sec/precios/myhaecp5041q3r1u5e5s6f3a03-5/s",
+        "ma_8/local/fallo_sec/precios/myhaecp6113r3n1m2q1k364o05-9/s",
+        "ma_8/local/fallo_sec/precios/myhaecp64i5l6r365y0u232v07-d/s",
+        "ma_8/local/fallo_sec/precios/myhaecp65v570a6r3a5d6p3l09-h/s"
+       ]
+      }
+     ],
+     "est": "vacia"
+    },
+    "B10j": {
+     "det": true,
+     "int0": [
+      "i:qa22-r1"
+     ],
+     "enA": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "enDisco": true,
+     "s1": {
+      "ok": false,
+      "error": "Failed to fetch"
+     },
+     "int1": [
+      "i:qa22-r1"
+     ],
+     "a0": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "fA": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "fB": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "intF": []
+    },
+    "B10k": {
+     "op1": [
+      "bmyhaeg41531d1r5l3t0c4x4201-1"
+     ],
+     "det": true,
+     "sA2": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 1
+     },
+     "id": "br-5lfzibtaa7uv",
+     "rest": true,
+     "sA2b": {
+      "ok": true,
+      "bajadas": 0,
+      "subidas": 1
+     },
+     "conR1": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "op2": [
+      "bmyhaei6f5x565k6q3v6p2l6n01-1"
+     ],
+     "s1": {
+      "ok": false,
+      "error": "Failed to fetch"
+     },
+     "int1": [
+      "i:qa22-r1"
+     ],
+     "fA": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "fB": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "intF": []
+    },
+    "B10l": {
+     "int0": [
+      "i:qa22-r1"
+     ],
+     "n500": 1,
+     "s500": {
+      "ok": false,
+      "error": "error QA22"
+     },
+     "int500": [
+      "i:qa22-r1"
+     ],
+     "id": "br-1mrg0qv14em0qr",
+     "rest": true,
+     "gA": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "gB": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "hA": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "hB": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "intF": []
+    },
+    "B10m": {
+     "fA": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "fA2": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "fB": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "id": "br-hfvodv66hw6m",
+     "rest": true,
+     "gA": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "gA2": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "gB": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "hA2": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "hB": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "revA": 0
+    },
+    "B10n": {
+     "sinEsp": {
+      "c": "i:qa22-r1",
+      "copia": false,
+      "ok": true,
+      "enS": false,
+      "mem": [
+       "i:qa22-r1"
+      ],
+      "guardada": [],
+      "pregunta": true,
+      "avisos": [
+       "No pude anotar en este teléfono que borraste un registro (espacio lleno o el navegador no lo permite). No cierres ni recargues esta pestaña: si se cierra, puede"
+      ],
+      "soloMem": [],
+      "fallos": []
+     },
+     "conEsp": {
+      "c": "i:qa22-r1",
+      "copia": false,
+      "ok": true,
+      "enS": false,
+      "mem": [],
+      "guardada": [
+       "i:qa22-r1"
+      ],
+      "pregunta": false,
+      "avisos": [],
+      "soloMem": [],
+      "fallos": []
+     }
+    },
+    "B10o": {
+     "c": "i:qa22-r10",
+     "antes": [
+      "qa22-acto1",
+      "qa22-acto2"
+     ],
+     "despues": [
+      "qa22-acto2"
+     ]
+    },
+    "B10p": {
+     "id": "br-1oduossc3o5lx",
+     "rest": true,
+     "gA": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "gB": [
+      "qa22-r1",
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "bA": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "bB": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "n0": 0,
+     "n1": 0,
+     "fA": [
+      "qa22-r2",
+      "qa22-r3"
+     ],
+     "fB": [
+      "qa22-r2",
+      "qa22-r3"
+     ]
+    }
+   },
+   "ms": 60981
+  }
+ ]
+}

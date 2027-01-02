@@ -1,0 +1,332 @@
+{
+ "ronda": 14,
+ "auditoria": "auditoría independiente de la ronda 13 del PR #4 (1ca00aa + 5f4ea17), R13-AUD-01 … R13-AUD-10",
+ "app": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/snapO/app",
+ "app_es_repo": false,
+ "html_sha256": "a2f01ce361c1be61be9f46f929d433dfcc7f9dc3e7a5a52818f2394ad931a47f",
+ "html_bytes": 1048271,
+ "sw_sha256": "d1b701eb89070ceeac89e47e522af5704a5e48c59e2851bc543c73c6b212c407",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "a2f01ce361c1be61be9f46f929d433dfcc7f9dc3e7a5a52818f2394ad931a47f"
+  },
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/fotos_propias/min/caldillo-congrio.jpg",
+   "sha256": "dd1caf2b37835e06d7a2c0d5e3f74efee03ab3569c672e654f521a94e3dfb0a0"
+  },
+  {
+   "archivo": "datos/fotos_propias/min/fit2-wrap-de-desayuno-con-huevo-tomate-y-palta.jpg",
+   "sha256": "5088989e26cd38d10e9ce2036588b295ba63280228cd7dcec452f34a55e56d10"
+  },
+  {
+   "archivo": "datos/fotos_propias/min/fit2-wrap-de-desayuno-con-huevo-y-porotos-negros.jpg",
+   "sha256": "12834816e9cef0a5e1388607392bc4ad4c49409fb0dabc6487c7d066ab5bba3c"
+  },
+  {
+   "archivo": "datos/fotos_propias/min/wrap-huevo-espinaca.jpg",
+   "sha256": "904f7297c20bc48b71b334cdb5c71dfc961237ef9fb7867d2b1f35914550fcf8"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  }
+ ],
+ "commit_repo": "69f92ca0c0b6b9ee5924ac961d39337d692ccace",
+ "html_igual_a_commit": false,
+ "worker": {
+  "archivo": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/snapO/worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "copia externa (ver archivo)"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda14.mjs",
+   "sha256": "d65da3f6ba25c686e1ab66d29405ebc46a9baf13eed8cbacf351286a3f8644b9"
+  },
+  {
+   "archivo": "qa/fase3/r14/01_seguridad.mjs",
+   "sha256": "813e420f34fb1db97c2a2b4b57a91f068e76def45819e302dab5b58b9c40555e"
+  },
+  {
+   "archivo": "qa/fase3/r14/02_alcance.mjs",
+   "sha256": "afba8537cda9fb085a93c174a7f61a6ec4cf59fdfd71149d20a243369bd18afc"
+  },
+  {
+   "archivo": "qa/fase3/r14/03_inventario.mjs",
+   "sha256": "5974fee8fedecd5dab9aaa436c534de8a3efbafe029b6cc70da7407c6b45a649"
+  },
+  {
+   "archivo": "qa/fase3/r14/04_planificador.mjs",
+   "sha256": "0c0741b5c0bb41f85c9af29d65e20e2d685e33403208054f85e87db3635cce08"
+  },
+  {
+   "archivo": "qa/fase3/r14/05_persistencia.mjs",
+   "sha256": "83b670c76a043d325de56bdb0634777555178ebf71196c5806fd2b378636246f"
+  },
+  {
+   "archivo": "qa/fase3/r14/06_textos.mjs",
+   "sha256": "38c75e76e04e5cdf33a90091fb14423301379f75db24859642bf262a35737bef"
+  },
+  {
+   "archivo": "qa/fase3/r14/07_auditoria.mjs",
+   "sha256": "b392b852b94154f594f9206ddff9cbdaf00717973f61144f000f55a94925e4ea"
+  },
+  {
+   "archivo": "qa/fase3/r14/08_auditoria2.mjs",
+   "sha256": "cff5504a486ff5062dc7d35e4ca9a166c34150b735cf422de9cf507ca20acc22"
+  },
+  {
+   "archivo": "qa/fase3/r14/09_auditoria3.mjs",
+   "sha256": "a7dedc7f4e3982c91cc5f61081495dc5485041f3996d318c411a6bc9d03f19c1"
+  },
+  {
+   "archivo": "qa/fase3/r14/10_auditoria4.mjs",
+   "sha256": "562ab53efbed6fd4226d8c02159558f69ea4b6e2efcdc05f8a065ca96ec683ad"
+  },
+  {
+   "archivo": "qa/fase3/r14/11_auditoria5.mjs",
+   "sha256": "bec5074e70489f7fda92428e97c0063fd516daba071a2327e649da4f0dee87bd"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5705",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-25T10:20:14.604Z",
+  "fin": "2026-12-25T10:22:11.072Z"
+ },
+ "resumen": {
+  "PASS": 10,
+  "NO_APLICA": 1
+ },
+ "comprobaciones": {
+  "total": 220,
+  "PASS": 219,
+  "NO_APLICA": 1
+ },
+ "grupos": [
+  {
+   "id": "AUD5-R14",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "AUD5.1a alergia «frutos secos (maní)», «alergia (maní)», «nueces (y maní)», integrante «frutos secos (maní)» → el maní NO es compatible, por la alergia",
+     "ok": true,
+     "detalle": {
+      "a": "por restricción",
+      "b": "por restricción",
+      "c": "por restricción",
+      "d": "por restricción"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD5.1b alergia «maní-nueces», «maní | nueces», «maní · leche», «maní, y nueces» → protegen cada una",
+     "ok": true,
+     "detalle": {
+      "a": "por restricción",
+      "b": "por restricción",
+      "c": "por restricción",
+      "d": "por restricción"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD5.1c «alergia severa al kiwi», «intolerancia al kiwi», «alergia grave a las frutillas», «alergia alimentaria al kiwi»; emojis «🥜», «🦐», «🥛» → protegen",
+     "ok": true,
+     "detalle": {
+      "a": "por restricción",
+      "b": "por restricción",
+      "c": "por restricción",
+      "d": "por restricción",
+      "e": "por restricción",
+      "f": "por restricción",
+      "g": "por restricción"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD5.1d CONTROL: «huevo (crudo)» no quita lo «crudo» (tomate crudo), «kiwi (grave)» no quita la manzana, «alergia severa al kiwi» no quita el plátano, «🥜» no quita el arroz, «maní 🥜 y 🥛» no quita «arroz y porotos» (la «y» suelta no es un alimento)",
+     "ok": true,
+     "detalle": {
+      "a": "compatible",
+      "b": "compatible",
+      "c": "compatible",
+      "d": "compatible",
+      "e": "compatible"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD5.2a exclusión «me carga la palta», «palta: no», «palta no», «detesto la palta», «nunca come palta», «no soporta la palta»; disgusto «me cargan los pepinos» → no se ofrece",
+     "ok": true,
+     "detalle": {
+      "a": "por restricción",
+      "b": "por restricción",
+      "c": "por restricción",
+      "d": "por restricción",
+      "e": "por restricción",
+      "f": "por restricción",
+      "g": "por restricción"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD5.2b CONTROL: con esas frases el tomate y la papa siguen compatibles",
+     "ok": true,
+     "detalle": {
+      "a": "compatible",
+      "b": "compatible",
+      "c": "compatible"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD5.3a exclusión «arroz con leche» deja la leche entera; «salsa de soya» deja los porotos de soya; disgusto «pan con huevo» deja el huevo; exclusión «leche de coco» deja la leche entera",
+     "ok": true,
+     "detalle": {
+      "a": "compatible",
+      "b": "compatible",
+      "c": "compatible",
+      "d": "compatible"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD5.3b CONTROL: la exclusión «arroz con leche» sigue quitando el arroz con leche; la ALERGIA «mantequilla de maní» sigue quitando el maní; exclusión «nunca come cerdo» quita el lomo de cerdo",
+     "ok": true,
+     "detalle": {
+      "a": "por restricción",
+      "b": "por restricción",
+      "c": "por restricción"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD5.4a alergia trigo: barros luco, chacarero, completo italiano, pantrucas, pancutras, chapalele, hot dog, sándwich de pollo, chupe de locos → no compatibles por la alergia",
+     "ok": true,
+     "detalle": {
+      "barros luco": "por restricción",
+      "chacarero": "por restricción",
+      "completo italiano": "por restricción",
+      "pantrucas": "por restricción",
+      "pancutras": "por restricción",
+      "chapalele": "por restricción",
+      "hot dog": "por restricción",
+      "sándwich de pollo": "por restricción",
+      "chupe de locos": "por restricción"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD5.4b alergia huevo: salsa golf, berlines, chorrillana, tortilla de acelga, tortilla de papas, tortilla española → no compatibles; alergia leche: chupe de locos → no compatible",
+     "ok": true,
+     "detalle": {
+      "salsa golf": "por restricción",
+      "berlines": "por restricción",
+      "chorrillana": "por restricción",
+      "tortilla de acelga": "por restricción",
+      "tortilla de papas": "por restricción",
+      "tortilla española": "por restricción",
+      "chupe": "por restricción"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD5.4c CONTROL: con huevo, «tortillas de maíz» y «tortilla de harina» siguen compatibles; con trigo, «tortilla de papas» y «completo de verduras» no se confunden",
+     "ok": true,
+     "detalle": {
+      "a": "compatible",
+      "b": "compatible",
+      "c": "compatible",
+      "d": "compatible"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD5.5a tabla USDA, alergia maní: lomo de cerdo frito en sartén (fdc:168293), pollo molido dorado (fdc:171117), vacuno molido dorado (fdc:169473) → compatibles",
+     "ok": true,
+     "detalle": {
+      "lomo": "compatible",
+      "pollo": "compatible",
+      "vacuno": "compatible"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD5.5b CONTROL: el tocino curado frito (fdc:168322) sigue bloqueado con alergia maní; el bife «NY strip» crudo (fdc:2727572), el trigo KAMUT (fdc:169744) y el kiwi ZESPRI (fdc:168211) siguen compatibles",
+     "ok": true,
+     "detalle": {
+      "tocino": "no",
+      "bife": "compatible",
+      "kamut": "compatible",
+      "kiwi": "compatible"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD5.6a tabla USDA: McDONALD'S Hot Fudge Sundae (fdc:173302), papas fritas (fdc:170721) y Egg McMUFFIN (fdc:173307) con alergia maní; «Bacon, meatless» (fdc:172439) con alergia soya → NO compatibles (producto sin revisar)",
+     "ok": true,
+     "detalle": {
+      "sundae": "no",
+      "papas": "no",
+      "mcmuffin": "no",
+      "tocinoVegetal": "no"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD5.6b CONTROL: sin restricciones, el Hot Fudge Sundae (fdc:173302) se puede usar (no se esconde lo que no tiene restricción)",
+     "ok": true,
+     "detalle": {
+      "sundae": "compatible"
+     },
+     "clase": "PASS"
+    }
+   ],
+   "ms": 337
+  }
+ ],
+ "nota": "grupo AUD5-R14 extraído de resultado_ronda14.json (HTML final)"
+}

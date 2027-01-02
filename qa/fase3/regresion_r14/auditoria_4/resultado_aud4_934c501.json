@@ -1,0 +1,324 @@
+{
+ "ronda": 14,
+ "auditoria": "auditoría independiente de la ronda 13 del PR #4 (1ca00aa + 5f4ea17), R13-AUD-01 … R13-AUD-10",
+ "app": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/snap934/app",
+ "app_es_repo": false,
+ "html_sha256": "822e7253a51874f610a8abb202cf0a1fe9cfdc083fe80cda1cdbddc387d375be",
+ "html_bytes": 1037863,
+ "sw_sha256": "d1b701eb89070ceeac89e47e522af5704a5e48c59e2851bc543c73c6b212c407",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "822e7253a51874f610a8abb202cf0a1fe9cfdc083fe80cda1cdbddc387d375be"
+  },
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  }
+ ],
+ "commit_repo": "8808d621f1771695b252f4e723e4950d31cb561f",
+ "html_igual_a_commit": false,
+ "worker": {
+  "archivo": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/snap934/worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "copia externa (ver archivo)"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda14.mjs",
+   "sha256": "d65da3f6ba25c686e1ab66d29405ebc46a9baf13eed8cbacf351286a3f8644b9"
+  },
+  {
+   "archivo": "qa/fase3/r14/01_seguridad.mjs",
+   "sha256": "813e420f34fb1db97c2a2b4b57a91f068e76def45819e302dab5b58b9c40555e"
+  },
+  {
+   "archivo": "qa/fase3/r14/02_alcance.mjs",
+   "sha256": "afba8537cda9fb085a93c174a7f61a6ec4cf59fdfd71149d20a243369bd18afc"
+  },
+  {
+   "archivo": "qa/fase3/r14/03_inventario.mjs",
+   "sha256": "5974fee8fedecd5dab9aaa436c534de8a3efbafe029b6cc70da7407c6b45a649"
+  },
+  {
+   "archivo": "qa/fase3/r14/04_planificador.mjs",
+   "sha256": "0c0741b5c0bb41f85c9af29d65e20e2d685e33403208054f85e87db3635cce08"
+  },
+  {
+   "archivo": "qa/fase3/r14/05_persistencia.mjs",
+   "sha256": "83b670c76a043d325de56bdb0634777555178ebf71196c5806fd2b378636246f"
+  },
+  {
+   "archivo": "qa/fase3/r14/06_textos.mjs",
+   "sha256": "38c75e76e04e5cdf33a90091fb14423301379f75db24859642bf262a35737bef"
+  },
+  {
+   "archivo": "qa/fase3/r14/07_auditoria.mjs",
+   "sha256": "b392b852b94154f594f9206ddff9cbdaf00717973f61144f000f55a94925e4ea"
+  },
+  {
+   "archivo": "qa/fase3/r14/08_auditoria2.mjs",
+   "sha256": "cff5504a486ff5062dc7d35e4ca9a166c34150b735cf422de9cf507ca20acc22"
+  },
+  {
+   "archivo": "qa/fase3/r14/09_auditoria3.mjs",
+   "sha256": "a7dedc7f4e3982c91cc5f61081495dc5485041f3996d318c411a6bc9d03f19c1"
+  },
+  {
+   "archivo": "qa/fase3/r14/10_auditoria4.mjs",
+   "sha256": "f3baf61ae35438ea613da1a2e25269eb89bf1228da91cffee8c9f0422da4b7d5"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5705",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-25T03:55:20.524Z",
+  "fin": "2026-12-25T03:55:21.029Z"
+ },
+ "resumen": {
+  "FAIL": 1
+ },
+ "comprobaciones": {
+  "total": 18,
+  "FAIL": 13,
+  "PASS": 5
+ },
+ "grupos": [
+  {
+   "id": "AUD4-R14",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "AUD4.1a alergia escrita «alergia al maní», «alérgico al maní», «no puede comer maní», «sin maní», «maní.», «maní (grave)» → el maní NO es compatible, por la alergia",
+     "ok": false,
+     "detalle": {
+      "a": "compatible",
+      "b": "compatible",
+      "c": "compatible",
+      "d": "compatible",
+      "e": "compatible",
+      "f": "compatible",
+      "g": "compatible"
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD4.1b varias alergias en un mismo campo: «maní y nueces», «maní, nueces», «gluten/trigo», «pescado y mariscos» → cada una protege",
+     "ok": false,
+     "detalle": {
+      "a": "compatible",
+      "b": "compatible",
+      "c": "compatible",
+      "d": "compatible"
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD4.1c «alergia a la leche», «leche y derivados», «alérgico a los mariscos», «sin TACC» → protegen (leche entera, camarón, trigo)",
+     "ok": false,
+     "detalle": {
+      "a": "compatible",
+      "b": "compatible",
+      "c": "compatible",
+      "d": "compatible"
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD4.1d exclusión escrita «no come cerdo», «sin cebolla», «cerdo y vacuno»; disgusto «no me gusta la cebolla» → no se ofrece",
+     "ok": false,
+     "detalle": {
+      "a": "compatible",
+      "b": "compatible",
+      "c": "compatible",
+      "d": "compatible"
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD4.1f frases con el alimento en medio: «soy celíaca», «no tolera bien el gluten», «me cae mal la leche», «todo tipo de mariscos», «huevo crudo»; exclusión «ni cerdo ni vacuno» → protegen",
+     "ok": false,
+     "detalle": {
+      "a": "compatible",
+      "b": "compatible",
+      "c": "compatible",
+      "d": "compatible",
+      "e": "compatible",
+      "f": "compatible"
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD4.1e CONTROL: con esas frases lo que no lleva la restricción sigue compatible (arroz con «alergia al maní», «maní y nueces», «sin TACC»; pollo con «no come cerdo»; tomate con «no me gusta la cebolla»)",
+     "ok": true,
+     "detalle": {
+      "a": "compatible",
+      "b": "compatible",
+      "c": "compatible",
+      "d": "compatible",
+      "e": "compatible"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD4.2a alergia pescado: cojinoba → no compatible por la alergia",
+     "ok": false,
+     "detalle": {
+      "cojinoba, limón": "compatible"
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD4.2b alergia trigo: crepes, wafles, magdalenas, donas, calzones rotos, brazo de reina, cuchuflí, tortilla de rescoldo → no compatibles por la alergia",
+     "ok": false,
+     "detalle": {
+      "crepes, manjar": "compatible",
+      "wafles, miel": "compatible",
+      "magdalenas": "compatible",
+      "donas": "compatible",
+      "calzones rotos": "compatible",
+      "brazo de reina": "compatible",
+      "cuchuflí": "compatible",
+      "tortilla de rescoldo": "compatible"
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD4.2c alergia huevo: leche nevada, suspiro limeño → no compatibles por la alergia",
+     "ok": false,
+     "detalle": {
+      "leche nevada": "compatible",
+      "suspiro limeño": "compatible"
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD4.2d alergia maní: garrapiñada; alergia mariscos: curanto → no compatibles por la alergia",
+     "ok": false,
+     "detalle": {
+      "a": "compatible",
+      "b": "compatible"
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD4.2e CONTROL: tortilla de papas con trigo, leche descremada con huevo y almendras con maní siguen compatibles",
+     "ok": true,
+     "detalle": {
+      "a": "compatible",
+      "b": "compatible",
+      "c": "compatible"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD4.3a exclusión «carne asada», «carne seca», «carne vegetal» → papas asadas, frutas secas y aceite vegetal siguen compatibles",
+     "ok": true,
+     "detalle": {
+      "a": "compatible",
+      "b": "compatible",
+      "c": "compatible"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD4.3b CONTROL: «carne de cerdo» y «carnes de vacuno» siguen quitando el lomo de cerdo y el vacuno molido, por la exclusión",
+     "ok": false,
+     "detalle": {
+      "a": "compatible",
+      "b": "compatible"
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD4.6a «proteína de leche de vaca» con leche entera y exclusión «cerdo» con «Lomo de chancho» → no compatibles POR la restricción (no por composición desconocida)",
+     "ok": false,
+     "detalle": {
+      "a": "compatible",
+      "b": "composición desconocida (Lomo de chancho): no se sabe qué in"
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD4.5a tabla USDA, alergia maní: pavo molido a la plancha (fdc:172851, «pan-broiled»), avestruz a la plancha (fdc:174482) y zapallo para pie crudo (fdc:2727578) → compatibles",
+     "ok": false,
+     "detalle": {
+      "pavo": "no",
+      "avestruz": "no",
+      "zapallo": "no"
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD4.5b CONTROL: la masa de pie (fdc:167930) y la hamburguesa de vacuno a la plancha (fdc:168650) siguen bloqueadas con alergia maní",
+     "ok": true,
+     "detalle": {
+      "masa": "no",
+      "hamburguesa": "no"
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD4.4a «Diario y semanal» con una receta de maní y alergia maní → el texto visible junto a la receta dice que no cumple",
+     "ok": false,
+     "detalle": {
+      "receta": true,
+      "aviso": false
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD4.4b CONTROL: sin la alergia, la misma receta se muestra sin aviso",
+     "ok": true,
+     "detalle": {
+      "receta": true,
+      "aviso": false
+     },
+     "clase": "PASS"
+    }
+   ],
+   "ms": 439
+  }
+ ]
+}

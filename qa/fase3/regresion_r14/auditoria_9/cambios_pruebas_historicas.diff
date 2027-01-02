@@ -1,0 +1,204 @@
+diff --git a/qa/fase3/r14/06_textos.mjs b/qa/fase3/r14/06_textos.mjs
+index 9d51a06..e5f7756 100644
+--- a/qa/fase3/r14/06_textos.mjs
++++ b/qa/fase3/r14/06_textos.mjs
+@@ -5,10 +5,21 @@
+ // Resúmenes sintéticos (los mismos campos que guarda anotaCaja). Datos SINTÉTICOS.
+ export default h => {
+   const {abre, paso, cierra} = h;
+-  const tarjeta = (p, u) => p.evaluate(u=>{ __adulto(); S.prefs.presupuesto = 40000; S.prefs.sinLimite = false; S.plan = {}; guardar("prefs","plan");
+-    const base = {modo:"equilibrado", fecha: hoyISO(), costo: 30000, caja: 30000, objetivo: 36000, maximo: 40000, sinLimite: false, maxEstado: "monto", porc: 1, distintas: 5, compatibles: 10, total: 10,
+-      huella: F3.huellaPerfil(S.perfil, S.prefs), versionPlan: versionPlan(S.plan), kcalDia: 2000, protDia: 80, metaKcal: 2200, metaProt: 90, porDia: [], diasSinPlan: 7};
+-    const x = Object.assign(base, u); if(u.__sinMaxEstado) delete x.maxEstado; delete x.__sinMaxEstado;
++  /* auditoría 9 (R20-AUD-17): la tarjeta muestra las cifras de la semana TAL COMO ESTÁ (antes copiaba las del resumen guardado) y
++     presenta una comparación de costo solo si la semana de referencia con la que se hizo sigue vigente. El resumen sintético de
++     antes iba con una semana VACÍA (S.plan = {}) y cifras que no eran las de esa semana; ahora la semana es real y coherente con
++     el resumen: 7 almuerzos de 140 g de «qa-k» a $20.000 el kg (__semana20) → 7 × 140 g × $20 el g = $19.600 en caja, calculado
++     a mano. En E.25.3 la receta lleva además dos ingredientes SIN precio. La referencia anotada es la misma semana (vigente). */
++  const tarjeta = (p, u) => p.evaluate(u=>{ __semana20(); S.prefs.presupuesto = 40000; S.prefs.sinLimite = false;
++    if(u.__dosSinPrecio){ __alim({id:"qa14-sp-a", ref:"fdc:qa14-sp-a", nombre:"Ingrediente QA14 a", cat:"Cereales", kcal:350, prot:10, carb:70, gras:2, fib:3});
++      __alim({id:"qa14-sp-b", ref:"fdc:qa14-sp-b", nombre:"Ingrediente QA14 b", cat:"Cereales", kcal:350, prot:10, carb:70, gras:2, fib:3});
++      S.precios = S.precios.filter(p=>!["qa14-sp-a","qa14-sp-b"].includes(p.alim)); __receta("qa-rk", "Plato QA", [{alim:"qa-k", g:140}, {alim:"qa14-sp-a", g:20}, {alim:"qa14-sp-b", g:20}]); }
++    guardar("perfil","prefs","plan","alimentos","recetas","precios","despensa","compras"); COMPRA_MEMO = null;
++    const refPlan = JSON.parse(JSON.stringify(S.plan));
++    const base = {modo:"equilibrado", fecha: hoyISO(), costo: 19600, caja: 19600, objetivo: 36000, maximo: 40000, sinLimite: false, maxEstado: "monto", porc: 1, distintas: 1, compatibles: 1, total: 1,
++      huella: F3.huellaPerfil(S.perfil, S.prefs), versionPlan: versionPlan(S.plan), kcalDia: 504, protDia: 17, metaKcal: 2200, metaProt: 90, porDia: [], diasSinPlan: 0,
++      referenciaLibre: {plan: refPlan, version: versionPlan(refPlan), huella: F3.huellaPerfil(S.perfil, S.prefs), usada: true, costos: typeof huellaCostos==="function" ? huellaCostos(refPlan, S.plan) : null}};
++    const x = Object.assign(base, u); if(u.__sinMaxEstado) delete x.maxEstado; delete x.__sinMaxEstado; delete x.__dosSinPrecio;
+     const d = document.createElement("div"); d.innerHTML = textoResumenPlan(x) || ""; return {texto: d.textContent.replace(/\s+/g, " "), noReg: !!d.querySelector("[data-maximo-no-registrado]"),
+       nv: !!d.querySelector('[data-comparacion-costo="no_verificable"]'), inc: !!d.querySelector('[data-comparacion-costo="inconclusa"]')}; }, u);
+   return {
+@@ -20,8 +31,8 @@ export default h => {
+       ()=>tarjeta(pag, {comparacionCosto: {estado: "no_verificable", minimoA: null, sinPrecioA: null, minimoB: 30000, sinPrecioB: 0, usada: "sin_presion"}}), r=>r.nv && /no di ninguna por más barata/.test(r.texto));
+     await caso("E.25.2 · control: comparación INCONCLUSA (precios faltantes) sigue con su texto", ()=>tarjeta(pag, {comparacionCosto: {estado: "inconclusa", minimoA: 25000, sinPrecioA: 2, minimoB: 30000, sinPrecioB: 0, usada: "sin_presion"}}),
+       r=>r.inc && /no se puede saber cuál cuesta menos/.test(r.texto));
+-    await caso("E.25.3 · precios desconocidos: el costo de la semana va como «≥» y se dice cuántos faltan (no se toman como $0)", ()=>tarjeta(pag, {nSinPrecio: 2, sinPrecio: ["Ingrediente QA14 a", "Ingrediente QA14 b"]}),
+-      r=>/≥ \$30\.000/.test(r.texto) && /Falta el precio de 2 ingredientes/.test(r.texto));
++    await caso("E.25.3 · precios desconocidos: el costo de la semana va como «≥» y se dice cuántos faltan (no se toman como $0)", ()=>tarjeta(pag, {__dosSinPrecio: true}),
++      r=>/≥ \$19\.600/.test(r.texto) && /Falta el precio de 2 ingredientes/.test(r.texto));
+     await caso("E.26.1 · resumen de una versión ANTERIOR (sin maxEstado) con máximo 0 guardado: no muestra «máximo $0» (no se sabe si era $0 o sin configurar)",
+       ()=>tarjeta(pag, {maximo: 0, objetivo: 0, __sinMaxEstado: true}), r=>r.noReg && !/máximo \$0/.test(r.texto));
+     await caso("E.26.2 · control: un resumen actual con máximo $0 anotado (maxEstado «cero») sí lo muestra", ()=>tarjeta(pag, {maximo: 0, objetivo: 0, maxEstado: "cero"}),
+diff --git a/qa/fase3/r14/07_auditoria.mjs b/qa/fase3/r14/07_auditoria.mjs
+index 665d1fa..2f24521 100644
+--- a/qa/fase3/r14/07_auditoria.mjs
++++ b/qa/fase3/r14/07_auditoria.mjs
+@@ -50,8 +50,9 @@ export default h => {
+       uno("qa14-x9", {nombre:"Pollo QA14 casero", origen:"personal", cat:"Otros", ingredientes:"pollo, salsa"}, {al:["maní"], solo:true}), no);
+     await caso("AUD.10 preparación propia «masa, relleno», alergia leche → NO compatible",
+       uno("qa14-x10", {nombre:"Empanada QA14 casera", origen:"personal", cat:"Otros", ingredientes:"masa, relleno"}, {al:["leche"], solo:true}), no);
+-    await caso("AUD.11 control: preparación propia que nombra la salsa («pollo, salsa de tomate, cebolla») → compatible con maní",
+-      uno("qa14-x11", {nombre:"Pollo QA14 con tomate", origen:"personal", cat:"Otros", ingredientes:"pollo, salsa de tomate, cebolla"}, {al:["maní"], solo:true}), si);
++    /* auditoría 9 (R20-AUD-01/05): una mezcla nombrada SIN su lista no es una composición confirmada; el control da la lista de la mezcla para seguir probando lo mismo (ver qa/fase3/regresion_r14/auditoria_9/CAMBIOS_PRUEBAS_HISTORICAS.md) */
++    await caso("AUD.11 control: preparación propia que nombra la salsa («pollo, salsa de tomate (tomate, sal), cebolla») → compatible con maní",
++      uno("qa14-x11", {nombre:"Pollo QA14 con tomate", origen:"personal", cat:"Otros", ingredientes:"pollo, salsa de tomate (tomate, sal), cebolla"}, {al:["maní"], solo:true}), si);
+     // ── 4. procesado con lista de ingredientes PUBLICADA (vale para exclusiones) escrita en INGLÉS ──
+     await caso("AUD.12 envasado con lista publicada en inglés («water, salt, onion powder»), el integrante NO come cebolla → NO compatible",
+       uno("qa14-x12", {nombre:"Caldo QA14 en polvo", ref:"ean:7800000012", marca:"Marca QA14", cat:"Abarrotes", ingredientes:"water, salt, onion powder"}, {ex:["cebolla"]}), no);
+diff --git a/qa/fase3/r14/08_auditoria2.mjs b/qa/fase3/r14/08_auditoria2.mjs
+index 4d1bd81..b0bb6eb 100644
+--- a/qa/fase3/r14/08_auditoria2.mjs
++++ b/qa/fase3/r14/08_auditoria2.mjs
+@@ -88,8 +88,9 @@ export default h => {
+     await caso("AUD2.6d lista «pollo, especias varias», alergia maní → NO compatible", P("qa2-6d", "pollo, especias varias", ["maní"]), no);
+     await caso("AUD2.6e envasado con lista «agua, sal, aromas naturales» y exclusión cebolla → NO compatible (no es evidencia)",
+       uno("qa2-6e", {nombre:"Caldo QA2", ref:"ean:7800000099002", marca:"Marca QA2", cat:"Abarrotes", ingredientes:"agua, sal, aromas naturales"}, {ex:["cebolla"]}), no);
+-    await caso("AUD2.6f control: «pollo, salsa de tomate, arroz» y «arroz con leche» (alergia maní) y envasado «agua, sal, zanahoria» (exclusión cebolla) → compatibles",
+-      `()=>{ __h2({al:["maní"]}); __a2("qa2-6f", {nombre:"Preparación casera QA2", origen:"personal", ingredientes:"pollo, salsa de tomate, arroz"}); const a = __c2("qa2-6f");
++    /* auditoría 9 (R20-AUD-01/05): una mezcla nombrada SIN su lista no es una composición confirmada; el control da la lista de la mezcla para seguir probando lo mismo (ver qa/fase3/regresion_r14/auditoria_9/CAMBIOS_PRUEBAS_HISTORICAS.md) */
++    await caso("AUD2.6f control: «pollo, salsa de tomate (tomate, sal), arroz» y «arroz con leche» (alergia maní) y envasado «agua, sal, zanahoria» (exclusión cebolla) → compatibles",
++      `()=>{ __h2({al:["maní"]}); __a2("qa2-6f", {nombre:"Preparación casera QA2", origen:"personal", ingredientes:"pollo, salsa de tomate (tomate, sal), arroz"}); const a = __c2("qa2-6f");
+         __a2("qa2-6g", {nombre:"Preparación casera QA2", origen:"personal", ingredientes:"arroz con leche, azúcar"}); const b = __c2("qa2-6g");
+         __h2({ex:["cebolla"]}); __a2("qa2-6h", {nombre:"Caldo QA2", ref:"ean:7800000099003", marca:"Marca QA2", cat:"Abarrotes", ingredientes:"agua, sal, zanahoria"}); const c = __c2("qa2-6h"); return {a, b, c}; }`,
+       r=>r.a.v==="compatible" && r.b.v==="compatible" && r.c.v==="compatible");
+diff --git a/qa/fase3/r14/09_auditoria3.mjs b/qa/fase3/r14/09_auditoria3.mjs
+index 9f460f5..249f948 100644
+--- a/qa/fase3/r14/09_auditoria3.mjs
++++ b/qa/fase3/r14/09_auditoria3.mjs
+@@ -41,9 +41,10 @@ export default h => {
+       `()=>__pal3("pescado", ["panga", "basa", "pescada", "rollizo", "tollo", "ceviche"])`, vacio);
+     await caso("AUD3.1f alergia crustáceos y moluscos: paila marina, mariscal; navajuelas (moluscos) → ninguno compatible",
+       `()=>__pal3("crustáceos", ["paila marina", "mariscal"]).concat(__pal3("moluscos", ["paila marina", "mariscal", "navajuelas"]))`, vacio);
+-    await caso("AUD3.1g CONTROL: lo que no lleva el alérgeno sigue compatible (lechuga con leche; arroz, papa, choclo, maíz tostado, tortilla de papas, quínoa, avena tostada con trigo; pollo, lentejas con pescado; base de tomate)",
+-      `()=>({leche: __pal3("leche", ["lechuga", "palta", "tomate"]).length, trigo: __pal3("trigo", ["arroz", "papa", "choclo", "maíz tostado", "tortilla de papas", "quínoa", "avena tostada"]).length,
+-        pescado: __pal3("pescado", ["pollo", "lentejas", "base de tomate", "pancito"]).length, huevo: __pal3("huevo", ["papa", "zapallo", "leche"]).length, mariscos: __pal3("mariscos", ["pollo", "arroz"]).length})`,
++    /* auditoría 9 (R20-AUD-01/05): una mezcla nombrada SIN su lista no es una composición confirmada; el control da la lista de la mezcla para seguir probando lo mismo (ver qa/fase3/regresion_r14/auditoria_9/CAMBIOS_PRUEBAS_HISTORICAS.md) */
++    await caso("AUD3.1g CONTROL: lo que no lleva el alérgeno sigue compatible (lechuga con leche; arroz, papa, choclo, maíz tostado, tortilla de papas (papa, huevo, aceite, cebolla), quínoa, avena tostada con trigo; pollo, lentejas con pescado; base de tomate (tomate, cebolla, sal))",
++      `()=>({leche: __pal3("leche", ["lechuga", "palta", "tomate"]).length, trigo: __pal3("trigo", ["arroz", "papa", "choclo", "maíz tostado", "tortilla de papas (papa, huevo, aceite, cebolla)", "quínoa", "avena tostada"]).length,
++        pescado: __pal3("pescado", ["pollo", "lentejas", "base de tomate (tomate, cebolla, sal)", "pancito"]).length, huevo: __pal3("huevo", ["papa", "zapallo", "leche"]).length, mariscos: __pal3("mariscos", ["pollo", "arroz"]).length})`,
+       r=>r.leche===3 && r.trigo===7 && r.pescado===4 && r.huevo===3 && r.mariscos===2);
+     // ── R15-AUD-02 · la alergia escrita como la escribe una persona en Chile (no la palabra del listado) ──
+     const L = {nombre:"Leche entera", cat:"Lácteos"}, Y = {nombre:"Yogur natural", cat:"Lácteos"}, T = {nombre:"Trigo", cat:"Cereales"}, T2 = {nombre:"Cebada", cat:"Cereales"};
+diff --git a/qa/fase3/r14/10_auditoria4.mjs b/qa/fase3/r14/10_auditoria4.mjs
+index e2f8d7b..b64eae0 100644
+--- a/qa/fase3/r14/10_auditoria4.mjs
++++ b/qa/fase3/r14/10_auditoria4.mjs
+@@ -15,7 +15,8 @@ export default h => {
+     S.alimentos = S.alimentos.filter(x=>x.id!==id).concat(Object.assign({id, cat:"Otros", kcal:150, prot:8, carb:10, gras:5, fib:1}, alim));
+     __receta("qa4-r", "Plato QA4", [{alim:id, g:80}], "Almuerzo"); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
+     const c = compatibilidad(receta("qa4-r")); if(!c.estricta) return "compatible";
+-    const m = c.motivosEstrictos || []; return m.some(x=>/^(contiene|tiene|no es)\b|no te gusta|no lo come/.test(x)) ? "por restricción" : String(m[0]||"sin motivo").slice(0, 60); };
++    /* auditoría 9 (R20-AUD-05): lo HABITUAL de un plato sin composición declarada sale «puede contener X («plato» suele llevarlo…)», no «contiene» (eso es solo lo declarado); sigue siendo la regla de ESA alergia y la receta sigue sin ser compatible. Ver qa/fase3/regresion_r14/auditoria_9/CAMBIOS_PRUEBAS_HISTORICAS.md */
++    const m = c.motivosEstrictos || []; return m.some(x=>/^(contiene|tiene|no es)\b|no te gusta|no lo come|^puede contener [^(]+ \(«[^»]+» suele llevarlo/.test(x)) ? "por restricción" : String(m[0]||"sin motivo").slice(0, 60); };
+   window.__p4 = ing => ({nombre:"Preparación casera QA4", origen:"personal", ingredientes: ing});
+   window.__cat4 = async (ref, hog) => { await new Promise(ok=>cargaCatalogo(()=>ok())); const x = catPorId(ref); if(!x) return "sin catálogo";
+     __h4(hog); S.alimentos = S.alimentos.filter(a=>a.ref!==ref); const id = desdeCatalogo(x); __receta("qa4-rc", "Plato QA4 catálogo", [{alim:id, g:80}], "Almuerzo");
+@@ -56,8 +57,9 @@ export default h => {
+     await caso("AUD4.2c alergia huevo: leche nevada, suspiro limeño → no compatibles por la alergia", W("huevo", ["leche nevada", "suspiro limeño"]), todos("por restricción"));
+     await caso("AUD4.2d alergia maní: garrapiñada; alergia mariscos: curanto → no compatibles por la alergia",
+       `()=>({a: __v4(__p4("garrapiñada"), {al:["maní"]}), b: __v4(__p4("curanto"), {al:["mariscos"]})})`, todos("por restricción"));
+-    await caso("AUD4.2e CONTROL: tortilla de papas con trigo, leche descremada con huevo y almendras con maní siguen compatibles",
+-      `()=>({a: __v4(__p4("tortilla de papas"), {al:["trigo"]}), b: __v4(__p4("leche descremada"), {al:["huevo"]}), c: __v4(__p4("almendras"), {al:["maní"]})})`, todos("compatible"));
++    /* auditoría 9 (R20-AUD-01/05): una mezcla nombrada SIN su lista («tortilla de papas», «almuerzo completo») no es una composición confirmada; el control da su lista para seguir probando que la regla de la alergia no la confunde. Ver qa/fase3/regresion_r14/auditoria_9/CAMBIOS_PRUEBAS_HISTORICAS.md */
++    await caso("AUD4.2e CONTROL: tortilla de papas (papa, huevo, aceite, cebolla) con trigo, leche descremada con huevo y almendras con maní siguen compatibles",
++      `()=>({a: __v4(__p4("tortilla de papas (papa, huevo, aceite, cebolla)"), {al:["trigo"]}), b: __v4(__p4("leche descremada"), {al:["huevo"]}), c: __v4(__p4("almendras"), {al:["maní"]})})`, todos("compatible"));
+     // ── R16-AUD-03 · la regla «carne de X» tomaba también un ADJETIVO («carne asada» quitaba todo lo «asado») ──
+     await caso("AUD4.3a exclusión «carne asada», «carne seca», «carne vegetal» → papas asadas, frutas secas y aceite vegetal siguen compatibles",
+       `()=>({a: __v4(__p4("papas asadas, lechuga"), {ex:["carne asada"]}), b: __v4(__p4("frutas secas, avena"), {ex:["carne seca"]}), c: __v4(__p4("aceite vegetal, arroz"), {ex:["carne vegetal"]})})`, todos("compatible"));
+diff --git a/qa/fase3/r14/11_auditoria5.mjs b/qa/fase3/r14/11_auditoria5.mjs
+index fe43831..8502051 100644
+--- a/qa/fase3/r14/11_auditoria5.mjs
++++ b/qa/fase3/r14/11_auditoria5.mjs
+@@ -13,7 +13,8 @@ export default h => {
+     S.alimentos = S.alimentos.filter(x=>x.id!==id).concat(Object.assign({id, cat:"Otros", kcal:150, prot:8, carb:10, gras:5, fib:1}, alim));
+     __receta("qa5-r", "Plato QA5", [{alim:id, g:80}], "Almuerzo"); if(typeof SEG_MEMO!=="undefined") SEG_MEMO.clear();
+     const c = compatibilidad(receta("qa5-r")); if(!c.estricta) return "compatible";
+-    const m = c.motivosEstrictos || []; return m.some(x=>/^(contiene|tiene|no es)\b|no te gusta|no lo come/.test(x)) ? "por restricción" : String(m[0]||"sin motivo").slice(0, 60); };
++    /* auditoría 9 (R20-AUD-05): lo HABITUAL de un plato sin composición declarada sale «puede contener X («plato» suele llevarlo…)», no «contiene» (eso es solo lo declarado); sigue siendo la regla de ESA alergia y la receta sigue sin ser compatible. Ver qa/fase3/regresion_r14/auditoria_9/CAMBIOS_PRUEBAS_HISTORICAS.md */
++    const m = c.motivosEstrictos || []; return m.some(x=>/^(contiene|tiene|no es)\b|no te gusta|no lo come|^puede contener [^(]+ \(«[^»]+» suele llevarlo/.test(x)) ? "por restricción" : String(m[0]||"sin motivo").slice(0, 60); };
+   window.__p5 = ing => ({nombre:"Preparación casera QA5", origen:"personal", ingredientes: ing});
+   window.__cat5 = async (ref, hog) => { await new Promise(ok=>cargaCatalogo(()=>ok())); const x = catPorId(ref); if(!x) return "sin catálogo";
+     __h5(hog); S.alimentos = S.alimentos.filter(a=>a.ref!==ref); const id = desdeCatalogo(x); __receta("qa5-rc", "Plato QA5 catálogo", [{alim:id, g:80}], "Almuerzo");
+@@ -57,8 +58,9 @@ export default h => {
+       W("trigo", ["barros luco", "chacarero", "completo italiano", "pantrucas", "pancutras", "chapalele", "hot dog", "sándwich de pollo", "chupe de locos"]), todos("por restricción"));
+     await caso("AUD5.4b alergia huevo: salsa golf, berlines, chorrillana, tortilla de acelga, tortilla de papas, tortilla española → no compatibles; alergia leche: chupe de locos → no compatible",
+       `()=>Object.assign(Object.fromEntries(["salsa golf", "berlines", "chorrillana", "tortilla de acelga", "tortilla de papas", "tortilla española"].map(w=>[w, __v5(__p5(w), {al:["huevo"]})])), {chupe: __v5(__p5("chupe de locos"), {al:["leche"]})})`, todos("por restricción"));
+-    await caso("AUD5.4c CONTROL: con huevo, «tortillas de maíz» y «tortilla de harina» siguen compatibles; con trigo, «tortilla de papas» y «completo de verduras» no se confunden",
+-      `()=>({a: __v5(__p5("tortillas de maíz"), {al:["huevo"]}), b: __v5(__p5("tortilla de harina"), {al:["huevo"]}), c: __v5(__p5("tortilla de papas"), {al:["trigo"]}), d: __v5(__p5("almuerzo completo de verduras"), {al:["trigo"]})})`, todos("compatible"));
++    /* auditoría 9 (R20-AUD-01/05): una mezcla nombrada SIN su lista («tortilla de papas», «almuerzo completo») no es una composición confirmada; el control da su lista para seguir probando que la regla de la alergia no la confunde. Ver qa/fase3/regresion_r14/auditoria_9/CAMBIOS_PRUEBAS_HISTORICAS.md */
++    await caso("AUD5.4c CONTROL: con huevo, «tortillas de maíz (maíz, agua, sal)» y «tortilla de harina (harina de trigo, agua, sal, aceite)» siguen compatibles; con trigo, «tortilla de papas (papa, huevo, aceite, cebolla)» y «completo de verduras (lechuga, tomate, zanahoria)» no se confunden",
++      `()=>({a: __v5(__p5("tortillas de maíz (maíz, agua, sal)"), {al:["huevo"]}), b: __v5(__p5("tortilla de harina (harina de trigo, agua, sal, aceite)"), {al:["huevo"]}), c: __v5(__p5("tortilla de papas (papa, huevo, aceite, cebolla)"), {al:["trigo"]}), d: __v5(__p5("almuerzo completo de verduras (lechuga, tomate, zanahoria)"), {al:["trigo"]})})`, todos("compatible"));
+     // ── R17-AUD-06 · R16-AUD-05 quedó incompleto: «pan-fried» y «pan-browned» también son un método de cocción ──
+     await caso("AUD5.5a tabla USDA, alergia maní: lomo de cerdo frito en sartén (fdc:168293), pollo molido dorado (fdc:171117), vacuno molido dorado (fdc:169473) → compatibles",
+       `async ()=>({lomo: await __cat5("fdc:168293", {al:["maní"]}), pollo: await __cat5("fdc:171117", {al:["maní"]}), vacuno: await __cat5("fdc:169473", {al:["maní"]})})`, todos("compatible"));
+diff --git a/qa/fase3/r14/12_auditoria6.mjs b/qa/fase3/r14/12_auditoria6.mjs
+index bc72b7d..ebef6ea 100644
+--- a/qa/fase3/r14/12_auditoria6.mjs
++++ b/qa/fase3/r14/12_auditoria6.mjs
+@@ -196,7 +196,9 @@ export default h => {
+     try{
+     await caso("AUD6E.E0 control: la semana armada por el planificador (adulto) es generada, válida, segura, COMPLETA y con cobertura estimada; la adecuación sigue sin confirmar (protocolo apagado) y no dice «apto»",
+       `async ()=>{ await __e6(); __arma6(); return __est6(); }`,
+-      r=>r.ep && r.ep.generado===true && r.ep.valido===true && r.ep.seguridad===true && r.ep.completo===true && r.ep.cobertura===true && r.ep.adecuacion==="UNKNOWN" && r.estado!=="apto" && r.completoUI==="si");
++      // auditoría 9 (R20-AUD-17): la cobertura es «sí» solo frente a una referencia INDEPENDIENTE; si la semana usada ES la referencia
++      // (sin presión de precio), queda sin dato (null) — antes se comparaba consigo misma y siempre decía «sí»
++      r=>r.ep && r.ep.generado===true && r.ep.valido===true && r.ep.seguridad===true && r.ep.completo===true && ((r.ep.cobertura===true && r.ep.coberturaRef==="referencia_independiente") || (r.ep.cobertura===null && r.ep.coberturaRef==="es_la_referencia")) && r.ep.adecuacion==="UNKNOWN" && r.estado!=="apto" && r.completoUI==="si");
+     await caso("AUD6E.E1 semana VACÍA (se armó y después se vaciaron todas las comidas): NO es un plan válido (motivo «semana vacía»), no generado, no completa, sin cobertura, no aprobada y la tarjeta lo dice",
+       `async ()=>{ await __e6(); __arma6(); S.plan = {}; guardar("plan"); return __est6(); }`,
+       r=>r.comidas===0 && r.valido===false && (r.motivos||[]).some(m=>/vac[ií]a/.test(m)) && r.ep.generado===false && r.ep.completo===false && r.ep.cobertura===false && r.aprobado===false && r.estado!=="apto" && r.noValido);
+@@ -209,18 +211,22 @@ export default h => {
+       S.recetas = S.recetas.filter(r=>!/^qa6e-/.test(r.id)).concat({id:"qa6e-alta", nombre:"Plato QA6E proteico", porciones:1, ing:[{alim:"qa6e-p", g:200}], pasos:["Cocer."], franja:["Almuerzo"]},
+         {id:"qa6e-baja", nombre:"Plato QA6E energético", porciones:1, ing:[{alim:"qa6e-e", g:200}], pasos:["Cocer."], franja:["Almuerzo"]}); guardar("alimentos","recetas");
+       const semana = rec => Object.fromEntries([0,1,2,3,4,5,6].map(d=>[d + "|Almuerzo", {rec, porciones:1}]));
+-      const base = semana("qa6e-alta"), baja = semana("qa6e-baja"), v = verificaCandidato({plan: baja}, {plan: base}), igual = verificaCandidato({plan: base}, {plan: base});
++      // auditoría 9 (R20-AUD-17): el control ya no compara la semana CONSIGO MISMA (eso queda sin dato: null); es una semana
++      // independiente con MÁS de lo mismo (1,25 porciones de la receta proteica) frente a la de referencia → sí mantiene la cobertura
++      const semanaP = (rec, p) => Object.fromEntries([0,1,2,3,4,5,6].map(d=>[d + "|Almuerzo", {rec, porciones:p}]));
++      const base = semana("qa6e-alta"), baja = semana("qa6e-baja"), v = verificaCandidato({plan: baja}, {plan: base}), igual = verificaCandidato({plan: semanaP("qa6e-alta", 1.25)}, {plan: base}),
++        mismo = verificaCandidato({plan: base}, {plan: base});
+       const kc = id => Math.round(calculaReceta(receta(id), null).porPorcion.kcal), pr = id => Math.round(calculaReceta(receta(id), null).porPorcion.prot);
+-      return {seguro: !!metas().seguro, kcal: [kc("qa6e-alta"), kc("qa6e-baja")], prot: [pr("qa6e-alta"), pr("qa6e-baja")], cobBaja: v.cobertura, okBaja: v.ok, motivos: v.motivos, cobIgual: igual.cobertura}; })()`;
+-    await caso("AUD6E.E3 perfil PROTEGIDO (menor de 12): una semana con la MISMA energía pero sin la proteína de la semana de referencia NO pasa como cobertura mantenida (antes solo se miraban las calorías). Control: la misma semana contra sí misma sí",
++      return {seguro: !!metas().seguro, kcal: [kc("qa6e-alta"), kc("qa6e-baja")], prot: [pr("qa6e-alta"), pr("qa6e-baja")], cobBaja: v.cobertura, okBaja: v.ok, motivos: v.motivos, cobIgual: igual.cobertura, cobMismo: mismo.cobertura, okMismo: mismo.ok}; })()`;
++    await caso("AUD6E.E3 perfil PROTEGIDO (menor de 12): una semana con la MISMA energía pero sin la proteína de la semana de referencia NO pasa como cobertura mantenida (antes solo se miraban las calorías). Control: una semana independiente con más de lo mismo (1,25 porciones) sí; la misma semana contra sí misma queda sin dato (auditoría 9)",
+       `async ()=>{ await __e6({edad:12, peso:40, estatura:150}); return ${DOS}; }`,
+-      r=>r.seguro===true && r.kcal[0]===r.kcal[1] && r.prot[0] > r.prot[1] && r.cobBaja===false && r.okBaja===false && (r.motivos||[]).includes("cobertura") && r.cobIgual===true);
++      r=>r.seguro===true && r.kcal[0]===r.kcal[1] && r.prot[0] > r.prot[1] && r.cobBaja===false && r.okBaja===false && (r.motivos||[]).includes("cobertura") && r.cobIgual===true && r.cobMismo===null && r.okMismo===true);
+     await caso("AUD6E.E3b perfil PROTEGIDO (embarazo): misma regla (energía igual, proteína menor → no se mantiene la cobertura)",
+       `async ()=>{ await __e6({sexo:"M", etapa:"embarazo"}); return ${DOS}; }`,
+-      r=>r.seguro===true && r.cobBaja===false && r.cobIgual===true);
++      r=>r.seguro===true && r.cobBaja===false && r.cobIgual===true && r.cobMismo===null);
+     await caso("AUD6E.E3c adulto con metas: la semana con la misma energía y sin proteína tampoco mantiene la cobertura (control independiente del camino con metas)",
+       `async ()=>{ await __e6(); return ${DOS}; }`,
+-      r=>r.seguro===false && r.cobBaja===false && r.cobIgual===true);
++      r=>r.seguro===false && r.cobBaja===false && r.cobIgual===true && r.cobMismo===null);
+     } finally { await cierra(E); }
+     return {checks: cs};
+   }};
+diff --git a/qa/fase3/r14/17_auditoria7a.mjs b/qa/fase3/r14/17_auditoria7a.mjs
+index e961446..71e1fc8 100644
+--- a/qa/fase3/r14/17_auditoria7a.mjs
++++ b/qa/fase3/r14/17_auditoria7a.mjs
+@@ -137,9 +137,10 @@ export default h => {
+         return {marca: [R({marca:"Marca QA7"}), "desconocido", "envasado"], ean: [R({ref:"ean:7800000000017"}), "desconocido", "envasado"], url: [R({url:"https://www.jumbo.cl/galletas-qa7"}), "desconocido", "envasado"],
+           env: [R({envasado:true}), "desconocido", "envasado"], editado: [ed, "desconocido", "envasado"], restaurado: [re, "desconocido", "envasado"], casera: [R({}), "compatible", null]}; }`, caso7(7));
+     // ── R19-AUD-06 · nombres chilenos, preparaciones cuya receta varía, sulfitos ──
+-    await caso("AUD7.A6a «Alergia a la clara»: el huevo entero es incompatible; «yema» igual; la manzana compatible. «Tortilla de papa» (plato) contiene huevo; la manzana con alergia al huevo compatible (5 escenarios)",
++    /* auditoría 9 (R20-AUD-05): lo HABITUAL de un plato sin composición declarada sale «puede contener X («plato» suele llevarlo…)», no «contiene» (eso es solo lo declarado); sigue siendo la regla de ESA alergia y la receta sigue sin ser compatible. Ver qa/fase3/regresion_r14/auditoria_9/CAMBIOS_PRUEBAS_HISTORICAS.md */
++    await caso("AUD7.A6a «Alergia a la clara»: el huevo entero es incompatible; «yema» igual; la manzana compatible. «Tortilla de papa» (plato sin composición declarada) queda sin confirmar porque suele llevar huevo (no «contiene»); la manzana con alergia al huevo compatible (5 escenarios)",
+       `()=>({c: ${M(HU, {al:["Alergia a la clara"]}, "incompatible", "clara")}, y: ${M(HU, {al:["yema"]}, "incompatible", "yema")}, m: ${M(MZ, {al:["Alergia a la clara"]}, "compatible", null)},
+-        t: ${M({nombre:"Tortilla de papa", cat:"Otros"}, {al:["huevo"]}, "incompatible", "huevo")}, mh: ${M(MZ, {al:["huevo"]}, "compatible", null)}})`, caso7(5));
++        t: ${M({nombre:"Tortilla de papa", cat:"Otros"}, {al:["huevo"]}, "desconocido", "huevo")}, mh: ${M(MZ, {al:["huevo"]}, "compatible", null)}})`, caso7(5));
+     await caso("AUD7.A6b sin suponer la receta: «Tortilla de zanahoria» SIN composición → sin confirmar (no «contiene»); hecha con zanahoria y huevo → incompatible; con zanahoria y cebolla → compatible. Humitas: sin lista → sin confirmar; con lista sin lácteos → compatible; con mantequilla → incompatible (6 escenarios)",
+       `()=>({t0: ${M({nombre:"Tortilla de zanahoria", cat:"Otros"}, {al:["huevo"]}, "desconocido", null)},
+         t1: [__mr7("Tortilla de zanahoria", [${J(ZA)}, ${J(HU)}], {al:["huevo"]}), "incompatible", "huevo"], t2: [__mr7("Tortilla de zanahoria", [${J(ZA)}, ${J(CE)}], {al:["huevo"]}), "compatible", null],

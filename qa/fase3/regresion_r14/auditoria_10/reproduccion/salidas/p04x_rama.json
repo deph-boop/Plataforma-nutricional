@@ -1,0 +1,175 @@
+{
+ "r": {
+  "neg": {
+   "arroz, aceite vegetal": false,
+   "arroz , aceite  vegetal.": false,
+   "ARROZ, ACEITE VEGETAL": false,
+   "arroz; aceite vegetal": false,
+   "arroz, aceites vegetales": false,
+   "arroz, aceite": false,
+   "arroz, grasa vegetal": false,
+   "arroz, almidón": false,
+   "arroz, almidon modificado": false,
+   "arroz, fécula": false,
+   "arroz, E9999": false,
+   "arroz, e-9999": false,
+   "arroz, INS 9999": false,
+   "arroz, salsa (tomate]": false,
+   "arroz, salsa [tomate)": false,
+   "arroz, salsa (tomate": false,
+   "arroz, salsa tomate)": false,
+   "arroz, salsa {tomate)": false,
+   "arroz, salsa (tomate) ()": false,
+   "arroz, salsa ( )": false,
+   "arroz, salsa []": false,
+   "arroz, mezcla (avena, (pasas]))": false,
+   "arroz, salsa": false,
+   "arroz, mezcla": false,
+   "arroz, proteína vegetal": false,
+   "arroz, proteína hidrolizada": false,
+   "arroz, mezcla (avena, ( ))": false,
+   "arroz, salsa ((tomate)": false
+  },
+  "pos": {
+   "arroz, aceite de oliva": true,
+   "arroz, aceite de oliva extra virgen": true,
+   "salsa (tomate, sal)": true,
+   "arroz, salsa [tomate, sal]": true,
+   "arroz, salsa {tomate, sal}": true,
+   "mezcla (avena, pasas)": true,
+   "arroz, E330": true,
+   "arroz, mezcla (avena, (pasas))": true,
+   "arroz, salsa (tomate (natural), sal)": true,
+   "Arroz,  sal.": true,
+   "arroz, almidón de maíz": true,
+   "arroz, almidón de papa": true
+  },
+  "abierto": {
+   "mezcla (avena, pasas)": true,
+   "mezcla [avena, pasas]": true,
+   "cereal (mezcla (avena, pasas))": true,
+   "avena, pasas": true,
+   "avena": false,
+   "mezcla (avena, (pasas]": true,
+   "mezcla(avena,pasas)": true,
+   "MEZCLA ( AVENA , PASAS )": true
+  },
+  "rutas": {
+   "trazaAlergenos": {
+    "estado": "desconocido",
+    "motivos": [
+     "puede contener maní (las trazas declaradas dicen «alergenos» sin decir cuáles; revisa la etiqueta)"
+    ]
+   },
+   "trazaCereales": {
+    "estado": "desconocido",
+    "motivos": [
+     "puede contener gluten (las trazas declaradas dicen «cereales» sin decir cuáles; revisa la etiqueta)"
+    ]
+   },
+   "trazaFrutosSecosNuez": {
+    "estado": "desconocido",
+    "motivos": [
+     "puede contener nueces (las trazas declaradas dicen «frutos secos» sin decir cuáles; revisa la etiqueta)"
+    ]
+   },
+   "aceiteVegetalSoya": {
+    "estado": "desconocido",
+    "motivos": [
+     "puede contener soya («aceite vegetal» no dice de qué es; anota su tipo o revisa la etiqueta)"
+    ]
+   },
+   "aceiteOlivaSoya": {
+    "estado": "compatible",
+    "motivos": []
+   },
+   "almidonGluten": {
+    "estado": "desconocido",
+    "motivos": [
+     "puede contener gluten («almidon» no dice de qué es; anota su tipo o revisa la etiqueta)"
+    ]
+   },
+   "almidonMaizGluten": {
+    "estado": "compatible",
+    "motivos": []
+   },
+   "e9999Leche": {
+    "estado": "desconocido",
+    "motivos": [
+     "lista de ingredientes que no se puede leer (Producto QA21: «e9999» no es un código de aditivo conocido): no se puede confirmar qué lleva; revisa la etiqueta"
+    ]
+   },
+   "mezclaPasasSulf": {
+    "estado": "compatible",
+    "motivos": []
+   },
+   "e220Sulf": {
+    "estado": "incompatible",
+    "motivos": [
+     "contiene sulfitos"
+    ]
+   },
+   "metabisulfSulf": {
+    "estado": "incompatible",
+    "motivos": [
+     "contiene sulfitos"
+    ]
+   },
+   "controlSulf": {
+    "estado": "compatible",
+    "motivos": []
+   },
+   "trazaFrutosSecosAlmendra": {
+    "estado": "desconocido",
+    "motivos": [
+     "puede contener almendra (las trazas declaradas dicen «frutos secos» sin decir cuáles; revisa la etiqueta)"
+    ]
+   },
+   "ingFrutosSecosNuez": {
+    "estado": "desconocido",
+    "motivos": [
+     "puede contener nueces («frutos secos» no dice de qué es; anota su tipo o revisa la etiqueta)"
+    ]
+   },
+   "ingMariscosCamaron": {
+    "estado": "desconocido",
+    "motivos": [
+     "puede contener camarón («mariscos» no dice de qué es; anota su tipo o revisa la etiqueta)"
+    ]
+   },
+   "controlFrutosSecosGrupo": {
+    "estado": "incompatible",
+    "motivos": [
+     "contiene frutos secos"
+    ]
+   },
+   "corcheteLeche": {
+    "estado": "desconocido",
+    "motivos": [
+     "lista de ingredientes que no se puede leer (Producto QA21: paréntesis sin cerrar o cruzados): no se puede confirmar qué lleva; revisa la etiqueta"
+    ]
+   },
+   "vacioLeche": {
+    "estado": "desconocido",
+    "motivos": [
+     "lista de ingredientes que no se puede leer (Producto QA21: un grupo vacío «()»): no se puede confirmar qué lleva; revisa la etiqueta"
+    ]
+   },
+   "e9999LecheGuion": {
+    "estado": "desconocido",
+    "motivos": [
+     "lista de ingredientes que no se puede leer (Producto QA21: «e9999» no es un código de aditivo conocido): no se puede confirmar qué lleva; revisa la etiqueta"
+    ]
+   },
+   "e330Leche": {
+    "estado": "compatible",
+    "motivos": []
+   },
+   "controlNuezAvena": {
+    "estado": "compatible",
+    "motivos": []
+   }
+  }
+ },
+ "errores": []
+}

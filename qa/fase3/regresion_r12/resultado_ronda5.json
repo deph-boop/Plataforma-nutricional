@@ -1,0 +1,2273 @@
+{
+ "ronda": 5,
+ "auditoria": "4.ª auditoría independiente del PR #4 (7688def), R4-01 a R4-19",
+ "app": "app",
+ "html_sha": "a604ecba0348",
+ "base_commit": "b6b7aa2",
+ "html_igual_a_commit": true,
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "reloj": "2027-01-04T10:00:00-03:00",
+ "zona": "America/Santiago",
+ "navegador": "Chromium 158.0.8127.36",
+ "resumen": {
+  "NOT_RUN": 1,
+  "PASS": 7,
+  "BLOCKED": 1
+ },
+ "comprobaciones": {
+  "total": 55,
+  "PASS": 53,
+  "NOT_RUN": 1,
+  "BLOCKED": 1
+ },
+ "pruebas": [
+  {
+   "id": "SYNC-R5",
+   "status": "NOT_RUN",
+   "checks": [
+    {
+     "nombre": "preparación: dos equipos conectados al servidor de sincronización del repositorio (SQLite en memoria)",
+     "ok": true,
+     "detalle": {
+      "s0": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 10
+      },
+      "s1": {
+       "ok": true,
+       "bajadas": 10,
+       "subidas": 0
+      }
+     }
+    },
+    {
+     "nombre": "R4-01 · cambio hecho DURANTE la bajada (GET): A conserva su estatura 177 y recibe el peso 90 de B; después B también tiene 177",
+     "ok": true,
+     "detalle": {
+      "sync": {
+       "ok": true,
+       "bajadas": 1,
+       "subidas": 1
+      },
+      "A": {
+       "peso": 90,
+       "estatura": 177,
+       "gancho": true
+      },
+      "B": {
+       "peso": 90,
+       "estatura": 177
+      }
+     }
+    },
+    {
+     "nombre": "R4-01 · cambio hecho DURANTE la subida (PUT): la sección queda pendiente y el lote llega a B en la siguiente sincronización",
+     "ok": true,
+     "detalle": {
+      "sync": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 2
+      },
+      "A": {
+       "sucio": [
+        "perfil",
+        "despensa"
+       ],
+       "lotes": [
+        "lot-antes",
+        "lot-put"
+       ],
+       "gancho": true
+      },
+      "B": [
+       "lot-antes",
+       "lot-put"
+      ]
+     }
+    },
+    {
+     "nombre": "R4-02 · alergias cambiadas en los dos equipos a la vez: se UNEN (gluten, maní y mariscos) en ambos; ninguna se pierde",
+     "ok": true,
+     "detalle": {
+      "base": {
+       "alergias": [
+        "gluten"
+       ],
+       "ana": {
+        "id": "m-ana",
+        "nombre": "Ana",
+        "edad": 8,
+        "etapa": "",
+        "alergias": [],
+        "estilo": "",
+        "excluye": []
+       }
+      },
+      "A": {
+       "alergias": [
+        "gluten",
+        "maní",
+        "mariscos"
+       ],
+       "ana": {
+        "id": "m-ana",
+        "nombre": "Ana",
+        "edad": 7,
+        "etapa": "",
+        "alergias": [
+         "huevo"
+        ],
+        "estilo": "",
+        "excluye": [
+         "cerdo"
+        ]
+       },
+       "union": 0
+      },
+      "B": {
+       "alergias": [
+        "gluten",
+        "maní",
+        "mariscos"
+       ],
+       "ana": {
+        "id": "m-ana",
+        "nombre": "Ana",
+        "edad": 7,
+        "etapa": "",
+        "alergias": [
+         "huevo"
+        ],
+        "estilo": "",
+        "excluye": [
+         "cerdo"
+        ]
+       },
+       "union": 2
+      }
+     }
+    },
+    {
+     "nombre": "R4-02 · integrante editado en los dos equipos (A: alergia huevo; B: edad 7 y excluye cerdo): quedan las tres cosas en ambos",
+     "ok": true,
+     "detalle": {
+      "A": {
+       "alergias": [
+        "gluten",
+        "maní",
+        "mariscos"
+       ],
+       "ana": {
+        "id": "m-ana",
+        "nombre": "Ana",
+        "edad": 7,
+        "etapa": "",
+        "alergias": [
+         "huevo"
+        ],
+        "estilo": "",
+        "excluye": [
+         "cerdo"
+        ]
+       },
+       "union": 0
+      },
+      "B": {
+       "alergias": [
+        "gluten",
+        "maní",
+        "mariscos"
+       ],
+       "ana": {
+        "id": "m-ana",
+        "nombre": "Ana",
+        "edad": 7,
+        "etapa": "",
+        "alergias": [
+         "huevo"
+        ],
+        "estilo": "",
+        "excluye": [
+         "cerdo"
+        ]
+       },
+       "union": 2
+      }
+     }
+    },
+    {
+     "nombre": "R4-02 · la unión queda anotada como conflicto para revisar",
+     "ok": true,
+     "detalle": {
+      "A": 0,
+      "B": 2
+     }
+    },
+    {
+     "nombre": "control: quitar «gluten» en un solo equipo se respeta en los dos (la unión es solo para cambios simultáneos)",
+     "ok": true,
+     "detalle": {
+      "A": [
+       "maní",
+       "mariscos"
+      ],
+      "B": [
+       "maní",
+       "mariscos"
+      ]
+     }
+    },
+    {
+     "nombre": "R4-03 · un plan que llega (o queda) con una receta que ya no cumple las alergias sincronizadas: la receta con soya sale del plan en ambos equipos, la otra queda, y se anota por qué",
+     "ok": true,
+     "detalle": {
+      "A": {
+       "plan": [
+        "3|Almuerzo=qa-rk"
+       ],
+       "alergias": [
+        "maní",
+        "mariscos",
+        "soya"
+       ],
+       "bloq": [
+        "qa-r-soya"
+       ]
+      },
+      "B": {
+       "plan": [
+        "3|Almuerzo=qa-rk"
+       ],
+       "alergias": [
+        "maní",
+        "mariscos",
+        "soya"
+       ],
+       "bloq": [
+        "qa-r-soya"
+       ]
+      }
+     }
+    },
+    {
+     "nombre": "persistencia: tras recargar, la sincronización sigue (base guardada) y no revive lo quitado",
+     "ok": true,
+     "detalle": {
+      "recarga": {
+       "base": true,
+       "alergias": [
+        "maní",
+        "mariscos",
+        "soya"
+       ],
+       "plan": 1
+      },
+      "sync": {
+       "ok": true,
+       "bajadas": 0,
+       "subidas": 0
+      },
+      "tras": {
+       "alergias": [
+        "maní",
+        "mariscos",
+        "soya"
+       ]
+      }
+     }
+    },
+    {
+     "nombre": "sincronización con el D1 REAL de Cloudflare entre dos equipos",
+     "ok": null,
+     "detalle": "NOT_RUN: este entorno no llega a Cloudflare; se usó el código del worker del repositorio con SQLite en memoria"
+    }
+   ],
+   "actual": {
+    "get1": {
+     "peso": 90,
+     "estatura": 177,
+     "gancho": true
+    },
+    "getB": {
+     "peso": 90,
+     "estatura": 177
+    },
+    "put": {
+     "sucio": [
+      "perfil",
+      "despensa"
+     ],
+     "lotes": [
+      "lot-antes",
+      "lot-put"
+     ],
+     "gancho": true
+    },
+    "putB": [
+     "lot-antes",
+     "lot-put"
+    ],
+    "base3": {
+     "alergias": [
+      "gluten"
+     ],
+     "ana": {
+      "id": "m-ana",
+      "nombre": "Ana",
+      "edad": 8,
+      "etapa": "",
+      "alergias": [],
+      "estilo": "",
+      "excluye": []
+     }
+    },
+    "al": {
+     "A": {
+      "alergias": [
+       "gluten",
+       "maní",
+       "mariscos"
+      ],
+      "ana": {
+       "id": "m-ana",
+       "nombre": "Ana",
+       "edad": 7,
+       "etapa": "",
+       "alergias": [
+        "huevo"
+       ],
+       "estilo": "",
+       "excluye": [
+        "cerdo"
+       ]
+      },
+      "union": 0
+     },
+     "B": {
+      "alergias": [
+       "gluten",
+       "maní",
+       "mariscos"
+      ],
+      "ana": {
+       "id": "m-ana",
+       "nombre": "Ana",
+       "edad": 7,
+       "etapa": "",
+       "alergias": [
+        "huevo"
+       ],
+       "estilo": "",
+       "excluye": [
+        "cerdo"
+       ]
+      },
+      "union": 2
+     }
+    },
+    "quita": {
+     "A": [
+      "maní",
+      "mariscos"
+     ],
+     "B": [
+      "maní",
+      "mariscos"
+     ]
+    },
+    "plan": {
+     "A": {
+      "plan": [
+       "3|Almuerzo=qa-rk"
+      ],
+      "alergias": [
+       "maní",
+       "mariscos",
+       "soya"
+      ],
+      "bloq": [
+       "qa-r-soya"
+      ]
+     },
+     "B": {
+      "plan": [
+       "3|Almuerzo=qa-rk"
+      ],
+      "alergias": [
+       "maní",
+       "mariscos",
+       "soya"
+      ],
+      "bloq": [
+       "qa-r-soya"
+      ]
+     }
+    },
+    "recarga": {
+     "base": true,
+     "alergias": [
+      "maní",
+      "mariscos",
+      "soya"
+     ],
+     "plan": 1
+    },
+    "tras": {
+     "alergias": [
+      "maní",
+      "mariscos",
+      "soya"
+     ]
+    }
+   },
+   "ms": 6017
+  },
+  {
+   "id": "FIN-R5",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "R4-04 · el conflicto de la boleta (7.000 vs 7.500) sigue guardado después de volver a normalizar (antes se borraba al no estar la otra versión)",
+     "ok": true,
+     "detalle": {
+      "r1": [
+       {
+        "id": "g-c1",
+        "revisar": [
+         7000,
+         7500
+        ]
+       }
+      ],
+      "r2": [
+       {
+        "id": "g-c1",
+        "revisar": [
+         7000,
+         7500
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "nombre": "R4-04 · el conflicto sobrevive a recargar y a una sección que llega de otro equipo; Presupuesto lo muestra y la semana no queda «exacta»",
+     "ok": true,
+     "detalle": {
+      "trasRecargar": 1,
+      "trasLlegar": 1,
+      "nPorRevisar": 1,
+      "porRevisar": 500,
+      "exacto": false,
+      "ui": true
+     }
+    },
+    {
+     "nombre": "R4-04 · la persona elige 7.500 con un clic: queda 7.500, sin conflicto, y la versión vieja de 7.000 que vuelve a llegar no lo reabre",
+     "ok": true,
+     "detalle": {
+      "montos": [
+       7500
+      ],
+      "conflicto": 0,
+      "despues": [
+       "7500:ok"
+      ]
+     }
+    },
+    {
+     "nombre": "R4-05 · con una boleta por revisar en la semana, una alternativa de 5.000 (10.000 pagado, máximo 40.000) NO es «dentro» ni «apto»",
+     "ok": true,
+     "detalle": {
+      "fin": "incompleta",
+      "estado": "presupuesto_no_confirmado"
+     }
+    },
+    {
+     "nombre": "R4-05 · un compromiso cuyo pago se ANULÓ deja la alternativa sin confirmar (no «dentro»)",
+     "ok": true,
+     "detalle": {
+      "revision": 1,
+      "fin": "incompleta"
+     }
+    },
+    {
+     "nombre": "R4-05 · desconocidos no numéricos (NaN, texto) cuentan como desconocidos, no como 0",
+     "ok": true,
+     "detalle": {
+      "nan": "incompleta",
+      "txt": "incompleta",
+      "cero": "dentro"
+     }
+    },
+    {
+     "nombre": "R4-06 · «ya lo anoté» SIN ningún pago anotado no deja de contar lo marcado (antes bastaba confirmar)",
+     "ok": true,
+     "detalle": {
+      "marcadoSinPago": 8000,
+      "pago": null
+     }
+    },
+    {
+     "nombre": "R4-06 · con un pago anotado se elige ESE pago (clic): deja de contar; si ese pago se anula, vuelve a contar y queda por revisar",
+     "ok": true,
+     "detalle": {
+      "antes": 0,
+      "pago": "qa-p9",
+      "despues": 8000,
+      "revision": 1
+     }
+    },
+    {
+     "nombre": "R4-06 · un compromiso antiguo marcado «declarado» (sin pago identificable) no cuenta como pagado",
+     "ok": true,
+     "detalle": "revision"
+    },
+    {
+     "nombre": "R4-07 · desmarcar una compra cuyo lote YA SE USÓ no borra ese lote ni anula su compromiso",
+     "ok": true,
+     "detalle": {
+      "lote1": {
+       "id": "myhaefnc502p1k1e654t3u3v09",
+       "inicial": 1000,
+       "ahora": 860
+      },
+      "lote": 860,
+      "compromisos": [
+       {
+        "lote": "myhaefnc502p1k1e654t3u3v09",
+        "anulado": false
+       }
+      ]
+     }
+    },
+    {
+     "nombre": "R4-07 · comprar otra vez crea OTRO lote y otro compromiso (cada uno con su lote); deshacer la segunda quita solo su lote intacto; todo sigue igual al recargar",
+     "ok": true,
+     "detalle": {
+      "L1": "myhaefnc502p1k1e654t3u3v09",
+      "dosCompras": {
+       "lotes": [
+        "myhaefnc502p1k1e654t3u3v09",
+        "myhaegcb021q1h0q0s6m21530c"
+       ],
+       "comp": [
+        "myhaefnc502p1k1e654t3u3v09",
+        "myhaegcb021q1h0q0s6m21530c"
+       ]
+      },
+      "trasDeshacerYRecargar": {
+       "lotes": [
+        "myhaefnc502p1k1e654t3u3v09"
+       ],
+       "vivos": [
+        "myhaefnc502p1k1e654t3u3v09"
+       ],
+       "anulados": 1
+      }
+     }
+    }
+   ],
+   "actual": {
+    "puro": {
+     "r1": [
+      {
+       "id": "g-c1",
+       "revisar": [
+        7000,
+        7500
+       ]
+      }
+     ],
+     "r2": [
+      {
+       "id": "g-c1",
+       "revisar": [
+        7000,
+        7500
+       ]
+      }
+     ]
+    },
+    "pers": {
+     "trasRecargar": 1,
+     "trasLlegar": 1,
+     "nPorRevisar": 1,
+     "porRevisar": 500,
+     "exacto": false,
+     "ui": true
+    },
+    "res": {
+     "montos": [
+      7500
+     ],
+     "conflicto": 0,
+     "despues": [
+      "7500:ok"
+     ]
+    },
+    "alt1": {
+     "fin": "incompleta",
+     "estado": "presupuesto_no_confirmado"
+    },
+    "alt2": {
+     "revision": 1,
+     "fin": "incompleta"
+    },
+    "alt3": {
+     "nan": "incompleta",
+     "txt": "incompleta",
+     "cero": "dentro"
+    },
+    "decl": {
+     "marcadoSinPago": 8000,
+     "pago": null
+    },
+    "vinc": {
+     "antes": 0,
+     "pago": "qa-p9",
+     "despues": 8000,
+     "revision": 1
+    },
+    "legado": "revision",
+    "l1": {
+     "id": "myhaefnc502p1k1e654t3u3v09",
+     "inicial": 1000,
+     "ahora": 860
+    },
+    "d1": {
+     "lote": 860,
+     "compromisos": [
+      {
+       "lote": "myhaefnc502p1k1e654t3u3v09",
+       "anulado": false
+      }
+     ]
+    },
+    "l2": {
+     "lotes": [
+      "myhaefnc502p1k1e654t3u3v09",
+      "myhaegcb021q1h0q0s6m21530c"
+     ],
+     "comp": [
+      "myhaefnc502p1k1e654t3u3v09",
+      "myhaegcb021q1h0q0s6m21530c"
+     ]
+    },
+    "l3": {
+     "lotes": [
+      "myhaefnc502p1k1e654t3u3v09"
+     ],
+     "vivos": [
+      "myhaefnc502p1k1e654t3u3v09"
+     ],
+     "anulados": 1
+    }
+   },
+   "ms": 6147
+  },
+  {
+   "id": "MENU-R5",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "R4-08 · cada PRODUCTO pasa por las restricciones del hogar: excluir «colun» (de Leche Colun Descremada 1 L · Jumbo · $99) saca esa marca del menú y lo dice",
+     "ok": true,
+     "detalle": {
+      "palabra": {
+       "k": "leche",
+       "palabra": "colun",
+       "producto": "Leche Colun Descremada 1 L · Jumbo · $990"
+      },
+      "seleccion": [
+       {
+        "k": "leche",
+        "nombre": "Leche Surlat Descremada 1 L · Jumbo · $990"
+       },
+       {
+        "k": "pollo",
+        "nombre": "Pechuga pollo deshuesada Sadía congelada 1 Kg Pechuga deshuesada de pollo congelada bolsa · Alvi · $5.590"
+       },
+       {
+        "k": "huevo",
+        "nombre": "Huevos Yemita Blancos Grandes 12 un. · Santa Isabel · $2.890"
+       },
+       {
+        "k": "atun",
+        "nombre": "Atún Desmenuzado en Agua 104 g drenado, 160 g neto · Jumbo · $730"
+       },
+       {
+        "k": "lentejas",
+        "nombre": "Lentejas 6 mm Máxima 1 kg · Jumbo · $2.490"
+       },
+       {
+        "k": "porotos",
+        "nombre": "Porotos Negros Cuisine & Co 1 kg · Jumbo · $1.990"
+       },
+       {
+        "k": "garbanzos",
+        "nombre": "Garbanzos Pelados 1 kg · Santa Isabel · $2.890"
+       },
+       {
+        "k": "avena",
+        "nombre": "Avena Vivo Tradicional 700 g · Jumbo · $2.000"
+       },
+       {
+        "k": "arroz",
+        "nombre": "Arroz Grado 2 Máxima Grano Largo Angosto 1 kg · Jumbo · $990"
+       },
+       {
+        "k": "fideos",
+        "nombre": "Corbatas Máxima 400 g · Santa Isabel · $530"
+       },
+       {
+        "k": "pan",
+        "nombre": "Pan Marraqueta Granel · Santa Isabel · $1.145"
+       },
+       {
+        "k": "papa",
+        "nombre": "Papas Souflé Malla 2 kg · Jumbo · $3.590"
+       },
+       {
+        "k": "platano",
+        "nombre": "Plátano Extra Granel (5 a 6 un. Aprox) · Jumbo · $1.490"
+       },
+       {
+        "k": "manzana",
+        "nombre": "Manzana Jazz Export 1 kg · Santa Isabel · $2.190"
+       },
+       {
+        "k": "zanahoria",
+        "nombre": "Zanahoria Granel (3 a 4 un. Aprox) · Jumbo · $795"
+       },
+       {
+        "k": "tomate",
+        "nombre": "Tomate Larga Vida Granel (1 a 2 un. Aprox) · Jumbo · $1.045"
+       },
+       {
+        "k": "cebolla",
+        "nombre": "Cebolla Granel (1 a 2 un. Aprox) · Santa Isabel · $975"
+       },
+       {
+        "k": "aceite",
+        "nombre": "Aceite Vegetal 900 ml · Santa Isabel · $1.650"
+       }
+      ],
+      "quitados": 19
+     }
+    },
+    {
+     "nombre": "R4-08 · con pollo ya en casa la primera compra baja exactamente su costo semanal: 27805 − 5590 = 22215",
+     "ok": true,
+     "detalle": {
+      "antes": 27805,
+      "linea": {
+       "k": "pollo",
+       "ref": "ean:7891515551995",
+       "sin": 5590,
+       "con": 5590
+      },
+      "despues": 22215
+     }
+    },
+    {
+     "nombre": "R4-08 · la compra del menú es para todo el hogar y numérica (nunca vacía o NaN)",
+     "ok": true,
+     "detalle": 27805
+    },
+    {
+     "nombre": "R4-09 · cada tienda informa la COMPRA de su menú (número; con precios faltantes es un mínimo «≥»); antes quedaba vacía y la alternativa nunca se podía verificar",
+     "ok": true,
+     "detalle": [
+      {
+       "tienda": "Jumbo",
+       "compra": "80366",
+       "sinPrecio": 4
+      },
+      {
+       "tienda": "Santa Isabel",
+       "compra": "47692",
+       "sinPrecio": 12
+      },
+      {
+       "tienda": "Unimarc",
+       "compra": "50641",
+       "sinPrecio": 24
+      },
+      {
+       "tienda": "Alvi",
+       "compra": "30118",
+       "sinPrecio": 29
+      }
+     ]
+    },
+    {
+     "nombre": "R4-09 · la compra informada para Jumbo es la lista de compras de ese plan con sus precios (y la caja)",
+     "ok": true,
+     "detalle": {
+      "fila": {
+       "tienda": "Jumbo",
+       "compra": "80366",
+       "sinPrecio": 4
+      },
+      "lista": 80366,
+      "caja": 34070
+     }
+    }
+   ],
+   "actual": {
+    "m0": {
+     "estado": "no_confirmado",
+     "compra": 27805,
+     "sel": [
+      {
+       "k": "leche",
+       "nombre": "Leche Colun Descremada 1 L · Jumbo · $990"
+      },
+      {
+       "k": "pollo",
+       "nombre": "Pechuga pollo deshuesada Sadía congelada 1 Kg Pechuga deshuesada de pollo congelada bolsa · Alvi · $5.590"
+      },
+      {
+       "k": "huevo",
+       "nombre": "Huevos Yemita Blancos Grandes 12 un. · Santa Isabel · $2.890"
+      },
+      {
+       "k": "atun",
+       "nombre": "Atún Desmenuzado en Agua 104 g drenado, 160 g neto · Jumbo · $730"
+      },
+      {
+       "k": "lentejas",
+       "nombre": "Lentejas 6 mm Máxima 1 kg · Jumbo · $2.490"
+      },
+      {
+       "k": "porotos",
+       "nombre": "Porotos Negros Cuisine & Co 1 kg · Jumbo · $1.990"
+      },
+      {
+       "k": "garbanzos",
+       "nombre": "Garbanzos Pelados 1 kg · Santa Isabel · $2.890"
+      },
+      {
+       "k": "avena",
+       "nombre": "Avena Vivo Tradicional 700 g · Jumbo · $2.000"
+      },
+      {
+       "k": "arroz",
+       "nombre": "Arroz Grado 2 Máxima Grano Largo Angosto 1 kg · Jumbo · $990"
+      },
+      {
+       "k": "fideos",
+       "nombre": "Corbatas Máxima 400 g · Santa Isabel · $530"
+      },
+      {
+       "k": "pan",
+       "nombre": "Pan Marraqueta Granel · Santa Isabel · $1.145"
+      },
+      {
+       "k": "papa",
+       "nombre": "Papas Souflé Malla 2 kg · Jumbo · $3.590"
+      },
+      {
+       "k": "platano",
+       "nombre": "Plátano Extra Granel (5 a 6 un. Aprox) · Jumbo · $1.490"
+      },
+      {
+       "k": "manzana",
+       "nombre": "Manzana Jazz Export 1 kg · Santa Isabel · $2.190"
+      },
+      {
+       "k": "zanahoria",
+       "nombre": "Zanahoria Granel (3 a 4 un. Aprox) · Jumbo · $795"
+      },
+      {
+       "k": "tomate",
+       "nombre": "Tomate Larga Vida Granel (1 a 2 un. Aprox) · Jumbo · $1.045"
+      },
+      {
+       "k": "cebolla",
+       "nombre": "Cebolla Granel (1 a 2 un. Aprox) · Santa Isabel · $975"
+      },
+      {
+       "k": "aceite",
+       "nombre": "Aceite Vegetal 900 ml · Santa Isabel · $1.650"
+      }
+     ],
+     "cards": [
+      {
+       "k": "leche",
+       "ref": "ean:7802920000084",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "pollo",
+       "ref": "ean:7891515551995",
+       "sin": 5590,
+       "con": 5590
+      },
+      {
+       "k": "huevo",
+       "ref": "ean:7804100102106",
+       "sin": 2890,
+       "con": 2890
+      },
+      {
+       "k": "atun",
+       "ref": "ean:7807910004974",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "lentejas",
+       "ref": "ean:7807910017493",
+       "sin": 2490,
+       "con": 2490
+      },
+      {
+       "k": "porotos",
+       "ref": "ean:7807910033769",
+       "sin": 1990,
+       "con": 1990
+      },
+      {
+       "k": "garbanzos",
+       "ref": "ean:7807910033721",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "avena",
+       "ref": "ean:7800120170293",
+       "sin": 2000,
+       "con": 2000
+      },
+      {
+       "k": "arroz",
+       "ref": "ean:7807910006596",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "fideos",
+       "ref": "fdc:169736",
+       "sin": 1590,
+       "con": 1590
+      },
+      {
+       "k": "pan",
+       "ref": "fdc:172675",
+       "sin": 2290,
+       "con": 2290
+      },
+      {
+       "k": "papa",
+       "ref": "ean:7809632000029",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "platano",
+       "ref": "fdc:173944",
+       "sin": 2980,
+       "con": 2980
+      },
+      {
+       "k": "manzana",
+       "ref": "fdc:171688",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "zanahoria",
+       "ref": "fdc:170393",
+       "sin": 2385,
+       "con": 2385
+      },
+      {
+       "k": "tomate",
+       "ref": "fdc:170457",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "cebolla",
+       "ref": "fdc:170000",
+       "sin": 1950,
+       "con": 1950
+      },
+      {
+       "k": "aceite",
+       "ref": "off:7807910038306",
+       "sin": 1650,
+       "con": 1650
+      }
+     ],
+     "quitados": 0
+    },
+    "palabra": {
+     "k": "leche",
+     "palabra": "colun",
+     "producto": "Leche Colun Descremada 1 L · Jumbo · $990"
+    },
+    "m1": {
+     "estado": "no_confirmado",
+     "compra": 27805,
+     "sel": [
+      {
+       "k": "leche",
+       "nombre": "Leche Surlat Descremada 1 L · Jumbo · $990"
+      },
+      {
+       "k": "pollo",
+       "nombre": "Pechuga pollo deshuesada Sadía congelada 1 Kg Pechuga deshuesada de pollo congelada bolsa · Alvi · $5.590"
+      },
+      {
+       "k": "huevo",
+       "nombre": "Huevos Yemita Blancos Grandes 12 un. · Santa Isabel · $2.890"
+      },
+      {
+       "k": "atun",
+       "nombre": "Atún Desmenuzado en Agua 104 g drenado, 160 g neto · Jumbo · $730"
+      },
+      {
+       "k": "lentejas",
+       "nombre": "Lentejas 6 mm Máxima 1 kg · Jumbo · $2.490"
+      },
+      {
+       "k": "porotos",
+       "nombre": "Porotos Negros Cuisine & Co 1 kg · Jumbo · $1.990"
+      },
+      {
+       "k": "garbanzos",
+       "nombre": "Garbanzos Pelados 1 kg · Santa Isabel · $2.890"
+      },
+      {
+       "k": "avena",
+       "nombre": "Avena Vivo Tradicional 700 g · Jumbo · $2.000"
+      },
+      {
+       "k": "arroz",
+       "nombre": "Arroz Grado 2 Máxima Grano Largo Angosto 1 kg · Jumbo · $990"
+      },
+      {
+       "k": "fideos",
+       "nombre": "Corbatas Máxima 400 g · Santa Isabel · $530"
+      },
+      {
+       "k": "pan",
+       "nombre": "Pan Marraqueta Granel · Santa Isabel · $1.145"
+      },
+      {
+       "k": "papa",
+       "nombre": "Papas Souflé Malla 2 kg · Jumbo · $3.590"
+      },
+      {
+       "k": "platano",
+       "nombre": "Plátano Extra Granel (5 a 6 un. Aprox) · Jumbo · $1.490"
+      },
+      {
+       "k": "manzana",
+       "nombre": "Manzana Jazz Export 1 kg · Santa Isabel · $2.190"
+      },
+      {
+       "k": "zanahoria",
+       "nombre": "Zanahoria Granel (3 a 4 un. Aprox) · Jumbo · $795"
+      },
+      {
+       "k": "tomate",
+       "nombre": "Tomate Larga Vida Granel (1 a 2 un. Aprox) · Jumbo · $1.045"
+      },
+      {
+       "k": "cebolla",
+       "nombre": "Cebolla Granel (1 a 2 un. Aprox) · Santa Isabel · $975"
+      },
+      {
+       "k": "aceite",
+       "nombre": "Aceite Vegetal 900 ml · Santa Isabel · $1.650"
+      }
+     ],
+     "cards": [
+      {
+       "k": "leche",
+       "ref": "ean:7804617470309",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "pollo",
+       "ref": "ean:7891515551995",
+       "sin": 5590,
+       "con": 5590
+      },
+      {
+       "k": "huevo",
+       "ref": "ean:7804100102106",
+       "sin": 2890,
+       "con": 2890
+      },
+      {
+       "k": "atun",
+       "ref": "ean:7807910004974",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "lentejas",
+       "ref": "ean:7807910017493",
+       "sin": 2490,
+       "con": 2490
+      },
+      {
+       "k": "porotos",
+       "ref": "ean:7807910033769",
+       "sin": 1990,
+       "con": 1990
+      },
+      {
+       "k": "garbanzos",
+       "ref": "ean:7807910033721",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "avena",
+       "ref": "ean:7800120170293",
+       "sin": 2000,
+       "con": 2000
+      },
+      {
+       "k": "arroz",
+       "ref": "ean:7807910006596",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "fideos",
+       "ref": "fdc:169736",
+       "sin": 1590,
+       "con": 1590
+      },
+      {
+       "k": "pan",
+       "ref": "fdc:172675",
+       "sin": 2290,
+       "con": 2290
+      },
+      {
+       "k": "papa",
+       "ref": "ean:7809632000029",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "platano",
+       "ref": "fdc:173944",
+       "sin": 2980,
+       "con": 2980
+      },
+      {
+       "k": "manzana",
+       "ref": "fdc:171688",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "zanahoria",
+       "ref": "fdc:170393",
+       "sin": 2385,
+       "con": 2385
+      },
+      {
+       "k": "tomate",
+       "ref": "fdc:170457",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "cebolla",
+       "ref": "fdc:170000",
+       "sin": 1950,
+       "con": 1950
+      },
+      {
+       "k": "aceite",
+       "ref": "off:7807910038306",
+       "sin": 1650,
+       "con": 1650
+      }
+     ],
+     "quitados": 19
+    },
+    "m2": {
+     "estado": "no_confirmado",
+     "compra": 22215,
+     "sel": [
+      {
+       "k": "leche",
+       "nombre": "Leche Colun Descremada 1 L · Jumbo · $990"
+      },
+      {
+       "k": "pollo",
+       "nombre": "Pechuga pollo deshuesada Sadía congelada 1 Kg Pechuga deshuesada de pollo congelada bolsa · Alvi · $5.590"
+      },
+      {
+       "k": "huevo",
+       "nombre": "Huevos Yemita Blancos Grandes 12 un. · Santa Isabel · $2.890"
+      },
+      {
+       "k": "atun",
+       "nombre": "Atún Desmenuzado en Agua 104 g drenado, 160 g neto · Jumbo · $730"
+      },
+      {
+       "k": "lentejas",
+       "nombre": "Lentejas 6 mm Máxima 1 kg · Jumbo · $2.490"
+      },
+      {
+       "k": "porotos",
+       "nombre": "Porotos Negros Cuisine & Co 1 kg · Jumbo · $1.990"
+      },
+      {
+       "k": "garbanzos",
+       "nombre": "Garbanzos Pelados 1 kg · Santa Isabel · $2.890"
+      },
+      {
+       "k": "avena",
+       "nombre": "Avena Vivo Tradicional 700 g · Jumbo · $2.000"
+      },
+      {
+       "k": "arroz",
+       "nombre": "Arroz Grado 2 Máxima Grano Largo Angosto 1 kg · Jumbo · $990"
+      },
+      {
+       "k": "fideos",
+       "nombre": "Corbatas Máxima 400 g · Santa Isabel · $530"
+      },
+      {
+       "k": "pan",
+       "nombre": "Pan Marraqueta Granel · Santa Isabel · $1.145"
+      },
+      {
+       "k": "papa",
+       "nombre": "Papas Souflé Malla 2 kg · Jumbo · $3.590"
+      },
+      {
+       "k": "platano",
+       "nombre": "Plátano Extra Granel (5 a 6 un. Aprox) · Jumbo · $1.490"
+      },
+      {
+       "k": "manzana",
+       "nombre": "Manzana Jazz Export 1 kg · Santa Isabel · $2.190"
+      },
+      {
+       "k": "zanahoria",
+       "nombre": "Zanahoria Granel (3 a 4 un. Aprox) · Jumbo · $795"
+      },
+      {
+       "k": "tomate",
+       "nombre": "Tomate Larga Vida Granel (1 a 2 un. Aprox) · Jumbo · $1.045"
+      },
+      {
+       "k": "cebolla",
+       "nombre": "Cebolla Granel (1 a 2 un. Aprox) · Santa Isabel · $975"
+      },
+      {
+       "k": "aceite",
+       "nombre": "Aceite Vegetal 900 ml · Santa Isabel · $1.650"
+      }
+     ],
+     "cards": [
+      {
+       "k": "leche",
+       "ref": "ean:7802920000084",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "pollo",
+       "ref": "ean:7891515551995",
+       "sin": 5590,
+       "con": 0
+      },
+      {
+       "k": "huevo",
+       "ref": "ean:7804100102106",
+       "sin": 2890,
+       "con": 2890
+      },
+      {
+       "k": "atun",
+       "ref": "ean:7807910004974",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "lentejas",
+       "ref": "ean:7807910017493",
+       "sin": 2490,
+       "con": 2490
+      },
+      {
+       "k": "porotos",
+       "ref": "ean:7807910033769",
+       "sin": 1990,
+       "con": 1990
+      },
+      {
+       "k": "garbanzos",
+       "ref": "ean:7807910033721",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "avena",
+       "ref": "ean:7800120170293",
+       "sin": 2000,
+       "con": 2000
+      },
+      {
+       "k": "arroz",
+       "ref": "ean:7807910006596",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "fideos",
+       "ref": "fdc:169736",
+       "sin": 1590,
+       "con": 1590
+      },
+      {
+       "k": "pan",
+       "ref": "fdc:172675",
+       "sin": 2290,
+       "con": 2290
+      },
+      {
+       "k": "papa",
+       "ref": "ean:7809632000029",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "platano",
+       "ref": "fdc:173944",
+       "sin": 2980,
+       "con": 2980
+      },
+      {
+       "k": "manzana",
+       "ref": "fdc:171688",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "zanahoria",
+       "ref": "fdc:170393",
+       "sin": 2385,
+       "con": 2385
+      },
+      {
+       "k": "tomate",
+       "ref": "fdc:170457",
+       "sin": null,
+       "con": null
+      },
+      {
+       "k": "cebolla",
+       "ref": "fdc:170000",
+       "sin": 1950,
+       "con": 1950
+      },
+      {
+       "k": "aceite",
+       "ref": "off:7807910038306",
+       "sin": 1650,
+       "con": 1650
+      }
+     ],
+     "quitados": 0
+    },
+    "mt": [
+     {
+      "tienda": "Jumbo",
+      "compra": "80366",
+      "sinPrecio": 4
+     },
+     {
+      "tienda": "Santa Isabel",
+      "compra": "47692",
+      "sinPrecio": 12
+     },
+     {
+      "tienda": "Unimarc",
+      "compra": "50641",
+      "sinPrecio": 24
+     },
+     {
+      "tienda": "Alvi",
+      "compra": "30118",
+      "sinPrecio": 29
+     }
+    ],
+    "usa": {
+     "lista": 80366,
+     "caja": 34070
+    }
+   },
+   "ms": 9939
+  },
+  {
+   "id": "PORC-R5",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "el hogar suma EXACTO 3.6 porciones (antes 3,5 por redondear a medias) y lo protegido 2.6",
+     "ok": true,
+     "detalle": {
+      "p": 3.6,
+      "q": 2.6
+     }
+    },
+    {
+     "nombre": "con tu ajuste (×0,75 a ×1,5) nunca queda menos que lo protegido + tu parte; el redondeo solo toca tu parte (máx. +0,25)",
+     "ok": true,
+     "detalle": [
+      {
+       "fd": 0.75,
+       "p": 3.35
+      },
+      {
+       "fd": 0.8,
+       "p": 3.6
+      },
+      {
+       "fd": 1,
+       "p": 3.6
+      },
+      {
+       "fd": 1.2,
+       "p": 3.85
+      },
+      {
+       "fd": 1.5,
+       "p": 4.1
+      }
+     ]
+    },
+    {
+     "nombre": "reparto INDIVIDUAL de cada comida: Ana 0,6, Carla 1 y Dani 1 exactos; la suma de todos = las porciones de la comida",
+     "ok": true,
+     "detalle": [
+      {
+       "fd": 0.75,
+       "porciones": 3.35,
+       "r": [
+        [
+         "tú",
+         0.75,
+         false
+        ],
+        [
+         "Ana",
+         0.6,
+         true
+        ],
+        [
+         "Carla",
+         1,
+         true
+        ],
+        [
+         "Dani",
+         1,
+         true
+        ]
+       ],
+       "suma": 3.35,
+       "tu": 0.75
+      },
+      {
+       "fd": 0.8,
+       "porciones": 3.6,
+       "r": [
+        [
+         "tú",
+         1,
+         false
+        ],
+        [
+         "Ana",
+         0.6,
+         true
+        ],
+        [
+         "Carla",
+         1,
+         true
+        ],
+        [
+         "Dani",
+         1,
+         true
+        ]
+       ],
+       "suma": 3.6,
+       "tu": 0.8
+      },
+      {
+       "fd": 1,
+       "porciones": 3.6,
+       "r": [
+        [
+         "tú",
+         1,
+         false
+        ],
+        [
+         "Ana",
+         0.6,
+         true
+        ],
+        [
+         "Carla",
+         1,
+         true
+        ],
+        [
+         "Dani",
+         1,
+         true
+        ]
+       ],
+       "suma": 3.6,
+       "tu": 1
+      },
+      {
+       "fd": 1.2,
+       "porciones": 3.85,
+       "r": [
+        [
+         "tú",
+         1.25,
+         false
+        ],
+        [
+         "Ana",
+         0.6,
+         true
+        ],
+        [
+         "Carla",
+         1,
+         true
+        ],
+        [
+         "Dani",
+         1,
+         true
+        ]
+       ],
+       "suma": 3.85,
+       "tu": 1.2
+      },
+      {
+       "fd": 1.5,
+       "porciones": 4.1,
+       "r": [
+        [
+         "tú",
+         1.5,
+         false
+        ],
+        [
+         "Ana",
+         0.6,
+         true
+        ],
+        [
+         "Carla",
+         1,
+         true
+        ],
+        [
+         "Dani",
+         1,
+         true
+        ]
+       ],
+       "suma": 4.1,
+       "tu": 1.5
+      }
+     ]
+    },
+    {
+     "nombre": "planificador con el hogar: cada comida deja lo protegido exacto (porciones − 2,6 ≥ tu ajuste) y lo anota en la comida",
+     "ok": true,
+     "detalle": {
+      "n": 27,
+      "malos": []
+     }
+    },
+    {
+     "nombre": "persistencia: tras recargar el hogar y lo protegido son los mismos",
+     "ok": true,
+     "detalle": {
+      "p": 3.6,
+      "q": 2.6
+     }
+    }
+   ],
+   "actual": {
+    "base": {
+     "p": 3.6,
+     "q": 2.6
+    },
+    "aj": [
+     {
+      "fd": 0.75,
+      "p": 3.35
+     },
+     {
+      "fd": 0.8,
+      "p": 3.6
+     },
+     {
+      "fd": 1,
+      "p": 3.6
+     },
+     {
+      "fd": 1.2,
+      "p": 3.85
+     },
+     {
+      "fd": 1.5,
+      "p": 4.1
+     }
+    ],
+    "rep": [
+     {
+      "fd": 0.75,
+      "porciones": 3.35,
+      "r": [
+       [
+        "tú",
+        0.75,
+        false
+       ],
+       [
+        "Ana",
+        0.6,
+        true
+       ],
+       [
+        "Carla",
+        1,
+        true
+       ],
+       [
+        "Dani",
+        1,
+        true
+       ]
+      ],
+      "suma": 3.35,
+      "tu": 0.75
+     },
+     {
+      "fd": 0.8,
+      "porciones": 3.6,
+      "r": [
+       [
+        "tú",
+        1,
+        false
+       ],
+       [
+        "Ana",
+        0.6,
+        true
+       ],
+       [
+        "Carla",
+        1,
+        true
+       ],
+       [
+        "Dani",
+        1,
+        true
+       ]
+      ],
+      "suma": 3.6,
+      "tu": 0.8
+     },
+     {
+      "fd": 1,
+      "porciones": 3.6,
+      "r": [
+       [
+        "tú",
+        1,
+        false
+       ],
+       [
+        "Ana",
+        0.6,
+        true
+       ],
+       [
+        "Carla",
+        1,
+        true
+       ],
+       [
+        "Dani",
+        1,
+        true
+       ]
+      ],
+      "suma": 3.6,
+      "tu": 1
+     },
+     {
+      "fd": 1.2,
+      "porciones": 3.85,
+      "r": [
+       [
+        "tú",
+        1.25,
+        false
+       ],
+       [
+        "Ana",
+        0.6,
+        true
+       ],
+       [
+        "Carla",
+        1,
+        true
+       ],
+       [
+        "Dani",
+        1,
+        true
+       ]
+      ],
+      "suma": 3.85,
+      "tu": 1.2
+     },
+     {
+      "fd": 1.5,
+      "porciones": 4.1,
+      "r": [
+       [
+        "tú",
+        1.5,
+        false
+       ],
+       [
+        "Ana",
+        0.6,
+        true
+       ],
+       [
+        "Carla",
+        1,
+        true
+       ],
+       [
+        "Dani",
+        1,
+        true
+       ]
+      ],
+      "suma": 4.1,
+      "tu": 1.5
+     }
+    ],
+    "plan": {
+     "n": 27,
+     "malos": []
+    }
+   },
+   "ms": 6667
+  },
+  {
+   "id": "DAT-R5",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "R4-11 · un precio null, vacío, 0, texto o NaN del envase grande NO es $0: nunca «conviene» ni «factible»",
+     "ok": true,
+     "detalle": {
+      "null": {
+       "conviene": null,
+       "factible": null
+      },
+      "vacío": {
+       "conviene": null,
+       "factible": null
+      },
+      "cero": {
+       "conviene": null,
+       "factible": null
+      },
+      "texto": {
+       "conviene": null,
+       "factible": null
+      },
+      "NaN": {
+       "conviene": null,
+       "factible": null
+      },
+      "indefinido": {
+       "conviene": null,
+       "factible": null
+      }
+     }
+    },
+    {
+     "nombre": "R4-11 · cantidad requerida desconocida (NaN/null) no se evalúa como si fuera 0",
+     "ok": true,
+     "detalle": [
+      {
+       "conviene": null,
+       "factible": null
+      },
+      {
+       "conviene": null,
+       "factible": null
+      }
+     ]
+    },
+    {
+     "nombre": "control: con precios, consumo anotado, espacio y presupuesto conocidos el envase grande se recomienda",
+     "ok": true,
+     "detalle": "si"
+    },
+    {
+     "nombre": "R4-12 · con otra compra de la semana SIN precio, lo disponible es desconocido: el grande no se recomienda",
+     "ok": true,
+     "detalle": "no_confirmado"
+    },
+    {
+     "nombre": "R4-13 (control, ya correcto en 7688def) · un envase grande de un mayorista que NO está entre tus tiendas no se recomienda",
+     "ok": true,
+     "detalle": null
+    },
+    {
+     "nombre": "R4-13 · un precio de envase grande SIN fecha no basta para recomendarlo",
+     "ok": true,
+     "detalle": null
+    }
+   ],
+   "actual": {
+    "nulos": {
+     "null": {
+      "conviene": null,
+      "factible": null
+     },
+     "vacío": {
+      "conviene": null,
+      "factible": null
+     },
+     "cero": {
+      "conviene": null,
+      "factible": null
+     },
+     "texto": {
+      "conviene": null,
+      "factible": null
+     },
+     "NaN": {
+      "conviene": null,
+      "factible": null
+     },
+     "indefinido": {
+      "conviene": null,
+      "factible": null
+     }
+    },
+    "req": [
+     {
+      "conviene": null,
+      "factible": null
+     },
+     {
+      "conviene": null,
+      "factible": null
+     }
+    ],
+    "control": "si",
+    "desc": "no_confirmado",
+    "may": null,
+    "sinF": null
+   },
+   "ms": 370
+  },
+  {
+   "id": "PRES-R5",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "preparación: se toma el máximo de la semana del cruce desde los meses = 51000",
+     "ok": true,
+     "detalle": 51000
+    },
+    {
+     "nombre": "R4-14 · en la semana del 4 de enero el máximo es el de ESA semana (7 × 5.000 = 35000), no el de la semana en que se tomó (51000)",
+     "ok": true,
+     "detalle": {
+      "maximo": 35000,
+      "estado": "dentro"
+     }
+    },
+    {
+     "nombre": "R4-14 · si el presupuesto de enero cambia a 186.000, el máximo del cruce pasa a 54000 (no queda el antiguo 51000)",
+     "ok": true,
+     "detalle": {
+      "cruce": {
+       "maximo": 54000,
+       "estado": "dentro"
+      },
+      "ene": {
+       "maximo": 42000,
+       "estado": "dentro"
+      }
+     }
+    },
+    {
+     "nombre": "R4-14 · sin presupuesto de febrero, la semana del 1 de febrero NO usa el máximo antiguo: queda «no verificable» y Presupuesto dice qué mes falta",
+     "ok": true,
+     "detalle": {
+      "maximo": "NaN",
+      "estado": "no_verificable",
+      "aviso": "2027-02",
+      "texto": ""
+     }
+    },
+    {
+     "nombre": "control: un máximo escrito a mano (60.000) queda igual en cualquier semana",
+     "ok": true,
+     "detalle": [
+      {
+       "maximo": 60000,
+       "estado": "dentro"
+      },
+      {
+       "maximo": 60000,
+       "estado": "dentro"
+      }
+     ]
+    },
+    {
+     "nombre": "persistencia: tras recargar el origen del máximo y los meses siguen iguales",
+     "ok": true,
+     "detalle": {
+      "o": "meses",
+      "pres": 60000,
+      "ene": 186000
+     }
+    },
+    {
+     "nombre": "R4-15 · con el equipo en UTC, «hoy» es la fecha civil de Chile: 2026-12-31 (jueves), no 2027-01-01",
+     "ok": true,
+     "detalle": {
+      "hoy": "2026-12-31",
+      "dia": 3,
+      "fecha": "2026-12-31"
+     }
+    },
+    {
+     "nombre": "R4-15 · marcar comprado a esa hora deja el compromiso el 31 de diciembre (diciembre contable) y el pago se propone con esa fecha",
+     "ok": true,
+     "detalle": {
+      "compromiso": "2026-12-31",
+      "pago": "2026-12-31"
+     }
+    }
+   ],
+   "actual": {
+    "tomado": 51000,
+    "ene": {
+     "maximo": 35000,
+     "estado": "dentro"
+    },
+    "cambio": {
+     "cruce": {
+      "maximo": 54000,
+      "estado": "dentro"
+     },
+     "ene": {
+      "maximo": 42000,
+      "estado": "dentro"
+     }
+    },
+    "feb": {
+     "maximo": "NaN",
+     "estado": "no_verificable",
+     "aviso": "2027-02",
+     "texto": ""
+    },
+    "manual": [
+     {
+      "maximo": 60000,
+      "estado": "dentro"
+     },
+     {
+      "maximo": 60000,
+      "estado": "dentro"
+     }
+    ],
+    "zona": {
+     "hoy": "2026-12-31",
+     "dia": 3,
+     "fecha": "2026-12-31"
+    },
+    "zc": {
+     "compromiso": "2026-12-31",
+     "pago": "2026-12-31"
+    }
+   },
+   "ms": 2579
+  },
+  {
+   "id": "CAJA-R5",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "lote de 1.000 g con 600 g reservados: quedan 400 g; faltan 580 g → caja 580 × 20 = 11.600 y lista = pendiente = 1 envase de $20.000",
+     "ok": true,
+     "detalle": {
+      "lista": 20000,
+      "caja": 11600,
+      "pendiente": 20000,
+      "boton": true
+     }
+    },
+    {
+     "nombre": "dos compras del mismo producto (lotes de 600 g y 500 g, independientes): juntas cubren los 980 g → caja = lista = pendiente = 0",
+     "ok": true,
+     "detalle": {
+      "lista": 0,
+      "caja": 0,
+      "pendiente": 0,
+      "boton": false
+     }
+    },
+    {
+     "nombre": "un lote vencido y uno sin verificar no cuentan: caja 980 × 20 = 19.600 y lista = pendiente = $20.000",
+     "ok": true,
+     "detalle": {
+      "lista": 20000,
+      "caja": 19600,
+      "pendiente": 20000,
+      "boton": true
+     }
+    },
+    {
+     "nombre": "marcar comprado (clic): la caja y la lista quedan en 0 y el compromiso (8.000 → aquí 20.000) cuenta una sola vez",
+     "ok": true,
+     "detalle": {
+      "pendiente": 0,
+      "marcado": 20000,
+      "comprometido": 20000,
+      "caja": 0
+     }
+    }
+   ],
+   "actual": {
+    "res": {
+     "lista": 20000,
+     "caja": 11600,
+     "pendiente": 20000,
+     "boton": true
+    },
+    "dos": {
+     "lista": 0,
+     "caja": 0,
+     "pendiente": 0,
+     "boton": false
+    },
+    "malos": {
+     "lista": 20000,
+     "caja": 19600,
+     "pendiente": 20000,
+     "boton": true
+    },
+    "marca": {
+     "pendiente": 0,
+     "marcado": 20000,
+     "comprometido": 20000,
+     "caja": 0
+    }
+   },
+   "ms": 780
+  },
+  {
+   "id": "PERS-R5",
+   "status": "PASS",
+   "checks": [
+    {
+     "nombre": "tras recargar dos veces: el conflicto de la boleta, el compromiso con SU lote, la cantidad inicial del lote, las porciones (1,6) y la fecha de la compra planificada siguen iguales",
+     "ok": true,
+     "detalle": [
+      {
+       "conflicto": 1,
+       "lote": "myhaecs63a6p3u1f5t4s6n6801",
+       "loteExiste": true,
+       "inicial": 1000,
+       "porciones": 1.6,
+       "fechaPlan": "2027-01-04",
+       "hoy": "2027-01-04"
+      },
+      {
+       "conflicto": 1,
+       "lote": "myhaecs63a6p3u1f5t4s6n6801",
+       "loteExiste": true,
+       "inicial": 1000,
+       "porciones": 1.6,
+       "fechaPlan": "2027-01-04",
+       "hoy": "2027-01-04"
+      },
+      {
+       "conflicto": 1,
+       "lote": "myhaecs63a6p3u1f5t4s6n6801",
+       "loteExiste": true,
+       "inicial": 1000,
+       "porciones": 1.6,
+       "fechaPlan": "2027-01-04",
+       "hoy": "2027-01-04"
+      }
+     ]
+    }
+   ],
+   "actual": {
+    "f0": {
+     "conflicto": 1,
+     "lote": "myhaecs63a6p3u1f5t4s6n6801",
+     "loteExiste": true,
+     "inicial": 1000,
+     "porciones": 1.6,
+     "fechaPlan": "2027-01-04",
+     "hoy": "2027-01-04"
+    },
+    "f1": {
+     "conflicto": 1,
+     "lote": "myhaecs63a6p3u1f5t4s6n6801",
+     "loteExiste": true,
+     "inicial": 1000,
+     "porciones": 1.6,
+     "fechaPlan": "2027-01-04",
+     "hoy": "2027-01-04"
+    },
+    "f2": {
+     "conflicto": 1,
+     "lote": "myhaecs63a6p3u1f5t4s6n6801",
+     "loteExiste": true,
+     "inicial": 1000,
+     "porciones": 1.6,
+     "fechaPlan": "2027-01-04",
+     "hoy": "2027-01-04"
+    }
+   },
+   "ms": 2308
+  },
+  {
+   "id": "A11Y-R5",
+   "status": "BLOCKED",
+   "checks": [
+    {
+     "nombre": "la ventana para vincular lo marcado a un pago se abre con CLIC: diálogo modal con nombre, foco dentro y el FONDO INERTE (Tab y lector no salen de ella)",
+     "ok": true,
+     "detalle": {
+      "modal": "true",
+      "nombre": "¿En qué pago está?",
+      "focoDentro": true,
+      "fondoInerte": true,
+      "opciones": 2,
+      "tabFuera": [],
+      "cerrado": true,
+      "foco": true,
+      "fondoLibre": true
+     }
+    },
+    {
+     "nombre": "320 px: los botones para elegir el monto de una boleta en conflicto se alcanzan con Tab, no quedan tapados y no hay desplazamiento lateral",
+     "ok": true,
+     "detalle": {
+      "vistos": [
+       {
+        "monto": "7000",
+        "ok": true
+       },
+       {
+        "monto": "7500",
+        "ok": true
+       }
+      ],
+      "desborde": 0
+     }
+    },
+    {
+     "nombre": "letra 200 %: los botones para elegir el monto de una boleta en conflicto se alcanzan con Tab, no quedan tapados y no hay desplazamiento lateral",
+     "ok": true,
+     "detalle": {
+      "vistos": [
+       {
+        "monto": "7000",
+        "ok": true
+       },
+       {
+        "monto": "7500",
+        "ok": true
+       }
+      ],
+      "desborde": 0
+     }
+    },
+    {
+     "nombre": "zoom 200 %: los botones para elegir el monto de una boleta en conflicto se alcanzan con Tab, no quedan tapados y no hay desplazamiento lateral",
+     "ok": true,
+     "detalle": {
+      "vistos": [
+       {
+        "monto": "7000",
+        "ok": true
+       },
+       {
+        "monto": "7500",
+        "ok": true
+       }
+      ],
+      "desborde": 0
+     }
+    },
+    {
+     "nombre": "lector de pantalla real (VoiceOver / TalkBack / NVDA) y Safari de iPhone",
+     "ok": null,
+     "detalle": "BLOCKED: no hay lector de pantalla ni Safari en este entorno"
+    }
+   ],
+   "actual": {
+    "vp": {
+     "modal": "true",
+     "nombre": "¿En qué pago está?",
+     "focoDentro": true,
+     "fondoInerte": true,
+     "opciones": 2
+    },
+    "vp2": {
+     "cerrado": true,
+     "foco": true,
+     "fondoLibre": true
+    }
+   },
+   "ms": 1928
+  }
+ ]
+}

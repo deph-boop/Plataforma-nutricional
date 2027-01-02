@@ -1,0 +1,33 @@
+matriz   A 34 · B 34 · iguales 34 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda3   A 102 · B 102 · iguales 102 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda4   A 87 · B 87 · iguales 87 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda5   A 55 · B 55 · iguales 55 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda6   A 81 · B 83 · iguales 79 · clase distinta 2 · solo en A 0 · solo en B 2
+   DISTINTA  ALE-R6 · R5-05 (control, sin sobre-bloqueo) · etiqueta revisada que cubre «maní» y sin trazas: el producto vale en las cuatro rutas: A FAIL → B PASS
+   DISTINTA  ALE-R6 · R5-05 (control) · verdura fresca de un solo ingrediente del supermercado no necesita etiqueta (su alérgeno estaría en el nombre): A FAIL → B PASS
+   SOLO B    ALE-R6 · auditoría 10 (R21-AUD-03) · la misma oferta SIN tamaño publicado no hereda el envase revisado (300 g): el producto concreto NO vale; la receta y el planificador (alimento revisado) sí = PASS
+   SOLO B    ALE-R6 · auditoría 10 (R21-AUD-02) · «Tomate granel kg» enlazado a «Tomate, pasta, en conserva» (procesado) SÍ pide revisar la etiqueta = PASS
+ronda7   A 112 · B 114 · iguales 110 · clase distinta 2 · solo en A 0 · solo en B 2
+   DISTINTA  ALE-R7 · R6-03 (control) · «Tomate granel kg» (solo el alimento y su cantidad) sigue sin pedir etiqueta: A FAIL → B PASS
+   DISTINTA  ALE-R7 · R6-04 (control) · misma galleta con etiqueta revisada para maní, SIN trazas ni alérgenos: compatible: A FAIL → B PASS
+   SOLO B    ALE-R7 · auditoría 10 (R21-AUD-02) · «Tomate granel kg» enlazado a «Tomate, pasta, en conserva» (procesado) SÍ pide revisar la etiqueta = PASS
+   SOLO B    ALE-R7 · auditoría 10 (R21-AUD-03) · la misma galleta revisada, pero la oferta NO publica tamaño: la receta es compatible y el producto concreto NO (no hereda los 300 g revisados) = PASS
+ronda8   A 293 · B 294 · iguales 292 · clase distinta 1 · solo en A 0 · solo en B 1
+   DISTINTA  ALI-R8 · R7-03 · memoria (SEG_MEMO): cambiar SOLO el nombre original del alimento enlazado cambia el resultado del producto concreto sin limpiar la memoria: A FAIL → B PASS
+   SOLO B    ALI-R8 · auditoría 10 (R21-AUD-03) · la misma bebida revisada (1 L) con una oferta que NO publica tamaño: el producto concreto no vale (no hereda el envase revisado) = PASS
+ronda9   A 55 · B 56 · iguales 53 · clase distinta 2 · solo en A 0 · solo en B 1
+   DISTINTA  ETQ-R9 · control · galleta revisada para leche y maní, composición igual a la revisada: compatible en la receta, el plan y la tienda (A y B): A FAIL → B PASS
+   DISTINTA  ETQ-R9 · caso 10b · revisar después (clic real): compatible en A y B; la revisión guarda producto (ref), versión exacta, alérgenos verificados, fecha, procedencia (equipo) y estado del conflicto: A FAIL → B PASS
+   SOLO B    ETQ-R9 · auditoría 10 · la misma oferta SIN tamaño publicado no hereda el envase revisado: receta compatible, producto de la tienda NO compatible (A y B) = PASS
+ronda10  A 71 · B 71 · iguales 71 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda11  A 65 · B 65 · iguales 65 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda12  A 160 · B 160 · iguales 159 · clase distinta 1 · solo en A 0 · solo en B 0
+   DISTINTA  ETQ-R12 · B.3 · frescos: «Tomate granel kg» (verdura simple del catálogo) compatible; mezcla, marinado, condimentado, elaborado a granel y fresco con ingredientes declarados → no: A FAIL → B PASS
+ronda13  A 140 · B 140 · iguales 140 · clase distinta 0 · solo en A 0 · solo en B 0
+ronda14  A 528 · B 533 · iguales 528 · clase distinta 0 · solo en A 0 · solo en B 5
+   SOLO B    AUD10A-R14 · AUD10.A1h rutas de compra con la composición publicada hoy distinta de la revisada (alergia a leche): lista de compra, menú por tienda, mayorista, receta en la lista, semana guardada, plan manual y menú barato no ofrecen el producto. Control: la m
+   SOLO B    AUD10A-R14 · AUD10.A1i sincronización: el equipo A revisa «arroz, leche de coco» y la revisión llega al B; en el B la tienda publica hoy «arroz, leche» / «contiene leche»: ninguna de las 6 rutas del B la reutiliza. Control: con la composición revisada, las 6 r
+   SOLO B    AUD10A-R14 · AUD10.A5e receta contradictoria («Agrega 100 ml de leche.», alergia a leche) puesta hoy en la semana: no entra al plan, la semana guardada la bloquea, la semana queda «incompatible» y no aprobada nombrando la receta en Semana e Inicio, el Diario, 
+   SOLO B    AUD10A-R14 · AUD10.A5f Explorar: con alergia al trigo, la receta real cuyos pasos agregan trigo no aparece con el filtro «compatibles» y su tarjeta dice «Sin confirmar». Control: sin alergias aparece con el filtro y sin la marca = PASS
+   SOLO B    AUD10A-R14 · AUD10.A5g (R21-NEW-06) una negación o una «forma» solo alcanzan a SU frase: «Cocina sin tapa y agrega 100 ml de leche», «No agregues sal, agrega leche», «Sirve sin hielo, con queso rallado», «Forma 12 galletas y agrega queso», «Revuelve sin parar 
+TOTAL {"iguales":1775,"distintas":8,"soloA":0,"soloB":11,"ausentes":0}

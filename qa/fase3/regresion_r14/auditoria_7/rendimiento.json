@@ -1,0 +1,202 @@
+{
+ "sonda": "qa/fase3/regresion_r14/auditoria_6/sonda_rendimiento.mjs (misma sonda, sin cambios)",
+ "metodo": "5 corridas por versión, alternadas (base, versión, base, versión…), de a una, en el mismo contenedor. Cada corrida: 3 pasadas de compatibilidad() sobre 1.560 recetas (memoria de seguridad vaciada antes de cada pasada) y 2 planificaSemana, hogar de 7 personas con 6 frases de restricciones.",
+ "medicion_1": {
+  "nota": "antes del arreglo b0ab830",
+  "base_437324c": {
+   "html_sha256": "76b0f361dd37ac552fa89e4fd049bfdcc95043b581f908e016d1768fa6362403",
+   "html_bytes": 1080067,
+   "incompatibles": 1136,
+   "compat_ms": [
+    1759,
+    1345,
+    1340,
+    1808,
+    1639,
+    1612,
+    2164,
+    1545,
+    1644,
+    1797,
+    1659,
+    1606,
+    1810,
+    1613,
+    1613
+   ],
+   "primera_pasada_ms": [
+    1759,
+    1808,
+    2164,
+    1797,
+    1810
+   ],
+   "semana_ms": [
+    4879,
+    5526,
+    5450,
+    5202,
+    5410,
+    4707,
+    5350,
+    5066,
+    5976,
+    5297
+   ],
+   "compat_mediana": 1639,
+   "compat_min": 1340,
+   "compat_max": 2164,
+   "primera_mediana": 1808,
+   "semana_mediana": 5324,
+   "semana_min": 4707,
+   "semana_max": 5976
+  },
+  "rama_19f4b73c": {
+   "html_sha256": "19f4b73ccef08cc554cfcb3bad82f39844840a5c98e411777aa4aa4e61392c0a",
+   "html_bytes": 1123355,
+   "incompatibles": 1206,
+   "compat_ms": [
+    2680,
+    2428,
+    2470,
+    2639,
+    2443,
+    2187,
+    2556,
+    2385,
+    2358,
+    2082,
+    2279,
+    2469,
+    2777,
+    2491,
+    2397
+   ],
+   "primera_pasada_ms": [
+    2680,
+    2639,
+    2556,
+    2082,
+    2777
+   ],
+   "semana_ms": [
+    7574,
+    6993,
+    7298,
+    7006,
+    7140,
+    7031,
+    7206,
+    6363,
+    8730,
+    7920
+   ],
+   "compat_mediana": 2443,
+   "compat_min": 2082,
+   "compat_max": 2777,
+   "primera_mediana": 2639,
+   "semana_mediana": 7173,
+   "semana_min": 6363,
+   "semana_max": 8730
+  }
+ },
+ "medicion_2": {
+  "nota": "después del arreglo b0ab830 (HTML final)",
+  "base_437324c": {
+   "html_sha256": "76b0f361dd37ac552fa89e4fd049bfdcc95043b581f908e016d1768fa6362403",
+   "html_bytes": 1080067,
+   "incompatibles": 1136,
+   "compat_ms": [
+    1803,
+    1500,
+    1347,
+    1847,
+    1656,
+    1666,
+    1796,
+    1648,
+    1558,
+    1629,
+    1686,
+    1451,
+    1713,
+    1405,
+    1590
+   ],
+   "primera_pasada_ms": [
+    1803,
+    1847,
+    1796,
+    1629,
+    1713
+   ],
+   "semana_ms": [
+    5293,
+    5772,
+    4712,
+    4864,
+    5681,
+    5158,
+    5619,
+    5257,
+    5302,
+    4928
+   ],
+   "compat_mediana": 1648,
+   "compat_min": 1347,
+   "compat_max": 1847,
+   "primera_mediana": 1796,
+   "semana_mediana": 5275,
+   "semana_min": 4712,
+   "semana_max": 5772
+  },
+  "rama_final": {
+   "html_sha256": "68cf26cf4002c0676812fa4dbe55c98a4760c88383809ebaede1a3465f49f33e",
+   "html_bytes": 1124170,
+   "incompatibles": 1206,
+   "compat_ms": [
+    2071,
+    1984,
+    1838,
+    2271,
+    1998,
+    1960,
+    2175,
+    1991,
+    1927,
+    2235,
+    1943,
+    1534,
+    2332,
+    1972,
+    1930
+   ],
+   "primera_pasada_ms": [
+    2071,
+    2271,
+    2175,
+    2235,
+    2332
+   ],
+   "semana_ms": [
+    5627,
+    5754,
+    5485,
+    5155,
+    6033,
+    5865,
+    5584,
+    5743,
+    5698,
+    5396
+   ],
+   "compat_mediana": 1984,
+   "compat_min": 1534,
+   "compat_max": 2332,
+   "primera_mediana": 2235,
+   "semana_mediana": 5663,
+   "semana_min": 5155,
+   "semana_max": 6033
+  }
+ }
+}

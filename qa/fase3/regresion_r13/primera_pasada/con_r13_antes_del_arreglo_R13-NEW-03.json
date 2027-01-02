@@ -1,0 +1,616 @@
+{
+ "ronda": 13,
+ "auditoria": "12.ª auditoría independiente del PR #4 (b6b7aa2 + 8725500), R12-01 … R12-10",
+ "app": "app",
+ "app_es_repo": true,
+ "html_sha256": "bf1cd2fc4d0bef9c71b1b7341280c2b085531b2ebea1b60e261de59287ee4609",
+ "html_bytes": 1004136,
+ "sw_sha256": "d1b701eb89070ceeac89e47e522af5704a5e48c59e2851bc543c73c6b212c407",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "bf1cd2fc4d0bef9c71b1b7341280c2b085531b2ebea1b60e261de59287ee4609"
+  },
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  }
+ ],
+ "commit_repo": "3f97bcfa27cf5ea37f4ca6b25fe8a12424d301fa",
+ "html_igual_a_commit": true,
+ "worker": {
+  "archivo": "worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "3f97bcfa27cf5ea37f4ca6b25fe8a12424d301fa"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda13.mjs",
+   "sha256": "c9b4fc643c59de2b96ba964a66bb2e6a2f0a01d0b3ca5d532f6b97095946385d"
+  },
+  {
+   "archivo": "qa/fase3/r13/01_finanzas.mjs",
+   "sha256": "b4dd280d4abf6d5a8cc1e3e9415e64169241a2b49687b72dc5f2de7ab320f51a"
+  },
+  {
+   "archivo": "qa/fase3/r13/02_composicion.mjs",
+   "sha256": "b4570dbfaf63e98687f1834070c8df6b6eab5df80355599c19d21934e0b40f80"
+  },
+  {
+   "archivo": "qa/fase3/r13/03_secciones.mjs",
+   "sha256": "07869b8b1c02067ffc9391a72ee24b74d0665da146f2f82b32de3fb5a4cedf7d"
+  },
+  {
+   "archivo": "qa/fase3/r13/04_lineas.mjs",
+   "sha256": "576a44362f9350a9ee3318c2f76ce94111dd256c3927e56a5e5de986530351b1"
+  },
+  {
+   "archivo": "qa/fase3/r13/05_anuladas.mjs",
+   "sha256": "2f1b0b99b22b24051de1649f8e55ce3d8262ff612d1ea24178c01f8e7bc0d47b"
+  },
+  {
+   "archivo": "qa/fase3/r13/06_comparacion.mjs",
+   "sha256": "afd81d4324e60ec154525ab461a10face9885c26d532884bd215eda9bced69ea"
+  },
+  {
+   "archivo": "qa/fase3/r13/07_contrato.mjs",
+   "sha256": "30c365b484083aff0a22ee459c6b495a47c9efd325c34acbf901301778403047"
+  },
+  {
+   "archivo": "qa/fase3/r13/08_emergencia.mjs",
+   "sha256": "f00a77ca482b020c786d88323d401ec288ddc7fdfa3f8892131b4cce37ae9250"
+  },
+  {
+   "archivo": "qa/fase3/r13/09_frescos.mjs",
+   "sha256": "f7b3c8a6226b808a2ad46b8e1f35393d83c6e35519bcb02c0352dace06f567d6"
+  },
+  {
+   "archivo": "qa/fase3/r13/10_presupuesto.mjs",
+   "sha256": "2882cdbc490dfe1bb21f71ee303448a8393c01297057bd5a0e314d988711d53b"
+  },
+  {
+   "archivo": "qa/fase3/r13/11_perfiles.mjs",
+   "sha256": "2cb8780152ef5198aa058c52b7bb9a2453e2dbbe919f97b8d4d3cf26de3b2cfd"
+  },
+  {
+   "archivo": "qa/fase3/r13/12_protocolo.mjs",
+   "sha256": "e262049d92fb05cf1ab54d14fae9674bcdaf5c657f31c68436f034847467c382"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5705",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-24T11:57:38.234Z",
+  "fin": "2026-12-24T11:58:11.801Z"
+ },
+ "resumen": {
+  "FAIL": 1
+ },
+ "comprobaciones": {
+  "total": 11,
+  "PASS": 10,
+  "FAIL": 1
+ },
+ "grupos": [
+  {
+   "id": "CON-R13",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "7.0 CONTROL POSITIVO: el primer candidato cambia una comida por una copia idéntica (misma cobertura, segura, completa) y cuesta menos → se USA (el montaje sí llega a la decisión)",
+     "ok": true,
+     "detalle": {
+      "usado": "primero",
+      "n2": 0,
+      "contrato": {
+       "usada": "con_presion",
+       "ok": true,
+       "motivos": [],
+       "primero": {
+        "ok": true,
+        "motivos": []
+       },
+       "finanzas": {
+        "estado": "dentro",
+        "desembolso": 5000,
+        "desembolsoSinPrecio": 0,
+        "desconocidos": 0
+       }
+      },
+      "tol": {
+       "kcal": 0.02,
+       "prot": 0.01
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "7.1 el PRIMER candidato baja la cobertura (70 % de los ingredientes de una comida) y su resumen dice que no cambió → rechazado por la cobertura recalculada desde el plan",
+     "ok": true,
+     "detalle": {
+      "usado": "sin_presion",
+      "n2": 1,
+      "contrato": {
+       "usada": "sin_presion",
+       "ok": true,
+       "motivos": [],
+       "primero": {
+        "ok": false,
+        "motivos": [
+         "cobertura"
+        ]
+       },
+       "finanzas": {
+        "estado": "dentro",
+        "desembolso": 10000,
+        "desembolsoSinPrecio": 0,
+        "desconocidos": 0
+       }
+      },
+      "tol": {
+       "kcal": 0.02,
+       "prot": 0.01
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "7.2 el PRIMER candidato trae maní para un integrante alérgico (su resumen no lo dice) → rechazado por seguridad",
+     "ok": true,
+     "detalle": {
+      "usado": "sin_presion",
+      "n2": 1,
+      "contrato": {
+       "usada": "sin_presion",
+       "ok": true,
+       "motivos": [],
+       "primero": {
+        "ok": false,
+        "motivos": [
+         "seguridad"
+        ]
+       },
+       "finanzas": {
+        "estado": "dentro",
+        "desembolso": 10000,
+        "desembolsoSinPrecio": 0,
+        "desconocidos": 0
+       }
+      },
+      "tol": {
+       "kcal": 0.02,
+       "prot": 0.01
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "7.3 el PRIMER candidato tiene porciones ilegibles en una comida → rechazado",
+     "ok": true,
+     "detalle": {
+      "usado": "sin_presion",
+      "n2": 1,
+      "contrato": {
+       "usada": "sin_presion",
+       "ok": true,
+       "motivos": [],
+       "primero": {
+        "ok": false,
+        "motivos": [
+         "porciones inválidas",
+         "cobertura"
+        ]
+       },
+       "finanzas": {
+        "estado": "dentro",
+        "desembolso": 10000,
+        "desembolsoSinPrecio": 0,
+        "desconocidos": 0
+       }
+      },
+      "tol": {
+       "kcal": 0.02,
+       "prot": 0.01
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "7.4 al PRIMER candidato le falta una comida obligatoria (el resumen la sigue contando) → rechazado",
+     "ok": true,
+     "detalle": {
+      "usado": "sin_presion",
+      "n2": 1,
+      "contrato": {
+       "usada": "sin_presion",
+       "ok": true,
+       "motivos": [],
+       "primero": {
+        "ok": false,
+        "motivos": [
+         "faltan comidas: 0|Desayuno",
+         "cobertura"
+        ]
+       },
+       "finanzas": {
+        "estado": "dentro",
+        "desembolso": 10000,
+        "desembolsoSinPrecio": 0,
+        "desconocidos": 0
+       }
+      },
+      "tol": {
+       "kcal": 0.02,
+       "prot": 0.01
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "7.5 el PRIMER candidato usa una receta que ya no existe → rechazado",
+     "ok": true,
+     "detalle": {
+      "usado": "sin_presion",
+      "n2": 1,
+      "contrato": {
+       "usada": "sin_presion",
+       "ok": true,
+       "motivos": [],
+       "primero": {
+        "ok": false,
+        "motivos": [
+         "receta eliminada",
+         "cobertura"
+        ]
+       },
+       "finanzas": {
+        "estado": "dentro",
+        "desembolso": 10000,
+        "desembolsoSinPrecio": 0,
+        "desconocidos": 0
+       }
+      },
+      "tol": {
+       "kcal": 0.02,
+       "prot": 0.01
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "7.6 el SEGUNDO candidato baja la cobertura con el resumen intacto → rechazado (misma regla para los dos)",
+     "ok": true,
+     "detalle": {
+      "usado": "sin_presion",
+      "n2": 1,
+      "contrato": {
+       "usada": "sin_presion",
+       "ok": true,
+       "motivos": [],
+       "primero": {
+        "ok": false,
+        "motivos": [
+         "faltan comidas: 0|Desayuno",
+         "cobertura"
+        ]
+       },
+       "finanzas": {
+        "estado": "dentro",
+        "desembolso": 10000,
+        "desembolsoSinPrecio": 0,
+        "desconocidos": 0
+       }
+      },
+      "tol": {
+       "kcal": 0.02,
+       "prot": 0.01
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "7.7 el plan final informa su contrato: verificación desde el plan, costo comparado y estado financiero del motor central",
+     "ok": true,
+     "detalle": {
+      "usado": "primero",
+      "n2": 0,
+      "contrato": {
+       "usada": "con_presion",
+       "ok": true,
+       "motivos": [],
+       "primero": {
+        "ok": true,
+        "motivos": []
+       },
+       "finanzas": {
+        "estado": "dentro",
+        "desembolso": 5000,
+        "desembolsoSinPrecio": 0,
+        "desconocidos": 0
+       }
+      },
+      "tol": {
+       "kcal": 0.02,
+       "prot": 0.01
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "7.8 las tolerancias NO cambiaron: 2 pp en calorías y 1 pp en proteína",
+     "ok": true,
+     "detalle": {
+      "kcal": 0.02,
+      "prot": 0.01
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "7.9 R13-NEW-03 · PERFIL PROTEGIDO (16 años) y el PRIMER candidato no cumple el contrato (70 % de una comida) → el planificador NO se cae y usa la semana sin presión",
+     "ok": false,
+     "detalle": {
+      "error": "Cannot read properties of null (reading 'k')",
+      "seguro": true,
+      "usado": null,
+      "contrato": null
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "7.10 R13-NEW-03 · el mismo perfil protegido, SIN montajes, con máximo $20.000: hay semana, metas nulas y nada «apto»",
+     "ok": true,
+     "detalle": {
+      "error": null,
+      "seguro": true,
+      "comidas": 28,
+      "est": {
+       "estado": "no_confirmado",
+       "aprobado": false
+      },
+      "metaKcal": null
+     },
+     "clase": "PASS"
+    }
+   ],
+   "actual": {
+    "7.0": {
+     "usado": "primero",
+     "n2": 0,
+     "contrato": {
+      "usada": "con_presion",
+      "ok": true,
+      "motivos": [],
+      "primero": {
+       "ok": true,
+       "motivos": []
+      },
+      "finanzas": {
+       "estado": "dentro",
+       "desembolso": 5000,
+       "desembolsoSinPrecio": 0,
+       "desconocidos": 0
+      }
+     },
+     "tol": {
+      "kcal": 0.02,
+      "prot": 0.01
+     }
+    },
+    "7.1": {
+     "error": null,
+     "seguro": true,
+     "comidas": 28,
+     "est": {
+      "estado": "no_confirmado",
+      "aprobado": false
+     },
+     "metaKcal": null
+    },
+    "7.2": {
+     "usado": "sin_presion",
+     "n2": 1,
+     "contrato": {
+      "usada": "sin_presion",
+      "ok": true,
+      "motivos": [],
+      "primero": {
+       "ok": false,
+       "motivos": [
+        "seguridad"
+       ]
+      },
+      "finanzas": {
+       "estado": "dentro",
+       "desembolso": 10000,
+       "desembolsoSinPrecio": 0,
+       "desconocidos": 0
+      }
+     },
+     "tol": {
+      "kcal": 0.02,
+      "prot": 0.01
+     }
+    },
+    "7.3": {
+     "usado": "sin_presion",
+     "n2": 1,
+     "contrato": {
+      "usada": "sin_presion",
+      "ok": true,
+      "motivos": [],
+      "primero": {
+       "ok": false,
+       "motivos": [
+        "porciones inválidas",
+        "cobertura"
+       ]
+      },
+      "finanzas": {
+       "estado": "dentro",
+       "desembolso": 10000,
+       "desembolsoSinPrecio": 0,
+       "desconocidos": 0
+      }
+     },
+     "tol": {
+      "kcal": 0.02,
+      "prot": 0.01
+     }
+    },
+    "7.4": {
+     "usado": "sin_presion",
+     "n2": 1,
+     "contrato": {
+      "usada": "sin_presion",
+      "ok": true,
+      "motivos": [],
+      "primero": {
+       "ok": false,
+       "motivos": [
+        "faltan comidas: 0|Desayuno",
+        "cobertura"
+       ]
+      },
+      "finanzas": {
+       "estado": "dentro",
+       "desembolso": 10000,
+       "desembolsoSinPrecio": 0,
+       "desconocidos": 0
+      }
+     },
+     "tol": {
+      "kcal": 0.02,
+      "prot": 0.01
+     }
+    },
+    "7.5": {
+     "usado": "sin_presion",
+     "n2": 1,
+     "contrato": {
+      "usada": "sin_presion",
+      "ok": true,
+      "motivos": [],
+      "primero": {
+       "ok": false,
+       "motivos": [
+        "receta eliminada",
+        "cobertura"
+       ]
+      },
+      "finanzas": {
+       "estado": "dentro",
+       "desembolso": 10000,
+       "desembolsoSinPrecio": 0,
+       "desconocidos": 0
+      }
+     },
+     "tol": {
+      "kcal": 0.02,
+      "prot": 0.01
+     }
+    },
+    "7.6": {
+     "usado": "sin_presion",
+     "n2": 1,
+     "contrato": {
+      "usada": "sin_presion",
+      "ok": true,
+      "motivos": [],
+      "primero": {
+       "ok": false,
+       "motivos": [
+        "faltan comidas: 0|Desayuno",
+        "cobertura"
+       ]
+      },
+      "finanzas": {
+       "estado": "dentro",
+       "desembolso": 10000,
+       "desembolsoSinPrecio": 0,
+       "desconocidos": 0
+      }
+     },
+     "tol": {
+      "kcal": 0.02,
+      "prot": 0.01
+     }
+    },
+    "7.7": {
+     "usado": "primero",
+     "n2": 0,
+     "contrato": {
+      "usada": "con_presion",
+      "ok": true,
+      "motivos": [],
+      "primero": {
+       "ok": true,
+       "motivos": []
+      },
+      "finanzas": {
+       "estado": "dentro",
+       "desembolso": 5000,
+       "desembolsoSinPrecio": 0,
+       "desconocidos": 0
+      }
+     },
+     "tol": {
+      "kcal": 0.02,
+      "prot": 0.01
+     }
+    },
+    "tol": {
+     "kcal": 0.02,
+     "prot": 0.01
+    },
+    "7.9": {
+     "error": "Cannot read properties of null (reading 'k')",
+     "seguro": true,
+     "usado": null,
+     "contrato": null
+    }
+   },
+   "ms": 33481
+  }
+ ]
+}

@@ -1,0 +1,926 @@
+{
+ "ronda": 14,
+ "auditoria": "auditoría independiente de la ronda 13 del PR #4 (1ca00aa + 5f4ea17), R13-AUD-01 … R13-AUD-10",
+ "app": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/r20/snapF/app",
+ "app_es_repo": false,
+ "html_sha256": "3289c80f8faacd0d253b90a8267e13131844b5bb33b7e4b2ff5a092a4c0c4547",
+ "html_bytes": 1176622,
+ "sw_sha256": "d1b701eb89070ceeac89e47e522af5704a5e48c59e2851bc543c73c6b212c407",
+ "modulos": [
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2",
+   "bytes": 1336030
+  }
+ ],
+ "servidos": [
+  {
+   "archivo": "Mi alimentacion v1.4.html",
+   "sha256": "3289c80f8faacd0d253b90a8267e13131844b5bb33b7e4b2ff5a092a4c0c4547"
+  },
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/incrustados.js",
+   "sha256": "52e9921b564637534fd90858f42a81f9b6642ae2877e7a5666333bbdc609c1b2"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "commit_repo": "5af7d49eb50b8c013d4684de9247d1e079ecc0f0",
+ "html_igual_a_commit": true,
+ "worker": {
+  "archivo": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/r20/snapF/worker/index.js",
+  "sha256": "327d4eddf0d11f43aa5b232c1a5ff884bf372ea2f8c3c7d8f2fc02c55fac45fd",
+  "commit": "copia externa (ver archivo)"
+ },
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "fixtures": [
+  {
+   "archivo": "datos/catalogo.json",
+   "sha256": "9388094d3703256f45ba6d305ad0852775b75f64397561514a2ac079d5f3ec20"
+  },
+  {
+   "archivo": "datos/precios_alimento.json",
+   "sha256": "055b1c5074b93ead155ab7478b27662ca140b97340a826c35eb840f5406cab61"
+  },
+  {
+   "archivo": "datos/supermercados.json",
+   "sha256": "0b016e84e264135181dd258edd2c099c63de79e5923a4ccb44f49280e51f01a7"
+  },
+  {
+   "archivo": "datos/odepa.json",
+   "sha256": "1b2552a548a205d84a81f7baafbcc11bb9c2151451a3ef2e4ebb5c026a42d1d9"
+  }
+ ],
+ "pruebas": [
+  {
+   "archivo": "qa/fase3/ronda14.mjs",
+   "sha256": "d65da3f6ba25c686e1ab66d29405ebc46a9baf13eed8cbacf351286a3f8644b9"
+  },
+  {
+   "archivo": "qa/fase3/r14/01_seguridad.mjs",
+   "sha256": "813e420f34fb1db97c2a2b4b57a91f068e76def45819e302dab5b58b9c40555e"
+  },
+  {
+   "archivo": "qa/fase3/r14/02_alcance.mjs",
+   "sha256": "afba8537cda9fb085a93c174a7f61a6ec4cf59fdfd71149d20a243369bd18afc"
+  },
+  {
+   "archivo": "qa/fase3/r14/03_inventario.mjs",
+   "sha256": "5974fee8fedecd5dab9aaa436c534de8a3efbafe029b6cc70da7407c6b45a649"
+  },
+  {
+   "archivo": "qa/fase3/r14/04_planificador.mjs",
+   "sha256": "0c0741b5c0bb41f85c9af29d65e20e2d685e33403208054f85e87db3635cce08"
+  },
+  {
+   "archivo": "qa/fase3/r14/05_persistencia.mjs",
+   "sha256": "83b670c76a043d325de56bdb0634777555178ebf71196c5806fd2b378636246f"
+  },
+  {
+   "archivo": "qa/fase3/r14/06_textos.mjs",
+   "sha256": "f5f707f403fa870de4435774c04f5be9e142ce1d7d6d9e1c3c4d53272f110562"
+  },
+  {
+   "archivo": "qa/fase3/r14/07_auditoria.mjs",
+   "sha256": "d5de44034eaf9c75e0080d47ed6cd2c5321d06d47bd86e22ef67bf07a2432484"
+  },
+  {
+   "archivo": "qa/fase3/r14/08_auditoria2.mjs",
+   "sha256": "36a1923467c79680c5c3b171060d27e0168bbc3e1917ad6d15ec4aef2ccd8e92"
+  },
+  {
+   "archivo": "qa/fase3/r14/09_auditoria3.mjs",
+   "sha256": "2a7a5e36e7842ff634615c57cf006815e0292e587a69caa55e3879bec658c940"
+  },
+  {
+   "archivo": "qa/fase3/r14/10_auditoria4.mjs",
+   "sha256": "ba147d0b85d6bf36aac9d65e307335100b716d1a3d49be67fc22a376ea1e5882"
+  },
+  {
+   "archivo": "qa/fase3/r14/11_auditoria5.mjs",
+   "sha256": "7c2f64becdd79a1809add0d244301bf0500ceb4e4f15bd3fb749bd9ac86cd400"
+  },
+  {
+   "archivo": "qa/fase3/r14/12_auditoria6.mjs",
+   "sha256": "6637b57445987460c490aa8060eb4b6a85a2f2488e2edc6163eeb0faf4f1e5a2"
+  },
+  {
+   "archivo": "qa/fase3/r14/13_auditoria6d.mjs",
+   "sha256": "92dd0283aa66a016c72b111e48e9ce07c581e99bee897d38ddbe4ca31522dcbb"
+  },
+  {
+   "archivo": "qa/fase3/r14/14_auditoria6f.mjs",
+   "sha256": "a342148bb7cbd2eba46d2f3c9d6c603d75081ea55061aa7799684f6f47774abd"
+  },
+  {
+   "archivo": "qa/fase3/r14/15_auditoria6g.mjs",
+   "sha256": "dadbabd799453fdbbb85db08043585c96de9aa3e318bb361127189bb0a728236"
+  },
+  {
+   "archivo": "qa/fase3/r14/16_auditoria6h.mjs",
+   "sha256": "c3c7be704459673cddf027ebc474ced1e7be01bc8f80e296321455a67098e236"
+  },
+  {
+   "archivo": "qa/fase3/r14/17_auditoria7a.mjs",
+   "sha256": "b4ccfa0232156555f440f46a4d30961381f8d7a11708fe7bcb9a2db0a43f904f"
+  },
+  {
+   "archivo": "qa/fase3/r14/18_auditoria7bc.mjs",
+   "sha256": "a89e573cb7135580f302b252298e3990a031db6f8988b7ee1fc882ce7d52ae4f"
+  },
+  {
+   "archivo": "qa/fase3/r14/19_auditoria7fg.mjs",
+   "sha256": "2d20546192c56b3fbffbddfab359fa3914dd1ccc1c074252b9e9b6a364af213d"
+  },
+  {
+   "archivo": "qa/fase3/r14/20_auditoria7d.mjs",
+   "sha256": "38210f54516dcf34f091043c5a2bc967dd9e08662cf8c8552a459819ed03eda6"
+  },
+  {
+   "archivo": "qa/fase3/r14/21_auditoria9a.mjs",
+   "sha256": "abce0ff83b6fbc95e353bfa6bcbbb8ea20c89573d0ca5f8e047d1ebc4a99732f"
+  },
+  {
+   "archivo": "qa/fase3/r14/22_auditoria9b.mjs",
+   "sha256": "c8a4ff36875dfeca0d9f623509ec4f176d949e6d1adb6b0b32f308b9b3eb5fa3"
+  },
+  {
+   "archivo": "qa/fase3/r14/23_auditoria9c.mjs",
+   "sha256": "e05f56b34c2d5fd9ac271f935fbf24cb0a87b05866ac66adde6d9523fbf1dea0"
+  },
+  {
+   "archivo": "qa/fase3/r14/24_auditoria9d.mjs",
+   "sha256": "0c9e431f2d92aa2f08cc3e1af41f6ff3c024aafdb3168d3158830519a79e353d"
+  },
+  {
+   "archivo": "qa/fase3/r14/25_auditoria9e.mjs",
+   "sha256": "02e49ac819425a04f7d74d1bc29199423c885c14bd9ca72b1644d6a69b743830"
+  }
+ ],
+ "entorno": {
+  "node": "v22.23.5",
+  "so": "linux 6.18.44-fc-v5796",
+  "navegador": "Chromium 158.0.8127.36",
+  "zona_prueba": "America/Santiago",
+  "reloj_prueba": "2027-01-04T10:00:00-03:00",
+  "inicio": "2026-12-29T16:53:42.711Z",
+  "fin": "2026-12-29T16:53:45.664Z"
+ },
+ "resumen": {
+  "FAIL": 1
+ },
+ "comprobaciones": {
+  "total": 26,
+  "PASS": 24,
+  "FAIL": 2
+ },
+ "grupos": [
+  {
+   "id": "AUD9A-R20",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "AUD9.A1a lista con una palabra DESCONOCIDA («Arroz, xyzqua») con alergia al maní: no es composición confirmada (desconocido). Control: «Arroz, zanahoria» compatible",
+     "ok": true,
+     "detalle": {
+      "x": {
+       "estado": "desconocido",
+       "motivos": [
+        "composicion desconocida (plato qa9 x): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+       ]
+      },
+      "ok": {
+       "estado": "compatible",
+       "motivos": []
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9.A1b compuesto sin su lista: «salsa tártara» (huevo) y «salsa de tomate» (huevo) quedan sin confirmar; «mayonesa» sin lista (maní) también. Controles con su lista completa: «salsa de tomate (tomate, sal)» y «mayonesa (huevo, aceite, limón, sal)» (maní) compatibles",
+     "ok": true,
+     "detalle": {
+      "tartara": {
+       "estado": "desconocido",
+       "motivos": [
+        "composicion desconocida (plato qa9 t): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+       ]
+      },
+      "tomate": {
+       "estado": "desconocido",
+       "motivos": [
+        "composicion desconocida (plato qa9 st): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+       ]
+      },
+      "mayo": {
+       "estado": "desconocido",
+       "motivos": [
+        "composicion desconocida (plato qa9 m): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+       ]
+      },
+      "tomateL": {
+       "estado": "compatible",
+       "motivos": []
+      },
+      "mayoL": {
+       "estado": "compatible",
+       "motivos": []
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9.A1c declaración ambigua o vaga dentro de la lista («Arroz, ingrediente secreto», «Arroz, otros», «Arroz, ingredientes varios») con alergia al maní: desconocido. Control: «Arroz, sal, agua» compatible",
+     "ok": true,
+     "detalle": {
+      "sec": {
+       "estado": "desconocido",
+       "motivos": [
+        "composicion desconocida (plato qa9 s1): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+       ]
+      },
+      "otros": {
+       "estado": "desconocido",
+       "motivos": [
+        "composicion desconocida (plato qa9 s2): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+       ]
+      },
+      "varios": {
+       "estado": "desconocido",
+       "motivos": [
+        "composicion desconocida (plato qa9 s3): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+       ]
+      },
+      "ok": {
+       "estado": "compatible",
+       "motivos": []
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9.A2a dos paréntesis seguidos: «salsa (tomate) (?)» y «relleno (crema (leche, ?))» con alergia al maní quedan sin confirmar (el «?» no se pierde). Control: «salsa (tomate (perita), sal) (agua)» compatible",
+     "ok": true,
+     "detalle": {
+      "dos": {
+       "estado": "desconocido",
+       "motivos": [
+        "composicion desconocida (plato qa9 p1): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+       ]
+      },
+      "anid": {
+       "estado": "desconocido",
+       "motivos": [
+        "composicion desconocida (plato qa9 p2): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+       ]
+      },
+      "ok": {
+       "estado": "compatible",
+       "motivos": []
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9.A2b paréntesis ROTOS («pasta (harina de trigo, agua», «salsa tomate), sal») no se leen como lista confirmada (maní: desconocido). Control: «pasta (harina de trigo, agua)» compatible",
+     "ok": true,
+     "detalle": {
+      "abre": {
+       "estado": "desconocido",
+       "motivos": [
+        "composicion desconocida (plato qa9 r1): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+       ]
+      },
+      "cierra": {
+       "estado": "desconocido",
+       "motivos": [
+        "composicion desconocida (plato qa9 r2): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+       ]
+      },
+      "ok": {
+       "estado": "compatible",
+       "motivos": []
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9.A2c lo declarado en el SEGUNDO paréntesis cuenta: «salsa (tomate) (leche)» con alergia a la leche CONTIENE leche. Control: «salsa (tomate) (sal)» compatible",
+     "ok": true,
+     "detalle": {
+      "leche": {
+       "estado": "incompatible",
+       "motivos": [
+        "contiene leche"
+       ]
+      },
+      "ok": {
+       "estado": "compatible",
+       "motivos": []
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9.A3a «Choclo cremoso» (preparación propia con su lista «crema vegetal, sal») sigue protegiendo a quien excluye el choclo (tiene choclo). Control: «Arvejas» con la misma lista, compatible",
+     "ok": true,
+     "detalle": {
+      "choclo": {
+       "estado": "incompatible",
+       "motivos": [
+        "composicion desconocida (choclo cremoso): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos",
+        "tiene choclo (integrante qa9 no lo come)"
+       ]
+      },
+      "ok": {
+       "estado": "compatible",
+       "motivos": []
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9.A3b ninguna regla de nombres ambiguos borra un alimento real: cada texto conserva el alimento indicado A MANO",
+     "ok": true,
+     "detalle": {
+      "choclo cremoso": true,
+      "leche de coco": true,
+      "mantequilla de mani": true,
+      "manteca de cacao": true,
+      "leche de tigre": true,
+      "queso de cabeza": true,
+      "corn, sweet, canned, cream style": true,
+      "succotash with cream style corn": true,
+      "peanut butter": true,
+      "pan-fried chicken": true,
+      "yogur de soya": true,
+      "crema de almendras": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9.A4a sulfitos escritos como código: «INS 223», «E-223», «E 223», «e223», «INS-224» y «E220» CONTIENEN sulfitos. Control: «acidulante (INS 330)» compatible",
+     "ok": true,
+     "detalle": {
+      "conservante (INS 223)": {
+       "estado": "incompatible",
+       "motivos": [
+        "contiene sulfitos"
+       ]
+      },
+      "conservante (E-223)": {
+       "estado": "incompatible",
+       "motivos": [
+        "contiene sulfitos"
+       ]
+      },
+      "conservante (E 223)": {
+       "estado": "incompatible",
+       "motivos": [
+        "contiene sulfitos"
+       ]
+      },
+      "conservante (e223)": {
+       "estado": "incompatible",
+       "motivos": [
+        "contiene sulfitos"
+       ]
+      },
+      "conservante (INS-224)": {
+       "estado": "incompatible",
+       "motivos": [
+        "contiene sulfitos"
+       ]
+      },
+      "antioxidante E220": {
+       "estado": "incompatible",
+       "motivos": [
+        "contiene sulfitos",
+        "composicion desconocida (bebida qa9 5): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+       ]
+      },
+      "ok": {
+       "estado": "compatible",
+       "motivos": []
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9.A4b frutas deshidratadas «sulfitadas» de la tabla (damascos fdc:173941, manzanas fdc:171691, duraznos fdc:169934) CONTIENEN sulfitos para una alergia a los sulfitos. Control: kiwi crudo (fdc:327046) compatible",
+     "ok": true,
+     "detalle": {
+      "dam": {
+       "estado": "incompatible",
+       "motivos": [
+        "contiene sulfitos"
+       ]
+      },
+      "man": {
+       "estado": "incompatible",
+       "motivos": [
+        "contiene sulfitos"
+       ]
+      },
+      "dur": {
+       "estado": "incompatible",
+       "motivos": [
+        "contiene sulfitos"
+       ]
+      },
+      "ok": {
+       "estado": "compatible",
+       "motivos": []
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9.A5a «Tortilla» sin composición declarada (huevo) y «Crema de zapallo» sin composición (leche): sin confirmar, sin afirmar que lo contienen. Controles: con su composición declarada sin el alérgeno, compatibles; con el alérgeno declarado, contienen",
+     "ok": true,
+     "detalle": {
+      "tor": {
+       "estado": "desconocido",
+       "motivos": [
+        "composicion desconocida (tortilla qa9): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+       ]
+      },
+      "cre": {
+       "estado": "desconocido",
+       "motivos": [
+        "puede contener leche («sopa cremosa» suele llevarlo y su composicion no esta declarada; anota sus ingredientes o revisa su etiqueta)",
+        "composicion desconocida (crema de zapallo qa9): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+       ]
+      },
+      "torD": {
+       "estado": "compatible",
+       "motivos": []
+      },
+      "creD": {
+       "estado": "compatible",
+       "motivos": []
+      },
+      "torH": {
+       "estado": "incompatible",
+       "motivos": [
+        "contiene huevo"
+       ]
+      },
+      "creL": {
+       "estado": "incompatible",
+       "motivos": [
+        "contiene leche"
+       ]
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9.A5b un producto envasado «Lasaña congelada QA9» sin revisar con alergia a la leche: sin confirmar (no «contiene»); con su etiqueta revisada para la leche y sin leche declarada, compatible",
+     "ok": true,
+     "detalle": {
+      "sin": {
+       "estado": "desconocido",
+       "motivos": [
+        "puede contener leche (suele llevar queso, leche, huevo o harina; revisa la etiqueta)",
+        "producto envasado sin revisar (lasana congelada qa9): revisa su etiqueta y las trazas y marcalo en alimentos"
+       ]
+      },
+      "rev": {
+       "estado": "compatible",
+       "motivos": []
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9.A6a «origen personal» con una señal comercial escrita de otra forma (ref «EAN:…», URL con espacio inicial o sin «https», campo «codigoBarras» o «gtin») pide revisión (maní: desconocido). Control: sin señal comercial, compatible",
+     "ok": true,
+     "detalle": {
+      "ref": {
+       "estado": "desconocido",
+       "motivos": [
+        "producto envasado sin revisar (arroz graneado qa9): revisa su etiqueta y las trazas y marcalo en alimentos"
+       ]
+      },
+      "url": {
+       "estado": "desconocido",
+       "motivos": [
+        "producto envasado sin revisar (arroz graneado qa9): revisa su etiqueta y las trazas y marcalo en alimentos"
+       ]
+      },
+      "www": {
+       "estado": "desconocido",
+       "motivos": [
+        "producto envasado sin revisar (arroz graneado qa9): revisa su etiqueta y las trazas y marcalo en alimentos"
+       ]
+      },
+      "cod": {
+       "estado": "desconocido",
+       "motivos": [
+        "producto envasado sin revisar (arroz graneado qa9): revisa su etiqueta y las trazas y marcalo en alimentos"
+       ]
+      },
+      "gtin": {
+       "estado": "desconocido",
+       "motivos": [
+        "producto envasado sin revisar (arroz graneado qa9): revisa su etiqueta y las trazas y marcalo en alimentos"
+       ]
+      },
+      "ok": {
+       "estado": "compatible",
+       "motivos": []
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9.A6b por la ruta REAL de importación (archivo de respaldo): un registro «origen personal» con «EAN:…» importado sigue pidiendo revisión con alergia al maní; el mismo sin código, compatible",
+     "ok": true,
+     "detalle": {
+      "cod": {
+       "estado": "desconocido",
+       "motivos": [
+        "producto envasado sin revisar (arroz graneado qa9 importado): revisa su etiqueta y las trazas y marcalo en alimentos"
+       ]
+      },
+      "ok": {
+       "estado": "compatible",
+       "motivos": []
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9.A7 un producto fresco de la tienda enlazado a «Palta» deja de ser «fresco sin etiqueta» si publica variedad «con camarón», tabla nutricional (envase con etiqueta), código de barras, o si su nombre dice elaboración («Palta molida») o envasado («Palta en bolsa sellada»). Control: «Palta» a granel sin nada más, sí",
+     "ok": true,
+     "detalle": {
+      "variedad": false,
+      "etiqueta": false,
+      "ean": false,
+      "molida": false,
+      "bolsa": false,
+      "ok": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9.A7b el código que la TIENDA asigna a lo fresco suelto (balanza GS1 «2…», «02…», «04…» de 13 dígitos; «2…» de 12; PLU o código interno corto) NO es un envase: «Palta» sigue fresca. Un código de FÁBRICA (EAN-13 «780…», EAN-8 «780…»), uno con letras o de largo raro, SÍ es envase; y un código de balanza no salva un nombre con elaboración ni una marca",
+     "ok": false,
+     "detalle": {
+      "bal13": false,
+      "bal13esp": false,
+      "rc02": false,
+      "bal12": false,
+      "plu": false,
+      "interno": false,
+      "fab13": false,
+      "fab8": false,
+      "letras": false,
+      "raro": false,
+      "balMolida": false,
+      "balMarca": false
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD9.A8 entradas de la tabla que dicen «puede tener aditivos» (camarón fdc:174210, abadejo fdc:175130, bacalao fdc:171990) NO son simples: con alergia al maní quedan sin confirmar. Control: kiwi crudo (fdc:327046) compatible",
+     "ok": true,
+     "detalle": {
+      "cam": {
+       "estado": "desconocido",
+       "motivos": [
+        "producto envasado sin revisar (crustaceos): revisa su etiqueta y las trazas y marcalo en alimentos"
+       ]
+      },
+      "aba": {
+       "estado": "desconocido",
+       "motivos": [
+        "producto envasado sin revisar (pescado): revisa su etiqueta y las trazas y marcalo en alimentos"
+       ]
+      },
+      "bac": {
+       "estado": "desconocido",
+       "motivos": [
+        "producto envasado sin revisar (pescado): revisa su etiqueta y las trazas y marcalo en alimentos"
+       ]
+      },
+      "ok": {
+       "estado": "compatible",
+       "motivos": []
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9.A9a la CARGA REAL de los datos de la tienda (cargaSuperWeb con un archivo sintético) conserva ingredientes, alérgenos, trazas, variedad y el envase ilegible de cada producto",
+     "ok": true,
+     "detalle": {
+      "estado": "listo",
+      "ing": "harina de trigo, maní",
+      "al": "maní",
+      "tr": "sésamo",
+      "va": "con maní",
+      "rota": true,
+      "pub": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9.A9b la tienda publica HOY, con el MISMO código, un envase ilegible («abc», 0, −5 o unidad «lb») normalizado por normalizaProductoSW: la revisión antigua (500 g) NO se recupera en ninguna de las 6 rutas. Control: 500 g legibles, se ofrece en las 6",
+     "ok": true,
+     "detalle": {
+      "abc": {
+       "directo": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false,
+       "sustituto": false
+      },
+      "cero": {
+       "directo": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false,
+       "sustituto": false
+      },
+      "neg": {
+       "directo": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false,
+       "sustituto": false
+      },
+      "lb": {
+       "directo": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false,
+       "sustituto": false
+      },
+      "ok": {
+       "directo": true,
+       "tarjeta": true,
+       "filtro": true,
+       "compra": true,
+       "ficha": true,
+       "sustituto": true
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9.A9c contrato numérico ESTRICTO de la presentación: «500abc», «5e2», «500 g», true y [500] no son 500 g (la revisión de 500 g no vale). Controles: 500 y «500» (texto solo con dígitos) sí",
+     "ok": true,
+     "detalle": {
+      "abc": false,
+      "exp": false,
+      "txt": false,
+      "bool": false,
+      "arr": false,
+      "num": true,
+      "str": true
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9.A9d la tienda publica HOY, con el MISMO código, 500 g y 1 kg: la revisión de 500 g sigue valiendo para el envase de 500 g en las 6 rutas; el de 1 kg es otro producto: las rutas de ese producto (tarjeta, filtro, compra, ficha) no lo ofrecen y las del alimento (directo, sustituto) sí. Si con ese código publica SOLO 1 kg, la revisión de 500 g no vale en ninguna ruta",
+     "ok": false,
+     "detalle": {
+      "ambos": {
+       "directo": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false,
+       "sustituto": false
+      },
+      "ambos1kg": {
+       "directo": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false,
+       "sustituto": false
+      },
+      "solo1kg": {
+       "directo": false,
+       "tarjeta": false,
+       "filtro": false,
+       "compra": false,
+       "ficha": false,
+       "sustituto": false
+      }
+     },
+     "clase": "FAIL"
+    },
+    {
+     "nombre": "AUD9.A11 alergia a sulfitos: «avena, pasas», «frutas secas, avena», «huesillos, agua, azúcar» y «lechuga, vinagre de vino, aceite» NO son compatibles (cada uno nombra un ingrediente que suele llevar sulfitos y no dice su composición) y el motivo nombra los sulfitos. Controles: «avena, pasas (uva)» (lo declarado manda), «avena, manzana» en un plato llamado «Postre de pasas» y «frutas secas, avena» con una exclusión «carne seca» → compatibles",
+     "ok": true,
+     "detalle": {
+      "pasas": {
+       "estado": "desconocido",
+       "motivos": [
+        "puede contener sulfitos (el vino, la cerveza y las frutas deshidratadas suelen llevar sulfitos; revisa la etiqueta)"
+       ]
+      },
+      "fsec": {
+       "estado": "desconocido",
+       "motivos": [
+        "puede contener sulfitos (el vino, la cerveza y las frutas deshidratadas suelen llevar sulfitos; revisa la etiqueta)"
+       ]
+      },
+      "hues": {
+       "estado": "desconocido",
+       "motivos": [
+        "puede contener sulfitos (el vino, la cerveza y las frutas deshidratadas suelen llevar sulfitos; revisa la etiqueta)"
+       ]
+      },
+      "vin": {
+       "estado": "desconocido",
+       "motivos": [
+        "puede contener sulfitos (el vino, la cerveza y las frutas deshidratadas suelen llevar sulfitos; revisa la etiqueta)"
+       ]
+      },
+      "cPasas": {
+       "estado": "compatible",
+       "motivos": []
+      },
+      "cNom": {
+       "estado": "compatible",
+       "motivos": []
+      },
+      "cCarne": {
+       "estado": "compatible",
+       "motivos": []
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9.A13 alergia al trigo: «palta, hallullita», «palta, marraquetita», «palta, empanadita» y «palta, galletitas» NO son compatibles (la app no conoce la palabra: no la da por segura). Controles: «palta, queso» compatible y «palta, pancito» contiene trigo",
+     "ok": true,
+     "detalle": {
+      "hal": {
+       "estado": "desconocido",
+       "motivos": [
+        "composicion desconocida (preparacion qa9): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+       ]
+      },
+      "mar": {
+       "estado": "desconocido",
+       "motivos": [
+        "composicion desconocida (preparacion qa9): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+       ]
+      },
+      "emp": {
+       "estado": "desconocido",
+       "motivos": [
+        "composicion desconocida (preparacion qa9): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+       ]
+      },
+      "gal": {
+       "estado": "desconocido",
+       "motivos": [
+        "composicion desconocida (preparacion qa9): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+       ]
+      },
+      "queso": {
+       "estado": "compatible",
+       "motivos": []
+      },
+      "pan": {
+       "estado": "incompatible",
+       "motivos": [
+        "contiene trigo"
+       ]
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9.A12 CONTROL del vocabulario estricto: 8 listas caseras reales (cazuela, porotos granados, charquicán, ensalada, salteado, queque de avena, pescado al horno, leche con frutas) con una exclusión «cilantro» → todas compatibles; con «xyzqua» agregado, la misma lista queda sin confirmar",
+     "ok": true,
+     "detalle": {
+      "l0": {
+       "estado": "compatible",
+       "motivos": []
+      },
+      "l1": {
+       "estado": "compatible",
+       "motivos": []
+      },
+      "l2": {
+       "estado": "compatible",
+       "motivos": []
+      },
+      "l3": {
+       "estado": "compatible",
+       "motivos": []
+      },
+      "l4": {
+       "estado": "compatible",
+       "motivos": []
+      },
+      "l5": {
+       "estado": "compatible",
+       "motivos": []
+      },
+      "l6": {
+       "estado": "compatible",
+       "motivos": []
+      },
+      "l7": {
+       "estado": "compatible",
+       "motivos": []
+      },
+      "neg": {
+       "estado": "desconocido",
+       "motivos": [
+        "composicion desconocida (preparacion qa9): no se sabe que ingredientes tiene; anotalos o revisa su envase y marcalo en alimentos"
+       ]
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9.A10 D16-01 por el FORMULARIO real: al escribir en las alergias del titular «kiwi, xyzqua» se muestra «Protegido … kiwi» y «No reconocí «xyzqua»»; en el formulario de un integrante, «maní, frutlla» muestra la lectura «frutilla» y «choclo» en «No come» queda excluido; al guardar, esas restricciones protegen de verdad (receta con frutilla: contiene frutilla; con choclo: tiene choclo) y con lo no reconocido el «Arroz QA9» queda sin confirmar. Control: corregidas por los mismos formularios, el arroz pasa a compatible y la frutilla sigue protegida",
+     "ok": true,
+     "detalle": {
+      "tit": {
+       "prot": "✓ Protegido en todas sus formas: kiwi",
+       "no": "⚠ No reconocí «xyzqua»: no se puede confirmar la seguridad. Escríbelo con el nombre del alimento (ej. «maní», «camarón», «leche»)."
+      },
+      "mi": {
+       "leido": "⚠ Leí «frutlla» como «frutilla»: protejo las dos, pero no puedo confirmar la seguridad hasta que lo corrijas.",
+       "excl": "✓ Excluido en todas sus formas: choclo"
+      },
+      "prot": {
+       "alergiasTitular": [
+        "kiwi",
+        "xyzqua"
+       ],
+       "fru": {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene frutilla (integrante qa9 formulario)",
+         "restriccion sin confirmar (no reconoci «xyzqua» y 1 mas): corrigela en mi perfil"
+        ]
+       },
+       "cho": {
+        "estado": "incompatible",
+        "motivos": [
+         "tiene choclo (integrante qa9 formulario no lo come)",
+         "restriccion sin confirmar (no reconoci «xyzqua» y 1 mas): corrigela en mi perfil"
+        ]
+       },
+       "arroz": {
+        "estado": "desconocido",
+        "motivos": [
+         "restriccion sin confirmar (no reconoci «xyzqua» y 1 mas): corrigela en mi perfil"
+        ]
+       }
+      },
+      "ctl": {
+       "arroz": {
+        "estado": "compatible",
+        "motivos": []
+       },
+       "fru": {
+        "estado": "incompatible",
+        "motivos": [
+         "contiene frutilla (integrante qa9 formulario)"
+        ]
+       },
+       "alergias": [
+        "kiwi"
+       ],
+       "miembro": [
+        "maní",
+        "frutilla"
+       ]
+      }
+     },
+     "clase": "PASS"
+    },
+    {
+     "nombre": "AUD9A sin errores de página",
+     "ok": true,
+     "clase": "PASS",
+     "detalle": []
+    }
+   ],
+   "ms": 2887
+  }
+ ]
+}

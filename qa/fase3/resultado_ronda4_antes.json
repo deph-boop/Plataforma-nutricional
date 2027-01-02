@@ -1,0 +1,1531 @@
+{
+ "ronda": 4,
+ "auditoria": "3.ª auditoría independiente del PR #4 (90fedc5)",
+ "app": "../../../tmp/claude-0/-home-user/276729ca-61cb-5f7a-a3fe-606b839eea53/scratchpad/antes90/app",
+ "html_sha": "1ffcb37da551",
+ "base_commit": "7688def",
+ "html_igual_a_commit": true,
+ "snapshot_id": "snap-9388094d3703-055b1c5074b9-0b016e84e264-1b2552a548a2",
+ "reloj": "2027-01-04T10:00:00-03:00",
+ "zona": "America/Santiago",
+ "navegador": "Chromium 158.0.8127.36",
+ "resumen": {
+  "FAIL": 7
+ },
+ "comprobaciones": {
+  "total": 60,
+  "PASS": 19,
+  "FAIL": 38,
+  "NOT_RUN": 2,
+  "BLOCKED": 1
+ },
+ "pruebas": [
+  {
+   "id": "FIN-R4",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "preparación: pagado 30.000 y compra pendiente 8.000 (1 kg × $8.000)",
+     "ok": true,
+     "detalle": {
+      "pendiente": 8000,
+      "pagado": 30000
+     }
+    },
+    {
+     "nombre": "marcar crea UN compromiso con id permanente, monto 8.000 y la fecha real de la compra (2027-01-04)",
+     "ok": false,
+     "detalle": []
+    },
+    {
+     "nombre": "tras marcar: pagado 30.000 + compromiso 8.000 = 38.000; pendiente 0 (sin doble conteo)",
+     "ok": true,
+     "detalle": {
+      "pagado": 30000,
+      "pendiente": 0,
+      "marcadoSinPago": 8000,
+      "comprometido": 38000,
+      "compromisos": []
+     }
+    },
+    {
+     "nombre": "OBLIGATORIA: 40.000 / pagado 30.000 / compromiso 8.000 / alternativa 5.000 → exceso 3000 (calculado aquí)",
+     "ok": false,
+     "detalle": {
+      "estado": "dentro",
+      "excesoMin": 0,
+      "saldo": 5000
+     }
+    },
+    {
+     "nombre": "OBLIGATORIA: la alternativa NUNCA es factible (estado «fuera de presupuesto», no aprobada)",
+     "ok": false,
+     "detalle": {
+      "fin": {
+       "estado": "dentro",
+       "excesoMin": 0,
+       "saldo": 5000
+      },
+      "estado": "apto",
+      "aprobado": true,
+      "exceso": 0
+     }
+    },
+    {
+     "nombre": "menú de menor costo (pantalla): pagado 30.000 + compromiso 8.000 + su compra frente a 40.000; exceso fila a fila",
+     "ok": false,
+     "detalle": {
+      "estado": "fuera_presupuesto",
+      "compra": 27805,
+      "exceso": 17805,
+      "excesoCalculado": 25805
+     }
+    },
+    {
+     "nombre": "Mi semana y Compras: mismas cifras (pagado 30.000; compromisos dentro de lo comprometido)",
+     "ok": true,
+     "detalle": {
+      "semana": {
+       "estado": "dentro",
+       "exceso": 0,
+       "pagado": 30000,
+       "pendiente": 0
+      },
+      "compras": {
+       "estado": "dentro",
+       "exceso": 0,
+       "pagado": 30000,
+       "pendiente": 0
+      }
+     }
+    },
+    {
+     "nombre": "marcar un producto SIN precio: compromiso con monto null (no $0), cuenta como desconocido y el estado no es «dentro»",
+     "ok": false,
+     "detalle": {
+      "boton": true,
+      "monto": "sin compromiso",
+      "estado": "dentro",
+      "exacto": true
+     }
+    },
+    {
+     "nombre": "conciliar 8.000: el compromiso queda vinculado a SU pago (compra|token); pagado 8.000 y sin compromiso abierto",
+     "ok": false,
+     "detalle": {
+      "pagado": 8000,
+      "marcadoSinPago": 0,
+      "ref": "compra|2027-01-04|1r9y59r"
+     }
+    },
+    {
+     "nombre": "anular ese pago: pagado 0, el compromiso vuelve a contar 8.000 y queda «por revisar» (estado no «dentro»)",
+     "ok": false,
+     "detalle": {
+      "pagado": 0,
+      "marcadoSinPago": 0,
+      "estado": "dentro"
+     }
+    },
+    {
+     "nombre": "restaurar el pago: vuelve a pagado 8.000 y el compromiso se cierra",
+     "ok": false,
+     "detalle": {
+      "pagado": 8000,
+      "marcadoSinPago": 0
+     }
+    },
+    {
+     "nombre": "la misma compra comprada otra vez (otra ventana) se anota; el doble envío de la MISMA ventana se rechaza",
+     "ok": false,
+     "detalle": {
+      "a": false,
+      "b": false,
+      "c": false,
+      "nuevos": 0
+     }
+    },
+    {
+     "nombre": "marcar y desmarcar: el compromiso se anula (0 abiertos), vuelve a pendiente 8.000",
+     "ok": true,
+     "detalle": {
+      "marcadoSinPago": 0,
+      "abiertos": 0,
+      "pendiente": 8000
+     }
+    },
+    {
+     "nombre": "tras recargar: los compromisos conservan id y estado",
+     "ok": false,
+     "detalle": {
+      "compromisos": []
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "base": {
+     "pendiente": 8000,
+     "pagado": 30000
+    },
+    "marcado": {
+     "pagado": 30000,
+     "pendiente": 0,
+     "marcadoSinPago": 8000,
+     "comprometido": 38000,
+     "compromisos": []
+    },
+    "oblig": {
+     "fin": {
+      "estado": "dentro",
+      "excesoMin": 0,
+      "saldo": 5000
+     },
+     "estado": "apto",
+     "aprobado": true,
+     "exceso": 0
+    },
+    "mb": {
+     "estado": "fuera_presupuesto",
+     "compra": 27805,
+     "exceso": 17805
+    },
+    "pant": {
+     "semana": {
+      "estado": "dentro",
+      "exceso": 0,
+      "pagado": 30000,
+      "pendiente": 0
+     },
+     "compras": {
+      "estado": "dentro",
+      "exceso": 0,
+      "pagado": 30000,
+      "pendiente": 0
+     }
+    },
+    "sinPrecio": true,
+    "sinPrecio2": {
+     "boton": true,
+     "monto": "sin compromiso",
+     "estado": "dentro",
+     "exacto": true
+    },
+    "avisoConcilia": "Anoté $8.000 (estimado $8.000, diferencia +$0).Entendido",
+    "anula": {
+     "boton": true,
+     "antes": {
+      "pagado": 8000,
+      "marcadoSinPago": 0,
+      "ref": "compra|2027-01-04|1r9y59r"
+     },
+     "despues": {
+      "pagado": 0,
+      "marcadoSinPago": 0,
+      "estado": "dentro"
+     },
+     "restaurado": {
+      "pagado": 8000,
+      "marcadoSinPago": 0
+     }
+    },
+    "repite": {
+     "a": false,
+     "b": false,
+     "c": false,
+     "nuevos": 0
+    },
+    "desmarca": {
+     "marcadoSinPago": 0,
+     "abiertos": 0,
+     "pendiente": 8000
+    },
+    "recarga": {
+     "compromisos": []
+    }
+   },
+   "ms": 4463
+  },
+  {
+   "id": "NUT-R4",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "PROTOCOLO_NUTRICIONAL sigue en null (sin protocolo clínico, nada se declara «adecuado»)",
+     "ok": true,
+     "detalle": true
+    },
+    {
+     "nombre": "sin protocolo: ninguna pantalla dice «apto»",
+     "ok": true,
+     "detalle": [
+      "no_confirmado",
+      "no_confirmado",
+      "no_confirmado",
+      "no_confirmado"
+     ]
+    },
+    {
+     "nombre": "control: semana completa con fixture PASS y dentro del presupuesto → «apto»",
+     "ok": true,
+     "detalle": [
+      "apto",
+      "apto",
+      "apto",
+      "apto"
+     ]
+    },
+    {
+     "nombre": "quitar 1 comida: cuenta 1 comida obligatoria sin plan (desde el plan actual, no la lista de cuando se armó)",
+     "ok": false,
+     "detalle": {
+      "estados": [
+       "apto",
+       "apto",
+       "apto",
+       "apto"
+      ],
+      "almuerzo": true,
+      "once": false,
+      "espacios": 0,
+      "texto": "Plan apto fixture de prueba: no es una recomendación 🩺 Este plan mantiene tu presupuesto y los criterios de suficiencia verificados. Puedes comparar opciones. Cambiaste el plan después de armarlo (recetas, porciones, una semana guardada o datos importados): lo revisé de nuevo con tus datos actuales. La comparación con la semana sin presión de precio ya no aplica a esta versión. Qué puedes hacer: "
+     }
+    },
+    {
+     "nombre": "quitar 1 comida: ninguna pantalla dice «apto»; todas «incompleto»",
+     "ok": false,
+     "detalle": [
+      "apto",
+      "apto",
+      "apto",
+      "apto"
+     ]
+    },
+    {
+     "nombre": "tras recargar: sigue «incompleto»",
+     "ok": false,
+     "detalle": [
+      "apto",
+      "apto",
+      "apto",
+      "apto"
+     ]
+    },
+    {
+     "nombre": "sin protocolo y con una comida faltante: «incompleto» (no se aprueba ni se esconde)",
+     "ok": false,
+     "detalle": [
+      "no_confirmado",
+      "no_confirmado",
+      "no_confirmado",
+      "no_confirmado"
+     ]
+    },
+    {
+     "nombre": "Entrada «a veces»: con lun/mié/vie no falta nada (0); sin la del miércoles falta 1",
+     "ok": false,
+     "detalle": {
+      "completa": 0,
+      "sinMiercoles": 0
+     }
+    },
+    {
+     "nombre": "alternativa con compra desconocida (null, undefined, NaN, ∞): nunca «apto»",
+     "ok": false,
+     "detalle": [
+      {
+       "c": "null",
+       "estado": "presupuesto_no_confirmado",
+       "aprobado": false
+      },
+      {
+       "c": "undefined",
+       "estado": "apto",
+       "aprobado": true
+      },
+      {
+       "c": "NaN",
+       "estado": "presupuesto_no_confirmado",
+       "aprobado": false
+      },
+      {
+       "c": "Infinity",
+       "estado": "presupuesto_no_confirmado",
+       "aprobado": false
+      }
+     ]
+    },
+    {
+     "nombre": "alternativa completa y compatible con fixture PASS → «apto» (control)",
+     "ok": true,
+     "detalle": {
+      "completo": "apto",
+      "conMani": "apto",
+      "falta": "apto",
+      "planIntacto": true
+     }
+    },
+    {
+     "nombre": "alternativa con una comida que choca con la alergia (maní) → «incompatible», no «apto»",
+     "ok": false,
+     "detalle": {
+      "completo": "apto",
+      "conMani": "apto",
+      "falta": "apto",
+      "planIntacto": true
+     }
+    },
+    {
+     "nombre": "alternativa a la que le falta una comida obligatoria → «incompleto»; evaluarla no cambia tu plan",
+     "ok": false,
+     "detalle": {
+      "completo": "apto",
+      "conMani": "apto",
+      "falta": "apto",
+      "planIntacto": true
+     }
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "protocolo": true,
+    "sinProt": [
+     "no_confirmado",
+     "no_confirmado",
+     "no_confirmado",
+     "no_confirmado"
+    ],
+    "control": [
+     "apto",
+     "apto",
+     "apto",
+     "apto"
+    ],
+    "quita": {
+     "estados": [
+      "apto",
+      "apto",
+      "apto",
+      "apto"
+     ],
+     "almuerzo": true,
+     "once": false,
+     "espacios": 0,
+     "texto": "Plan apto fixture de prueba: no es una recomendación 🩺 Este plan mantiene tu presupuesto y los criterios de suficiencia verificados. Puedes comparar opciones. Cambiaste el plan después de armarlo (recetas, porciones, una semana guardada o datos importados): lo revisé de nuevo con tus datos actuales. La comparación con la semana sin presión de precio ya no aplica a esta versión. Qué puedes hacer: "
+    },
+    "recarga": [
+     "apto",
+     "apto",
+     "apto",
+     "apto"
+    ],
+    "sinProtFalta": [
+     "no_confirmado",
+     "no_confirmado",
+     "no_confirmado",
+     "no_confirmado"
+    ],
+    "aveces": {
+     "completa": 0,
+     "sinMiercoles": 0
+    },
+    "nula": [
+     {
+      "c": "null",
+      "estado": "presupuesto_no_confirmado",
+      "aprobado": false
+     },
+     {
+      "c": "undefined",
+      "estado": "apto",
+      "aprobado": true
+     },
+     {
+      "c": "NaN",
+      "estado": "presupuesto_no_confirmado",
+      "aprobado": false
+     },
+     {
+      "c": "Infinity",
+      "estado": "presupuesto_no_confirmado",
+      "aprobado": false
+     }
+    ],
+    "altPlan": {
+     "completo": "apto",
+     "conMani": "apto",
+     "falta": "apto",
+     "planIntacto": true
+    }
+   },
+   "ms": 2016
+  },
+  {
+   "id": "HOG-R4",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "ejecución",
+     "ok": false,
+     "detalle": "Error: page.evaluate: ReferenceError: porcionesProtegidas is not defined\n    at eval (eval at evaluate (:311:30), <anonymous>:1:39)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+    }
+   ],
+   "actual": null,
+   "ms": 8851
+  },
+  {
+   "id": "SYNC-R4",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "combinaDinero(A,B) = combinaDinero(B,A): mismo resultado sin importar el orden de los equipos",
+     "ok": false,
+     "detalle": {
+      "ab": "{\"g\":[[\"g-a1\",10000,1],[\"g-a2\",5000,1],[\"g-b2\",3000,1]],\"b\":[\"g-z\"]}",
+      "ba": "{\"g\":[[\"g-b1\",12000,2],[\"g-b2\",3000,1],[\"g-a2\",5000,2]],\"b\":[\"g-z\"]}",
+      "x": [
+       "g-a1:10000"
+      ],
+      "y": [
+       1
+      ],
+      "empate": {
+       "cd": "{\"g\":[[\"g-c1\",7000,1]],\"b\":[]}",
+       "dc": "{\"g\":[[\"g-d1\",7500,1]],\"b\":[]}",
+       "revisar": false
+      }
+     }
+    },
+    {
+     "nombre": "misma boleta con ids distintos: queda UNA, la corregida (g-b1 $12.000); mismo id: gana la versión con más historial",
+     "ok": false,
+     "detalle": {
+      "ab": "{\"g\":[[\"g-a1\",10000,1],[\"g-a2\",5000,1],[\"g-b2\",3000,1]],\"b\":[\"g-z\"]}",
+      "ba": "{\"g\":[[\"g-b1\",12000,2],[\"g-b2\",3000,1],[\"g-a2\",5000,2]],\"b\":[\"g-z\"]}",
+      "x": [
+       "g-a1:10000"
+      ],
+      "y": [
+       1
+      ],
+      "empate": {
+       "cd": "{\"g\":[[\"g-c1\",7000,1]],\"b\":[]}",
+       "dc": "{\"g\":[[\"g-d1\",7500,1]],\"b\":[]}",
+       "revisar": false
+      }
+     }
+    },
+    {
+     "nombre": "misma boleta, mismas correcciones y distinto monto: resultado igual en ambos órdenes y queda «por revisar»",
+     "ok": false,
+     "detalle": {
+      "cd": "{\"g\":[[\"g-c1\",7000,1]],\"b\":[]}",
+      "dc": "{\"g\":[[\"g-d1\",7500,1]],\"b\":[]}",
+      "revisar": false
+     }
+    },
+    {
+     "nombre": "relojes iguales, A primero: ejecución",
+     "ok": false,
+     "detalle": "Error: page.evaluate: ReferenceError: SYNC_GEN is not defined\n    at eval (eval at evaluate (:311:30), <anonymous>:1:140)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+    },
+    {
+     "nombre": "relojes iguales, B primero: ejecución",
+     "ok": false,
+     "detalle": "Error: page.evaluate: ReferenceError: SYNC_GEN is not defined\n    at eval (eval at evaluate (:311:30), <anonymous>:1:140)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+    },
+    {
+     "nombre": "A adelantado 3 días: ejecución",
+     "ok": false,
+     "detalle": "Error: page.evaluate: ReferenceError: SYNC_GEN is not defined\n    at eval (eval at evaluate (:311:30), <anonymous>:1:140)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+    },
+    {
+     "nombre": "A atrasado 3 días: ejecución",
+     "ok": false,
+     "detalle": "Error: page.evaluate: ReferenceError: SYNC_GEN is not defined\n    at eval (eval at evaluate (:311:30), <anonymous>:1:140)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+    },
+    {
+     "nombre": "sincronización con el D1 REAL de Cloudflare entre dos equipos",
+     "ok": null,
+     "detalle": "NOT_RUN: este entorno no llega a Cloudflare; se usó el código del worker del repositorio con SQLite en memoria"
+    }
+   ],
+   "actual": {
+    "puro": {
+     "ab": "{\"g\":[[\"g-a1\",10000,1],[\"g-a2\",5000,1],[\"g-b2\",3000,1]],\"b\":[\"g-z\"]}",
+     "ba": "{\"g\":[[\"g-b1\",12000,2],[\"g-b2\",3000,1],[\"g-a2\",5000,2]],\"b\":[\"g-z\"]}",
+     "x": [
+      "g-a1:10000"
+     ],
+     "y": [
+      1
+     ],
+     "empate": {
+      "cd": "{\"g\":[[\"g-c1\",7000,1]],\"b\":[]}",
+      "dc": "{\"g\":[[\"g-d1\",7500,1]],\"b\":[]}",
+      "revisar": false
+     }
+    }
+   },
+   "ms": 2619
+  },
+  {
+   "id": "INV-R4",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "OBLIGATORIA: grande más barato por kilo, disponible 0 y capacidad 0 → no es factible (conviene ≠ true, factible = false)",
+     "ok": false,
+     "detalle": {
+      "desembolsoChico": 2000,
+      "desembolsoGrande": 8000,
+      "porKgChico": 2000,
+      "porKgGrande": 1600,
+      "sobraG": 4300,
+      "conviene": false,
+      "motivo": "lo que sobra no cabe donde lo guardas"
+     }
+    },
+    {
+     "nombre": "OBLIGATORIA: grande más barato incluso en total, disponible 0 y capacidad 0 → no es factible",
+     "ok": false,
+     "detalle": {
+      "desembolsoChico": 2000,
+      "desembolsoGrande": 1900,
+      "porKgChico": 2000,
+      "porKgGrande": 950,
+      "sobraG": 1300,
+      "conviene": true,
+      "motivo": "el envase grande cuesta lo mismo o menos que lo necesario en envases chicos"
+     }
+    },
+    {
+     "nombre": "ventaja de precio separada de la factibilidad: sin presupuesto ni capacidad conocidos «más barato» no basta (conviene null, ventaja de precio sí)",
+     "ok": false,
+     "detalle": {
+      "desembolsoChico": 2000,
+      "desembolsoGrande": 1900,
+      "porKgChico": 2000,
+      "porKgGrande": 950,
+      "sobraG": 1300,
+      "conviene": true,
+      "motivo": "el envase grande cuesta lo mismo o menos que lo necesario en envases chicos"
+     }
+    },
+    {
+     "nombre": "«¿Dónde comprar?»: sin consumo habitual anotado no se recomienda el grande (no se supone consumo futuro)",
+     "ok": false,
+     "detalle": {
+      "sinConsumo": "si",
+      "sinNada": "no",
+      "conConsumo": "si"
+     }
+    },
+    {
+     "nombre": "«¿Dónde comprar?»: sin presupuesto ni espacio libre el grande no se recomienda",
+     "ok": true,
+     "detalle": {
+      "sinConsumo": "si",
+      "sinNada": "no",
+      "conConsumo": "si"
+     }
+    },
+    {
+     "nombre": "control: con consumo anotado, espacio y presupuesto el grande sí se recomienda",
+     "ok": true,
+     "detalle": {
+      "sinConsumo": "si",
+      "sinNada": "no",
+      "conConsumo": "si"
+     }
+    },
+    {
+     "nombre": "cocinar 300 g con 1.000 g de los que 800 están reservados: usa solo 200 (quedan 800 reservados) y avisa que faltaron 100 g",
+     "ok": false,
+     "detalle": {
+      "queda": 700,
+      "reservado": 800,
+      "faltan": null
+     }
+    },
+    {
+     "nombre": "lote reservado, vencido o sin verificar: el planificador cuenta 0 g y la lista pide comprarlo",
+     "ok": false,
+     "detalle": {
+      "reservado": {
+       "planificador": 1000,
+       "lista": true,
+       "caja": 0
+      },
+      "vencido": {
+       "planificador": null,
+       "lista": true,
+       "caja": 0
+      },
+      "sinVerificar": {
+       "planificador": null,
+       "lista": true,
+       "caja": 0
+      },
+      "disponible": {
+       "planificador": 1000,
+       "lista": false,
+       "caja": 0
+      }
+     }
+    },
+    {
+     "nombre": "control: lote disponible (1.000 g verificados): el planificador cuenta 1.000 g y la lista no pide comprar",
+     "ok": true,
+     "detalle": {
+      "planificador": 1000,
+      "lista": false,
+      "caja": 0
+     }
+    },
+    {
+     "nombre": "asignación acumulada entre semanas (lo de una semana no se vuelve a usar en la siguiente)",
+     "ok": null,
+     "detalle": "NOT_RUN: el PR #4 maneja una sola semana (S.plan); el reparto acumulado por fechas está en el PR #5 (demandasPrevias), que no se integra en esta ronda"
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "oblig": {
+     "porKilo": {
+      "desembolsoChico": 2000,
+      "desembolsoGrande": 8000,
+      "porKgChico": 2000,
+      "porKgGrande": 1600,
+      "sobraG": 4300,
+      "conviene": false,
+      "motivo": "lo que sobra no cabe donde lo guardas"
+     },
+     "enTotal": {
+      "desembolsoChico": 2000,
+      "desembolsoGrande": 1900,
+      "porKgChico": 2000,
+      "porKgGrande": 950,
+      "sobraG": 1300,
+      "conviene": true,
+      "motivo": "el envase grande cuesta lo mismo o menos que lo necesario en envases chicos"
+     },
+     "soloPrecio": {
+      "desembolsoChico": 2000,
+      "desembolsoGrande": 1900,
+      "porKgChico": 2000,
+      "porKgGrande": 950,
+      "sobraG": 1300,
+      "conviene": true,
+      "motivo": "el envase grande cuesta lo mismo o menos que lo necesario en envases chicos"
+     }
+    },
+    "ui": {
+     "sinConsumo": "si",
+     "sinNada": "no",
+     "conConsumo": "si"
+    },
+    "cocina": {
+     "queda": 700,
+     "reservado": 800,
+     "faltan": null
+    },
+    "reglas": {
+     "reservado": {
+      "planificador": 1000,
+      "lista": true,
+      "caja": 0
+     },
+     "vencido": {
+      "planificador": null,
+      "lista": true,
+      "caja": 0
+     },
+     "sinVerificar": {
+      "planificador": null,
+      "lista": true,
+      "caja": 0
+     },
+     "disponible": {
+      "planificador": 1000,
+      "lista": false,
+      "caja": 0
+     }
+    }
+   },
+   "ms": 488
+  },
+  {
+   "id": "CAL-R4",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "ejecución",
+     "ok": false,
+     "detalle": "Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'fecha')\n    at eval (eval at evaluate (:311:30), <anonymous>:4:125)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+    }
+   ],
+   "actual": null,
+   "ms": 2831
+  },
+  {
+   "id": "A11Y-R4",
+   "status": "FAIL",
+   "checks": [
+    {
+     "nombre": "390 px: con Tab se recorre cada pantalla (6) y ningún control con foco queda tapado por la barra inferior fija o el encabezado",
+     "ok": false,
+     "detalle": [
+      [
+       "hoy",
+       10,
+       []
+      ],
+      [
+       "semana",
+       24,
+       [
+        "+ Poner@779→NAV"
+       ]
+      ],
+      [
+       "compras",
+       3,
+       []
+      ],
+      [
+       "presupuesto",
+       9,
+       []
+      ],
+      [
+       "despensa",
+       4,
+       []
+      ],
+      [
+       "perfil",
+       132,
+       [
+        "Automática@838→NAV",
+        "Clara@838→NAV",
+        "campo-28@1325→NAV"
+       ]
+      ]
+     ]
+    },
+    {
+     "nombre": "390 px: sin desplazamiento lateral en ninguna pantalla",
+     "ok": true,
+     "detalle": [
+      [
+       "hoy",
+       0,
+       []
+      ],
+      [
+       "semana",
+       0,
+       []
+      ],
+      [
+       "compras",
+       0,
+       []
+      ],
+      [
+       "presupuesto",
+       0,
+       []
+      ],
+      [
+       "despensa",
+       0,
+       []
+      ],
+      [
+       "perfil",
+       0,
+       []
+      ]
+     ]
+    },
+    {
+     "nombre": "320 px: con Tab se recorre cada pantalla (6) y ningún control con foco queda tapado por la barra inferior fija o el encabezado",
+     "ok": false,
+     "detalle": [
+      [
+       "hoy",
+       10,
+       []
+      ],
+      [
+       "semana",
+       24,
+       [
+        "Quincena@522→NAV",
+        "Mes@522→NAV",
+        "+ Poner@852→NAV"
+       ]
+      ],
+      [
+       "compras",
+       3,
+       []
+      ],
+      [
+       "presupuesto",
+       9,
+       [
+        "gasto-nuevo@546→NAV",
+        "edit-pres@546→NAV"
+       ]
+      ],
+      [
+       "despensa",
+       4,
+       []
+      ],
+      [
+       "perfil",
+       132,
+       [
+        "Oscura@1239→NAV",
+        "campo-25@1622→NAV",
+        "campo-26@1641→NAV"
+       ]
+      ]
+     ]
+    },
+    {
+     "nombre": "320 px: sin desplazamiento lateral en ninguna pantalla",
+     "ok": true,
+     "detalle": [
+      [
+       "hoy",
+       0,
+       []
+      ],
+      [
+       "semana",
+       0,
+       []
+      ],
+      [
+       "compras",
+       0,
+       []
+      ],
+      [
+       "presupuesto",
+       0,
+       []
+      ],
+      [
+       "despensa",
+       0,
+       []
+      ],
+      [
+       "perfil",
+       0,
+       []
+      ]
+     ]
+    },
+    {
+     "nombre": "zoom 200 %: con Tab se recorre cada pantalla (6) y ningún control con foco queda tapado por la barra inferior fija o el encabezado",
+     "ok": false,
+     "detalle": [
+      [
+       "hoy",
+       10,
+       [
+        "copiar-ayer@2077→NAV"
+       ]
+      ],
+      [
+       "semana",
+       24,
+       [
+        "+ Poner@609→NAV",
+        "Anotar@831→NAV"
+       ]
+      ],
+      [
+       "compras",
+       3,
+       [
+        "🛍 Buscar productos de s@367→NAV"
+       ]
+      ],
+      [
+       "presupuesto",
+       9,
+       [
+        "pm-monto@643→NAV",
+        "pm-res@643→NAV"
+       ]
+      ],
+      [
+       "despensa",
+       4,
+       []
+      ],
+      [
+       "perfil",
+       132,
+       [
+        "perfil-etapa@737→NAV",
+        "miembro-nuevo@1621→NAV",
+        "campo-33@1999→NAV"
+       ]
+      ]
+     ]
+    },
+    {
+     "nombre": "zoom 200 %: sin desplazamiento lateral en ninguna pantalla",
+     "ok": true,
+     "detalle": [
+      [
+       "hoy",
+       0,
+       []
+      ],
+      [
+       "semana",
+       0,
+       []
+      ],
+      [
+       "compras",
+       0,
+       []
+      ],
+      [
+       "presupuesto",
+       0,
+       []
+      ],
+      [
+       "despensa",
+       0,
+       []
+      ],
+      [
+       "perfil",
+       0,
+       []
+      ]
+     ]
+    },
+    {
+     "nombre": "letra 200 %: con Tab se recorre cada pantalla (6) y ningún control con foco queda tapado por la barra inferior fija o el encabezado",
+     "ok": false,
+     "detalle": [
+      [
+       "hoy",
+       10,
+       []
+      ],
+      [
+       "semana",
+       24,
+       [
+        "↻@1615→NAV",
+        "+ Poner@2005→NAV"
+       ]
+      ],
+      [
+       "compras",
+       3,
+       [
+        "extra-nuevo@742→NAV"
+       ]
+      ],
+      [
+       "presupuesto",
+       9,
+       []
+      ],
+      [
+       "despensa",
+       4,
+       []
+      ],
+      [
+       "perfil",
+       132,
+       [
+        "Clara@2474→NAV",
+        "Oscura@2545→NAV",
+        "campo-29@3936→NAV"
+       ]
+      ]
+     ]
+    },
+    {
+     "nombre": "letra 200 %: sin desplazamiento lateral en ninguna pantalla",
+     "ok": false,
+     "detalle": [
+      [
+       "hoy",
+       148,
+       [
+        "BUTTON.anillo-chico# 🏃\n        0\n        Movi",
+        "DIV.tarjeta ajustada# Despensa\n      0 producto",
+        "BUTTON.btn sec#add-texto 🎤 Dictar o escribir",
+        "BUTTON.# 🥫Despensa"
+       ]
+      ],
+      [
+       "semana",
+       142,
+       [
+        "DIV.dep-col# Dom·",
+        "BUTTON.btn sec# 📊 Estadísticas",
+        "BUTTON.# 🥫Despensa",
+        "BUTTON.# 👤Mi perfil"
+       ]
+      ],
+      [
+       "compras",
+       0,
+       [
+        "BUTTON.# 🥫Despensa",
+        "BUTTON.# 👤Mi perfil"
+       ]
+      ],
+      [
+       "presupuesto",
+       54,
+       [
+        "BUTTON.btn gris#edit-pres Cambiar máximo",
+        "STRONG.# $40.000",
+        "STRONG.# $171.429",
+        "BUTTON.# 🥫Despensa"
+       ]
+      ],
+      [
+       "despensa",
+       88,
+       [
+        "DIV.fila# ♻ Me sobró+ Agregar",
+        "BUTTON.on# 🥫Despensa",
+        "BUTTON.# 👤Mi perfil"
+       ]
+      ],
+      [
+       "perfil",
+       91,
+       [
+        "DIV.chips# AutomáticaClaraOscura",
+        "TABLE.# Metabolismo basal1370 kca",
+        "BUTTON.btn gris#importar Importar respaldo",
+        "BUTTON.# 🥫Despensa"
+       ]
+      ]
+     ]
+    },
+    {
+     "nombre": "ventanas (agregar integrante, conciliar compra, armar semana, aviso): rol de diálogo modal, nombre accesible y el foco entra en ella",
+     "ok": true,
+     "detalle": {
+      "integrante": {
+       "modal": "true",
+       "nombre": "Agregar integrante",
+       "focoDentro": true
+      },
+      "conciliar": {
+       "modal": "true",
+       "nombre": "💳 Anotar lo que pagaste",
+       "focoDentro": true
+      },
+      "armar": {
+       "modal": "true",
+       "nombre": "Armar mi semana",
+       "focoDentro": true
+      },
+      "aviso": {
+       "modal": "true",
+       "nombre": "Ventana",
+       "focoDentro": true
+      }
+     }
+    },
+    {
+     "nombre": "lector de pantalla real (VoiceOver / TalkBack / NVDA) y Safari de iPhone",
+     "ok": null,
+     "detalle": "BLOCKED: no hay lector de pantalla ni Safari en este entorno"
+    },
+    {
+     "nombre": "sin errores de página",
+     "ok": true,
+     "detalle": []
+    }
+   ],
+   "actual": {
+    "390 px": {
+     "hoy": {
+      "conFoco": 10,
+      "tapados": [],
+      "desborde": 0,
+      "culpables": []
+     },
+     "semana": {
+      "conFoco": 24,
+      "tapados": [
+       "+ Poner@779→NAV"
+      ],
+      "desborde": 0,
+      "culpables": []
+     },
+     "compras": {
+      "conFoco": 3,
+      "tapados": [],
+      "desborde": 0,
+      "culpables": []
+     },
+     "presupuesto": {
+      "conFoco": 9,
+      "tapados": [],
+      "desborde": 0,
+      "culpables": []
+     },
+     "despensa": {
+      "conFoco": 4,
+      "tapados": [],
+      "desborde": 0,
+      "culpables": []
+     },
+     "perfil": {
+      "conFoco": 132,
+      "tapados": [
+       "Automática@838→NAV",
+       "Clara@838→NAV",
+       "campo-28@1325→NAV",
+       "Almuerzo@2765→NAV",
+       "Ensalada@2765→NAV",
+       "Postre@2765→NAV",
+       "Once@2765→NAV",
+       "Snack@2815→NAV",
+       "Cena@2815→NAV",
+       "Olla eléctrica@3313→NAV",
+       "Cocción lenta@3313→NAV",
+       "Sartén@3313→NAV",
+       "campo-37@3760→NAV",
+       "Carnicería@4648→NAV",
+       "Frutos secos@4648→NAV",
+       "Almacén@4648→NAV",
+       "campo-38@5129→NAV",
+       "campo-39@5129→NAV",
+       "campo-40@5129→NAV",
+       "LuzGas@5640→NAV",
+       "INPUT@5640→NAV",
+       "v1.3 — 3 de diciembre de@6109→NAV",
+       "v1.2 — 3 de diciembre de@6166→NAV",
+       "v1.1 — 3 de diciembre de@6223→NAV",
+       "v1.0 — 3 de diciembre de@6280→NAV"
+      ],
+      "desborde": 0,
+      "culpables": []
+     },
+     "errores": []
+    },
+    "320 px": {
+     "hoy": {
+      "conFoco": 10,
+      "tapados": [],
+      "desborde": 0,
+      "culpables": []
+     },
+     "semana": {
+      "conFoco": 24,
+      "tapados": [
+       "Quincena@522→NAV",
+       "Mes@522→NAV",
+       "+ Poner@852→NAV"
+      ],
+      "desborde": 0,
+      "culpables": []
+     },
+     "compras": {
+      "conFoco": 3,
+      "tapados": [],
+      "desborde": 0,
+      "culpables": []
+     },
+     "presupuesto": {
+      "conFoco": 9,
+      "tapados": [
+       "gasto-nuevo@546→NAV",
+       "edit-pres@546→NAV"
+      ],
+      "desborde": 0,
+      "culpables": []
+     },
+     "despensa": {
+      "conFoco": 4,
+      "tapados": [],
+      "desborde": 0,
+      "culpables": []
+     },
+     "perfil": {
+      "conFoco": 132,
+      "tapados": [
+       "Oscura@1239→NAV",
+       "campo-25@1622→NAV",
+       "campo-26@1641→NAV",
+       "campo-27@1622→NAV",
+       "miembro-nuevo@2592→NAV",
+       "campo-33@3139→NAV",
+       "campo-34@3139→NAV",
+       "Lun@3473→NAV",
+       "Mar@3473→NAV",
+       "Mié@3473→NAV",
+       "Jue@3473→NAV",
+       "Sandwichera@3747→NAV",
+       "Hervidor@3747→NAV",
+       "Licuadora@3797→NAV",
+       "Juguera@3797→NAV",
+       "Batidora@3797→NAV",
+       "Plancha eléctrica@4094→NAV",
+       "Cafetera@4094→NAV",
+       "Refrigerador@4144→NAV",
+       "Congelador@4144→NAV",
+       "Unimarc@5332→NAV",
+       "Tottus@5332→NAV",
+       "Montserrat@5332→NAV",
+       "Mayorista 10@5382→NAV",
+       "Alvi@5382→NAV",
+       "Almacén@5679→NAV",
+       "Supermercado (prom. Temu@5729→NAV",
+       "LuzGas@6832→NAV",
+       "INPUT@6831→NAV",
+       "v1.2 — 3 de diciembre de@7330→NAV"
+      ],
+      "desborde": 0,
+      "culpables": []
+     },
+     "errores": []
+    },
+    "zoom 200 %": {
+     "hoy": {
+      "conFoco": 10,
+      "tapados": [
+       "copiar-ayer@2077→NAV"
+      ],
+      "desborde": 0,
+      "culpables": []
+     },
+     "semana": {
+      "conFoco": 24,
+      "tapados": [
+       "+ Poner@609→NAV",
+       "Anotar@831→NAV"
+      ],
+      "desborde": 0,
+      "culpables": []
+     },
+     "compras": {
+      "conFoco": 3,
+      "tapados": [
+       "🛍 Buscar productos de s@367→NAV"
+      ],
+      "desborde": 0,
+      "culpables": []
+     },
+     "presupuesto": {
+      "conFoco": 9,
+      "tapados": [
+       "pm-monto@643→NAV",
+       "pm-res@643→NAV"
+      ],
+      "desborde": 0,
+      "culpables": []
+     },
+     "despensa": {
+      "conFoco": 4,
+      "tapados": [],
+      "desborde": 0,
+      "culpables": []
+     },
+     "perfil": {
+      "conFoco": 132,
+      "tapados": [
+       "perfil-etapa@737→NAV",
+       "miembro-nuevo@1621→NAV",
+       "campo-33@1999→NAV",
+       "campo-34@1999→NAV",
+       "Lun@2258→NAV",
+       "Mar@2258→NAV",
+       "Mié@2258→NAV",
+       "Jue@2258→NAV",
+       "Vie@2258→NAV",
+       "Sáb@2258→NAV",
+       "Dom@2258→NAV",
+       "Vaporera@2532→NAV",
+       "Plancha eléctrica@2532→NAV",
+       "Cafetera@2532→NAV",
+       "Refrigerador@2532→NAV",
+       "Congelador@2532→NAV",
+       "Mayorista 10@3400→NAV",
+       "Alvi@3400→NAV",
+       "Economax@3400→NAV",
+       "Super Bodega aCuenta@3400→NAV",
+       "Ekono@3400→NAV",
+       "nueva-tienda@3652→NAV",
+       "add-tienda@3652→NAV",
+       "LuzGas@4279→NAV",
+       "INPUT@4279→NAV",
+       "exportar@4533→NAV",
+       "importar@4533→NAV",
+       "v1.0 — 3 de diciembre de@4801→NAV",
+       "v0.9.4 — 3 de diciembre @4839→NAV"
+      ],
+      "desborde": 0,
+      "culpables": []
+     },
+     "errores": []
+    },
+    "letra 200 %": {
+     "hoy": {
+      "conFoco": 10,
+      "tapados": [],
+      "desborde": 148,
+      "culpables": [
+       "BUTTON.anillo-chico# 🏃\n        0\n        Movi",
+       "DIV.tarjeta ajustada# Despensa\n      0 producto",
+       "BUTTON.btn sec#add-texto 🎤 Dictar o escribir",
+       "BUTTON.# 🥫Despensa"
+      ]
+     },
+     "semana": {
+      "conFoco": 24,
+      "tapados": [
+       "↻@1615→NAV",
+       "+ Poner@2005→NAV"
+      ],
+      "desborde": 142,
+      "culpables": [
+       "DIV.dep-col# Dom·",
+       "BUTTON.btn sec# 📊 Estadísticas",
+       "BUTTON.# 🥫Despensa",
+       "BUTTON.# 👤Mi perfil"
+      ]
+     },
+     "compras": {
+      "conFoco": 3,
+      "tapados": [
+       "extra-nuevo@742→NAV"
+      ],
+      "desborde": 0,
+      "culpables": [
+       "BUTTON.# 🥫Despensa",
+       "BUTTON.# 👤Mi perfil"
+      ]
+     },
+     "presupuesto": {
+      "conFoco": 9,
+      "tapados": [],
+      "desborde": 54,
+      "culpables": [
+       "BUTTON.btn gris#edit-pres Cambiar máximo",
+       "STRONG.# $40.000",
+       "STRONG.# $171.429",
+       "BUTTON.# 🥫Despensa"
+      ]
+     },
+     "despensa": {
+      "conFoco": 4,
+      "tapados": [],
+      "desborde": 88,
+      "culpables": [
+       "DIV.fila# ♻ Me sobró+ Agregar",
+       "BUTTON.on# 🥫Despensa",
+       "BUTTON.# 👤Mi perfil"
+      ]
+     },
+     "perfil": {
+      "conFoco": 132,
+      "tapados": [
+       "Clara@2474→NAV",
+       "Oscura@2545→NAV",
+       "campo-29@3936→NAV",
+       "Postre@8577→NAV",
+       "Once@8577→NAV",
+       "Snack@8647→NAV",
+       "Cena@8647→NAV",
+       "Cocina a gas@9139→NAV",
+       "Cocina eléctrica@9209→NAV",
+       "Sandwichera@9629→NAV",
+       "Hervidor@9699→NAV",
+       "Robot de cocina@10120→NAV",
+       "Arrocera@10190→NAV",
+       "Vaporera@10610→NAV",
+       "Plancha eléctrica@10680→NAV",
+       "campo-35@11155→NAV",
+       "campo-36@11230→NAV",
+       "campo-37@11901→NAV",
+       "Líder@14429→NAV",
+       "Jumbo@14429→NAV",
+       "Alvi@14849→NAV",
+       "Economax@14920→NAV",
+       "Eltit@15308→NAV",
+       "Feria Pinto@15378→NAV",
+       "Verdulería@15448→NAV",
+       "Feria (prom. Temuco)@15836→NAV",
+       "Panadería@15943→NAV",
+       "LuzGas@18722→NAV",
+       "INPUT@18719→NAV",
+       "v0.9.4 — 3 de diciembre @21038→NAV"
+      ],
+      "desborde": 91,
+      "culpables": [
+       "DIV.chips# AutomáticaClaraOscura",
+       "TABLE.# Metabolismo basal1370 kca",
+       "BUTTON.btn gris#importar Importar respaldo",
+       "BUTTON.# 🥫Despensa"
+      ]
+     },
+     "errores": []
+    },
+    "dialogos": {
+     "integrante": {
+      "modal": "true",
+      "nombre": "Agregar integrante",
+      "focoDentro": true
+     },
+     "conciliar": {
+      "modal": "true",
+      "nombre": "💳 Anotar lo que pagaste",
+      "focoDentro": true
+     },
+     "armar": {
+      "modal": "true",
+      "nombre": "Armar mi semana",
+      "focoDentro": true
+     },
+     "aviso": {
+      "modal": "true",
+      "nombre": "Ventana",
+      "focoDentro": true
+     }
+    }
+   },
+   "ms": 10163
+  }
+ ]
+}

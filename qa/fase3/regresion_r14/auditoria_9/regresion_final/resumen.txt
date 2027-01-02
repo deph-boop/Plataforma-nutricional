@@ -1,0 +1,20 @@
+== Regresión completa sobre el HTML 13e8e3a2 (commit 3c5274c; snapshot = git archive, app/ y worker/ idénticos con diff -rq).
+== matriz salida=0 186 s {}
+== ronda13 salida=0 190 s {"PASS":139,"NOT_RUN":1}
+== ronda3 salida=0 95 s {"PASS":100,"BLOCKED":1,"NOT_RUN":1}
+== ronda11 salida=0 188 s {"PASS":65}
+== ronda14 salida=0 583 s {"PASS":393,"NO_APLICA":1}
+== ronda10 salida=0 328 s {"PASS":71}
+== ronda9 salida=0 239 s {"PASS":55}
+== ronda6 salida=0 60 s {"PASS":78,"NOT_RUN":1,"BLOCKED":2}
+== ronda14_antes salida=0 544 s {"FAIL":278,"PASS":115,"NO_APLICA":1}
+== ronda12 salida=0 887 s {"PASS":159,"NO_APLICA":1}
+== ronda7 salida=0 100 s {"PASS":111,"BLOCKED":1}
+== ronda4 salida=0 67 s {"PASS":82,"NOT_RUN":4,"BLOCKED":1}
+== ronda8 salida=0 422 s {"PASS":288,"NO_APLICA":3,"BLOCKED":1,"AUSENTE":1}
+== ronda5 salida=0 40 s {"PASS":53,"NOT_RUN":1,"BLOCKED":1}
+== pytest
+93 passed, 1 skipped in 306.02s (0:05:06)
+== fin 1895 s
+== HTML: 13e8e3a2be718dbc47c4c5930c273bde051350b8fd041bbf34c447f1b401d87a 1178996 bytes
+== matriz (casos[].status): 26 PASS · 2 FAIL (C01, C02: calendario 2027 del PR #5, igual que en la auditoría 7) · 5 NOT_RUN · 1 BLOCKED; html_igual_a_commit true
