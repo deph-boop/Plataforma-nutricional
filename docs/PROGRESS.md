@@ -1,6 +1,6 @@
 # Progreso
 
-## Estado actual (2026-12-31) — QA FASE 3 · 14.ª RONDA: ESTABILIZACIÓN DE RAÍZ (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
+## Estado actual (2027-01-02) — QA FASE 3 · 14.ª RONDA: ESTABILIZACIÓN DE RAÍZ (rama qa/fase-3-p0, PR #4 borrador, sin publicar)
 - Mandato del propietario sobre `1ca00aa` + `5f4ea17`. El texto de la auditoría R13-AUD-01..10 no venía; se mapeó por
   bloques (es un supuesto, ver docs/RONDA14_REGISTRO.md §0).
 - `qa/fase3/ronda14.mjs`, 6 grupos, 101 verificaciones:
@@ -268,7 +268,43 @@
     - R23-AUD-06 (ventanas residuales) y R23-NEW-13 (porciones en Mis recetas);
     - decisiones D-R22-01 … 03, D-R21-03 y revisión profesional de frescos;
     - validaciones externas NOT_RUN: Safari, teléfonos, lectores de pantalla, D1 real y revisión competente.
+- **Auditoría 13** (mandato de estabilización, 2027-01-01/02). Versión auditada: `d3c7f79` (código `961ea72`, HTML `19d1f961…`,
+  r15). Hallazgos R24-AUD-01 … 13, con el texto completo del mandato (`qa/fase3/regresion_r14/auditoria_13/MANDATO_AUDITORIA_13.txt`;
+  registro §20). Grupos `AUD13A-R24` … `AUD13H-R24` y `SWR-R24`, en `qa/fase3/r14/47_auditoria13a.mjs` … `54_auditoria13h.mjs`.
+  Punto de restauración: rama `respaldo/antes-auditoria13`.
+  - HTML final `5224d679…` (1.385.611 bytes, commit `636d0c9`, versión `2027-01-01-r17` en el HTML y en el service worker).
+  - Estado: CERRADO en el entorno de prueba 01, 02, 03, 04, 05 (Chromium), 06 y 07 (con límites), 08, 09, 10, 11 y 12; 13: rotación
+    cerrada. PENDIENTE EXTERNO: partes de 01, 03, 05, 11 y 13 (vocabulario y regionalismos con revisión competente, otros navegadores,
+    D1 real, teléfonos, lectores de pantalla).
+  - **Causas de raíz corregidas:** pronombre de un paso posterior que retoma lo negado; proceso negado que creaba un antecedente;
+    producto comprado o regional que heredaba la preparación casera (regla común «composición no confirmada»); peso de nacimiento en
+    conflicto acreditado otra vez; tienda desactivada en otra pestaña (lista de dependencias única); fallos entre pestañas en un
+    diario transaccional de IndexedDB (W1/W2) y recuperación causal de una marca rota; porciones no válidas (validador único);
+    ingrediente eliminado = sin dato por dimensión; «0 g de proteína» al compartir; «hay que subir» en la misma escritura de la
+    restauración; versiones rotadas juntas.
+  - **Defectos míos:** R24-NEW-01 … 13 (registro §20.7). NEW-09 y NEW-10 (app) y NEW-11/12 (pruebas) los encontró la primera pasada
+    de la regresión y se corrigieron. **R24-NEW-13 (P1, preexistente) queda ABIERTO:** la compra estimada usa una oferta cuyo «hasta»
+    ya pasó (`vigentesPorTienda`); decisión D-R24-04.
+  - Regresión: segunda pasada completa sobre el HTML final (2.582 s) y, después de la mutación, ronda14 otra vez con AUD13H-R24.
+    Por ID: **PASS 2.005 · FAIL 2 (C01, C02) · NOT_RUN 13 · BLOCKED 8 · NO_APLICA 5 · AUSENTE 1** (n = 2.034); 0 cambios de clase
+    frente a la auditoría 12; pytest 93 PASS y 1 omitida (aparte).
+  - Mutantes: 104. Primera corrida: 94 detectados, 10 sobreviven, 0 errores. Tres no eran equivalentes (M131c, M133b, M135b):
+    pruebas nuevas AUD13.H1–H3 y segunda corrida, los 3 detectados. Quedan 7 (M91a, M94b, M109d, M111b, M111d, M123f, M126b), ninguno
+    declarado equivalente (registro §20.5).
+  - Rendimiento: la misma sonda PX10, base `d3c7f79` y final alternadas, 5 corridas de cada una, solas: los rangos se
+    superponen en todas las medidas; no se afirma mejora ni retroceso. HTML 1.385.611 bytes (66,07 % de 2 MiB; +35.540). El módulo de
+    datos no cambió.
+  - **Pendiente:**
+    - auditoría independiente (prompt en `qa/fase3/regresion_r14/auditoria_13/PROMPT_AUDITORIA_INDEPENDIENTE.md`);
+    - R24-NEW-13 (oferta vencida) con la prueba negativa primero, según D-R24-04;
+    - decisiones D-R22-01, D-R22-03 (recomendaciones), D-R24-02, D-R24-03, D-R24-04; D-R21-03 sigue AUSENTE;
+    - validaciones externas NOT_RUN (guion en `auditoria_13/GUION_ENSAYO_Y_VALIDACION_MANUAL.md`).
 - **Próxima acción:**
+  - auditoría independiente de la auditoría 13 (prompt en `qa/fase3/regresion_r14/auditoria_13/PROMPT_AUDITORIA_INDEPENDIENTE.md`);
+  - después: R24-NEW-13 con la prueba negativa primero, según lo que decida el propietario (D-R24-04);
+  - no se pide todavía permiso para preparar la validación manual en teléfonos: R24-NEW-13 (P1) sigue ABIERTO;
+  - no fusionar, no publicar y no integrar el PR #5 sin autorización.
+- Próxima acción anterior (auditoría 12, ya atendida por la auditoría 13):
   - auditoría independiente de la auditoría 12 (prompt en `qa/fase3/regresion_r14/auditoria_12/PROMPT_AUDITORIA_INDEPENDIENTE.md`);
   - después: cerrar R23-AUD-06 y R23-NEW-13, con la prueba negativa primero;
   - no se pide todavía permiso para preparar la validación manual en teléfonos: 06 y 07 siguen PARCIAL;

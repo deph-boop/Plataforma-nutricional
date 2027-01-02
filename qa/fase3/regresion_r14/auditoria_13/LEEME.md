@@ -30,8 +30,21 @@ corrige el montaje en la segunda versión (R24-NEW-01).
 Resultado: M91a, M111b, M111d y M94b dan lo mismo que el final en todos los escenarios; los dobles M111e y M111f sí se ven (la sonda
 puede detectar). De paso, `m91a_r24.js` mostró R24-NEW-13 (oferta vencida usada en la compra estimada; igual en la candidata).
 
+| `sobrevivientes_r24.js` | M131c y M123f: 10 pasos de receta con productos comprados («…que compraste», «del tarro», «de la bolsa») | `salidas/sobrev_{final,M131c_compradoNoCuenta,M123f_compradoNoCuenta}.json` |
+|---|---|---|
+
+Resultado: en M131c tres casos «…que compraste» pasan a compatibles (no equivalente → prueba AUD13.H1); en M123f solo cambia el
+motivo, no el estado (doble defensa).
+
 ## Otros
 - `regresion_final/primera_pasada/` (sobre `c2a8c35`) y `regresion_final/segunda_pasada/` (sobre el final `636d0c9`), con
   `conteos_por_id.txt` y las comparaciones por ID.
+- `regresion_final/tercera_pasada_ronda14/`: ronda14 completa (final y candidata) después de agregar AUD13H-R24, con la comparación
+  por ID frente a la segunda pasada; `regresion_final/conteo_final_combinado/`: el conteo por ID final (segunda pasada + ronda14 de la
+  tercera).
+- `mutacion/`: `mutantes.py`, `corre.sh`, `resultado_mutacion.txt` (primera corrida completa) y `resultado_mutacion_tras_AUD13H.txt`
+  (segunda corrida de los 3 sobrevivientes no equivalentes), con su salida completa.
+- `reproduccion/salidas/aud13h/`: AUD13.H1–H3 en el final, en cada mutante y en la candidata.
+- `rendimiento/corrida/`: sonda PX10, base y final alternadas (5 + 5), `resumen.txt` y `rangos_min_max.txt`.
 - `GUION_ENSAYO_Y_VALIDACION_MANUAL.md`: guion de ensayo y propuesta de validación manual controlada (todo NOT_RUN).
 - `PROMPT_AUDITORIA_INDEPENDIENTE.md`: el prompt para la auditoría siguiente.

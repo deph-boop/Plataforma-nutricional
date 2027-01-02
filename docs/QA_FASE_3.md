@@ -3207,3 +3207,45 @@ No se fusionó, no se publicó, no se desplegó y no se tocó el PR #5. El proto
 **No está lista para publicar.** Faltan la auditoría independiente, cerrar 06 y 07 y las validaciones externas (Safari, teléfonos,
 lectores de pantalla, D1 real, revisión competente). Como 06 y 07 siguen PARCIAL, no se cumplen las condiciones internas para pedir
 permiso de preparar la validación manual. Que las pruebas automáticas pasen no basta, y no se da fecha.
+
+
+### 20.16 Auditoría 13: mandato de estabilización (R24-AUD-01 … 13)
+
+Versión auditada: commit `d3c7f79` (código `961ea72`), HTML `19d1f961…` (1.350.071 bytes), versión r15. Mandato completo:
+`qa/fase3/regresion_r14/auditoria_13/MANDATO_AUDITORIA_13.txt`. Registro completo: `RONDA14_REGISTRO.md` §20 (ficha por ID,
+regresión, mutantes, rendimiento, errores propios R24-NEW-01 … 13, riesgos y decisiones). Punto de restauración: rama
+`respaldo/antes-auditoria13`.
+
+HTML final: `5224d679…` (1.385.611 bytes), commit `636d0c9`, versión `2027-01-01-r17` en el HTML y en el service worker. La app no
+cambia después de ese commit.
+
+**Qué se arregló (causa, no ejemplo):**
+- Pasos de receta (01, 02, 03): un pronombre en un paso posterior retoma lo negado; un proceso negado o condicional no crea un
+  antecedente; lo comprado o regional es «composición no confirmada» en una sola regla.
+- Lotes (04): un peso de nacimiento en conflicto ya no se acredita por el histórico incorporado.
+- Porciones (08): un validador único (positivo, ≤ 1.000, en cuartos; D-R24-02); lo inválido es desconocido, no 1.
+- Ingrediente eliminado (09) y compartir receta (10): nutrientes incompletos por dimensión; nunca «0 g» por un dato que falta.
+- Otra pestaña (05): una sola lista de dependencias para revalidar la ventana del menú.
+- Marcas de fallo (06, 07): diario transaccional en IndexedDB; la marca rota se recupera solo con una copia posterior aplicada y
+  guardada, dentro de una transacción. Migración y vuelta atrás probadas.
+- Restauración (11): la marca «hay que subir» va en la misma escritura que el estado.
+- Versión (13): HTML, service worker e integridad rotados juntos (r17).
+
+**Estado por hallazgo** (pendiente de auditoría independiente): CERRADO en el entorno de prueba 01–11 y 12 (lo pedido), con límites
+escritos en el registro §20.8; PENDIENTE EXTERNO: 13 (despliegue, Safari/iOS, teléfonos) y partes de 01, 03, 05 y 11.
+
+**Regresión** (segunda pasada completa sobre el HTML final y, tras la mutación, ronda14 otra vez con el grupo AUD13H-R24): PASS 2.005
+· FAIL 2 (C01, C02) · NOT_RUN 13 · BLOCKED 8 · NO_APLICA 5 · AUSENTE 1 (n = 2.034). pytest aparte: 93 PASS, 1 omitida. Por ID frente a
+la auditoría 12: 0 cambios de clase. La primera pasada encontró 4 regresiones propias (R24-NEW-09 … 12), corregidas y conservadas.
+
+**Mutantes** (104): primera corrida 94 detectados, 10 sobreviven, 0 errores. Tres sobrevivientes no eran equivalentes (M131c, M133b,
+M135b): pruebas nuevas AUD13.H1–H3 (`qa/fase3/r14/54_auditoria13h.mjs`), que fallan en su mutante y en el candidato; segunda corrida,
+los 3 detectados. Quedan 7 (M91a, M94b, M109d, M111b, M111d, M123f, M126b), ninguno declarado equivalente (registro §20.5).
+
+**Rendimiento** (sonda PX10, base y final alternadas, 5 + 5, solas): los rangos se superponen en todas las medidas; no se afirma
+mejora ni retroceso. HTML 1.385.611 bytes (66,07 % de 2 MiB).
+
+**Nuevo y no corregido:** R24-NEW-13 (P1, preexistente): la compra estimada usa una oferta cuyo «hasta» ya pasó (subestima el gasto).
+Queda ABIERTO, con su reproducción y la decisión D-R24-04.
+
+No se fusionó, no se publicó, no se desplegó y no se tocó el PR #5. **No está lista para publicar.**

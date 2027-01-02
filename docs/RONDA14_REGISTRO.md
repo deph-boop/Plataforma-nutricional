@@ -4702,3 +4702,487 @@ Ninguna de estas se hizo. Ninguna se cuenta como aprobada.
 - El PR #4 sigue en borrador. El PR #5 (calendario: C01 y C02 siguen FAIL) queda aparte.
 - Integrar, publicar o desplegar y agregar funciones son decisiones posteriores del propietario.
 - Prompt para la auditoría independiente siguiente: `auditoria_12/PROMPT_AUDITORIA_INDEPENDIENTE.md`.
+
+
+## 20. Auditoría 13: mandato de estabilización (hallazgos R24-AUD-01 … 13)
+
+Mandato completo, tal como llegó: `qa/fase3/regresion_r14/auditoria_13/MANDATO_AUDITORIA_13.txt`.
+
+Versión auditada (el «candidato»):
+- commit `d3c7f79129977758a02a4f985947462ab2c4ffcf` (código `961ea72`);
+- HTML `19d1f96197fad801dac1b2f93b6843bacbc787c423feb0d185c2f81f578fc94f` (1.350.071 bytes), `VERSION_APP` 2026-12-31-r15;
+- `sw.js` `5308563abc264372a5a45e9b14a79dfea7aa5dfeb44e8306b12f15d67226ee89` (ma-2026-12-31-r15);
+- punto de restauración: rama `respaldo/antes-auditoria13` = `d3c7f79`.
+
+Versión entregada:
+- rama `qa/fase-3-p0` (PR #4, **en borrador**);
+- HTML final `5224d679ef54ba4505053f6f2ff41c9f69a96f7bfc0cdc492eb74f1c158216e9` (1.385.611 bytes), commit `636d0c9`;
+- `VERSION_APP` 2027-01-01-r17, `sw.js` ma-2027-01-01-r17, `app/integridad.json` regenerado (los datos no cambian).
+
+Reglas del mandato que se respetaron:
+- no se fusionó, no se publicó, no se desplegó, no se tocó el PR #5. La autorización permanente de publicación (2026-12-14) **no**
+  se usó, porque este mandato lo prohíbe;
+- ningún D1 de producción: el servidor de las pruebas es `worker/` sobre SQLite en memoria; solo datos sintéticos (`qa24-…`);
+- `PROTOCOLO_NUTRICIONAL` sigue en `null` y `PROTO_MINIMO_GLOBAL` sin definir; sin metas ni déficit para perfiles protegidos;
+  ninguna tolerancia cambió; la suficiencia no se rebaja por precio; lo desconocido no se usa como cero;
+- sin funciones nuevas ni cambios de interfaz: los textos nuevos son avisos o «sin dato» en pantallas que ya existían;
+  D-R21-03 sigue AUSENTE (no existe «anular consumo»);
+- `app/datos/incrustados.js` y `app/datos/catalogo.json` sin cambios: `node scripts/integridad.mjs --verificar` → `"ok": true`
+  antes de cada commit;
+- los IDs son exactamente R24-AUD-01 … 13; los errores propios llevan R24-NEW-xx (20.7);
+- ninguna prueba se quitó; las históricas cuyo montaje cambió están en `auditoria_13/CAMBIOS_PRUEBAS_HISTORICAS.md`; las primeras
+  corridas se conservan, también las que fallaron por errores míos.
+
+Método por hallazgo: prueba negativa escrita **antes** de corregir y corrida sobre el candidato (sondas de
+`auditoria_13/reproduccion/` y pruebas `qa/fase3/r14/47…53`), con lo esperado escrito a mano; arreglo en el motor común; controles
+positivos; rutas con clic real donde se indica; mutante que deshace el arreglo; regresión completa comparada por ID.
+
+Commits (todos en `qa/fase-3-p0`):
+
+| Commit | Bloque | Hallazgos |
+|---|---|---|
+| `e168df0` | Etapa 0: restauración, copia del mandato, sondas sobre el candidato | todos |
+| `81a243e` | A: pasos de receta (pronombre entre pasos, proceso negado, producto comprado y regionalismos) | 01, 02, 03, 12 (A2d/A2e) |
+| `2846cf5` | B: peso de nacimiento en conflicto (incG) y porciones no válidas; NEW-06 | 04, 08, 12 (B1k/B1l) |
+| `dff7d0c` | C: diario transaccional IndexedDB (W1/W2), marca rota causal, restauración con «hay que subir» en la misma escritura | 06, 07, 11, 12 (D6h/D6i/D6j) |
+| `a81cd96` | migración y vuelta atrás del esquema del diario (commit aparte, como pide el mandato) | 06, 13 |
+| `bb70234` | D: tienda de otra pestaña (lista única), ingrediente eliminado, compartir receta por dimensión | 05, 09, 10 |
+| `c2a8c35` | rotación conjunta r16 (HTML, SW, integridad) y SWR-R24 | 13 |
+| `636d0c9` | regresiones propias de la regresión completa (NEW-09…12), rotación r17, primera pasada | 08, 06, 12, 13 |
+| `f748c27` | cierre 1/2: segunda pasada de la regresión, sondas de M91a, M111 y M94, guion de ensayo | 12 |
+| (el commit que agrega esta sección) | cierre 2/2: pruebas AUD13.H1–H3 (tras la mutación), tercera corrida de ronda14, mutación, rendimiento, documentos y prompt | 03, 06, 07, 09, 12 |
+
+### 20.1 Resumen por estado
+
+| ID | Prioridad | Título | Estado |
+|---|---|---|---|
+| R24-AUD-01 | P0 | Pronombre entre pasos no seguido | CERRADO (motor, hogar, 9 rutas y Explorar); revisión profesional del vocabulario: PENDIENTE EXTERNO |
+| R24-AUD-02 | P0 | Proceso negado crea un antecedente falso | CERRADO (motor, rutas y Explorar) |
+| R24-AUD-03 | P0 | Producto comprado hereda la preparación casera; regionalismos | CERRADO (regla común «composición no confirmada»); lista de regionalismos: PENDIENTE EXTERNO (revisión competente) |
+| R24-AUD-04 | P0 | Peso de nacimiento en conflicto acreditado otra vez por incG | CERRADO (motor, tres equipos, seis órdenes, histórico y cambio de unidad) |
+| R24-AUD-05 | P1/P0 | Tienda desactivada en otra pestaña no absorbida | CERRADO en Chromium (clic real antes y después del aviso); el orden exacto de tareas en otros navegadores: PENDIENTE EXTERNO |
+| R24-AUD-06 | P0 | W1/W2: una tercera pestaña no veía rev 2 | CERRADO con límites documentados (cuota total sin ningún almacenamiento; pestaña de versión anterior) |
+| R24-AUD-07 | P1 | Marca rota bloqueada para siempre | CERRADO (recuperación causal con copia posterior aplicada y durable; rev simultánea queda pendiente); sin IndexedDB sigue en fallo (límite) |
+| R24-AUD-08 | P0 | Porciones no válidas | CERRADO (validador único, formulario real, rutas, histórico); contrato D-R24-02: DECIDE EL PROPIETARIO |
+| R24-AUD-09 | P1/P0 | Ingrediente eliminado no marca nutrientes incompletos | CERRADO (motor, alergia, 7 rutas, Explorar y Mis recetas); D-R24-03: DECIDE EL PROPIETARIO |
+| R24-AUD-10 | P1 | «0 g de proteína» por un dato desconocido al compartir | CERRADO (botón real «Compartir receta», por dimensión) |
+| R24-AUD-11 | P0 a investigar | Interrupción entre escrituras de restauración | CERRADO en el entorno de prueba (corte tras cada una de las 8 escrituras, 500/409, nueva caída, dos restauraciones); D1 real y teléfono: PENDIENTE EXTERNO |
+| R24-AUD-12 | P2 | Calidad de evidencia, pruebas tardías y mutantes | CERRADO para lo pedido (ver 20.2 y 20.5); las pruebas físicas siguen NOT_RUN |
+| R24-AUD-13 | P1 | Versiones rotadas juntas; validación externa | Rotación y SWR: CERRADO en Chromium aislado; despliegue, Safari/iOS, teléfonos, lectores de pantalla: PENDIENTE EXTERNO |
+
+«CERRADO» = prueba negativa que falla en el candidato y pasa en el final, controles escritos a mano, rutas listadas y mutante
+detectado. No quiere decir que la app esté terminada, que se pueda publicar ni que un teléfono real se comporte igual.
+
+### 20.2 Ficha por hallazgo
+
+Campos de cada ficha: gravedad · nivel de confirmación · causa raíz · entrada exacta · esperado (a mano) · observado candidato /
+final · archivo:línea (HTML final) · commit · negativa / control · rutas · riesgos · mutantes · estado.
+
+**R24-AUD-01 — P0 — Pronombre entre pasos no seguido**
+- Confirmación: motor + interfaz (hogar) + Explorar.
+- Causa raíz: la negación firme de un paso («No agregues leche.») se aceptaba sin mirar los pasos POSTERIORES; «Incorpórala al
+  final.» retoma «la leche» con un pronombre y la vuelve a agregar.
+- Entrada exacta: alergia a leche; «Crema de zanahoria» con zanahoria 100 g; pasos `["No agregues leche.", "Incorpórala al final."]`.
+- Esperado: desconocido / sin confirmar (no compatible).
+- Observado: candidato «compatible» (sonda `r24_01_03`, AUD13.A1a FAIL); final «sin confirmar» (PASS).
+- Archivo:línea: `retomaEntrePasos` HTML:11578; su uso en la negación firme, en la lectura de pasos (~HTML:11700).
+- Commit: `81a243e`.
+- Negativas: A1a, A1b (proclítico «La incorporas», «Incorporarla», «Agrégala», sin tilde…). Controles: A1c («No agregar leche.»
+  solo; con otro paso que no la retoma; pronombre con otro antecedente). Hogar: A1d (la alergia es de un integrante).
+- Rutas: motor, entrada al plan, semana guardada/importada/sincronizada, compra, caja, Explorar (A4a, A4b).
+- Riesgos: el vocabulario de pronombres es finito; un giro no listado queda del lado seguro solo si algún otro control lo detecta.
+- Mutante: M131a (retomaEntrePasos siempre false) — ver 20.5.
+- Estado: CERRADO; revisión profesional del vocabulario PENDIENTE EXTERNO.
+
+**R24-AUD-02 — P0 — Proceso negado crea un antecedente falso**
+- Confirmación: motor + rutas + Explorar.
+- Causa raíz: `procesadosEn` registraba «moler el choclo → pasta/masa» aunque la oración lo negara («No muelas el choclo.»); luego
+  «Añade la harina» parecía la propia masa casera.
+- Entrada exacta: alergias trigo y leche; único ingrediente «Choclo QA22» 100 g; `["No muelas el choclo.", "Añade la harina…"]`.
+- Esperado: sin confirmar.
+- Observado: candidato compatible (A2a FAIL); final sin confirmar (PASS).
+- Archivo:línea: `PROC_CLASE` HTML:11647, filtro `NO_PROCESO_ANTES` HTML:11652.
+- Commit: `81a243e`.
+- Negativas: A2a, A2b («No tritures», «Cocina sin moler», «Si quieres, muele» = condicional). Controles: A2c (molienda real que forma
+  la pasta); AUD13.A2d (con R20-AUD-05: «Licúa el choclo.» + «Agrega la crema de choclo.» queda sin confirmar por la leche).
+- Rutas: A4a/A4b. Mutante: M131b. Estado: CERRADO.
+
+**R24-AUD-03 — P0 — Producto comprado hereda la preparación casera; regionalismos**
+- Confirmación: motor + rutas.
+- Causa raíz: un producto con señal de compra («del tarro», «de la tienda», «comprada») o un nombre regional de producto elaborado
+  se leía como la pasta formada en casa. Regla común nueva: todo producto comprado o regional es **composición no confirmada**.
+- Entrada exacta: alergias trigo y leche; «Choclo QA22» 100 g; `["Muele el choclo hasta formar una pasta de choclo.", "Agrega la pasta de choclo del tarro."]`.
+- Esperado: sin confirmar («los pasos agregan … un producto comprado»).
+- Observado: candidato compatible (A3a FAIL); final sin confirmar (PASS).
+- Archivo:línea: `REGIONAL_ELABORADO` HTML:11757, `compradoTras` HTML:11765, `productoElaboradoPaso` HTML:11771.
+- Commit: `81a243e`.
+- Negativas: A3a, A3b (tarro, tienda, bolsa, comprada, regionalismos). Controles: A3c («Agrega sal.», «Vierte la mezcla»).
+- Rutas: A4a/A4b. Mutantes: M131c, M131d; históricos adaptados M123e/M123f. M131c sobrevivió a la primera corrida (ninguna
+  prueba tenía «…que compraste» con un producto genérico): prueba añadida AUD13.H1, ahora detectado (20.5). M123f ya no se detecta:
+  la regla común lo cubre (doble defensa, 20.5). Riesgos: la lista de regionalismos es finita.
+- Estado: CERRADO; lista de regionalismos PENDIENTE EXTERNO (revisión competente).
+
+**R24-AUD-04 — P0 — Peso de nacimiento en conflicto acreditado otra vez por incG**
+- Confirmación: motor.
+- Causa raíz: la unión de lotes dejaba `factorEv` en null cuando las copias chocaban (100 vs 200 g/un), pero `incG` (gramos del
+  histórico incorporado) volvía a acreditar ese evento con uno de los dos pesos.
+- Entrada exacta: lote 3 un; consumo e = 1 un (100 g); copia A nació a 100 g/un, B a 200 g/un; C = A corregida.
+- Esperado: peso null, 0 g acreditados, 100 g «sin cantidad»; lo mismo en los 6 órdenes y con tres equipos.
+- Observado: candidato acreditaba (B1a FAIL); final null/0/100 (PASS).
+- Archivo:línea: `gramosEventos`, HTML:3391 (un factor de nacimiento en conflicto anula también incG).
+- Commit: `2846cf5`.
+- Negativas: B1a, B1b (tres equipos, seis órdenes), B1d (histórico incorporado, cambio de unidad). Controles: B1c (copias que no
+  chocan siguen acreditando 100 g; lote en gramos corregido).
+- Mutante: M132a. Estado: CERRADO.
+
+**R24-AUD-05 — P1/P0 — Tienda desactivada en otra pestaña no absorbida**
+- Confirmación: interfaz con clic real en dos pestañas.
+- Causa raíz: `revalidaContexto` absorbía de la otra pestaña una lista de secciones escrita a mano que no incluía todas las que
+  forman el contexto (tiendas activas). Arreglo: una sola lista de dependencias (`CLAVES`).
+- Entrada exacta: A abre «Menú de menor costo» con Jumbo activa; B desactiva Jumbo con clic real; A toca «Pasar a la semana».
+- Esperado: no se aplica, aviso «cambiaron tus pagos…», 0 cambios; lo guardado no se toca.
+- Observado: candidato aplicaba (D5a FAIL); final no aplica (PASS).
+- Archivo:línea: `absorbeOtraPestana` HTML:5748, llamada con `CLAVES` HTML:5757.
+- Commit: `bb70234`.
+- Negativas: D5a (antes del aviso de almacenamiento), D5c (tienda activada), D5f (solo la tienda, a nivel función). Controles:
+  D5b (después del aviso), D5d (oferta retirada), D5e (sin cambios: aplica).
+- Riesgos: «antes del aviso» en Chromium real depende del orden de tareas; se forzó con un oyente registrado antes de la app
+  (R24-NEW-08). C5f (40.000/30.000/8.000/5.000 → 43.000, exceso 3.000; reserva 10 % → 36.000, exceso 7.000; control compra 2.000)
+  sigue en la regresión (20.4).
+- Mutante: M132b. Estado: CERRADO en Chromium.
+
+**R24-AUD-06 — P0 — W1/W2: una tercera pestaña no veía rev 2**
+- Confirmación: tres contextos reales (A, B, C) con barreras.
+- Causa raíz: localStorage no tiene transacciones entre pestañas; la pestaña sin espacio (B) solo podía avisar quitando sellos y,
+  según el orden (W1: A ya borró el registro; W2: B quitó el sello tarde), no quedaba marca durable.
+- Arreglo: diario transaccional IndexedDB `ma_diario` (esquema 1, tiendas «fallos» y «meta»); marcar escribe ahí cuando el
+  registro no cabe; soltar se hace DENTRO de una transacción que vuelve a leer todo. C nunca confirma rev 2 con una copia rev 1.
+- Entrada exacta: A con fallo «recetas» rev 1 y su copia rev 1; B sin espacio marca rev 2 en W1 y en W2.
+- Esperado: C ve «fallo»; rev 1 no suelta; cero marcas huérfanas.
+- Observado: candidato C veía la sección buena (C6a/C6b FAIL); final fallo (PASS).
+- Archivo:línea: HTML:1592 (`DIARIO_NOMBRE`), `diarioAnota` :1627, `diarioSuelta` :1636, `sueltaFallo` :1548, `diarioListo` :1661.
+- Commits: `dff7d0c`, migración y vuelta atrás `a81cd96` (AUD13.G1–G4: migración idempotente, rollback a d3c7f79 y vuelta,
+  esquema mayor, `onversionchange`), R24-NEW-10 `636d0c9`.
+- Negativas: C6a, C6b, C6d (cierre abrupto, mandato D6h). Controles: C6c (B con espacio), C6e (cuota total: no se promete marca
+  universal), C7d (fallo normal se suelta al instante; otra cuenta no ve).
+- Límites documentados: sin localStorage, IndexedDB ni sesión no hay marca universal; una pestaña de versión anterior no lee el
+  diario (sigue con los sellos quitados, lado seguro).
+- Mutantes: M133a, M133b; históricos M109d/M126g con notas (20.5). M133b sobrevivió a la primera corrida: faltaba la carrera en
+  que el aviso de B aún no llega a A; prueba añadida AUD13.H2, ahora detectado. Estado: CERRADO con límites.
+
+**R24-AUD-07 — P1 — Marca rota bloqueada para siempre**
+- Causa raíz: un registro sin sello no se podía conciliar nunca (D6i codificaba el bloqueo permanente).
+- Arreglo: recuperación causal. Una copia pedida DESPUÉS de ver el registro roto, recibida, aplicada y guardada lo cubre, y solo
+  dentro de la transacción del diario; un rev simultáneo (rev 8) queda pendiente. Nunca un sello ficticio ni una ficha aceptada
+  solo por su número.
+- Entrada exacta: registro rev 1 roto; copia anterior y copia posterior; rev 8 simultáneo.
+- Observado: candidato: bloqueo permanente (C7a FAIL); final: la posterior suelta, la anterior no, rev 8 queda (PASS).
+- Archivo:línea: HTML:1548 (`x.diario || x.roto` → `diarioSuelta`).
+- Commit: `dff7d0c`. Negativas: C7a, C7b. Controles: C7c (sin IndexedDB sigue en fallo), C7d.
+- Mutante: M133c. Estado: CERRADO; sin IndexedDB sigue bloqueado (límite, lado seguro).
+
+**R24-AUD-08 — P0 — Porciones no válidas**
+- Causa raíz: `porciones||1` convertía 0, null o «» en 1 sin aviso y −2 dividía (−50 kcal, −$250, la receta entraba al plan).
+- Arreglo: validador único `porcionesNum`/`porcionesReceta` (HTML:2169/2176): número finito > 0, ≤ 1000, en cuartos; todo lo demás
+  es desconocido. Una línea interna sin id y sin el campo es 1 porción (R24-NEW-09). Receta con porciones no válidas: se conserva
+  «por revisar», no se calcula por porción, no entra al plan, no se compra ni se descuenta.
+- Entrada exacta: Arroz QA24 100 g (100 kcal, 10 g, $500), receta con porciones −2.
+- Esperado: costo por porción null (incompleto), 6 dimensiones desconocidas, no entra al plan.
+- Observado: candidato −50 kcal, −$250, entra (B2a FAIL); final desconocido (PASS).
+- Commits: `2846cf5`; `636d0c9` (NEW-09).
+- Negativas: B2a, B2b (0, null, «», «mal», NaN, ∞, −0,5, 1/3, 1e9, «1.5.2», «2 porciones»). Controles: B2c (1, 2, 0,5, «1,5»,
+  $0 explícito). Rutas: B2d (plan manual, semana guardada/importada/sincronizada, compra, caja, detalle). Formulario real con
+  clics: B2e. Histórico: B2f.
+- Decisión del propietario: D-R24-02 (contrato: positivo, ≤ 1000, en cuartos). Mutantes: M134a, M134b, M139a. Estado: CERRADO.
+
+**R24-AUD-09 — P1/P0 — Ingrediente eliminado no marca nutrientes incompletos**
+- Causa raíz: un ingrediente que ya no existe solo marcaba el costo; los nutrientes quedaban «exactos».
+- Arreglo: en `calculaReceta` (HTML:2196) un ingrediente ausente deja TODAS las dimensiones incompletas (subtotal «≥»), peso
+  incompleto y costo exacto null; en el diario (`nutItem`, HTML:2737) es desconocido, no 0.
+- Entrada exacta: arroz 100 g (100 kcal, 10 g prot, 20 carb, 1 gras, 1 fib, 1 sod, $500) + referencia «noexiste» 100 g.
+- Esperado: todas incompletas, ≥ 100 kcal y ≥ 10 g, peso incompleto, costo null; con alergia no confirmada. Control: solo arroz exacto.
+- Observado: candidato nut.falta = [] y 100 kcal exactas (D9a FAIL); final incompleto (PASS).
+- Commit: `bb70234`. Negativas: D9a, D9c (rutas: guardada y recargada, importada, plan, diario, exportación, Explorar y Mis recetas
+  con el mismo contrato). Control con alergia: D9b.
+- Decisión del propietario: D-R24-03 (sin restricciones no se bloquea del plan, solo queda incompleta). Mutantes: M135a, M135b (M135b
+  sobrevivió a la primera corrida; prueba añadida AUD13.H3 con clic real, ahora detectado).
+- Estado: CERRADO.
+
+**R24-AUD-10 — P1 — Compartir receta imprime «0 g de proteína» por un dato desconocido**
+- Causa raíz: `textoReceta` usaba `p.prot||0`.
+- Arreglo: por dimensión (HTML:7104): «proteína sin dato» si no se sabe; «≥» si es subtotal; 0 real se conserva; cantidad
+  ilegible «cantidad sin dato»; ingrediente eliminado «(ingrediente eliminado: sin dato)».
+- Entrada exacta: arroz 100 g (100 kcal, prot null); `textoReceta({nombre:"QA", porciones:1, ing:[{alim:"a", g:100}]})`.
+- Esperado: «100 kcal y proteína sin dato por porción».
+- Observado: candidato «0 g de proteína» (D10a FAIL); final «proteína sin dato» (PASS), probado con el botón real «Compartir receta»
+  y el portapapeles capturado.
+- Commit: `bb70234`. Mutante: M136a. Estado: CERRADO.
+
+**R24-AUD-11 — P0 a investigar — Interrupción entre escrituras de restauración**
+- Causa raíz confirmada: la marca «hay que subir» (SYNC.sucio) se ponía en OTRA escritura después del sello; si la pestaña se
+  cerraba entre las dos, el registro quedaba sellado solo en ese teléfono (corte tras la escritura 7: C11b.7 FAIL en el candidato).
+- Arreglo: el paso 3 de `restauraBorrado` pone SYNC.sucio en la misma escritura del estado (HTML:8020), con vuelta atrás si falla.
+- Entrada exacta: sincronización con la lápida de «i:r», restauración completa; se cierra A tras cada una de las 8 escrituras
+  durables; una pestaña C nueva sincroniza primero.
+- Esperado: antes del sello, restaurable o recuperación pendiente; después, un solo registro vivo con sello mayor que la lápida,
+  sin intención activa; sin duplicados ni reapariciones silenciosas.
+- Observado: candidato falla C11b.7, C11d (500/409), C11e (nueva caída); final 12/12.
+- Commit: `dff7d0c`. Se mantienen D10a/b y E10a–f (PASS en la regresión). Mutante: M137a.
+- Estado: CERRADO en el entorno de prueba; D1 real y teléfono: PENDIENTE EXTERNO.
+
+**R24-AUD-12 — P2 — Calidad de evidencia, pruebas tardías y mutantes**
+- A11Y-R6 comprobación «zoom con Ctrl +» es **NOT_RUN** (ronda6.mjs:646), no BLOCKED, aunque su grupo esté BLOCKED (20.4).
+- A2d/A2e reforzadas: A5a (causa única del bloqueo de A2d), A5b (rutas de A2e). B1k/B1l: B1b (tres equipos), B1d (histórico y unidad).
+- D6h → C6d (cierre abrupto y C). D6i ya no codifica un bloqueo permanente: su contrato lo reemplazan C7a/C7b/C7c (D6i sigue
+  pasando porque mira el instante síncrono). D6j: B auténtica rev 2 en C6a/C6b; el montaje de D6j se ajustó (R24-NEW-11).
+- Notas M109d/M111b/M111d/M91a/M94b/M126g: 20.5. Mutantes nuevos M131–M139: 20.5 (97 de 104 detectados tras las pruebas
+  AUD13.H1–H3, escritas después de la primera corrida porque 3 sobrevivientes no eran equivalentes).
+- C5f, las 7 pruebas tardías y las suites históricas corrieron sobre el MISMO HTML final (segunda pasada) y se compararon por ID (20.4).
+- C01/C02 siguen FAIL (PR #5), no se esconden.
+- Estado: CERRADO para lo pedido.
+
+**R24-AUD-13 — P1 — Versiones rotadas juntas; validación externa**
+- Rotación conjunta VERSION_APP (HTML:330), `sw.js` VERSION (sw.js:20) e `integridad.json`: r15 → r16 (`c2a8c35`) → r17 (`636d0c9`,
+  porque el código cambió otra vez con NEW-09/10).
+- SWR-R24 (51_auditoria13e.mjs): d3c7f79 instalado → candidato publicado → sin internet → módulo alterado/ausente → vuelta atrás →
+  reproducción del defecto sin rotar (SWR.6). Candidato 1/7, final 7/7. SW-R7, VER-R12 y SWR-R22 en la regresión.
+- Esquema del diario: migración idempotente y vuelta atrás (AUD13.G1–G4, `auditoria_13/migracion/MIGRACION_Y_VUELTA_ATRAS.md`).
+- Mutante: M138a (marca sin rotar), históricos M112/M130a adaptados.
+- PENDIENTE EXTERNO (no es PASS): D1 aislado autorizado, Safari/WebKit, iPhone, Android de gama baja, VoiceOver/TalkBack/NVDA, zoom
+  físico, actualización real, rendimiento y memoria en teléfonos, revisión competente de alérgenos y frescos.
+
+### 20.3 Requisitos del mandato para R24-AUD-12 (uno por uno)
+
+| Pide el mandato | Qué se hizo | Dónde |
+|---|---|---|
+| Conteo 1925/2/13/8/5/1 y A11Y-R6 n.º 2 (zoom Ctrl +) como NOT_RUN, no BLOCKED | `conteo_por_id.mjs` lo cuenta así (columna «clase contada»); `ronda6.mjs:646` | 20.4 |
+| No sumar pytest ni las tardías al total | pytest va aparte; las tardías están dentro de ronda14 y se cuentan una vez, por ID | 20.4 |
+| A2d: causa única; A2e: rutas con importación | AUD13.A5a (nombre sin «crema» y sin leche: el bloqueo viene SOLO de «Sirve la crema.»), AUD13.A5b (todas las rutas, incluida la importación) | `47_auditoria13a.mjs` |
+| B1k: incG y tres equipos; B1l: histórico incorporado y cambio de unidad | AUD13.B1b (tres equipos, 6 órdenes), AUD13.B1d | `48_auditoria13b.mjs` |
+| D6h: cierre abrupto y C | AUD13.C6d | `49_auditoria13c.mjs` |
+| D6i: no codificar bloqueo permanente | D6i sigue igual (mira el instante); el contrato de recuperación está en AUD13.C7a/C7b/C7c | `CAMBIOS_PRUEBAS_HISTORICAS.md` |
+| D6j: B auténtica rev 2; C debe ver | AUD13.C6a/C6b con tres pestañas reales; el montaje de D6j se ajustó (R24-NEW-11) | 20.7 |
+| M109d: no equivalente en carrera o cierre | Se mantiene SIN declarar equivalente (20.5) | 20.5 |
+| M111b/M111d: probar hidratación, importación, reemplazo del mismo largo, catálogo, memoria caliente, otra cuenta, actualización del SW | Sonda `m111_m94_r24.js`, 10 pasos, final y 6 mutantes | 20.5 |
+| M91a: medianoche, semana que cruza de mes, vencimientos, vigencia de promoción, reloj atrás; mantener el día | Sonda `m91a_r24.js`, 11 escenarios, final, mutante y candidato; el día SE MANTIENE (y R24-NEW-13) | 20.5 |
+| M94b: cambio de cuenta con recálculo interrumpido, vuelta, sin conexión | En la misma sonda (pasos 8–10) | 20.5 |
+| M126g: sin mérito adicional | No se le atribuye: M126d solo ya se detecta | 20.5 |
+| «Mutación no es éxito si falla el arnés» | ERROR_EJECUCION se informa aparte y no cuenta como detectado (0 en la corrida completa); los «sin resultado» de la corrida filtrada no se cuentan | 20.5 |
+| Mutantes de 01, 02, 03, 04, 05, 06/07, 08, 09, 10, 11 y 13 | M131a–M139b (20.5); los 3 que sobrevivieron sin ser equivalentes tienen prueba nueva (AUD13.H1–H3) | `mutacion/mutantes.py`, `54_auditoria13h.mjs` |
+| C5f y las 7 tardías + suites históricas en el MISMO HTML final, comparadas por ID | Segunda pasada sobre `5224d679…` | 20.4 |
+| C01/C02 FAIL sin esconder | Siguen FAIL | 20.4 |
+| Revisar pytest `nutDato` (arnés, sin rebajar aserciones) | Arnés de pytest ajustado por `porcionesReceta` (R24-NEW-12); ninguna aserción cambió | 20.7 |
+| No tratar guardas de texto o existencia como garantía funcional | Las pruebas nuevas miran el resultado del motor o la interfaz real; las comprobaciones de «higiene» se cuentan aparte (9) y no cierran nada | 20.4 |
+
+### 20.4 Regresión completa sobre el HTML final
+
+Herramienta: `auditoria_13/herramientas/regresion_completa.sh`. Evidencia: `auditoria_13/regresion_final/`.
+
+- **Primera pasada** (sobre `c2a8c35`, HTML r16, conservada): encontró R24-NEW-09, 10, 11 y 12 (20.7). Fallos: ronda6 6, ronda8 1,
+  ronda12 1, ronda14 2, pytest 5.
+- **Segunda pasada** (sobre `636d0c9`, HTML `5224d679…`, el final): 2.582 s; el HTML era el mismo al empezar y al terminar; app/ y
+  worker/ iguales al commit.
+
+| Suite | Resultado (segunda pasada) |
+|---|---|
+| ronda3 | 100 PASS · 1 BLOCKED · 1 NOT_RUN |
+| ronda4 | 82 PASS · 4 NOT_RUN · 1 BLOCKED |
+| ronda5 | 53 PASS · 1 NOT_RUN · 1 BLOCKED |
+| ronda6 | 80 PASS · 3 BLOCKED (uno se cuenta NOT_RUN: zoom con Ctrl +) |
+| matriz | 26 PASS · 2 FAIL (C01, C02: calendario 2027 del PR #5, a propósito) · 5 NOT_RUN · 1 BLOCKED |
+| ronda7 | 113 PASS · 1 BLOCKED |
+| ronda8 | 289 PASS · 3 NO_APLICA · 1 BLOCKED · 1 AUSENTE |
+| ronda9 | 56 PASS |
+| ronda10 | 71 PASS |
+| ronda11 | 65 PASS |
+| ronda12 | 159 PASS · 1 NO_APLICA |
+| ronda13 | 139 PASS · 1 NOT_RUN |
+| ronda14 | 769 PASS · 1 NO_APLICA (incluye C5f y las 7 tardías: A2d, A2e, B1k, B1l, D6h, D6i, D6j, todas PASS) |
+| pytest | 93 PASS · 1 omitida (aparte, no se suma) |
+| integridad | `"ok": true` |
+
+Conteo por ID (`conteos_por_id.txt`): **PASS 2.002 · FAIL 2 · NOT_RUN 13 · BLOCKED 8 · NO_APLICA 5 · AUSENTE 1**, n = 2.031
+(= 1.954 de la auditoría 12 + 77 comprobaciones nuevas netas); 9 comprobaciones de higiene dentro de los PASS. NOT_RUN 13 y
+BLOCKED 8: los mismos IDs de la auditoría 12.
+
+Comparación por ID (`compara_pasadas.mjs`):
+- con la primera pasada de la auditoría 12: **0 cambios de clase**; 85 comprobaciones nuevas (todas PASS); 8 solo cambiaron de texto
+  (el número de versión r15 → r17 en SWR-R22 y SWR-R23), y siguen PASS;
+- con la primera pasada de esta auditoría: 10 de FAIL a PASS (los de R24-NEW-09, 10 y 11), 0 de PASS a otra clase; 13 solo de texto
+  (versión r16 → r17 y un id aleatorio de C11b.3).
+
+La candidata (`d3c7f79`) con los mismos archivos de prueba: ronda14 727 PASS · 42 FAIL · 1 NO_APLICA. Los 42 FAIL son las pruebas
+nuevas de esta auditoría (reproducción de los hallazgos) y se esperan.
+
+- **Tercera corrida, solo ronda14** (`regresion_final/tercera_pasada_ronda14/`, 2027-01-02, mismo HTML `5224d679…` al empezar y al
+  terminar), porque después de la mutación se agregó el grupo AUD13H-R24 (20.5): final **772 PASS · 1 NO_APLICA** (773; 1.410 s);
+  candidata 727 PASS · 45 FAIL · 1 NO_APLICA (los 42 de antes + H1, H2, H3). Comparada por ID con la segunda pasada: 769 iguales,
+  **0 cambios de clase**, 3 nuevas (H1–H3, PASS) y el texto de C11b.3 (id aleatorio) distinto.
+
+**Conteo final por ID** (`regresion_final/conteo_final_combinado/`: la segunda pasada con ronda14 y ronda14_antes de la tercera
+corrida): **PASS 2.005 · FAIL 2 · NOT_RUN 13 · BLOCKED 8 · NO_APLICA 5 · AUSENTE 1**, n = 2.034; 9 de higiene dentro de los PASS.
+pytest (93 PASS, 1 omitida) va aparte y no se suma.
+
+### 20.5 Prueba de mutación, sondas y notas del mandato
+
+Herramienta: `auditoria_13/mutacion/corre.sh` (el mismo arnés y el mismo `clasifica.mjs` de las auditorías 11 y 12), lista
+`auditoria_13/mutacion/mutantes.py`: la lista final de la auditoría 12 adaptada donde el texto cambió, más los 18 nuevos
+M131a–M139b. Un mutante deshace UN arreglo en una copia del HTML final; se corren todos los grupos que lo deberían notar.
+«ERROR_EJECUCION» (el arnés no terminó) **no** cuenta como detectado.
+
+**Primera corrida** (2027-01-01 23:28Z → 2027-01-02 00:51Z, 104 mutantes, 111 trabajos, 3 en paralelo;
+`mutacion/resultado_mutacion.txt` y `resultado_mutacion_salida_completa.txt`):
+
+| DETECTADO | SOBREVIVE | ERROR_EJECUCION | NO_APLICA |
+|---|---|---|---|
+| 94 | 10 | 0 | 0 |
+
+Sobrevivientes de la primera corrida, uno por uno:
+
+| Mutante | Qué deshace | ¿Equivalente? | Qué se hizo |
+|---|---|---|---|
+| M131c_compradoNoCuenta (nuevo) | `productoElaboradoPaso` ya no mira «comprado» | **No, y toca seguridad.** Con alergia a leche y solo zanahoria declarada, «Agrega la mezcla que compraste.», «Agrega el caldo que compraste.» y «Agrega la base que compraste.» se APROBABAN (sonda `sobrevivientes_r24.js`) | prueba nueva AUD13.H1 |
+| M133b_sueltaSinCubrir (nuevo) | la transacción del diario ya no vuelve a revisar si la copia cubre todo | **No.** Si el aviso de otra pestaña (B, sin espacio, fallo rev 8) todavía no llegó, una copia rev 5 BORRABA la entrada rev 8 de B: el fallo desaparecía para todas las pestañas | prueba nueva AUD13.H2 (carrera real: el aviso entre pestañas es asíncrono) |
+| M135b_diarioEliminadoCero (nuevo) | «Agregar lo que comí» con una receta eliminada vale 0 | **No.** Sumada con clic real y eliminada antes de guardar, quedaba «0 kcal» exactas en el diario | prueba nueva AUD13.H3 |
+| M123f_compradoNoCuenta (histórico) | la excepción de lo «formado en un paso anterior» ya no mira la compra | **Equivalente en el estado, no en el texto.** En la auditoría 12 lo detectaba AUD12.A3b; ahora la regla común de R24-AUD-03 (`productoElaboradoPaso`) detiene el mismo caso: el estado sigue «no confirmado» y solo cambia el motivo («producto comprado» en vez de «receta que se contradice: trigo»), sonda `sobrevivientes_r24.js`, caso `pastaDeLaBolsa` | se conservan las dos defensas; no se declara mérito |
+| M126b_sinSelloSeBorra (histórico) | la limpieza ya no se salta un registro sin sello | **No alcanzable en Chromium desde R24-AUD-06.** Un registro sin sello ya se marca «roto» (HTML:1464) y `sueltaFallo` lo manda al diario antes (HTML:1548), en la MISMA tarea síncrona: el sello no puede cambiar entre las dos lecturas (otra pestaña escribe entre tareas, medido). En la auditoría 12 lo detectaba D6i; ahora D6i pasa por el diario | se conserva (defensa para navegadores donde el almacenamiento cambie dentro de una tarea: no probado) |
+| M109d_sueltaDejaSello (histórico) | la limpieza deja el sello | **No se declara equivalente** (lo pide el mandato). En serie, `refrescaFallo` quita el sello huérfano; en una carrera o un cierre, un sello huérfano solo no crea ni suelta un fallo, y desde R24-AUD-06 la pestaña sin espacio usa el diario. No se encontró una entrada que lo distinga; eso no demuestra que no exista | SOBREVIVE, se conserva el borrado del sello |
+| M111b_sinVersionPub / M111d_catalogoSinVersionPub (históricos) | la memoria de Explorar ya no mira la versión publicada del recetario / del catálogo | **Doble defensa, no equivalencia global.** Sonda `m111_m94_r24.js` (10 pasos con la memoria caliente: hidratación, reemplazo del mismo largo, mismo objeto, catálogo del mismo largo, alergia nueva, importación, actualización del SW, otra cuenta, vuelta con recálculo interrumpido, sin conexión): final, M111b y M111d, 0 resultados viejos. Sin versión Y sin identidad: M111e (2 viejos en reemplazo y mismo objeto) y M111f (catálogo, alergia, importación: 1 cada uno) | se conservan las dos (versión e identidad) |
+| M94b_firmaSinCuenta (histórico) | la firma de la memoria ya no lleva la cuenta | **Doble defensa.** Misma sonda, pasos 8–10: 0 viejos. Sin cuenta NI vaciado (M94c) lo detecta AUD10I.18m | se conservan las dos |
+| M91a_compraSinDia (histórico) | la memoria de la compra ya no lleva el día | **No se demuestra independencia.** Sonda `m91a_r24.js`, 11 escenarios con reloj fijo (medianoche, vencimiento hoy, promoción hasta hoy, precio de 60 días, semana que cruza de mes con promoción y vencimiento, reloj atrás, semana elegida): en los 11, igual en el final, el mutante y el candidato. Pero `vistaCompras` usa `diasDesde`, `esAntiguo` y `finanzasSemana`, que dependen del día | SOBREVIVE, el día SE MANTIENE en la clave. La sonda encontró R24-NEW-13 (20.7) |
+
+M126g (M126c + M126d juntos): detectado, pero M126d solo ya se detecta (AUD12.D6d, D6h, AUD13.C6e): **no se le atribuye mérito
+adicional**.
+
+Mutantes nuevos M131a–M139b (uno o más por hallazgo): 18; en la primera corrida 15 detectados y 3 sobrevivientes (M131c, M133b,
+M135b, arriba).
+
+**Pruebas escritas DESPUÉS de la mutación** (`qa/fase3/r14/54_auditoria13h.mjs`, grupo AUD13H-R24; lo esperado escrito a mano
+antes de correr):
+- AUD13.H1 (R24-AUD-03): los tres «…que compraste» no son compatibles; controles «Agrega la mezcla.» compatible y, sin
+  restricciones, compatible.
+- AUD13.H2 (R24-AUD-06/07): A no vio rev 8 (premisa comprobada: `vio8=false`); la copia rev 5 no borra la entrada rev 8 del diario y
+  la sección sigue en fallo; al leer el diario, una copia rev 8 suelta todo sin marcas.
+- AUD13.H3 (R24-AUD-09): receta sumada con clic y eliminada antes de guardar: las 6 dimensiones «sin dato»; control 100 kcal.
+
+| Versión | H1 | H2 | H3 |
+|---|---|---|---|
+| final (`5224d679…`) | PASS | PASS | PASS |
+| M131c | **FAIL** | PASS | PASS |
+| M133b | PASS | **FAIL** | PASS |
+| M135b | PASS | PASS | **FAIL** |
+| candidato `d3c7f79` | FAIL | FAIL (no tiene diario) | FAIL |
+
+Salidas: `reproduccion/salidas/aud13h/`. **Segunda corrida** solo de esos 3 (filtro `^(M131c|M133b|M135b)`,
+`mutacion/resultado_mutacion_tras_AUD13H.txt`): los 3 DETECTADO (AUD13.H1, H2, H3). `clasifica.mjs` lista los 101 no corridos
+como «sin resultado»; no son fallas del arnés y no se cuentan.
+
+Resultado después de las dos corridas: **97 DETECTADO · 7 SOBREVIVE (M91a, M94b, M109d, M111b, M111d, M123f, M126b) · 0
+ERROR_EJECUCION · 0 NO_APLICA**, de 104. No se declara equivalente ninguno de los 7: cuatro son defensas dobles comprobadas, uno
+no es alcanzable en Chromium, dos quedan sin demostrar.
+
+### 20.6 Rendimiento y tamaño
+
+Misma sonda PX10 de las auditorías 10 y 12 (recetario de 1.560 recetas, hogar de 4 con restricciones para Explorar, semanas de 1, 4
+y 7 integrantes), con `auditoria_12/rendimiento/corre.sh`: base `d3c7f79` y final alternadas, 5 corridas de cada una, **solas** (sin
+otras pruebas corriendo), 2027-01-02 01:24:33Z → 01:31:01Z. Evidencia: `auditoria_13/rendimiento/corrida/` (`resumen.txt`,
+`resumen.json`, `rangos_min_max.txt`).
+
+| Medida (ms) | base p50 / p90 | final p50 / p90 | mínimo–máximo base | mínimo–máximo final |
+|---|---|---|---|---|
+| abrir | 272 / 378 | 263 / 278 | 264–378 | 242–278 |
+| Explorar en frío | 1.434 / 1.443 | 1.452 / 1.512 | 1.424–1.443 | 1.375–1.512 |
+| Explorar tras guardar algo relevante (30 medidas) | 1.114 / 1.333 | 1.206 / 1.389 | 923–1.364 | 922–1.847 |
+| semana, 1 integrante (10 medidas) | 2.930 / 3.496 | 2.927 / 3.311 | 2.280–3.604 | 2.662–3.546 |
+| semana, 4 integrantes | 4.608 / 5.019 | 4.440 / 4.760 | 3.854–5.261 | 4.129–4.977 |
+| semana, 7 integrantes | 5.041 / 5.645 | 5.339 / 5.678 | 4.833–5.937 | 4.848–6.717 |
+
+Explorar con la memoria tibia: 2 ms en las dos; tareas largas: 7 en las dos. Lectura honesta: **no se puede afirmar ni una mejora ni
+un retroceso**. En todas las medidas los rangos de base y final se superponen, y la variación entre corridas de la MISMA versión
+(p. ej. semana de 1 integrante en la base: 2.280–3.604) es mayor que la diferencia entre versiones. El máximo de la final en «tras
+guardar algo relevante» (1.847) y en la semana de 7 (6.717) son medidas sueltas; el p90 está cerca del de la base. Son medidas en un
+contenedor, no en un teléfono: el rendimiento en teléfonos sigue PENDIENTE EXTERNO.
+
+Tamaño (calculado con un script): HTML final 1.385.611 bytes = 66,07 % de 2 MiB; +35.540 bytes frente al candidato (1.350.071).
+El módulo de datos no cambió.
+
+### 20.7 Errores propios (R24-NEW-01 … 13)
+
+En pruebas o sondas nuevas (la primera corrida se conserva; lo esperado no cambió):
+- **R24-NEW-01** (sonda de la Etapa 0): el «agua» de dos controles se montó como «Bebidas» sin etiqueta revisada; corregido en la v2.
+- **R24-NEW-03** (`47_auditoria13a.mjs`, AUD13.A2d): el primer control esperaba aprobado «Licúa el choclo.» + «Agrega la crema de
+  choclo.» con alergia a leche, contra la regla R20-AUD-05 (crema = producto no declarado). Se conserva como negativa.
+- **R24-NEW-04** (`48_auditoria13b.mjs`): «1,5» en un campo numérico se leía 15 y un precio 0 sin `gratis:true` (contrato R7-10).
+- **R24-NEW-05** (`50_auditoria13d.mjs`, C11d): la ruta 500/409 se instalaba después de la primera sincronización de C (no probaba nada).
+- **R24-NEW-07 / 07b** (`52_auditoria13f.mjs`): comparaciones contra el estado equivocado (lo de antes, o la memoria de B).
+- **R24-NEW-08** (`52_auditoria13f.mjs`): el oyente que retiene el aviso de almacenamiento se registraba después de los de la app.
+
+En el código, encontrados y corregidos antes de entregar:
+- **R24-NEW-02** (Bloque A): la primera regla de producto elaborado era demasiado amplia; se midió en todo el recetario (sonda
+  `r24_A_dif`, 9 hogares: 0 recetas cambian de estado con la regla final) antes de usarla.
+- **R24-NEW-06** (Bloque B, lo encontró AUD13.D5): la regla de porciones se aplicaba también a objetos de UN producto, sin porciones; el
+  «Menú de menor costo» decía que las restricciones dejaban fuera 18 alimentos en un hogar sin restricciones.
+- **R24-NEW-09** (lo encontró la regresión: ronda6 INV-R6 ×5, IND-R6, ronda8 REC-R8): una línea interna sin id ni porciones
+  (`descuentaReceta({ing}, 1)`) quedó con porciones desconocidas y no descontaba nada. Misma raíz que NEW-06, ahora en un solo lugar:
+  `porcionesReceta` (HTML:2176).
+- **R24-NEW-10** (lo encontró la regresión: ronda12 COM-R12 E.2; bisección en `corridas/regresiones_propias/`): desde el diario, la
+  sección queda «pendiente» hasta leerlo, y la conciliación de compras al arrancar la saltaba; una marca «comprado» de una compra
+  anulada volvía a cobrarse. Arreglo: `iniciar()` espera el diario (`diarioListo`, tope 4 s) antes de conciliar (HTML:1661, :14099).
+
+En pruebas históricas cuyo MONTAJE supone el almacenamiento anterior (lo esperado no cambia; diff en `CAMBIOS_PRUEBAS_HISTORICAS.md`):
+- **R24-NEW-11**: AUD10F.13c llena localStorage para que la marca no se pueda guardar; con el diario la marca sí queda (en IndexedDB):
+  el montaje ahora llena también el diario. AUD12.D6j heredaba entradas del diario de casos anteriores (la app, bien, seguía en fallo):
+  el montaje ahora parte con el diario vacío y espera su cola.
+- **R24-NEW-12** (pytest): las pruebas que copian solo un bloque del HTML no tenían `porcionesReceta`; y dos fixtures de planificador
+  tenían una receta con id sin porciones. Arnés ajustado; ninguna aserción cambió (93 PASS, 1 omitida).
+
+Encontrado al cierre y **no corregido** (preexistente, fuera de los IDs del mandato):
+- **R24-NEW-13 — P1 — ABIERTO.** La compra estimada de la semana usa el precio de una OFERTA cuyo «hasta» ya pasó. Entrada (sonda
+  `m91a_r24.js`, escenario `cruceDeMesPromo`): arroz 400 g × 7 almuerzos; precio pagado $200/100 g (31-03) y oferta de referencia
+  $5.000 por 5 kg (31-03, `oferta:true`, `hasta:"2027-03-31"`); el 1-04 la compra estimada es **$5.000** (con la oferta vencida),
+  cuando sin ella es $5.600. Igual en la candidata `d3c7f79` (preexistente). Causa: `vigentesPorTienda` (HTML:1995) toma el registro
+  más reciente de cada formato sin mirar `hasta`; solo la recomendación de granel (`precioVigenteGranel`, HTML:3777) lo mira.
+  Efecto: el gasto de la semana se subestima (el presupuesto es una restricción obligatoria). Arreglo recomendado (no aplicado, toca 5
+  llamadas y cambia totales; necesita su negativa primero y una regresión completa): una oferta con `hasta` pasado no es vigente; si
+  no queda otro precio de ese formato, el precio es desconocido («≥»). Queda para la próxima ronda, con decisión D-R24-04.
+
+### 20.8 Riesgos y límites que quedan (documentados, no ocultos)
+
+- Sin localStorage, sin IndexedDB y sin copia de la sesión (cuota total) no hay marca universal: la pestaña que falla sigue en fallo
+  y avisa; otra pestaña nueva puede no enterarse (AUD13.C6e lo prueba sin prometer más).
+- Una pestaña de una versión ANTERIOR (r15) no lee el diario: ve los sellos quitados (lado seguro) pero no las marcas solo del diario.
+- Sin IndexedDB, un registro roto no se puede conciliar: la sección sigue en fallo (AUD13.C7c).
+- «Antes del aviso de almacenamiento» (R24-AUD-05) depende del orden de tareas de Chromium; otros navegadores: sin probar.
+- Si el diario no responde en 4 s al arrancar, la conciliación de compras de ese arranque se salta (lado seguro: no se cobra ni se
+  descuenta nada; se hace en la próxima).
+- Con localStorage lleno y el diario sano, el aviso sigue diciendo «no cierres ni recargues» (conservador; no se cambió texto).
+- Vocabulario de pronombres, procesos y regionalismos: finito; revisión competente pendiente.
+- R24-NEW-13 (arriba) sigue ABIERTO.
+
+### 20.9 Decisiones del propietario
+
+- **D-R22-01** (total NULL y «≥» con ingredientes menores sin precio): sigue como recomendación.
+- **D-R22-03** (sin espacio, la marca vive en la pestaña): sigue como recomendación; con el diario, la marca ya es durable cuando hay
+  IndexedDB.
+- **D-R21-03** («anular consumo»): sigue AUSENTE (no se agregó).
+- **D-R24-02 (nueva)**: contrato de porciones = número positivo, como máximo 1.000, en cuartos (0,25). Aplicado así; el propietario
+  puede cambiar el máximo o el paso.
+- **D-R24-03 (nueva)**: una receta con un ingrediente eliminado, en un hogar SIN restricciones, queda incompleta («≥», costo sin total
+  exacto) pero puede entrar al plan; con restricciones queda sin confirmar y no entra. Aplicado así.
+- **D-R24-04 (nueva)**: qué hacer con una oferta vencida en la compra estimada (R24-NEW-13). Recomendación: no usarla; si no hay otro
+  precio, desconocido.
+
+### 20.10 Validación externa (PENDIENTE EXTERNO, no es PASS)
+
+D1 aislado autorizado; Safari/WebKit real; iPhone; Android de gama baja; VoiceOver, TalkBack y NVDA; zoom físico; actualización real
+publicada; rendimiento y memoria en teléfonos; revisión competente de alérgenos, frescos y vocabulario. Guion y propuesta:
+`auditoria_13/GUION_ENSAYO_Y_VALIDACION_MANUAL.md` (todo NOT_RUN; necesita autorización del propietario, que no se pidió en esta ronda).
+
+### 20.11 Cierre
+
+- Los P0 y P1 del mandato quedan cerrados en el entorno de prueba, con los límites de 20.8; R24-NEW-13 (P1, preexistente) queda
+  ABIERTO. Por eso no se pide todavía el permiso para preparar la validación manual: la propuesta queda escrita para cuando el
+  propietario y el auditor lo decidan.
+- No se fija un porcentaje de preparación y no se promete un 100 %.
+- El PR #4 sigue en borrador; el PR #5 (C01 y C02 FAIL) queda aparte. Integrar, publicar o desplegar son decisiones del propietario.
+- Prompt para la auditoría independiente: `auditoria_13/PROMPT_AUDITORIA_INDEPENDIENTE.md`.

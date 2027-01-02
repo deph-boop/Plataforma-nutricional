@@ -27,7 +27,7 @@ NUEVOS = {
  # ── R24-AUD-02: un proceso negado crea un antecedente falso ──
  "M131b_procesoNegadoCuenta": ('    if(!NO_PROCESO_ANTES.test(" " + (ctx || "") + " " + pre + " ")){ const cl =', "    if(true){ const cl =", "AUD13A-R24,AUD12A-R23"),
  # ── R24-AUD-03: producto comprado / regionalismo ──
- "M131c_compradoNoCuenta": ("const comprado = compradoTras(despues), regional = REGIONAL_ELABORADO.has(o),", "const comprado = false, regional = REGIONAL_ELABORADO.has(o),", "AUD13A-R24"),
+ "M131c_compradoNoCuenta": ("const comprado = compradoTras(despues), regional = REGIONAL_ELABORADO.has(o),", "const comprado = false, regional = REGIONAL_ELABORADO.has(o),", "AUD13A-R24,AUD13H-R24"),
  "M131d_regionalNoCuenta": ("const comprado = compradoTras(despues), regional = REGIONAL_ELABORADO.has(o),", "const comprado = compradoTras(despues), regional = false,", "AUD13A-R24"),
  # ── R24-AUD-04: peso de nacimiento en conflicto acreditado por incG ──
  "M132a_incGAcredita": ("  const fe = x.factorEv; if(fe && typeof fe===\"object\") for(const k of m.keys()) if(Object.prototype.hasOwnProperty.call(fe, k) && factorEvDe(x, k)==null) m.set(k, null);\n", "", "AUD13B-R24,AUD12B-R23"),
@@ -35,7 +35,7 @@ NUEVOS = {
  "M132b_absorbeListaVieja": ("  absorbeOtraPestana(CLAVES);", '  absorbeOtraPestana(["perfil","prefs","plan","recetas","alimentos","despensa","compras","precios"]);', "AUD13F-R24,AUD12C-R23"),
  # ── R24-AUD-06: W1/W2 (el fallo sin registro no queda en el diario / se suelta sin revisar) ──
  "M133a_diarioNoAnota": ("    diarioAnota(k, x); }   // auditoría 13 (R24-AUD-06)", "    }   // auditoría 13 (R24-AUD-06)", "AUD13C-R24,AUD12D-R23"),
- "M133b_sueltaSinCubrir": ("    if(!todo.every(([x, f])=>cubreFallo(ficha, k, x, f))){ tx.abort(); return false; }\n", "", "AUD13C-R24"),
+ "M133b_sueltaSinCubrir": ("    if(!todo.every(([x, f])=>cubreFallo(ficha, k, x, f))){ tx.abort(); return false; }\n", "", "AUD13C-R24,AUD13H-R24"),
  # ── R24-AUD-07: marca rota bloqueada para siempre ──
  "M133c_rotoBloqueaSiempre": ('if((u.secs[k] || []).some(x=>x.diario || x.roto)){ if(DIARIO.estado!=="no" && !SOLO_LECTURA) diarioSuelta(k, ficha); return false; }', 'if((u.secs[k] || []).some(x=>x.diario || x.roto)){ return false; }', "AUD13C-R24,AUD12D-R23"),
  # ── R24-AUD-08: porciones no válidas ──
@@ -43,7 +43,7 @@ NUEVOS = {
  "M134b_porcionesSinCuartos": ("return isFinite(x) && x > 0 && x <= PORC_MAX && Math.abs(x*4 - Math.round(x*4)) < 1e-9 ? x : null; }", "return isFinite(x) && x > 0 && x <= PORC_MAX ? x : null; }", "AUD13B-R24"),
  # ── R24-AUD-09: ingrediente eliminado ──
  "M135a_eliminadoSoloCosto": ('    if(!a){ faltan.push("ingrediente eliminado"); nut.falta = [...new Set([...nut.falta, ...NUT_K])]; pesoIncompleto = true; return; }', '    if(!a){ faltan.push("ingrediente eliminado"); return; }', "AUD13F-R24,AUD12F-R23"),
- "M135b_diarioEliminadoCero": ("  const rec = receta(x.id); if(!rec) return nutDesconocido();", "  const rec = receta(x.id); if(!rec) return nutCero();", "AUD13F-R24"),
+ "M135b_diarioEliminadoCero": ("  const rec = receta(x.id); if(!rec) return nutDesconocido();", "  const rec = receta(x.id); if(!rec) return nutCero();", "AUD13F-R24,AUD13H-R24"),
  # ── R24-AUD-10: «0 g de proteína» por un dato desconocido ──
  "M136a_proteinaCero": ('  const dimT = (k, f, suf, nombre) => p[k]==null || (fa.includes(k) && !(p[k] > 0)) ? nombre + " sin dato" : (fa.includes(k) ? "≥ " : "") + f(p[k]) + suf;', '  const dimT = (k, f, suf, nombre) => f(p[k]||0) + suf;', "AUD13F-R24"),
  # ── R24-AUD-11: la marca «hay que subir» en una escritura aparte ──
